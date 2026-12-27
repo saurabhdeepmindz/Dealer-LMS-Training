@@ -4,11 +4,12 @@ Made by `/prd` (skill prd-from-lld) from the sub-task documents of US-PLT01-014,
 
 Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vitest unit and API results of the back end, `security/` the `S` tests and the security gate notes, `regression/` the baseline and closing runs). The release gate goes to `docs/releases/R1/test-results/regression/<date>_release/`.
 
-- [ ] Task 0: Baseline: run every test of the earlier sprint (S01: 170 tests, of which 9 are security `S` tests, `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprint (S01: 170 tests, of which 9 are security `S` tests, `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 170 of S01 (9 `S` tests: TC-PLT01-011-S01 to S04, TC-PLT01-013-S01 to S03, TC-PLT01-007-S01 and S02)
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass.
+  - Completed: 2026-12-27 - npm test 28 files / 170 tests, npm run test:e2e 1 test, lint:structure pass, 0 skipped; baseline equals the S01 closing run; saved in test-results/regression/2026-12-27_baseline/
 
 ## US-PLT01-014 · Platform starts only with valid secure settings and runs with encryption and least rights
 
