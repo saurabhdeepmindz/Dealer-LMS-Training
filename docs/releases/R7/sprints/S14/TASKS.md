@@ -87,12 +87,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - AssessmentResultPort built: the door to the quiz result, checked by isAssessmentResult (3 tests); red run first in jest/task9-assessment-result-port-red.log; gate in test-results/security/task9-security-gate.md
 
-- [ ] Task 10: Build InMemoryAssessmentResult in assessment-result.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-07]
+- [x] Task 10: Build InMemoryAssessmentResult in assessment-result.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-07]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in answers as the port says and can be told what to return (seed, failNext, answerNext), keeps tenants apart. No case id of its own: it carries US-CUS03-006.
   - Files: source-code/backend/libs/learning/src/ports/assessment-result.fakes.ts; spec source-code/backend/libs/learning/src/ports/assessment-result.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/ports/assessment-result.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - InMemoryAssessmentResult built: the stand-in for the quiz result (seed, failNext, answerNext), customers and tenants kept apart (5 tests); red run first in jest/task10-assessment-result-fakes-red.log; gate in test-results/security/task10-security-gate.md
 
 - [ ] Task 11: Build TipLanguagePicker in tip-language-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-08]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
