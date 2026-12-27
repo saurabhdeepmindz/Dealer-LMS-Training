@@ -277,12 +277,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - OutboxEntry built in libs/database/src/models/outbox-entry.model.ts with its spec (5 tests green, TC-PLT01-006-S02 unit part); taken before Tasks 31 and 29; @status built; gate in test-results/security/task30-security-gate.md
 
-- [ ] Task 31: Build OutboxEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-04]
+- [x] Task 31: Build OutboxEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-04]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
   - Tests first: TC-PLT01-006-S02; unit test contract.spec.ts beside the class
   - Files: backend/libs/database/src/repositories/outbox-entry/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/repositories/outbox-entry/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutboxEntryRepository built in libs/database/src/repositories/outbox-entry/ (contract.ts, database.ts, index.ts, in-memory.fakes.ts) with contract.spec.ts and database.spec.ts (13 tests green, TC-PLT01-006-S02 unit part); the B5 allow-list entry was removed; @status built; gate in test-results/security/task31-security-gate.md
 
 - [ ] Task 32: Build OutboxDispatcher in outbox-dispatcher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-05]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)

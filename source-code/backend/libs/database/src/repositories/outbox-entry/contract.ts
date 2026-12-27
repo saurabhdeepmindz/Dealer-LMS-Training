@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/repositories/outbox-entry/contract.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-006-BE-04
  * @story   US-PLT01-006
  * @contract none
@@ -16,7 +16,8 @@
  * OutboxEntryRepository: add, claimBatch, markDone, markFailed. All-or-nothing actions and effects after commit. In plain words: Helps the platform keep this promise: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened ...
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { OutboxEntry } from '../../models/outbox-entry.model.js';
+import type { SqlRunner } from '../../sql-runner.js';
 
 /**
  * OutboxEntryRepository: add, claimBatch, markDone, markFailed. All-or-nothing actions and effects after commit.
@@ -29,56 +30,16 @@
  * @ac       AC-US-PLT01-006-02
  * @dependencies none (framework only)
  */
-export class OutboxEntryRepository {
-  /**
-   * OutboxEntryRepository.add: add of OutboxEntryRepository.
-   * In plain words: add of OutboxEntryRepository.
-   *
-   * @story    US-PLT01-006
-   * @subtask  ST-PLT01-006-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-006-02
-   */
-  add(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-26 true: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened; and when it commits, they follow, through an outbox where delivery must not be lost ...
-  }
+export abstract class OutboxEntryRepository {
+  /** Writes an entry. Give the handle of the open transaction as `within` so the entry commits or rolls back with the action. */
+  abstract add(entry: OutboxEntry, within?: SqlRunner): Promise<void>;
 
-  /**
-   * OutboxEntryRepository.claimBatch: claimBatch of OutboxEntryRepository.
-   * In plain words: claimBatch of OutboxEntryRepository.
-   *
-   * @story    US-PLT01-006
-   * @subtask  ST-PLT01-006-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-006-02
-   */
-  claimBatch(): unknown {
-    // TODO: 1 Helper of OutboxEntryRepository.add, OutboxEntryRepository.markDone, OutboxEntryRepository.markFailed: do the part of the work its name says, as the steps of those methods need it (LLD slice 6).
-  }
+  /** Takes up to `limit` new entries that are due, counts the attempt and leases each for `leaseSeconds` (a second worker does not see it). */
+  abstract claimBatch(limit: number, now: Date, leaseSeconds: number): Promise<OutboxEntry[]>;
 
-  /**
-   * OutboxEntryRepository.markDone: markDone of OutboxEntryRepository.
-   * In plain words: markDone of OutboxEntryRepository.
-   *
-   * @story    US-PLT01-006
-   * @subtask  ST-PLT01-006-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-006-02
-   */
-  markDone(): unknown {
-    // TODO: 1 Helper of OutboxEntryRepository.add, OutboxEntryRepository.claimBatch, OutboxEntryRepository.markFailed: do the part of the work its name says, as the steps of those methods need it (LLD slice 6).
-  }
+  /** The effect happened: the entry leaves the queue. */
+  abstract markDone(id: string): Promise<void>;
 
-  /**
-   * OutboxEntryRepository.markFailed: markFailed of OutboxEntryRepository.
-   * In plain words: markFailed of OutboxEntryRepository.
-   *
-   * @story    US-PLT01-006
-   * @subtask  ST-PLT01-006-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-006-02
-   */
-  markFailed(): unknown {
-    // TODO: 1 Helper of OutboxEntryRepository.add, OutboxEntryRepository.claimBatch, OutboxEntryRepository.markDone: do the part of the work its name says, as the steps of those methods need it (LLD slice 6).
-  }
+  /** The effect failed: retry at `retryAt`, or give up (status failed) when it is null. */
+  abstract markFailed(id: string, retryAt: Date | null): Promise<void>;
 }
