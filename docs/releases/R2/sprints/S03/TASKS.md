@@ -4,11 +4,12 @@ Made by `/prd` (skill prd-from-lld) from the sub-task documents of US-PLT01-001,
 
 Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vitest unit and API results of the back end, `security/` the `S` tests and the security gate notes, `regression/` the baseline and closing runs). S03 does not close release R2 (S04 does), so there is no release gate task here.
 
-- [ ] Task 0: Baseline: run every test of the earlier sprints (S01 and S02: 502 tests in 59 files, of which 25 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprints (S01 and S02: 502 tests in 59 files, of which 25 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 502 of S01 and S02 (25 `S` tests: TC-PLT01-011-S01 to S04, 013-S01 to S03, 007-S01 and S02, 014-S01 to S06, 016-S01 to S03, 015-S01 to S07)
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: `/prd` copied the pseudo-code `tests/api/route-inventory.spec.ts` (card ST-PLT01-001-BE-16), which has no test suite yet and so fails as a suite; it is excluded from the baseline run by name and the exclusion is recorded in the DECISIONS-LOG.
+  - Completed: 2026-12-27 - npm test 59 files / 502 tests (route-inventory pseudo spec excluded by name, see DECISIONS-LOG), npm run test:e2e 1 test, lint:structure pass (5 B5 entries allow-listed), 0 skipped; baseline equals the R1 release run; saved in test-results/regression/2026-12-27_baseline/
 
 
 ## US-PLT01-001 · Platform refuses callers without the right, and keeps every tenant's records apart
