@@ -65,12 +65,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - PermissionChangeRecorder built in libs/security/src/services/permission-change-recorder.service.ts with its spec (4 tests green, TC-PLT01-001-S05 unit part); takes a structural audit sink (AuditWriter comes later in this sprint); @status built; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build TenantContextInterceptor in tenant-context.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-08]
+- [x] Task 7: Build TenantContextInterceptor in tenant-context.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-08]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
   - Tests first: TC-PLT01-001-S02; unit test tenant-context.interceptor.spec.ts beside the class
   - Files: backend/libs/security/src/interceptors/tenant-context.interceptor.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/interceptors/tenant-context.interceptor.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantContextInterceptor built in libs/security/src/interceptors/tenant-context.interceptor.ts with its spec (5 tests green, TC-PLT01-001-S02 unit part); built after TenantContext (Task 8) and AccessDeniedException (Task 14), see DECISIONS-LOG; @status built; gate in test-results/security/task7-security-gate.md
 
 - [x] Task 8: Build TenantContext in tenant-context.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-09]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
