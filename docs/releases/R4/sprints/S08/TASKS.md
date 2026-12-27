@@ -173,13 +173,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - CustomerShell built: cx-app frame with CustomerHeader, the body and the idle-notice slot, the tenant look applied as variables, no tenant name in code (5 tests green); red run first in jest/task19-customer-shell-red.log; gate in test-results/security/task19-security-gate.md
 
-- [ ] Task 20: Build DealerLine in DealerLine.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-03]
+- [x] Task 20: Build DealerLine in DealerLine.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-03]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test dealer-line.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/features/auth/components/DealerLine/DealerLine.tsx; spec source-code/frontend/tests/unit/cus01/dealer-line.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/DealerLine/DealerLine.tsx
   - HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - DealerLine built: the dealer name from the entry shown as bold plain text in a read-only line (register and kiosk forms, English and Hindi); no input (6 tests green); red run first in jest/task20-dealer-line-red.log; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build RegistrationDraftStore in registration-draft.store.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-10]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
