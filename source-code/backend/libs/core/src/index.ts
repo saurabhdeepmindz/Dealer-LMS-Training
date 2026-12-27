@@ -11,4 +11,5 @@
  *
  * @status  skeleton
  */
-export {};
+export { ResponseMapper } from './services/response-mapper.service.js';
+export type { ResponseShape } from './services/response-mapper.service.js';
