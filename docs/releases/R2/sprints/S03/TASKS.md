@@ -262,12 +262,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-25; S test of AC-SEC-PLT-26), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TransactionHelper built in libs/database/src/services/transaction-helper.service.ts with its spec (10 tests green, TC-PLT01-006-S01 and S02 unit parts; the failing-second-write rollback test is in it); minimal TransactionRunner interface, no database package; @status built, @owasp A04 AC-SEC-PLT-25 and AC-SEC-PLT-26 in the class block; gate in test-results/security/task28-security-gate.md
 
-- [ ] Task 29: Build OutboxWriter in outbox-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-02]
+- [x] Task 29: Build OutboxWriter in outbox-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-02]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
   - Tests first: TC-PLT01-006-S02; unit test outbox-writer.service.spec.ts beside the class
   - Files: backend/libs/database/src/services/outbox-writer.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/services/outbox-writer.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutboxWriter built in libs/database/src/services/outbox-writer.service.ts with its spec (4 tests green, TC-PLT01-006-S02 unit part); @status built; gate in test-results/security/task29-security-gate.md
 
 - [x] Task 30: Build OutboxEntry in outbox-entry.model.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-03]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)

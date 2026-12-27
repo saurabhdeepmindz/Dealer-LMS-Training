@@ -27,3 +27,5 @@ export type { AfterCommitHook, TenantBinder, TransactionRunner, UnitOfWork } fro
 export { OutboxEntry } from './models/outbox-entry.model.js';
 export type { OutboxRow, OutboxStatus } from './models/outbox-entry.model.js';
 export { OutboxEntryRepository, DatabaseOutboxEntryRepository, InMemoryOutboxEntryRepository } from './repositories/outbox-entry/index.js';
+export { OutboxWriter } from './services/outbox-writer.service.js';
+export type { TenantSource } from './services/outbox-writer.service.js';
