@@ -502,12 +502,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-27 - CustomerSignInThreatNote written from the platform template; 6 supporting tests run the platform threat note check (TC-CUS01-004-S05 review item stays open for the reviewer); red run first in jest/task59-threat-note-red.log; gate in test-results/security/task59-security-gate.md
   - Completed: 2026-12-27 - CodeRequestTransformer built with 3 tests; red run first in jest/task58-code-request-transformer-red.log; gate in test-results/security/task58-security-gate.md
 
-- [ ] Task 60: Write the placeholder of each security test of the story (TC-CUS01-005-S01, TC-CUS01-005-S02, TC-CUS01-005-S03, TC-CUS01-005-S04, TC-CUS01-005-S05, TC-CUS01-005-S06, TC-CUS01-005-S07, TC-CUS01-005-S08, TC-CUS01-005-S09) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-005-BE-01, step 0]
+- [x] Task 60: Write the placeholder of each security test of the story (TC-CUS01-005-S01, TC-CUS01-005-S02, TC-CUS01-005-S03, TC-CUS01-005-S04, TC-CUS01-005-S05, TC-CUS01-005-S06, TC-CUS01-005-S07, TC-CUS01-005-S08, TC-CUS01-005-S09) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-005-BE-01, step 0]
   - Story / criterion: US-CUS01-005 / AC-US-CUS01-005-01, AC-US-CUS01-005-02, AC-US-CUS01-005-03, AC-US-CUS01-005-04, AC-US-CUS01-005-05, AC-US-CUS01-005-06, AC-US-CUS01-005-07, AC-US-CUS01-005-08, AC-US-CUS01-005-09, AC-US-CUS01-005-10, AC-US-CUS01-005-11, AC-US-CUS01-005-12, AC-US-CUS01-005-13, AC-US-CUS01-005-14, AC-US-CUS01-005-15, AC-US-CUS01-005-16, AC-US-CUS01-005-17, AC-US-CUS01-005-18
   - Tests first: TC-CUS01-005-S01, TC-CUS01-005-S02, TC-CUS01-005-S03, TC-CUS01-005-S04, TC-CUS01-005-S05, TC-CUS01-005-S06, TC-CUS01-005-S07, TC-CUS01-005-S08, TC-CUS01-005-S09 (placeholders)
   - Files: source-code/backend/tests/api/cus01-005-sign-in.security.spec.ts
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-005-BE-01) is built.
+  - Completed: 2026-12-27 - 9 placeholders for TC-CUS01-005-S01 to S09 in tests/api/cus01-005-sign-in.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 70) is built; the structure check passes; red run first in security/task60-placeholders-red.log; gate in test-results/security/task60-security-gate.md
 
 - [ ] Task 61: Build CodeWrongException in code-wrong.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-08]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
