@@ -5,12 +5,12 @@ Made by `/prd` (skill `prd-from-lld`) from the sub-task documents of US-PLT01-00
 Results go to `docs/releases/R3/sprints/S05/test-results/` (`jest/` holds the Vitest unit and API results, `security/` the `S` tests and the security gate notes, `regression/` the baseline and closing runs). S05 is the first sprint of release R3; the release gate of R3 belongs to S06, the sprint that closes the release.
 
 Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (US-PLT01-009: 14, US-PLT02-003: 12) + closing regression (Task 29, with the first release regression of R3 in its summary).
-- [ ] Task 0: Baseline: run every test of the earlier sprints (S01 to S04: 1330 tests in 159 files, of which 56 are security `S` tests (52 in the back end, 4 in the front end); `npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end (72 tests), plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprints (S01 to S04: 1330 tests in 159 files, of which 56 are security `S` tests (52 in the back end, 4 in the front end); `npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end (72 tests), plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 1330 backend tests of S01 to S04 and 72 front-end tests
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S05 holds no spec; `tsc` shows errors only in the copied skeletons.
-
+  - Completed: 2026-12-27 - npm test 159 files / 1330 tests, npm run test:e2e 1 test, front end 72 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped; equals the S04 closing run; saved in test-results/regression/2026-12-27_baseline/ (tsc errors only in the copied pseudo-code skeletons, as at the start of S04)
 
 ## US-PLT01-009 · Platform locks an account after repeated failures and keeps staff passwords and the second step strong
 
