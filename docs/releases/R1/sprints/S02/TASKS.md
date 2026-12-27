@@ -39,12 +39,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-31), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - EnvSchema built in config/env.ts with its spec (17 tests green, TC-PLT01-014-S04 and S06) and config/settings.example.env (placeholders only; the spec parses it with EnvSchema and SecurityConfig); @status built, @owasp A05 AC-SEC-PLT-31; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build DatabaseTlsConfig in database.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-03]
+- [x] Task 4: Build DatabaseTlsConfig in database.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-03]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-01 (AC-SEC-PLT-06)
   - Tests first: TC-PLT01-014-S01 · database.spec.ts
   - Files: backend/config/database.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/config/database.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - DatabaseTlsConfig built in config/database.ts with its spec (6 tests green, TC-PLT01-014-S01 database part); @status built; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build StartupCheck in startup-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-04]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-06, AC-US-PLT01-014-03 (AC-SEC-PLT-33, AC-SEC-PLT-29)
