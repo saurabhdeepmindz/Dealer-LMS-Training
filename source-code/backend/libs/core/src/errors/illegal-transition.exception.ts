@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/illegal-transition.exception.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-005-BE-06
  * @story   US-PLT01-005
  * @contract none
@@ -16,7 +16,14 @@
  * IllegalTransitionException: (409). Status steps, repeated actions and threat notes. In plain words: Thrown by the policy.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { BaseException } from '@libs/common';
+
+/** What the log keeps about a refused change (never in the body). */
+export interface TransitionDetail {
+  readonly table: string;
+  readonly from: string;
+  readonly to: string;
+}
 
 /**
  * IllegalTransitionException: (409). Status steps, repeated actions and threat notes.
@@ -30,7 +37,10 @@
  * @dependencies none (framework only)
  */
 export class IllegalTransitionException extends BaseException {
-  // TODO: 1 Make AC-SEC-PLT-20 true: Given an item in any status, when a change that is not an allowed transition is requested, then it is refused and the status is unchanged.
-  // TODO: 2 Build the standard error body (code, message, requestId, fields) without internal detail; the status code is the one named in the LLD.
-  // Members are decided when the class is elaborated (see the LLD).
+  static readonly CODE = 'ILLEGAL_TRANSITION';
+  static readonly MESSAGE = 'That change is not allowed at this step.';
+
+  constructor(readonly detail?: TransitionDetail) {
+    super(IllegalTransitionException.CODE, IllegalTransitionException.MESSAGE, 409, [], detail);
+  }
 }

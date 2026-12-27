@@ -20,3 +20,5 @@ export { StartupCheck } from './services/startup-check.service.js';
 export type { StartupDependencies, StartupEnv, StartupReport, StartupSecurity, StartupSource } from './services/startup-check.service.js';
 export { SecureBootstrap } from './services/secure-bootstrap.service.js';
 export type { BootstrapApp, BootstrapOptions, BootstrapSummary, GlobalPieces } from './services/secure-bootstrap.service.js';
+export { IllegalTransitionException } from './errors/illegal-transition.exception.js';
+export type { TransitionDetail } from './errors/illegal-transition.exception.js';

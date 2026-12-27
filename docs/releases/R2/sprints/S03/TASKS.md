@@ -199,12 +199,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/models/idempotency-record.model.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 23: Build IllegalTransitionException in illegal-transition.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-06]
+- [x] Task 23: Build IllegalTransitionException in illegal-transition.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-06]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)
   - Tests first: TC-PLT01-005-S01; unit test illegal-transition.exception.spec.ts beside the class
   - Files: backend/libs/core/src/errors/illegal-transition.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/illegal-transition.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - IllegalTransitionException built in libs/core/src/errors/illegal-transition.exception.ts with its spec (3 tests green, TC-PLT01-005-S01 unit part); taken before Task 18 (the policy throws it); @status built; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build CreateIdempotencyRecordMigration in YYYYMMDDHHmm_create_idempotency_record.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-07]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)
