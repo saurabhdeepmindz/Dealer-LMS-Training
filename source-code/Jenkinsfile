@@ -1,0 +1,139 @@
+// @file    Jenkinsfile
+// @module  Platform
+// @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
+// @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
+// @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/Jenkinsfile
+// @lld-synced   v0.1
+// @status       built
+// @subtask ST-PLT01-015-IN-01
+// @story   US-PLT01-015
+// @contract none
+// @author  Platform team
+// @version 0.1.0
+// @since   2026-12-27
+//
+// PipelineGates: secretScan, dependencyAudit, branchRules. Pipeline gates. In plain words: Secret scan of repository, images, fixtures and logs in the build.
+
+// class PipelineGates
+// PipelineGates: secretScan, dependencyAudit, branchRules. Pipeline gates.
+// In plain words: Secret scan of repository, images, fixtures and logs in the build. Every gate stops the build when it
+// fails; no step hides a failure. The release image is built here and only here, on main, after every gate.
+//
+// @rtm      epic EPIC-PLT-01 | story US-PLT01-015 | workflow none | frd FR-009.3 | contract none | subtask ST-PLT01-015-IN-01
+// @story    US-PLT01-015
+// @subtask  ST-PLT01-015-IN-01
+// @contract none
+// @ac       AC-US-PLT01-015-01
+// @ac       AC-US-PLT01-015-02
+// @ac       AC-US-PLT01-015-07
+// @owasp A02 AC-SEC-PLT-09
+// @owasp A06 AC-SEC-PLT-34
+// @owasp A08 AC-SEC-PLT-48
+// @dependencies DependencyAudit.run, LockHashCheck.run, BranchRulesCheck.run
+
+pipeline {
+  // An isolated build runner (label set by the platform team); never "any".
+  agent { label 'isolated-build' }
+
+  options {
+    timeout(time: 45, unit: 'MINUTES')
+    disableConcurrentBuilds()
+    buildDiscarder(logRotator(numToKeepStr: '30'))
+  }
+
+  stages {
+    // method secretScan: the repository is scanned with the project rules before anything from outside is installed.
+    stage('Secret scan') {
+      steps {
+        sh 'gitleaks detect --source . --config backend/.gitleaks.toml --redact --no-banner --exit-code 1'
+      }
+    }
+
+    stage('Install') {
+      steps {
+        dir('backend') {
+          // From the lock file and the approved registry of .npmrc only.
+          sh 'npm ci'
+        }
+      }
+    }
+
+    // method dependencyAudit (part 1): hashes of the lock file, then signatures of the registry.
+    stage('Verify packages') {
+      steps {
+        dir('backend') {
+          sh 'node scripts/security-gates/verify-lock-hashes.cjs --lock package-lock.json --npmrc .npmrc'
+          sh 'npm audit signatures'
+        }
+      }
+    }
+
+    // method dependencyAudit (part 2): critical and high findings with a fix stop the build; the rest need a reason.
+    stage('Dependency audit') {
+      steps {
+        dir('backend') {
+          sh 'node scripts/security-gates/dependency-audit.cjs --accepted scripts/security-gates/accepted-findings.json'
+        }
+      }
+    }
+
+    stage('Tests and structure') {
+      steps {
+        dir('backend') {
+          sh 'npm test'
+          sh 'npm run test:e2e'
+          sh 'npm run lint:structure'
+          sh 'node scripts/security-gates/check-environment.cjs --root ..'
+          sh 'node scripts/security-gates/scan-test-logs.cjs ../docs'
+        }
+      }
+    }
+
+    stage('Component list') {
+      steps {
+        dir('backend') {
+          script {
+            env.RELEASE_VERSION = sh(script: "node -p \"require('./package.json').version\"", returnStdout: true).trim()
+          }
+          sh 'node scripts/security-gates/sbom.cjs --lock package-lock.json --package package.json --release "$RELEASE_VERSION" --out-dir ../sbom'
+        }
+        archiveArtifacts artifacts: 'sbom/sbom-*.cdx.json', fingerprint: true, onlyIfSuccessful: true
+      }
+    }
+
+    // method branchRules: the settings snapshot is read with a credential from the credential store.
+    stage('Branch rules') {
+      steps {
+        withCredentials([string(credentialsId: 'repo-settings-reader', variable: 'REPO_TOKEN')]) {
+          sh 'curl --fail --silent --show-error --proto "=https" -H "Authorization: Bearer $REPO_TOKEN" "$REPO_SETTINGS_URL" -o repo-settings.json'
+        }
+        dir('backend') {
+          sh 'node scripts/security-gates/verify-branch-rules.cjs --settings ../repo-settings.json'
+        }
+      }
+    }
+
+    // The release image is built by the pipeline, on main only, after every gate above has passed.
+    stage('Release image') {
+      when { branch 'main' }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'image-registry', usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_PASSWORD')]) {
+          sh '''
+            test -n "$IMAGE_REPO"
+            IMAGE="$IMAGE_REPO:$RELEASE_VERSION-${GIT_COMMIT%"${GIT_COMMIT#????????????}"}"
+            docker build --pull -f docker/Dockerfile.base -t "$IMAGE" .
+            printf '%s' "$REGISTRY_PASSWORD" | docker login --username "$REGISTRY_USER" --password-stdin "${IMAGE_REPO%%/*}"
+            docker push "$IMAGE"
+          '''
+        }
+      }
+    }
+  }
+
+  post {
+    always {
+      archiveArtifacts artifacts: 'sbom/*.json', allowEmptyArchive: true
+      cleanWs()
+    }
+  }
+}

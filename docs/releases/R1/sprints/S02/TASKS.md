@@ -272,7 +272,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-38), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - BranchRulesCheck built in source-code/backend/scripts/security-gates/verify-branch-rules.cjs with its spec (9 tests green, TC-PLT01-015-S06 and S07); @status built; gate in test-results/security/task30-security-gate.md
 
-- [ ] Task 31: Build PipelineGates in Jenkinsfile (write the test first, then the code) (P0)  [ST-PLT01-015-IN-01]
+- [x] Task 31: Build PipelineGates in Jenkinsfile (write the test first, then the code) (P0)  [ST-PLT01-015-IN-01]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-01, AC-US-PLT01-015-02, AC-US-PLT01-015-07 (AC-SEC-PLT-09, AC-SEC-PLT-34, AC-SEC-PLT-48)
   - Tests first: TC-PLT01-015-S01, TC-PLT01-015-S02, TC-PLT01-015-S07 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: Jenkinsfile
@@ -282,6 +282,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Security: A08 · AC-SEC-PLT-48 · new (built in this story; no platform class to reuse) · test TC-PLT01-015-S07
   - Depends on: ST-PLT01-015-IN-04 (DependencyAudit.run); ST-PLT01-015-IN-07 (LockHashCheck.run); ST-PLT01-015-IN-09 (BranchRulesCheck.run)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-09; S test of AC-SEC-PLT-34; S test of AC-SEC-PLT-48), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - PipelineGates built in source-code/Jenkinsfile with its spec (9 tests green, TC-PLT01-015-S01, S02, S07); @status built; gate in test-results/security/task31-security-gate.md; Jenkins and gitleaks not run
 
 - [ ] Task 32: Build UpdateSchedule in update-schedule.md (write the test first, then the code) (P0)  [ST-PLT01-015-IN-10]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-03 (AC-SEC-PLT-35)
