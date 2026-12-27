@@ -17,12 +17,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - baseline green: 2814 backend tests in 378 files (the three copied pseudo-code files of the test cards hold no test and are listed as no test suite), 1 e2e, 852 front-end tests in 77 files, structure check passes in both (back end after the skeleton files of the two repository folders), audit 0, tsc 0 errors in both; equals the S12 closing run; saved in test-results/regression/2026-12-28_baseline.
 
 
-- [ ] Task 1: Build StageLockedException in stage-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-07]
+- [x] Task 1: Build StageLockedException in stage-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-07]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS03-002.
   - Files: source-code/backend/libs/learning/src/errors/stage-locked.exception.ts; spec source-code/backend/libs/learning/src/errors/stage-locked.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/errors/stage-locked.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - StageLockedException built: a 403 with the same code and message as every refusal of access, so it never tells a locked stage from a missing one, the reason kept for the log only (4 tests); red run first in jest/task1-stage-locked-exception-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build PolicyLookupException in policy-lookup.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-08]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
