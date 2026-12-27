@@ -2,7 +2,7 @@
 
 Written for: the Deepmindz delivery lead and the customer's programme owner. Each decision has our recommendation; the team marks Accepted or Changed. The same list, with columns for the answer, is in `TEAM-DECISIONS-AND-REVIEW-v0.1.xlsx`; all open points of the 23 epics are in its third sheet.
 
-Counts: 37 + 34 key decisions, 7 review points, 238 epic open points.
+Counts: 37 + 35 key decisions, 7 review points, 238 epic open points.
 
 ## Key decisions
 
@@ -79,6 +79,7 @@ Counts: 37 + 34 key decisions, 7 review points, 238 epic open points.
 | L-32 | Workflow coverage | Owners and story tags for workflows with gaps | W9, W10, W11, W14, W15 have no owner story (W15 is not later phase and INT-01 stories carry workflow none); W4 step 5, W7 step 9, W8 step 7, W13 steps 5 and 6 have no story naming them; 10 first-release hand-overs have no journey (W1 to W3, W3 to W4, W4 to W13, W5 to W6, W6 to W8, W12 to W13, W2 to W12). | Tag INT-01 stories W15; name the missing steps in the stories; add journeys for the 10 first-release hand-overs before the release gate. | Deepmindz architect | S25, release gate |
 | L-33 | Workflow coverage | Accept platform-control reuse and library hand-overs as proved by security and unit tests? One journey per workflow or journeys for the business chains? | 53 hand-overs are platform-control reuse, 106 epic section 11 rows point at libraries; 5 business workflow chains have no journey of their own. | Accept reuse as proved by the S and unit cases; add one journey per business chain. | Deepmindz architect | S25 |
 | L-34 | Requirements | FR-045.x listed as scope of CNT-02 and CNT-04 but its stories are in CNT-01 | The RTM shows 8 (CNT-02) and 11 (CNT-04) rows as Gap: requirement has no story, although every FR-045.x has stories in CNT-01. | Make each FR-045.x belong to one epic in the epic requirement lists, or let the RTM accept covered-by-another-epic. | Deepmindz architect | S26 |
+| L-35 | Module plan | Rules of the module checklist | Needs/Gives direction (later-built module needs the earlier one); 121 hand-overs with only a prose target are not in any dependency pair; 122 hand-overs have no IT id; one regression release per module while admin screens come in phase 2; performance suite wanted before S43?; module state per module, not per phase (should admin APIs and admin screens be tracked as separate completion states?). | Accept the direction; map the 121 in the next matrix issue; issue IT ids for the 122 before the release gate; regression per phase (customer, admin APIs, admin screens); track API and screens completion separately; no performance suite until S43. | Deepmindz architect | S27, release plan |
 
 ## Review points
 
@@ -96,4 +97,4 @@ Counts: 37 + 34 key decisions, 7 review points, 238 epic open points.
 
 All 238 open points of the 23 epics (Appendix B of each epic), with the recommendation written in the epic, are in the third sheet of the workbook.
 
-The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-34 come from them.
+The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-35 come from them.
