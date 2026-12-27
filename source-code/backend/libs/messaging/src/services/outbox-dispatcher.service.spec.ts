@@ -56,4 +56,32 @@ describe('OutboxDispatcher', () => {
     await dispatcher.dispatch(entry);
     expect(entry.payload.key).toBe('k-1');
   });
+
+  it('tells the handler the tenant of the entry, and nothing when the entry names none', async () => {
+    const dispatcher = new OutboxDispatcher();
+    const seen: unknown[] = [];
+    dispatcher.register('sms.send-code', async (_p, context) => { seen.push(context); });
+    await dispatcher.dispatch({ effect: 'sms.send-code', payload: {}, tenant_id: 't-1' });
+    await dispatcher.dispatch({ effect: 'sms.send-code', payload: {} });
+    expect(seen).toEqual([{ tenantId: 't-1' }, {}]);
+  });
+
+  it('runs the dead-letter handler of the effect with a copy of the payload and the tenant; an effect with none does nothing', async () => {
+    const dispatcher = new OutboxDispatcher();
+    const seen: unknown[] = [];
+    dispatcher.registerDeadLetter('sms.send-code', async (p, context) => { (p as { id: string }).id = 'changed'; seen.push(context); });
+    const entry = { effect: 'sms.send-code', payload: { id: 'x-1' }, tenant_id: 't-1' };
+    await dispatcher.deadLetter(entry);
+    expect(seen).toEqual([{ tenantId: 't-1' }]);
+    expect(entry.payload.id).toBe('x-1');
+    await expect(dispatcher.deadLetter({ effect: 'mail.send', payload: {} })).resolves.toBeUndefined();
+  });
+
+  it('refuses two dead-letter handlers for one effect, a bad effect name and a non-function', () => {
+    const dispatcher = new OutboxDispatcher();
+    dispatcher.registerDeadLetter('cache.clear', async () => {});
+    expect(() => dispatcher.registerDeadLetter('cache.clear', async () => {})).toThrow();
+    expect(() => dispatcher.registerDeadLetter('Bad Name', async () => {})).toThrow();
+    expect(() => dispatcher.registerDeadLetter('x.y', 5 as never)).toThrow();
+  });
 });

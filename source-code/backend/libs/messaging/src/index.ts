@@ -23,7 +23,7 @@ export type { OutsideCallFailure } from './errors/outside-call-failed.exception.
 export { OutsideCallClient, fetchTransport } from './services/outside-call-client.service.js';
 export type { OutsideCallDependencies, OutsideRequest, OutsideResponse, Transport, TransportCall } from './services/outside-call-client.service.js';
 export { OutboxDispatcher } from './services/outbox-dispatcher.service.js';
-export type { DispatchableEntry, EffectHandler } from './services/outbox-dispatcher.service.js';
+export type { DispatchableEntry, EffectContext, EffectHandler } from './services/outbox-dispatcher.service.js';
 export { isTextMessagePort } from './ports/text-message.port.js';
 export type { TextMessagePort, TextMessageReceipt, TextMessageRequest } from './ports/text-message.port.js';
 export { ConnectorNotConfiguredException } from './errors/connector-not-configured.exception.js';
@@ -31,3 +31,5 @@ export { ProviderFailedException } from './errors/provider-failed.exception.js';
 export { InMemoryTextMessage } from './ports/text-message.fakes.js';
 export { SmsTemplate } from './services/sms-template.service.js';
 export type { SmsLanguage, SmsRenderInput } from './services/sms-template.service.js';
+export { SmsSendJob, SMS_SEND_EFFECT, SMS_DEAD_LETTER_EVENT } from './services/sms-send-job.service.js';
+export type { SmsSendJobDeps } from './services/sms-send-job.service.js';

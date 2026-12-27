@@ -22,7 +22,7 @@ import type { DispatchableEntry } from '@libs/messaging';
 /** What the processor needs from OutboxDispatcher, RetryPolicy and SecurityEventEmitter (structural). */
 export interface OutboxProcessorDependencies {
   readonly repository: OutboxEntryRepository;
-  readonly dispatcher: { dispatch(entry: DispatchableEntry): Promise<void> };
+  readonly dispatcher: { dispatch(entry: DispatchableEntry): Promise<void>; deadLetter?(entry: DispatchableEntry): Promise<void> };
   readonly retry: { canRetry(attempt: number): boolean; nextDelay(attempt: number): number };
   readonly events: { emit(kind: string, detail?: { tenant?: string; route?: string }): void };
   /** From configuration, not from the code. */
@@ -39,6 +39,7 @@ export interface OutboxRunResult {
 }
 
 const GAVE_UP_EVENT = 'outbox_gave_up';
+const DEAD_LETTER_FAILED_EVENT = 'outbox_dead_letter_failed';
 
 /**
  * OutboxProcessor: run. All-or-nothing actions and effects after commit.
@@ -84,7 +85,17 @@ export class OutboxProcessor {
       }
       await repository.markFailed(entry.id, null);
       events.emit(GAVE_UP_EVENT, { tenant: entry.tenant_id });
+      await this.deadLetter(entry);
       return 'gaveUp';
+    }
+  }
+
+  /** The owner of the effect may react to a given-up entry (for example to withdraw a code that was never sent); its failure is only a security event. */
+  private async deadLetter(entry: OutboxEntry): Promise<void> {
+    try {
+      await this.deps.dispatcher.deadLetter?.(entry);
+    } catch {
+      this.deps.events.emit(DEAD_LETTER_FAILED_EVENT, { tenant: entry.tenant_id });
     }
   }
 }

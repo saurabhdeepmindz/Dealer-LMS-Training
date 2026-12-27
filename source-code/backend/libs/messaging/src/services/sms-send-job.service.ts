@@ -3,54 +3,101 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/services/sms-send-job.service.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-011-BE-01
  * @story US-CUS01-011
  * @contract none (outbox effect sms.send-code)
  * @slice 11  @action new  @kind service
  */
+import type { FieldCipher } from '@libs/infrastructure';
+import type { MaskedLogger, SecurityEventEmitter } from '@libs/observability';
+import { ProviderFailedException } from '../errors/provider-failed.exception.js';
+import type { TextMessagePort } from '../ports/text-message.port.js';
+import type { EffectContext, OutboxDispatcher } from './outbox-dispatcher.service.js';
+import type { SmsTemplate } from './sms-template.service.js';
+
+/** The effect name of the outbox entry this job handles (written by OneTimeCodeService). */
+export const SMS_SEND_EFFECT = 'sms.send-code';
+export const SMS_DEAD_LETTER_EVENT = 'sms_send_dead_letter';
+
+/** What OneTimeCodeService puts in the payload: the code record id, the code and the number still encrypted, and the language. */
+interface SendCodePayload {
+  readonly codeRecordId: string;
+  readonly codeEncrypted: string;
+  readonly mobileEncrypted: string;
+  readonly language?: string;
+}
+
+export interface SmsSendJobDeps {
+  readonly cipher: Pick<FieldCipher, 'decrypt'>;
+  readonly template: Pick<SmsTemplate, 'render'>;
+  readonly port: Pick<TextMessagePort, 'send'>;
+  /** Marks a code that was never sent (OneTimeCodeRepository.markUnsent; passed in so this library never imports the identity library). */
+  readonly codes: { markUnsent(tenantId: string, codeRecordId: string): Promise<number> };
+  readonly events: Pick<SecurityEventEmitter, 'emit'>;
+  readonly logger: Pick<MaskedLogger, 'error'>;
+  /** The programme name and the life of the code in minutes that the text states (from tenant settings and OneTimeCodeConfig). */
+  readonly settings: { readonly programmeName: string; readonly lifeMinutes: number };
+}
+
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 /**
- * Class RTM: ST-CUS01-011-BE-01 | US-CUS01-011 | none (outbox effect sms.send-code) | criteria AC-SEC-CUS-01-X-01, AC-SEC-CUS-01-X-04, AC-SEC-CUS-02-06
- * @class SmsSendJob
+ * SmsSendJob: handle, onDeadLetter. Sends the one-time code by text message from the outbox.
+ * In plain words: `handle` reads the outbox payload, decrypts the code and the number with FieldCipher, writes the text in the
+ * language of the customer (SmsTemplate) and sends it through TextMessagePort for the tenant of the entry. The port reads the
+ * connector settings and keys from the secret service; this class never holds them. Any failure becomes ProviderFailedException
+ * with no provider text, and the processor retries with growing waits up to its limit. The log line names the effect and the
+ * tenant only, never the code, the number or the provider text. `onDeadLetter` runs after the last failed try: it raises the alarm,
+ * then marks the code record as unsent, so no usable code exists that was never sent; the outbox entry stays visible with its
+ * attempts. `register` wires both to OutboxDispatcher.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-011 | workflow none | frd FR-009.2 | contract none | subtask ST-CUS01-011-BE-01
+ * @story    US-CUS01-011
+ * @subtask  ST-CUS01-011-BE-01
+ * @contract none
+ * @ac       AC-US-CUS01-011-01, AC-US-CUS01-011-02, AC-US-CUS01-011-04, AC-US-CUS01-011-05, AC-US-CUS01-011-06
  * @owasp A04 AC-SEC-CUS-01-X-04
  * @owasp A05 AC-SEC-CUS-01-X-01
  * @owasp A10 AC-SEC-CUS-02-06
- * Control (A04): If a step fails after the code record is written, the writes are undone or the job is retried so that no code exists that was never sent [Reuse OutboxDispatcher.dispatch (LLD-EPIC-PLT-01)]
- * Control (A05): Connector settings and keys are held in the secret service and never in the repository, logs or responses [Reuse KeyServicePort.getKey (LLD-EPIC-PLT-01)]
- * Control (A10): The provider call times out, is retried within the limit and shows no provider detail to the customer [Reuse OutsideCallClient.call (LLD-EPIC-PLT-01)]
- * In plain words: Does one job of the story: text message provider delivers the one-time code. In short: read the outbox entry; decrypt the code with FieldCipher.decrypt.
- * @dependencies FieldCipher.decrypt (ST-CUS01-003-BE-08); SmsTemplate.render (ST-CUS01-011-BE-04); TextMessagePort.send (ST-CUS01-011-BE-02); KeyServicePort.getKey (LLD-EPIC-PLT-01, ST-PLT01-008-BE-04); OutsideCallClient.call (LLD-EPIC-PLT-01, ST-PLT01-016-BE-01); OutboxDispatcher.dispatch (LLD-EPIC-PLT-01, ST-PLT01-006-BE-05); MaskedLogger.error (LLD-EPIC-PLT-01, ST-PLT01-011-BE-03); OneTimeCodeRepository.markUnsent (ST-CUS01-004-BE-09); SecurityEventEmitter.emit (LLD-EPIC-PLT-01, ST-PLT01-013-BE-01); OutboxEntryRepository.markFailed (LLD-EPIC-PLT-01, ST-PLT01-006-BE-04); RetryPolicy.canRetry (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * @dependencies FieldCipher.decrypt (ST-CUS01-003-BE-08); SmsTemplate.render (ST-CUS01-011-BE-04); TextMessagePort.send (ST-CUS01-011-BE-02); OutboxDispatcher.dispatch (ST-PLT01-006-BE-05); MaskedLogger.error (ST-PLT01-011-BE-03); SecurityEventEmitter.emit (ST-PLT01-013-BE-01); ProviderFailedException (ST-CUS01-011-BE-06)
  */
 export class SmsSendJob {
+  constructor(private readonly deps: SmsSendJobDeps) {}
 
-  /**
-   * @story US-CUS01-011  @contract none (outbox effect sms.send-code)  @subtask ST-CUS01-011-BE-01
-   * In plain words: read the outbox entry; decrypt the code with FieldCipher.decrypt.
-   * @dependencies FieldCipher.decrypt (ST-CUS01-003-BE-08); SmsTemplate.render (ST-CUS01-011-BE-04); TextMessagePort.send (ST-CUS01-011-BE-02); KeyServicePort.getKey (LLD-EPIC-PLT-01, ST-PLT01-008-BE-04); OutsideCallClient.call (LLD-EPIC-PLT-01, ST-PLT01-016-BE-01); OutboxDispatcher.dispatch (LLD-EPIC-PLT-01, ST-PLT01-006-BE-05); MaskedLogger.error (LLD-EPIC-PLT-01, ST-PLT01-011-BE-03)
-   */
-  handle(): void {
-    // TODO: 1 Read the outbox entry; decrypt the code with FieldCipher.decrypt.
-    // TODO: 2 SmsTemplate.render in the customer's language (wording suggested: programme name, the
-    //       six digits, the life in minutes).
-    // TODO: 3 TextMessagePort.send; the adapter reads the tenant's connector settings and keys from
-    //       the secret service (KeyServicePort.getKey), never from the repository, log or response and calls
-    //       the provider through OutsideCallClient.call (time limit, retry with growing waits, breaker).
-    // TODO: 4 On success mark done and clear the stored code.
-    // TODO: 5 On failure map to ProviderFailedException with no provider detail; the dispatcher
-    //       retries up to three times.
-    // TODO: 6 No code or provider text goes to a log (MaskedLogger).
+  /** Registers the job as the handler and the dead-letter handler of the effect sms.send-code. */
+  register(dispatcher: Pick<OutboxDispatcher, 'register' | 'registerDeadLetter'>): void {
+    dispatcher.register(SMS_SEND_EFFECT, (payload, context) => this.handle(payload, context));
+    dispatcher.registerDeadLetter(SMS_SEND_EFFECT, (payload, context) => this.onDeadLetter(payload, context));
   }
 
-  /**
-   * @story US-CUS01-011  @contract none (outbox effect sms.send-code)  @subtask ST-CUS01-011-BE-01
-   * In plain words: after the third failure: OneTimeCodeRepository.markUnsent (so that no usable code exists that was never sent), SecurityEventEmitter.emit raises the alarm, the entry stays visible with ...
-   * @dependencies OneTimeCodeRepository.markUnsent (ST-CUS01-004-BE-09); SecurityEventEmitter.emit (LLD-EPIC-PLT-01, ST-PLT01-013-BE-01); OutboxEntryRepository.markFailed (LLD-EPIC-PLT-01, ST-PLT01-006-BE-04); RetryPolicy.canRetry (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04)
-   */
-  onDeadLetter(): void {
-    // TODO: After the third failure: OneTimeCodeRepository.markUnsent (so that no usable code exists
-    //       that was never sent), SecurityEventEmitter.emit raises the alarm, the entry stays visible with
-    //       the attempts.
+  async handle(payload: Record<string, unknown>, context: EffectContext): Promise<void> {
+    const { tenantId } = context ?? {};
+    const p = this.read(payload);
+    if (!text(tenantId)) throw new Error('SmsSendJob.handle: the entry has no tenant');
+    try {
+      const code = await this.deps.cipher.decrypt(p.codeEncrypted, 'otc.code');
+      const to = await this.deps.cipher.decrypt(p.mobileEncrypted, 'customer.mobile');
+      const body = this.deps.template.render({ language: p.language, programmeName: this.deps.settings.programmeName, code, lifeMinutes: this.deps.settings.lifeMinutes });
+      await this.deps.port.send({ tenantId, to, text: body });
+    } catch (error) {
+      this.deps.logger.error('text message send failed', { effect: SMS_SEND_EFFECT, tenant: tenantId });
+      throw new ProviderFailedException(error);
+    }
+  }
+
+  async onDeadLetter(payload: Record<string, unknown>, context: EffectContext): Promise<void> {
+    const { tenantId } = context ?? {};
+    const p = this.read(payload);
+    if (!text(tenantId)) throw new Error('SmsSendJob.onDeadLetter: the entry has no tenant');
+    this.deps.events.emit(SMS_DEAD_LETTER_EVENT, { tenant: tenantId });
+    this.deps.logger.error('text message given up', { effect: SMS_SEND_EFFECT, tenant: tenantId });
+    await this.deps.codes.markUnsent(tenantId, p.codeRecordId);
+  }
+
+  private read(payload: Record<string, unknown>): SendCodePayload {
+    const { codeRecordId, codeEncrypted, mobileEncrypted, language } = payload ?? {};
+    if (!text(codeRecordId) || !text(codeEncrypted) || !text(mobileEncrypted)) throw new Error('SmsSendJob: the entry payload is not complete');
+    return { codeRecordId, codeEncrypted, mobileEncrypted, ...(typeof language === 'string' ? { language } : {}) };
   }
 }

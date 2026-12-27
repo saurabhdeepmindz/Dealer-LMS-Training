@@ -20,9 +20,16 @@
 export interface DispatchableEntry {
   readonly effect: string;
   readonly payload: Record<string, unknown>;
+  /** The tenant of the entry, handed to the handler so it never has to read it from the payload. */
+  readonly tenant_id?: string;
 }
 
-export type EffectHandler = (payload: Record<string, unknown>) => Promise<void>;
+/** What a handler is told besides the payload: the tenant of the outbox entry. */
+export interface EffectContext {
+  readonly tenantId?: string;
+}
+
+export type EffectHandler = (payload: Record<string, unknown>, context: EffectContext) => Promise<void>;
 
 const EFFECT = /^[a-z][a-z0-9_.-]{0,63}$/;
 
@@ -39,6 +46,7 @@ const EFFECT = /^[a-z][a-z0-9_.-]{0,63}$/;
  */
 export class OutboxDispatcher {
   private readonly handlers = new Map<string, EffectHandler>();
+  private readonly deadLetterHandlers = new Map<string, EffectHandler>();
 
   /** One handler per effect name (the library that owns the effect registers it at start). */
   register(effect: string, handler: EffectHandler): void {
@@ -51,6 +59,19 @@ export class OutboxDispatcher {
   async dispatch(entry: DispatchableEntry): Promise<void> {
     const handler = this.handlers.get(entry.effect);
     if (!handler) throw new Error(`Outbox dispatcher: no handler for ${entry.effect}`);
-    await handler(structuredClone(entry.payload));
+    await handler(structuredClone(entry.payload), { ...(entry.tenant_id ? { tenantId: entry.tenant_id } : {}) });
+  }
+
+  /** One dead-letter handler per effect name: it runs once, after the processor has given up on an entry of that effect. */
+  registerDeadLetter(effect: string, handler: EffectHandler): void {
+    if (!EFFECT.test(effect) || typeof handler !== 'function') throw new Error('Outbox dispatcher: a lower-case effect name and a handler function are needed');
+    if (this.deadLetterHandlers.has(effect)) throw new Error(`Outbox dispatcher: a dead-letter handler for ${effect} is already registered`);
+    this.deadLetterHandlers.set(effect, handler);
+  }
+
+  /** Hands a given-up entry to the dead-letter handler of its effect; an effect with no such handler does nothing. */
+  async deadLetter(entry: DispatchableEntry): Promise<void> {
+    const handler = this.deadLetterHandlers.get(entry.effect);
+    if (handler) await handler(structuredClone(entry.payload), { ...(entry.tenant_id ? { tenantId: entry.tenant_id } : {}) });
   }
 }

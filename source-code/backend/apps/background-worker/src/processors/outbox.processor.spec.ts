@@ -112,4 +112,31 @@ describe('OutboxProcessor.run', () => {
     }
     expect(JSON.stringify(events)).not.toMatch(/hunter2|smtp/);
   });
+
+  it('after the last try it gives the entry to the dead-letter handler of its effect, with the tenant', async () => {
+    const { repo, dispatcher, processor } = await make(entry('a'));
+    const seen: unknown[] = [];
+    dispatcher.register('mail.send', async () => { throw new Error('down'); });
+    dispatcher.registerDeadLetter('mail.send', async (p, context) => { seen.push([p, context]); });
+    for (let i = 0; i < 3; i += 1) {
+      repo.entries.get('a')!.next_attempt_at = NOW.toISOString();
+      await processor.run();
+    }
+    expect(repo.entries.get('a')?.status).toBe('failed');
+    expect(seen).toEqual([[{ to: 'a' }, { tenantId: 't-1' }]]);
+  });
+
+  it('a dead-letter handler that fails does not stop the run, and only a security event is raised', async () => {
+    const { repo, dispatcher, events, processor } = await make(entry('a'), entry('b'));
+    dispatcher.register('mail.send', async () => { throw new Error('down'); });
+    dispatcher.registerDeadLetter('mail.send', async () => { throw new Error('token=secret-1234'); });
+    let last = { claimed: 0, done: 0, retried: 0, gaveUp: 0 };
+    for (let i = 0; i < 3; i += 1) {
+      for (const id of ['a', 'b']) repo.entries.get(id)!.next_attempt_at = NOW.toISOString();
+      last = await processor.run();
+    }
+    expect(last.gaveUp).toBe(2);
+    expect(events.filter((e) => e.kind === 'outbox_dead_letter_failed')).toHaveLength(2);
+    expect(JSON.stringify(events)).not.toMatch(/secret-1234/);
+  });
 });
