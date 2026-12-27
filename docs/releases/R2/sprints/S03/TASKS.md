@@ -333,12 +333,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-008-secrets-and-tokens.security.spec.ts; both fail with 'not built' (red); log in test-results/security/task36-placeholders-red.log
 
-- [ ] Task 37: Build SecureRandom in secure-random.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-01]
+- [x] Task 37: Build SecureRandom in secure-random.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-01]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-02 (AC-SEC-PLT-12)
   - Tests first: TC-PLT01-008-S02; unit test secure-random.service.spec.ts beside the class
   - Files: backend/libs/common/src/services/secure-random.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/secure-random.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecureRandom built in libs/common/src/services/secure-random.service.ts with its spec (11 tests green, TC-PLT01-008-S02 unit part); node:crypto only, no new package; @status built; gate in test-results/security/task37-security-gate.md
 
 - [ ] Task 38: Build PasswordHasher in password-hasher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-02]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)

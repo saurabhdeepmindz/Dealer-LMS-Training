@@ -16,3 +16,5 @@ export { LogMasker } from './services/log-masker.service.js';
 export { BaseException } from './errors/base.exception.js';
 export type { FieldIssue, StandardErrorBody } from './errors/base.exception.js';
 export { HashingFailedException } from './errors/hashing-failed.exception.js';
+export { SecureRandom } from './services/secure-random.service.js';
+export type { RandomSource } from './services/secure-random.service.js';
