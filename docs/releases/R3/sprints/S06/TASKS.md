@@ -383,12 +383,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/registration.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
 
-- [ ] Task 46: Extend TenancyProbe in tenancy-probe.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-15]
+- [x] Task 46: Extend TenancyProbe in tenancy-probe.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-15]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test tenancy-probe.spec.ts beside the class
   - Files: source-code/backend/tests/tenancy/tenancy-probe.ts; spec source-code/backend/tests/tenancy/tenancy-probe.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/tests/tenancy/tenancy-probe.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - TenancyProbe extended: option to skip the unit probes, the list of the five tables, and a probe resource for four of them (one_time_code follows with its repository, Task 53); 8 tests; red run first in jest/task46-tenancy-probe-customer-red.log; gate in test-results/security/task46-security-gate.md
 
 - [ ] Task 47: Build RegistrationController in registration.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-003-BE-01]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-01, AC-US-CUS01-003-02, AC-US-CUS01-003-03, AC-US-CUS01-003-04, AC-US-CUS01-003-05, AC-US-CUS01-003-06, AC-US-CUS01-003-07, AC-US-CUS01-003-08, AC-US-CUS01-003-11

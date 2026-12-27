@@ -57,7 +57,8 @@ const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== 
  * @dependencies none (framework only)
  */
 export class TenancyProbe {
-  constructor(private readonly runAs: RunAs) {}
+  /** `unitProbes: false` skips the other-unit probes, for tables that belong to the tenant as a whole (customers, registrations, consent). */
+  constructor(private readonly runAs: RunAs, private readonly options: { readonly unitProbes?: boolean } = {}) {}
 
   /** For each resource: another tenant and another unit of the same tenant must not get the record by its id. Returns what leaked. */
   async crossTenantRead(resources: readonly ProbeResource[], owner: ProbeScope, otherTenant: ProbeScope): Promise<ProbeFinding[]> {
@@ -67,7 +68,7 @@ export class TenancyProbe {
       const id = await this.runAs(owner, () => r.plant(owner));
       if ((await this.runAs(owner, () => r.read(id))) === undefined) findings.push({ resource: r.name, probe: 'owner-cannot-read' });
       if ((await this.runAs(otherTenant, () => r.read(id))) !== undefined) findings.push({ resource: r.name, probe: 'other-tenant-read' });
-      if ((await this.runAs({ ...owner, unitId: `${owner.unitId}-other` }, () => r.read(id))) !== undefined) findings.push({ resource: r.name, probe: 'other-unit-read' });
+      if (this.options.unitProbes !== false && (await this.runAs({ ...owner, unitId: `${owner.unitId}-other` }, () => r.read(id))) !== undefined) findings.push({ resource: r.name, probe: 'other-unit-read' });
     }
     return findings;
   }
@@ -81,6 +82,7 @@ export class TenancyProbe {
       const before = await r.value(id);
       const changedByTenant = await this.runAs(otherTenant, () => r.write(id));
       if (changedByTenant || (await r.value(id)) !== before) findings.push({ resource: r.name, probe: 'other-tenant-write' });
+      if (this.options.unitProbes === false) continue;
       const id2 = await this.runAs(owner, () => r.plant(owner));
       const before2 = await r.value(id2);
       const changedByUnit = await this.runAs({ ...owner, unitId: `${owner.unitId}-other` }, () => r.write(id2));
@@ -100,3 +102,6 @@ export class TenancyProbe {
     if (owner.tenantId === other.tenantId) throw new Error('TenancyProbe: the other caller must be of a different tenant');
   }
 }
+
+/** The tenant-owned tables of EPIC-CUS-01 that the probe walks (their resources are in customer-tables.probe.ts). */
+export const CUSTOMER_PROBE_TABLES: readonly string[] = Object.freeze(['registration', 'customer', 'one_time_code', 'consent_notice', 'consent_record']);
