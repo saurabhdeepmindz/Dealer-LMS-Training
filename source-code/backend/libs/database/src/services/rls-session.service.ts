@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/services/rls-session.service.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-001-BE-11
  * @story   US-PLT01-001
  * @contract none
@@ -16,7 +16,18 @@
  * RlsSession: bind. Guarded request: who may do what, and one tenant never sees another. In plain words: Used inside TransactionHelper; epics do not call it.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+/** The part of a database transaction that RlsSession needs. */
+export interface SqlTransaction {
+  raw(sql: string, bindings: readonly unknown[]): Promise<unknown>;
+}
+
+/** What RlsSession needs from TenantContext (structural). */
+export interface ScopeReader {
+  requireTenant(): string;
+  current(): { tenantId: string; unitId?: string } | undefined;
+}
+
+const BIND_SQL = "select set_config('app.tenant_id', ?, true), set_config('app.unit_id', ?, true)";
 
 /**
  * RlsSession: bind. Guarded request: who may do what, and one tenant never sees another.
@@ -30,17 +41,15 @@
  * @dependencies TenantContext.current
  */
 export class RlsSession {
+  constructor(private readonly scope: ScopeReader) {}
+
   /**
-   * RlsSession.bind: bind of RlsSession.
-   * In plain words: bind of RlsSession.
-   *
-   * @story    US-PLT01-001
-   * @subtask  ST-PLT01-001-BE-11
-   * @contract none
-   * @ac       AC-US-PLT01-001-02
-   * @dependencies TenantContext.current
+   * Call at the start of each transaction. The tenant and unit are set for this transaction only (is_local = true),
+   * from the request scope, as bindings; a query that forgot the tenant condition still meets the row-level policy.
    */
-  bind(): unknown {
-    // TODO: 1 At the start of each transaction set the tenant (and unit) in the database session so the row-level policy applies even to a query that forgot forTenant.
+  async bind(trx: SqlTransaction): Promise<void> {
+    const tenantId = this.scope.requireTenant();
+    const unitId = this.scope.current()?.unitId ?? '';
+    await trx.raw(BIND_SQL, [tenantId, unitId]);
   }
 }
