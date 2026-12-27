@@ -217,12 +217,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/consent-withdraw.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
 
-- [ ] Task 26: Build ConsentNoticeTransformer in consent-notice.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-04]
+- [x] Task 26: Build ConsentNoticeTransformer in consent-notice.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-04]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test consent-notice.transformer.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/transformer/consent-notice.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/consent-notice.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/consent-notice.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConsentNoticeTransformer built with 2 tests; red run first in jest/task26-consent-notice-transformer-red.log; gate in test-results/security/task26-security-gate.md
 
 - [ ] Task 27: Build ConsentChoicesTransformer in consent-choices.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-05]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-09
