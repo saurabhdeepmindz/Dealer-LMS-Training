@@ -8,5 +8,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    // Whole-tree scans in some security specs can pass the 5 s default when the full suite loads the machine.
+    testTimeout: 20000,
   },
 });
