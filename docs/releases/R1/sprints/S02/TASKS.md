@@ -196,12 +196,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
 
 ## US-PLT01-015 · The build pipeline stops insecure code, vulnerable dependencies and unreviewed releases
 
-- [ ] Task 22: Write the placeholder of each security test of the story (TC-PLT01-015-S01, TC-PLT01-015-S02, TC-PLT01-015-S03, TC-PLT01-015-S04, TC-PLT01-015-S05, TC-PLT01-015-S06, TC-PLT01-015-S07) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-015-IN-10, step 0]
+- [x] Task 22: Write the placeholder of each security test of the story (TC-PLT01-015-S01, TC-PLT01-015-S02, TC-PLT01-015-S03, TC-PLT01-015-S04, TC-PLT01-015-S05, TC-PLT01-015-S06, TC-PLT01-015-S07) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-015-IN-10, step 0]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-01, AC-US-PLT01-015-02, AC-US-PLT01-015-03, AC-US-PLT01-015-04, AC-US-PLT01-015-05, AC-US-PLT01-015-06, AC-US-PLT01-015-07
   - Tests first: TC-PLT01-015-S01, TC-PLT01-015-S02, TC-PLT01-015-S03, TC-PLT01-015-S04, TC-PLT01-015-S05, TC-PLT01-015-S06, TC-PLT01-015-S07 (placeholders)
   - Files: the security test file of the story under `source-code/backend/tests/api/` (as in S01: `plt01-015-<topic>.security.spec.ts`)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-015-pipeline-gates.security.spec.ts; all seven fail with 'not built' (red); log in test-results/security/task22-placeholders-red.log. The default suite is red from here until the 015 cards are built; the structure check passes.
 
 - [ ] Task 23: Build SecretScanRules in .gitleaks.toml (write the test first, then the code) (P0)  [ST-PLT01-015-IN-02]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-01 (AC-SEC-PLT-09)
