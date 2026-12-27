@@ -401,13 +401,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - HashingFailedException built in libs/common/src/errors/hashing-failed.exception.ts with its spec (3 tests green, TC-PLT01-008-S01 unit part); taken before Task 38 (PasswordHasher throws it); @status built; gate in test-results/security/task44-security-gate.md
 
-- [ ] Task 45: Build CreateCredentialMigration in YYYYMMDDHHmm_create_credential.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-09]
+- [x] Task 45: Build CreateCredentialMigration in YYYYMMDDHHmm_create_credential.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-09]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)
   - Tests first: TC-PLT01-008-S01; unit test YYYYMMDDHHmm_create_credential.spec.ts beside the class
   - Files: backend/migrations/YYYYMMDDHHmm_create_credential.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_credential.ts
   - Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CreateCredentialMigration built in migrations/YYYYMMDDHHmm_create_credential.ts with its spec (6 tests green, TC-PLT01-008-S01 unit part); SQL checked as text, no database run; @status built; gate in test-results/security/task45-security-gate.md
 
 - [ ] Task 46: Build SemgrepRandomRules in random-rules.yml (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-008-IN-01]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-02 (AC-SEC-PLT-12)

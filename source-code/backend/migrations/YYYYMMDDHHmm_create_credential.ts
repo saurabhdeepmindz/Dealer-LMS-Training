@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_credential.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-008-BE-09
  * @story   US-PLT01-008
  * @contract none
@@ -16,7 +16,8 @@
  * CreateCredentialMigration: up, down. Secrets: salted hashes and secure random. In plain words: Creates the database table for credential (up) and removes it again (down).
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { TenantPolicyBuilder } from '@libs/database';
+import type { StatementRunner } from '@libs/database';
 
 /**
  * CreateCredentialMigration: up, down. Secrets: salted hashes and secure random.
@@ -30,32 +31,27 @@
  * @dependencies TenantPolicyBuilder.apply
  */
 export class CreateCredentialMigration {
-  /**
-   * CreateCredentialMigration.up: up of CreateCredentialMigration.
-   * In plain words: up of CreateCredentialMigration.
-   *
-   * @story    US-PLT01-008
-   * @subtask  ST-PLT01-008-BE-09
-   * @contract none
-   * @ac       AC-US-PLT01-008-01
-   * @dependencies TenantPolicyBuilder.apply
-   */
-  up(): unknown {
-    // TODO: 1 Create table credential (owner libs/identity): id, tenant_id, owner_id, kind, hash, algorithm, created_at. Rule: Password and token hashes only; never the original
-    // TODO: 2 Add the tenant row-level policy with TenantPolicyBuilder.apply for credential when it has a tenant column.
-    // TODO: 3 Make AC-SEC-PLT-08 true: Given the database after a password or token is saved, when the stored value is read, then it is a salted hash, never the original.
+  /** Creates the table (a hash column only), the index for the newest-credential lookup, and the tenant row-level policy. */
+  async up(db: StatementRunner): Promise<void> {
+    await db.raw(`CREATE TABLE credential (
+  id uuid PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  owner_id uuid NOT NULL,
+  kind varchar(16) NOT NULL CHECK (kind IN ('password', 'token')),
+  hash varchar(512) NOT NULL,
+  algorithm varchar(16) NOT NULL CHECK (algorithm IN ('argon2id', 'hmac-sha256')),
+  created_at timestamptz NOT NULL DEFAULT now()
+)`);
+    await db.raw('CREATE INDEX credential_owner ON credential (tenant_id, owner_id, kind, created_at)');
+    await TenantPolicyBuilder.apply(db, 'credential');
   }
 
-  /**
-   * CreateCredentialMigration.down: down of CreateCredentialMigration.
-   * In plain words: down of CreateCredentialMigration.
-   *
-   * @story    US-PLT01-008
-   * @subtask  ST-PLT01-008-BE-09
-   * @contract none
-   * @ac       AC-US-PLT01-008-01
-   */
-  down(): unknown {
-    // TODO: 1 Drop table credential (the reverse of up, in the reverse order).
+  /** The reverse of up, in the reverse order. */
+  async down(db: StatementRunner): Promise<void> {
+    await TenantPolicyBuilder.remove(db, 'credential');
+    await db.raw('DROP TABLE IF EXISTS credential');
   }
 }
+
+export const up = (db: StatementRunner): Promise<void> => new CreateCredentialMigration().up(db);
+export const down = (db: StatementRunner): Promise<void> => new CreateCredentialMigration().down(db);
