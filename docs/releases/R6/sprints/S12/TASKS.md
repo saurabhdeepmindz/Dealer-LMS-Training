@@ -268,13 +268,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - MenuRoute built; 4 tests green
 
 
-- [ ] Task 27: Build useSession in useSession.ts (write the test first, then the code) (P0)  [ST-CUS02-008-FE-04]
+- [x] Task 27: Build useSession in useSession.ts (write the test first, then the code) (P0)  [ST-CUS02-008-FE-04]
   - Story / criterion: US-CUS02-008 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): loading, success and each error state. No case id of its own: it carries US-CUS02-008.
   - Files: source-code/frontend/src/features/auth/hooks/useSession.ts; spec source-code/frontend/tests/unit/cus02/use-session.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/features/auth/hooks/useSession.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-21-are-you-still-there.html; UX-CUS-21-main, UX-CUS-21-counter-in-the-last-5-seconds-red, UX-CUS-21-hindi-text); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - useSession built; 8 tests green
+
 
 - [ ] Task 28: Build useIdleTimer in useIdleTimer.ts (write the test first, then the code) (P0)  [ST-CUS02-008-FE-03]
   - Story / criterion: US-CUS02-008 / AC-US-CUS02-008-12
