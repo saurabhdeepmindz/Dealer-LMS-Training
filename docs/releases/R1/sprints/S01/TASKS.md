@@ -13,12 +13,14 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
 ## US-PLT01-011 · Platform keeps sensitive values out of responses and logs and never leaks failure detail
   - Completed: 2026-12-27 - npm test, npm run test:e2e and lint:structure all green (1 + 1 tests, 0 structure violations); results in test-results/regression/2026-12-27_baseline/
 
-- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-011-IN-01, step 0]
+- [x] Task 1: Write the placeholder of each security test of the story (TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-011-IN-01, step 0]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01, AC-US-PLT01-011-02, AC-US-PLT01-011-03, AC-US-PLT01-011-04
   - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04 (placeholders)
   - Files: the security test files named in the closer card ST-PLT01-011-IN-01 (under `source-code/backend`)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-011-sensitive-values.security.spec.ts; all four fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until Tasks 2 to 25 build the story; the structure check still passes.
+
 - [ ] Task 2: Build SensitiveFieldList in sensitive-fields.constant.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-01]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10)
   - Tests first: TC-PLT01-011-S01 · sensitive-fields.constant.spec.ts
