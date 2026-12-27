@@ -225,13 +225,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentNoticeTransformer built with 2 tests; red run first in jest/task26-consent-notice-transformer-red.log; gate in test-results/security/task26-security-gate.md
 
-- [ ] Task 27: Build ConsentChoicesTransformer in consent-choices.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-05]
+- [x] Task 27: Build ConsentChoicesTransformer in consent-choices.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-05]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-09
   - Tests first: TC-CUS01-002-S04; unit test consent-choices.transformer.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/transformer/consent-choices.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/consent-choices.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/consent-choices.transformer.ts
   - Security: A02 · AC-SEC-CUS-03-04 · reuse ResponseMapper.map · test TC-CUS01-002-S04
   - Acceptance: Every test of this card passes (TC-CUS01-002-S04). The security test TC-CUS01-002-S04 of AC-SEC-CUS-03-04 passes, and `@owasp A02 AC-SEC-CUS-03-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConsentChoicesTransformer built with 2 tests (TC-CUS01-002-S04 unit part); red run first in jest/task27-consent-choices-transformer-red.log; gate in test-results/security/task27-security-gate.md
 
 - [ ] Task 28: Build ConsentService in consent.service.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-06]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-01, AC-US-CUS01-002-02, AC-US-CUS01-002-03, AC-US-CUS01-002-04, AC-US-CUS01-002-05, AC-US-CUS01-002-07, AC-US-CUS01-002-08
