@@ -222,12 +222,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LessonOpenApiSpec built over API-PRG-03: happy case, each refusal and the no-personal-data check (6 tests); red run first (skeleton, no tests) in jest/task25-lesson-open-api-red.log; red run first in jest/task25-lesson-open-api-red.log; gate in test-results/security/task25-security-gate.md
 
-- [ ] Task 26: Build StageCompletionApiSpec in stage-completion.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-006-IN-01]
+- [x] Task 26: Build StageCompletionApiSpec in stage-completion.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-006-IN-01]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own; the P cases of the story are written in the controller task)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. It walks the happy case of API-PRG-06 and each refusal (no token 401, no right 403, not complete 409, other tenant 404, bad input 422) and checks that no mobile number, name or internal id appears in any answer.
   - Files: source-code/backend/tests/api/stage-completion.api.spec.ts (the spec is the file itself; shared helper `tests/api/` world files as needed)
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/tests/api/stage-completion.api.spec.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - StageCompletionApiSpec built over API-PRG-06: happy case, each refusal and the no-personal-data check (6 tests); red run first (skeleton, no tests) in jest/task26-stage-completion-api-red.log; red run first in jest/task26-stage-completion-api-red.log; gate in test-results/security/task26-security-gate.md
 
 ## Closing
 
