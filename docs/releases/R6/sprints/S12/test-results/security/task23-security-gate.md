@@ -12,3 +12,5 @@
 | Semgrep | NOT run: needs a vendored rule set (decision L-38); hand check of the card's files for shell calls, string-built queries and raw markup done |
 
 Gate result: OK
+
+Correction written at the close (Task 31): the type-check row above was made by a helper call that did not run `tsc` on this machine. The real front-end `tsc --noEmit` was run in the closing regression and gave 0 errors for the whole front end (`regression/2026-12-28_closing/tsc-frontend.log`, empty).

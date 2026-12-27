@@ -45,7 +45,7 @@ describe('TC-CUS03-007-J04 and TC-CUS03-007-J08: in the MVP the later-phase modu
   });
 });
 
-describe('TC-CUS03-007-J01, J02 and J03: a module the tenant switched on is offered, as the tenant supplied it', () => {
+describe('TC-CUS03-007-J01, TC-CUS03-007-J02 and TC-CUS03-007-J03: a module the tenant switched on is offered, as the tenant supplied it', () => {
   it('J01 hazard scenarios on: the module comes with its clip address and the answers to choose from', async () => {
     const { policy } = build(['hazard_scenarios']);
     const out = await policy.filterOn('t1', [HAZARD, REACTION]);
@@ -66,7 +66,7 @@ describe('TC-CUS03-007-J01, J02 and J03: a module the tenant switched on is offe
   });
 });
 
-describe('TC-CUS03-007-J05, J06 and J07: the reaction-time test keeps nothing and judges nothing', () => {
+describe('TC-CUS03-007-J05, TC-CUS03-007-J06 and TC-CUS03-007-J07: the reaction-time test keeps nothing and judges nothing', () => {
   it('J05 reaction time on: the module is offered with no clip and no stored answer, so the measuring stays in the browser', async () => {
     const { policy } = build(['reaction_time']);
     expect(await policy.filterOn('t1', [REACTION])).toEqual([REACTION]);

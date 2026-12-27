@@ -63,7 +63,7 @@ const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const view = (k: ReturnType<typeof kiosk>, l: 'en' | 'hi' = 'en', child = 'LESSON-TIP') =>
   renderToStaticMarkup(<IdleGuardView idle={k.timer.snapshot()} onStay={() => undefined} onExit={() => undefined} store={new LanguageStore(mem(), l)}><main>{child}</main></IdleGuardView>);
 
-describe('Notice after quiet time (TC-CUS02-008-J01 TC-CUS02-008-E01, J02 E02)', () => {
+describe('Notice after quiet time (TC-CUS02-008-J01 TC-CUS02-008-E01 TC-CUS02-008-J02 TC-CUS02-008-E02)', () => {
   it('after 90 seconds the notice shows over a dimmed copy and the screen under it is hidden from the reader', async () => {
     const k = kiosk();
     await k.open();
@@ -109,7 +109,7 @@ describe('I am still here (TC-CUS02-008-J03 TC-CUS02-008-E03)', () => {
   });
 });
 
-describe('Exit session and the counter at zero (TC-CUS02-008-J04 J05 J11, E04 E05 E11)', () => {
+describe('Exit session and the counter at zero (TC-CUS02-008-J04 TC-CUS02-008-J05 TC-CUS02-008-J11 TC-CUS02-008-E04 TC-CUS02-008-E05 TC-CUS02-008-E11)', () => {
   it('Exit session saves first, ends the session once, and opens Session ended', async () => {
     const k = kiosk();
     await k.open();
