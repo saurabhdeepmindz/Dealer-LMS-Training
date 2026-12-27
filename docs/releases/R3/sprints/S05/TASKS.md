@@ -115,12 +115,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-42), and `@owasp A07 AC-SEC-PLT-42` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - NeutralAnswerPolicy built in libs/identity/src/policies with its spec (TC-PLT01-009-S03 unit part, 15 tests); requests limited by identifier and by source through CachePort (the identifier only as a hash), the same answer text and the same time (minimum duration) for a known and an unknown account, the same 429 body at the limit, a counter that cannot be read refuses; red run first in jest/task12-neutral-answer-policy-red.log; @status built, @owasp A07 AC-SEC-PLT-42; gate in test-results/security/task12-security-gate.md
 
-- [ ] Task 13: Build AccountLockedException in account-locked.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-12]
+- [x] Task 13: Build AccountLockedException in account-locked.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-12]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
   - Tests first: TC-PLT01-009-S01; unit test account-locked.exception.spec.ts beside the class
   - Files: backend/libs/identity/src/errors/account-locked.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/errors/account-locked.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AccountLockedException built in libs/identity/src/errors with its spec (TC-PLT01-009-S01 unit part, 3 tests); standard error body, status 423, fixed message, no account name, time or cause in the body; red run first in jest/task13-account-locked-exception-red.log; @status built; gate in test-results/security/task13-security-gate.md
 
 - [ ] Task 14: Build CreateStaffSignInTablesMigration in YYYYMMDDHHmm_create_staff_sign_in_tables.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-13]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01, AC-US-PLT01-009-02, AC-US-PLT01-009-05 (AC-SEC-PLT-39, AC-SEC-PLT-40, AC-SEC-PLT-45)
