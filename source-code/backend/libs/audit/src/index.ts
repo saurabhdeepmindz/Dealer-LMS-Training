@@ -19,3 +19,5 @@ export { AuditChainHasher, GENESIS_HASH } from './services/audit-chain-hasher.se
 export type { ChainFields, ChainKeyProvider } from './services/audit-chain-hasher.service.js';
 export { AuditEntryRepository, DatabaseAuditEntryRepository, InMemoryAuditEntryRepository } from './repositories/audit-entry/index.js';
 export type { AuditRange } from './repositories/audit-entry/index.js';
+export { AuditContextBuilder } from './services/audit-context-builder.service.js';
+export type { AuditContext, RequestCaller } from './services/audit-context-builder.service.js';
