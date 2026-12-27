@@ -81,3 +81,4 @@ export type { PublicRequestInput, PublicRouteLine, PublicTenant } from './servic
 export { MobileLookupHasher, MOBILE_LOOKUP_KEY } from './services/mobile-lookup-hasher.service.js';
 export { Registration, REGISTRATION_STATUSES } from './models/registration.model.js';
 export type { DeviceKind, RegistrationRow, RegistrationStatus } from './models/registration.model.js';
+export { RegistrationRepository, DatabaseRegistrationRepository, InMemoryRegistrationRepository } from './repositories/registration/index.js';
