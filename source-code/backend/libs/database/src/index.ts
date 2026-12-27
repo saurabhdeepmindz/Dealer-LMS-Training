@@ -12,3 +12,5 @@
  * @status  skeleton
  */
 export {};
+export { TenantContext } from './tenant-context.js';
+export type { TenantScope } from './tenant-context.js';

@@ -72,12 +72,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/interceptors/tenant-context.interceptor.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 8: Build TenantContext in tenant-context.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-09]
+- [x] Task 8: Build TenantContext in tenant-context.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-09]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
   - Tests first: TC-PLT01-001-S02; unit test tenant-context.spec.ts beside the class
   - Files: backend/libs/database/src/tenant-context.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/tenant-context.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantContext built in libs/database/src/tenant-context.ts with its spec (7 tests green, TC-PLT01-001-S02 unit part); taken before Task 7 (the interceptor runs inside it); @status built; gate in test-results/security/task8-security-gate.md
 
 - [ ] Task 9: Build BaseModel in base.model.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-10]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
