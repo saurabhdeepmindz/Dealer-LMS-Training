@@ -78,8 +78,8 @@ describe('US-PLT01-001 security tests', () => {
     const unmarked = () => {};
     await expect(w.guard.canActivate(ctxOf(unmarked, call('tok-1', 'GET', '/secret')))).rejects.toBeInstanceOf(AccessDeniedException);
 
-    // Only the written public list opens a route; the list in config is empty on purpose.
-    expect(PublicRoutes).toEqual([]);
+    // Only the written public list opens a route; the foundation adds no line to the list in config (the only lines are the five public customer routes of EPIC-CUS-01).
+    expect(PublicRoutes.filter((r) => !r.path.startsWith('/api/customer/v1/auth/'))).toEqual([]);
     expect(Object.isFrozen(PublicRoutes)).toBe(true);
     await expect(w.guard.canActivate(ctxOf(unmarked, { method: 'GET', url: '/health', headers: {} }))).resolves.toBe(true);
     await expect(w.guard.canActivate(ctxOf(unmarked, { method: 'GET', url: '/health/../orders', headers: {} }))).rejects.toBeInstanceOf(SessionExpiredException);

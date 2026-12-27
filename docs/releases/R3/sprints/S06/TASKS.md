@@ -121,13 +121,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - EntryTransformer built with 4 tests (answer of API-AUTH-09 through ResponseMapper); red run first in jest/task13-entry-transformer-red.log; gate in test-results/security/task13-security-gate.md
 
-- [ ] Task 14: Build EntryController in entry.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-001-BE-01]
+- [x] Task 14: Build EntryController in entry.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-001-BE-01]
   - Story / criterion: US-CUS01-001 / AC-US-CUS01-001-01, AC-US-CUS01-001-02, AC-US-CUS01-001-03, AC-US-CUS01-001-04
   - Tests first: TC-CUS01-001-C09, TC-CUS01-001-P01, TC-CUS01-001-P02, TC-CUS01-001-P03, TC-CUS01-001-S01; unit test entry.controller.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/controllers/identity/entry.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/identity/entry.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/controllers/identity/entry.controller.ts
   - Security: A01 · AC-SEC-CUS-01-01 · reuse PublicRouteList.isPublic · test TC-CUS01-001-S01
   - Acceptance: Every test of this card passes (TC-CUS01-001-C09, TC-CUS01-001-P01, TC-CUS01-001-P02, TC-CUS01-001-P03, TC-CUS01-001-S01). The security test TC-CUS01-001-S01 of AC-SEC-CUS-01-01 passes, and `@owasp A01 AC-SEC-CUS-01-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - EntryController built with its test pack: P01 to P03, C09 and S01 in the controller spec; the placeholders S01 to S03 are now real (TC-CUS01-001-S01 to S03 pass over HTTP); the old S01 of the platform keeps its name and now says the foundation adds no public line (see DECISIONS-LOG); red run first in jest/task14-entry-controller-red.log; gate in test-results/security/task14-security-gate.md
 
 - [ ] Task 15: Write the placeholder of each security test of the story (TC-CUS01-002-S01, TC-CUS01-002-S02, TC-CUS01-002-S03, TC-CUS01-002-S04, TC-CUS01-002-S05, TC-CUS01-002-S06) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-002-BE-01, step 0]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-01, AC-US-CUS01-002-02, AC-US-CUS01-002-03, AC-US-CUS01-002-04, AC-US-CUS01-002-05, AC-US-CUS01-002-06, AC-US-CUS01-002-07, AC-US-CUS01-002-08, AC-US-CUS01-002-09, AC-US-CUS01-002-10, AC-US-CUS01-002-11
