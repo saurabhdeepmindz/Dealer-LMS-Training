@@ -182,12 +182,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - InMemoryTenantMinimumSetReader built in libs/reports/src/ports with its spec (TC-PLT02-003-C02 contract check against the port, 8 tests); seed and failNext, copies out, a new tenant starts with nothing set up, reads are recorded and change nothing; red run first in jest/task20-in-memory-tenant-minimum-set-reader-red.log; @status built; gate in test-results/security/task20-security-gate.md
 
-- [ ] Task 21: Build InMemoryTenantResolver in tenant-resolver.fakes.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-09]
+- [x] Task 21: Build InMemoryTenantResolver in tenant-resolver.fakes.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-09]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-03, AC-US-PLT02-003-05 (supporting)
   - Tests first: unit test tenant-resolver.fakes.spec.ts: the stand-in answers as the port says and can be told what to return (seed, failNext)
   - Files: backend/libs/tenants/src/ports/tenant-resolver.fakes.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/tenants/src/ports/tenant-resolver.fakes.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - InMemoryTenantResolver built in libs/tenants/src/ports with its spec (9 tests); seed, failNext, a host name matched whatever its case, port or trailing dot, null for anything unknown, copies out, checked with the contract functions of the port; red run first in jest/task21-in-memory-tenant-resolver-red.log; @status built; gate in test-results/security/task21-security-gate.md
 
 - [ ] Task 22: Build MinimumSetPolicy in minimum-set.policy.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-03]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02, AC-US-PLT02-003-03 (supporting)
