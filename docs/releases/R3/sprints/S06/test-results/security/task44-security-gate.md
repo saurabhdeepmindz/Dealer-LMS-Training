@@ -1,0 +1,11 @@
+# Security gate, Task 44 (register-dto)
+
+| Check | Result |
+|---|---|
+| Unit and security tests of the card | 11 passed (11) (vitest exit 0; log `jest/task44-register-dto.log`; red run before the code in `jest/task44-register-dto-red.log`) |
+| Control check | A03: a name or number with markup, line breaks or an unlisted field is refused by name before any work starts; plain text such as an apostrophe is kept as text |
+| `npm audit --omit=dev` | found 0 vulnerabilities |
+| Type check (`tsc --noEmit`) on the card's files | 0 error(s) in the card's files (0 in the whole project, all in skeletons not yet built) |
+| Structure check (`lint:structure`) | Structure check: PASS |
+| Secrets scan | no secret in the new files (test values are fake); hand check flags: none |
+| Semgrep | NOT run: needs a vendored rule set (decision L-38); hand check of the card's files for shell calls, string-built SQL and eval |

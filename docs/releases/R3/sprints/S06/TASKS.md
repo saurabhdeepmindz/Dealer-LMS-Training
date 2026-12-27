@@ -368,13 +368,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SensitiveFieldList extended (CustomerSensitiveFields joined to the platform list) with 4 tests; red run first in jest/task43-sensitive-field-list-red.log; gate in test-results/security/task43-security-gate.md
 
-- [ ] Task 44: Build RegisterDto in register.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-02]
+- [x] Task 44: Build RegisterDto in register.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-02]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-09
   - Tests first: TC-CUS01-003-S01; unit test register.dto.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/dtos/identity/register.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/identity/register.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/register.dto.ts
   - Security: A03 · AC-SEC-CUS-02-01 · reuse StrictValidationPipe.transform · test TC-CUS01-003-S01
   - Acceptance: Every test of this card passes (TC-CUS01-003-S01). The security test TC-CUS01-003-S01 of AC-SEC-CUS-02-01 passes, and `@owasp A03 AC-SEC-CUS-02-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - RegisterDto built with 12 tests (TC-CUS01-003-S01 unit part); red run first in jest/task44-register-dto-red.log; gate in test-results/security/task44-security-gate.md
 
 - [ ] Task 45: Build RegistrationTransformer in registration.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-03]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
