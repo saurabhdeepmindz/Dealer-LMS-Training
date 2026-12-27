@@ -318,12 +318,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - PublicTenantResolver built with 11 tests; red run first in jest/task37-public-tenant-resolver-red.log; gate in test-results/security/task37-security-gate.md
 
-- [ ] Task 38: Build MobileLookupHasher in mobile-lookup-hasher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-07]
+- [x] Task 38: Build MobileLookupHasher in mobile-lookup-hasher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-07]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test mobile-lookup-hasher.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/mobile-lookup-hasher.service.ts; spec source-code/backend/libs/identity/src/services/mobile-lookup-hasher.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/mobile-lookup-hasher.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - MobileLookupHasher built with 6 tests; red run first in jest/task38-mobile-lookup-hasher-red.log; gate in test-results/security/task38-security-gate.md
 
 - [ ] Task 39: Build FieldCipher in field-cipher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-08]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-10
