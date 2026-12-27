@@ -230,12 +230,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-23), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ThreatNoteTemplate built in docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md (written from the pseudo-code at the path the card names; the copy tool does not copy .md files) with its spec tests/docs/threat-note-template.md.spec.ts (6 tests green, TC-PLT01-005-S03 unit part); @status built; gate in test-results/security/task25-security-gate.md
 
-- [ ] Task 26: Build ThreatNoteCheck in check-threat-notes.cjs (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-005-IN-02]
+- [x] Task 26: Build ThreatNoteCheck in check-threat-notes.cjs (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-005-IN-02]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-03 (AC-SEC-PLT-23)
   - Tests first: TC-PLT01-005-S03; evidence is the pipeline or configuration check named in the story test plan, saved as a report; this card also writes the placeholders of all security tests of the story first
   - Files: scripts/security-gates/check-threat-notes.cjs
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/check-threat-notes.cjs
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ThreatNoteCheck built in source-code/backend/scripts/security-gates/check-threat-notes.cjs (written from the pseudo-code at the path the card names) with its spec (12 tests green) and the three security tests of US-PLT01-005 made real in tests/api/plt01-005-status-and-repeat.security.spec.ts (S01 to S03 green, 3 tests); log security/plt01-005-S01-S03-green.log; @status built; gate in test-results/security/task26-security-gate.md
 
 
 ## US-PLT01-006 · Platform keeps a multi-step action all-or-nothing and releases side effects only after commit
