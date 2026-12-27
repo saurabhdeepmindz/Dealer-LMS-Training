@@ -117,12 +117,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Security: A09 · AC-SEC-PLT-58 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S02
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-58), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - LogStoreConfig built in source-code/infra/terraform/log-store.tf with its spec (7 tests green; terraform validate/plan NOT run, no Terraform binary); @status built, @owasp A09 AC-SEC-PLT-58; gate in test-results/security/task13-security-gate.md
-- [ ] Task 14: Build AlarmRules in alarms.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-02]
+- [x] Task 14: Build AlarmRules in alarms.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-02]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
   - Tests first: TC-PLT01-013-S01
   - Files: infra/terraform/alarms.tf (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alarms.tf
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AlarmRules built in source-code/infra/terraform/alarms.tf with its spec (5 tests green; terraform validate/plan NOT run); @status built; gate in test-results/security/task14-security-gate.md
 - [ ] Task 15: Build AlertChannels in alert-channels.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-03]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
   - Tests first: TC-PLT01-013-S01
