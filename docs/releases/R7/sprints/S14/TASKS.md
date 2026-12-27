@@ -188,12 +188,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - StageCompletionResponseDto built: the exact fields of the answer of API-PRG-06 (counts, stage states, next step, quiz result) checked by matches (4 tests); red run first in jest/task21-stage-completion-response-dto-red.log; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build StageCompletionTransformer in stage-completion.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-03]
+- [x] Task 22: Build StageCompletionTransformer in stage-completion.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-03]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own)
   - Tests first: Unit test: only the fields of the contract leave; a field of the input that is not in the contract is left out. No case id of its own: it carries US-CUS03-006.
   - Files: source-code/backend/apps/customer-api/src/transformer/stage-completion.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/stage-completion.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/apps/customer-api/src/transformer/stage-completion.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - StageCompletionTransformer built: only the contract fields of API-PRG-06 leave, at every level; log line holds ids and counts only (6 tests); red run first in jest/task22-stage-completion-transformer-red.log; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build LessonController in lesson.controller.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-01]
   - Story / criterion: US-CUS03-003 / see Tests first (criteria AC-US-CUS03-003-01 to 21 of the story, section 2 of PRD.md)
