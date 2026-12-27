@@ -63,12 +63,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - KioskRegistrationPort built: the contract and a shape guard; red run first in jest/task6-kiosk-registration-port-red.log; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build TenantSettingsPort in tenant-settings.port.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-10]
+- [x] Task 7: Build TenantSettingsPort in tenant-settings.port.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-10]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
   - Tests first: unit test tenant-settings.port.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/ports/tenant-settings.port.ts; spec source-code/backend/libs/identity/src/ports/tenant-settings.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/tenant-settings.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - TenantSettingsPort built: the contract (look, session times, retention) and two shape guards; red run first in jest/task7-tenant-settings-port-red.log; gate in test-results/security/task7-security-gate.md
 
 - [ ] Task 8: Build InMemoryDealerTokenVerifier in dealer-token.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-07]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
