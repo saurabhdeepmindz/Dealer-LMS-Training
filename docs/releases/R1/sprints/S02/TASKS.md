@@ -21,13 +21,14 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-014-secure-start.security.spec.ts; all six fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the 014 cards are built; the structure check passes.
 
-- [ ] Task 2: Build SecurityConfig in security.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-01]
+- [x] Task 2: Build SecurityConfig in security.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-01]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-06 (AC-SEC-PLT-33)
   - Tests first: TC-PLT01-014-S06 · security.spec.ts
   - Files: backend/config/security.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/config/security.ts
   - Security: A05 · AC-SEC-PLT-33 · new (built in this story; no platform class to reuse) · test TC-PLT01-014-S06
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-33), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecurityConfig built in config/security.ts with its spec (32 tests green, TC-PLT01-014-S06); no number or flag in the code (the spec scans the file); @status built, @owasp A05 AC-SEC-PLT-33; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build EnvSchema in env.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-02]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-04, AC-US-PLT01-014-06 (AC-SEC-PLT-31, AC-SEC-PLT-33)
