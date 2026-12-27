@@ -21,3 +21,4 @@
 | 21 | Only a repeated insert (duplicate) is treated as 'already issued'; the serial of the lost race is left unused | A gap in serial numbers is harmless and safer than a second certificate. |
 | 22 | Stage names in the open-stage list are matched as awareness, education, assessment (case ignored); the assessment step is done only when the stored quiz result is PASSED | The stage epic is not built; this is the stand-in contract. OWNER: confirm the stage names when the stage epic is built. |
 | 23 | The view shows the tenant's current certificate name, wording, logo and design; serial and signed code are the issued ones | Story AC-08: a design change shows at once; the issued identity does not change. |
+| 24 | The customer answer leaves out the signed code; the index of the certificates lib is extended step by step from this task (Task 39 finishes it) | The signed code is only for the public check; the controller code needs the lib types before Task 39. |

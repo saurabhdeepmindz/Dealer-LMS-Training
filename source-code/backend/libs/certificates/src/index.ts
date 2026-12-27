@@ -13,3 +13,6 @@
  */
 export { DocumentSigner } from './services/document-signer.service.js';
 export type { SignedDocument, SigningFacts } from './services/document-signer.service.js';
+export { CertificateViewService } from './services/certificate-view.service.js';
+export type { CertificateView, EarnedCertificate } from './services/certificate-view.service.js';
+export type { NotEarnedView, NotEarnedStep } from './services/not-earned-builder.service.js';

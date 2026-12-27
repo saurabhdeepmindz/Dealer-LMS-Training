@@ -209,13 +209,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS07-002-J01, TC-CUS07-002-J02, TC-CUS07-002-J03, TC-CUS07-002-J04, TC-CUS07-002-J05, TC-CUS07-002-J06, TC-CUS07-002-J07, TC-CUS07-002-J08, TC-CUS07-002-J09, TC-CUS07-002-S04, TC-CUS07-002-S06). The security test TC-CUS07-002-S04 of AC-SEC-CUS-19-01 passes, and `@owasp A04 AC-SEC-CUS-19-01` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS07-002-S06 of AC-SEC-CUS-07-X-06 passes, and `@owasp A01 AC-SEC-CUS-07-X-06` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 8 tests pass; gate OK. Tests: 8
 
-- [ ] Task 24: Build CertificateTransformer in certificate.transformer.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-02]
+- [x] Task 24: Build CertificateTransformer in certificate.transformer.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-02]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-12
   - Tests first: Cases TC-CUS07-002-S03. Unit test: the answer holds only the fields of the contract; a secret or personal field in the input never comes out.
   - Files: source-code/backend/apps/customer-api/src/transformer/certificate/certificate.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/certificate/certificate.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/apps/customer-api/src/transformer/certificate/certificate.transformer.ts
   - Security: A02 · AC-SEC-CUS-16-03 · reuse NoStoreInterceptor, ResponseMapper · test TC-CUS07-002-S03
   - Acceptance: Every test of this card passes (TC-CUS07-002-S03). The security test TC-CUS07-002-S03 of AC-SEC-CUS-16-03 passes, and `@owasp A02 AC-SEC-CUS-16-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 4 tests pass; gate OK. Tests: 4
 
 - [ ] Task 25: Build CertificateIdParamDto in certificate-id-param.dto.ts (write the test first, then the code) (P0)  [ST-CUS07-003-BE-02]
   - Story / criterion: US-CUS07-003 / supporting (no criterion of its own)
