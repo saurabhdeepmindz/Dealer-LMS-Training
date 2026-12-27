@@ -95,12 +95,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateDesignReader built: reads name, wording, logo, design and issuer of one tenant through TenantDesignPort (stand-in InMemoryTenantDesign), placeholder values when nothing is set, wrong types ignored, nothing kept (6 tests); red run first in jest/task10-certificate-design-reader-red.log; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build CertificateConfig in certificate.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-15]
+- [x] Task 11: Build CertificateConfig in certificate.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-15]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
   - Tests first: Unit test: values are read from settings, the defaults hold, a missing or bad value stops the start-up. No case id of its own: it carries US-CUS07-001.
   - Files: source-code/backend/config/certificate.ts; spec source-code/backend/config/certificate.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/config/certificate.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateConfig built: serial prefix and digits, PDF address 300 s, public check 30 a minute, alert threshold, share 30 a minute, render attempts, each read from the settings with the suggested value, a bad value stops the start-up naming the setting; example settings file lists them (13 tests of the card; config and security-gate specs run together); red run first in jest/task11-certificate-config-red.log; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build CheckLinkService in check-link.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-06]
   - Story / criterion: US-CUS07-002 / supporting (no criterion of its own)
