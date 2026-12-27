@@ -8,11 +8,12 @@ Counts: 50 tasks = Task 0 baseline + Task 1 (HF stylesheet) + 47 card tasks (007
 
 Rules for every task: write the test first and see it fail (red run saved), build, see it pass (green run saved), then `tsc` on the front end, `npm run lint:structure` in the back end and the front end, `npm audit --omit=dev`, a hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38) and a gate note in `test-results/security/`. A task is ticked only when that gate is OK. No new npm package. The real platform classes are reused (OutputEncoder of S04); the server is a port (a fetch function) with an in-memory fake. The chat is a separate code base and is not built here. Any text from the server or the address is shown through OutputEncoder.
 
-- [ ] Task 0: Baseline: run every test of the earlier sprints (S01 to S07: 2150 backend tests in 281 files, of which 94 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end (72 tests in 7 files), plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprints (S01 to S07: 2150 backend tests in 281 files, of which 94 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end (72 tests in 7 files), plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 2150 backend tests and 72 front-end tests
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S08 holds no spec; the front-end `tsc` shows errors only in the copied skeletons (27 files).
+  - Completed: 2026-12-27 - npm test 281 files / 2150 tests, npm run test:e2e 1 test, front end 7 files / 72 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped, back-end tsc 0 errors (front-end tsc 27 errors, all in the copied skeletons); equals the S07 closing run; saved in test-results/regression/2026-12-27_baseline/
 
 - [ ] Task 1: Port the HF customer stylesheet into the front end (write the test first, then the file) (P0)  [UX base, no card]
   - Story / criterion: US-CUS01-007 to 010 / supporting (the module had no ported HF stylesheet yet)
