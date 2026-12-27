@@ -278,7 +278,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 3 tests pass; gate OK. Tests: 3
 
-- [ ] Task 32: Build CertificateRenderProcessor in certificate-render.processor.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-01]
+- [x] Task 32: Build CertificateRenderProcessor in certificate-render.processor.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-01]
   - Story / criterion: US-CUS07-011 / AC-US-CUS07-011-01, AC-US-CUS07-011-02, AC-US-CUS07-011-03, AC-US-CUS07-011-04
   - Tests first: Cases TC-CUS07-011-E01, TC-CUS07-011-E02, TC-CUS07-011-P01, TC-CUS07-011-P02, TC-CUS07-011-S01, TC-CUS07-011-S02. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/apps/background-worker/src/processors/certificate-render.processor.ts; spec source-code/backend/apps/background-worker/src/processors/certificate-render.processor.spec.ts
@@ -286,6 +286,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A04, A08 · AC-SEC-CUS-17-03 AC-SEC-CUS-17-04 · reuse none (new control) · test TC-CUS07-011-S01, TC-CUS07-011-S02
   - Acceptance: Every test of this card passes (TC-CUS07-011-E01, TC-CUS07-011-E02, TC-CUS07-011-P01, TC-CUS07-011-P02, TC-CUS07-011-S01, TC-CUS07-011-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: The Playwright cases E01 and E02 are covered by processor-level tests that carry the same ids (no browser here).
+  - Completed: 2026-12-28 - 6 tests pass (E01, E02 of story 011 covered at processor level); gate OK. Tests: 6
 
 - [ ] Task 33: Build CertificateController in certificate.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS07-002-BE-01]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-01, AC-US-CUS07-002-02, AC-US-CUS07-002-03, AC-US-CUS07-002-04, AC-US-CUS07-002-05, AC-US-CUS07-002-06, AC-US-CUS07-002-07, AC-US-CUS07-002-08, AC-US-CUS07-002-09, AC-US-CUS07-002-11

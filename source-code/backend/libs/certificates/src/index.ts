@@ -20,3 +20,14 @@ export { CertificateDownloadService } from './services/certificate-download.serv
 export type { DownloadAnswer } from './services/certificate-download.service.js';
 export { ShareService } from './services/share.service.js';
 export type { ShareData } from './services/share.service.js';
+export { CertificateRenderer } from './services/certificate-renderer.service.js';
+export { CertificateDesignReader, DEFAULT_CERTIFICATE_DESIGN } from './services/certificate-design-reader.service.js';
+export type { CertificateDesign } from './services/certificate-design-reader.service.js';
+export { CheckLinkService } from './services/check-link.service.js';
+export { StubPdfRender } from './ports/pdf-render.fakes.js';
+export type { PdfRenderPort, PdfRenderInput, PdfRenderOutput } from './ports/pdf-render.port.js';
+export { InMemoryTenantDesign } from './ports/tenant-design.fakes.js';
+export { InMemoryCertificateRepository } from './repositories/certificate/in-memory.fakes.js';
+export { InMemoryCertificateFileRepository } from './repositories/certificate-file/in-memory.fakes.js';
+export type { CertificateRepository } from './repositories/certificate/contract.js';
+export type { CertificateFileRepository } from './repositories/certificate-file/contract.js';
