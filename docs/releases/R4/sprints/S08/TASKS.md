@@ -23,12 +23,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: the spec passes; no tenant name or colour is written in the sheet except through the token variables (the tenant look sets them, F19).
   - Completed: 2026-12-27 - HF customer stylesheet ported into src/styles/customer.css (tokens and the cx-* rules, no colour written into a rule) and loaded by globals.css, with its spec (4 tests green: every cx-* class of the four HF pages is defined); red run first in jest/task1-hf-stylesheet-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build AuthTypes in auth.types.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-07]
+- [x] Task 2: Build AuthTypes in auth.types.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-07]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test auth-types.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/features/auth/types/auth.types.ts; spec source-code/frontend/tests/unit/cus01/auth-types.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/types/auth.types.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - AuthTypes built: language, entry state and code error names, the answer types of API-AUTH-01, 02, 03, 08 and 09 and three shape checks (3 tests green); @status built; red run first in jest/task2-auth-types-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build AuthTextEn in auth.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-09]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
