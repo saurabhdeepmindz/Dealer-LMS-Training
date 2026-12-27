@@ -13,12 +13,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
 
 ## US-PLT01-014 · Platform starts only with valid secure settings and runs with encryption and least rights
 
-- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-014-S01, TC-PLT01-014-S02, TC-PLT01-014-S03, TC-PLT01-014-S04, TC-PLT01-014-S05, TC-PLT01-014-S06) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-014-IN-05, step 0]
+- [x] Task 1: Write the placeholder of each security test of the story (TC-PLT01-014-S01, TC-PLT01-014-S02, TC-PLT01-014-S03, TC-PLT01-014-S04, TC-PLT01-014-S05, TC-PLT01-014-S06) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-014-IN-05, step 0]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-01, AC-US-PLT01-014-02, AC-US-PLT01-014-03, AC-US-PLT01-014-04, AC-US-PLT01-014-05, AC-US-PLT01-014-06
   - Tests first: TC-PLT01-014-S01, TC-PLT01-014-S02, TC-PLT01-014-S03, TC-PLT01-014-S04, TC-PLT01-014-S05, TC-PLT01-014-S06 (placeholders)
   - Files: the security test file of the story under `source-code/backend/tests/api/` (as in S01: `plt01-014-<topic>.security.spec.ts`)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-014-secure-start.security.spec.ts; all six fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the 014 cards are built; the structure check passes.
 
 - [ ] Task 2: Build SecurityConfig in security.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-01]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-06 (AC-SEC-PLT-33)
