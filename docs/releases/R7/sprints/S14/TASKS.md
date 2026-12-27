@@ -15,12 +15,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: every earlier test is green and the run is saved. If an earlier test is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S14 holds no test, and two of the copied files are named `*.api.spec.ts` (the pseudo-code of the test cards 003-IN-01 and 006-IN-01), so the runner lists them as "No test suite found" until Tasks 25 and 26.
   - Completed: 2026-12-28 - baseline green: 3079 backend tests in 407 files (the two copied pseudo-code files of the test cards hold no test and are listed as no test suite), 1 e2e, 852 front-end tests in 77 files, structure check passes in both (back end after the `.gitkeep` of the services folder was deleted), audit 0, tsc 0 errors in both; equals the S13 closing run; saved in test-results/regression/2026-12-28_baseline.
 
-- [ ] Task 1: Build LessonNotFoundException in lesson-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-13]
+- [x] Task 1: Build LessonNotFoundException in lesson-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-13]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS03-003.
   - Files: source-code/backend/libs/content/src/errors/lesson-not-found.exception.ts; spec source-code/backend/libs/content/src/errors/lesson-not-found.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/content/src/errors/lesson-not-found.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonNotFoundException built: a 404 with the fixed code and message of every missing item, so a missing lesson, another tenant's lesson and an unpublished lesson look the same, the reason kept for the log only (4 tests); red run first in jest/task1-lesson-not-found-exception-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build FileChecksumException in file-checksum.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-14]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
