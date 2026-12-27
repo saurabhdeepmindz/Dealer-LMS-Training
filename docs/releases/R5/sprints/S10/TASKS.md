@@ -210,7 +210,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 4 tests green; red run first in jest/task22-ended-route-red.log; gate in test-results/security/task22-security-gate.md
 
-- [ ] Task 23: Build SessionEndedUxCheck in session-ended.ux.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-05]
+- [x] Task 23: Build SessionEndedUxCheck in session-ended.ux.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-05]
   - Story / criterion: US-CUS02-009 / AC-US-CUS02-009-08
   - Tests first: Cases TC-CUS02-009-S02. This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed.
   - Files: source-code/frontend/tests/ux/session-ended.ux.ts; spec source-code/frontend/tests/unit/cus02/session-ended-ux.spec.ts
@@ -218,6 +218,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-22-session-ended.html; UX-CUS-22-main, UX-CUS-22-kiosk-with-automatic-return, UX-CUS-22-phone-with-a-come-back-any-time-line); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Security: A09 · AC-SEC-CUS-22-03 · reuse LogMasker.mask · test TC-CUS02-009-S02
   - Acceptance: Every test of this card passes (TC-CUS02-009-S02). The security test TC-CUS02-009-S02 of AC-SEC-CUS-22-03 passes, and `@owasp A09 AC-SEC-CUS-22-03` is in the class block of the pseudo-code; the class is not marked built before. The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 8 tests green (S02); the platform masker does not mask a plain name field (noted); red run first in jest/task23-session-ended-ux-red.log; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build StateReviewRoute in page.tsx; with this task the E and J tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-010-FE-01]
   - Story / criterion: US-CUS02-010 / AC-US-CUS02-010-01, AC-US-CUS02-010-02, AC-US-CUS02-010-03, AC-US-CUS02-010-04, AC-US-CUS02-010-05, AC-US-CUS02-010-06, AC-US-CUS02-010-07, AC-US-CUS02-010-08
