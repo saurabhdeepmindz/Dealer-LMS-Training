@@ -194,12 +194,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Depends on: ST-PLT01-005-BE-04 (IdempotencyRecordRepository.find); ST-PLT01-005-BE-04 (IdempotencyRecordRepository.save)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-21), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 22: Build IdempotencyRecord in idempotency-record.model.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-05]
+- [x] Task 22: Build IdempotencyRecord in idempotency-record.model.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-05]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)
   - Tests first: TC-PLT01-005-S02; unit test idempotency-record.model.spec.ts beside the class
   - Files: backend/libs/core/src/models/idempotency-record.model.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/models/idempotency-record.model.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - IdempotencyRecord built in libs/core/src/models/idempotency-record.model.ts with its spec (6 tests green, TC-PLT01-005-S02 unit part); extends BaseModel; taken before Tasks 20 and 21 (the repository and the interceptor use it); @status built; gate in test-results/security/task22-security-gate.md
 
 - [x] Task 23: Build IllegalTransitionException in illegal-transition.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-06]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)

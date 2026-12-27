@@ -25,3 +25,5 @@ export type { TransitionDetail } from './errors/illegal-transition.exception.js'
 export { defineTransitionTable } from './interfaces/transition-table.interface.js';
 export type { TransitionTable } from './interfaces/transition-table.interface.js';
 export { StatusTransitionPolicy } from './policies/status-transition.policy.js';
+export { IdempotencyRecord } from './models/idempotency-record.model.js';
+export type { IdempotencyRow } from './models/idempotency-record.model.js';
