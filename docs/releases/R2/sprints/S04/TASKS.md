@@ -59,13 +59,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-13), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - StrictValidationPipe built in libs/core/src/pipes/strict-validation.pipe.ts with its spec (26 tests green, TC-PLT01-002-S01 unit part; red run first in jest/task5-strict-validation-pipe-red.log); schema per body, query, path; closed by default; clean copy returned; @status built, @owasp A03 AC-SEC-PLT-13 in the class block; gate in test-results/security/task5-security-gate.md
 
-- [ ] Task 6: Build PlainDataReader in plain-data-reader.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-04]
+- [x] Task 6: Build PlainDataReader in plain-data-reader.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-04]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-06 (AC-SEC-PLT-53)
   - Tests first: TC-PLT01-002-S06; unit test plain-data-reader.service.spec.ts beside the class
   - Files: `backend/libs/core/src/services/plain-data-reader.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/plain-data-reader.service.ts
   - Security: A08 · AC-SEC-PLT-53 · new · test TC-PLT01-002-S06
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-53), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - PlainDataReader built in libs/core/src/services/plain-data-reader.service.ts with its spec (21 tests green, TC-PLT01-002-S06 unit part; red run first in jest/task6-plain-data-reader-red.log); JSON, csv and cell text only, checked with the schema of StrictValidationPipe; @status built, @owasp A08 AC-SEC-PLT-53 in the class block; gate in test-results/security/task6-security-gate.md
 
 - [ ] Task 7: Build SearchTerm in search-term.util.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-05]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-02 (AC-SEC-PLT-14)

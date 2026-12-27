@@ -23,6 +23,8 @@ export type { BootstrapApp, BootstrapOptions, BootstrapSummary, GlobalPieces } f
 export { ValidationFailedException } from './errors/validation-failed.exception.js';
 export { SortFilterWhitelist } from './services/sort-filter-whitelist.service.js';
 export { StrictValidationPipe } from './pipes/strict-validation.pipe.js';
+export { PlainDataReader } from './services/plain-data-reader.service.js';
+export type { PlainFormat, PlainReadOptions } from './services/plain-data-reader.service.js';
 export type { FieldRule, PipeSchemas, Schema, StringFormat, StringRule, IntegerRule, BooleanRule, EnumRule, ArrayRule, ObjectRule } from './pipes/strict-validation.pipe.js';
 export type { SortDirection, SortFilterLists } from './services/sort-filter-whitelist.service.js';
 export { IllegalTransitionException } from './errors/illegal-transition.exception.js';
