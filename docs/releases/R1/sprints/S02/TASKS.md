@@ -30,13 +30,14 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-33), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SecurityConfig built in config/security.ts with its spec (32 tests green, TC-PLT01-014-S06); no number or flag in the code (the spec scans the file); @status built, @owasp A05 AC-SEC-PLT-33; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build EnvSchema in env.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-02]
+- [x] Task 3: Build EnvSchema in env.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-02]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-04, AC-US-PLT01-014-06 (AC-SEC-PLT-31, AC-SEC-PLT-33)
   - Tests first: TC-PLT01-014-S04, TC-PLT01-014-S06 · env.spec.ts
   - Files: backend/config/env.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/config/env.ts
   - Security: A05 · AC-SEC-PLT-31 · new (built in this story; no platform class to reuse) · test TC-PLT01-014-S04
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-31), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - EnvSchema built in config/env.ts with its spec (17 tests green, TC-PLT01-014-S04 and S06) and config/settings.example.env (placeholders only; the spec parses it with EnvSchema and SecurityConfig); @status built, @owasp A05 AC-SEC-PLT-31; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build DatabaseTlsConfig in database.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-03]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-01 (AC-SEC-PLT-06)
