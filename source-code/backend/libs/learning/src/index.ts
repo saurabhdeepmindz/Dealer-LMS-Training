@@ -23,3 +23,4 @@ export { InMemoryStageState } from './ports/stage-state.fakes.js';
 export type { SeededStage } from './ports/stage-state.fakes.js';
 export { InMemoryResults } from './ports/results.fakes.js';
 export type { SeededResults } from './ports/results.fakes.js';
+export { InMemoryCertificateState } from './ports/certificate-state.fakes.js';
