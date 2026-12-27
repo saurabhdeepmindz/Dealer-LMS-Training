@@ -11,7 +11,7 @@ R1 is the first two sprints of the foundation (platform security classes that CU
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S01 | US-PLT01-011, US-PLT01-013, US-PLT01-007 | EPIC-PLT-01 | 24 | closed 27 Dec 2026: 170 tests green, S tests 9 of 9 |
-| S02 | US-PLT01-014, US-PLT01-016, US-PLT01-015 | EPIC-PLT-01 | 29 | PRD and TASKS written (35 tasks); not started |
+| S02 | US-PLT01-014, US-PLT01-016, US-PLT01-015 | EPIC-PLT-01 | 29 | built and closed 27 Dec 2026 (all 35 tasks); 501 tests green |
 
 ## 2. Stories, sub-tasks and sprint
 
@@ -35,9 +35,9 @@ R1 has no screen. The client UAT week does not apply; the release regression gat
 | Baseline of S01 (scaffold suites) | green: 1 test, e2e 1, structure pass | 27 Dec 2026 |
 | Closing regression of S01 | green: 28 files, 170 tests, e2e 1, structure pass, audit 0 | 27 Dec 2026 |
 | Baseline of S02 (the 170 tests of S01) | blank until S02 Task 0 runs | |
-| Closing regression of S02 | blank until S02 closes | |
+| Closing regression of S02 | 59 files, 501 tests pass (170 of S01 still pass, none skipped); e2e 1 of 1; structure pass; audit 0 vulnerabilities | `sprints/S02/test-results/regression/2026-12-27_closing/` |
 | Release regression (all earlier releases and the sprints of R1) | blank until the release closes (task of S02) | |
-| Security (`S`) tests of R1: 9 from S01 plus 16 of S02 (25 in all) | S01: 9 of 9 pass; S02: blank | |
+| Security (`S`) tests of R1: 9 from S01 plus 16 of S02 (25 in all) | S01: 9 of 9 pass; S02: 16 of 16 pass | `sprints/S02/test-results/summary.md` |
 | UX fidelity | not applicable (no screen) | |
 
 ## 5. Go / no-go

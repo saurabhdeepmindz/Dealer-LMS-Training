@@ -292,11 +292,12 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-015-S01, TC-PLT01-015-S02, TC-PLT01-015-S03, TC-PLT01-015-S04, TC-PLT01-015-S05, TC-PLT01-015-S06, TC-PLT01-015-S07) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - UpdateSchedule built in source-code/backend/scripts/security-gates/update-schedule.md; all 7 security tests of US-PLT01-015 (S01 to S07) are real in tests/api/plt01-015-pipeline-gates.security.spec.ts (13 tests green); log security/plt01-015-S01-S07-green.log; @status built
 
-- [ ] Task 33: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the three stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
+- [x] Task 33: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the three stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
   - Tests first: none; the run is the test
   - Files: `docs/releases/R1/sprints/S02/test-results/summary.md`
   - Acceptance: every baseline test case (the 170 of S01) still passes, none newly skipped, every new test passes (a skip must name the later story that owns it); the three stories show their `S` results (6 + 3 + 7 = 16); `INDEX.md` of module PLT is updated with the figures.
+  - Completed: 2026-12-27 - Closing regression run: npm test 59 files / 501 tests pass (170 of S01 unchanged and passing, 0 skipped), e2e 1 of 1, structure pass, audit 0 vulnerabilities; S tests 16 of 16 (25 ids of R1 pass); summary.md written; INDEX.md and RELEASE.md rows updated
 
 - [ ] Task 34: Release gate of R1: run the regression of all earlier releases and of the sprints of R1 (S01 and S02), save to `docs/releases/R1/test-results/regression/<date>_release/`, and write the result into `docs/releases/R1/RELEASE.md` (P0)  [RELEASE-GATE]
   - Story / criterion: release R1 (all stories)
