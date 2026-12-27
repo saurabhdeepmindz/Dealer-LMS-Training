@@ -351,13 +351,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - RegistrationRepository folder built (contract, database, in-memory, index) with 11 tests; the allowlist entry is removed; findOpenByMobileHash added to the card's three methods (see DECISIONS-LOG); red run first in jest/task41-registration-repository-red.log; gate in test-results/security/task41-security-gate.md
 
-- [ ] Task 42: Build RegistrationService in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-04]
+- [x] Task 42: Build RegistrationService in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-04]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-01, AC-US-CUS01-003-02, AC-US-CUS01-003-03, AC-US-CUS01-003-04, AC-US-CUS01-003-05, AC-US-CUS01-003-06, AC-US-CUS01-003-07, AC-US-CUS01-003-08, AC-US-CUS01-003-12, AC-US-CUS01-003-13
   - Tests first: TC-CUS01-003-J01, TC-CUS01-003-J02, TC-CUS01-003-J03, TC-CUS01-003-J04, TC-CUS01-003-J05, TC-CUS01-003-J06, TC-CUS01-003-J07, TC-CUS01-003-J08, TC-CUS01-003-S04, TC-CUS01-003-S05; unit test registration.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/registration.service.ts; spec source-code/backend/libs/identity/src/services/registration.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/registration.service.ts
   - Security: A01, A09 · AC-SEC-CUS-02-05; AC-SEC-CUS-02-07 · reuse AuditWriter.record, AuditWriter.recordRefusal · test TC-CUS01-003-S04, TC-CUS01-003-S05
   - Acceptance: Every test of this card passes (TC-CUS01-003-J01, TC-CUS01-003-J02, TC-CUS01-003-J03, TC-CUS01-003-J04, TC-CUS01-003-J05, TC-CUS01-003-J06, TC-CUS01-003-J07, TC-CUS01-003-J08, TC-CUS01-003-S04, TC-CUS01-003-S05). The security test TC-CUS01-003-S04 of AC-SEC-CUS-02-05 passes, and `@owasp A01 AC-SEC-CUS-02-05` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-003-S05 of AC-SEC-CUS-02-07 passes, and `@owasp A09 AC-SEC-CUS-02-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - RegistrationService built with 21 tests (TC-CUS01-003-J01 to J08, S04, S05 unit parts); red run first in jest/task42-registration-service-red.log; gate in test-results/security/task42-security-gate.md
 
 - [ ] Task 43: Extend SensitiveFieldList in sensitive-field-list.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-13]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)

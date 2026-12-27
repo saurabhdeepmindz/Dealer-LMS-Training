@@ -82,3 +82,5 @@ export { MobileLookupHasher, MOBILE_LOOKUP_KEY } from './services/mobile-lookup-
 export { Registration, REGISTRATION_STATUSES } from './models/registration.model.js';
 export type { DeviceKind, RegistrationRow, RegistrationStatus } from './models/registration.model.js';
 export { RegistrationRepository, DatabaseRegistrationRepository, InMemoryRegistrationRepository } from './repositories/registration/index.js';
+export { RegistrationService, REGISTER_PATH, maskedNumber } from './services/registration.service.js';
+export type { RegisterInput, RegisterResult, RegistrationServiceDeps } from './services/registration.service.js';
