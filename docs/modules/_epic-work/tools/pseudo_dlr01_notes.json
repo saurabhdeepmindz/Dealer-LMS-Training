@@ -1,0 +1,843 @@
+{
+ "DealerDashboardController": {
+  "plain": "Thin door for the dealer dashboard read.",
+  "methods": {
+   "get": {
+    "todo": [
+     "Route needs dealer.console.read (RequirePermission); RouteGuard refuses any caller who is not a Dealer Administrator and writes the refusal to the security log.",
+     "Validate the query with DashboardQueryDto; a dealer id in the query, body or header is not a field and is refused or ignored (DealerScope).",
+     "Call DealerDashboardQuery.read; return the figures and the period used through DealerDashboardTransformer."
+    ]
+   }
+  }
+ },
+ "ReportPeriodPolicy": {
+  "plain": "Keeps the rules of the report period in one place.",
+  "methods": {
+   "parse": {
+    "todo": [
+     "Accept period this_month, last_month or custom; for the first two work the first and last day from the shared day helper in the tenant's time zone.",
+     "For custom require from and to as dates, from not after to, and at most 366 days between them; both days are included (the last day counts to 23:59:59).",
+     "Return the first and last day; any other value is refused 422 naming the field (period, from or to) and nothing is counted."
+    ]
+   }
+  }
+ },
+ "FunnelPolicy": {
+  "plain": "Keeps the rules of the funnel: four steps and a step is never larger than the one before.",
+  "methods": {
+   "steps": {
+    "todo": [
+     "Return the four steps in order: Signed in, Awareness, Education, Assessment.",
+     "Attach the count of customers who reached each step; a step with no customers is 0, not missing."
+    ]
+   },
+   "assertNotLarger": {
+    "todo": [
+     "Walk the steps in order and compare each with the one before it.",
+     "When a step is larger than the previous one, throw a defect error and write a security-log entry: the counting is wrong and the dashboard must not show it."
+    ]
+   }
+  }
+ },
+ "DealerDashboardSpec": {
+  "plain": "Test of the dashboard: only a name beyond counts, a wrong period is refused, the funnel never grows.",
+  "methods": {
+   "assertNoPersonalDataBeyondName": {
+    "todo": [
+     "Seed customers with name, phone and e-mail; read the dashboard.",
+     "Expect the recent-activity list to hold the name only; no phone, e-mail, customer id or dealer of entry."
+    ]
+   },
+   "assertPeriodRefused": {
+    "todo": [
+     "Call with from after to, with a span of 367 days and with a value that is not a date.",
+     "Expect 422 naming the field each time and no count made (the reader stand-in records no call)."
+    ]
+   },
+   "assertFunnelNeverGrows": {
+    "todo": [
+     "Seed 120 signed in, 70 Awareness, 40 Education, 25 Assessment (the sample of the story).",
+     "Expect each step at most the one before; feed a wrong seed and expect FunnelPolicy to refuse."
+    ]
+   }
+  }
+ },
+ "CouponReportQueryDto": {
+  "plain": "Checks the filter, sort and page values of the dealer coupon list.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "state: issued, valid, redeemed or expired; dates from and to: dates, from not after to; sort: names from DealerCouponLists only.",
+     "page and pageSize: whole numbers, pageSize at most DealerConsoleLimits.maxPageSize (larger is refused, not cut).",
+     "No dealer id field: the dealer comes from the session. Unknown fields are refused by StrictValidationPipe."
+    ]
+   }
+  }
+ },
+ "DealerCouponReportTransformer": {
+  "plain": "Builds the coupon report answer.",
+  "methods": {
+   "toBody": {
+    "todo": [
+     "Return the rows (coupon name, customer first name, value, state; for a redeemed row the redemption date and the staff member's name) and the totals per state (count and value).",
+     "A tenant coupon redeemed at another dealer is shown as 'Redeemed elsewhere' without that dealer's name; the coupon code and the phone number are never returned."
+    ]
+   }
+  }
+ },
+ "DealerCouponReport": {
+  "methods": {
+   "totals": {
+    "todo": [
+     "Group the rows of the dealer by state through CouponStateTotals.group; add count and value per state.",
+     "Work Issued as the total of Valid, Redeemed and Expired through CouponStateTotals.issuedTotal (Issued is not a state of its own).",
+     "Check that the totals add up to the rows listed; if not, fail rather than show wrong totals."
+    ]
+   }
+  }
+ },
+ "CouponStateTotals": {
+  "plain": "Keeps the grouping of coupons by state in one small place.",
+  "methods": {
+   "group": {
+    "todo": [
+     "Put each row in exactly one state: Redeemed when it has a redemption at this dealer, Expired when not redeemed and the expiry date has passed, else Valid.",
+     "Add count and value per state and return the three groups."
+    ]
+   },
+   "issuedTotal": {
+    "todo": [
+     "Return the sum of the three states (count and value); this is the 'Issued' figure shown."
+    ]
+   }
+  }
+ },
+ "DealerCouponLists": {
+  "plain": "The sort and filter names the dealer coupon list accepts.",
+  "todo": [
+   "Sort names: issuedAt, expiresAt, state, value; filter names: state, from, to (suggested list).",
+   "Export them as the arrays SortFilterWhitelist checks against."
+  ]
+ },
+ "DealerCouponReportSpec": {
+  "plain": "Test of the coupon report: own dealer only, totals add up, page limit, staff refused.",
+  "methods": {
+   "assertOwnDealerOnly": {
+    "todo": [
+     "Seed coupons of dealer D1 and D2 and a tenant coupon redeemed at D2; read the list as the Administrator of D1.",
+     "Expect only D1's customers and D1's redemptions; the D2 redemption shows as 'Redeemed elsewhere' with no dealer name."
+    ]
+   },
+   "assertTotalsAddUp": {
+    "todo": [
+     "Read the list with every state present.",
+     "Expect the sum of the states equal to the rows listed and Issued equal to Valid plus Redeemed plus Expired."
+    ]
+   },
+   "assertPageLimit": {
+    "todo": [
+     "Ask for a page size above the limit.",
+     "Expect 422 (or the limit applied, as the limiter is set) and no more rows than the limit."
+    ]
+   },
+   "assertStaffRefused": {
+    "todo": [
+     "Call the list as Dealer Staff, Content Owner and with no session.",
+     "Expect a refusal on each and one security-log entry."
+    ]
+   }
+  }
+ },
+ "DealerCouponSourcePort": {
+  "plain": "A named door to the coupon records of the rewards epic.",
+  "methods": {
+   "listForDealer": {
+    "todo": [
+     "Input: tenant, dealer, filter and page. Answer: rows of coupon name, customer first name, value, state, expiry and owner; implemented on CouponRepository.listForDealer of EPIC-RWD-01.",
+     "Reads only; this epic writes nothing to the rewards records."
+    ]
+   },
+   "redemptionOf": {
+    "todo": [
+     "Input: coupon ids. Answer: for each redeemed coupon the redemption time, the dealer and the staff member; nothing for the others."
+    ]
+   }
+  }
+ },
+ "StaffNameReaderPort": {
+  "plain": "A named door to the names of dealer staff.",
+  "methods": {
+   "namesOf": {
+    "todo": [
+     "Input: staff ids of one dealer. Answer: first and last name for each; an unknown id returns nothing.",
+     "Used only for the redeemed rows; no phone or e-mail is part of the answer."
+    ]
+   }
+  }
+ },
+ "DealerCouponExportController": {
+  "plain": "Thin door for the coupon export (start, status).",
+  "methods": {
+   "start": {
+    "todo": [
+     "Route needs dealer.console.export (RequirePermission); only a Dealer Administrator passes.",
+     "Validate the body with StartExportDto and take the Idempotency-Key; a repeat returns the first export id.",
+     "Call DealerExportService.start; answer 202 with the export id through DealerExportTransformer."
+    ]
+   },
+   "status": {
+    "todo": [
+     "Take the export id from the path (UUID) and call DealerExportService.status with the dealer and requester of the session.",
+     "An export of another dealer or another user, not ready or expired answers 404 with no address (ExportNotFoundException).",
+     "Return the state and, when ready, the short-lived address through the transformer."
+    ]
+   }
+  }
+ },
+ "StartExportDto": {
+  "plain": "Checks the filter of an export request.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "Same fields and rules as CouponReportQueryDto for state, from and to; no page fields (the export takes every row of the filter).",
+     "Unknown fields and any dealer id are refused."
+    ]
+   }
+  }
+ },
+ "DealerExportTransformer": {
+  "plain": "Builds the answers of the export calls.",
+  "methods": {
+   "toBody": {
+    "todo": [
+     "Start: exportId and state running. Status: state (running, ready, failed), row count when ready, and the address and its expiry time when ready.",
+     "Never return the storage path, the checksum or another user's export."
+    ]
+   }
+  }
+ },
+ "CsvCellEncoder": {
+  "methods": {
+   "safe": {
+    "todo": [
+     "Take the cell text; when it starts with =, +, - or @ (also after a tab or a line break) put a single quote in front so that a spreadsheet reads it as text.",
+     "Wrap the cell in quotes when it holds a comma, a quote or a line break and double any quote inside; return the text."
+    ]
+   }
+  }
+ },
+ "ExportLimitsPolicy": {
+  "plain": "Keeps the size limit of an export.",
+  "methods": {
+   "assertWithinRows": {
+    "todo": [
+     "Count the rows of the filter with one count query (no rows are read).",
+     "When the count is above DealerExportSettings.maxRows throw ExportTooLargeException (409, message to narrow the filter)."
+    ]
+   }
+  }
+ },
+ "DealerExportSettings": {
+  "plain": "The numbers and the format of the dealer export.",
+  "methods": {
+   "maxRows": {
+    "todo": [
+     "Return 50000 rows (from the story; open point P-8, not settled)."
+    ]
+   },
+   "addressLifeSeconds": {
+    "todo": [
+     "Return 300 seconds as the life of the file address (suggested)."
+    ]
+   },
+   "format": {
+    "todo": [
+     "Return csv with a header row, a comma as separator and UTF-8 with a byte order mark (suggested)."
+    ]
+   }
+  }
+ },
+ "DealerExportSpec": {
+  "plain": "Test of the export: formula cells as text, address only for the requester, address expires, too large refused.",
+  "methods": {
+   "assertFormulaCellsAsText": {
+    "todo": [
+     "Seed a coupon whose customer name starts with =HYPERLINK; run the export; read the file.",
+     "Expect the cell written as text with the leading quote."
+    ]
+   },
+   "assertAddressOnlyForRequester": {
+    "todo": [
+     "Ask for the status as another user of the same dealer and as an Administrator of another dealer.",
+     "Expect 404 and no address for both."
+    ]
+   },
+   "assertAddressExpires": {
+    "todo": [
+     "Get an address; move the clock past addressLifeSeconds; use it.",
+     "Expect refusal; the status call gives a new address only while the file exists."
+    ]
+   },
+   "assertTooLarge": {
+    "todo": [
+     "Seed 50001 rows for the filter and start an export.",
+     "Expect 409 EXPORT_TOO_LARGE and no job started."
+    ]
+   }
+  }
+ },
+ "DealerUnansweredController": {
+  "plain": "Thin door for the dealer's list of unanswered questions.",
+  "methods": {
+   "list": {
+    "todo": [
+     "Route needs dealer.console.questions (RequirePermission); Dealer Administrator and Dealer Staff pass, any other caller is refused and logged.",
+     "Validate the query with UnansweredQueryDto; call DealerUnansweredQuery.list with the dealer from the session.",
+     "Return the page through UnansweredQuestionTransformer."
+    ]
+   }
+  }
+ },
+ "UnansweredQueryDto": {
+  "plain": "Checks the period, handled filter and page of the question list.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "period: this_month, last_month or custom with from and to as for the dashboard; handled: yes, no or all; sort: timesAsked or lastAsked.",
+     "page and pageSize: whole numbers, pageSize within the limit; no dealer id field."
+    ]
+   }
+  }
+ },
+ "DealerUnansweredSpec": {
+  "plain": "Test of the question list: no personal detail, markup stays text, own dealer only.",
+  "methods": {
+   "assertNoPersonalDetail": {
+    "todo": [
+     "Seed a question with a phone number, an e-mail address and a 12-digit number; read the list.",
+     "Expect all three masked and no customer name or id in the row."
+    ]
+   },
+   "assertMarkupStaysText": {
+    "todo": [
+     "Seed a question with <script>alert(1)</script>; read the list.",
+     "Expect the text returned as plain text (escaped) with the content type of data, never as markup."
+    ]
+   },
+   "assertOwnDealerOnly": {
+    "todo": [
+     "Seed the same question at dealer D1 and D2; read as D1.",
+     "Expect times asked of D1 only and none of D2 added."
+    ]
+   }
+  }
+ },
+ "DealerQuestionMarkController": {
+  "plain": "Thin door for the marks on a question (handled, cleared, passed on).",
+  "methods": {
+   "markHandled": {
+    "todo": [
+     "Route needs dealer.console.questions; take the question id from the path and the Idempotency-Key from the header.",
+     "Call DealerQuestionMarkService.markHandled; a repeat answers the same without a second change."
+    ]
+   },
+   "clearHandled": {
+    "todo": [
+     "Same guard and key; call DealerQuestionMarkService.clearHandled; clearing a question not marked answers the same, no error."
+    ]
+   },
+   "passOn": {
+    "todo": [
+     "Same guard and key; call DealerQuestionMarkService.passOn.",
+     "Answer with the state 'passed on' and, where the content owner has resolved it, the outcome."
+    ]
+   }
+  }
+ },
+ "QuestionMarkDto": {
+  "plain": "Checks the question id and the key of a mark call.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "questionId: UUID from the path; an id of another dealer is not a validation error, the service answers 404.",
+     "Idempotency-Key: 16 to 64 characters, required (missing is 400). No body field is accepted."
+    ]
+   }
+  }
+ },
+ "QuestionMarkRepository": {
+  "plain": "The only place that reads or writes the marks of questions (table dealer_question_mark).",
+  "methods": {
+   "marksOf": {
+    "todo": [
+     "Read the marks (handled, passed_on) of the dealer for a list of question keys in one query; tenant and dealer filters stay on."
+    ]
+   },
+   "set": {
+    "todo": [
+     "Insert the mark of the kind for the dealer and question; the unique key (tenant, dealer, question, kind) makes a repeat change nothing; say whether a row was added."
+    ]
+   },
+   "clear": {
+    "todo": [
+     "Delete the handled mark of the dealer and question in one statement; say how many rows were removed (0 is a normal answer)."
+    ]
+   },
+   "findPassOn": {
+    "todo": [
+     "Read the pass-on mark of the dealer and question; return nothing when absent."
+    ]
+   }
+  }
+ },
+ "QuestionMarkRepeatSpec": {
+  "plain": "Test that a repeated mark or pass-on has no second effect and another dealer's question is not found.",
+  "methods": {
+   "assertRepeatNoSecondEffect": {
+    "todo": [
+     "Mark handled twice, clear twice, pass on twice in one period.",
+     "Expect one mark row and one item for the content owner; no error on the repeat."
+    ]
+   },
+   "assertOtherDealerNotFound": {
+    "todo": [
+     "Call each mark route with a question id of dealer D2 as the staff of D1.",
+     "Expect 404 and no row written."
+    ]
+   }
+  }
+ },
+ "ReviewItemPort": {
+  "plain": "A named door to the unanswered-question review of the content epic.",
+  "methods": {
+   "addDealerReference": {
+    "todo": [
+     "Input: tenant, question key, period and dealer id. Answer: the item id.",
+     "Finds the one item for the question and period or creates it, and adds the dealer reference only: no staff name, no customer data, no phone number."
+    ]
+   }
+  }
+ },
+ "DealerScoreService": {
+  "methods": {
+   "runForTenant": {
+    "todo": [
+     "Read the latest formula of the tenant with ScoreFormulaRepository.latest; none: throw FormulaNotSetException and score nothing (dealers see 'not set').",
+     "Find the last closed month that has no complete run; the job never scores a month that is not closed.",
+     "Call runForMonth for that month; return how many dealers were scored and how many had no data."
+    ]
+   }
+  }
+ },
+ "ScoreCalculator": {
+  "plain": "Keeps the arithmetic of the score in one small class.",
+  "methods": {
+   "compute": {
+    "todo": [
+     "Take the three measures of the dealer (used, finished, assessed) as shares of the customers of the dealer in the month, each from 0 to 1.",
+     "Multiply each by its weight of the formula (weights add to 100) and add them; round to a whole number from 0 to 100.",
+     "A dealer with no customers in the month gets no number: return the state no_data."
+    ]
+   },
+   "average": {
+    "todo": [
+     "Add the scores of the dealers that have a number and divide by their count; dealers with no data are left out.",
+     "With no scored dealer return no average (not 0)."
+    ]
+   }
+  }
+ },
+ "DealerScoreRerunSpec": {
+  "plain": "Test of the score run: rollback on failure, no dealer scored twice, no-data dealer.",
+  "methods": {
+   "assertRollbackOnFailure": {
+    "todo": [
+     "Make the third dealer's measures fail; run the month.",
+     "Expect ScoreRunFailedException and no row in dealer_score for the month (the unit of work is rolled back)."
+    ]
+   },
+   "assertNoDealerScoredTwice": {
+    "todo": [
+     "Run the month twice with the same formula.",
+     "Expect one row per dealer and month; with a new formula version expect the rows replaced, still one per dealer."
+    ]
+   },
+   "assertNoDataDealer": {
+    "todo": [
+     "Seed a dealer with no customers in the month.",
+     "Expect state no_data, no score and the dealer left out of the average."
+    ]
+   }
+  }
+ },
+ "DealerMeasuresReaderPort": {
+  "plain": "A named door to the monthly counts of a dealer.",
+  "methods": {
+   "measuresForMonth": {
+    "todo": [
+     "Input: tenant and month. Answer: for each active dealer the customers who used the programme, who finished it and who were assessed; implemented by the reporting library of the tenant reports.",
+     "A dealer with no customers is returned with zeros, not left out."
+    ]
+   }
+  }
+ },
+ "ActiveTenantListPort": {
+  "plain": "A named door to the list of active tenants.",
+  "methods": {
+   "list": {
+    "todo": [
+     "Answer: the ids of tenants whose state is active; a suspended or offboarded tenant is not in the list (implemented by the platform tenant library)."
+    ]
+   }
+  }
+ },
+ "ScoreFormulaController": {
+  "plain": "Thin door for the score formula routes (get, save).",
+  "methods": {
+   "get": {
+    "todo": [
+     "Route needs dealer.console.formula (RequirePermission); only the Tenant Administrator passes.",
+     "Call ScoreFormulaSetting.read; return the latest version, or 'not set', through ScoreFormulaTransformer."
+    ]
+   },
+   "save": {
+    "todo": [
+     "Same permission; validate the body with SaveScoreFormulaDto; take the Idempotency-Key.",
+     "Call ScoreFormulaSetting.save; answer with the new version through the transformer."
+    ]
+   }
+  }
+ },
+ "DealerScoresController": {
+  "plain": "Thin door for the list of every dealer's score of a month.",
+  "methods": {
+   "list": {
+    "todo": [
+     "Route needs dealer.console.scores.all (RequirePermission); only the Tenant Administrator passes; a Dealer Administrator, Dealer Staff or Content Owner is refused and logged.",
+     "Validate the query with ScoresQueryDto; call ScoreFormulaSetting.scoresOfMonth; return the scores and the tenant average."
+    ]
+   }
+  }
+ },
+ "SaveScoreFormulaDto": {
+  "plain": "Checks the measures and weights of a formula.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "measures: a list of keys from the allowed three: used, finished, assessed; each at most once.",
+     "weights: one whole number from 0 to 100 for each measure; the sum is checked by ScoreFormulaPolicy.",
+     "Unknown fields are refused."
+    ]
+   }
+  }
+ },
+ "ScoresQueryDto": {
+  "plain": "Checks the month and page of the scores list.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "month: YYYY-MM, not in the future; default is the last closed month.",
+     "page and pageSize: whole numbers within the limit."
+    ]
+   }
+  }
+ },
+ "ScoreFormulaTransformer": {
+  "plain": "Builds the formula answer.",
+  "methods": {
+   "toBody": {
+    "todo": [
+     "Return version, measures with weights, createdBy (name) and createdAt; when no formula exists return status not set.",
+     "No internal ids other than the version."
+    ]
+   }
+  }
+ },
+ "ScoreFormulaSetting": {
+  "methods": {
+   "read": {
+    "todo": [
+     "Read the latest formula of the tenant from ScoreFormulaRepository.latest.",
+     "Return it with its version, or the status not set when there is none; the platform never supplies a formula."
+    ]
+   }
+  }
+ },
+ "ScoreFormulaPolicy": {
+  "plain": "Keeps the rules of a valid formula in one place.",
+  "methods": {
+   "assertValid": {
+    "todo": [
+     "Check that every measure key is one of used, finished, assessed and appears once.",
+     "Check that the weights are whole numbers from 0 to 100 and add up to exactly 100.",
+     "Otherwise throw WeightsInvalidException naming the field (422)."
+    ]
+   }
+  }
+ },
+ "ScoreFormulaSpec": {
+  "plain": "Test of the formula: weights must add to 100, dealer roles refused, new version used by the next run.",
+  "methods": {
+   "assertWeightsMustAddTo100": {
+    "todo": [
+     "Save weights 50, 30, 30 and 50, 30, 10.",
+     "Expect 422 for both with the field named and no new version stored."
+    ]
+   },
+   "assertDealerRolesRefused": {
+    "todo": [
+     "Call get, save and the scores route as Dealer Administrator, Dealer Staff and Content Owner.",
+     "Expect a refusal each time and a security-log entry."
+    ]
+   },
+   "assertNewVersionUsedNextRun": {
+    "todo": [
+     "Save a new formula; run the score job for the month.",
+     "Expect the scores to carry the new formula_version."
+    ]
+   }
+  }
+ },
+ "DealerPerformanceController": {
+  "plain": "Thin door for the dealer's own performance report.",
+  "methods": {
+   "get": {
+    "todo": [
+     "Route needs dealer.console.performance (RequirePermission); only a Dealer Administrator passes.",
+     "Validate the query with PerformanceQueryDto; call DealerPerformanceReport.read with the dealer from the session.",
+     "Return the report through DealerPerformanceTransformer."
+    ]
+   }
+  }
+ },
+ "PerformanceQueryDto": {
+  "plain": "Checks the month of the performance report.",
+  "methods": {
+   "rules": {
+    "todo": [
+     "month: YYYY-MM, not in the future; when missing the last closed month is used.",
+     "No dealer id field."
+    ]
+   }
+  }
+ },
+ "DealerPerformanceTransformer": {
+  "plain": "Builds the performance answer.",
+  "methods": {
+   "toBody": {
+    "todo": [
+     "Return month, status, score (only when available), the three measures, the trend of earlier months and the tenant average of the same month.",
+     "The average is one number; no other dealer's name, id or score is in the answer."
+    ]
+   }
+  }
+ },
+ "ScoreStatusPolicy": {
+  "plain": "Keeps the rule of what the report says about a month.",
+  "methods": {
+   "statusOf": {
+    "todo": [
+     "No formula set for the tenant: return not set.",
+     "Month not closed yet: return in progress (no number, not ranked).",
+     "Month closed with a state no_data or no stored score: return not available.",
+     "Otherwise return available."
+    ]
+   }
+  }
+ },
+ "DealerPerformanceSpec": {
+  "plain": "Test of the performance report: own dealer only, average without names, status when the month is not closed.",
+  "methods": {
+   "assertOwnDealerOnly": {
+    "todo": [
+     "Seed scores for D1 and D2; read as D1 with D2's id in the query.",
+     "Expect D1's score only."
+    ]
+   },
+   "assertAverageHasNoNames": {
+    "todo": [
+     "Read the report.",
+     "Expect the average as one number and no dealer name or score of another dealer anywhere in the answer."
+    ]
+   },
+   "assertStatusWhenNotClosed": {
+    "todo": [
+     "Read the current month and a month with no formula.",
+     "Expect in progress and not set, with no number in either."
+    ]
+   }
+  }
+ },
+ "DealerConsolePermissions": {
+  "plain": "The permission names of the dealer console.",
+  "todo": [
+   "Declare dealer.console.read, dealer.console.export, dealer.console.questions, dealer.console.formula, dealer.console.scores.all and dealer.console.performance.",
+   "PermissionResolver resolves them for the role in the session; no role name is written in a route."
+  ]
+ },
+ "DealerScopeProbe": {
+  "plain": "Probe that tries to read and write across a dealer or tenant border.",
+  "methods": {
+   "crossDealerRead": {
+    "todo": [
+     "For each route that reads, call it as an Administrator of D1 with the id of a row of D2.",
+     "Expect 404 or a refusal and no data of D2."
+    ]
+   },
+   "crossDealerWrite": {
+    "todo": [
+     "For each route that writes (marks, export start), call it as D1 with an id of D2.",
+     "Expect 404 and no row changed."
+    ]
+   },
+   "crossTenantRead": {
+    "todo": [
+     "Repeat the reads with an id of another tenant.",
+     "Expect 404 and no data."
+    ]
+   }
+  }
+ },
+ "DealerScopeSpec": {
+  "plain": "Test that the dealer scope comes from the session and fails closed.",
+  "methods": {
+   "assertSessionOnly": {
+    "todo": [
+     "Send a different dealer id in the body, the query and a header.",
+     "Expect the answer to be for the session's dealer or a refusal, never for the sent id."
+    ]
+   },
+   "assertErrorRefuses": {
+    "todo": [
+     "Make the permission lookup throw.",
+     "Expect a refusal (ScopeLookupFailedException handled as 403), not data."
+    ]
+   },
+   "assertSuspendedTenantRefused": {
+    "todo": [
+     "Suspend the tenant; call a console route.",
+     "Expect the standard refusal and the session ended."
+    ]
+   },
+   "assertRoleChangeNextRequest": {
+    "todo": [
+     "Move a staff member to another dealer, or deactivate them, between two requests.",
+     "Expect the second request to use the new rights."
+    ]
+   }
+  }
+ },
+ "DealerConsoleAuditEvents": {
+  "plain": "The event names this epic writes to the audit log.",
+  "todo": [
+   "Declare: dashboard read, coupon list read, export started, export downloaded, unanswered list read, question handled, handled cleared, question passed on, formula saved, score read.",
+   "AuditWriter accepts only a name from this list."
+  ]
+ },
+ "DealerConsoleLimits": {
+  "plain": "The size limits of the dealer console.",
+  "methods": {
+   "maxPageSize": {
+    "todo": [
+     "Return 50 rows (suggested)."
+    ]
+   },
+   "exportsPerHour": {
+    "todo": [
+     "Return 5 exports per dealer per hour (suggested)."
+    ]
+   }
+  }
+ },
+ "DealerConsoleAuditSpec": {
+  "plain": "Test that every event is written and that the page and export limits apply.",
+  "methods": {
+   "assertEveryEventWritten": {
+    "todo": [
+     "For each name in DealerConsoleAuditEvents run the action; expect exactly one audit entry with who, tenant, dealer, action, object and time."
+    ]
+   },
+   "assertPageLimit": {
+    "todo": [
+     "Ask for a page above the limit.",
+     "Expect the refusal and an audit-free read (nothing returned)."
+    ]
+   },
+   "assertExportRateLimit": {
+    "todo": [
+     "Start six exports in an hour as one dealer.",
+     "Expect the sixth refused with 429 and a clear message, and no job started."
+    ]
+   }
+  }
+ },
+ "DealerConsoleRestrictedActions": {
+  "plain": "The list of routes of this epic with the roles allowed and refused.",
+  "methods": {
+   "list": {
+    "todo": [
+     "Return one row for each route of stories 1 to 10: route, allowed roles, refused roles.",
+     "A new route is added here in the same change; the matrix test reads this list."
+    ]
+   }
+  }
+ },
+ "DealerIsolationSpec": {
+  "methods": {
+   "crossDealer": {
+    "todo": [
+     "Call every route of stories 1 to 10 as the Administrator of D1 with an id of D2.",
+     "Expect a refusal or 404 and no data of D2."
+    ]
+   },
+   "crossTenant": {
+    "todo": [
+     "Call every route with an id of another tenant.",
+     "Expect a refusal or 404 and no data."
+    ]
+   }
+  }
+ },
+ "TenantTotalsReaderPort": {
+  "plain": "A named door to the tenant totals of the tenant reports epic.",
+  "methods": {
+   "totalsForPeriod": {
+    "todo": [
+     "Input: tenant and period. Answer: the tenant's signed in, Awareness, Education and Assessment counts, worked by the same rules as the tenant reports (EPIC-TEN-03)."
+    ]
+   }
+  }
+ },
+ "DealerParticipationReaderPort": {
+  "plain": "A named door to the participation counts of a dealer. The reporting library of the tenant reports gives the real class later.",
+  "methods": {
+   "counts": {
+    "todo": [
+     "Input: tenant, dealer and the first and last day. Answer: sign-ins, modules started and modules completed for customers whose dealer of first entry is this dealer (P-2)."
+    ]
+   },
+   "funnel": {
+    "todo": [
+     "Input: tenant, dealer and period. Answer: the number of customers that reached Signed in, Awareness, Education and Assessment, counted by the same rules as the tenant reports."
+    ]
+   },
+   "latestCustomerNames": {
+    "todo": [
+     "Input: tenant, dealer, period and a count. Answer: the latest customers by first name and last name only, newest first, at most the count (suggested 10); no phone number, e-mail or id."
+    ]
+   }
+  }
+ },
+ "UnansweredQuestionReaderPort": {
+  "plain": "A named door to the unanswered-question records the content epic writes when the chat reports a fallback.",
+  "methods": {
+   "forDealer": {
+    "todo": [
+     "Input: tenant, dealer, period, handled filter and page. Answer: rows of question key, text already masked, times asked and last asked date, for this dealer only.",
+     "The chat code base is not touched: only the records are read."
+    ]
+   }
+  }
+ }
+}

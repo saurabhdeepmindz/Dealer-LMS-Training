@@ -179,7 +179,11 @@ def main():
     ap.add_argument("--hf-keys", default="")
     ap.add_argument("--fe-phase", default="")
     ap.add_argument("--render", default="", help="path of render_md.py: also write the html")
+    ap.add_argument("--folder-file", default="", help="file name added to a file-table row that names a folder (same value as for build_pseudo.py)")
+    ap.add_argument("--generic-text", action="store_true", help="neutral wording for the identifier-in-path row (default: the wording written for the first customer epics)")
     a = ap.parse_args()
+    bp.FOLDER_FILE[0] = a.folder_file
+    bp.GENERIC[0] = a.generic_text
     root = Path(a.root)
     ctx = bp.load_context(a.root, a.lld, a.stories, a.platform_lld or None, None, a.hf_root, a.hf_keys or None, a.fe_phase)
     lld, stories, plat, own = ctx["lld"], ctx["stories"], ctx["plat"], ctx["own"]
@@ -208,11 +212,13 @@ def main():
 
 XTRA = {}
 FEPH = [""]
+GENERIC = [False]
 
 
 def build_story(a, ctx, sl, story, rows_html, data, short, lld_name, out_dir):
     lld, stories, plat, own = ctx["lld"], ctx["stories"], ctx["plat"], ctx["own"]
     FEPH[0] = ctx.get("fe_phase", "")
+    GENERIC[0] = bool(getattr(a, "generic_text", False))
     sid = story["id"]
     no = sid.split("-")[-1]
     epic = lld["epic"]
@@ -310,7 +316,7 @@ def build_story(a, ctx, sl, story, rows_html, data, short, lld_name, out_dir):
     L.append("| Story | %s %s |" % (sid, cell(short_name)))
     L.append("| Epic | %s (%s) |" % (epic, cell(lld["title"])))
     L.append("| Layer | %s |" % {"BE": "Back end", "FE": "Front end", "INT": "Integration (back-end classes)"}[story["type"]])
-    L.append("| Story size | %s |" % story["size"])
+    L.append("| Story size | %s |" % story.get("size", "No build hours (test-pack story: its effort sits in the Testing line)"))
     L.append("| Built from | %s, slice %d; stories file of the epic; the pseudo-code folder of the epic (written in the same pass) |" % (lld_name, sl["no"]))
     L.append("| Sub-tasks (cards) | %d |" % len(rows))
     L.append("| Acceptance criteria | %d (%d security) |" % (len(story["ac"]), len(T["sec"])))
@@ -591,7 +597,20 @@ def card(r, ctx, sl, story, T, kinds, pse, ctrl_rows, card_tcs, ac_cards, plat, 
     add("Date rule", bool(DATE_WORDS.search(txt_all)) and kind in ("service", "policy", "hook", "component", "repository"),
         "Compare dates and times only through the shared day helper; test with the clock at 23:00 local time and at the exact limit.",
         "no date or time comparison")
-    add("Identifiers in the path", kind == "controller",
+    ids_path = []
+    if GENERIC[0] and kind == "controller":
+        for c_ in bp.contract_info(stories, r):
+            ids_path += re.findall(r"[{:](\w+)\}?", c_["path"])
+    if GENERIC[0] and kind == "controller" and ids_path:
+        add("Identifiers in the path", True,
+            "The path holds %s: the DTO accepts it only as a UUID, and the service reads the row with the tenant filter (and the dealer filter where the row belongs to a dealer), so an id of another tenant or dealer answers not found; a test sends such an id and expects the same answer as for an id that does not exist." % ", ".join(sorted(set(ids_path))),
+            "not a route")
+    elif GENERIC[0]:
+        add("Identifiers in the path", kind == "controller",
+            "Not applicable: the route has no identifier in its path (its values travel in the query or the body and are checked by the DTO). The route stays on the route manifest and in the hostile-input sweep.",
+            "not a route")
+    else:
+      add("Identifiers in the path", kind == "controller",
         "Not applicable: the route has no identifier in its path (the dealer token and the registration handle travel in the query or the body and are checked by the DTO). The route stays on the public-route manifest and in the hostile-input sweep.",
         "not a route")
     add("Credential question", fe and cls in ("CodePage", "OtpBoxes", "RegisterPage"),

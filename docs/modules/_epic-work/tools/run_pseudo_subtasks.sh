@@ -22,6 +22,8 @@ HF_KEYS="${HF_KEYS:-}"                                    # optional json: scree
 FE_PHASE="${FE_PHASE:-}"                                  # phase number for front-end sub-tasks when the LLD slice headings give none
 FE_STORIES="${FE_STORIES:-auto}"                          # 'auto' = every story with "type": "FE" in stories.json, else a space-separated list of story ids
 RENDER_HTML="${RENDER_HTML:-1}"                           # 1 = also write the html of every sub-task document
+GENERIC_TEXT="${GENERIC_TEXT:-0}"                         # 1 = neutral wording in the sub-task rows (later-phase epics); 0 = wording of the first customer epics
+FOLDER_FILE="${FOLDER_FILE:-}"                            # file name added to a file-table row that names a folder (for example contract.ts); '' = leave as written
 CHECKERS="${CHECKERS:-$TOOLS}"                            # folder with plt01_check_pseudo_allfiles.py and plt01_check_owasp_allfiles.py
 # ----------------------------------------------------------------------------------------------------------
 [ -n "$SKILLS" ] || { echo "set SKILLS to the folder that holds create-subtasks/ and create-epic-lld/"; exit 2; }
@@ -39,6 +41,8 @@ args_s=(--root . --lld "$LLD" --stories "$ST" --pseudo "$PSEUDO_OUT" --out "$SUB
 [ -n "$STH" ] && args_s+=(--stories-html "$STH")
 [ -n "$HF_KEYS" ] && args_p+=(--hf-keys "$HF_KEYS") && args_s+=(--hf-keys "$HF_KEYS")
 [ -n "$FE_PHASE" ] && args_p+=(--fe-phase "$FE_PHASE") && args_s+=(--fe-phase "$FE_PHASE")
+[ -n "$FOLDER_FILE" ] && args_p+=(--folder-file "$FOLDER_FILE") && args_s+=(--folder-file "$FOLDER_FILE")
+[ "$GENERIC_TEXT" = "1" ] && args_s+=(--generic-text) && args_p+=(--generic-text)
 [ "$RENDER_HTML" = "1" ] && args_s+=(--render "$SKILLS/create-epic-lld/scripts/render_md.py")
 fail=0
 python "$TOOLS/build_pseudo.py" "${args_p[@]}" || exit 1

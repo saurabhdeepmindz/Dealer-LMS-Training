@@ -31,6 +31,8 @@ from pathlib import Path
 
 ST = r"ST-[A-Z0-9]+-\d{3}-[A-Z]{2}-\d{2}"
 # words in the "Class: words" column that name data, not methods (a DTO has fields, a config has values ...)
+GENERIC = [False]  # --generic-text: neutral wording where the first customer epics wrote their own
+FOLDER_FILE = [""]  # --folder-file NAME: a file-table row that names a folder (ends with "/") gets this file name; "" = leave as written
 NON_METHODS = {"fields", "values", "names", "strings", "define"}
 
 
@@ -156,7 +158,12 @@ def parse_lld(text, hf=None, fe_phase=""):
                 else:
                     meth_list = [re.sub(r"\s*\(.*$", "", x).strip() for x in split_top(meth)]
                     meth_list = [x for x in meth_list if x]
-                cur["rows"].append({"id": cs[0], "file": clean(cs[1]), "cls": cls.strip(),
+                fl = clean(cs[1])
+                if FOLDER_FILE[0] and fl.endswith("/"):
+                    fl += FOLDER_FILE[0]
+                elif GENERIC[0] and "." not in fl.rsplit("/", 1)[-1] and not re.search(r"\s", fl):
+                    fl += ".md"  # a path that names no file type (a field or a folder-like name) becomes a short note file
+                cur["rows"].append({"id": cs[0], "file": fl, "cls": cls.strip(),
                                     "methods": meth_list,
                                     "meth_raw": meth.strip(), "criteria": clean(cs[3]), "contract": clean(cs[4]),
                                     "action": clean(cs[5]), "slice": cur["no"], "story": cur["story"]})
@@ -403,6 +410,11 @@ def full_sec(x, stories, story_id):
 
 # ----------------------------------------------------------------------------- kinds
 def kind_of(row):
+    if GENERIC[0] and row["file"].endswith(".ts") and not row["file"].startswith(("backend/", "frontend/")):
+        # later-phase LLDs write paths without the backend/ prefix (libs/..., apps/..., config/...): read them as back-end files
+        if row["file"].endswith(".spec.ts"):
+            return "test"
+        return kind_of(dict(row, file="backend/" + row["file"]))
     f, cls = row["file"], row["cls"]
     if f.endswith(".md"):
         return "doc"
@@ -524,6 +536,30 @@ def contract_info(stories, row):
     return [stories["contract_by_id"][i] for i in ids if i in stories["contract_by_id"]]
 
 
+def _repo_generic(t, n):
+    """Steps of a repository method from its name (later-phase epics); the legacy wording is kept for the first epics."""
+    if n.startswith("insertIfAbsent"):
+        return ["Insert the row of table %s only when its unique key is not there yet (one statement, ON CONFLICT DO NOTHING); tenant_id comes from TenantContext." % t,
+                "Say whether a row was added; when not, return the row that exists, so that a repeat has no second effect."]
+    if n.startswith(("insert", "add", "record")):
+        many = n.endswith("Many")
+        return ["Insert the row%s of table %s in one statement; tenant_id comes from TenantContext, never from the caller; return the stored row%s." % ("s" if many else "", t, "s" if many else "")]
+    if n.startswith(("upsert", "save")):
+        return ["Insert or update the row of table %s by its unique key in one statement; tenant_id comes from TenantContext; return the stored row." % t]
+    if n.startswith(("lock", "findForUpdate")):
+        return ["Read the row of table %s by id with a row lock (SELECT ... FOR UPDATE) inside the caller's transaction, so that a second caller waits; the tenant filter stays on; return nothing when absent." % t]
+    if n.startswith("increment"):
+        return ["Raise the counter of table %s by one with one conditional update (the WHERE clause holds the limit not yet reached), so that two callers at the same moment cannot pass the limit." % t,
+                "Say how many rows changed; 0 means the limit was used up."]
+    if n.startswith(("mark", "set", "switch", "supersede", "update", "touch", "clear", "remove")):
+        return ["Change table %s with one conditional update (the WHERE clause holds the expected state), so that two callers at the same moment cannot both win; say how many rows changed." % t]
+    if n.startswith(("find", "latest", "read")) and not n.startswith("readPeriod"):
+        return ["Read table %s by the key in the method name; the tenant filter is always on (BaseModel.forTenant); return nothing when absent." % t]
+    if n.startswith(("count", "average", "totals")):
+        return ["Count or total the rows of table %s for the tenant in one aggregate query; the filter values are bound; return numbers only, no row." % t]
+    return ["List rows of table %s for the tenant (and the dealer where the caller is a dealer); sort and filter names are checked against the whitelist before they reach the query; return one page and the total." % t]
+
+
 def kind_todo(kind, row, m, lld, sl, stories, rows_by_story):
     """Default TODO lines when the LLD has no steps row for the method."""
     cons = contract_info(stories, row)
@@ -543,7 +579,7 @@ def kind_todo(kind, row, m, lld, sl, stories, rows_by_story):
                 "Refusals the contract names: " + "; ".join(clean(e[0]) for e in c["errors"]) + ".",
                 "Call the service of the story; do no work here."]
     if kind == "model":
-        t = snake(cls)
+        t = snake(cls[:-5] if GENERIC[0] and cls.endswith("Model") else cls)
         d = lld["tables"].get(t)
         return (["Table %s: %s" % (t, d["columns"]), "Rule: " + d["rule"]] if d else
                 ["Describe the record of this class; extend BaseModel so that every read goes through forTenant."])
@@ -552,7 +588,9 @@ def kind_todo(kind, row, m, lld, sl, stories, rows_by_story):
         t = snake(base)
         d = lld["tables"].get(t)
         n = m or ""
-        if n.startswith("insert"):
+        if GENERIC[0]:
+            r = _repo_generic(t, n)
+        elif n.startswith("insert"):
             r = ["Insert the row(s) for table %s; tenant_id comes from TenantContext, never from the caller; return the stored row." % t]
         elif n.startswith("find") or n.startswith("latest"):
             r = ["Read table %s by the key in the method name; the tenant filter is always on (BaseModel.forTenant); return nothing when absent." % t]
@@ -577,12 +615,21 @@ def kind_todo(kind, row, m, lld, sl, stories, rows_by_story):
         n = m or ""
         if kind == "fake":
             if n == "seed":
-                return ["Fill the stand-in with the values a test wants (tenant, dealer, look ...)."]
+                return ["Fill the stand-in with the values a test wants (tenant, dealer, customer ...)."] if GENERIC[0] else \
+                    ["Fill the stand-in with the values a test wants (tenant, dealer, look ...)."]
             if n == "failNext":
                 return ["Make the next call fail once, so that the retry and dead-letter tests can run."]
+            if GENERIC[0]:
+                return ["Keep everything in memory: answer from the values given to seed(); a call for something never seeded gets the same 'nothing found' answer as the real class, not an error.",
+                        "Never read or write a file, a table or the network; failNext, where the class has it, makes the next call fail once."]
             return ["Behave as the real class will, from the values given to seed(); keep everything in memory."]
         return ["Contract of %s: input, answer and refusals as in the register of LLD section 3 (%s)." % (n, reg or "owner epic")]
     if kind == "exception":
+        if GENERIC[0]:
+            for e in stories["by_id"].get(row["story"], {}).get("errors", []):
+                if e and e[0] == cls and len(e) >= 3:
+                    return ["Raised when: %s. What the caller gets: %s." % (clean(e[1]).rstrip("."), clean(e[2]).rstrip(".")),
+                            "Carry a stable error code and a safe message; no name, number or code value in the message (the platform error filter builds the body)."]
         return ["Carry the error code and a safe message; no name, number or code value in the message."]
     return None
 
@@ -729,7 +776,10 @@ def render(row, ctx):
         hint = row["meth_raw"] or ""
         todo = todo_override or kind_todo(kind, row, None, lld, sl, stories, ctx["rows_by_story"]) or \
             ["Per the LLD slice %d: %s" % (row["slice"], hint or "no method; the file holds the type only.")]
-        if hint.startswith("("):
+        if hint.startswith("(") and GENERIC[0]:
+            if kind != "model":
+                todo = ["Named in the LLD: " + hint[1:-1] if hint.endswith(")") else "Named in the LLD: " + hint] + list(todo)
+        elif hint.startswith("("):
             todo = ["LLD says: " + hint] + list(todo)
         L += wrap_todo(todo, ind, numbered=False)
     for m, steps, numbered, mn, plain_m, deps in resolved:
@@ -803,7 +853,11 @@ def main():
     ap.add_argument("--hf-root", default="docs/HF-Mockups/HighFidelity", help="folder (relative to --root) whose sub-folders hold the HF pages")
     ap.add_argument("--hf-keys", default="", help="optional json: screen id -> state key, where the word match is not enough")
     ap.add_argument("--fe-phase", default="", help="phase number written on front-end sub-tasks whose slice heading has no (phase N)")
+    ap.add_argument("--generic-text", action="store_true", help="neutral wording of generated text (default: the wording of the first customer epics)")
+    ap.add_argument("--folder-file", default="", help="file name added to a file-table row that names a folder (for example contract.ts)")
     a = ap.parse_args()
+    FOLDER_FILE[0] = a.folder_file
+    GENERIC[0] = a.generic_text
     ctx = load_context(a.root, a.lld, a.stories, a.platform_lld or None, a.notes or None, a.hf_root, a.hf_keys or None, a.fe_phase)
     files = build_all(ctx, a.out)
     print("pseudo-code files written:", len(files), "| slices:", len(ctx["lld"]["slices"]), "| controls (7a rows):", len(ctx["lld"]["controls"]))
