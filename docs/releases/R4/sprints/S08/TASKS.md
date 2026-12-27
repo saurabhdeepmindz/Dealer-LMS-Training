@@ -230,13 +230,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - useRequestCode built: CodeSendAction.send returns sent, wait (429 with the seconds), send-failed (502, 503, 504, no network) or error, one call for a double tap; hook with busy (8 tests green); red run first in jest/task26-use-request-code-red.log; gate in test-results/security/task26-security-gate.md
 
-- [ ] Task 27: Build FormField in FormField.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-04]
+- [x] Task 27: Build FormField in FormField.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-04]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
   - Tests first: unit test form-field.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)
   - Files: source-code/frontend/src/components/ui/FormField/FormField.tsx; spec source-code/frontend/tests/unit/cus01/form-field.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/ui/FormField/FormField.tsx
   - HF reference: HF-CUS-02-registration-name-and-mobile-number.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - FormField built: label above the input, +91 prefix inside the box, hint or error with an id the input points at (role alert), read-only form, all text through React or OutputEncoder (6 tests green); red run first in jest/task27-form-field-red.log; gate in test-results/security/task27-security-gate.md
 
 - [ ] Task 28: Build AgreeCheck in AgreeCheck.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-03]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
