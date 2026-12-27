@@ -38,13 +38,14 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SignInAttemptStateRepository folder built in libs/identity/src/repositories/sign-in-attempt-state (contract, database, index, in-memory fake; TC-PLT01-009-S01 unit part); the count is made in one insert-or-update statement and the lock is set at the limit; allow-list entry removed; red run first in jest/task3-sign-in-attempt-state-repository-red.log; @status built; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build LockoutPolicy in lockout.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-01]
+- [x] Task 4: Build LockoutPolicy in lockout.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-01]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
   - Tests first: TC-PLT01-009-S01; unit test lockout.policy.spec.ts beside the class
   - Files: backend/libs/identity/src/policies/lockout.policy.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/policies/lockout.policy.ts
   - Security: A07 · AC-SEC-PLT-39 · reuse AuditWriter, SecurityConfig.lockout (new class, built in this story) · test TC-PLT01-009-S01
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-39), and `@owasp A07 AC-SEC-PLT-39` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - LockoutPolicy built in libs/identity/src/policies with its spec (TC-PLT01-009-S01 unit part, 11 tests); lock at the stated limit for the stated time (numbers from SecurityConfig.lockout through a function), time-out and administrator unlock, one audit line each; 23:00 local clock case; red run first in jest/task4-lockout-policy-red.log; @status built, @owasp A07 AC-SEC-PLT-39; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build BreachedPasswordList in breached-password-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-05]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-04 (AC-SEC-PLT-44)

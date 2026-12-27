@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/policies/lockout.policy.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-01
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,23 @@
  * LockoutPolicy: recordFailure, isLocked, unlock. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Sign-in service of the staff epic calls isLocked before checking the password and recordFailure after a miss.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { SignInAttemptState } from '../models/sign-in-attempt-state.model.js';
+import type { SignInAttemptStateRepository } from '../repositories/sign-in-attempt-state/contract.js';
+
+/** The numbers come from SecurityConfig.lockout(); the class never holds a number of its own. */
+export interface LockoutLimits {
+  readonly maxFailures: number;
+  readonly windowSeconds: number;
+  readonly lockSeconds: number;
+}
+
+/** The audit door (AuditWriter.record fits it). */
+export interface LockoutAudit {
+  record(event: { kind: 'action'; what: string; result: 'applied'; actorId?: string; tenantId?: string }): Promise<unknown>;
+}
+
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+const whole = (v: unknown): boolean => typeof v === 'number' && Number.isInteger(v) && v >= 1;
 
 /**
  * LockoutPolicy: recordFailure, isLocked, unlock. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -31,45 +47,54 @@
  * @dependencies SignInAttemptStateRepository.increment, SecurityConfig.lockout, AuditWriter.record
  */
 export class LockoutPolicy {
-  /**
-   * LockoutPolicy.recordFailure: Account locked after the stated failures; way to unlock
-   * In plain words: Account locked after the stated failures; way to unlock
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-01
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   * @dependencies AuditWriter.record, SignInAttemptStateRepository.increment, SecurityConfig.lockout
-   */
-  recordFailure(): unknown {
-    // TODO: 1 Increment the failed count (reset the count when the last failure is older than the window).
-    // TODO: 2 When the count reaches the limit set locked_until (limit and time from SecurityConfig).
-    // TODO: 3 Write AuditWriter.record. unlock clears both and is called by an administrator action or when the time passes.
+  constructor(
+    private readonly states: SignInAttemptStateRepository,
+    private readonly limits: () => LockoutLimits,
+    private readonly audit: LockoutAudit,
+    private readonly now: () => number,
+  ) {}
+
+  /** Counts one failed sign-in; sets the lock at the limit and writes one audit line when it does. */
+  async recordFailure(tenantId: string, accountId: string): Promise<SignInAttemptState> {
+    this.check(tenantId, accountId);
+    const limits = this.settings();
+    const at = this.now();
+    const state = await this.states.increment({
+      tenantId, accountId, at: new Date(at).toISOString(), windowStart: new Date(at - limits.windowSeconds * 1000).toISOString(),
+      maxFailures: limits.maxFailures, lockedUntil: new Date(at + limits.lockSeconds * 1000).toISOString(),
+    });
+    if (state.failed_count === limits.maxFailures) {
+      await this.audit.record({ kind: 'action', what: `account locked after ${limits.maxFailures} failed sign-ins`, result: 'applied', actorId: accountId, tenantId });
+    }
+    return state;
   }
 
-  /**
-   * LockoutPolicy.isLocked: isLocked of LockoutPolicy.
-   * In plain words: isLocked of LockoutPolicy.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-01
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   */
-  isLocked(): unknown {
-    // TODO: 1 Helper of LockoutPolicy.recordFailure, LockoutPolicy.unlock: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
+  /** True while the lock holds. A lock whose time has passed is cleared here (the time-out way to unlock). */
+  async isLocked(tenantId: string, accountId: string): Promise<boolean> {
+    this.check(tenantId, accountId);
+    this.settings();
+    const state = await this.states.find(tenantId, accountId);
+    if (!state || state.locked_until === null) return false;
+    if (state.isLockedAt(this.now())) return true;
+    await this.states.reset(tenantId, accountId);
+    return false;
   }
 
-  /**
-   * LockoutPolicy.unlock: unlock of LockoutPolicy.
-   * In plain words: unlock of LockoutPolicy.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-01
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   */
-  unlock(): unknown {
-    // TODO: 1 Helper of LockoutPolicy.recordFailure, LockoutPolicy.isLocked: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
+  /** The administrator way to unlock: clears the count and the lock, and writes who did it. */
+  async unlock(tenantId: string, accountId: string, administratorId: string): Promise<void> {
+    this.check(tenantId, accountId);
+    if (!text(administratorId)) throw new Error('LockoutPolicy.unlock: say who unlocks the account');
+    await this.states.reset(tenantId, accountId);
+    await this.audit.record({ kind: 'action', what: `account ${accountId} unlocked`, result: 'applied', actorId: administratorId, tenantId });
+  }
+
+  private settings(): LockoutLimits {
+    const l = this.limits();
+    if (!whole(l?.maxFailures) || !whole(l.windowSeconds) || !whole(l.lockSeconds)) throw new Error('LockoutPolicy: the lock-out settings are not valid');
+    return l;
+  }
+
+  private check(tenantId: string, accountId: string): void {
+    if (!text(tenantId) || !text(accountId)) throw new Error('LockoutPolicy: give a tenant and an account');
   }
 }
