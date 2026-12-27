@@ -91,13 +91,14 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-07), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - EncryptionBaseline built in source-code/infra/terraform/encryption.tf with its spec (7 tests green, TC-PLT01-014-S02; terraform validate/plan NOT run); @status built, @owasp A02 AC-SEC-PLT-07; gate in test-results/security/task9-security-gate.md. Open point: the database resource itself is not in R1, it takes the key from the output data_key_arn
 
-- [ ] Task 10: Build LeastPrivilegeRoles in task-roles.tf (write the test first, then the code) (P0)  [ST-PLT01-014-IN-03]
+- [x] Task 10: Build LeastPrivilegeRoles in task-roles.tf (write the test first, then the code) (P0)  [ST-PLT01-014-IN-03]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-05 (AC-SEC-PLT-32)
   - Tests first: TC-PLT01-014-S05 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: infra/terraform/task-roles.tf
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/task-roles.tf
   - Security: A05 · AC-SEC-PLT-32 · new (built in this story; no platform class to reuse) · test TC-PLT01-014-S05
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-32), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - LeastPrivilegeRoles built in source-code/infra/terraform/task-roles.tf with its spec (7 tests green, TC-PLT01-014-S05 cloud-rights part; terraform validate/plan NOT run); @status built, @owasp A05 AC-SEC-PLT-32; gate in test-results/security/task10-security-gate.md
 
 - [ ] Task 11: Build ContainerBaseline in Dockerfile.base (write the test first, then the code) (P0)  [ST-PLT01-014-IN-04]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-05 (AC-SEC-PLT-32)
