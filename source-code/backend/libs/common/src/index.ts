@@ -13,3 +13,5 @@
  */
 export { SensitiveFieldList } from './constants/sensitive-fields.constant.js';
 export { LogMasker } from './services/log-masker.service.js';
+export { BaseException } from './errors/base.exception.js';
+export type { FieldIssue, StandardErrorBody } from './errors/base.exception.js';
