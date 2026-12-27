@@ -248,12 +248,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - AgreeCheck built: the agreement box with its sentence and the link Read what you agree to, the tick and the link save the draft first, the error Please agree to continue in English and Hindi (7 tests green); red run first in jest/task28-agree-check-red.log; gate in test-results/security/task28-security-gate.md
 
-- [ ] Task 29: Build SessionStore in session.store.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-09]
+- [x] Task 29: Build SessionStore in session.store.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-09]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
   - Tests first: unit test session-store.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)
   - Files: source-code/frontend/src/store/session.store.ts; spec source-code/frontend/tests/unit/cus01/session-store.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/store/session.store.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - SessionStore built: set keeps name, language, device kind and idle times only (no token, no id), clear forgets everything, a late answer after the end of the session sets nothing, kept for the tab only (9 tests green); red run first in jest/task29-session-store-red.log; gate in test-results/security/task29-security-gate.md
 
 - [ ] Task 30: Build CodeSchema in codeSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-08]
   - Story / criterion: US-CUS01-010 / AC-US-CUS01-010-11 (AC-SEC-CUS-04-08)
