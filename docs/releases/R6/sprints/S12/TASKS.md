@@ -26,12 +26,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ModuleSwitchedOffException built: standard 404 NOT_FOUND, the same fixed body whatever the reason, the reason kept for the log only (4 tests); red run first in jest/task1-module-switched-off-exception-red.log; gate in test-results/security/task1-security-gate.md
 
 
-- [ ] Task 2: Build LaterModule in later-module.interface.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-02]
+- [x] Task 2: Build LaterModule in later-module.interface.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-02]
   - Story / criterion: US-CUS03-007 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS03-007.
   - Files: source-code/backend/libs/learning/src/interfaces/later-module.interface.ts; spec source-code/backend/libs/learning/src/interfaces/later-module.interface.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/interfaces/later-module.interface.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LaterModule built: the assumed record of a later-phase module (kind, switch, clip address, answers) with a guard that refuses an unknown field, a made-up kind and bad shapes (4 tests); red run first in jest/task2-later-module-red.log; gate in test-results/security/task2-security-gate.md
+
 
 - [ ] Task 3: Build ProgrammeNotFoundException in programme-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-13]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
