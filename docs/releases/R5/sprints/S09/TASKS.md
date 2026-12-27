@@ -174,12 +174,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - port and answer guard
 
-- [ ] Task 20: Build InMemoryStageState in stage-state.fakes.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-07]
+- [x] Task 20: Build InMemoryStageState in stage-state.fakes.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-07]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in answers as the port says and can be told what to return (seed, failNext). No case id of its own: it carries US-CUS02-004.
   - Files: source-code/backend/libs/learning/src/ports/stage-state.fakes.ts; spec source-code/backend/libs/learning/src/ports/stage-state.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/ports/stage-state.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - stage state stand-in
 
 - [ ] Task 21: Build InMemoryResults in results.fakes.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-09]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
