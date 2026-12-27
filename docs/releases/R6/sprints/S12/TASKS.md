@@ -204,7 +204,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - SessionApi built; 6 tests green
 
 
-- [ ] Task 21: Build SessionExpiredHandler in session-expired-handler.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-07]
+- [x] Task 21: Build SessionExpiredHandler in session-expired-handler.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-07]
   - Story / criterion: US-CUS02-007 / AC-US-CUS02-007-10
   - Tests first: Cases TC-CUS02-007-S01. Unit test (Vitest): the helper does what its pseudo-code says.
   - Files: source-code/frontend/src/lib/session-expired-handler.ts; spec source-code/frontend/tests/unit/cus02/session-expired-handler.spec.ts
@@ -212,6 +212,8 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A07 - AC-SEC-CUS-20-01 - A stale screen or the Back button after exit shows Session ended and no earlier detail
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-20-menu.html; UX-CUS-20-main, UX-CUS-20-hindi-labels, UX-CUS-20-certificate-earned); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (TC-CUS02-007-S01). The security test TC-CUS02-007-S01 of AC-SEC-CUS-20-01 passes, and `@owasp A07 AC-SEC-CUS-20-01` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - SessionExpiredHandler built and wired into the shared client; 6 tests green
+
 
 - [ ] Task 22: Build useExitSession in useExitSession.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-05]
   - Story / criterion: US-CUS02-007 / AC-US-CUS02-007-11
