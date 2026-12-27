@@ -250,8 +250,10 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
 
 ## Closing
 
-- [ ] Task 29: Regression and close: re-run the baseline set plus the new tests (all 16 new test cases included: the 7 `S` tests TC-PLT01-009-S01 to S05 and TC-PLT02-003-S01, S02, and the nine J, P and C tests of US-PLT02-003), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name, write `test-results/summary.md` and the sprint rows of `RELEASE.md` and `INDEX.md` (P0)  [CLOSE]
+- [x] Task 29: Regression and close: re-run the baseline set plus the new tests (all 16 new test cases included: the 7 `S` tests TC-PLT01-009-S01 to S05 and TC-PLT02-003-S01, S02, and the nine J, P and C tests of US-PLT02-003), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name, write `test-results/summary.md` and the sprint rows of `RELEASE.md` and `INDEX.md` (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
   - Tests first: none; the run is the test
   - Files: `docs/releases/R3/sprints/S05/test-results/summary.md`
   - Acceptance: every baseline test (the 1330 backend and the 72 front-end tests of S01 to S04) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the two stories show their results (5 `S` tests for US-PLT01-009; 2 `S` and 9 J, P and C tests for US-PLT02-003); the `S` tests of the project show 56 + 7 = 63. R3 closes in S06: the release gate of R3 is not run here.
+  - Completed: 2026-12-27 - 2026-12-27 - closing regression: npm test 191 files / 1569 tests (1330 earlier + 239 new), 0 skipped; e2e 1; front end 72; structure check pass (both); audit 0; tsc 0; all 1330 earlier tests present by name; 7 new S tests pass (63 in all); summary.md, RELEASE.md and INDEX.md written; saved in test-results/regression/2026-12-27_closing/
+

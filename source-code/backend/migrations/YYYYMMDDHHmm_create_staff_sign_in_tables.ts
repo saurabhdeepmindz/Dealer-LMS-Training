@@ -21,6 +21,13 @@ import type { StatementRunner } from '@libs/database';
 
 const TABLES = ['sign_in_attempt_state', 'password_history', 'reset_link', 'second_step_secret'] as const;
 
+const DROPS: Record<string, string> = {
+  sign_in_attempt_state: 'DROP TABLE IF EXISTS sign_in_attempt_state',
+  password_history: 'DROP TABLE IF EXISTS password_history',
+  reset_link: 'DROP TABLE IF EXISTS reset_link',
+  second_step_secret: 'DROP TABLE IF EXISTS second_step_secret',
+};
+
 /**
  * CreateStaffSignInTablesMigration: up, down. Staff sign-in strength: lock-out, passwords, reset link, second step.
  * In plain words: Creates the database table for staff sign in tables (up) and removes it again (down).
@@ -75,7 +82,7 @@ export class CreateStaffSignInTablesMigration {
   async down(db: StatementRunner): Promise<void> {
     for (const table of [...TABLES].reverse()) {
       await TenantPolicyBuilder.remove(db, table);
-      await db.raw(`DROP TABLE IF EXISTS ${table}`);
+      await db.raw(DROPS[table]);
     }
   }
 }

@@ -58,5 +58,75 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>Delivery status page and pipeline steps were not touched in this run</td>
 <td>The owner asked that no pipeline step is marked done</td>
 </tr>
+<tr>
+<td>1 to 28 (dev)</td>
+<td>Each card is built test first: the red run is made by putting the committed skeleton (or no file) in place of the new code, running the spec (it must fail), putting the code back and running it green. Logs of both runs are in <code>test-results/jest/task&lt;N&gt;-*-red.log</code> and <code>*.log</code></td>
+<td>The skeletons exist from <code>/prd</code>, so a red run needs the skeleton, not an empty file</td>
+</tr>
+<tr>
+<td>7</td>
+<td>PasswordPolicy has one extra method, <code>assertAcceptable</code>, that throws the standard 422 <code>PASSWORD_REFUSED</code> error; <code>check</code> returns the code and the rule for the caller that needs to show which rule failed</td>
+<td>The card named only <code>check</code>; the sign-in and reset classes need a throwing form</td>
+</tr>
+<tr>
+<td>4, 7, 9, 11, 12</td>
+<td>The numbers (limits, lengths, lifetimes, tries, minimum answer time) come from option functions given to each class; none is written in the class. They are not yet in <code>SecurityConfig</code></td>
+<td><code>SecurityConfig</code> is owned by an earlier story; moving the numbers there is a follow-up</td>
+</tr>
+<tr>
+<td>10, 11</td>
+<td>The second-step secret is held as a reference opened by a small <code>SecretOpener</code> (the key service later); the code is the 6-digit time-based code (RFC 6238, <code>node:crypto</code>). Replay of a code inside its window cannot be stopped with a find-only repository</td>
+<td>The key service adapter is not built; replay protection needs a write on the secret row (follow-up)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>ResetLinkService ends the sessions of the account inside the same transaction as the password change (<code>SessionEnd.end</code>, reason <code>password-reset</code>). Old unused reset links of the same account are not cancelled when a new one is made</td>
+<td>One transaction means no half-done reset; cancelling older links is a follow-up (a new story or card)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>The migration holds a fixed list of <code>DROP TABLE</code> statements (no text built from a variable); row-level security is added through <code>TenantPolicyBuilder</code> for the four tables. The spec accepts the quoted names that the builder writes</td>
+<td>The hand check of the input rules (TC-PLT01-002-S02) found the first form at the closing run and the migration was changed at once</td>
+</tr>
+<tr>
+<td>17 to 23</td>
+<td>TenantFacts and ReadinessReport are the shapes of the readiness check: five minimum items (languages, branding, a published lesson, a dealer, a tenant administrator). The route reads <code>tenantId</code> from the query (the id is not in the path), validates it (422) and needs the permission <code>platform.operate</code>. The library is <code>libs/reports</code>, in the domain layer. TenantStatus names (created, configured, open, suspended, offboarded) are owned by the tenants epic and live in <code>libs/tenants</code></td>
+<td>P-4 and the pseudo-code; the test of the route uses supertest with the standard error filter (already a dev dependency)</td>
+</tr>
+<tr>
+<td>25</td>
+<td>TenantResolverService keeps a found tenant for a short time through the cache port (<code>get</code> and <code>setIfAbsent</code>, the time from options), never keeps <code>null</code>, never caches the status (a suspended tenant is refused at once), ignores a cache value that does not look like a tenant, and answers <code>null</code> for a value that cannot be a host, code or key id. It reads the tenant only from host, code or key id (rule T2)</td>
+<td><code>CachePort</code> has no plain <code>set</code>; <code>setIfAbsent</code> with a short time does the same job</td>
+</tr>
+<tr>
+<td>26</td>
+<td>TenantOpenGuard ends the sessions of a caller of a closed tenant with the reason <code>administrator</code> (the reason list of <code>SessionEnd</code> has no <code>tenant closed</code>); a failure of the end does not turn the refusal into an allow; the refusal is written with the tenant and the caller. The tenant must be the tenant of the caller. The guard is not yet put into the global guard list or into the start order (P-5)</td>
+<td>Adding a reason to the list belongs to the sessions story; the order of the global guards belongs to the secure-start card</td>
+</tr>
+<tr>
+<td>27</td>
+<td>RecordPlatformActionCommand reads <code>--kind</code>, <code>--target</code>, <code>--operator</code>, <code>--tenant</code> and <code>--from</code> (the source address, IPv4 or IPv6); the address is part of the entry text because the audit entry has no separate source column. Any missing or odd argument writes nothing</td>
+<td>The audit model is closed in an earlier sprint; the text of the entry carries the place it came from</td>
+</tr>
+<tr>
+<td>28</td>
+<td>The probe works on a <code>NewTenantWorld</code> that the test supplies from the real classes (BaseModel filter, FileStore with its prefix, secret names, key port). Creating the tenant by configuration is the stand-in resolver (<code>InMemoryTenantResolver.seed</code>); the count of services is a fixed number in the test world</td>
+<td>No real database, store, key service or deployment is available in this sprint</td>
+</tr>
+<tr>
+<td>29 (close)</td>
+<td>The real tenant resolver is NOT put into the stand-ins of earlier sprints (SessionCleanup and AuditChainCheck list their tenants through their own small ports). The story does not say so; wiring them is a follow-up</td>
+<td>Keeps earlier sprints' tests unchanged</td>
+</tr>
+<tr>
+<td>29 (close)</td>
+<td>The first closing run had one failure (the hand check of input rules, see Task 14); after the fix the whole run passed. The by-name comparison reads the one baseline name with the character U+202E back correctly (the baseline export had written it as three mis-decoded characters)</td>
+<td>Not a test change: the test was the same in both runs</td>
+</tr>
+<tr>
+<td>29 (close)</td>
+<td>The two placeholder suites (TC-PLT01-009 and TC-PLT02-003) kept the default suite red from Tasks 1 and 16 until their closing cards (15 and 28), as the placeholder method intends. Semgrep was not run (decision L-38); hand checks were done at every task. <code>check_owasp.py</code> cannot pass for the whole epic yet (it also reads later stories)</td>
+<td>Same as S03 and S04</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

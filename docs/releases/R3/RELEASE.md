@@ -10,7 +10,7 @@ R3 is the last part of the foundation (S05) and the first customer epic (S06). S
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S05 | US-PLT01-009, US-PLT02-003 | EPIC-PLT-01, EPIC-PLT-02 | 26 | planned 27 Dec 2026 (`sprints/S05/PRD.md`, `TASKS.md`: 30 tasks) |
+| S05 | US-PLT01-009, US-PLT02-003 | EPIC-PLT-01, EPIC-PLT-02 | 26 | built and closed 27 Dec 2026 (`sprints/S05/PRD.md`, `TASKS.md`: 30 tasks, `test-results/summary.md`) |
 | S06 | EPIC-CUS-01 stories | EPIC-CUS-01 | 75 | not started (papers not yet made) |
 
 ## 2. Stories, sub-tasks and sprint
@@ -28,10 +28,10 @@ R3 has no screen in S05. The client UAT week is decided when S06 is planned. Dat
 
 | Check | Result | Run date |
 |---|---|---|
-| Baseline of S05 (the 1330 backend and 72 front-end tests of R1 and R2) | blank until Task 0 has run (`sprints/S05/test-results/regression/<date>_baseline/`) | |
-| Closing regression of S05 | blank until Task 29 has run | |
+| Baseline of S05 (the 1330 backend and 72 front-end tests of R1 and R2) | 159 files, 1330 tests pass; e2e 1 pass; front end 7 files, 72 tests pass; structure check pass (both); audit 0 (`sprints/S05/test-results/regression/2026-12-27_baseline/`) | 27 Dec 2026 |
+| Closing regression of S05 | 191 files, 1569 tests pass, 0 skipped, all 1330 earlier tests present by name; e2e 1 pass; front end 7 files, 72 tests pass; structure check pass (both, allow-list empty); audit 0; tsc 0 errors (`sprints/S05/test-results/regression/2026-12-27_closing/`) | 27 Dec 2026 |
 | Release regression (all earlier releases and the sprints of R3) | blank until S06 closes the release | |
-| Security (`S`) tests of R3 | blank (7 new in S05: TC-PLT01-009-S01 to S05, TC-PLT02-003-S01, S02; 56 carried forward) | |
+| Security (`S`) tests of R3 | 7 of 7 pass in S05 (TC-PLT01-009-S01 to S05, TC-PLT02-003-S01, S02); 63 with the 56 of R1 and R2 (`sprints/S05/test-results/summary.md`); S06 adds the rest | 27 Dec 2026 |
 | UX fidelity | not applicable in S05 (no screen) | |
 
 ## 5. Go / no-go
