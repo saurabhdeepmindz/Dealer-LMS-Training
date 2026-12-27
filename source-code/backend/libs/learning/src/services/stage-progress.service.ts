@@ -57,6 +57,13 @@ export interface StageProgressDeps {
   readonly kindOfPart?: (partId: string) => LaterModuleKind | undefined;
 }
 
+/** The place of a stage in the tenant's order and the tips of the customer in it: the tips seen (a skipped tip is not seen) and all the counted tips. */
+export interface StageTipCounts {
+  readonly order: number;
+  readonly tipsSeen: number;
+  readonly tipsTotal: number;
+}
+
 interface Computed {
   readonly stage: ProgrammeStage;
   readonly state: StageStateName;
@@ -89,6 +96,18 @@ export class StageProgressService {
       stages,
       next: this.deps.picker.pick(picker) as NextStep | null,
     };
+  }
+
+  /** The tips seen and the tips in one stage of one customer, with the place of the stage in the tenant order; nothing for a stage that is unknown or hidden. Later-phase modules that are switched off are not counted. */
+  async tipCountsOf(input: { readonly tenantId: string; readonly customerId: string; readonly stageId: string }): Promise<StageTipCounts | undefined> {
+    need(input.tenantId, 'tenant');
+    need(input.customerId, 'customer');
+    need(input.stageId, 'stage');
+    const all = await this.compute(input.tenantId, input.customerId);
+    const index = all.findIndex((c) => c.stage.stageId === input.stageId);
+    if (index < 0) return undefined;
+    const tips = (all[index] as Computed).lessons.flatMap((l) => l.tips);
+    return { order: index + 1, tipsSeen: tips.filter((t) => t === 'seen').length, tipsTotal: tips.length };
   }
 
   /** Recalculates the stage of a saved lesson from the tips and moves the stage state one allowed step at a time; a done stage is left alone. Runs inside the caller's transaction. */

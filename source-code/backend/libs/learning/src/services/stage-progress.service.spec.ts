@@ -2,7 +2,7 @@
  * @file    stage-progress.service.spec.ts
  * @module  Learning
  * @story   US-CUS03-002
- * @subtask ST-CUS03-002-BE-01
+ * @subtask ST-CUS03-002-BE-01, ST-CUS03-006-BE-04 (tipCountsOf)
  * @tc      TC-CUS03-002-J01, TC-CUS03-002-J02, TC-CUS03-002-J03, TC-CUS03-002-J04, TC-CUS03-002-J05, TC-CUS03-002-J06, TC-CUS03-002-J07, TC-CUS03-002-J08, TC-CUS03-002-J09, TC-CUS03-002-J10, TC-CUS03-002-J11, TC-CUS03-002-J12, TC-CUS03-002-S02
  * @status  built
  * @since   2026-12-28
@@ -251,5 +251,46 @@ describe('TC-CUS03-002-S02 the stage state carries no personal field', () => {
     await expect(w.service.statesFor({ tenantId: '', customerId: 'c1', steps: [] })).rejects.toThrow(/tenant/);
     await expect(w.service.statesFor({ tenantId: 't1', customerId: ' ', steps: [] })).rejects.toThrow(/customer/);
     await expect(w.service.refresh({ tenantId: 't1', customerId: '', lessonId: 'l1' })).rejects.toThrow(/customer/);
+  });
+});
+
+describe('StageProgressService.tipCountsOf (used by the stage completion of US-CUS03-006)', () => {
+  const ask = (w: Awaited<ReturnType<typeof build>>, stageId: string, customerId = 'c1') => w.service.tipCountsOf({ tenantId: 't1', customerId, stageId });
+
+  it('gives the place of the stage in the tenant order, the tips seen and the tips in it', async () => {
+    const w = await build({ tips: [...seenAll('l1', 3), ...seenAll('l2', 2)] });
+    expect(await ask(w, 's1')).toEqual({ order: 1, tipsSeen: 5, tipsTotal: 5 });
+    expect(await ask(w, 's2')).toEqual({ order: 2, tipsSeen: 0, tipsTotal: 2 });
+  });
+
+  it('does not count a skipped tip as seen', async () => {
+    const w = await build({ tips: [...seenAll('l1', 3), tip('l2', 0, 'seen'), tip('l2', 1, 'skipped')] });
+    expect(await ask(w, 's1')).toEqual({ order: 1, tipsSeen: 4, tipsTotal: 5 });
+  });
+
+  it('does not count a later-phase module that is switched off, and counts it once it is on', async () => {
+    expect((await ask(await build(), 's2'))?.tipsTotal).toBe(2);
+    expect((await ask(await build({ modulesOn: ['hazard_scenarios'] }), 's2'))?.tipsTotal).toBe(6);
+  });
+
+  it('counts the tips of the customer asked for only', async () => {
+    const w = await build({ tips: [...seenAll('l1', 3), tip('l2', 0, 'seen', { customer_id: 'c2' })] });
+    expect((await ask(w, 's1', 'c2'))?.tipsSeen).toBe(1);
+    expect((await ask(w, 's1', 'c1'))?.tipsSeen).toBe(3);
+  });
+
+  it('gives nothing for an unknown stage and for a hidden stage, and refuses a missing tenant, customer or stage', async () => {
+    const w = await build();
+    expect(await ask(w, 'zz')).toBeUndefined();
+    expect(await ask(w, 'sh')).toBeUndefined();
+    await expect(w.service.tipCountsOf({ tenantId: '', customerId: 'c1', stageId: 's1' })).rejects.toThrow(/tenant/);
+    await expect(w.service.tipCountsOf({ tenantId: 't1', customerId: ' ', stageId: 's1' })).rejects.toThrow(/customer/);
+    await expect(w.service.tipCountsOf({ tenantId: 't1', customerId: 'c1', stageId: '' })).rejects.toThrow(/stage/);
+  });
+
+  it('a failing lookup refuses and is not turned into a count', async () => {
+    const w = await build();
+    w.source.failNext(new Error('content store down'));
+    await expect(ask(w, 's1')).rejects.toBeInstanceOf(PolicyLookupException);
   });
 });
