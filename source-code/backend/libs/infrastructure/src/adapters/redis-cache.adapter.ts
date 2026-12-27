@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/adapters/redis-cache.adapter.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-007-BE-06
  * @story   US-PLT01-007
  * @contract none
@@ -16,56 +16,94 @@
  * RedisCacheAdapter: incrementWithExpiry, setIfAbsent, get. Limits and fail-closed checks. In plain words: Helps the platform keep this promise: Given a request beyond the stated size, page size or rate, when it is sent, then it is refused or limited with the standard error.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { CachePort } from '../ports/cache.port.js';
+
+/**
+ * The few Redis calls the adapter needs (ioredis-style). The client package is not a dependency of the
+ * project yet; the app wiring passes a real client that has these three methods.
+ */
+export interface RedisLike {
+  eval(script: string, numKeys: number, ...args: (string | number)[]): Promise<unknown>;
+  set(key: string, value: string, mode: 'EX', ttlSeconds: number, flag: 'NX'): Promise<'OK' | null>;
+  get(key: string): Promise<string | null>;
+}
+
+/** One atomic script: add one; only the first call of a window sets the expiry (fixed window). */
+export const INCREMENT_SCRIPT =
+  "local c = redis.call('INCR', KEYS[1]) if c == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end return c";
 
 /**
  * RedisCacheAdapter: incrementWithExpiry, setIfAbsent, get. Limits and fail-closed checks.
  * In plain words: Helps the platform keep this promise: Given a request beyond the stated size, page size or rate, when it is sent, then it is refused or limited with the standard error.
+ * Inputs are checked before any call; a client failure reaches the caller as an error, never as a value.
  *
  * @rtm      epic EPIC-PLT-01 | story US-PLT01-007 | workflow none | frd FR-009.2 | contract none | subtask ST-PLT01-007-BE-06
  * @story    US-PLT01-007
  * @subtask  ST-PLT01-007-BE-06
  * @contract none
  * @ac       AC-US-PLT01-007-01
- * @dependencies none (framework only)
+ * @dependencies CachePort, a Redis-style client (RedisLike)
  */
-export class RedisCacheAdapter {
-  /**
-   * RedisCacheAdapter.incrementWithExpiry: incrementWithExpiry of RedisCacheAdapter.
-   * In plain words: incrementWithExpiry of RedisCacheAdapter.
-   *
-   * @story    US-PLT01-007
-   * @subtask  ST-PLT01-007-BE-06
-   * @contract none
-   * @ac       AC-US-PLT01-007-01
-   */
-  incrementWithExpiry(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-22 true: Given a request beyond the stated size, page size or rate, when it is sent, then it is refused or limited with the standard error.
+export class RedisCacheAdapter extends CachePort {
+  constructor(private readonly redis: RedisLike) {
+    super();
   }
 
   /**
-   * RedisCacheAdapter.setIfAbsent: setIfAbsent of RedisCacheAdapter.
-   * In plain words: setIfAbsent of RedisCacheAdapter.
+   * RedisCacheAdapter.incrementWithExpiry: atomic add-one with the window set by the first call.
+   * In plain words: runs INCR and EXPIRE as one script so two requests cannot both see "first".
    *
    * @story    US-PLT01-007
    * @subtask  ST-PLT01-007-BE-06
    * @contract none
    * @ac       AC-US-PLT01-007-01
    */
-  setIfAbsent(): unknown {
-    // TODO: 1 Helper of RedisCacheAdapter.incrementWithExpiry, RedisCacheAdapter.get: do the part of the work its name says, as the steps of those methods need it (LLD slice 7).
+  override async incrementWithExpiry(key: string, windowSeconds: number): Promise<number> {
+    RedisCacheAdapter.assertKey(key);
+    RedisCacheAdapter.assertSeconds(windowSeconds);
+    const count = await this.redis.eval(INCREMENT_SCRIPT, 1, key, windowSeconds);
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 1) {
+      throw new Error('RedisCacheAdapter: the counter did not answer with a count');
+    }
+    return count;
   }
 
   /**
-   * RedisCacheAdapter.get: get of RedisCacheAdapter.
-   * In plain words: get of RedisCacheAdapter.
+   * RedisCacheAdapter.setIfAbsent: SET with NX and EX in one call; true when it was stored.
+   * In plain words: the one-time record for replay checks and breaker state.
    *
    * @story    US-PLT01-007
    * @subtask  ST-PLT01-007-BE-06
    * @contract none
    * @ac       AC-US-PLT01-007-01
    */
-  get(): unknown {
-    // TODO: 1 Helper of RedisCacheAdapter.incrementWithExpiry, RedisCacheAdapter.setIfAbsent: do the part of the work its name says, as the steps of those methods need it (LLD slice 7).
+  override async setIfAbsent(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+    RedisCacheAdapter.assertKey(key);
+    RedisCacheAdapter.assertSeconds(ttlSeconds);
+    return (await this.redis.set(key, value, 'EX', ttlSeconds, 'NX')) === 'OK';
+  }
+
+  /**
+   * RedisCacheAdapter.get: the stored text, or null when absent or expired.
+   * In plain words: reads a record written by setIfAbsent.
+   *
+   * @story    US-PLT01-007
+   * @subtask  ST-PLT01-007-BE-06
+   * @contract none
+   * @ac       AC-US-PLT01-007-01
+   */
+  override async get(key: string): Promise<string | null> {
+    RedisCacheAdapter.assertKey(key);
+    return this.redis.get(key);
+  }
+
+  private static assertKey(key: unknown): void {
+    if (typeof key !== 'string' || key === '') throw new Error('RedisCacheAdapter: the key must be a non-empty text');
+  }
+
+  private static assertSeconds(seconds: unknown): void {
+    if (typeof seconds !== 'number' || !Number.isInteger(seconds) || seconds < 1) {
+      throw new Error('RedisCacheAdapter: the time must be a positive whole number of seconds');
+    }
   }
 }

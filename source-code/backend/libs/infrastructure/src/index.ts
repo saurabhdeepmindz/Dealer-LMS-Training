@@ -13,3 +13,5 @@
  */
 
 export { CachePort } from './ports/cache.port.js';
+export { INCREMENT_SCRIPT, RedisCacheAdapter } from './adapters/redis-cache.adapter.js';
+export type { RedisLike } from './adapters/redis-cache.adapter.js';
