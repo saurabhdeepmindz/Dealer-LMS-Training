@@ -118,12 +118,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
 
 ## US-PLT01-016 · Platform calls outside systems only at configured addresses and fails safely when they are slow
 
-- [ ] Task 13: Write the placeholder of each security test of the story (TC-PLT01-016-S01, TC-PLT01-016-S02, TC-PLT01-016-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-016-IN-01, step 0]
+- [x] Task 13: Write the placeholder of each security test of the story (TC-PLT01-016-S01, TC-PLT01-016-S02, TC-PLT01-016-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-016-IN-01, step 0]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-01, AC-US-PLT01-016-02, AC-US-PLT01-016-03
   - Tests first: TC-PLT01-016-S01, TC-PLT01-016-S02, TC-PLT01-016-S03 (placeholders)
   - Files: the security test file of the story under `source-code/backend/tests/api/` (as in S01: `plt01-016-<topic>.security.spec.ts`)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-016-outside-calls.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task13-placeholders-red.log. The default suite is red from here until the 016 cards are built; the structure check passes.
 
 - [ ] Task 14: Build AddressAllowList in address-allow-list.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-02]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-01 (AC-SEC-PLT-60)
