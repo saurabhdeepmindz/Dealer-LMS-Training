@@ -246,12 +246,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-35; S test of AC-SEC-PLT-37), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RegistryPolicy built in source-code/backend/.npmrc with its spec (tests/infra/npmrc.spec.ts, 5 tests green, TC-PLT01-015-S03 and S05 parts); @status built, @owasp A06 AC-SEC-PLT-35 and AC-SEC-PLT-37; gate in test-results/security/task27-security-gate.md
 
-- [ ] Task 28: Build LockHashCheck in verify-lock-hashes.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-07]
+- [x] Task 28: Build LockHashCheck in verify-lock-hashes.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-07]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-05 (AC-SEC-PLT-37)
   - Tests first: TC-PLT01-015-S05 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: scripts/security-gates/verify-lock-hashes.cjs
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/verify-lock-hashes.cjs
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - LockHashCheck built in source-code/backend/scripts/security-gates/verify-lock-hashes.cjs with its spec (16 tests green, TC-PLT01-015-S05; the real lock file passes); @status built; gate in test-results/security/task28-security-gate.md
 
 - [ ] Task 29: Build SbomWriter in sbom.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-08]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-04 (AC-SEC-PLT-36)
