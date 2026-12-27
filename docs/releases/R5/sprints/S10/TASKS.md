@@ -108,13 +108,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 9 tests green; red run first in jest/task11-connection-status-red.log; gate in test-results/security/task11-security-gate.md
 
-- [ ] Task 12: Build EncryptedQueueStore in encrypted-queue-store.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-02]
+- [x] Task 12: Build EncryptedQueueStore in encrypted-queue-store.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-02]
   - Story / criterion: US-CUS02-011 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the helper does what its pseudo-code says. No case id of its own: it carries US-CUS02-011.
   - Files: source-code/frontend/src/lib/offline/encrypted-queue-store.ts; spec source-code/frontend/tests/unit/cus02/encrypted-queue-store.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/lib/offline/encrypted-queue-store.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (; ); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 8 tests green; red run first in jest/task12-encrypted-queue-store-red.log; gate in test-results/security/task12-security-gate.md
 
 - [ ] Task 13: Build StatesTextEn in states.ts (write the test first, then the code) (P0)  [ST-CUS02-010-FE-04]
   - Story / criterion: US-CUS02-010 / supporting (no criterion of its own)
