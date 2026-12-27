@@ -11,4 +11,5 @@
  *
  * @status  skeleton
  */
-export {};
+export { SensitiveFieldList } from './constants/sensitive-fields.constant.js';
+export { LogMasker } from './services/log-masker.service.js';

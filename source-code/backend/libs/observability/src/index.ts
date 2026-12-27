@@ -11,4 +11,5 @@
  *
  * @status  skeleton
  */
-export {};
+export { MaskedLogger } from './services/masked-logger.service.js';
+export type { LogLevel, LogSink } from './services/masked-logger.service.js';

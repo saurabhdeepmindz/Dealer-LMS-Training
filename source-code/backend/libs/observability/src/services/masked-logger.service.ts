@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/observability/src/services/masked-logger.service.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-011-BE-03
  * @story   US-PLT01-011
  * @contract none
@@ -16,11 +16,18 @@
  * MaskedLogger: log, warn, error. Nothing sensitive in answers and logs, no failure detail. In plain words: The only logger an epic uses.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { LogMasker } from '@libs/common';
+
+export type LogLevel = 'log' | 'warn' | 'error';
+export type LogSink = (level: LogLevel, line: string) => void;
+
+const defaultSink: LogSink = (level, line) => {
+  (level === 'log' ? process.stdout : process.stderr).write(`${line}\n`);
+};
 
 /**
  * MaskedLogger: log, warn, error. Nothing sensitive in answers and logs, no failure detail.
- * In plain words: The only logger an epic uses.
+ * In plain words: The only logger an epic uses. Every line is one JSON text; sensitive values are masked first.
  *
  * @rtm      epic EPIC-PLT-01 | story US-PLT01-011 | workflow none | frd FR-009.1, FR-009.3 | contract none | subtask ST-PLT01-011-BE-03
  * @story    US-PLT01-011
@@ -28,12 +35,16 @@
  * @contract none
  * @ac       AC-US-PLT01-011-01
  * @ac       AC-US-PLT01-011-04
- * @dependencies none (framework only)
+ * @dependencies LogMasker
  */
 export class MaskedLogger {
+  private readonly masker = new LogMasker();
+
+  constructor(private readonly sink: LogSink = defaultSink) {}
+
   /**
-   * MaskedLogger.log: log of MaskedLogger.
-   * In plain words: log of MaskedLogger.
+   * MaskedLogger.log: writes an information line.
+   * In plain words: writes an information line with the sensitive values masked.
    *
    * @story    US-PLT01-011
    * @subtask  ST-PLT01-011-BE-03
@@ -41,14 +52,13 @@ export class MaskedLogger {
    * @ac       AC-US-PLT01-011-01
    * @ac       AC-US-PLT01-011-04
    */
-  log(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-10 true: Given a response or a log line that carries a sensitive field, when it is produced, then the field is masked or left out.
-    // TODO: 2 Make AC-SEC-PLT-56 true: Given the logs of a test run, when they are scanned, then no secret or unmasked sensitive value is present.
+  log(message: string, context?: unknown): void {
+    this.write('log', message, context);
   }
 
   /**
-   * MaskedLogger.warn: warn of MaskedLogger.
-   * In plain words: warn of MaskedLogger.
+   * MaskedLogger.warn: writes a warning line.
+   * In plain words: writes a warning line with the sensitive values masked.
    *
    * @story    US-PLT01-011
    * @subtask  ST-PLT01-011-BE-03
@@ -56,13 +66,13 @@ export class MaskedLogger {
    * @ac       AC-US-PLT01-011-01
    * @ac       AC-US-PLT01-011-04
    */
-  warn(): unknown {
-    // TODO: 1 Helper of MaskedLogger.log, MaskedLogger.error: do the part of the work its name says, as the steps of those methods need it (LLD slice 11).
+  warn(message: string, context?: unknown): void {
+    this.write('warn', message, context);
   }
 
   /**
-   * MaskedLogger.error: error of MaskedLogger.
-   * In plain words: error of MaskedLogger.
+   * MaskedLogger.error: writes an error line.
+   * In plain words: writes an error line with the sensitive values masked; an error object is reduced to name and message.
    *
    * @story    US-PLT01-011
    * @subtask  ST-PLT01-011-BE-03
@@ -70,7 +80,25 @@ export class MaskedLogger {
    * @ac       AC-US-PLT01-011-01
    * @ac       AC-US-PLT01-011-04
    */
-  error(): unknown {
-    // TODO: 1 Helper of MaskedLogger.log, MaskedLogger.warn: do the part of the work its name says, as the steps of those methods need it (LLD slice 11).
+  error(message: string, context?: unknown): void {
+    this.write('error', message, context);
+  }
+
+  private write(level: LogLevel, message: string, context: unknown): void {
+    const entry: Record<string, unknown> = {
+      level,
+      time: new Date().toISOString(),
+      message: this.masker.maskLine(String(message)),
+    };
+    if (context !== undefined) entry.context = this.masker.mask(context);
+    this.sink(level, this.masker.maskLine(this.toText(entry)));
+  }
+
+  private toText(entry: Record<string, unknown>): string {
+    try {
+      return JSON.stringify(entry, (_key, value) => (typeof value === 'bigint' ? value.toString() : value));
+    } catch {
+      return JSON.stringify({ level: entry.level, time: entry.time, message: 'log entry could not be written' });
+    }
   }
 }
