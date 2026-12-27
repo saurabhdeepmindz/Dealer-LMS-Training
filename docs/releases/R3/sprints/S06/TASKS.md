@@ -302,12 +302,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CustomerRepository folder built (contract, database, in-memory, index) with 10 tests; the allowlist entry is removed; red run first in jest/task35-customer-repository-red.log; gate in test-results/security/task35-security-gate.md
 
-- [ ] Task 36: Build RegistrationHandle in registration-handle.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-05]
+- [x] Task 36: Build RegistrationHandle in registration-handle.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-05]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test registration-handle.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/registration-handle.service.ts; spec source-code/backend/libs/identity/src/services/registration-handle.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/registration-handle.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - RegistrationHandle built with 9 tests; red run first in jest/task36-registration-handle-red.log; gate in test-results/security/task36-security-gate.md
 
 - [ ] Task 37: Build PublicTenantResolver in public-tenant-resolver.service.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-05]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
