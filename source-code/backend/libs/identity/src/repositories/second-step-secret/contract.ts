@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/second-step-secret/contract.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-10
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,13 @@
  * SecondStepSecretRepository: find. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Used by SecondStepCheck.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+/** The second-step enrolment of one account. It holds a reference to the secret (opened through the key service), never the secret. */
+export interface SecondStepSecret {
+  readonly tenantId: string;
+  readonly accountId: string;
+  readonly secretRef: string;
+  readonly enrolledAt: string;
+}
 
 /**
  * SecondStepSecretRepository: find. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -29,17 +35,7 @@
  * @ac       AC-US-PLT01-009-05
  * @dependencies none (framework only)
  */
-export class SecondStepSecretRepository {
-  /**
-   * SecondStepSecretRepository.find: find of SecondStepSecretRepository.
-   * In plain words: find of SecondStepSecretRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-10
-   * @contract none
-   * @ac       AC-US-PLT01-009-05
-   */
-  find(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-45 true: Given a role the project names as most privileged, when a person with that role signs in, then a second proof is required (or the project records why not).
-  }
+export abstract class SecondStepSecretRepository {
+  /** The enrolment of the account in the tenant; undefined when the account has not set up a second step. */
+  abstract find(tenantId: string, accountId: string): Promise<SecondStepSecret | undefined>;
 }

@@ -89,12 +89,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-40), and `@owasp A07 AC-SEC-PLT-40` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ResetLinkService built in libs/identity/src/services with its spec (TC-PLT01-009-S02 unit part, 10 tests); the link value is never stored (hash and expiry only), works once and expires, a policy-breaking password is refused and leaves the link usable, the new password, the used mark, the history line and the end of the sessions are one transaction (rollback test), the three refusals of a bad link give one answer; red run first in jest/task9-reset-link-service-red.log; @status built, @owasp A07 AC-SEC-PLT-40; gate in test-results/security/task9-security-gate.md
 
-- [ ] Task 10: Build SecondStepSecretRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-10]
+- [x] Task 10: Build SecondStepSecretRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-10]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-05 (AC-SEC-PLT-45)
   - Tests first: TC-PLT01-009-S05; unit test contract.spec.ts beside the class
   - Files: backend/libs/identity/src/repositories/second-step-secret/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/second-step-secret/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecondStepSecretRepository folder built in libs/identity/src/repositories/second-step-secret (contract, database, index, in-memory fake; 6 tests green, TC-PLT01-009-S05 unit part); the table holds a reference to the secret, not the secret; allow-list entry removed (the allow-list is empty again); red run first in jest/task10-second-step-secret-repository-red.log; @status built; gate in test-results/security/task10-security-gate.md
 
 - [ ] Task 11: Build SecondStepCheck in second-step-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-09]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-05 (AC-SEC-PLT-45)
