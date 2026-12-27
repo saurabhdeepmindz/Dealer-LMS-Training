@@ -6,11 +6,12 @@ Results go to `docs/releases/R2/sprints/S04/test-results/` (`jest/` holds the Vi
 
 Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8, 003: 8, 004: 10) + closing regression.
 
-- [ ] Task 0: Baseline: run every test of the earlier sprints (S01 to S03: 1007 tests in 137 files, of which 43 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprints (S01 to S03: 1007 tests in 137 files, of which 43 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 1007 of S01 to S03 (43 `S` tests: 25 of R1 and 18 of S03)
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: S03 ended with the pseudo-code spec of the route inventory built, so plain `npm test` has no exclusion any more; the pseudo-code that `/prd` copied for S04 holds no spec.
+  - Completed: 2026-12-27 - npm test 137 files / 1007 tests, npm run test:e2e 1 test, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped; equals the S03 closing run; saved in test-results/regression/2026-12-27_baseline/ (tsc errors only in the copied pseudo-code skeletons, as at the start of S03)
 
 
 ## US-PLT01-002 · Platform accepts only well-formed input and treats hostile text as plain text
