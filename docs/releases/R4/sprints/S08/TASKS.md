@@ -256,13 +256,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - SessionStore built: set keeps name, language, device kind and idle times only (no token, no id), clear forgets everything, a late answer after the end of the session sets nothing, kept for the tab only (9 tests green); red run first in jest/task29-session-store-red.log; gate in test-results/security/task29-security-gate.md
 
-- [ ] Task 30: Build CodeSchema in codeSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-08]
+- [x] Task 30: Build CodeSchema in codeSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-08]
   - Story / criterion: US-CUS01-010 / AC-US-CUS01-010-11 (AC-SEC-CUS-04-08)
   - Tests first: TC-CUS01-010-S02; unit test code-schema.spec.ts
   - Files: source-code/frontend/src/features/auth/schemas/codeSchema.ts; spec source-code/frontend/tests/unit/cus01/code-schema.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/schemas/codeSchema.ts
   - Security: A03 · AC-SEC-CUS-04-08 · new · test TC-CUS01-010-S02
   - Acceptance: the security test of each criterion named in the Security line passes, and `@owasp <code> <criterion>` is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - CodeSchema built: parse drops every non-digit and accepts exactly six ASCII digits (TC-CUS01-010-S02 passes: letters, markup, query text, other-script digits are refused and never sent) (24 tests green); @owasp A03 AC-SEC-CUS-04-08; red run first in jest/task30-code-schema-red.log; gate in test-results/security/task30-security-gate.md
 
 - [ ] Task 31: Build SignInApi in sign-in.service.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-07]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
