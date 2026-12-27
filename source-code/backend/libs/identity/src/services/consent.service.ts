@@ -115,7 +115,7 @@ export class ConsentService {
       choice, given: on, notice_version: input.noticeVersion, language_shown: input.languageShown, changed_at: at,
     }));
     await this.deps.records.insertChoices(tenantId, rows);
-    await this.deps.audit.record({ kind: 'action', result: 'applied', tenantId, what: `consent given: ${given.filter(([, on]) => on).map(([c]) => c).join(', ')} (notice ${input.noticeVersion})` });
+    await this.deps.audit.record({ kind: 'action', result: 'applied', tenantId, actorId: 'customerId' in owner ? owner.customerId : owner.registrationId, what: `consent given: ${given.filter(([, on]) => on).map(([c]) => c).join(', ')} (notice ${input.noticeVersion})` });
   }
 
   async withdraw(input: WithdrawInput): Promise<ConsentState> {

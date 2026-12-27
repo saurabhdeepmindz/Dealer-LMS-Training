@@ -104,7 +104,7 @@ describe('ConsentService.record', () => {
     const { svc, audit } = setup();
     await svc.record({ owner: { registrationId: 'r1' }, messages: true, improveLessons: false, noticeVersion: 'v1', languageShown: 'en' });
     expect(audit).toHaveLength(1);
-    expect(audit[0]).toMatchObject({ kind: 'action', result: 'applied', tenantId: 't1' });
+    expect(audit[0]).toMatchObject({ kind: 'action', result: 'applied', tenantId: 't1', actorId: 'r1' });
     expect(String(audit[0]!.what)).toBe('consent given: learning-record, messages (notice v1)');
   });
 });
