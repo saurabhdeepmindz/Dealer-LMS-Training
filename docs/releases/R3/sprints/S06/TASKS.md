@@ -610,12 +610,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConnectorNotConfiguredException built with 3 tests; red run first in jest/task72-connector-not-configured-red.log; gate in test-results/security/task72-security-gate.md
 
-- [ ] Task 73: Build ProviderFailedException in provider-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-06]
+- [x] Task 73: Build ProviderFailedException in provider-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-06]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
   - Tests first: unit test provider-failed.exception.spec.ts beside the class
   - Files: source-code/backend/libs/messaging/src/errors/provider-failed.exception.ts; spec source-code/backend/libs/messaging/src/errors/provider-failed.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/errors/provider-failed.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ProviderFailedException built with 3 tests; red run first in jest/task73-provider-failed-red.log; gate in test-results/security/task73-security-gate.md
 
 - [ ] Task 74: Build TextMessagePort in text-message.port.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-02]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
