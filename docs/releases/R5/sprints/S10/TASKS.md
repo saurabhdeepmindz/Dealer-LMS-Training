@@ -15,12 +15,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S10 holds no spec; `tsc` shows errors only in the copied front-end skeletons. Housekeeping done by `/prd` so that the structure check passes at the baseline: the `.gitkeep` of `src/features/programme/services` was deleted (G5) and an `index.ts` was added to the folders `SessionEndedPage` and `StateMessage` (F2; the cards complete them).
   - Completed: 2026-12-28 - npm test 308 files / 2351 tests, npm run test:e2e 1 test, front end 51 files / 568 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped, back-end tsc 0 errors (front-end tsc 5 errors, all in the copied skeletons); equals the S09 closing run; saved in test-results/regression/2026-12-27_baseline/
 
-- [ ] Task 1: Build LessonReaderPort in lesson-reader.port.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-06]
+- [x] Task 1: Build LessonReaderPort in lesson-reader.port.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-06]
   - Story / criterion: US-CUS02-005 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give. No case id of its own: it carries US-CUS02-005.
   - Files: source-code/backend/libs/learning/src/ports/lesson-reader.port.ts; spec source-code/backend/libs/learning/src/ports/lesson-reader.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/ports/lesson-reader.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonReaderPort built: find gives the lesson of the tenant (id, stage, tip count) or nothing, isLessonView refuses a shape the contract does not name (3 tests); red run first in jest/task1-lesson-reader-port-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build InMemoryLessonReader in lesson-reader.fakes.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-07]
   - Story / criterion: US-CUS02-005 / supporting (no criterion of its own)
