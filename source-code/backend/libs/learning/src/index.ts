@@ -25,3 +25,5 @@ export { InMemoryResults } from './ports/results.fakes.js';
 export type { SeededResults } from './ports/results.fakes.js';
 export { InMemoryCertificateState } from './ports/certificate-state.fakes.js';
 export { ProgressRepository, DatabaseProgressRepository, InMemoryProgressRepository } from './repositories/progress/index.js';
+export { ProgressService } from './services/progress.service.js';
+export type { ProgressRead, ProgressReadInput, ProgressServiceDeps } from './services/progress.service.js';

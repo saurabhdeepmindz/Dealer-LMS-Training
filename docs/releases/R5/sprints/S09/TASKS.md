@@ -206,13 +206,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - repository with database and in-memory forms; B5 entry removed
 
-- [ ] Task 24: Build ProgressService in progress.service.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-03]
+- [x] Task 24: Build ProgressService in progress.service.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-03]
   - Story / criterion: US-CUS02-004 / AC-US-CUS02-004-01, AC-US-CUS02-004-02, AC-US-CUS02-004-03, AC-US-CUS02-004-05, AC-US-CUS02-004-06
   - Tests first: Cases TC-CUS02-004-J01, TC-CUS02-004-J02, TC-CUS02-004-J03, TC-CUS02-004-S02, TC-CUS02-004-S03. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/learning/src/services/progress.service.ts; spec source-code/backend/libs/learning/src/services/progress.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/services/progress.service.ts
   - Security: A01 · AC-SEC-CUS-02-X-02 AC-SEC-CUS-20-02 · reuse BaseModel.forTenant, TenantContext.requireTenant · test TC-CUS02-004-S02, TC-CUS02-004-S03
   - Acceptance: Every test of this card passes (TC-CUS02-004-J01, TC-CUS02-004-J02, TC-CUS02-004-J03, TC-CUS02-004-S02, TC-CUS02-004-S03). The security test TC-CUS02-004-S02 of AC-SEC-CUS-02-X-02 passes, and `@owasp A01 AC-SEC-CUS-02-X-02` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS02-004-S03 of AC-SEC-CUS-20-02 passes, and `@owasp A01 AC-SEC-CUS-20-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - progress read service
 
 - [ ] Task 25: Build ProgressTransformer in progress.transformer.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-02]
   - Story / criterion: US-CUS02-004 / AC-US-CUS02-004-07
