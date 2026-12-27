@@ -38,3 +38,5 @@ export { SessionCookieWriter } from './services/session-cookie.service.js';
 export type { CookieFlags, CookieOptions, CookieResponse } from './services/session-cookie.service.js';
 export { SessionGuard } from './guards/session.guard.js';
 export type { PublicRouteChecker, SessionValidator, TokenVerifier } from './guards/session.guard.js';
+export { RouteGuard } from './guards/route.guard.js';
+export type { CallerTokenVerifier, RefusalRecorder } from './guards/route.guard.js';

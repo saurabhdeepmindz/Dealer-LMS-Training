@@ -572,7 +572,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 ## Continued: US-PLT01-001
 
-- [ ] Task 64: Build RouteGuard in route.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-01]
+- [x] Task 64: Build RouteGuard in route.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-01]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01, AC-US-PLT01-001-03 (AC-SEC-PLT-01, AC-SEC-PLT-03)
   - Tests first: TC-PLT01-001-S01, TC-PLT01-001-S03; unit test route.guard.spec.ts beside the class
   - Files: backend/libs/security/src/guards/route.guard.ts
@@ -581,6 +581,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A01 · AC-SEC-PLT-03 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S03
   - Depends on: ST-PLT01-010-BE-01 (AccessTokenService.verify); ST-PLT01-001-BE-04 (PermissionResolver.resolve); ST-PLT01-007-BE-04 (FailClosedRunner.run); ST-PLT01-012-BE-01 (AuditWriter.recordRefusal); ST-PLT01-001-BE-02 (PublicRouteList.isPublic)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-01; S test of AC-SEC-PLT-03), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RouteGuard built in libs/security/src/guards/route.guard.ts with its spec (13 tests green, TC-PLT01-001-S01/S03/S05 unit part); closed by default, written public list, rights read on every request, refusal entry through AuditWriter.recordRefusal, fail closed through FailClosedRunner; sets request.caller; no or bad token is 401 without an entry (nobody is known to write it for); @status built; gate in test-results/security/task64-security-gate.md
 
 - [ ] Task 65: Build HolderPolicy in holder.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-05]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-04 (AC-SEC-PLT-04)
