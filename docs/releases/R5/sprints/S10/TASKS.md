@@ -201,13 +201,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-009-C05, TC-CUS02-009-E01, TC-CUS02-009-E02, TC-CUS02-009-E03, TC-CUS02-009-E04, TC-CUS02-009-E05, TC-CUS02-009-E06, TC-CUS02-009-J01, TC-CUS02-009-J02, TC-CUS02-009-J03, TC-CUS02-009-J04, TC-CUS02-009-J05, TC-CUS02-009-J06). The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 20 tests green (J01-J06, E01-E06 as component tests, C05); door test lists the new export; red run first in jest/task21-session-ended-page-red.log; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build EndedRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS02-009-FE-01]
+- [x] Task 22: Build EndedRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS02-009-FE-01]
   - Story / criterion: US-CUS02-009 / supporting (no criterion of its own)
   - Tests first: Component test: the route renders its feature component inside the shell and holds no logic. No case id of its own: it carries US-CUS02-009.
   - Files: source-code/frontend/src/app/(customer)/ended/page.tsx; spec source-code/frontend/tests/unit/cus02/ended-route.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/app/(customer)/ended/page.tsx
   - HF reference: HF-CUS-22-session-ended.html; states main, kiosk-with-automatic-return, phone-with-a-come-back-any-time-line; blocks the whole screen; UX cases UX-CUS-22-main, UX-CUS-22-kiosk-with-automatic-return, UX-CUS-22-phone-with-a-come-back-any-time-line; the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 4 tests green; red run first in jest/task22-ended-route-red.log; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build SessionEndedUxCheck in session-ended.ux.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-05]
   - Story / criterion: US-CUS02-009 / AC-US-CUS02-009-08
