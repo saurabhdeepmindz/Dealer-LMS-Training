@@ -14,3 +14,5 @@
 export {};
 export { TenantContext } from './tenant-context.js';
 export type { TenantScope } from './tenant-context.js';
+export { BaseModel } from './models/base.model.js';
+export type { WhereBuilder } from './models/base.model.js';

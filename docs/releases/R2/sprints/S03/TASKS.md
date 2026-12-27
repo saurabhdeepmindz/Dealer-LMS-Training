@@ -81,7 +81,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TenantContext built in libs/database/src/tenant-context.ts with its spec (7 tests green, TC-PLT01-001-S02 unit part); taken before Task 7 (the interceptor runs inside it); @status built; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build BaseModel in base.model.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-10]
+- [x] Task 9: Build BaseModel in base.model.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-10]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
   - Tests first: TC-PLT01-001-S02; unit test base.model.spec.ts beside the class
   - Files: backend/libs/database/src/models/base.model.ts
@@ -89,6 +89,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A01 · AC-SEC-PLT-02 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S02
   - Depends on: ST-PLT01-001-BE-09 (TenantContext.requireTenant)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-02), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - BaseModel built in libs/database/src/models/base.model.ts with its spec (9 tests green, TC-PLT01-001-S02 unit part); minimal WhereBuilder interface, no database package added; @status built, @owasp A01 AC-SEC-PLT-02 in the class block; gate in test-results/security/task9-security-gate.md
 
 - [ ] Task 10: Build RlsSession in rls-session.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-11]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
