@@ -215,7 +215,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - SessionExpiredHandler built and wired into the shared client; 6 tests green
 
 
-- [ ] Task 22: Build useExitSession in useExitSession.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-05]
+- [x] Task 22: Build useExitSession in useExitSession.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-05]
   - Story / criterion: US-CUS02-007 / AC-US-CUS02-007-11
   - Tests first: Cases TC-CUS02-007-S02. Unit test (Vitest): loading, success and each error state.
   - Files: source-code/frontend/src/features/auth/hooks/useExitSession.ts; spec source-code/frontend/tests/unit/cus02/use-exit-session.spec.ts
@@ -223,6 +223,8 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A04 - AC-SEC-CUS-20-03 - A double tap on Exit session sends one end call
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-20-menu.html; UX-CUS-20-main, UX-CUS-20-hindi-labels, UX-CUS-20-certificate-earned); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (TC-CUS02-007-S02). The security test TC-CUS02-007-S02 of AC-SEC-CUS-20-03 passes, and `@owasp A04 AC-SEC-CUS-20-03` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - useExitSession built; 7 tests green
+
 
 - [ ] Task 23: Build ConfirmDialog in ConfirmDialog.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-04]
   - Story / criterion: US-CUS02-007 / supporting (no criterion of its own)
