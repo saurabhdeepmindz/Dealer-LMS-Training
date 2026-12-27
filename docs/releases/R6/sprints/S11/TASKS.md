@@ -63,12 +63,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - StubPdfRender built: bytes that hold the text of the fields, calls kept as copies, seed and failNext, refuses input or seed that is not as the port says (6 tests); red run first in jest/task6-stub-pdf-render-red.log; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build CertificateNotFoundException in certificate-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-07]
+- [x] Task 7: Build CertificateNotFoundException in certificate-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-07]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-10
   - Tests first: Cases TC-CUS07-002-S01. Unit test: the error body holds the standard code and message and no personal data.
   - Files: source-code/backend/libs/certificates/src/errors/certificate-not-found.exception.ts; spec source-code/backend/libs/certificates/src/errors/certificate-not-found.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/errors/certificate-not-found.exception.ts
   - Acceptance: Every test of this card passes (TC-CUS07-002-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateNotFoundException built: standard 404 NOT_FOUND with the fixed message, the same body for every reason, the reason kept for the log only (4 tests, S01); red run first in jest/task7-certificate-not-found-red.log; gate in test-results/security/task7-security-gate.md
 
 - [ ] Task 8: Build CertificateIssueFailedException in certificate-issue-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-14]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-10
