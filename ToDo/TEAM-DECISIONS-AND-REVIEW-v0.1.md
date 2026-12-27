@@ -2,7 +2,7 @@
 
 Written for: the Deepmindz delivery lead and the customer's programme owner. Each decision has our recommendation; the team marks Accepted or Changed. The same list, with columns for the answer, is in `TEAM-DECISIONS-AND-REVIEW-v0.1.xlsx`; all open points of the 23 epics are in its third sheet.
 
-Counts: 37 + 23 key decisions, 7 review points, 238 epic open points.
+Counts: 37 + 26 key decisions, 7 review points, 238 epic open points.
 
 ## Key decisions
 
@@ -68,6 +68,9 @@ Counts: 37 + 23 key decisions, 7 review points, 238 epic open points.
 | L-21 | Import (D-22) | Customer file import start rate and layout | 3 starts per hour per tenant; default layout and CSV header open (Q-006). | Accept the rate; agree the layout with the tenant. | Tenant | INT-01 |
 | L-22 | Public API (D-23) | Key, signing and webhook values | Key end part 4 characters; signing secret 32 bytes; webhook waits 1 minute, 10 minutes, 1 hour, 6 hours, 17 hours; address lookup limit 2 seconds; header names X-RateLimit-*; first allowed-action list open (P-1). | Accept as first values; agree the action list with the tenant. | Deepmindz architect | INT-02 |
 | L-23 | Screens not drawn | Gaps seen while writing pseudo-code | Change-role panel, mapping drawer, platform contact screen; shared offboard dialog state in HF-PLT-44; console components with no owner (L-06); HF-CUS-10 groups 25 states in one row; example text "Hero Splendor+" in US-CUS03-010; CNT-01 load call contract id (API-CNT-32) to confirm; 17 PLT-02 rows named folders and were changed to file names (confirmed). | Draw the missing screens in the phase 2 screen work; replace the example text with a neutral one; check API-CNT-32 against the LLD. | Deepmindz | STF-01, CNT-01, CUS-03, CUS-04, PLT-02 |
+| L-24 | Test cases | Keyboard (K) cases cannot be written into the test-case trace by the core builder | K cases (33 dialogs, 132 ids) live in the functional documents and DIALOG-KEYBOARD-MATRIX until the core builder can write K rows. | Extend the core builder in a later skill version so K rows enter the trace. | Deepmindz architect | S21, S22 |
+| L-25 | Dialogs | Escape key behaviour of each dialog | The stories say nothing; expected behaviour is taken from the close or cancel button on the HF page and marked suggested; the idle notice assumes Escape off. | Confirm with the tenant; keep Escape off only for the idle notice. | Tenant and Deepmindz | All dialogs |
+| L-26 | Dialogs | Dialogs described in stories but not drawn: change-role panel (STF01-015), avatar window, menu itself | Not in the HF pages, so no K cases. | Draw them in the phase 2 screen work, then add K cases. | Deepmindz | STF-01, CUS-04 |
 
 ## Review points
 
@@ -85,4 +88,4 @@ Counts: 37 + 23 key decisions, 7 review points, 238 epic open points.
 
 All 238 open points of the 23 epics (Appendix B of each epic), with the recommendation written in the epic, are in the third sheet of the workbook.
 
-The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-23 come from them.
+The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-26 come from them.

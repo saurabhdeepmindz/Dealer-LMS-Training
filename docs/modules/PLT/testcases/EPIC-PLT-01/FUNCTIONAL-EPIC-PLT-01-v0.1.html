@@ -1,0 +1,1512 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Functional detail - EPIC-PLT-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Functional detail - EPIC-PLT-01</h1><p>Suraksha Mitra (Dealer-LMS-Training) · Platform, Phase 1 · Draft v0.1 · 28 Dec 2026 · HTML first</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-us-plt01-001-platform-refuses-callers-without-the-right-and-keeps-every-tenants-records-apart'>2. US-PLT01-001 Platform refuses callers without the right, and keeps every tenant&#x27;s records apart</a><ul><li><a href='#alternative-flow-and-error-cases-n'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v'>Validation cases (V)</a></li></ul></li><li><a href='#3-us-plt01-002-platform-accepts-only-well-formed-input-and-treats-hostile-text-as-plain-text'>3. US-PLT01-002 Platform accepts only well-formed input and treats hostile text as plain text</a><ul><li><a href='#alternative-flow-and-error-cases-n_1'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_1'>Validation cases (V)</a></li></ul></li><li><a href='#4-us-plt01-003-platform-shows-text-as-text-and-sends-the-projects-browser-protections-with-every-response'>4. US-PLT01-003 Platform shows text as text and sends the project&#x27;s browser protections with every response</a><ul><li><a href='#alternative-flow-and-error-cases-n_2'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_2'>Validation cases (V)</a></li></ul></li><li><a href='#5-us-plt01-004-platform-checks-every-uploaded-file-keeps-it-safe-and-detects-a-changed-file-or-a-changed-signature'>5. US-PLT01-004 Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature</a><ul><li><a href='#alternative-flow-and-error-cases-n_3'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_3'>Validation cases (V)</a></li></ul></li><li><a href='#6-us-plt01-005-platform-lets-an-item-change-status-only-by-an-allowed-step-once-and-keeps-a-threat-note-for-each-sensitive-flow'>6. US-PLT01-005 Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow</a><ul><li><a href='#alternative-flow-and-error-cases-n_4'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_4'>Validation cases (V)</a></li></ul></li><li><a href='#7-us-plt01-006-platform-keeps-a-multi-step-action-all-or-nothing-and-releases-side-effects-only-after-commit'>7. US-PLT01-006 Platform keeps a multi-step action all-or-nothing and releases side effects only after commit</a><ul><li><a href='#alternative-flow-and-error-cases-n_5'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_5'>Validation cases (V)</a></li></ul></li><li><a href='#8-us-plt01-007-platform-limits-oversized-and-too-frequent-requests-and-refuses-when-a-security-check-fails'>8. US-PLT01-007 Platform limits oversized and too frequent requests and refuses when a security check fails</a><ul><li><a href='#alternative-flow-and-error-cases-n_6'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_6'>Validation cases (V)</a></li></ul></li><li><a href='#9-us-plt01-008-platform-stores-secrets-as-salted-hashes-and-makes-every-token-from-a-secure-random-source'>9. US-PLT01-008 Platform stores secrets as salted hashes and makes every token from a secure random source</a><ul><li><a href='#alternative-flow-and-error-cases-n_7'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_7'>Validation cases (V)</a></li></ul></li><li><a href='#10-us-plt01-009-platform-locks-an-account-after-repeated-failures-and-keeps-staff-passwords-and-the-second-step-strong'>10. US-PLT01-009 Platform locks an account after repeated failures and keeps staff passwords and the second step strong</a><ul><li><a href='#alternative-flow-and-error-cases-n_8'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_8'>Validation cases (V)</a></li></ul></li><li><a href='#11-us-plt01-010-platform-ends-sessions-on-time-rotates-refresh-values-and-ends-every-session-in-one-shared-way'>11. US-PLT01-010 Platform ends sessions on time, rotates refresh values and ends every session in one shared way</a><ul><li><a href='#alternative-flow-and-error-cases-n_9'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_9'>Validation cases (V)</a></li></ul></li><li><a href='#12-us-plt01-011-platform-keeps-sensitive-values-out-of-responses-and-logs-and-never-leaks-failure-detail'>12. US-PLT01-011 Platform keeps sensitive values out of responses and logs and never leaks failure detail</a><ul><li><a href='#alternative-flow-and-error-cases-n_10'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_10'>Validation cases (V)</a></li></ul></li><li><a href='#13-us-plt01-012-platform-writes-a-tamper-evident-audit-entry-for-each-sign-in-refusal-administrator-action-and-privilege-change'>13. US-PLT01-012 Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change</a><ul><li><a href='#alternative-flow-and-error-cases-n_11'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_11'>Validation cases (V)</a></li></ul></li><li><a href='#14-us-plt01-013-operations-receive-alerts-on-repeated-failures-keep-logs-in-one-safe-store-and-hold-a-written-incident-plan'>14. US-PLT01-013 Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan</a><ul><li><a href='#alternative-flow-and-error-cases-n_12'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_12'>Validation cases (V)</a></li></ul></li><li><a href='#15-us-plt01-014-platform-starts-only-with-valid-secure-settings-and-runs-with-encryption-and-least-rights'>15. US-PLT01-014 Platform starts only with valid secure settings and runs with encryption and least rights</a><ul><li><a href='#alternative-flow-and-error-cases-n_13'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_13'>Validation cases (V)</a></li></ul></li><li><a href='#16-us-plt01-015-the-build-pipeline-stops-insecure-code-vulnerable-dependencies-and-unreviewed-releases'>16. US-PLT01-015 The build pipeline stops insecure code, vulnerable dependencies and unreviewed releases</a><ul><li><a href='#alternative-flow-and-error-cases-n_14'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_14'>Validation cases (V)</a></li></ul></li><li><a href='#17-us-plt01-016-platform-calls-outside-systems-only-at-configured-addresses-and-fails-safely-when-they-are-slow'>17. US-PLT01-016 Platform calls outside systems only at configured addresses and fails safely when they are slow</a><ul><li><a href='#alternative-flow-and-error-cases-n_15'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_15'>Validation cases (V)</a></li></ul></li><li><a href='#18-us-plt01-017-platform-accepts-calls-from-outside-systems-only-when-their-signature-is-valid-and-fresh'>18. US-PLT01-017 Platform accepts calls from outside systems only when their signature is valid and fresh</a><ul><li><a href='#alternative-flow-and-error-cases-n_16'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_16'>Validation cases (V)</a></li></ul></li></ul></nav><div class='wrap'><h1 id="functional-detail-epic-plt-01-v01">Functional detail - EPIC-PLT-01 (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the client to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-us-plt01-001-platform-refuses-callers-without-the-right-and-keeps-every-tenants-records-apart">2. US-PLT01-001 Platform refuses callers without the right, and keeps every tenant's records apart</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#3-us-plt01-002-platform-accepts-only-well-formed-input-and-treats-hostile-text-as-plain-text">3. US-PLT01-002 Platform accepts only well-formed input and treats hostile text as plain text</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_1">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_1">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#4-us-plt01-003-platform-shows-text-as-text-and-sends-the-projects-browser-protections-with-every-response">4. US-PLT01-003 Platform shows text as text and sends the project's browser protections with every response</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_2">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_2">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#5-us-plt01-004-platform-checks-every-uploaded-file-keeps-it-safe-and-detects-a-changed-file-or-a-changed-signature">5. US-PLT01-004 Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_3">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_3">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#6-us-plt01-005-platform-lets-an-item-change-status-only-by-an-allowed-step-once-and-keeps-a-threat-note-for-each-sensitive-flow">6. US-PLT01-005 Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_4">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_4">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#7-us-plt01-006-platform-keeps-a-multi-step-action-all-or-nothing-and-releases-side-effects-only-after-commit">7. US-PLT01-006 Platform keeps a multi-step action all-or-nothing and releases side effects only after commit</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_5">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_5">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#8-us-plt01-007-platform-limits-oversized-and-too-frequent-requests-and-refuses-when-a-security-check-fails">8. US-PLT01-007 Platform limits oversized and too frequent requests and refuses when a security check fails</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_6">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_6">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#9-us-plt01-008-platform-stores-secrets-as-salted-hashes-and-makes-every-token-from-a-secure-random-source">9. US-PLT01-008 Platform stores secrets as salted hashes and makes every token from a secure random source</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_7">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_7">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#10-us-plt01-009-platform-locks-an-account-after-repeated-failures-and-keeps-staff-passwords-and-the-second-step-strong">10. US-PLT01-009 Platform locks an account after repeated failures and keeps staff passwords and the second step strong</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_8">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_8">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#11-us-plt01-010-platform-ends-sessions-on-time-rotates-refresh-values-and-ends-every-session-in-one-shared-way">11. US-PLT01-010 Platform ends sessions on time, rotates refresh values and ends every session in one shared way</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_9">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_9">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#12-us-plt01-011-platform-keeps-sensitive-values-out-of-responses-and-logs-and-never-leaks-failure-detail">12. US-PLT01-011 Platform keeps sensitive values out of responses and logs and never leaks failure detail</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_10">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_10">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#13-us-plt01-012-platform-writes-a-tamper-evident-audit-entry-for-each-sign-in-refusal-administrator-action-and-privilege-change">13. US-PLT01-012 Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_11">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_11">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#14-us-plt01-013-operations-receive-alerts-on-repeated-failures-keep-logs-in-one-safe-store-and-hold-a-written-incident-plan">14. US-PLT01-013 Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_12">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_12">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#15-us-plt01-014-platform-starts-only-with-valid-secure-settings-and-runs-with-encryption-and-least-rights">15. US-PLT01-014 Platform starts only with valid secure settings and runs with encryption and least rights</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_13">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_13">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#16-us-plt01-015-the-build-pipeline-stops-insecure-code-vulnerable-dependencies-and-unreviewed-releases">16. US-PLT01-015 The build pipeline stops insecure code, vulnerable dependencies and unreviewed releases</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_14">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_14">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#17-us-plt01-016-platform-calls-outside-systems-only-at-configured-addresses-and-fails-safely-when-they-are-slow">17. US-PLT01-016 Platform calls outside systems only at configured addresses and fails safely when they are slow</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_15">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_15">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#18-us-plt01-017-platform-accepts-calls-from-outside-systems-only-when-their-signature-is-valid-and-fresh">18. US-PLT01-017 Platform accepts calls from outside systems only when their signature is valid and fresh</a><ul>
+<li><a href="#alternative-flow-and-error-cases-n_16">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_16">Validation cases (V)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every functional test case of the epic, the detail a tester needs before the test is written: the layer, the Given / When / Then in plain words taken from the story, the expected status code or screen state, the audit record, the test-data set and the sub-task card that carries the test. The case ids are exactly the ids of the trace file of the epic. It is generated from <code>stories.json</code>, the trace csv, the SUBTASKS documents, the high-fidelity pages and the test-data index; do not edit it by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-PLT-01 Security Baseline</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>17</td>
+</tr>
+<tr>
+<td>Letters</td>
+<td>J unit, P pytest API, E Playwright, N alternative flow or error, V field rule, C contract, K keyboard (new)</td>
+</tr>
+<tr>
+<td>Not repeated here</td>
+<td>S security cases and W workflow cases of the trace (own documents)</td>
+</tr>
+<tr>
+<td>Layers</td>
+<td>BE story: J Jest, P pytest. FE story: J Vitest, E Playwright. INT story: P pytest, E Playwright. N and V: pytest (BE, INT) or Vitest (FE). C: pytest if the story owns the contract, else Playwright</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P</td>
+<td>0</td>
+</tr>
+<tr>
+<td>E</td>
+<td>0</td>
+</tr>
+<tr>
+<td>N</td>
+<td>36</td>
+</tr>
+<tr>
+<td>V</td>
+<td>21</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Total of the trace kinds above</td>
+<td>57</td>
+</tr>
+<tr>
+<td>K (new keyboard cases, 0 dialogs x 4 rules)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-us-plt01-001-platform-refuses-callers-without-the-right-and-keeps-every-tenants-records-apart">2. US-PLT01-001 Platform refuses callers without the right, and keeps every tenant's records apart</h2>
+<p>Type BE | actor Platform developer | screens - | test pack card ST-PLT01-001-BE-01 (first controller or page card) | data sets (story level) D3, D2, D9</p>
+<h3 id="alternative-flow-and-error-cases-n">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-001-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request reaches a protected route; a role or permission is changed.)</td>
+<td>A caller changes an ID to another user's or unit's record: the record is not returned or changed and the answer does not say whether it exists.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>ST-PLT01-001-BE-01 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-001-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request reaches a protected route; a role or permission is changed.)</td>
+<td>A button is hidden for a role but the action is called directly: it is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>ST-PLT01-001-BE-01 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-001-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request reaches a protected route; a role or permission is changed.)</td>
+<td>Another person tries to act on an item held by someone else: refused and logged.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>yes: A role or permission change is applied from the next request and an audit entry records who, what and when.</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>ST-PLT01-001-BE-01 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-001-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request reaches a protected route; a role or permission is changed.)</td>
+<td>The permission lookup fails: the request is refused (see the story on fail-closed checks).</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>ST-PLT01-001-BE-01 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-001-V01</td>
+<td>pytest API</td>
+<td>route</td>
+<td>on the public list or has a guard</td>
+<td>build fails</td>
+<td>refusal as the outcome says</td>
+<td>'list': accepted<br>'has': accepted<br>any other value: refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>ST-PLT01-001-BE-01 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-001-V02</td>
+<td>pytest API</td>
+<td>token claims</td>
+<td>role, tenant, unit present</td>
+<td>403 FORBIDDEN</td>
+<td>403 FORBIDDEN</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes</td>
+<td>ST-PLT01-001-BE-01 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-us-plt01-002-platform-accepts-only-well-formed-input-and-treats-hostile-text-as-plain-text">3. US-PLT01-002 Platform accepts only well-formed input and treats hostile text as plain text</h2>
+<p>Type BE | actor Platform developer | screens - | test pack card ST-PLT01-002-BE-01 (first card) | data sets (story level) D3, D2</p>
+<h3 id="alternative-flow-and-error-cases-n_1">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-002-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request carries a body, query value, header value, file name or queued message.)</td>
+<td>Hostile strings (quote, comment, statement separator) are stored and shown as plain text.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-002-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-002-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request carries a body, query value, header value, file name or queued message.)</td>
+<td>A sort name not on the list is refused with the standard error.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>422</td>
+<td>ValidationFailedException - A field rule is broken -&gt; 422 standard error with <code>fields</code>; nothing saved</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-002-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-002-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Any request carries a body, query value, header value, file name or queued message.)</td>
+<td>A crafted queue payload with an object type is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-002-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_1">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-002-V01</td>
+<td>pytest API</td>
+<td>every field</td>
+<td>type, length, format, range per contract</td>
+<td>422 VALIDATION_FAILED naming the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-002-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-002-V02</td>
+<td>pytest API</td>
+<td>sort and filter name</td>
+<td>on the contract's list</td>
+<td>422 VALIDATION_FAILED</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-002-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-002-V03</td>
+<td>pytest API</td>
+<td>queued input</td>
+<td>plain data with schema</td>
+<td>message refused</td>
+<td>refusal as the outcome says</td>
+<td>empty (field missing or blank): refused<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-002-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-us-plt01-003-platform-shows-text-as-text-and-sends-the-projects-browser-protections-with-every-response">4. US-PLT01-003 Platform shows text as text and sends the project's browser protections with every response</h2>
+<p>Type BE | actor Platform developer | screens - | test pack card ST-PLT01-003-FE-01 (first card) | data sets (story level) D3, D2</p>
+<h3 id="alternative-flow-and-error-cases-n_2">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-003-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A page shows user-supplied text; any response is sent; a page loads a file from another origin.)</td>
+<td>An origin not on the allow-list is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>CorsRefusedException - Origin not allowed -&gt; Request refused with the standard error</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-003-FE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-003-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A page shows user-supplied text; any response is sent; a page loads a file from another origin.)</td>
+<td>A header is missing on a sample route: the header test fails the build.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-003-FE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_2">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-003-V01</td>
+<td>pytest API</td>
+<td>origin</td>
+<td>on the allow-list</td>
+<td>refused</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-003-FE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-us-plt01-004-platform-checks-every-uploaded-file-keeps-it-safe-and-detects-a-changed-file-or-a-changed-signature">5. US-PLT01-004 Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature</h2>
+<p>Type BE | actor Content owner | screens - | test pack card ST-PLT01-004-BE-08 (first controller or page card) | data sets (story level) D3</p>
+<h3 id="alternative-flow-and-error-cases-n_3">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-004-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A file is uploaded, read, or a signed document is checked.)</td>
+<td>A file with a wrong extension but right content is judged by content only.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts</td>
+<td>ST-PLT01-004-BE-08 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-004-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A file is uploaded, read, or a signed document is checked.)</td>
+<td>A tampered stored file is refused and an alarm raised.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts</td>
+<td>ST-PLT01-004-BE-08 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_3">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-004-V01</td>
+<td>pytest API</td>
+<td>file</td>
+<td>content type, size, safe name, not damaged</td>
+<td>422 VALIDATION_FAILED</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts</td>
+<td>ST-PLT01-004-BE-08 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-us-plt01-005-platform-lets-an-item-change-status-only-by-an-allowed-step-once-and-keeps-a-threat-note-for-each-sensitive-flow">6. US-PLT01-005 Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow</h2>
+<p>Type BE | actor Platform developer | screens - | test pack card ST-PLT01-005-BE-01 (first card) | data sets (story level) D3, D2</p>
+<h3 id="alternative-flow-and-error-cases-n_4">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-005-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A status change or a repeated action arrives; a sensitive flow is designed.)</td>
+<td>The same key with a different body is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-005-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-005-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A status change or a repeated action arrives; a sensitive flow is designed.)</td>
+<td>A flow without a threat note fails the design review.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-005-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_4">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-005-V01</td>
+<td>pytest API</td>
+<td>Idempotency-Key</td>
+<td>16 to 64 characters on every POST, PUT and PATCH</td>
+<td>422 VALIDATION_FAILED</td>
+<td>422 VALIDATION_FAILED</td>
+<td>15 characters (below the limit): refused<br>16 characters (lower limit): accepted<br>64 characters (upper limit): accepted<br>65 characters (limit + 1): refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (640 characters, ten times the limit): refused, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-005-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-us-plt01-006-platform-keeps-a-multi-step-action-all-or-nothing-and-releases-side-effects-only-after-commit">7. US-PLT01-006 Platform keeps a multi-step action all-or-nothing and releases side effects only after commit</h2>
+<p>Type BE | actor Platform developer | screens - | test pack card ST-PLT01-006-BE-01 (first card) | data sets (story level) D3, D2, D6</p>
+<h3 id="alternative-flow-and-error-cases-n_5">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-006-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (An action with several writes or with side effects runs.)</td>
+<td>The commit fails: the outbox entry is rolled back with it and nothing is sent.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-PLT01-006-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-006-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (An action with several writes or with side effects runs.)</td>
+<td>The worker fails after the commit: it retries; delivery is not lost.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-PLT01-006-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_5">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-006-V01</td>
+<td>pytest API</td>
+<td>outbox entry</td>
+<td>written in the action's transaction</td>
+<td>action rolled back</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-PLT01-006-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-us-plt01-007-platform-limits-oversized-and-too-frequent-requests-and-refuses-when-a-security-check-fails">8. US-PLT01-007 Platform limits oversized and too frequent requests and refuses when a security check fails</h2>
+<p>Type BE | actor Platform administrator | screens - | test pack card ST-PLT01-007-BE-02 (first controller or page card) | data sets (story level) D3, D2, D9, D7</p>
+<h3 id="alternative-flow-and-error-cases-n_6">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-007-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A request is larger or more frequent than allowed; a security check raises an error.)</td>
+<td>A limit passed: refused or slowed with the standard error and limit headers.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>429</td>
+<td>RateLimitedException - A limit was passed -&gt; 429 with limit headers</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states</td>
+<td>ST-PLT01-007-BE-02 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-007-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A request is larger or more frequent than allowed; a security check raises an error.)</td>
+<td>The permission lookup is down: every protected request is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states</td>
+<td>ST-PLT01-007-BE-02 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_6">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-007-V01</td>
+<td>pytest API</td>
+<td>request size, page size</td>
+<td>within the stated limits</td>
+<td>413 or 422 standard error</td>
+<td>413, 422</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states</td>
+<td>ST-PLT01-007-BE-02 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-us-plt01-008-platform-stores-secrets-as-salted-hashes-and-makes-every-token-from-a-secure-random-source">9. US-PLT01-008 Platform stores secrets as salted hashes and makes every token from a secure random source</h2>
+<p>Type BE | actor Platform developer | screens - | test pack card ST-PLT01-008-BE-01 (first card) | data sets (story level) D3, D2, D6</p>
+<h3 id="alternative-flow-and-error-cases-n_7">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-008-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A password or token is saved; a token, session value, reset link or one-time value is created.)</td>
+<td>A unit test checks token length.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D5 Dealers and QR codes</td>
+<td>ST-PLT01-008-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-008-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A password or token is saved; a token, session value, reset link or one-time value is created.)</td>
+<td>A data-store test reads the stored value and finds a hash.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-PLT01-008-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_7">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-008-V01</td>
+<td>pytest API</td>
+<td>token length</td>
+<td>long enough to be guessed only by chance</td>
+<td>unit test fails</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D5 Dealers and QR codes</td>
+<td>ST-PLT01-008-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-us-plt01-009-platform-locks-an-account-after-repeated-failures-and-keeps-staff-passwords-and-the-second-step-strong">10. US-PLT01-009 Platform locks an account after repeated failures and keeps staff passwords and the second step strong</h2>
+<p>Type BE | actor Tenant administrator | screens - | test pack card ST-PLT01-009-BE-01 (first card) | data sets (story level) D3, D7, D2</p>
+<h3 id="alternative-flow-and-error-cases-n_8">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-009-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A sign-in fails; a password is set or reset; a most-privileged role signs in.)</td>
+<td>A locked account stays locked until the time passes or it is unlocked.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants</td>
+<td>ST-PLT01-009-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-009-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A sign-in fails; a password is set or reset; a most-privileged role signs in.)</td>
+<td>A reset link used a second time is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants</td>
+<td>ST-PLT01-009-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_8">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-009-V01</td>
+<td>pytest API</td>
+<td>password</td>
+<td>policy, not recent, not on the list</td>
+<td>422 VALIDATION_FAILED with the rule</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants</td>
+<td>ST-PLT01-009-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-009-V02</td>
+<td>pytest API</td>
+<td>reset link</td>
+<td>unused and in time</td>
+<td>refused</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a text that is not a date): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants</td>
+<td>ST-PLT01-009-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-us-plt01-010-platform-ends-sessions-on-time-rotates-refresh-values-and-ends-every-session-in-one-shared-way">11. US-PLT01-010 Platform ends sessions on time, rotates refresh values and ends every session in one shared way</h2>
+<p>Type BE | actor Customer | screens - | test pack card ST-PLT01-010-BE-08 (first controller or page card) | data sets (story level) D6, D7</p>
+<h3 id="alternative-flow-and-error-cases-n_9">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-010-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A request arrives after the session limit; a refresh value is used; a session ends.)</td>
+<td>Reuse of a refresh value ends the whole session family.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>401</td>
+<td>RefreshReuseException - Value already used -&gt; 401, family ended, audit entry</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-PLT01-010-BE-08 (first controller or page card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-010-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A request arrives after the session limit; a refresh value is used; a session ends.)</td>
+<td>A role removal ends the user's sessions at once.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-PLT01-010-BE-08 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_9">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-010-V01</td>
+<td>pytest API</td>
+<td>refresh value</td>
+<td>unused</td>
+<td>refused as reuse, family ended</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-PLT01-010-BE-08 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-us-plt01-011-platform-keeps-sensitive-values-out-of-responses-and-logs-and-never-leaks-failure-detail">12. US-PLT01-011 Platform keeps sensitive values out of responses and logs and never leaks failure detail</h2>
+<p>Type BE | actor Customer | screens - | test pack card ST-PLT01-011-BE-01 (first card) | data sets (story level) D6</p>
+<h3 id="alternative-flow-and-error-cases-n_10">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-011-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A response or log line is produced; any failure occurs.)</td>
+<td>A new sensitive field is added to the list and is masked everywhere at once.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states</td>
+<td>ST-PLT01-011-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-011-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A response or log line is produced; any failure occurs.)</td>
+<td>A failure inside the mapper still returns the standard body.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>500</td>
+<td>InternalErrorException - Any unexpected failure -&gt; 500 standard failure body, no detail</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states</td>
+<td>ST-PLT01-011-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_10">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-011-V01</td>
+<td>pytest API</td>
+<td>sensitive fields</td>
+<td>on the masking list</td>
+<td>masked or removed</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D6 Customers and progress states</td>
+<td>ST-PLT01-011-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-us-plt01-012-platform-writes-a-tamper-evident-audit-entry-for-each-sign-in-refusal-administrator-action-and-privilege-change">13. US-PLT01-012 Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change</h2>
+<p>Type BE | actor Tenant administrator | screens - | test pack card ST-PLT01-012-BE-01 (first card) | data sets (story level) D3, D9, D2, D4</p>
+<h3 id="alternative-flow-and-error-cases-n_11">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-012-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A sign-in, refusal, administrator action or privilege change happens.)</td>
+<td>The audit write fails: the action is refused (the audit is not optional).</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>AuditWriteFailedException - Entry could not be written -&gt; The action is refused with the standard error</td>
+<td>yes: The audit writer adds an entry with who, what, when and result for each such event.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-PLT01-012-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-012-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A sign-in, refusal, administrator action or privilege change happens.)</td>
+<td>A removed entry breaks the chain and raises an alarm.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-PLT01-012-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_11">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-012-V01</td>
+<td>pytest API</td>
+<td>entry</td>
+<td>has who, what, when, result</td>
+<td>action refused</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-PLT01-012-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="14-us-plt01-013-operations-receive-alerts-on-repeated-failures-keep-logs-in-one-safe-store-and-hold-a-written-incident-plan">14. US-PLT01-013 Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan</h2>
+<p>Type INT | actor Delivery lead | screens - | test pack card ST-PLT01-013-BE-01 (first card) | data sets (story level) D3</p>
+<h3 id="alternative-flow-and-error-cases-n_12">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-013-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Failures pass a threshold; a service writes logs; a suspected security event is raised.)</td>
+<td>The alert owner is not named: the alert goes to the delivery team's operations first.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts</td>
+<td>ST-PLT01-013-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-013-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (Failures pass a threshold; a service writes logs; a suspected security event is raised.)</td>
+<td>The plan has not been walked through: the build gate does not pass.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts</td>
+<td>ST-PLT01-013-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_12">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-013-V01</td>
+<td>pytest API</td>
+<td>log store settings</td>
+<td>write-only for services, retention set</td>
+<td>configuration test fails</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts</td>
+<td>ST-PLT01-013-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="15-us-plt01-014-platform-starts-only-with-valid-secure-settings-and-runs-with-encryption-and-least-rights">15. US-PLT01-014 Platform starts only with valid secure settings and runs with encryption and least rights</h2>
+<p>Type INT | actor Platform developer | screens - | test pack card ST-PLT01-014-BE-01 (first card) | data sets (story level) D3, D2</p>
+<h3 id="alternative-flow-and-error-cases-n_13">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-014-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A service starts; an environment is set up; a request arrives over plain HTTP.)</td>
+<td>A required setting removed in turn: the start test shows the service refuses and names it.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>ConfigInvalidException - Missing or invalid setting -&gt; Start refused with the setting name</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-014-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-014-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A service starts; an environment is set up; a request arrives over plain HTTP.)</td>
+<td>A literal lock-out time found in service code fails the scan.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-014-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_13">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-014-V01</td>
+<td>pytest API</td>
+<td>required settings</td>
+<td>present and valid</td>
+<td>service refuses to start and names the setting</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-014-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="16-us-plt01-015-the-build-pipeline-stops-insecure-code-vulnerable-dependencies-and-unreviewed-releases">16. US-PLT01-015 The build pipeline stops insecure code, vulnerable dependencies and unreviewed releases</h2>
+<p>Type INT | actor Delivery lead | screens - | test pack card ST-PLT01-015-IN-01 (first card) | data sets (story level) D3, D7</p>
+<h3 id="alternative-flow-and-error-cases-n_14">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-015-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A change is merged; a build runs; a release is made.)</td>
+<td>A finding with no fix is logged with a reason and does not stop the build.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>yes: The dependency audit stops the build on known critical and high findings that have a fix; others are logged with a reason.</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states</td>
+<td>ST-PLT01-015-IN-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-015-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A change is merged; a build runs; a release is made.)</td>
+<td>A package with a wrong hash stops the install.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states</td>
+<td>ST-PLT01-015-IN-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_14">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-015-V01</td>
+<td>pytest API</td>
+<td>build</td>
+<td>no secret, no fixable critical or high finding, lock file hashes match</td>
+<td>build stops</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states</td>
+<td>ST-PLT01-015-IN-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="17-us-plt01-016-platform-calls-outside-systems-only-at-configured-addresses-and-fails-safely-when-they-are-slow">17. US-PLT01-016 Platform calls outside systems only at configured addresses and fails safely when they are slow</h2>
+<p>Type INT | actor Platform developer | screens - | test pack card ST-PLT01-016-BE-01 (first card) | data sets (story level) D3, D2, D9, D1</p>
+<h3 id="alternative-flow-and-error-cases-n_15">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-016-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The server calls a text message, e-mail, speech or other outside provider.)</td>
+<td>An internal address given by a user is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-PLT01-016-BE-01 (first card)</td>
+</tr>
+<tr>
+<td>TC-PLT01-016-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The server calls a text message, e-mail, speech or other outside provider.)</td>
+<td>The breaker is open: the caller gets a quick failure and the standard error.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>OutsideCallFailedException - Timeout, error or open breaker -&gt; Standard error, no provider detail</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-PLT01-016-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_15">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-016-V01</td>
+<td>pytest API</td>
+<td>address</td>
+<td>in the configured allow-list</td>
+<td>call refused</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-PLT01-016-BE-01 (first card)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="18-us-plt01-017-platform-accepts-calls-from-outside-systems-only-when-their-signature-is-valid-and-fresh">18. US-PLT01-017 Platform accepts calls from outside systems only when their signature is valid and fresh</h2>
+<p>Type INT | actor Tenant administrator | screens - | test pack card ST-PLT01-017-BE-03 (first controller or page card) | data sets (story level) D3, D2</p>
+<h3 id="alternative-flow-and-error-cases-n_16">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-017-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (An outside system calls a callback or webhook of the platform.)</td>
+<td>A replay of a valid call is refused as repeated.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>BadSignatureException - Signature or timestamp wrong, or call repeated -&gt; Standard error</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-017-BE-03 (first controller or page card)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_16">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-PLT01-017-V01</td>
+<td>pytest API</td>
+<td>signature and timestamp</td>
+<td>valid and recent</td>
+<td>call refused</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>ST-PLT01-017-BE-03 (first controller or page card)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

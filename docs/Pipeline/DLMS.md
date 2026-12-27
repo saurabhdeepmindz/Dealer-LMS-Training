@@ -2,7 +2,7 @@
 
 Updated 2026-12-27 · skills root `D:\Saurabh Verma\NewPresales\Skills\Project-Skills` · plan not yet agreed
 
-Status counts: Done 18, Deferred 11, Waiting on others 4, Not started 17
+Status counts: Done 20, Deferred 11, Waiting on others 4, In progress 1, Not started 14
 
 | # | Step | Skill | Status | Ran | Latest | Version check | Location of skill file |
 |---|---|---|---|---|---|---|---|
@@ -32,9 +32,9 @@ Status counts: Done 18, Deferred 11, Waiting on others 4, Not started 17
 | S17 | User stories (each names its HF screen) | create-user-stories | Done | 1.4 | 1.4 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-user-stories\SKILL.md` |
 | S18 | Epic low-level design | create-epic-lld | Done | 1.2 | 1.2 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epic-lld\SKILL.md` |
 | S19 | Sub-tasks | create-subtasks | Done | 1.3 | 1.3 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-subtasks\SKILL.md` |
-| S20 | Test cases: core | create-test-cases-core | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-core\SKILL.md` |
-| S21 | Test cases: functional | create-test-cases-functional | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-functional\SKILL.md` |
-| S22 | Test cases: workflow | create-test-cases-workflow | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-workflow\SKILL.md` |
+| S20 | Test cases: core | create-test-cases-core | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-core\SKILL.md` |
+| S21 | Test cases: functional | create-test-cases-functional | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-functional\SKILL.md` |
+| S22 | Test cases: workflow | create-test-cases-workflow | In progress | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-workflow\SKILL.md` |
 | S23 | Test cases: security | create-test-cases-security | Not started | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-security\SKILL.md` |
 | S24 | Test cases: OWASP web | create-test-cases-owasp-web | Not started | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-owasp-web\SKILL.md` |
 | S43 | Test cases: performance, load and accuracy benchmark (placeholder skill, content to be defined) | create-test-cases-performance | Deferred | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-performance\SKILL.md` |

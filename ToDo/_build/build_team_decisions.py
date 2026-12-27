@@ -69,6 +69,9 @@ LLDK = [
 ('L-21','Import (D-22)','Customer file import start rate and layout','3 starts per hour per tenant; default layout and CSV header open (Q-006).','Accept the rate; agree the layout with the tenant.','Tenant','INT-01','PSEUDO-SUBTASK-NOTES-LATE.md'),
 ('L-22','Public API (D-23)','Key, signing and webhook values','Key end part 4 characters; signing secret 32 bytes; webhook waits 1 minute, 10 minutes, 1 hour, 6 hours, 17 hours; address lookup limit 2 seconds; header names X-RateLimit-*; first allowed-action list open (P-1).','Accept as first values; agree the action list with the tenant.','Deepmindz architect','INT-02','PSEUDO-SUBTASK-NOTES-LATE.md'),
 ('L-23','Screens not drawn','Gaps seen while writing pseudo-code','Change-role panel, mapping drawer, platform contact screen; shared offboard dialog state in HF-PLT-44; console components with no owner (L-06); HF-CUS-10 groups 25 states in one row; example text "Hero Splendor+" in US-CUS03-010; CNT-01 load call contract id (API-CNT-32) to confirm; 17 PLT-02 rows named folders and were changed to file names (confirmed).','Draw the missing screens in the phase 2 screen work; replace the example text with a neutral one; check API-CNT-32 against the LLD.','Deepmindz','STF-01, CNT-01, CUS-03, CUS-04, PLT-02','Helper reports'),
+('L-24','Test cases','Keyboard (K) cases cannot be written into the test-case trace by the core builder','K cases (33 dialogs, 132 ids) live in the functional documents and DIALOG-KEYBOARD-MATRIX until the core builder can write K rows.','Extend the core builder in a later skill version so K rows enter the trace.','Deepmindz architect','S21, S22','Helper report S21'),
+('L-25','Dialogs','Escape key behaviour of each dialog','The stories say nothing; expected behaviour is taken from the close or cancel button on the HF page and marked suggested; the idle notice assumes Escape off.','Confirm with the tenant; keep Escape off only for the idle notice.','Tenant and Deepmindz','All dialogs','DIALOG-KEYBOARD-MATRIX'),
+('L-26','Dialogs','Dialogs described in stories but not drawn: change-role panel (STF01-015), avatar window, menu itself','Not in the HF pages, so no K cases.','Draw them in the phase 2 screen work, then add K cases.','Deepmindz','STF-01, CUS-04','Helper report S21'),
 ]
 REVIEW = [
 ('R-01','Epics (all 23)','Business analyst of the customer team','Read section 12 criteria and Appendix B of each epic; confirm or change the suggested answer of each open point (sheet "Epic open points").','Site: Epics, user stories and modules'),
@@ -120,6 +123,6 @@ for k in KEY + LLDK: md.append('| ' + ' | '.join(x.replace('|', '/') for x in k[
 md += ['', '## Review points', '', '| ID | What to review | Who | What to check | Where |', '|---|---|---|---|---|']
 for r in REVIEW: md.append('| ' + ' | '.join(r) + ' |')
 md += ['', '## Epic open points', '', f'All {len(rows)} open points of the 23 epics (Appendix B of each epic), with the recommendation written in the epic, are in the third sheet of the workbook.', '',
-       'The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-23 come from them.']
+       'The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-26 come from them.']
 open(OUT + '.md', 'w', encoding='utf-8').write('\n'.join(md) + '\n')
 print(len(KEY), len(REVIEW), len(rows))

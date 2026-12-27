@@ -1,0 +1,2531 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Functional detail - EPIC-INT-02</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Functional detail - EPIC-INT-02</h1><p>Suraksha Mitra (Dealer-LMS-Training) · Integrations, back end only (no screens), text message and speech and answer connectors MVP, other connectors and file import later phase · Draft v0.1 · 28 Dec 2026 · HTML first</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-us-int02-001-platform-defines-one-standard-connector-per-kind-and-uses-the-tenants-chosen-one-mvp-text-message-speech-and-answer'>2. US-INT02-001 Platform defines one standard connector per kind and uses the tenant&#x27;s chosen one (MVP: text message, speech and answer)</a><ul><li><a href='#criterion-cases-j-p-e'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n'>Alternative flow and error cases (N)</a></li></ul></li><li><a href='#3-us-int02-002-tenant-administrator-reads-the-providers-and-the-connector-settings-secrets-masked'>3. US-INT02-002 Tenant Administrator reads the providers and the connector settings, secrets masked</a><ul><li><a href='#criterion-cases-j-p-e_1'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_1'>Alternative flow and error cases (N)</a></li><li><a href='#contract-cases-c'>Contract cases (C)</a></li></ul></li><li><a href='#4-us-int02-003-tenant-administrator-chooses-a-provider-and-saves-the-settings-of-a-connector'>4. US-INT02-003 Tenant Administrator chooses a provider and saves the settings of a connector</a><ul><li><a href='#criterion-cases-j-p-e_2'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_2'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v'>Validation cases (V)</a></li><li><a href='#contract-cases-c_1'>Contract cases (C)</a></li></ul></li><li><a href='#5-us-int02-004-connector-secrets-live-in-the-secrets-store-and-never-appear-anywhere-else'>5. US-INT02-004 Connector secrets live in the secrets store and never appear anywhere else</a><ul><li><a href='#criterion-cases-j-p-e_3'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_3'>Alternative flow and error cases (N)</a></li></ul></li><li><a href='#6-us-int02-005-tenant-administrator-tests-a-connection-without-exposing-a-secret'>6. US-INT02-005 Tenant Administrator tests a connection without exposing a secret</a><ul><li><a href='#criterion-cases-j-p-e_4'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_4'>Alternative flow and error cases (N)</a></li><li><a href='#contract-cases-c_2'>Contract cases (C)</a></li></ul></li><li><a href='#7-us-int02-006-platform-calls-the-provider-through-the-connector-records-a-failure-and-keeps-the-programme-running'>7. US-INT02-006 Platform calls the provider through the connector, records a failure and keeps the programme running</a><ul><li><a href='#criterion-cases-j-p-e_5'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_5'>Alternative flow and error cases (N)</a></li></ul></li><li><a href='#8-us-int02-007-tenant-administrator-gets-the-default-file-layout-and-may-use-its-own-later-phase'>8. US-INT02-007 Tenant Administrator gets the default file layout and may use its own (Later phase)</a><ul><li><a href='#criterion-cases-j-p-e_6'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_6'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_1'>Validation cases (V)</a></li><li><a href='#contract-cases-c_3'>Contract cases (C)</a></li></ul></li><li><a href='#9-us-int02-008-tenant-administrator-sends-a-customer-file-and-the-import-starts-as-a-job-later-phase'>9. US-INT02-008 Tenant Administrator sends a customer file and the import starts as a job (Later phase)</a><ul><li><a href='#criterion-cases-j-p-e_7'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_7'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_2'>Validation cases (V)</a></li><li><a href='#contract-cases-c_4'>Contract cases (C)</a></li></ul></li><li><a href='#10-us-int02-009-import-job-adds-or-updates-customers-row-by-row-and-never-touches-progress-later-phase'>10. US-INT02-009 Import job adds or updates customers row by row and never touches progress (Later phase)</a><ul><li><a href='#criterion-cases-j-p-e_8'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_8'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_3'>Validation cases (V)</a></li></ul></li><li><a href='#11-us-int02-010-daily-customer-file-arrives-by-schedule-and-is-handled-like-an-upload-later-phase'>11. US-INT02-010 Daily customer file arrives by schedule and is handled like an upload (Later phase)</a><ul><li><a href='#criterion-cases-j-p-e_9'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_9'>Alternative flow and error cases (N)</a></li></ul></li><li><a href='#12-us-int02-011-tenant-administrator-reads-the-import-result-and-the-history-later-phase'>12. US-INT02-011 Tenant Administrator reads the import result and the history (Later phase)</a><ul><li><a href='#criterion-cases-j-p-e_10'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_10'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_4'>Validation cases (V)</a></li><li><a href='#contract-cases-c_5'>Contract cases (C)</a></li></ul></li><li><a href='#13-us-int02-012-file-import-is-off-in-the-mvp-and-no-live-link-to-the-dealer-system-exists'>13. US-INT02-012 File import is off in the MVP and no live link to the dealer system exists</a><ul><li><a href='#criterion-cases-j-p-e_11'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_11'>Alternative flow and error cases (N)</a></li></ul></li></ul></nav><div class='wrap'><h1 id="functional-detail-epic-int-02-v01">Functional detail - EPIC-INT-02 (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the client to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-us-int02-001-platform-defines-one-standard-connector-per-kind-and-uses-the-tenants-chosen-one-mvp-text-message-speech-and-answer">2. US-INT02-001 Platform defines one standard connector per kind and uses the tenant's chosen one (MVP: text message, speech and answer)</a><ul>
+<li><a href="#criterion-cases-j-p-e">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n">Alternative flow and error cases (N)</a></li>
+</ul>
+</li>
+<li><a href="#3-us-int02-002-tenant-administrator-reads-the-providers-and-the-connector-settings-secrets-masked">3. US-INT02-002 Tenant Administrator reads the providers and the connector settings, secrets masked</a><ul>
+<li><a href="#criterion-cases-j-p-e_1">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_1">Alternative flow and error cases (N)</a></li>
+<li><a href="#contract-cases-c">Contract cases (C)</a></li>
+</ul>
+</li>
+<li><a href="#4-us-int02-003-tenant-administrator-chooses-a-provider-and-saves-the-settings-of-a-connector">4. US-INT02-003 Tenant Administrator chooses a provider and saves the settings of a connector</a><ul>
+<li><a href="#criterion-cases-j-p-e_2">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_2">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v">Validation cases (V)</a></li>
+<li><a href="#contract-cases-c_1">Contract cases (C)</a></li>
+</ul>
+</li>
+<li><a href="#5-us-int02-004-connector-secrets-live-in-the-secrets-store-and-never-appear-anywhere-else">5. US-INT02-004 Connector secrets live in the secrets store and never appear anywhere else</a><ul>
+<li><a href="#criterion-cases-j-p-e_3">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_3">Alternative flow and error cases (N)</a></li>
+</ul>
+</li>
+<li><a href="#6-us-int02-005-tenant-administrator-tests-a-connection-without-exposing-a-secret">6. US-INT02-005 Tenant Administrator tests a connection without exposing a secret</a><ul>
+<li><a href="#criterion-cases-j-p-e_4">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_4">Alternative flow and error cases (N)</a></li>
+<li><a href="#contract-cases-c_2">Contract cases (C)</a></li>
+</ul>
+</li>
+<li><a href="#7-us-int02-006-platform-calls-the-provider-through-the-connector-records-a-failure-and-keeps-the-programme-running">7. US-INT02-006 Platform calls the provider through the connector, records a failure and keeps the programme running</a><ul>
+<li><a href="#criterion-cases-j-p-e_5">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_5">Alternative flow and error cases (N)</a></li>
+</ul>
+</li>
+<li><a href="#8-us-int02-007-tenant-administrator-gets-the-default-file-layout-and-may-use-its-own-later-phase">8. US-INT02-007 Tenant Administrator gets the default file layout and may use its own (Later phase)</a><ul>
+<li><a href="#criterion-cases-j-p-e_6">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_6">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_1">Validation cases (V)</a></li>
+<li><a href="#contract-cases-c_3">Contract cases (C)</a></li>
+</ul>
+</li>
+<li><a href="#9-us-int02-008-tenant-administrator-sends-a-customer-file-and-the-import-starts-as-a-job-later-phase">9. US-INT02-008 Tenant Administrator sends a customer file and the import starts as a job (Later phase)</a><ul>
+<li><a href="#criterion-cases-j-p-e_7">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_7">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_2">Validation cases (V)</a></li>
+<li><a href="#contract-cases-c_4">Contract cases (C)</a></li>
+</ul>
+</li>
+<li><a href="#10-us-int02-009-import-job-adds-or-updates-customers-row-by-row-and-never-touches-progress-later-phase">10. US-INT02-009 Import job adds or updates customers row by row and never touches progress (Later phase)</a><ul>
+<li><a href="#criterion-cases-j-p-e_8">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_8">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_3">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#11-us-int02-010-daily-customer-file-arrives-by-schedule-and-is-handled-like-an-upload-later-phase">11. US-INT02-010 Daily customer file arrives by schedule and is handled like an upload (Later phase)</a><ul>
+<li><a href="#criterion-cases-j-p-e_9">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_9">Alternative flow and error cases (N)</a></li>
+</ul>
+</li>
+<li><a href="#12-us-int02-011-tenant-administrator-reads-the-import-result-and-the-history-later-phase">12. US-INT02-011 Tenant Administrator reads the import result and the history (Later phase)</a><ul>
+<li><a href="#criterion-cases-j-p-e_10">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_10">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_4">Validation cases (V)</a></li>
+<li><a href="#contract-cases-c_5">Contract cases (C)</a></li>
+</ul>
+</li>
+<li><a href="#13-us-int02-012-file-import-is-off-in-the-mvp-and-no-live-link-to-the-dealer-system-exists">13. US-INT02-012 File import is off in the MVP and no live link to the dealer system exists</a><ul>
+<li><a href="#criterion-cases-j-p-e_11">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_11">Alternative flow and error cases (N)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every functional test case of the epic, the detail a tester needs before the test is written: the layer, the Given / When / Then in plain words taken from the story, the expected status code or screen state, the audit record, the test-data set and the sub-task card that carries the test. The case ids are exactly the ids of the trace file of the epic. It is generated from <code>stories.json</code>, the trace csv, the SUBTASKS documents, the high-fidelity pages and the test-data index; do not edit it by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-INT-02 Connector framework and customer ID file import</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Letters</td>
+<td>J unit, P pytest API, E Playwright, N alternative flow or error, V field rule, C contract, K keyboard (new)</td>
+</tr>
+<tr>
+<td>Not repeated here</td>
+<td>S security cases and W workflow cases of the trace (own documents)</td>
+</tr>
+<tr>
+<td>Layers</td>
+<td>BE story: J Jest, P pytest. FE story: J Vitest, E Playwright. INT story: P pytest, E Playwright. N and V: pytest (BE, INT) or Vitest (FE). C: pytest if the story owns the contract, else Playwright</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>31</td>
+</tr>
+<tr>
+<td>P</td>
+<td>50</td>
+</tr>
+<tr>
+<td>E</td>
+<td>19</td>
+</tr>
+<tr>
+<td>N</td>
+<td>32</td>
+</tr>
+<tr>
+<td>V</td>
+<td>10</td>
+</tr>
+<tr>
+<td>C</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Total of the trace kinds above</td>
+<td>151</td>
+</tr>
+<tr>
+<td>K (new keyboard cases, 0 dialogs x 4 rules)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-us-int02-001-platform-defines-one-standard-connector-per-kind-and-uses-the-tenants-chosen-one-mvp-text-message-speech-and-answer">2. US-INT02-001 Platform defines one standard connector per kind and uses the tenant's chosen one (MVP: text message, speech and answer)</h2>
+<p>Type BE | actor Platform Administrator | screens - | test pack card ST-INT02-001-IN-01 (test pack) | data sets (story level) D3, D2, D9, D1, D4</p>
+<h3 id="criterion-cases-j-p-e">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-001-J01</td>
+<td>Jest unit</td>
+<td>the platform</td>
+<td>a connector kind is listed</td>
+<td>there is one standard connector for each of text message, WhatsApp, loyalty points and speech and answer engine, and a service is always called through that connector and never directly (no operation for this in the contract: see P-1)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-P01</td>
+<td>pytest API</td>
+<td>the platform</td>
+<td>a connector kind is listed</td>
+<td>there is one standard connector for each of text message, WhatsApp, loyalty points and speech and answer engine, and a service is always called through that connector and never directly (no operation for this in the contract: see P-1)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-J02</td>
+<td>Jest unit</td>
+<td>a provider that the platform offers for a kind</td>
+<td>it is added to the list</td>
+<td>a tenant can choose it for that kind without any change to the programme itself</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-P02</td>
+<td>pytest API</td>
+<td>a provider that the platform offers for a kind</td>
+<td>it is added to the list</td>
+<td>a tenant can choose it for that kind without any change to the programme itself</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-J03</td>
+<td>Jest unit</td>
+<td>a tenant that changes its provider for a kind</td>
+<td>the change is saved</td>
+<td>the next call uses the new provider, the old provider's secret is no longer used, and no programme data (customers, progress, results) changes</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-P03</td>
+<td>pytest API</td>
+<td>a tenant that changes its provider for a kind</td>
+<td>the change is saved</td>
+<td>the next call uses the new provider, the old provider's secret is no longer used, and no programme data (customers, progress, results) changes</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-J04</td>
+<td>Jest unit</td>
+<td>a tenant that has chosen no connector for a kind</td>
+<td>a feature needs that kind</td>
+<td>the feature reports that the service is not set up and the rest of the programme keeps working</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-P04</td>
+<td>pytest API</td>
+<td>a tenant that has chosen no connector for a kind</td>
+<td>a feature needs that kind</td>
+<td>the feature reports that the service is not set up and the rest of the programme keeps working</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-J05</td>
+<td>Jest unit</td>
+<td>a tenant that has chosen the tenant's WhatsApp channel or the tenant's loyalty system</td>
+<td>the connector is later built</td>
+<td>it fits the standard connector of its kind without a change to the standard (the two are the first WhatsApp and loyalty connectors)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-P05</td>
+<td>pytest API</td>
+<td>a tenant that has chosen the tenant's WhatsApp channel or the tenant's loyalty system</td>
+<td>the connector is later built</td>
+<td>it fits the standard connector of its kind without a change to the standard (the two are the first WhatsApp and loyalty connectors)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-J06</td>
+<td>Jest unit</td>
+<td>the MVP</td>
+<td>the platform is released</td>
+<td>the text message connector for one-time codes and the speech and answer connectors work for a tenant, and the WhatsApp and loyalty connectors are not offered</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-P06</td>
+<td>pytest API</td>
+<td>the MVP</td>
+<td>the platform is released</td>
+<td>the text message connector for one-time codes and the speech and answer connectors work for a tenant, and the WhatsApp and loyalty connectors are not offered</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-001-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A feature needs an outside service, or a provider is added to the list.)</td>
+<td>A feature calls a service directly, not through the connector: the code review and test refuse it.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>ConnectorNotSetException - The tenant has no connector for the kind -&gt; The feature reports 'service not set up'; the rest works</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-001-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A feature needs an outside service, or a provider is added to the list.)</td>
+<td>A connector check inside the factory fails (permission lookup): the request is refused, never allowed.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>GuardFailedException - A permission lookup fails -&gt; Refused, never allowed</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D1 Platform masters</td>
+<td>ST-INT02-001-IN-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-us-int02-002-tenant-administrator-reads-the-providers-and-the-connector-settings-secrets-masked">3. US-INT02-002 Tenant Administrator reads the providers and the connector settings, secrets masked</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-002-BE-07 (test pack) | data sets (story level) D3, D2, D1</p>
+<h3 id="criterion-cases-j-p-e_1">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-002-J01</td>
+<td>Jest unit</td>
+<td>settings have been saved</td>
+<td>a Tenant Administrator or any other role reads the connector settings</td>
+<td>each secret field comes back masked (for example only the last characters, or 'set') and never in full; a secret cannot be read back by any call</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: Tenant Administrator configures its own connectors; Platform Administrator manages the provider list and may help on request, with an audit entry (open point P-3).</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-002-BE-07 (test pack); first used by ST-INT02-002-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-002-P01</td>
+<td>pytest API</td>
+<td>settings have been saved</td>
+<td>a Tenant Administrator or any other role reads the connector settings</td>
+<td>each secret field comes back masked (for example only the last characters, or 'set') and never in full; a secret cannot be read back by any call</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: Tenant Administrator configures its own connectors; Platform Administrator manages the provider list and may help on request, with an audit entry (open point P-3).</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-002-BE-07 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_1">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-002-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator reads the providers or the settings.)</td>
+<td>A role other than Tenant Administrator (or Platform Administrator where agreed) calls it: refused with a security-log entry.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>403</td>
+<td>ForbiddenException - Wrong role -&gt; 403 and a security-log entry</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-002-BE-07 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-002-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator reads the providers or the settings.)</td>
+<td>A kind or setting of another tenant is named: nothing is returned.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-002-BE-07 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contract-cases-c">Contract cases (C)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Contract</th>
+<th>Request (field, type, required)</th>
+<th>Expected response</th>
+<th>Error codes</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-002-C01</td>
+<td>pytest API</td>
+<td>TBD-INT02-C01 GET /api/admin/v1/settings/connectors/providers</td>
+<td>no body</td>
+<td>200 <code>{data:[{kind, available, providers:[{providerKey, label, ownAllowed}]}]}</code>; WhatsApp and loyalty show available false in the MVP; a field that is not in the contract is refused</td>
+<td>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-002-BE-07 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-002-C02</td>
+<td>pytest API</td>
+<td>TBD-INT02-C02 GET /api/admin/v1/settings/connectors</td>
+<td>no body</td>
+<td>200 <code>{data:[{kind, providerKey, settings:{name: value}, secretFields:{name: masked}, lastTest:{result, at}}]}</code>; each secret comes back as 'set' or its last characters only; a field that is not in the contract is refused</td>
+<td>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>as the story says: Tenant Administrator configures its own connectors; Platform Administrator manages the provider list and may help on request, with an audit entry (open point P-3).</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-002-BE-07 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-us-int02-003-tenant-administrator-chooses-a-provider-and-saves-the-settings-of-a-connector">4. US-INT02-003 Tenant Administrator chooses a provider and saves the settings of a connector</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-003-BE-01 (test pack) | data sets (story level) D3, D2, D1</p>
+<h3 id="criterion-cases-j-p-e_2">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-003-J01</td>
+<td>Jest unit</td>
+<td>a Tenant Administrator of tenant A</td>
+<td>they choose a provider for a kind from the platform list and save valid settings</td>
+<td>tenant A uses that provider for that kind, the choice is stored for tenant A only and an audit entry records who, what and when (no operation in the contract: P-1)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: It writes the secrets to the secrets store and the non-secret choice and reference to the database in one action, and writes an audit entry; if the secret cannot be stored the setting is not saved.</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P01</td>
+<td>pytest API</td>
+<td>a Tenant Administrator of tenant A</td>
+<td>they choose a provider for a kind from the platform list and save valid settings</td>
+<td>tenant A uses that provider for that kind, the choice is stored for tenant A only and an audit entry records who, what and when (no operation in the contract: P-1)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: It writes the secrets to the secrets store and the non-secret choice and reference to the database in one action, and writes an audit entry; if the secret cannot be stored the setting is not saved.</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-J02</td>
+<td>Jest unit</td>
+<td>a Tenant Administrator</td>
+<td>they choose their own text message or WhatsApp provider and give its settings</td>
+<td>the platform accepts it for that tenant only, and other tenants are not affected</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P02</td>
+<td>pytest API</td>
+<td>a Tenant Administrator</td>
+<td>they choose their own text message or WhatsApp provider and give its settings</td>
+<td>the platform accepts it for that tenant only, and other tenants are not affected</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-J03</td>
+<td>Jest unit</td>
+<td>a tenant that changes its provider for a kind</td>
+<td>the change is saved</td>
+<td>the next call uses the new provider, the old provider's secret is no longer used, and no programme data (customers, progress, results) changes</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: It writes the secrets to the secrets store and the non-secret choice and reference to the database in one action, and writes an audit entry; if the secret cannot be stored the setting is not saved.</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P03</td>
+<td>pytest API</td>
+<td>a tenant that changes its provider for a kind</td>
+<td>the change is saved</td>
+<td>the next call uses the new provider, the old provider's secret is no longer used, and no programme data (customers, progress, results) changes</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: It writes the secrets to the secrets store and the non-secret choice and reference to the database in one action, and writes an audit entry; if the secret cannot be stored the setting is not saved.</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-J04</td>
+<td>Jest unit</td>
+<td>a provider that is not on the platform list and not allowed as the tenant's own for that kind</td>
+<td>it is chosen</td>
+<td>it is refused with the standard error and nothing is saved</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P04</td>
+<td>pytest API</td>
+<td>a provider that is not on the platform list and not allowed as the tenant's own for that kind</td>
+<td>it is chosen</td>
+<td>it is refused with the standard error and nothing is saved</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-J05</td>
+<td>Jest unit</td>
+<td>a required setting is missing or has a wrong format (for example an empty key or a malformed address)</td>
+<td>the settings are saved</td>
+<td>the request is refused with the standard error naming the field and nothing is saved</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P05</td>
+<td>pytest API</td>
+<td>a required setting is missing or has a wrong format (for example an empty key or a malformed address)</td>
+<td>the settings are saved</td>
+<td>the request is refused with the standard error naming the field and nothing is saved</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-J06</td>
+<td>Jest unit</td>
+<td>a tenant that chooses WhatsApp or loyalty before those connectors are built</td>
+<td>the choice is saved</td>
+<td>it is refused with the message that the connector is not yet available, and the tenant keeps its other connectors</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P06</td>
+<td>pytest API</td>
+<td>a tenant that chooses WhatsApp or loyalty before those connectors are built</td>
+<td>the choice is saved</td>
+<td>it is refused with the message that the connector is not yet available, and the tenant keeps its other connectors</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-J07</td>
+<td>Jest unit</td>
+<td>a Tenant Administrator edits connector settings</td>
+<td>they leave a secret field empty</td>
+<td>the stored secret is kept; when they send a new value, then it replaces the old one and the old one is no longer used</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack); first used by ST-INT02-003-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-003-P07</td>
+<td>pytest API</td>
+<td>a Tenant Administrator edits connector settings</td>
+<td>they leave a secret field empty</td>
+<td>the stored secret is kept; when they send a new value, then it replaces the old one and the old one is no longer used</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_2">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-003-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator saves the choice and settings of a kind.)</td>
+<td>Provider not allowed: refused and nothing saved.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator saves the choice and settings of a kind.)</td>
+<td>A required setting is empty or malformed: refused naming the field.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator saves the choice and settings of a kind.)</td>
+<td>A save sent twice: no second effect.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator saves the choice and settings of a kind.)</td>
+<td>The tenant keeps its other connectors when a choice is refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-003-V01</td>
+<td>pytest API</td>
+<td>providerKey</td>
+<td>on the platform list or an allowed own provider</td>
+<td>422 PROVIDER_NOT_ALLOWED</td>
+<td>422 PROVIDER_NOT_ALLOWED</td>
+<td>'list': accepted<br>'an': accepted<br>any other value: refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-V02</td>
+<td>pytest API</td>
+<td>required settings</td>
+<td>present, correct type, length and format</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-003-V03</td>
+<td>pytest API</td>
+<td>provider address</td>
+<td>on the allow list, not internal or private</td>
+<td>422 with the field</td>
+<td>422</td>
+<td>'internal': accepted<br>'private': accepted<br>any other value: refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contract-cases-c_1">Contract cases (C)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Contract</th>
+<th>Request (field, type, required)</th>
+<th>Expected response</th>
+<th>Error codes</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-003-C03</td>
+<td>pytest API</td>
+<td>TBD-INT02-C03 PUT /api/admin/v1/settings/connectors/{kind}</td>
+<td>Idempotency-Key (header): string 16 to 64, required<br>kind (path): textMessage / whatsapp / loyalty / speechAnswer, required<br>providerKey: string, a provider on the platform list or an allowed own provider, required<br>settings: object of non-secret values by provider, required<br>secrets: object of secret values, optional</td>
+<td>200 <code>{data:{kind, providerKey, settings, secretFields}}</code> with secrets masked; a field that is not in the contract is refused</td>
+<td>409 CONNECTOR_NOT_AVAILABLE - WhatsApp or loyalty chosen before the connector is built<br>422 PROVIDER_NOT_ALLOWED - Provider not on the list and not allowed as the tenant's own<br>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-us-int02-004-connector-secrets-live-in-the-secrets-store-and-never-appear-anywhere-else">5. US-INT02-004 Connector secrets live in the secrets store and never appear anywhere else</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-004-BE-01 (test pack) | data sets (story level) D3, D2, D1</p>
+<h3 id="criterion-cases-j-p-e_3">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-004-J01</td>
+<td>Jest unit</td>
+<td>connector settings are saved</td>
+<td>they are stored</td>
+<td>the secret values (keys, tokens, passwords) go to the secrets store under the tenant's own path, and the platform database keeps only a reference and the non-secret choice</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters, D5 Dealers and QR codes</td>
+<td>ST-INT02-004-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-004-P01</td>
+<td>pytest API</td>
+<td>connector settings are saved</td>
+<td>they are stored</td>
+<td>the secret values (keys, tokens, passwords) go to the secrets store under the tenant's own path, and the platform database keeps only a reference and the non-secret choice</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters, D5 Dealers and QR codes</td>
+<td>ST-INT02-004-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_3">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-004-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A connector secret is saved, read for a call, or the build and logs are scanned.)</td>
+<td>A secret is found in a log or in test data: the scan fails the build.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SecretLeakDetectedException - A real secret found by the scan -&gt; Build fails</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-004-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-004-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A connector secret is saved, read for a call, or the build and logs are scanned.)</td>
+<td>A service role of another tenant asks for a path: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters</td>
+<td>ST-INT02-004-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-us-int02-005-tenant-administrator-tests-a-connection-without-exposing-a-secret">6. US-INT02-005 Tenant Administrator tests a connection without exposing a secret</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-005-BE-01 (test pack) | data sets (story level) D3, D2, D6</p>
+<h3 id="criterion-cases-j-p-e_4">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-005-J01</td>
+<td>Jest unit</td>
+<td>a Tenant Administrator presses Test for a kind with valid saved settings</td>
+<td>the check runs</td>
+<td>the platform calls the provider through the connector and returns pass, and the result is recorded with who tested and when (no operation in the contract: P-1)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: audit_log — write — one entry per test</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-INT02-005-BE-01 (test pack); first used by ST-INT02-005-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-005-P01</td>
+<td>pytest API</td>
+<td>a Tenant Administrator presses Test for a kind with valid saved settings</td>
+<td>the check runs</td>
+<td>the platform calls the provider through the connector and returns pass, and the result is recorded with who tested and when (no operation in the contract: P-1)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: audit_log — write — one entry per test</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-005-J02</td>
+<td>Jest unit</td>
+<td>Test is run with wrong or expired credentials, or the provider does not answer in time</td>
+<td>the check ends</td>
+<td>the result is fail with a safe reason (for example 'login refused' or 'no answer'), the settings stay as they were and no secret is shown</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-INT02-005-BE-01 (test pack); first used by ST-INT02-005-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-005-P02</td>
+<td>pytest API</td>
+<td>Test is run with wrong or expired credentials, or the provider does not answer in time</td>
+<td>the check ends</td>
+<td>the result is fail with a safe reason (for example 'login refused' or 'no answer'), the settings stay as they were and no secret is shown</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-005-J03</td>
+<td>Jest unit</td>
+<td>Test is pressed again and again</td>
+<td>the number of tests passes the limit</td>
+<td>further tests are limited with the standard error so that the provider is not flooded; the limit is 5 tests a minute for each tenant and kind</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-INT02-005-BE-01 (test pack); first used by ST-INT02-005-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-005-P03</td>
+<td>pytest API</td>
+<td>Test is pressed again and again</td>
+<td>the number of tests passes the limit</td>
+<td>further tests are limited with the standard error so that the provider is not flooded; the limit is 5 tests a minute for each tenant and kind</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-005-J04</td>
+<td>Jest unit</td>
+<td>the Test of a text message connector</td>
+<td>it runs</td>
+<td>it does not send a real one-time code to a customer; what it sends instead is stated before it is built (P-5)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-INT02-005-BE-01 (test pack); first used by ST-INT02-005-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-005-P04</td>
+<td>pytest API</td>
+<td>the Test of a text message connector</td>
+<td>it runs</td>
+<td>it does not send a real one-time code to a customer; what it sends instead is stated before it is built (P-5)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_4">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-005-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator presses Test for a kind.)</td>
+<td>Wrong or expired credentials, or no answer in time: fail with a safe reason.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-005-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator presses Test for a kind.)</td>
+<td>Test pressed again and again beyond 5 a minute for the tenant and kind: limited with the standard error.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>429</td>
+<td>TestLimitedException - More than 5 tests a minute for the tenant and kind -&gt; 429 standard error</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-005-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator presses Test for a kind.)</td>
+<td>No settings saved for the kind: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>409</td>
+<td>ConnectorNotSetException - No saved settings -&gt; 409</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contract-cases-c_2">Contract cases (C)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Contract</th>
+<th>Request (field, type, required)</th>
+<th>Expected response</th>
+<th>Error codes</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-005-C04</td>
+<td>pytest API</td>
+<td>TBD-INT02-C04 POST /api/admin/v1/settings/connectors/{kind}/test</td>
+<td>Idempotency-Key (header): string 16 to 64, required<br>kind (path): textMessage / whatsapp / loyalty / speechAnswer, required<br>testTarget: mobile number, text message kind only, optional</td>
+<td>200 <code>{data:{result: pass / fail, reason, testedAt}}</code>; the reason is safe text such as 'login refused' or 'no answer'; a field that is not in the contract is refused</td>
+<td>429 RATE_LIMITED - 5 tests a minute for each tenant and kind<br>409 CONNECTOR_NOT_SET - No settings saved for the kind<br>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>ST-INT02-005-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-us-int02-006-platform-calls-the-provider-through-the-connector-records-a-failure-and-keeps-the-programme-running">7. US-INT02-006 Platform calls the provider through the connector, records a failure and keeps the programme running</h2>
+<p>Type INT | actor Customer | screens - | test pack card ST-INT02-006-BE-01 (test pack) | data sets (story level) D6, D9, D1, D4</p>
+<h3 id="criterion-cases-j-p-e_5">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-006-P01</td>
+<td>pytest API</td>
+<td>a connector call fails (provider error, timeout or refusal)</td>
+<td>the failure happens</td>
+<td>a failure record is written with tenant, kind, time and a safe reason, and no secret or personal value is in it</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-E01</td>
+<td>Playwright</td>
+<td>a connector call fails (provider error, timeout or refusal)</td>
+<td>the failure happens</td>
+<td>a failure record is written with tenant, kind, time and a safe reason, and no secret or personal value is in it</td>
+<td>screen state: failed (recorded)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-P02</td>
+<td>pytest API</td>
+<td>the text message connector fails while a customer asks for a one-time code</td>
+<td>the call fails</td>
+<td>the customer is told to try again, the failure is recorded, and customer data, progress and results are untouched (HLD v3 13.4)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-E02</td>
+<td>Playwright</td>
+<td>the text message connector fails while a customer asks for a one-time code</td>
+<td>the call fails</td>
+<td>the customer is told to try again, the failure is recorded, and customer data, progress and results are untouched (HLD v3 13.4)</td>
+<td>screen state: failed (recorded)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-P03</td>
+<td>pytest API</td>
+<td>one connector of a tenant keeps failing</td>
+<td>calls fail repeatedly</td>
+<td>calls to it stop for a short time (circuit breaker) while all other parts of the programme and the other connectors of the tenant still work</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-E03</td>
+<td>Playwright</td>
+<td>one connector of a tenant keeps failing</td>
+<td>calls fail repeatedly</td>
+<td>calls to it stop for a short time (circuit breaker) while all other parts of the programme and the other connectors of the tenant still work</td>
+<td>screen state: Call: sent</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-P04</td>
+<td>pytest API</td>
+<td>a failed message job</td>
+<td>it has been tried again the stated number of times with waits between tries</td>
+<td>it goes to the dead letter queue, an alarm is raised and the failure record shows the attempts; the number of tries is 3 with back-off (HLD v3 13.4, to confirm)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-E04</td>
+<td>Playwright</td>
+<td>a failed message job</td>
+<td>it has been tried again the stated number of times with waits between tries</td>
+<td>it goes to the dead letter queue, an alarm is raised and the failure record shows the attempts; the number of tries is 3 with back-off (HLD v3 13.4, to confirm)</td>
+<td>screen state: dead letter (alarm). Breaker: closed</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-P05</td>
+<td>pytest API</td>
+<td>a retry of a message or a points credit that already succeeded</td>
+<td>the same request arrives again</td>
+<td>no second message or credit is made (a stored key with the result)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-E05</td>
+<td>Playwright</td>
+<td>a retry of a message or a points credit that already succeeded</td>
+<td>the same request arrives again</td>
+<td>no second message or credit is made (a stored key with the result)</td>
+<td>screen state: as in the Then column</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-P06</td>
+<td>pytest API</td>
+<td>the speech and answer connector fails or is not set up</td>
+<td>a customer types a question</td>
+<td>typed questions and approved answers still work and the failure is recorded</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-E06</td>
+<td>Playwright</td>
+<td>the speech and answer connector fails or is not set up</td>
+<td>a customer types a question</td>
+<td>typed questions and approved answers still work and the failure is recorded</td>
+<td>screen state: failed (recorded)</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_5">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-006-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The programme calls the text message or speech and answer connector and the call fails.)</td>
+<td>The provider is slow: the call times out and no provider or internal detail reaches the caller.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>BreakerOpenException - Repeated failures -&gt; Calls to that connector stop for a short time</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The programme calls the text message or speech and answer connector and the call fails.)</td>
+<td>The provider is changed while jobs wait: waiting jobs use the connector chosen when they run, none sent twice.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-006-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The programme calls the text message or speech and answer connector and the call fails.)</td>
+<td>The provider answer holds an internal address: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-INT02-006-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-us-int02-007-tenant-administrator-gets-the-default-file-layout-and-may-use-its-own-later-phase">8. US-INT02-007 Tenant Administrator gets the default file layout and may use its own (Later phase)</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-007-BE-01 (test pack) | data sets (story level) D3, D8, D4, D2, D6</p>
+<h3 id="criterion-cases-j-p-e_6">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-007-J01</td>
+<td>Jest unit</td>
+<td>a Tenant Administrator who has no layout of their own</td>
+<td>they choose Layout</td>
+<td>the default layout is offered, it is the one given to the tenant as a template with the named columns, and the file can be sent in it as is</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack); first used by ST-INT02-007-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-007-P01</td>
+<td>pytest API</td>
+<td>a Tenant Administrator who has no layout of their own</td>
+<td>they choose Layout</td>
+<td>the default layout is offered, it is the one given to the tenant as a template with the named columns, and the file can be sent in it as is</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-007-J02</td>
+<td>Jest unit</td>
+<td>the tenant has its own layout</td>
+<td>it is chosen for an import</td>
+<td>the file is read by that layout and a file that does not follow it is refused; the choice of layout applies to that tenant only</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack); first used by ST-INT02-007-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-007-P02</td>
+<td>pytest API</td>
+<td>the tenant has its own layout</td>
+<td>it is chosen for an import</td>
+<td>the file is read by that layout and a file that does not follow it is refused; the choice of layout applies to that tenant only</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-007-J03</td>
+<td>Jest unit</td>
+<td>the default layout</td>
+<td>it is read</td>
+<td>the default file format is CSV with one header row (HLD v3 I04, to confirm: Q-006)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack); first used by ST-INT02-007-BE-03</td>
+</tr>
+<tr>
+<td>TC-INT02-007-P03</td>
+<td>pytest API</td>
+<td>the default layout</td>
+<td>it is read</td>
+<td>the default file format is CSV with one header row (HLD v3 I04, to confirm: Q-006)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_6">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-007-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator asks for the layout or saves an own layout.)</td>
+<td>A column definition has a wrong type or length: refused naming the field.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-007-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator asks for the layout or saves an own layout.)</td>
+<td>An own layout lacks one of the five fields: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_1">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-007-V01</td>
+<td>pytest API</td>
+<td>columns</td>
+<td>five required fields, valid definitions</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty (field missing or blank): refused<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contract-cases-c_3">Contract cases (C)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Contract</th>
+<th>Request (field, type, required)</th>
+<th>Expected response</th>
+<th>Error codes</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-007-C05</td>
+<td>pytest API</td>
+<td>TBD-INT02-C05 GET /api/admin/v1/customer-imports/layout</td>
+<td>layout (query): default / own, optional</td>
+<td>200 <code>{data:{layout, format: csv, columns:[{name, required, rule}], templateFileId}}</code>; a field that is not in the contract is refused</td>
+<td>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-007-C06</td>
+<td>pytest API</td>
+<td>TBD-INT02-C06 PUT /api/admin/v1/customer-imports/layout</td>
+<td>Idempotency-Key (header): string 16 to 64, required<br>columns: array of {name, source column, required}, covering Customer ID, name, phone number, vehicle model and dealer, required</td>
+<td>200 <code>{data:{layout: own, columns}}</code>; a field that is not in the contract is refused</td>
+<td>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-us-int02-008-tenant-administrator-sends-a-customer-file-and-the-import-starts-as-a-job-later-phase">9. US-INT02-008 Tenant Administrator sends a customer file and the import starts as a job (Later phase)</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-008-BE-01 (test pack) | data sets (story level) D3, D8, D4, D2, D6</p>
+<h3 id="criterion-cases-j-p-e_7">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-008-J01</td>
+<td>Jest unit</td>
+<td>a customer file is sent by a Tenant Administrator of tenant A in the default layout with Customer ID, name, phone number, vehicle model and dealer</td>
+<td>the file is accepted for import</td>
+<td>the platform returns at once that the import is started (a job, not a wait for the result) and the rows are handled by the worker (no operation in the contract: P-2)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: audit_log — write — import start</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack); first used by ST-INT02-008-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-008-P01</td>
+<td>pytest API</td>
+<td>a customer file is sent by a Tenant Administrator of tenant A in the default layout with Customer ID, name, phone number, vehicle model and dealer</td>
+<td>the file is accepted for import</td>
+<td>the platform returns at once that the import is started (a job, not a wait for the result) and the rows are handled by the worker (no operation in the contract: P-2)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: audit_log — write — import start</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-J02</td>
+<td>Jest unit</td>
+<td>a file with a wrong type (checked by content, not by name), an empty file, a damaged file, or a file larger than the limit</td>
+<td>it is sent</td>
+<td>the whole file is refused with the reason and no customer is changed; the limit is 5 MB and 50,000 rows (to confirm, P-7)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack); first used by ST-INT02-008-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-008-P02</td>
+<td>pytest API</td>
+<td>a file with a wrong type (checked by content, not by name), an empty file, a damaged file, or a file larger than the limit</td>
+<td>it is sent</td>
+<td>the whole file is refused with the reason and no customer is changed; the limit is 5 MB and 50,000 rows (to confirm, P-7)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-J03</td>
+<td>Jest unit</td>
+<td>a file whose first row does not carry the columns of the chosen layout (a column missing, renamed or extra)</td>
+<td>it is sent</td>
+<td>the file is refused as a whole with the list of missing columns</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack); first used by ST-INT02-008-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-008-P03</td>
+<td>pytest API</td>
+<td>a file whose first row does not carry the columns of the chosen layout (a column missing, renamed or extra)</td>
+<td>it is sent</td>
+<td>the file is refused as a whole with the list of missing columns</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-J04</td>
+<td>Jest unit</td>
+<td>the same upload request is repeated by a double click or a retry</td>
+<td>the second arrives with the same key</td>
+<td>only one import is started</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: audit_log — write — import start</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack); first used by ST-INT02-008-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-008-P04</td>
+<td>pytest API</td>
+<td>the same upload request is repeated by a double click or a retry</td>
+<td>the second arrives with the same key</td>
+<td>only one import is started</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: audit_log — write — import start</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_7">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-008-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator sends a file.)</td>
+<td>Wrong type, empty, damaged, too large or an unsafe name: whole file refused with the reason.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>FileRefusedException - The file fails a check -&gt; Whole file refused, no customer changed</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator sends a file.)</td>
+<td>A column is missing, renamed or extra: refused with the list of missing columns.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator sends a file.)</td>
+<td>The same upload is sent twice with the same key: one import.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator sends a file.)</td>
+<td>The import is switched off for the tenant: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>409</td>
+<td>ImportOffException - Import switched off for the tenant -&gt; 409</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_2">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-008-V01</td>
+<td>pytest API</td>
+<td>file</td>
+<td>type by content, at most 5 MB and 50,000 rows, safe name</td>
+<td>422 FILE_REFUSED or 413 FILE_TOO_LARGE</td>
+<td>422 FILE_REFUSED, 413 FILE_TOO_LARGE</td>
+<td>5 mb (the limit): accepted<br>6 mb (limit + 1): refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (50 mb, ten times the limit): refused, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-008-V02</td>
+<td>pytest API</td>
+<td>first row</td>
+<td>has the layout columns</td>
+<td>422 FILE_REFUSED with the missing columns</td>
+<td>422 FILE_REFUSED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contract-cases-c_4">Contract cases (C)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Contract</th>
+<th>Request (field, type, required)</th>
+<th>Expected response</th>
+<th>Error codes</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-008-C07</td>
+<td>pytest API</td>
+<td>TBD-INT02-C07 POST /api/admin/v1/customer-imports</td>
+<td>Idempotency-Key (header): string 16 to 64, required<br>file: multipart CSV or spreadsheet, at most 5 MB and 50,000 rows, required<br>layout: default / own, optional</td>
+<td>202 <code>{data:{importId, state: running}}</code> at once; the result is read with C08; a field that is not in the contract is refused</td>
+<td>413 FILE_TOO_LARGE - Above 5 MB or 50,000 rows<br>422 FILE_REFUSED - Wrong type, empty, damaged, or the first row lacks the layout columns (they are listed)<br>409 IMPORT_OFF - The import is switched off for the tenant<br>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-us-int02-009-import-job-adds-or-updates-customers-row-by-row-and-never-touches-progress-later-phase">10. US-INT02-009 Import job adds or updates customers row by row and never touches progress (Later phase)</h2>
+<p>Type INT | actor Tenant Administrator | screens - | test pack card ST-INT02-009-BE-01 (test pack) | data sets (story level) D3, D8, D4, D9, D2, D6</p>
+<h3 id="criterion-cases-j-p-e_8">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-009-P01</td>
+<td>pytest API</td>
+<td>a valid row of a new Customer ID</td>
+<td>the import runs</td>
+<td>a customer is added for tenant A with the name, phone, vehicle model and dealer of the row, with no progress, and the row counts as 'added'</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E01</td>
+<td>Playwright</td>
+<td>a valid row of a new Customer ID</td>
+<td>the import runs</td>
+<td>a customer is added for tenant A with the name, phone, vehicle model and dealer of the row, with no progress, and the row counts as 'added'</td>
+<td>screen state: added</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P02</td>
+<td>pytest API</td>
+<td>a valid row of a Customer ID that already exists for tenant A</td>
+<td>the import runs</td>
+<td>the name, phone, vehicle model and dealer are updated, the row counts as 'updated', and the customer's progress, results, certificates and consent are not changed</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E02</td>
+<td>Playwright</td>
+<td>a valid row of a Customer ID that already exists for tenant A</td>
+<td>the import runs</td>
+<td>the name, phone, vehicle model and dealer are updated, the row counts as 'updated', and the customer's progress, results, certificates and consent are not changed</td>
+<td>screen state: updated</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P03</td>
+<td>pytest API</td>
+<td>a customer who has already finished stages or earned a certificate</td>
+<td>a file row for that customer is imported (even with different values)</td>
+<td>the stages, scores, attempts, certificate and language of the customer are exactly as before the import</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E03</td>
+<td>Playwright</td>
+<td>a customer who has already finished stages or earned a certificate</td>
+<td>a file row for that customer is imported (even with different values)</td>
+<td>the stages, scores, attempts, certificate and language of the customer are exactly as before the import</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P04</td>
+<td>pytest API</td>
+<td>a row with a phone number that is not a valid Indian mobile number, a missing Customer ID, a missing name, or a value that is too long</td>
+<td>the import runs</td>
+<td>only that row is refused with the row number, the field and the reason, and the other rows are handled</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E04</td>
+<td>Playwright</td>
+<td>a row with a phone number that is not a valid Indian mobile number, a missing Customer ID, a missing name, or a value that is too long</td>
+<td>the import runs</td>
+<td>only that row is refused with the row number, the field and the reason, and the other rows are handled</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P05</td>
+<td>pytest API</td>
+<td>a row that names a dealer which does not exist or is not active for tenant A</td>
+<td>the import runs</td>
+<td>the row is refused with the reason 'dealer not found' and no dealer is created from the file</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E05</td>
+<td>Playwright</td>
+<td>a row that names a dealer which does not exist or is not active for tenant A</td>
+<td>the import runs</td>
+<td>the row is refused with the reason 'dealer not found' and no dealer is created from the file</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P06</td>
+<td>pytest API</td>
+<td>a row that names a vehicle model which is not in the tenant's model list</td>
+<td>the import runs</td>
+<td>the row is refused with the reason 'model not found' and no model is created from the file (to confirm, P-9)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E06</td>
+<td>Playwright</td>
+<td>a row that names a vehicle model which is not in the tenant's model list</td>
+<td>the import runs</td>
+<td>the row is refused with the reason 'model not found' and no model is created from the file (to confirm, P-9)</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P07</td>
+<td>pytest API</td>
+<td>two rows with the same Customer ID in one file</td>
+<td>the import runs</td>
+<td>the first valid row is used and the second is refused as a duplicate, and the report names both row numbers</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E07</td>
+<td>Playwright</td>
+<td>two rows with the same Customer ID in one file</td>
+<td>the import runs</td>
+<td>the first valid row is used and the second is refused as a duplicate, and the report names both row numbers</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P08</td>
+<td>pytest API</td>
+<td>a row whose phone number already belongs to a different customer of the tenant</td>
+<td>the import runs</td>
+<td>the row is refused with the reason 'phone number already used' and neither customer is changed (rule to confirm, P-8)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E08</td>
+<td>Playwright</td>
+<td>a row whose phone number already belongs to a different customer of the tenant</td>
+<td>the import runs</td>
+<td>the row is refused with the reason 'phone number already used' and neither customer is changed (rule to confirm, P-8)</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P09</td>
+<td>pytest API</td>
+<td>an import fails half way (for example the database refuses a step)</td>
+<td>the failure happens</td>
+<td>every write of that import is undone, the history shows the import as failed with a safe reason and the file can be sent again</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E09</td>
+<td>Playwright</td>
+<td>an import fails half way (for example the database refuses a step)</td>
+<td>the failure happens</td>
+<td>every write of that import is undone, the history shows the import as failed with a safe reason and the file can be sent again</td>
+<td>screen state: refused. Import: running</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P10</td>
+<td>pytest API</td>
+<td>the same file is sent a second time</td>
+<td>the import runs</td>
+<td>no duplicate customers are made, rows already loaded count as 'updated' with no change, and progress is not changed (to confirm, P-6)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E10</td>
+<td>Playwright</td>
+<td>the same file is sent a second time</td>
+<td>the import runs</td>
+<td>no duplicate customers are made, rows already loaded count as 'updated' with no change, and progress is not changed (to confirm, P-6)</td>
+<td>screen state: updated</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P11</td>
+<td>pytest API</td>
+<td>a customer who registered themselves earlier</td>
+<td>a file later carries the same Customer ID or phone number</td>
+<td>the registered customer and the file row are matched by the rule agreed in P-8 and the customer's progress is kept</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E11</td>
+<td>Playwright</td>
+<td>a customer who registered themselves earlier</td>
+<td>a file later carries the same Customer ID or phone number</td>
+<td>the registered customer and the file row are matched by the rule agreed in P-8 and the customer's progress is kept</td>
+<td>screen state: as in the Then column</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-P12</td>
+<td>pytest API</td>
+<td>a customer added by the file who has not yet signed in</td>
+<td>the customer registers or asks for a one-time code for the same phone number</td>
+<td>they are handled as the existing customer and get no second record (the rule for this is open: P-8)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-E12</td>
+<td>Playwright</td>
+<td>a customer added by the file who has not yet signed in</td>
+<td>the customer registers or asks for a one-time code for the same phone number</td>
+<td>they are handled as the existing customer and get no second record (the rule for this is open: P-8)</td>
+<td>screen state: as in the Then column</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_8">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-009-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The worker picks up an accepted import job.)</td>
+<td>Two rows carry the same Customer ID: the first valid one is used, the second is refused, and the report names both rows.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The worker picks up an accepted import job.)</td>
+<td>A customer who registered earlier matches the file row by the rule agreed in P-8 and keeps all progress.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The worker picks up an accepted import job.)</td>
+<td>A customer added by the file registers later with the same phone number: they are the existing customer and no second record is made.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The worker picks up an accepted import job.)</td>
+<td>The import fails half way: nothing half-written stays; it can be repeated.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>ImportFailedException - A write fails -&gt; All writes undone, import failed with a safe reason</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_3">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-009-V01</td>
+<td>pytest API</td>
+<td>phone number</td>
+<td>valid Indian mobile number</td>
+<td>Row refused: 'phone number not valid'</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (letters in a numeric field): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-V02</td>
+<td>pytest API</td>
+<td>Customer ID, name</td>
+<td>present, within length</td>
+<td>Row refused with the field</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-009-V03</td>
+<td>pytest API</td>
+<td>dealer, vehicle model</td>
+<td>exist and active for the tenant</td>
+<td>Row refused: 'dealer not found' or 'model not found'</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-009-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="11-us-int02-010-daily-customer-file-arrives-by-schedule-and-is-handled-like-an-upload-later-phase">11. US-INT02-010 Daily customer file arrives by schedule and is handled like an upload (Later phase)</h2>
+<p>Type INT | actor Tenant Administrator | screens - | test pack card ST-INT02-010-BE-01 (test pack) | data sets (story level) D3, D8, D4, D2, D6</p>
+<h3 id="criterion-cases-j-p-e_9">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-010-P01</td>
+<td>pytest API</td>
+<td>a daily file that is sent by the tenant on a schedule</td>
+<td>it arrives</td>
+<td>it is handled in the same way as an upload and appears in History as 'scheduled'; whether this uses an upload address or a file transfer is open (P-4)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-010-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-010-E01</td>
+<td>Playwright</td>
+<td>a daily file that is sent by the tenant on a schedule</td>
+<td>it arrives</td>
+<td>it is handled in the same way as an upload and appears in History as 'scheduled'; whether this uses an upload address or a file transfer is open (P-4)</td>
+<td>screen state: File: arrived</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-010-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_9">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-010-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A scheduled file arrives from the tenant's system.)</td>
+<td>The sender cannot prove who it is: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-010-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-010-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A scheduled file arrives from the tenant's system.)</td>
+<td>The sender writes outside its own drop place: refused.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D2 Tenants</td>
+<td>ST-INT02-010-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-us-int02-011-tenant-administrator-reads-the-import-result-and-the-history-later-phase">12. US-INT02-011 Tenant Administrator reads the import result and the history (Later phase)</h2>
+<p>Type BE | actor Tenant Administrator | screens - | test pack card ST-INT02-011-BE-01 (test pack) | data sets (story level) D3, D8, D4, D9, D2, D6, D10</p>
+<h3 id="criterion-cases-j-p-e_10">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-011-J01</td>
+<td>Jest unit</td>
+<td>an import has finished</td>
+<td>the Tenant Administrator reads its result</td>
+<td>they see the number of rows added, updated and refused and, for each refused row, the row number, the Customer ID, the field and the reason</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack); first used by ST-INT02-011-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-011-P01</td>
+<td>pytest API</td>
+<td>an import has finished</td>
+<td>the Tenant Administrator reads its result</td>
+<td>they see the number of rows added, updated and refused and, for each refused row, the row number, the Customer ID, the field and the reason</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-011-J02</td>
+<td>Jest unit</td>
+<td>the import report is read by someone who may see customer details</td>
+<td>the refused rows are listed</td>
+<td>the name and phone number follow the masking rule of the platform and are masked for staff roles that may not see them in full (T-D10)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack); first used by ST-INT02-011-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-011-P02</td>
+<td>pytest API</td>
+<td>the import report is read by someone who may see customer details</td>
+<td>the refused rows are listed</td>
+<td>the name and phone number follow the masking rule of the platform and are masked for staff roles that may not see them in full (T-D10)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-011-J03</td>
+<td>Jest unit</td>
+<td>several imports have run</td>
+<td>the Tenant Administrator reads History</td>
+<td>each earlier import is listed with date and time, the layout, the file name, who sent it (or 'scheduled'), the counts added, updated and refused, and its state (running, finished, failed), newest first, one page at a time</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack); first used by ST-INT02-011-BE-05</td>
+</tr>
+<tr>
+<td>TC-INT02-011-P03</td>
+<td>pytest API</td>
+<td>several imports have run</td>
+<td>the Tenant Administrator reads History</td>
+<td>each earlier import is listed with date and time, the layout, the file name, who sent it (or 'scheduled'), the counts added, updated and refused, and its state (running, finished, failed), newest first, one page at a time</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_10">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-011-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator reads a result or the history.)</td>
+<td>An import of another tenant is named: the answer is the same as for a missing one.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-011-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The administrator reads a result or the history.)</td>
+<td>The stored file is older than 30 days: it is gone but counts and reasons stay in the history.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_4">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-011-V01</td>
+<td>pytest API</td>
+<td>page, pageSize, sort</td>
+<td>pageSize at most 100, sort from a fixed list</td>
+<td>422 VALIDATION_FAILED</td>
+<td>422 VALIDATION_FAILED</td>
+<td>100 characters (the limit): accepted<br>101 characters (limit + 1): refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (1000 characters, ten times the limit): refused, nothing saved</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="contract-cases-c_5">Contract cases (C)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Contract</th>
+<th>Request (field, type, required)</th>
+<th>Expected response</th>
+<th>Error codes</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-011-C08</td>
+<td>pytest API</td>
+<td>TBD-INT02-C08 GET /api/admin/v1/customer-imports/{importId}</td>
+<td>importId (path): string, required<br>page, pageSize (query): integer; pageSize at most 100, optional</td>
+<td>200 <code>{data:{importId, state, added, updated, refused, refusedRows:[{row, customerId, field, reason}]}}</code>; names and phone numbers masked for staff who may not see them in full; a field that is not in the contract is refused</td>
+<td>404 NOT_FOUND - No such import for this tenant<br>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-011-C09</td>
+<td>pytest API</td>
+<td>TBD-INT02-C09 GET /api/admin/v1/customer-imports</td>
+<td>page, pageSize (query): integer; pageSize at most 100, optional<br>sort (query): startedAt, optionally -, optional</td>
+<td>200 <code>{data:[{importId, startedAt, layout, fileName, sentBy / 'scheduled', added, updated, refused, state}], meta:{total}}</code> newest first; a field that is not in the contract is refused</td>
+<td>400 BAD_REQUEST - The request cannot be read<br>401 UNAUTHORIZED - No valid session<br>403 FORBIDDEN - Signed in but not allowed (role or tenant)<br>422 VALIDATION_FAILED - A field is wrong; <code>error.fields</code> names each one and nothing is saved<br>429 RATE_LIMITED - A limit was passed; try later</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D8 Question-bank import files, D4 Programme content, D9 Assistant questions and guardrail phrases</td>
+<td>ST-INT02-011-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-us-int02-012-file-import-is-off-in-the-mvp-and-no-live-link-to-the-dealer-system-exists">13. US-INT02-012 File import is off in the MVP and no live link to the dealer system exists</h2>
+<p>Type BE | actor Platform Administrator | screens - | test pack card ST-INT02-012-BE-01 (test pack) | data sets (story level) D3, D2, D8, D4, D5, D6</p>
+<h3 id="criterion-cases-j-p-e_11">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-012-J01</td>
+<td>Jest unit</td>
+<td>the live link to the tenant's dealer system</td>
+<td>the platform is released in the first phase</td>
+<td>there is no such link and no operation for it; the daily file is the only way to load customers</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D8 Question-bank import files, D4 Programme content</td>
+<td>ST-INT02-012-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-012-P01</td>
+<td>pytest API</td>
+<td>the live link to the tenant's dealer system</td>
+<td>the platform is released in the first phase</td>
+<td>there is no such link and no operation for it; the daily file is the only way to load customers</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D8 Question-bank import files, D4 Programme content</td>
+<td>ST-INT02-012-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-012-J02</td>
+<td>Jest unit</td>
+<td>the MVP</td>
+<td>customers register themselves (FR-011)</td>
+<td>the customer file import is not needed, the import is switched off for the tenant and a customer who registers keeps working in the same way when the import is later switched on</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D8 Question-bank import files, D4 Programme content</td>
+<td>ST-INT02-012-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-012-P02</td>
+<td>pytest API</td>
+<td>the MVP</td>
+<td>customers register themselves (FR-011)</td>
+<td>the customer file import is not needed, the import is switched off for the tenant and a customer who registers keeps working in the same way when the import is later switched on</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D8 Question-bank import files, D4 Programme content</td>
+<td>ST-INT02-012-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_11">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT02-012-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A tenant is set up, or an import is asked for.)</td>
+<td>An import is asked for while off: refused with the standard error.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>409</td>
+<td>ImportOffException - Import asked for while off -&gt; 409 standard error</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D8 Question-bank import files, D4 Programme content</td>
+<td>ST-INT02-012-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-INT02-012-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A tenant is set up, or an import is asked for.)</td>
+<td>A live link is asked for: there is no such operation.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D2 Tenants, D8 Question-bank import files, D4 Programme content</td>
+<td>ST-INT02-012-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
