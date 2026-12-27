@@ -145,13 +145,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ProgrammeResponseDto built: the field lists of the answer, the stage and the part, a shape check that refuses any field outside them, and the cache rule (4 tests); red run first in jest/task14-programme-response-dto-red.log; gate in test-results/security/task14-security-gate.md
 
 
-- [ ] Task 15: Build ProgrammeTransformer in programme.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-04]
+- [x] Task 15: Build ProgrammeTransformer in programme.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-04]
   - Story / criterion: US-CUS03-001 / AC-US-CUS03-001-09
   - Tests first: Cases TC-CUS03-001-S06. Unit test: the answer holds only the fields of the contract; a secret or personal field in the input never comes out.
   - Files: source-code/backend/apps/customer-api/src/transformer/programme.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/programme.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/apps/customer-api/src/transformer/programme.transformer.ts
   - Security: A01 - AC-SEC-CUS-03-X-03 - The cached programme holds no customer state
   - Acceptance: Every test of this card passes (TC-CUS03-001-S06). The security test TC-CUS03-001-S06 of AC-SEC-CUS-03-X-03 passes, and `@owasp A01 AC-SEC-CUS-03-X-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ProgrammeTransformer built: the programme is mapped with the platform response mapper so only the stage id, name, order, minutes, hidden flag and parts leave; a secret, state or personal field in the input never comes out (5 tests, S06); the learning library index now exports the programme classes; red run first in jest/task15-programme-transformer-red.log; gate in test-results/security/task15-security-gate.md
+
 
 - [ ] Task 16: Build ProgrammeController in programme.controller.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-01]
   - Story / criterion: US-CUS03-001 / AC-US-CUS03-001-01, AC-US-CUS03-001-02, AC-US-CUS03-001-03, AC-US-CUS03-001-04, AC-US-CUS03-001-07, AC-US-CUS03-001-08
