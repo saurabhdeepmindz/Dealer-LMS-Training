@@ -22,3 +22,5 @@ export { SecureBootstrap } from './services/secure-bootstrap.service.js';
 export type { BootstrapApp, BootstrapOptions, BootstrapSummary, GlobalPieces } from './services/secure-bootstrap.service.js';
 export { IllegalTransitionException } from './errors/illegal-transition.exception.js';
 export type { TransitionDetail } from './errors/illegal-transition.exception.js';
+export { defineTransitionTable } from './interfaces/transition-table.interface.js';
+export type { TransitionTable } from './interfaces/transition-table.interface.js';

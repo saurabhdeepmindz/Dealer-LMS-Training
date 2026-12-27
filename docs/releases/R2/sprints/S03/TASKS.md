@@ -169,12 +169,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A04 · AC-SEC-PLT-20 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S01
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-20), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 19: Build TransitionTable in transition-table.interface.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-02]
+- [x] Task 19: Build TransitionTable in transition-table.interface.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-02]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)
   - Tests first: TC-PLT01-005-S01; unit test transition-table.interface.spec.ts beside the class
   - Files: backend/libs/core/src/interfaces/transition-table.interface.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/interfaces/transition-table.interface.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TransitionTable built in libs/core/src/interfaces/transition-table.interface.ts with its spec (5 tests green, TC-PLT01-005-S01 unit part); an interface plus defineTransitionTable (checks and freezes); taken before Task 18; @status built; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build IdempotencyRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-04]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)
