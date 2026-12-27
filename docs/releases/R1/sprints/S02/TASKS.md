@@ -74,12 +74,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ConfigInvalidException built in libs/core/src/errors/config-invalid.exception.ts with its spec (3 tests green, TC-PLT01-014-S06 unit part); done before Task 2 because SecurityConfig and EnvSchema throw it (decision log); @status built; gate in test-results/security/task7-security-gate.md (Semgrep not run, L-38)
 
-- [ ] Task 8: Build TlsBaseline in edge-tls.tf (write the test first, then the code) (P0)  [ST-PLT01-014-IN-01]
+- [x] Task 8: Build TlsBaseline in edge-tls.tf (write the test first, then the code) (P0)  [ST-PLT01-014-IN-01]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-01 (AC-SEC-PLT-06)
   - Tests first: TC-PLT01-014-S01 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: infra/terraform/edge-tls.tf
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/edge-tls.tf
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TlsBaseline built in source-code/infra/terraform/edge-tls.tf with its spec (6 tests green, TC-PLT01-014-S01 edge part; terraform validate/plan NOT run, no Terraform binary); @status built; gate in test-results/security/task8-security-gate.md
 
 - [ ] Task 9: Build EncryptionBaseline in encryption.tf (write the test first, then the code) (P0)  [ST-PLT01-014-IN-02]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-02 (AC-SEC-PLT-07)
