@@ -80,13 +80,14 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ResetLinkRepository folder built in libs/identity/src/repositories/reset-link (contract, database, index, in-memory fake; 10 tests green, TC-PLT01-009-S02 unit part); only the hash of the link value is stored; markUsed is one conditional statement so a link works once; allow-list entry removed; red run first in jest/task8-reset-link-repository-red.log; @status built; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build ResetLinkService in reset-link.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-07]
+- [x] Task 9: Build ResetLinkService in reset-link.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-07]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-02 (AC-SEC-PLT-40)
   - Tests first: TC-PLT01-009-S02; unit test reset-link.service.spec.ts beside the class (includes the rollback test: the second write fails, the first is undone; and the late call after the end of the session)
   - Files: backend/libs/identity/src/services/reset-link.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/reset-link.service.ts
   - Security: A07 · AC-SEC-PLT-40 · reuse TokenFactory.hashForStore, SessionEnd.end (through a small interface), TransactionHelper (new class, built in this story) · test TC-PLT01-009-S02
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-40), and `@owasp A07 AC-SEC-PLT-40` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ResetLinkService built in libs/identity/src/services with its spec (TC-PLT01-009-S02 unit part, 10 tests); the link value is never stored (hash and expiry only), works once and expires, a policy-breaking password is refused and leaves the link usable, the new password, the used mark, the history line and the end of the sessions are one transaction (rollback test), the three refusals of a bad link give one answer; red run first in jest/task9-reset-link-service-red.log; @status built, @owasp A07 AC-SEC-PLT-40; gate in test-results/security/task9-security-gate.md
 
 - [ ] Task 10: Build SecondStepSecretRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-10]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-05 (AC-SEC-PLT-45)
