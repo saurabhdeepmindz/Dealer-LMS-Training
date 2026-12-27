@@ -17,3 +17,5 @@ export { AuditEntry } from './models/audit-entry.model.js';
 export type { AuditEntryRow, AuditKind, AuditResult } from './models/audit-entry.model.js';
 export { AuditChainHasher, GENESIS_HASH } from './services/audit-chain-hasher.service.js';
 export type { ChainFields, ChainKeyProvider } from './services/audit-chain-hasher.service.js';
+export { AuditEntryRepository, DatabaseAuditEntryRepository, InMemoryAuditEntryRepository } from './repositories/audit-entry/index.js';
+export type { AuditRange } from './repositories/audit-entry/index.js';

@@ -549,12 +549,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AuditEntry built in libs/audit/src/models/audit-entry.model.ts with its spec (5 tests green, TC-PLT01-012-S02 unit part); frozen after it is made; @status built; gate in test-results/security/task61-security-gate.md
 
-- [ ] Task 62: Build AuditEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-07]
+- [x] Task 62: Build AuditEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-07]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01, AC-US-PLT01-012-02 (AC-SEC-PLT-50, AC-SEC-PLT-55)
   - Tests first: TC-PLT01-012-S01, TC-PLT01-012-S02; unit test contract.spec.ts beside the class
   - Files: backend/libs/audit/src/repositories/audit-entry/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/repositories/audit-entry/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AuditEntryRepository folder built in libs/audit/src/repositories/audit-entry (contract, database, index, in-memory fake; 11 tests green, TC-PLT01-012-S01/S02 unit part); append only, per-tenant advisory lock before reading the last entry; extra method last() added for the writer's time rule (see DECISIONS-LOG); last allow-list entry removed (list is empty); @status built; gate in test-results/security/task62-security-gate.md
 
 - [ ] Task 63: Build AuditWriter in audit-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-01]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)
