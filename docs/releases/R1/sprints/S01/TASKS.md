@@ -4,13 +4,14 @@ Made by `/prd` (skill prd-from-lld) from the sub-task documents of US-PLT01-011,
 
 Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vitest unit and API results of the back end, `security/` the `S` tests, `regression/` the baseline and closing runs).
 
-- [ ] Task 0: Baseline: run every test that exists today (the scaffold suites under `source-code/backend/test` and `source-code/backend/tests`, `npm test` and `npm run test:e2e` in `source-code/backend`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test that exists today (the scaffold suites under `source-code/backend/test` and `source-code/backend/tests`, `npm test` and `npm run test:e2e` in `source-code/backend`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; this is the first sprint, so no earlier sprint test or security (`S`) test exists. Tests carried forward: 0
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass.
 
 ## US-PLT01-011 · Platform keeps sensitive values out of responses and logs and never leaks failure detail
+  - Completed: 2026-12-27 - npm test, npm run test:e2e and lint:structure all green (1 + 1 tests, 0 structure violations); results in test-results/regression/2026-12-27_baseline/
 
 - [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-011-IN-01, step 0]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01, AC-US-PLT01-011-02, AC-US-PLT01-011-03, AC-US-PLT01-011-04
