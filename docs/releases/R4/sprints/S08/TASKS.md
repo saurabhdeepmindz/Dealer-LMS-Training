@@ -55,12 +55,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - LanguageStore built: set (en or hi only), current (address, then device, then English), subscribe, kept on the device (7 tests green); red run first in jest/task5-language-store-red.log; gate in test-results/security/task5-security-gate.md
 
-- [ ] Task 6: Build UseText in use-text.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-11]
+- [x] Task 6: Build UseText in use-text.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-11]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test use-text.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/lib/use-text.ts; spec source-code/frontend/tests/unit/cus01/use-text.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/lib/use-text.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - UseText built: translate, makeText, useText and useLanguage hooks, splitSlot; Hindi falls back to English and a missing key is reported once without data (7 tests green); red run first in jest/task6-use-text-red.log; gate in test-results/security/task6-security-gate.md
 
 - [ ] Task 7: Build IdempotencyKey in idempotency-key.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-13]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)

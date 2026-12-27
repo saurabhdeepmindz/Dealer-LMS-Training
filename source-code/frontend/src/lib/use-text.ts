@@ -3,7 +3,7 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/lib/use-text.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-007-FE-11
  * @story US-CUS01-007
  * @contract none
@@ -16,17 +16,59 @@
  * @class UseText
  * In plain words: Reads a screen text by its key in the chosen language.
  * @dependencies LanguageStore.current (ST-CUS01-007-FE-21)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class UseText {
+import { useSyncExternalStore } from 'react';
+import { authTextEn } from '@/resources/en/auth';
+import { authTextHi } from '@/resources/hi/auth';
+import { languageStore, type Language, type LanguageStore } from '@/store/language.store';
 
-  /**
-   * @story US-CUS01-007  @contract none  @subtask ST-CUS01-007-FE-11
-   * In plain words: returns the text
-   * @dependencies LanguageStore.current (ST-CUS01-007-FE-21)
-   */
-  useText(): void {
-    // TODO: Read LanguageStore.current; return the string for 'area.key'; a missing key shows the
-    //       English text and is logged once (no personal data).
-  }
+export type TextParams = Readonly<Record<string, string | number>>;
+export type TFunction = (key: string, params?: TextParams) => string;
+
+const TABLES: Readonly<Record<Language, Readonly<Record<string, string>>>> = { en: authTextEn, hi: authTextHi };
+const reported = new Set<string>();
+let reporter: ((entry: string) => void) | null = null;
+
+/** Replace the way a missing text is logged (the tests use it); null restores the default. The entry holds the language and key only. */
+export function setMissingReporter(fn: ((entry: string) => void) | null): void {
+  reporter = fn;
+  reported.clear();
+}
+
+function reportOnce(language: Language, key: string): void {
+  const entry = `${language}:${key}`;
+  if (reported.has(entry)) return;
+  reported.add(entry);
+  (reporter ?? ((e: string) => console.warn(`text missing: ${e}`)))(entry);
+}
+
+/** The text of `key` in `language`; English when the table of the language lacks it; the key itself when no table has it. */
+export function translate(language: Language, key: string, params?: TextParams): string {
+  const own = TABLES[language][key];
+  const text = own ?? TABLES.en[key];
+  if (own === undefined) reportOnce(language, key);
+  if (text === undefined) return key;
+  return params ? text.replace(/\{([A-Za-z]+)\}/g, (hole, name: string) => (name in params ? String(params[name]) : hole)) : text;
+}
+
+/** A text function that reads the language of the store each time it is called. */
+export function makeText(store: Pick<LanguageStore, 'current'> = languageStore): TFunction {
+  return (key, params) => translate(store.current(), key, params);
+}
+
+/** UseText.useText: the text function of the screen; the screen draws again when the language changes. */
+export function useText(store: LanguageStore = languageStore): TFunction {
+  const language = useSyncExternalStore(store.subscribe, () => store.current(), () => store.current());
+  return (key, params) => translate(language, key, params);
+}
+
+/** The language of the store as a hook. */
+export function useLanguage(store: LanguageStore = languageStore): Language {
+  return useSyncExternalStore(store.subscribe, () => store.current(), () => store.current());
+}
+
+/** The two parts of a text around `{slot}`, so a caller can put an element (a bold name) between them; null when the slot is missing. */
+export function splitSlot(text: string, slot: string): [string, string] | null {
+  const at = text.indexOf(`{${slot}}`);
+  return at < 0 ? null : [text.slice(0, at), text.slice(at + slot.length + 2)];
 }
