@@ -16,3 +16,5 @@ export { RateLimit, RateLimitGuard } from './guards/rate-limit.guard.js';
 export type { RateLimitChecker, RateLimitRule } from './guards/rate-limit.guard.js';
 export { RequestLimitsPolicy } from './policies/request-limits.policy.js';
 export type { RequestLimits } from './policies/request-limits.policy.js';
+export { FailClosedRunner } from './services/fail-closed-runner.service.js';
+export type { CheckOutcome, FailClosedOptions, FailureReporter } from './services/fail-closed-runner.service.js';

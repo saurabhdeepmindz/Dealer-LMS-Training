@@ -170,7 +170,7 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/policies/request-limits.policy.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RequestLimitsPolicy built in libs/security/src/policies/request-limits.policy.ts with its spec (13 tests green); @status built; gate in test-results/security/task20-security-gate.md
-- [ ] Task 21: Build FailClosedRunner in fail-closed-runner.service.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-04]
+- [x] Task 21: Build FailClosedRunner in fail-closed-runner.service.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-04]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-02 (AC-SEC-PLT-24)
   - Tests first: TC-PLT01-007-S02 · fail-closed-runner.service.spec.ts
   - Files: backend/libs/security/src/services/fail-closed-runner.service.ts (new file)
@@ -178,6 +178,7 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Security: A04 · AC-SEC-PLT-24 · new (built in this story; no platform class to reuse) · test TC-PLT01-007-S02
   - Depends on: ST-PLT01-013-BE-01 (SecurityEventEmitter.emit)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-24), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - FailClosedRunner built in libs/security/src/services/fail-closed-runner.service.ts with its spec (10 tests green); @status built, @owasp A04 AC-SEC-PLT-24 in the class block; gate in test-results/security/task21-security-gate.md
 - [ ] Task 22: Build CachePort in cache.port.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-05]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01 · cache.port.spec.ts
