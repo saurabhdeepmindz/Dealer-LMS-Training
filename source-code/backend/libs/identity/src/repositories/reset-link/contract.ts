@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/reset-link/contract.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-08
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,16 @@
  * ResetLinkRepository: save, findByHash, markUsed. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Used by ResetLinkService.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+/** One reset link as stored: the hash of its value, never the value. */
+export interface ResetLinkRecord {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly accountId: string;
+  readonly tokenHash: string;
+  readonly expiresAt: string;
+  readonly usedAt: string | null;
+  readonly createdAt: string;
+}
 
 /**
  * ResetLinkRepository: save, findByHash, markUsed. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -29,43 +38,13 @@
  * @ac       AC-US-PLT01-009-02
  * @dependencies none (framework only)
  */
-export class ResetLinkRepository {
-  /**
-   * ResetLinkRepository.save: save of ResetLinkRepository.
-   * In plain words: save of ResetLinkRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-08
-   * @contract none
-   * @ac       AC-US-PLT01-009-02
-   */
-  save(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-40 true: Given a new password that breaks the policy or repeats a recent one, when it is set, then it is refused; a reset link works once and expires.
-  }
+export abstract class ResetLinkRepository {
+  /** Keeps a new link (the hash of its value). A repeated id or a repeated hash is refused with an error. */
+  abstract save(link: ResetLinkRecord): Promise<void>;
 
-  /**
-   * ResetLinkRepository.findByHash: findByHash of ResetLinkRepository.
-   * In plain words: findByHash of ResetLinkRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-08
-   * @contract none
-   * @ac       AC-US-PLT01-009-02
-   */
-  findByHash(): unknown {
-    // TODO: 1 Helper of ResetLinkRepository.save, ResetLinkRepository.markUsed: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
-  }
+  /** The link with this value hash in this tenant, used or not, expired or not; undefined when none. The caller decides. */
+  abstract findByHash(tenantId: string, tokenHash: string): Promise<ResetLinkRecord | undefined>;
 
-  /**
-   * ResetLinkRepository.markUsed: markUsed of ResetLinkRepository.
-   * In plain words: markUsed of ResetLinkRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-08
-   * @contract none
-   * @ac       AC-US-PLT01-009-02
-   */
-  markUsed(): unknown {
-    // TODO: 1 Helper of ResetLinkRepository.save, ResetLinkRepository.findByHash: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
-  }
+  /** Marks the link used, in one step, only if it was not used before. True when this call used it; false when it was already used. */
+  abstract markUsed(tenantId: string, id: string, usedAt: string): Promise<boolean>;
 }
