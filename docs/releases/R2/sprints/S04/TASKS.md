@@ -191,12 +191,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - FileRefusedException built in libs/infrastructure/src/errors/file-refused.exception.ts with its spec (10 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task20-file-refused-red.log); 422 / 409 / 404 by reason, fixed texts, the file name only in the log detail; @status built; gate in test-results/security/task20-security-gate.md
 
-- [ ] Task 21: Build FileStoragePort in file-storage.port.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-02]
+- [x] Task 21: Build FileStoragePort in file-storage.port.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-02]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
   - Tests first: TC-PLT01-004-S01; unit test file-storage.port.spec.ts beside the class
   - Files: `backend/libs/infrastructure/src/ports/file-storage.port.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/ports/file-storage.port.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - FileStoragePort built in libs/infrastructure/src/ports/file-storage.port.ts with its in-memory fake file-storage.fakes.ts and its spec (25 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task21-file-storage-port-red.log); keys are tenant/id of plain characters, a stored file is never replaced; @status built; gate in test-results/security/task21-security-gate.md
 
 - [ ] Task 22: Build FileChecker in file-checker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-01]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
