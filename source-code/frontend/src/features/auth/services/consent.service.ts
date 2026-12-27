@@ -11,12 +11,6 @@
  * @hf HF-CUS-03-consent.html  (states: main, hindi-text, full-text-failed-to-load)
  */
 
-/**
- * Class RTM: ST-CUS01-009-FE-06 | US-CUS01-009 | API-AUTH-08, API-AUTH-07 | criteria none of its own (platform controls apply)
- * @class ConsentApi
- * In plain words: Client of API-AUTH-08 and API-AUTH-07.
- * @dependencies ApiClient (ST-CUS01-007-FE-12)
- */
 import { ApiError, getApiClient, type ApiClient } from '@/lib/api-client';
 import type { ConsentNotice, Language } from '@/features/auth/types/auth.types';
 
