@@ -307,12 +307,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - ResendLink built: countdown from resendAfterSeconds, not tappable until zero, one call per tap, restart on sent, hourly wait message in minutes; useCountdown no longer starts a timer while drawing on the server (20 tests green); red run first in jest/task35-resend-link-red.log; gate in test-results/security/task35-security-gate.md
 
-- [ ] Task 36: Build ConsentApi in consent.service.ts (write the test first, then the code) (P0)  [ST-CUS01-009-FE-06]
+- [x] Task 36: Build ConsentApi in consent.service.ts (write the test first, then the code) (P0)  [ST-CUS01-009-FE-06]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)
   - Tests first: unit test consent-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)
   - Files: source-code/frontend/src/features/auth/services/consent.service.ts; spec source-code/frontend/tests/unit/cus01/consent-service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/consent.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - ConsentApi built: notice GET API-AUTH-08 checked and cleaned, withdraw POST API-AUTH-07 with the two booleans (13 tests green); red run first in jest/task36-consent-service-red.log; gate in test-results/security/task36-security-gate.md
 
 - [ ] Task 37: Build useConsentNotice in useConsentNotice.ts (write the test first, then the code) (P0)  [ST-CUS01-009-FE-05]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)
