@@ -11,4 +11,5 @@
  *
  * @status  skeleton
  */
-export {};
+
+export { CachePort } from './ports/cache.port.js';

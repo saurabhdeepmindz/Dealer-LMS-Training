@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/ports/cache.port.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-007-BE-05
  * @story   US-PLT01-007
  * @contract none
@@ -16,11 +16,11 @@
  * CachePort: incrementWithExpiry, setIfAbsent, get. Limits and fail-closed checks. In plain words: Counters, replay records and breaker state use it; never import the cache software.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
-
 /**
  * CachePort: incrementWithExpiry, setIfAbsent, get. Limits and fail-closed checks.
  * In plain words: Counters, replay records and breaker state use it; never import the cache software.
+ * A class token (Nest binds an adapter to it). The bare class is not usable: each call rejects, so a
+ * missing binding can never look like "nothing counted, allow".
  *
  * @rtm      epic EPIC-PLT-01 | story US-PLT01-007 | workflow none | frd FR-009.2 | contract none | subtask ST-PLT01-007-BE-05
  * @story    US-PLT01-007
@@ -31,41 +31,46 @@
  */
 export class CachePort {
   /**
-   * CachePort.incrementWithExpiry: incrementWithExpiry of CachePort.
-   * In plain words: incrementWithExpiry of CachePort.
+   * CachePort.incrementWithExpiry: adds one to the counter of `key` and returns the new count.
+   * In plain words: the first call of a window starts the count at 1 and sets the expiry; later calls
+   * in the window do not move the expiry (fixed window). Must be atomic in the adapter.
    *
    * @story    US-PLT01-007
    * @subtask  ST-PLT01-007-BE-05
    * @contract none
    * @ac       AC-US-PLT01-007-01
    */
-  incrementWithExpiry(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-22 true: Given a request beyond the stated size, page size or rate, when it is sent, then it is refused or limited with the standard error.
+  incrementWithExpiry(_key: string, _windowSeconds: number): Promise<number> {
+    return CachePort.unbound();
   }
 
   /**
-   * CachePort.setIfAbsent: setIfAbsent of CachePort.
-   * In plain words: setIfAbsent of CachePort.
+   * CachePort.setIfAbsent: stores `value` for `ttlSeconds` only when the key is free; true when it was stored.
+   * In plain words: the one-time record used by replay checks and breaker state.
    *
    * @story    US-PLT01-007
    * @subtask  ST-PLT01-007-BE-05
    * @contract none
    * @ac       AC-US-PLT01-007-01
    */
-  setIfAbsent(): unknown {
-    // TODO: 1 Helper of CachePort.incrementWithExpiry, CachePort.get: do the part of the work its name says, as the steps of those methods need it (LLD slice 7).
+  setIfAbsent(_key: string, _value: string, _ttlSeconds: number): Promise<boolean> {
+    return CachePort.unbound();
   }
 
   /**
-   * CachePort.get: get of CachePort.
-   * In plain words: get of CachePort.
+   * CachePort.get: the stored text of `key`, or null when it is absent or expired.
+   * In plain words: reads a record written by setIfAbsent.
    *
    * @story    US-PLT01-007
    * @subtask  ST-PLT01-007-BE-05
    * @contract none
    * @ac       AC-US-PLT01-007-01
    */
-  get(): unknown {
-    // TODO: 1 Helper of CachePort.incrementWithExpiry, CachePort.setIfAbsent: do the part of the work its name says, as the steps of those methods need it (LLD slice 7).
+  get(_key: string): Promise<string | null> {
+    return CachePort.unbound();
+  }
+
+  private static unbound(): Promise<never> {
+    return Promise.reject(new Error('CachePort: no adapter bound'));
   }
 }
