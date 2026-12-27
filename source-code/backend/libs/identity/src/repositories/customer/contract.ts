@@ -3,71 +3,36 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/customer/contract.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-003-BE-12
  * @story US-CUS01-003
  * @contract API-AUTH-01
  * @slice 3  @action new  @kind repository
  */
+import type { Customer, CustomerRow } from '../../models/customer.model.js';
 
 /**
- * Class RTM: ST-CUS01-003-BE-12 | US-CUS01-003 | API-AUTH-01 | criteria none of its own (platform controls apply)
- * @class CustomerRepository
- * In plain words: The only place that reads or writes its table; every query is tenant-scoped and built with bound values. Others use it: Read a customer by id or number; EPIC-CUS-02 reads the name and language through it.
- * @dependencies BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10); Customer (ST-CUS01-003-BE-10); TenantContext (LLD-EPIC-PLT-01, ST-PLT01-001-BE-09)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * CustomerRepository: findByMobileHash, insert, findById, setLanguage. Keeps the customers of a tenant.
+ * In plain words: finds a customer by the keyed hash of the mobile number or by id, stores a new customer, and changes the language
+ * with one conditional update (two callers at the same moment cannot both win). The tenant filter is always on, so the rows of
+ * another tenant never appear; no query text is built from input. The name and number are only ever the encrypted text.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-003 | workflow none | frd FR-009.2 | contract API-AUTH-01 | subtask ST-CUS01-003-BE-12
+ * @story    US-CUS01-003
+ * @subtask  ST-CUS01-003-BE-12
+ * @contract API-AUTH-01
+ * @dependencies BaseModel.forTenant (ST-PLT01-001-BE-10); Customer (ST-CUS01-003-BE-10); TenantContext (ST-PLT01-001-BE-09)
  */
-export class CustomerRepository {
+export abstract class CustomerRepository {
+  /** The customer of the tenant with this keyed hash, or undefined. */
+  abstract findByMobileHash(tenantId: string, mobileHash: string): Promise<Customer | undefined>;
 
-  /**
-   * @story US-CUS01-003  @contract API-AUTH-01  @subtask ST-CUS01-003-BE-12
-   * In plain words: read table customer by the key in the method name; the tenant filter is always on (BaseModel.forTenant); return nothing when absent.
-   * @dependencies BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10); Customer (ST-CUS01-003-BE-10)
-   */
-  findByMobileHash(): void {
-    // TODO: Read table customer by the key in the method name; the tenant filter is always on
-    //       (BaseModel.forTenant); return nothing when absent.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_code (the Customer ID), dealer_id, name_encrypted, mobile_encrypted, mobile_hash,
-    //       language, created_at
-  }
+  /** Stores the customer in the tenant and gives the stored row. A second customer with the same hash or Customer ID is refused with an error. */
+  abstract insert(tenantId: string, row: CustomerRow): Promise<Customer>;
 
-  /**
-   * @story US-CUS01-003  @contract API-AUTH-01  @subtask ST-CUS01-003-BE-12
-   * In plain words: insert the row(s) for table customer; tenant_id comes from TenantContext, never from the caller; return the stored row.
-   * @dependencies TenantContext (LLD-EPIC-PLT-01, ST-PLT01-001-BE-09); Customer (ST-CUS01-003-BE-10)
-   */
-  insert(): void {
-    // TODO: Insert the row(s) for table customer; tenant_id comes from TenantContext, never from the
-    //       caller; return the stored row.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_code (the Customer ID), dealer_id, name_encrypted, mobile_encrypted, mobile_hash,
-    //       language, created_at
-  }
+  /** The customer of the tenant with this id, or undefined. */
+  abstract findById(tenantId: string, id: string): Promise<Customer | undefined>;
 
-  /**
-   * @story US-CUS01-003  @contract API-AUTH-01  @subtask ST-CUS01-003-BE-12
-   * In plain words: read table customer by the key in the method name; the tenant filter is always on (BaseModel.forTenant); return nothing when absent.
-   * @dependencies BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10); Customer (ST-CUS01-003-BE-10)
-   */
-  findById(): void {
-    // TODO: Read table customer by the key in the method name; the tenant filter is always on
-    //       (BaseModel.forTenant); return nothing when absent.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_code (the Customer ID), dealer_id, name_encrypted, mobile_encrypted, mobile_hash,
-    //       language, created_at
-  }
-
-  /**
-   * @story US-CUS01-003  @contract API-AUTH-01  @subtask ST-CUS01-003-BE-12
-   * In plain words: change table customer with one conditional update (the WHERE clause holds the expected state), so that two callers at the same moment cannot both win; say how many rows changed.
-   * @dependencies Customer (ST-CUS01-003-BE-10)
-   */
-  setLanguage(): void {
-    // TODO: Change table customer with one conditional update (the WHERE clause holds the expected
-    //       state), so that two callers at the same moment cannot both win; say how many rows changed.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_code (the Customer ID), dealer_id, name_encrypted, mobile_encrypted, mobile_hash,
-    //       language, created_at
-  }
+  /** Changes the language only if it is still `from`. Gives how many rows changed (0 or 1). */
+  abstract setLanguage(tenantId: string, id: string, from: string, to: string): Promise<number>;
 }

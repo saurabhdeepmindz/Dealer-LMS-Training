@@ -74,3 +74,4 @@ export type { ConsentServiceDeps, ConsentState, NoticeView, RecordInput, Withdra
 export { Customer } from './models/customer.model.js';
 export type { CustomerRow } from './models/customer.model.js';
 export { MobileNumberPolicy } from './policies/mobile-number.policy.js';
+export { CustomerRepository, DatabaseCustomerRepository, InMemoryCustomerRepository } from './repositories/customer/index.js';

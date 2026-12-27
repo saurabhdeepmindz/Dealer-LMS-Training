@@ -294,12 +294,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - MobileNumberPolicy built with 7 tests (limits one below and one above); red run first in jest/task34-mobile-number-policy-red.log; gate in test-results/security/task34-security-gate.md
 
-- [ ] Task 35: Build CustomerRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-12]
+- [x] Task 35: Build CustomerRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-12]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test database.ts beside the class
   - Files: source-code/backend/libs/identity/src/repositories/customer/contract.ts; spec source-code/database.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/customer/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerRepository folder built (contract, database, in-memory, index) with 10 tests; the allowlist entry is removed; red run first in jest/task35-customer-repository-red.log; gate in test-results/security/task35-security-gate.md
 
 - [ ] Task 36: Build RegistrationHandle in registration-handle.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-05]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
