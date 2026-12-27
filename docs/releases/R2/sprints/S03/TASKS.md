@@ -311,13 +311,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ActionFailedException built in libs/database/src/errors/action-failed.exception.ts with its spec (4 tests green, TC-PLT01-006-S01 unit part); taken before Task 28 (TransactionHelper throws it); @status built; gate in test-results/security/task34-security-gate.md
 
-- [ ] Task 35: Build CreateOutboxEntryMigration in YYYYMMDDHHmm_create_outbox_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-006-BE-08]
+- [x] Task 35: Build CreateOutboxEntryMigration in YYYYMMDDHHmm_create_outbox_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-006-BE-08]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
   - Tests first: TC-PLT01-006-S02; unit test YYYYMMDDHHmm_create_outbox_entry.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first
   - Files: backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts
   - Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-006-S01, TC-PLT01-006-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CreateOutboxEntryMigration built in migrations/YYYYMMDDHHmm_create_outbox_entry.ts with its spec (4 tests green) and the two security tests of US-PLT01-006 made real in tests/api/plt01-006-all-or-nothing.security.spec.ts (S01 and S02 green, 2 tests; includes the mid-action read that cannot leave the old cache value, and a failing handler that is retried not dropped); log security/plt01-006-S01-S02-green.log; @status built; gate in test-results/security/task35-security-gate.md
 
 
 ## US-PLT01-008 · Platform stores secrets as salted hashes and makes every token from a secure random source
