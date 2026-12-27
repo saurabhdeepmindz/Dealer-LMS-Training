@@ -78,7 +78,8 @@ describe('SecureRandom.digits', () => {
   });
 
   it('spreads over all ten digits', () => {
-    const seen = new Set(random.digits(12).repeat(1) + random.digits(12) + random.digits(12) + random.digits(12));
+    // 480 draws: the chance that one of the ten digits never appears is about 1e-21 (48 draws missed one in about 1 run in 16).
+    const seen = new Set(Array.from({ length: 40 }, () => random.digits(12)).join(''));
     expect(seen.size).toBe(10);
   });
 });
