@@ -59,3 +59,5 @@ export { InMemoryTenantSettings } from './ports/tenant-settings.fakes.js';
 export type { SeededSettings } from './ports/tenant-settings.fakes.js';
 export { EntryResolver } from './services/entry-resolver.service.js';
 export type { EntryInput, EntryResolverDeps, EntryResult, EntryState } from './services/entry-resolver.service.js';
+export { ConsentNotice } from './models/consent-notice.model.js';
+export type { ConsentChoiceText, ConsentNoticeRow } from './models/consent-notice.model.js';

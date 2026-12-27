@@ -146,12 +146,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CreateConsentTablesMigration built with 5 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task16-consent-tables-migration-red.log; gate in test-results/security/task16-security-gate.md
 
-- [ ] Task 17: Build ConsentNotice in consent-notice.model.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-09]
+- [x] Task 17: Build ConsentNotice in consent-notice.model.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-09]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test consent-notice.model.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/models/consent-notice.model.ts; spec source-code/backend/libs/identity/src/models/consent-notice.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/models/consent-notice.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConsentNotice built with 4 tests (columns, refusal of a broken row, the learning record is the one required choice, tenant scope); red run first in jest/task17-consent-notice-model-red.log; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build ConsentRecord in consent-record.model.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-10]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
