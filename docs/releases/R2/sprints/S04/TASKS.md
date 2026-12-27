@@ -1,0 +1,246 @@
+# TASKS · Sprint S04 · Release R2 (foundation: platform security classes, part 4: input checks, output encoding, file checks)
+
+Made by `/prd` (skill prd-from-lld) from the sub-task documents of US-PLT01-002, 003 and 004. The three stories do not call each other, except that the stored-file migration (004-BE-10) needs the tenant policy builder of S03 (built). The cards are in one **build order**: story 002 first, then 003, then 004; inside a story a card comes after every card it calls or throws, and the closing card of each story (the one that makes its `S` tests real) comes last for its story. The first task of each story writes the placeholders of its security tests and is placed just before the story's first card. Test tasks come first inside each sub-task. Dates: to be set at sprint planning. No code is written by this file.
+
+Results go to `docs/releases/R2/sprints/S04/test-results/` (`jest/` holds the Vitest unit and API results, `security/` the `S` tests and the security gate notes, `regression/` the baseline and closing runs). S04 closes release R2, so the last task also runs the release gate.
+
+Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8, 003: 8, 004: 10) + closing regression.
+
+- [ ] Task 0: Baseline: run every test of the earlier sprints (S01 to S03: 1007 tests in 137 files, of which 43 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+  - Story / criterion: none (regression)
+  - Tests first: none; tests carried forward: 1007 of S01 to S03 (43 `S` tests: 25 of R1 and 18 of S03)
+  - Files: none
+  - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: S03 ended with the pseudo-code spec of the route inventory built, so plain `npm test` has no exclusion any more; the pseudo-code that `/prd` copied for S04 holds no spec.
+
+
+## US-PLT01-002 · Platform accepts only well-formed input and treats hostile text as plain text
+
+- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-002-S01, TC-PLT01-002-S02, TC-PLT01-002-S03, TC-PLT01-002-S04, TC-PLT01-002-S05, TC-PLT01-002-S06) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-002-IN-01, step 0]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-01 to AC-US-PLT01-002-06
+  - Tests first: TC-PLT01-002-S01, TC-PLT01-002-S02, TC-PLT01-002-S03, TC-PLT01-002-S04, TC-PLT01-002-S05, TC-PLT01-002-S06 (placeholders)
+  - Files: source-code/backend/tests/api/plt01-002-input-checks.security.spec.ts
+  - Pseudo-code: none (test placeholders)
+  - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+
+- [ ] Task 2: Build SortFilterWhitelist in sort-filter-whitelist.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-02]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-03 (AC-SEC-PLT-17)
+  - Tests first: TC-PLT01-002-S03; unit test sort-filter-whitelist.service.spec.ts beside the class
+  - Files: `backend/libs/core/src/services/sort-filter-whitelist.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/sort-filter-whitelist.service.ts
+  - Security: A03 · AC-SEC-PLT-17 · new (built in this story; no platform class to reuse) · test TC-PLT01-002-S03
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-17), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 3: Build SafeHeaderValue in safe-header-value.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-03]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-04 (AC-SEC-PLT-18)
+  - Tests first: TC-PLT01-002-S04; unit test safe-header-value.service.spec.ts beside the class
+  - Files: `backend/libs/common/src/services/safe-header-value.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/safe-header-value.service.ts
+  - Security: A03 · AC-SEC-PLT-18 · new · test TC-PLT01-002-S04
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-18), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 4: Build ValidationFailedException in validation-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-07]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-01 (AC-SEC-PLT-13)
+  - Tests first: TC-PLT01-002-S01; unit test validation-failed.exception.spec.ts beside the class
+  - Files: `backend/libs/core/src/errors/validation-failed.exception.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/validation-failed.exception.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 5: Build StrictValidationPipe in strict-validation.pipe.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-01]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-01 (AC-SEC-PLT-13)
+  - Tests first: TC-PLT01-002-S01; unit test strict-validation.pipe.spec.ts beside the class
+  - Files: `backend/libs/core/src/pipes/strict-validation.pipe.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/pipes/strict-validation.pipe.ts
+  - Security: A03 · AC-SEC-PLT-13 · new · test TC-PLT01-002-S01
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-13), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 6: Build PlainDataReader in plain-data-reader.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-04]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-06 (AC-SEC-PLT-53)
+  - Tests first: TC-PLT01-002-S06; unit test plain-data-reader.service.spec.ts beside the class
+  - Files: `backend/libs/core/src/services/plain-data-reader.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/plain-data-reader.service.ts
+  - Security: A08 · AC-SEC-PLT-53 · new · test TC-PLT01-002-S06
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-53), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 7: Build SearchTerm in search-term.util.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-05]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-02 (AC-SEC-PLT-14)
+  - Tests first: TC-PLT01-002-S02; unit test search-term.util.spec.ts beside the class
+  - Files: `backend/libs/database/src/utils/search-term.util.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/utils/search-term.util.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 8: Build SafeCommand in safe-command.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-06]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-05 (AC-SEC-PLT-19)
+  - Tests first: TC-PLT01-002-S05; unit test safe-command.service.spec.ts beside the class
+  - Files: `backend/libs/common/src/services/safe-command.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/safe-command.service.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 9: Build SemgrepInputRules in input-rules.yml (write the test first, then the code); with this task the six `S` tests of the story become real (P0)  [ST-PLT01-002-IN-01]
+  - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-02, AC-US-PLT01-002-05 (AC-SEC-PLT-14, AC-SEC-PLT-19); closes TC-PLT01-002-S01 to S06
+  - Tests first: TC-PLT01-002-S02, TC-PLT01-002-S05; a spec that reads the rule file (as in S01 and S02, Semgrep is not run); the six placeholders of Task 1 are made real
+  - Files: `source-code/infra/semgrep/input-rules.yml`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/input-rules.yml (non-code file: written by hand from this path)
+  - Security: A03 · AC-SEC-PLT-14 and AC-SEC-PLT-19 · new · test TC-PLT01-002-S02, TC-PLT01-002-S05
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S tests of AC-SEC-PLT-14 and AC-SEC-PLT-19), and @owasp is in the header of the rule file. All security tests of the story (TC-PLT01-002-S01 to S06) are real, pass and are saved under `test-results/security/`. Security gate of `/dev` run.
+
+
+## US-PLT01-003 · Platform shows text as text and sends the project's browser protections with every response
+
+- [ ] Task 10: Write the placeholder of each security test of the story (TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-003-BE-02, step 0]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 to AC-US-PLT01-003-04
+  - Tests first: TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04 (placeholders)
+  - Files: source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.ts (and the small test setup of the front end: `vitest.config.mts`, run with the back end's vitest, no new package)
+  - Pseudo-code: none (test placeholders)
+  - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+
+- [ ] Task 11: Build CorsAllowList in cors-allow-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-01]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-03 (AC-SEC-PLT-28)
+  - Tests first: TC-PLT01-003-S03; unit test cors-allow-list.service.spec.ts beside the class
+  - Files: `backend/libs/security/src/services/cors-allow-list.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/cors-allow-list.service.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 12: Build SecurityHeadersInterceptor in security-headers.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-02]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02 (AC-SEC-PLT-27)
+  - Tests first: TC-PLT01-003-S02; unit test security-headers.interceptor.spec.ts beside the class
+  - Files: `backend/libs/security/src/interceptors/security-headers.interceptor.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/interceptors/security-headers.interceptor.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 13: Build SecurityHeaderSet in security-header-set.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-03]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02 (AC-SEC-PLT-27)
+  - Tests first: TC-PLT01-003-S02; unit test security-header-set.spec.ts beside the class
+  - Files: `frontend/src/lib/security/security-header-set.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/lib/security/security-header-set.ts
+  - Security: A05 · AC-SEC-PLT-27 · new · test TC-PLT01-003-S02
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-27), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 14: Build ShellProxy in proxy.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-04]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02, AC-US-PLT01-003-03 (AC-SEC-PLT-27, AC-SEC-PLT-28)
+  - Tests first: TC-PLT01-003-S02, TC-PLT01-003-S03; unit test proxy.spec.ts beside the class
+  - Files: `frontend/src/proxy.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/proxy.ts
+  - Security: A05 · AC-SEC-PLT-28 · reuse SecurityHeaderSet (Task 13) · test TC-PLT01-003-S03
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-28), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 15: Build OutputEncoder in OutputEncoder.tsx (write the test first, then the code) (P0)  [ST-PLT01-003-FE-01]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 (AC-SEC-PLT-15)
+  - Tests first: TC-PLT01-003-S01; unit test OutputEncoder.spec.tsx beside the class
+  - Files: `frontend/src/components/shared/OutputEncoder/OutputEncoder.tsx and index.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/components/shared/OutputEncoder/OutputEncoder.tsx
+  - Security: A03 · AC-SEC-PLT-15 · new · test TC-PLT01-003-S01
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-15), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 16: Build NoRawHtmlRule in eslint.config.mjs (extend the existing file; write the check first, then the rule) (P0)  [ST-PLT01-003-FE-02]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 (AC-SEC-PLT-15)
+  - Tests first: TC-PLT01-003-S01; a spec that lints a sample file with the config and expects the raw-HTML property to be refused (saved as a report)
+  - Files: frontend/eslint.config.mjs (extend the existing file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/eslint.config.mjs (non-code file: written by hand from this path)
+  - Acceptance: the check passes (written first), the config still lints the existing code, and the pseudo-code header is kept as a comment. Results saved to `test-results/`; security gate of `/dev` run.
+
+- [ ] Task 17: Build SriHashes in sri-hashes.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-05]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-04 (AC-SEC-PLT-52)
+  - Tests first: TC-PLT01-003-S04; unit test sri-hashes.spec.ts beside the class
+  - Files: `frontend/src/lib/security/sri-hashes.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/lib/security/sri-hashes.ts
+  - Security: A08 · AC-SEC-PLT-52 · new · test TC-PLT01-003-S04
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-52), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 18: Build SriCheck in check-sri.cjs (write the test first, then the code); with this task the four `S` tests of the story become real (P0)  [ST-PLT01-003-FE-06]
+  - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-04 (AC-SEC-PLT-52); closes TC-PLT01-003-S01 to S04
+  - Tests first: TC-PLT01-003-S04; a spec that runs the script on a sample page (frontend vitest); the four placeholders of Task 10 are made real
+  - Files: `frontend/scripts/check-sri.cjs`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/scripts/check-sri.cjs (non-code file: written by hand from this path)
+  - Acceptance: the spec passes (written first), a cross-origin script or style without a hash fails the check, a changed file fails; all security tests of the story (TC-PLT01-003-S01 to S04) are real, pass and are saved under `test-results/security/`. Security gate of `/dev` run.
+
+
+## US-PLT01-004 · Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature
+
+- [ ] Task 19: Write the placeholder of each security test of the story (TC-PLT01-004-S01, TC-PLT01-004-S02, TC-PLT01-004-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-004-BE-10, step 0]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 to AC-US-PLT01-004-03
+  - Tests first: TC-PLT01-004-S01, TC-PLT01-004-S02, TC-PLT01-004-S03 (placeholders)
+  - Files: source-code/backend/tests/api/plt01-004-files-and-signatures.security.spec.ts
+  - Pseudo-code: none (test placeholders)
+  - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+
+- [ ] Task 20: Build FileRefusedException in file-refused.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-09]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
+  - Tests first: TC-PLT01-004-S01; unit test file-refused.exception.spec.ts beside the class
+  - Files: `backend/libs/infrastructure/src/errors/file-refused.exception.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/errors/file-refused.exception.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 21: Build FileStoragePort in file-storage.port.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-02]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
+  - Tests first: TC-PLT01-004-S01; unit test file-storage.port.spec.ts beside the class
+  - Files: `backend/libs/infrastructure/src/ports/file-storage.port.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/ports/file-storage.port.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 22: Build FileChecker in file-checker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-01]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
+  - Tests first: TC-PLT01-004-S01; unit test file-checker.service.spec.ts beside the class
+  - Files: `backend/libs/infrastructure/src/services/file-checker.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/services/file-checker.service.ts
+  - Security: A03 · AC-SEC-PLT-16 · new · test TC-PLT01-004-S01
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-16), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 23: Build S3FileStorageAdapter in s3-file-storage.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-03]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
+  - Tests first: TC-PLT01-004-S01; unit test s3-file-storage.adapter.spec.ts beside the class
+  - Files: `backend/libs/infrastructure/src/adapters/s3-file-storage.adapter.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/adapters/s3-file-storage.adapter.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 24: Build ChecksumGuard in checksum-guard.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-05]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-02 (AC-SEC-PLT-49)
+  - Tests first: TC-PLT01-004-S02; unit test checksum-guard.service.spec.ts beside the class
+  - Files: `backend/libs/infrastructure/src/services/checksum-guard.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/services/checksum-guard.service.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 25: Build FileStore in file-store.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-04]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01, AC-US-PLT01-004-02 (AC-SEC-PLT-16, AC-SEC-PLT-49)
+  - Tests first: TC-PLT01-004-S01, TC-PLT01-004-S02; unit test file-store.service.spec.ts beside the class
+  - Files: `backend/libs/infrastructure/src/services/file-store.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/services/file-store.service.ts
+  - Security: A08 · AC-SEC-PLT-49 · reuse FileChecker, FileStoragePort, ChecksumGuard (Tasks 21, 22, 24) · test TC-PLT01-004-S02
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-49), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 26: Build HmacSigner in hmac-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-06]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-03 (AC-SEC-PLT-51)
+  - Tests first: TC-PLT01-004-S03; unit test hmac-signer.service.spec.ts beside the class
+  - Files: `backend/libs/common/src/services/hmac-signer.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/hmac-signer.service.ts
+  - Security: A08 · AC-SEC-PLT-51 · new · test TC-PLT01-004-S03
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-51), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 27: Build DocumentSigner in document-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-07]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-03 (AC-SEC-PLT-51)
+  - Tests first: TC-PLT01-004-S03; unit test document-signer.service.spec.ts beside the class
+  - Files: `backend/libs/certificates/src/services/document-signer.service.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/certificates/src/services/document-signer.service.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 28: Build DownloadPermissionGuard in download-permission.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-08]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
+  - Tests first: TC-PLT01-004-S01; unit test download-permission.guard.spec.ts beside the class
+  - Files: `backend/apps/file-services/src/guards/download-permission.guard.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/file-services/src/guards/download-permission.guard.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 29: Build CreateStoredFileMigration in YYYYMMDDHHmm_create_stored_file.ts (write the test first, then the code); with this task the three `S` tests of the story become real (P0)  [ST-PLT01-004-BE-10]
+  - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-02 (AC-SEC-PLT-49); closes TC-PLT01-004-S01 to S03
+  - Tests first: TC-PLT01-004-S02; unit test YYYYMMDDHHmm_create_stored_file.spec.ts beside the migration (the real time stamp is chosen by `/dev`); the three placeholders of Task 19 are made real
+  - Files: `backend/migrations/YYYYMMDDHHmm_create_stored_file.ts`
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.ts
+  - Acceptance: the migration spec passes (written first; tenant isolation applied with TenantPolicyBuilder.apply of S03, ST-PLT01-001-BE-12, built), the pseudo-code @status goes to built; all security tests of the story (TC-PLT01-004-S01 to S03) are real, pass and are saved under `test-results/security/`. Security gate of `/dev` run.
+
+
+## Regression and close
+
+- [ ] Task 30: Regression and close, and release gate of R2: re-run the baseline set plus the new tests (all 13 new `S` tests included), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name, run the release gate of R2 (all earlier releases and the sprints of R2) and write `test-results/summary.md` and the go / no-go line of `RELEASE.md` (P0)  [CLOSE]
+  - Story / criterion: all stories of the sprint
+  - Tests first: none; the run is the test
+  - Files: `docs/releases/R2/sprints/S04/test-results/summary.md`, `docs/releases/R2/test-results/regression/<date>_release/`
+  - Acceptance: every baseline test (the 1007 of S01 to S03) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the three stories show their `S` results (6 + 4 + 3 = 13); the release gate shows the 43 + 13 = 56 `S` tests of R2 and R1 together; `INDEX.md` of module PLT and `RELEASE.md` are updated with the figures (go / no-go is the owner's decision).

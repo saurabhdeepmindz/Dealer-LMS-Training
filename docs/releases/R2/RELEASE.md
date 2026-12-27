@@ -11,7 +11,7 @@ R2 is the next two sprints of the foundation (platform security classes that CUS
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S03 | US-PLT01-001, US-PLT01-005, US-PLT01-006, US-PLT01-008, US-PLT01-010, US-PLT01-012 | EPIC-PLT-01 | 67 | built and closed 27 Dec 2026 (1007 tests pass) |
-| S04 | US-PLT01-002, US-PLT01-003, US-PLT01-004 | EPIC-PLT-01 | 26 | not planned yet (`/prd` for S04 comes after S03 closes) |
+| S04 | US-PLT01-002, US-PLT01-003, US-PLT01-004 | EPIC-PLT-01 | 26 | planned 27 Dec 2026 (`sprints/S04/PRD.md`, `TASKS.md`: 31 tasks); not built yet |
 
 ## 2. Stories, sub-tasks and sprint
 
@@ -23,7 +23,9 @@ R2 is the next two sprints of the foundation (platform security classes that CUS
 | US-PLT01-008 Platform stores secrets as salted hashes and makes every token from a secure random source | 008-BE-01 to 008-BE-09, 008-IN-01 | S03 |
 | US-PLT01-010 Platform ends sessions on time, rotates refresh values and ends every session in one shared way | 010-BE-01 to 010-BE-12 | S03 |
 | US-PLT01-012 Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change | 012-BE-01 to 012-BE-10 | S03 |
-| US-PLT01-002, US-PLT01-003, US-PLT01-004 | see the plan, section S04 | S04 |
+| US-PLT01-002 Platform accepts only well-formed input and treats hostile text as plain text | 002-BE-01 to 002-BE-07, 002-IN-01 | S04 |
+| US-PLT01-003 Platform shows text as text and sends the project's browser protections with every response | 003-BE-01, 003-BE-02, 003-FE-01 to 003-FE-06 | S04 |
+| US-PLT01-004 Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature | 004-BE-01 to 004-BE-10 | S04 |
 
 ## 3. Client UAT
 
@@ -50,4 +52,5 @@ Ready for UAT / go: blank. The owner decides go or no-go when the release gate h
 - Release plan: `docs/releases/RELEASE-PLAN-v0.2.md`
 - Release R1: `docs/releases/R1/RELEASE.md`
 - Sprint S03: `sprints/S03/PRD.md`, `sprints/S03/TASKS.md`, `sprints/S03/DECISIONS-LOG.md`
+- Sprint S04: `sprints/S04/PRD.md`, `sprints/S04/TASKS.md`, `sprints/S04/DECISIONS-LOG.md`
 - Test results map: `docs/modules/PLT/test-results-index/INDEX.md`
