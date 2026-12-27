@@ -226,13 +226,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - useExitSession built; 7 tests green
 
 
-- [ ] Task 23: Build ConfirmDialog in ConfirmDialog.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-04]
+- [x] Task 23: Build ConfirmDialog in ConfirmDialog.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-04]
   - Story / criterion: US-CUS02-007 / supporting (no criterion of its own)
   - Tests first: Component test (Vitest): each state of the screen with English and Hindi text. No case id of its own: it carries US-CUS02-007.
   - Files: source-code/frontend/src/components/shared/ConfirmDialog/ConfirmDialog.tsx; spec source-code/frontend/tests/unit/cus02/confirm-dialog.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/components/shared/ConfirmDialog/ConfirmDialog.tsx
   - HF reference: HF-CUS-20-menu.html; states main, hindi-labels, certificate-earned; blocks scrim, modal, modal-head, modal-foot, btn-primary, btn-secondary; UX cases UX-CUS-20-main, UX-CUS-20-hindi-labels, UX-CUS-20-certificate-earned; the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ConfirmDialog built; 9 tests green; HF modal/button/menu/notice CSS ported into customer.css
+
 
 - [ ] Task 24: Build MenuRow in MenuRow.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-03]
   - Story / criterion: US-CUS02-007 / supporting (no criterion of its own)

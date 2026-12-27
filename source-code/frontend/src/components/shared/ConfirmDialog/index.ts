@@ -3,12 +3,13 @@
  * @module  Frontend
  *
  * @description
- * Public export of the ConfirmDialog component folder. In plain words: the only file other code imports from. Skeleton added by /prd so that the structure check passes; the card of the component completes it.
+ * Public export of the ConfirmDialog component folder. In plain words: the only file other code imports from.
  *
  * @author  Platform team
  * @version 0.1.0
  * @since   2026-12-28
  *
- * @status  skeleton
+ * @status  built
  */
-export {};
+export { ConfirmDialog, once, isCancelKey } from './ConfirmDialog';
+export type { ConfirmDialogProps, ConfirmText } from './ConfirmDialog';
