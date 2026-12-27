@@ -186,12 +186,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentNoticeRepository folder built (contract, database, in-memory, index) with 8 tests; allow-list entry removed; red run first in jest/task21-consent-notice-repository-red.log; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build ConsentRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-12]
+- [x] Task 22: Build ConsentRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-12]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test database.ts beside the class
   - Files: source-code/backend/libs/identity/src/repositories/consent-record/contract.ts; spec source-code/database.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/consent-record/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConsentRecordRepository folder built (contract, database, in-memory, index) with 12 tests; attachToCustomer added for the registration that becomes a customer; allow-list entry removed; red run first in jest/task22-consent-record-repository-red.log; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build NoticeTextCleaner in notice-text-cleaner.service.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-07]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-11
