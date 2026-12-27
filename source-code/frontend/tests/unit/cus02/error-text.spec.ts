@@ -20,7 +20,7 @@ const mem = () => { const m = new Map<string, string>(); return { getItem: (k: s
 const make = (lang: 'en' | 'hi' = 'en') => new ErrorText(makeText(new LanguageStore(mem(), lang)));
 const err = (status: number, code: string, message = 'm') => new ApiError(status, code, message, []);
 
-describe('ErrorText.forResponse', () => {
+describe('TC-CUS02-010-S01 ErrorText.forResponse (A05)', () => {
   it.each([
     [err(0, 'NETWORK_ERROR'), 'error.network'],
     [err(500, 'INTERNAL_ERROR'), 'error.server'],
@@ -65,7 +65,7 @@ describe('ErrorText.forResponse', () => {
   });
 });
 
-describe('ErrorText.forCodeFailure (A07)', () => {
+describe('TC-CUS02-010-S02 ErrorText.forCodeFailure (A07)', () => {
   it('gives the same text whether or not the number is registered', () => {
     const t = make();
     expect(t.forCodeFailure({ registered: true } as never)).toBe(t.forCodeFailure({ registered: false } as never));

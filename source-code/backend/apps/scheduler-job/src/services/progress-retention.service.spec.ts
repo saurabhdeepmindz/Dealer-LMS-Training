@@ -69,7 +69,7 @@ function setup(options: { batch?: number; failOn?: (tenantId: string, call: numb
 }
 const left = (repo: InMemoryProgressRepository, tenant: string) => repo.rows.filter((r) => r.tenant_id === tenant).map((r) => r.id).sort();
 
-describe('TC-CUS02-006-J01 and P01: progress older than the retention period is removed and the customer starts fresh', () => {
+describe('TC-CUS02-006-J01 TC-CUS02-006-P01: progress older than the retention period is removed and the customer starts fresh', () => {
   it('J01 removes the rows saved before the cut-off of the tenant (30 days) and keeps the newer ones', async () => {
     const { repo, job } = setup();
     for (const r of [row('old', 'tA', 'c1', 'l1', 31), row('edge', 'tA', 'c1', 'l2', 30), row('new', 'tA', 'c1', 'l3', 29)]) await repo.upsertStep('tA', r);
@@ -104,7 +104,7 @@ describe('TC-CUS02-006-J01 and P01: progress older than the retention period is 
   });
 });
 
-describe('TC-CUS02-006-J02 and P02: the retention rule of a tenant controls that tenant only', () => {
+describe('TC-CUS02-006-J02 TC-CUS02-006-P02: the retention rule of a tenant controls that tenant only', () => {
   it('J02 the same age is removed in a tenant with 30 days and kept in a tenant with 365 days; a tenant with no rule loses nothing', async () => {
     const { repo, job, calls } = setup();
     for (const t of ['tA', 'tB', 'tC']) await repo.upsertStep(t, row(`x-${t}`, t, 'c1', 'l1', 100));

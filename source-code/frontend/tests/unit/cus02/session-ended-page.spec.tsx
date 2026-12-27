@@ -30,7 +30,7 @@ const KIOSK: KioskReturnState = { kiosk: true, remaining: 10, showBar: true, sho
 const PHONE: KioskReturnState = { kiosk: false, remaining: 0, showBar: false, showComeBack: true };
 const view = (state: KioskReturnState, name: string | undefined, l: 'en' | 'hi' = 'en', seconds = 10) => renderToStaticMarkup(<SessionEndedView state={state} name={name} returnSeconds={seconds} store={store(l)} />);
 
-describe('J01 / E01 the page says the session has ended', () => {
+describe('TC-CUS02-009-J01 TC-CUS02-009-E01 the page says the session has ended', () => {
   it('has the title, the thanks with the name, and says the details are no longer shown', () => {
     const out = view(PHONE, 'Amit');
     expect(out).toContain('<span class="cb-big-i">');
@@ -49,13 +49,13 @@ describe('J01 / E01 the page says the session has ended', () => {
   });
 });
 
-describe('J02 / E02 Start again opens the welcome screen', () => {
+describe('TC-CUS02-009-J02 TC-CUS02-009-E02 Start again opens the welcome screen', () => {
   it('links to the welcome address with the language only', () => {
     expect(view(PHONE, 'Amit', 'hi')).toContain(`<a class="cx-btn" href="${ROUTES.welcome}?lang=hi">`);
   });
 });
 
-describe('J04 / E04 kiosk: automatic return with a note', () => {
+describe('TC-CUS02-009-J04 TC-CUS02-009-E04 kiosk: automatic return with a note', () => {
   it('shows the bar and the note with the seconds', () => {
     const out = view(KIOSK, 'Amit');
     expect(out).toContain('<div class="cb-bar" aria-hidden="true" style="width:100%"><i style="width:100%"></i></div>');
@@ -67,7 +67,7 @@ describe('J04 / E04 kiosk: automatic return with a note', () => {
   });
 });
 
-describe('J05 / E05 phone: no automatic return and a come back any time line', () => {
+describe('TC-CUS02-009-J05 TC-CUS02-009-E05 phone: no automatic return and a come back any time line', () => {
   it('shows the line and no bar', () => {
     const out = view(PHONE, 'Amit');
     expect(out).toContain('You can come back any time.');
@@ -109,7 +109,7 @@ function ctl(over: Record<string, unknown> = {}) {
 }
 
 describe('SessionEndedController', () => {
-  it('J01 reads the first name and the kind of device before the device is cleared, then clears', async () => {
+  it('TC-CUS02-009-J01 reads the first name and the kind of device before the device is cleared, then clears', async () => {
     const w = ctl();
     expect(await w.c.open()).toEqual({ name: 'Amit', deviceKind: 'kiosk' });
     expect(w.log).toEqual(['clear']);
@@ -131,7 +131,7 @@ describe('SessionEndedController', () => {
     const w = ctl({ cleaner: { clear: async () => { throw new Error('x'); } } });
     await expect(w.c.open()).resolves.toEqual({ name: 'Amit', deviceKind: 'kiosk' });
   });
-  it('J03 / E03 Back takes the customer to the welcome screen, never a signed-in screen', () => {
+  it('TC-CUS02-009-J03 TC-CUS02-009-E03 Back takes the customer to the welcome screen, never a signed-in screen', () => {
     const w = ctl();
     const off = w.c.guardBack();
     w.back();
@@ -145,7 +145,7 @@ describe('SessionEndedController', () => {
   });
 });
 
-describe('J06 / E06 the progress saved before the exit is the same on another device', () => {
+describe('TC-CUS02-009-J06 TC-CUS02-009-E06 the progress saved before the exit is the same on another device', () => {
   const PROGRESS = { data: { percent: 40, stagesStarted: 1, stagesTotal: 3, lessonsDone: 2, lessonsTotal: 5, stages: [{ stageId: 's1', state: 'open', percent: 40 }], next: { stageId: 's1', lessonId: 'l3', tipIndex: 1 }, scores: [], rewards: [], certificateEarned: false } };
   const device = () => new ProgressApi(new ApiClient({ fetch: (async () => ({ status: 200, json: async () => PROGRESS })) as unknown as FetchLike }));
   it('reads the same stages and the same next step on the phone as on the kiosk', async () => {
@@ -156,7 +156,7 @@ describe('J06 / E06 the progress saved before the exit is the same on another de
   });
 });
 
-describe('C05 API-AUTH-05 (the call is made before this page opens)', () => {
+describe('TC-CUS02-009-C05 API-AUTH-05 (the call is made before this page opens)', () => {
   it('is in the contract: 204 and a 401 for an ended session', () => {
     const op = operation('/api/customer/v1/auth/session/end', 'post');
     expect(op?.['x-contract-id']).toBe('API-AUTH-05');

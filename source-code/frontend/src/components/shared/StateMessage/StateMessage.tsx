@@ -65,7 +65,7 @@ export function StateMessage({ kind, onAction, actionHref, store = languageStore
   return (
     <div className="cb-ecard">
       <div className="h">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg className="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={ICONS[kind]} />
         </svg>
         <span>{t(`states.${kind}.title`)}</span>

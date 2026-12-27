@@ -57,7 +57,7 @@ function world(opts: { online?: boolean; customer?: string | undefined } = {}) {
   };
 }
 
-describe('J01 / E01 a finished step while offline is kept', () => {
+describe('TC-CUS02-011-J01 TC-CUS02-011-E01 a finished step while offline is kept', () => {
   it('keeps the step encrypted and says it was kept', async () => {
     const w = world({ online: false });
     const out = await w.q.add('l1', { state: 'seen', tipIndex: 1 });
@@ -80,7 +80,7 @@ describe('J01 / E01 a finished step while offline is kept', () => {
   });
 });
 
-describe('J02 / E02 when the connection returns the kept steps are sent once each, in order, with their own key', () => {
+describe('TC-CUS02-011-J02 TC-CUS02-011-E02 when the connection returns the kept steps are sent once each, in order, with their own key', () => {
   it('flushes on the online event', async () => {
     const w = world({ online: false });
     const stop = w.q.start();
@@ -110,7 +110,7 @@ describe('J02 / E02 when the connection returns the kept steps are sent once eac
   });
 });
 
-describe('J03 / E03 a save that fails is not lost', () => {
+describe('TC-CUS02-011-J03 TC-CUS02-011-E03 a save that fails is not lost', () => {
   it('keeps the step on a server failure and sends it later without the customer repeating it', async () => {
     const w = world();
     w.behave(() => 'server');
@@ -171,7 +171,7 @@ describe('J03 / E03 a save that fails is not lost', () => {
   });
 });
 
-describe('S01 (A02) after sign-out nothing personal stays other than the encrypted steps', () => {
+describe('TC-CUS02-011-S01 (A02) after sign-out nothing personal stays other than the encrypted steps', () => {
   it('on exit flushes once and clears the device, keeping only what could not be sent', async () => {
     const w = world({ online: false });
     await w.q.add('l1', { state: 'seen' });
@@ -213,7 +213,7 @@ describe('S01 (A02) after sign-out nothing personal stays other than the encrypt
   });
 });
 
-describe('C04 the send is the contract of API-PRG-04', () => {
+describe('TC-CUS02-011-C04 the send is the contract of API-PRG-04', () => {
   it('sends PUT programme/lessons/{id}/progress with the key stored and a body of the contract', async () => {
     const calls: Array<{ url: string; init: { method?: string; headers?: Record<string, string>; body?: string } }> = [];
     const fetch = (async (url: string, init: never) => { calls.push({ url, init }); return { status: 200, json: async () => SAVED() } as unknown as FetchResponse; }) as unknown as FetchLike;

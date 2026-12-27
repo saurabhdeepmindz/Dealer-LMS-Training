@@ -84,7 +84,7 @@ export function SessionEndedView({ state, name, returnSeconds = DEFAULT_RETURN_S
       <div className="cx-body">
         <div className="cx-center" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '24px 0', textAlign: 'center' }}>
           <span className="cb-big-i">
-            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10" /></svg>
+            <svg className="ic" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10" /></svg>
           </span>
           <h1 className="cx-title lg" style={{ margin: 0 }}>{t('states.ended.title')}</h1>
           <p className="cx-sub" style={{ maxWidth: 380 }}>

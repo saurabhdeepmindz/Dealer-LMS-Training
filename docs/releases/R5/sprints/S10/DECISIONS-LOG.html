@@ -48,5 +48,120 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>The test counts in the plan (303 carried forward) are story-level case ids; the real figures that must stay green are 2351 backend, 1 e2e and 568 front-end tests, compared by name</td>
 <td>As in S07 to S09</td>
 </tr>
+<tr>
+<td>1, 2</td>
+<td>The lesson source is a port, <code>LessonReaderPort.find({tenantId, lessonId})</code>, giving <code>{lessonId, stageId, tipCount}</code> or nothing; the stand-in <code>InMemoryLessonReader</code> is seeded per tenant and gives a copy each time. A guard refuses extra fields</td>
+<td>The owner epic (content) gives the real class later and must pass the same guard. OWNER: confirm the field list when the content epic is built</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>LaterWinsPolicy</code>: the later <code>savedAt</code> wins; an equal time keeps the incoming step; a lesson that is done never goes back (done wins even if older)</td>
+<td>The LLD says later wins and no step is lost; the done rule keeps a stage from reopening because of a late offline step. OWNER: confirm the done rule</td>
+</tr>
+<tr>
+<td>4, 5</td>
+<td><code>RetentionPolicy</code> reads the retention days straight from <code>TenantSettingsPort.retentionDays</code> through a narrow interface and works out one cutoff time per tenant; none set means nothing is removed. <code>RetentionFailedException</code> is a <code>BaseException</code> (RETENTION_FAILED, 500)</td>
+<td><code>SessionSettingsProvider</code> is not the owner of this value; the narrow interface keeps the layer rule B3</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>ProgressSaveService</code> was built with a stand-in step rule (<code>LessonStepRules</code>, default: the tip must be inside the lesson) because <code>LessonProgressService.applyStep</code> does not exist yet; an unknown lesson gives LESSON_NOT_FOUND (404) built inline; a bad field gives VALIDATION_FAILED (422) built inline as a <code>BaseException</code> because <code>libs/learning</code> may not import <code>libs/core</code> (rule B3). The whole write is in one transaction. <code>LearningLimits.saveRule</code> is replaced by a local rate constant. The stage state after the save comes from <code>StageStatePort.refresh</code>; the stand-in always answers open. OWNER: give the real step rule, the real stage refresh and the rate</td>
+<td>Smallest sensible choice; the pieces are ports so the real ones drop in</td>
+</tr>
+<tr>
+<td>7 to 9</td>
+<td>Route <code>PUT /api/customer/v1/programme/lessons/:lessonId/progress</code> (API-PRG-04): state <code>seen</code>, <code>skipped</code> or <code>done</code>, <code>tipIndex</code> optional, unknown fields refused, the Idempotency-Key header is optional on the route as in S09 (a repeat with the same key gives the first answer). Rate: 120 a minute (stand-in, name <code>customer-progress-save</code>); permission name <code>customer.progress.save</code>; answer <code>{data:{lessonId, state, tipIndex, savedAt, stageState}}</code>, <code>stageState</code> a plain state string; no store header (NoStore). OWNER: confirm the permission name, the rate and the answer shape (the contract file gives a generic envelope)</td>
+<td>Same as the progress read of S09</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>ProgressRetentionJob</code> removes progress rows saved before the cutoff of each tenant, in batches until a batch is smaller than the batch size, writes one audit entry per tenant (kind action, actor <code>system</code>, count and cutoff only, no personal field) and goes on with the other tenants when one fails (the failure is audited with result failure). Encryption at rest of the progress table is storage level (infra <code>encryption.tf</code>: key with rotation, encrypted backup vault); the test for S05 checks the seven columns and that no personal field exists. Not run on a real database or a real scheduler</td>
+<td>No database here</td>
+</tr>
+<tr>
+<td>11, 12</td>
+<td><code>ConnectionStatus</code> is online only when the browser flag and the last request agree; a request that fails on the network marks it offline until a request works or the browser says online. <code>EncryptedQueueStore</code> encrypts each step with Web Crypto (AES-GCM) under a key made for the session and held only in memory; rows sit in IndexedDB (<code>IndexedDbRows</code>, not run here, there is no browser) behind a small port with an in-memory stand-in. Because the key is in memory only, steps left from an earlier session cannot be read by a later one and are removed when read: the step is then lost. OWNER: the exit rule is open point P-8; if steps must survive a reload, the key has to be kept (for example wrapped with a server-given secret)</td>
+<td>The LLD says "the key held in memory"</td>
+</tr>
+<tr>
+<td>13, 14</td>
+<td>The texts for the cards, the review page, the ended page and the failure texts are one key list in <code>resources/en/states.ts</code> and <code>resources/hi/states.ts</code>, registered in <code>use-text</code> by merging them with the auth tables. The wording of the cards is the wording of the drawing HF-CUS-23 (the tenant wording is TBD-CUS02-08). Hindi wording is mine and needs a native check. OWNER: have the Hindi texts reviewed</td>
+<td>The existing <code>use-text</code> had only the auth tables</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>ErrorText</code> reads only the code and the status of the standard failure and picks one of nine fixed texts; it never uses the message the server sent. The text for a code that could not be sent is one text for every number and every failure</td>
+<td>A05, A07</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>StateMessage</code> draws one card per situation and a <code>StateCards</code> grid; the empty card links to the home route and the code card to the registration route; the offline, server, slow and blocked cards are buttons (the screen passes what Try again does). The missing <code>cb-*</code> classes of the drawings were added to <code>customer.css</code> with the token variables only (no colour written into a rule)</td>
+<td>The stylesheet port of S08 held only the <code>cx-*</code> classes</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>DeviceDataCleaner.clear</code> runs every step even if one fails and reports the names of the steps that failed: stores, query cache, local and session storage (except the language and the offline queue), cache storage, and replaces the history entry with the welcome address. A browser cannot remove earlier history entries, so the Back button is also guarded on the ended page (Task 21). The query cache is a port (<code>{clear}</code>); no query client exists in the front end yet</td>
+<td>Real browser behaviour is not run here</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>ApiClient</code> got one new method <code>putWithKey</code> that sends a key made earlier (the S08 methods are unchanged), because a queued step must keep its own Idempotency-Key. <code>ProgressApi.read</code> returns stage and tip states only (no scores, rewards or names); <code>save</code> goes through the offline queue when there is one and otherwise sends and throws. The two classes would call each other, so the cycle is cut with small ports defined in the queue file (<code>AnswerQueue</code>, <code>ProgressSender</code>) and <code>ProgressApi</code> re-exports the types (a lib file may not import a feature, rule G3)</td>
+<td>Cycle noted on the card</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>OfflineAnswerQueue</code>: a step is sent at once when online; offline, on a network failure, a server failure or a 429 it is kept encrypted; a 4xx refusal is dropped and the rest go on; a 401 is passed on. Older kept steps are sent before a new one so the order holds; one flush runs at a time so no step is sent twice. The customer id comes from a function the app gives (<code>SessionInfo</code> has no customer id yet); with none, nothing is queued. The queue instance is not created by the app: the page takes it as a property. OWNER/next sprint: put one queue in the app (provider) and give the session a customer id</td>
+<td>The session store only holds name, language, device kind and the idle times</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>useKioskReturn</code> counts the return seconds (default 10, TBD-CUS02-07) on a kiosk and goes to the welcome address once; a phone gets the come back any time line and no timer. The return wait is a property of the page; the tenant settings are not read by the front end yet</td>
+<td>As in the pseudo-code</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>SessionEndedPage</code> reads the first name and the device kind once from the session store, then cleans the device (through the queue exit when there is a queue), and shows the first name in memory only, as the drawing does ("Thank you, Amit"). OWNER: criterion AC-US-CUS02-009-02 says no name of the earlier customer may show after Start again; the name is only in the page and is gone on the next screen. Confirm that showing the first name is wanted. Back is guarded by a <code>popstate</code> listener that goes to the welcome address. The page is not stored: <code>next.config.ts</code> sends <code>Cache-Control: no-store, max-age=0</code> for <code>/ended</code>. The existing door test of the auth feature lists one more export (<code>SessionEndedPage</code>); no test was removed. The call of API-AUTH-05 is made before the page opens (by the menu or the idle handler of other cards), so C05 is the contract check plus a proof that the page makes no call of its own</td>
+<td>Drawing and criteria</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>EndedRoute</code> is a thin route with no address reading, so no personal detail can come from the address</td>
+<td>Card</td>
+</tr>
+<tr>
+<td>23</td>
+<td>The UX check is a class in <code>tests/ux/session-ended.ux.ts</code> that the unit spec runs with the real <code>LogMasker</code> of the back end (imported by a relative path in the test only). It fails when the Back guard or the masker is taken away (tested). The platform masker does not mask a plain <code>name=</code> pair (only mobile, registration id, handle and dealer token), so the scan also looks for the names themselves. OWNER (platform): decide whether <code>name</code> and <code>fullName</code> belong in the sensitive field list. No Playwright run: the E cases are covered by component tests</td>
+<td>No browser here</td>
+</tr>
+<tr>
+<td>24</td>
+<td>The review route answers not found unless <code>REVIEW_BUILD=true</code>, so it is not in the customer build; its picture is a new component folder <code>components/shared/StateReview</code> (the two views of the drawing, fixed sample data). The map rows link to the home route (and to registration for the code card) because most of the real states do not exist yet</td>
+<td>Card; the note on the page says so</td>
+</tr>
+<tr>
+<td>25</td>
+<td>The closing run showed one failure of an S08 test, <code>use-text.spec</code> ("shows the English text when the Hindi table lacks the key"). Cause: Task 13 had merged the auth and states tables into a new object, so a test that changes the auth table was not seen. <code>use-text</code> now keeps the tables as they are and looks in each in turn (no copy). The first run is kept in <code>regression/2026-12-28_closing-first-run/</code>. The per-task gate of Tasks 13 and 14 ran only the auth text spec, not the whole front end; from Task 25 the whole front-end suite was run</td>
+<td>Real fault found and fixed; no earlier test changed</td>
+</tr>
+<tr>
+<td>25</td>
+<td>A full front-end run once showed two failures in the two specs that start ESLint (<code>no-raw-html.eslint.spec</code>, <code>plt01-003-browser-protections.security.spec</code>) right after a code change; both pass alone and in the four later full runs, including the counted closing run. The log of that run was not saved. Likely a timeout under load (66 files start in parallel); not a code fault. Watch for a repeat</td>
+<td>As the S09 note on the settings spec</td>
+</tr>
+<tr>
+<td>25</td>
+<td>A new spec <code>state-pages-fidelity.spec.tsx</code> compares the classes and tags the screens draw with the HF pages for every state (HF-CUS-22: main, kiosk, phone; HF-CUS-23: main). It found one real difference: the HF icons carry <code>class="ic"</code>; the icons of the cards and of the ended page now carry it. The pixel comparison at 390 px and 1440 px is not run (no browser). The design notes of the drawing (<code>cx-note</code>, <code>cx-ref</code>) are not part of the customer screen</td>
+<td>UX fidelity</td>
+</tr>
+<tr>
+<td>25</td>
+<td>The front-end test names of the pack now start with the case ids (for example <code>TC-CUS02-010-J02 TC-CUS02-010-E02 offline: ...</code>) so every id can be found by name; the back-end retention spec says <code>TC-CUS02-006-J01 TC-CUS02-006-P01</code>. The E cases are Playwright cases in the pack; with no browser they are covered by the component test of the same behaviour and carry the same id in its name. OWNER: the Playwright run of the E cases is still to do</td>
+<td>No browser here</td>
+</tr>
+<tr>
+<td>25</td>
+<td>The release gate of R5 is the closing run of S10 (the back-end suite is whole, so it holds R1 to R4 and S09; the front-end suite holds S04, S08 and S10), as for R4. Result written as proposed: go, owner decides</td>
+<td>As R4</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

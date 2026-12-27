@@ -43,7 +43,7 @@ function parts(over: Partial<CleanerParts> = {}) {
   return { p, seen, local, session, caches: () => caches };
 }
 
-describe('DeviceDataCleaner.clear (S01, A02)', () => {
+describe('TC-CUS02-009-S01 DeviceDataCleaner.clear (A02)', () => {
   it('resets the session store, the draft store and the query cache', async () => {
     const w = parts();
     await new DeviceDataCleaner(w.p).clear();

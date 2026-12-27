@@ -27,7 +27,16 @@ import { languageStore, type Language, type LanguageStore } from '@/store/langua
 export type TextParams = Readonly<Record<string, string | number>>;
 export type TFunction = (key: string, params?: TextParams) => string;
 
-const TABLES: Readonly<Record<Language, Readonly<Record<string, string>>>> = { en: { ...authTextEn, ...statesTextEn }, hi: { ...authTextHi, ...statesTextHi } };
+/** The tables of each language, kept as they are (not copied) so a table that changes is read as it is. */
+const SOURCES: Readonly<Record<Language, ReadonlyArray<Readonly<Record<string, string>>>>> = { en: [authTextEn, statesTextEn], hi: [authTextHi, statesTextHi] };
+
+function lookup(language: Language, key: string): string | undefined {
+  for (const table of SOURCES[language]) {
+    const text = table[key];
+    if (text !== undefined) return text;
+  }
+  return undefined;
+}
 const reported = new Set<string>();
 let reporter: ((entry: string) => void) | null = null;
 
@@ -46,8 +55,8 @@ function reportOnce(language: Language, key: string): void {
 
 /** The text of `key` in `language`; English when the table of the language lacks it; the key itself when no table has it. */
 export function translate(language: Language, key: string, params?: TextParams): string {
-  const own = TABLES[language][key];
-  const text = own ?? TABLES.en[key];
+  const own = lookup(language, key);
+  const text = own ?? lookup('en', key);
   if (own === undefined) reportOnce(language, key);
   if (text === undefined) return key;
   return params ? text.replace(/\{([A-Za-z]+)\}/g, (hole, name: string) => (name in params ? String(params[name]) : hole)) : text;

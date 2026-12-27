@@ -25,10 +25,10 @@ const store = (l: 'en' | 'hi' = 'en') => new LanguageStore(mem(), l);
 const one = (kind: (typeof STATE_KINDS)[number], extra: Record<string, unknown> = {}, l: 'en' | 'hi' = 'en') => renderToStaticMarkup(<StateMessage kind={kind} store={store(l)} {...extra} />);
 
 describe('StateMessage cards (HF-CUS-23 main)', () => {
-  it('has the six situations', () => {
+  it('TC-CUS02-010-J01 TC-CUS02-010-E01 has the six situations', () => {
     expect([...STATE_KINDS]).toEqual(['offline', 'server', 'empty', 'slow', 'codeFailed', 'blocked']);
   });
-  it('offline: says answers are kept and has Try again', () => {
+  it('TC-CUS02-010-J02 TC-CUS02-010-E02 offline: says answers are kept and has Try again', () => {
     const out = one('offline', { onAction: () => undefined });
     expect(out).toContain('class="cb-ecard"');
     expect(out).toContain('<div class="h">');
@@ -36,34 +36,34 @@ describe('StateMessage cards (HF-CUS-23 main)', () => {
     expect(out).toContain('Your answers are kept and will be sent when you are back online.');
     expect(out).toContain('<button type="button" class="cx-btn sec">Try again</button>');
   });
-  it('server: not the customer\'s fault, Try again', () => {
+  it('TC-CUS02-010-J07 TC-CUS02-010-E07 server: not the customer\'s fault, Try again', () => {
     const out = one('server');
     expect(out).toContain('Something went wrong on our side');
     expect(out).toContain('This is not your fault.');
     expect(out).toContain('Try again');
   });
-  it('empty: says what to finish first and links to the lessons', () => {
+  it('TC-CUS02-010-J04 TC-CUS02-010-E04 empty: says what to finish first and links to the lessons', () => {
     const out = one('empty');
     expect(out).toContain('Finish the Awareness stage');
     expect(out).toContain(`<a class="cx-btn sec" href="${ROUTES.home}">Go to the lessons</a>`);
   });
-  it('slow: still trying, a progress bar and Keep waiting', () => {
+  it('TC-CUS02-010-J03 TC-CUS02-010-E03 slow: still trying, a progress bar and Keep waiting', () => {
     const out = one('slow');
     expect(out).toContain('<div class="cb-bar"><i></i></div>');
     expect(out).toContain('Keep waiting');
     expect(out).toContain('We are still trying.');
   });
-  it('codeFailed: check the number, links to registration, and says nothing about an account', () => {
+  it('TC-CUS02-010-J05 TC-CUS02-010-E05 codeFailed: check the number, links to registration, and says nothing about an account', () => {
     const out = one('codeFailed');
     expect(out).toContain(`href="${ROUTES.register}">Check my number</a>`);
     expect(out).not.toMatch(/registered|account/i);
   });
-  it('blocked: allow it in the phone settings, Type instead', () => {
+  it('TC-CUS02-010-J06 TC-CUS02-010-E06 blocked: allow it in the phone settings, Type instead', () => {
     const out = one('blocked', { actionHref: '/ask' });
     expect(out).toContain('allow the microphone in your phone settings');
     expect(out).toContain('href="/ask">Type instead</a>');
   });
-  it('shows only one card for a kind', () => {
+  it('TC-CUS02-010-J08 TC-CUS02-010-E08 shows only one card for a kind', () => {
     expect((one('offline').match(/cb-ecard/g) ?? []).length).toBe(1);
   });
   it('shows the Hindi text in Hindi', () => {
@@ -76,14 +76,14 @@ describe('StateMessage cards (HF-CUS-23 main)', () => {
 });
 
 describe('StateCards (the grid of all cards)', () => {
-  it('draws every card once inside cb-err-grid', () => {
+  it('TC-CUS02-010-J01 TC-CUS02-010-E01 draws every card once inside cb-err-grid', () => {
     const out = renderToStaticMarkup(<StateCards store={store()} />);
     expect(out.startsWith('<div class="cb-err-grid">')).toBe(true);
     expect((out.match(/class="cb-ecard"/g) ?? []).length).toBe(6);
   });
 });
 
-describe('stateFor (which card a real screen shows)', () => {
+describe('TC-CUS02-010-J08 TC-CUS02-010-E08 stateFor (which card a real screen shows)', () => {
   const online = new ConnectionStatus({ isOnline: () => true, listen: () => () => undefined });
   const offline = new ConnectionStatus({ isOnline: () => false, listen: () => () => undefined });
   it('offline when the device is offline or the failure is a network failure', () => {

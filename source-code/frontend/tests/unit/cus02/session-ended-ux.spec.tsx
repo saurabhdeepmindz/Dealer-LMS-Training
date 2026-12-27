@@ -45,7 +45,7 @@ function scenario(over: Partial<{ guard: boolean; leak: boolean }> = {}): BackSc
   };
 }
 
-describe('SessionEndedUxCheck.checkBackButton (S02, AC-SEC-CUS-22-03)', () => {
+describe('TC-CUS02-009-S02 SessionEndedUxCheck.checkBackButton (AC-SEC-CUS-22-03)', () => {
   it('passes: after the end, Back lands on the welcome or the ended screen and shows no name or number', async () => {
     const out = await new SessionEndedUxCheck(new LogMasker()).checkBackButton(scenario());
     expect(out).toEqual({ ok: true, problems: [] });
@@ -63,7 +63,7 @@ describe('SessionEndedUxCheck.checkBackButton (S02, AC-SEC-CUS-22-03)', () => {
   });
 });
 
-describe('SessionEndedUxCheck.scanLogs (S02, AC-SEC-CUS-22-03)', () => {
+describe('TC-CUS02-009-S02 SessionEndedUxCheck.scanLogs (AC-SEC-CUS-22-03)', () => {
   const lines = (raw: string[]) => new SessionEndedUxCheck(new LogMasker()).scanLogs(raw, [NAME, 'Amit']);
   it('finds nothing in a log with masked values', () => {
     expect(lines([`session ended mobile=${MOBILE}`, "back pressed", "dealertoken=abc123"]).findings).toEqual([]);

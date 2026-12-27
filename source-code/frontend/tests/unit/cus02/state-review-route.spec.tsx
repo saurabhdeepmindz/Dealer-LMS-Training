@@ -30,7 +30,7 @@ describe('main view (J01 to J04 / E01 to E04)', () => {
     expect(out).toContain('<h1 class="cx-title">Messages the customer can see</h1>');
     expect(out).toContain('One card for each situation.');
   });
-  it('draws the six cards once each in cb-err-grid', () => {
+  it('TC-CUS02-010-J01 TC-CUS02-010-E01 draws the six cards once each in cb-err-grid', () => {
     const out = html();
     expect(out).toContain('class="cb-err-grid"');
     for (const title of ['You are offline', 'Something went wrong on our side', 'Nothing here yet', 'This is taking longer than usual', 'We could not send the code', 'Microphone or camera is blocked']) {
@@ -47,7 +47,7 @@ describe('main view (J01 to J04 / E01 to E04)', () => {
 });
 
 describe('each card is a state of a real screen (J05 to J08 / E05 to E08)', () => {
-  it('lists a row for each card in cb-map with where it is shown', () => {
+  it('TC-CUS02-010-J08 TC-CUS02-010-E08 lists a row for each card in cb-map with where it is shown', () => {
     const out = html();
     expect(out).toContain('class="cb-map"');
     expect((out.match(/class="cx-row"/g) ?? []).length).toBe(6);
