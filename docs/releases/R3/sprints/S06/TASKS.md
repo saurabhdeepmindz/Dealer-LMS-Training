@@ -469,12 +469,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-004-S02). The security test TC-CUS01-004-S02 of AC-SEC-CUS-04-01 passes, and `@owasp A02 AC-SEC-CUS-04-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - OneTimeCodeHasher built with 9 tests (TC-CUS01-004-S02 unit part); red run first in jest/task55-one-time-code-hasher-red.log; gate in test-results/security/task55-security-gate.md
 
-- [ ] Task 56: Build MobileMasker in mobile-masker.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-07]
+- [x] Task 56: Build MobileMasker in mobile-masker.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-07]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
   - Tests first: unit test mobile-masker.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/mobile-masker.service.ts; spec source-code/backend/libs/identity/src/services/mobile-masker.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/mobile-masker.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - MobileMasker built with 4 tests; red run first in jest/task56-mobile-masker-red.log; gate in test-results/security/task56-security-gate.md
 
 - [ ] Task 57: Build CodeRequestDto in code-request.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-02]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
