@@ -551,12 +551,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CustomerIdGenerator built with 4 tests; red run first in jest/task65-customer-id-generator-red.log; gate in test-results/security/task65-security-gate.md
 
-- [ ] Task 66: Build CustomerProvisioner in customer-provisioner.service.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-06]
+- [x] Task 66: Build CustomerProvisioner in customer-provisioner.service.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-06]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
   - Tests first: unit test customer-provisioner.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/customer-provisioner.service.ts; spec source-code/backend/libs/identity/src/services/customer-provisioner.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/customer-provisioner.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerProvisioner built with 7 tests; red run first in jest/task66-customer-provisioner-red.log; gate in test-results/security/task66-security-gate.md
 
 - [ ] Task 67: Build CodeVerificationService in code-verification.service.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-04]
   - Story / criterion: US-CUS01-005 / AC-US-CUS01-005-01, AC-US-CUS01-005-02, AC-US-CUS01-005-03, AC-US-CUS01-005-04, AC-US-CUS01-005-05, AC-US-CUS01-005-06, AC-US-CUS01-005-07, AC-US-CUS01-005-08, AC-US-CUS01-005-09, AC-US-CUS01-005-10, AC-US-CUS01-005-12, AC-US-CUS01-005-16, AC-US-CUS01-005-17

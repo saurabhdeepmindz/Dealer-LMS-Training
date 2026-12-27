@@ -100,3 +100,5 @@ export { CodeExpiredException } from './errors/code-expired.exception.js';
 export { CodeLockedException } from './errors/code-locked.exception.js';
 export { CustomerIdGenerator, CUSTOMER_ID_PREFIX, CUSTOMER_ID_LENGTH } from './services/customer-id-generator.service.js';
 export type { IdBytes } from './services/customer-id-generator.service.js';
+export { CustomerProvisioner } from './services/customer-provisioner.service.js';
+export type { CustomerProvisionerDeps, ProvisionInput, ProvisionResult } from './services/customer-provisioner.service.js';
