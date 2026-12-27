@@ -273,12 +273,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - SignInApi built: verify posts API-AUTH-03 through ApiClient with six digits only and maps CODE_WRONG (tries left), CODE_EXPIRED, CODE_LOCKED (seconds left) and CODE_RATE_LIMITED to states; signed-in answer checked (10 tests green); red run first in jest/task31-sign-in-service-red.log; gate in test-results/security/task31-security-gate.md
 
-- [ ] Task 32: Build useVerifyCode in useVerifyCode.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-05]
+- [x] Task 32: Build useVerifyCode in useVerifyCode.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-05]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
   - Tests first: unit test use-verify-code.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)
   - Files: source-code/frontend/src/features/auth/hooks/useVerifyCode.ts; spec source-code/frontend/tests/unit/cus01/use-verify-code.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useVerifyCode.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - useVerifyCode built: VerifyAction.submit sends one call for a double tap and returns the state of SignInApi or an error state without server text; hook with busy (8 tests green); red run first in jest/task32-use-verify-code-red.log; gate in test-results/security/task32-security-gate.md
 
 - [ ] Task 33: Build useCountdown in useCountdown.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-06]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
