@@ -33,12 +33,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - PolicyLookupException built: the fail-closed refusal of a failed setting or stage lookup, 403 with the standard failed-check code and a fixed message, the cause kept for the log only (3 tests); red run first in jest/task2-policy-lookup-exception-red.log; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build ModelNotCoveredException in model-not-covered.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-08]
+- [x] Task 3: Build ModelNotCoveredException in model-not-covered.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-08]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
   - Tests first: Unit test: the signal carries a code and a safe message, holds no personal data and is not turned into an error body (the lesson open turns it into general tips). No case id of its own: it carries US-CUS03-005.
   - Files: source-code/backend/libs/learning/src/errors/model-not-covered.exception.ts; spec source-code/backend/libs/learning/src/errors/model-not-covered.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/errors/model-not-covered.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ModelNotCoveredException built: the signal that turns a lesson open into general tips, a safe code and message, only the reason none or not-covered, no model name (4 tests); red run first in jest/task3-model-not-covered-exception-red.log; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build StageTransitionTable in stage-transition.table.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-04]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
