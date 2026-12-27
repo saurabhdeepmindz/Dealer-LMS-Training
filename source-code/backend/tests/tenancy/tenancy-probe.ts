@@ -105,3 +105,6 @@ export class TenancyProbe {
 
 /** The tenant-owned tables of EPIC-CUS-01 that the probe walks (their resources are in customer-tables.probe.ts). */
 export const CUSTOMER_PROBE_TABLES: readonly string[] = Object.freeze(['registration', 'customer', 'one_time_code', 'consent_notice', 'consent_record']);
+
+/** The tenant-owned tables of EPIC-CUS-02 that the probe walks (their resources are in progress-table.probe.ts). */
+export const LEARNING_PROBE_TABLES: readonly string[] = Object.freeze(['progress']);

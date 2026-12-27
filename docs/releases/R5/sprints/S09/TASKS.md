@@ -233,12 +233,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-004-C02, TC-CUS02-004-P01, TC-CUS02-004-P02, TC-CUS02-004-P03, TC-CUS02-004-S01). The security test TC-CUS02-004-S01 of AC-SEC-CUS-02-X-01 passes, and `@owasp A01 AC-SEC-CUS-02-X-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. The route is signed-in only (it is not on the public-route list).
   - Completed: 2026-12-27 - progress read route with P, C and S01
 
-- [ ] Task 27: Build TenancyProbe in tenancy-probe.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-13]
+- [x] Task 27: Build TenancyProbe in tenancy-probe.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-13]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. No case id of its own: it carries US-CUS02-004.
   - Files: source-code/backend/tests/tenancy/tenancy-probe.ts (extend); spec source-code/backend/tests/tenancy/tenancy-probe.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/tests/tenancy/tenancy-probe.ts (the copy did not overwrite the tenancy probe of S06, so the card extends it by hand)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - progress table on the tenancy probe list
 
 ## Closing
 
