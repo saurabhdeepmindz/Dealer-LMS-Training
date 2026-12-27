@@ -182,12 +182,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - DealerLine built: the dealer name from the entry shown as bold plain text in a read-only line (register and kiosk forms, English and Hindi); no input (6 tests green); red run first in jest/task20-dealer-line-red.log; gate in test-results/security/task20-security-gate.md
 
-- [ ] Task 21: Build RegistrationDraftStore in registration-draft.store.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-10]
+- [x] Task 21: Build RegistrationDraftStore in registration-draft.store.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-10]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
   - Tests first: unit test registration-draft-store.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)
   - Files: source-code/frontend/src/store/registration-draft.store.ts; spec source-code/frontend/tests/unit/cus01/registration-draft-store.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/store/registration-draft.store.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - RegistrationDraftStore built: save (merge, known fields only), read (a copy), clear; kept for this tab only, damaged value ignored, memory fallback (10 tests green); red run first in jest/task21-registration-draft-store-red.log; gate in test-results/security/task21-security-gate.md
 
 - [ ] Task 22: Build RegisterSchema in registerSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-09]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
