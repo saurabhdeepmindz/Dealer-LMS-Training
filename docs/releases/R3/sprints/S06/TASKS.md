@@ -402,12 +402,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-003-C01, TC-CUS01-003-P01, TC-CUS01-003-P02, TC-CUS01-003-P03, TC-CUS01-003-P04, TC-CUS01-003-P05, TC-CUS01-003-P06, TC-CUS01-003-P07, TC-CUS01-003-P08, TC-CUS01-003-S03). The security test TC-CUS01-003-S03 of AC-SEC-CUS-02-04 passes, and `@owasp A04 AC-SEC-CUS-02-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - RegistrationController built with its test pack (C01, P01 to P08, S03); the five placeholders TC-CUS01-003-S01 to S05 are now real and pass over HTTP; the public request step that sets the tenant and an anonymous caller is a test stand-in (the customer app module is not wired yet), see DECISIONS-LOG; red run first in jest/task47-registration-controller-red.log; gate in test-results/security/task47-security-gate.md
 
-- [ ] Task 48: Write the placeholder of each security test of the story (TC-CUS01-004-S01, TC-CUS01-004-S02, TC-CUS01-004-S03, TC-CUS01-004-S04, TC-CUS01-004-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-004-BE-01, step 0]
+- [x] Task 48: Write the placeholder of each security test of the story (TC-CUS01-004-S01, TC-CUS01-004-S02, TC-CUS01-004-S03, TC-CUS01-004-S04, TC-CUS01-004-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-004-BE-01, step 0]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-01, AC-US-CUS01-004-02, AC-US-CUS01-004-03, AC-US-CUS01-004-04, AC-US-CUS01-004-05, AC-US-CUS01-004-06, AC-US-CUS01-004-07, AC-US-CUS01-004-08, AC-US-CUS01-004-09
   - Tests first: TC-CUS01-004-S01, TC-CUS01-004-S02, TC-CUS01-004-S03, TC-CUS01-004-S04, TC-CUS01-004-S05 (placeholders)
   - Files: source-code/backend/tests/api/cus01-004-one-time-code.security.spec.ts
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-004-BE-01) is built.
+  - Completed: 2026-12-27 - 5 placeholders for TC-CUS01-004-S01 to S05 in tests/api/cus01-004-one-time-code.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 76) is built; the structure check passes; red run first in security/task48-placeholders-red.log; gate in test-results/security/task48-security-gate.md
 
 - [ ] Task 49: Build OneTimeCodeConfig in one-time-code.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-11]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-08
