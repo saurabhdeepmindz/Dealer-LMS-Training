@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/background-worker/src/processors/outbox.processor.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-006-BE-06
  * @story   US-PLT01-006
  * @contract none
@@ -16,7 +16,29 @@
  * OutboxProcessor: run. All-or-nothing actions and effects after commit. In plain words: Helps the platform keep this promise: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened ...
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { OutboxEntry, OutboxEntryRepository } from '@libs/database';
+import type { DispatchableEntry } from '@libs/messaging';
+
+/** What the processor needs from OutboxDispatcher, RetryPolicy and SecurityEventEmitter (structural). */
+export interface OutboxProcessorDependencies {
+  readonly repository: OutboxEntryRepository;
+  readonly dispatcher: { dispatch(entry: DispatchableEntry): Promise<void> };
+  readonly retry: { canRetry(attempt: number): boolean; nextDelay(attempt: number): number };
+  readonly events: { emit(kind: string, detail?: { tenant?: string; route?: string }): void };
+  /** From configuration, not from the code. */
+  readonly batchSize: number;
+  readonly leaseSeconds: number;
+  readonly now?: () => Date;
+}
+
+export interface OutboxRunResult {
+  readonly claimed: number;
+  readonly done: number;
+  readonly retried: number;
+  readonly gaveUp: number;
+}
+
+const GAVE_UP_EVENT = 'outbox_gave_up';
 
 /**
  * OutboxProcessor: run. All-or-nothing actions and effects after commit.
@@ -30,20 +52,39 @@
  * @dependencies OutboxEntryRepository.claimBatch, OutboxDispatcher.dispatch, RetryPolicy.nextDelay
  */
 export class OutboxProcessor {
+  constructor(private readonly deps: OutboxProcessorDependencies) {}
+
   /**
-   * OutboxProcessor.run: run of OutboxProcessor.
-   * In plain words: run of OutboxProcessor.
-   *
-   * @story    US-PLT01-006
-   * @subtask  ST-PLT01-006-BE-06
-   * @contract none
-   * @ac       AC-US-PLT01-006-02
-   * @dependencies OutboxDispatcher.dispatch, OutboxEntryRepository.claimBatch, RetryPolicy.nextDelay
+   * One pass: claims a batch (a row lock that skips rows other workers hold), hands each entry to the dispatcher, marks it done, or
+   * schedules the retry with a growing wait; after the stated number of tries it gives up and raises a security-event line
+   * (the kind and the tenant only; the error text never goes into the line). One failing entry does not stop the others.
    */
-  run(): unknown {
-    // TODO: 1 Claim a batch (row lock, skip locked).
-    // TODO: 2 For each entry call OutboxDispatcher.dispatch.
-    // TODO: 3 Mark done, or schedule the retry with growing wait.
-    // TODO: 4 Stop retrying after the stated number and raise a security-event line.
+  async run(): Promise<OutboxRunResult> {
+    const { repository, batchSize, leaseSeconds } = this.deps;
+    const now = (this.deps.now ?? (() => new Date()))();
+    const batch = await repository.claimBatch(batchSize, now, leaseSeconds);
+    const result = { claimed: batch.length, done: 0, retried: 0, gaveUp: 0 };
+    for (const entry of batch) {
+      const outcome = await this.handle(entry, now);
+      result[outcome] += 1;
+    }
+    return result;
+  }
+
+  private async handle(entry: OutboxEntry, now: Date): Promise<'done' | 'retried' | 'gaveUp'> {
+    const { repository, dispatcher, retry, events } = this.deps;
+    try {
+      await dispatcher.dispatch(entry);
+      await repository.markDone(entry.id);
+      return 'done';
+    } catch {
+      if (retry.canRetry(entry.attempts)) {
+        await repository.markFailed(entry.id, new Date(now.getTime() + retry.nextDelay(entry.attempts)));
+        return 'retried';
+      }
+      await repository.markFailed(entry.id, null);
+      events.emit(GAVE_UP_EVENT, { tenant: entry.tenant_id });
+      return 'gaveUp';
+    }
   }
 }

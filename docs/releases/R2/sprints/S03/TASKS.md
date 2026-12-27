@@ -294,13 +294,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - OutboxDispatcher built in libs/messaging/src/services/outbox-dispatcher.service.ts with its spec (6 tests green, TC-PLT01-006-S02 unit part); structural DispatchableEntry (messaging does not import database); @status built; gate in test-results/security/task32-security-gate.md
 
-- [ ] Task 33: Build OutboxProcessor in outbox.processor.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-06]
+- [x] Task 33: Build OutboxProcessor in outbox.processor.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-06]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
   - Tests first: TC-PLT01-006-S02; unit test outbox.processor.spec.ts beside the class
   - Files: backend/apps/background-worker/src/processors/outbox.processor.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/background-worker/src/processors/outbox.processor.ts
   - Depends on: ST-PLT01-006-BE-04 (OutboxEntryRepository.claimBatch); ST-PLT01-006-BE-05 (OutboxDispatcher.dispatch); ST-PLT01-016-BE-04 (RetryPolicy.nextDelay)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutboxProcessor built in apps/background-worker/src/processors/outbox.processor.ts with its spec (8 tests green, TC-PLT01-006-S02 unit part); batch size and lease come from the caller (configuration); @status built; gate in test-results/security/task33-security-gate.md
 
 - [x] Task 34: Build ActionFailedException in action-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-07]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01 (AC-SEC-PLT-25)
