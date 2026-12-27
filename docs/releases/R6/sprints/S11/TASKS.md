@@ -164,12 +164,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: Contract, database.ts, in-memory stand-in and index.ts, as ST-CUS07-001-BE-06.
   - Completed: 2026-12-28 - CertificateFileRepository built: find, insertPending (a second insert gives the first), markReady and markFailed by one conditional update, a ready file never changes; contract, database (SQL text with bindings, tenant first), in-memory stand-in and index (14 tests); red run first in jest/task18-certificate-file-repository-red.log; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build CertificateStoreAdapter in certificate-store.adapter.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-07]
+- [x] Task 19: Build CertificateStoreAdapter in certificate-store.adapter.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-07]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS07-001.
   - Files: source-code/backend/libs/certificates/src/adapters/certificate-store.adapter.ts; spec source-code/backend/libs/certificates/src/adapters/certificate-store.adapter.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/adapters/certificate-store.adapter.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateStoreAdapter built: findPage (no signed code or mobile number), findOne, countByStatus and markRevoked over the repository, a revoke follows the step table, another tenant's id is not found (7 tests); red run first in jest/task19-certificate-store-adapter-red.log; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build SerialNumberService in serial-number.service.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-12]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
