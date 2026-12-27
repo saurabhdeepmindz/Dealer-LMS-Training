@@ -298,13 +298,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - OtpBoxes built: six numeric boxes as in HF-CUS-04 (main, expired, too many wrong); typing moves on, backspace goes back, paste keeps digits and fills; Hindi labels (21 tests green); red run first in jest/task34-otp-boxes-red.log; gate in test-results/security/task34-security-gate.md
 
-- [ ] Task 35: Build ResendLink in ResendLink.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-04]
+- [x] Task 35: Build ResendLink in ResendLink.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-04]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
   - Tests first: unit test resend-link.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)
   - Files: source-code/frontend/src/features/auth/components/ResendLink/ResendLink.tsx; spec source-code/frontend/tests/unit/cus01/resend-link.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/ResendLink/ResendLink.tsx
   - HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - ResendLink built: countdown from resendAfterSeconds, not tappable until zero, one call per tap, restart on sent, hourly wait message in minutes; useCountdown no longer starts a timer while drawing on the server (20 tests green); red run first in jest/task35-resend-link-red.log; gate in test-results/security/task35-security-gate.md
 
 - [ ] Task 36: Build ConsentApi in consent.service.ts (write the test first, then the code) (P0)  [ST-CUS01-009-FE-06]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)

@@ -86,15 +86,16 @@ export class Countdown {
  */
 export function useCountdown(seconds: number, scheduler?: Scheduler): { remaining: number; restart: (seconds: number) => void } {
   const countdown = useRef<Countdown | null>(null);
+  const started = useRef(false);
   countdown.current ??= new Countdown(scheduler);
   const c = countdown.current;
-  if (c.remaining() === 0 && seconds > 0 && typeof window === 'undefined') c.start(seconds);
   useEffect(() => {
-    if (typeof window !== 'undefined' || c.remaining() === 0) c.start(seconds);
+    c.start(seconds);
+    started.current = true;
     return () => c.stop();
-    // the countdown starts once for the seconds given; restart is called by the screen
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [seconds]);
-  const remaining = useSyncExternalStore(c.subscribe, () => c.remaining(), () => c.remaining());
+  }, [c, seconds]);
+  const left = useSyncExternalStore(c.subscribe, () => c.remaining(), () => c.remaining());
+  // Before the timer has started (the first draw, also on the server) the seconds given are shown, and no timer is made while drawing.
+  const remaining = started.current ? left : seconds;
   return { remaining, restart: (s: number) => c.start(s) };
 }
