@@ -23,12 +23,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ProfileNotFoundException built: standard 404 PROFILE_NOT_FOUND, fixed message, cause kept for the log only (3 tests); red run first in jest/task1-profile-not-found-exception-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build CustomerProfileService in customer-profile.service.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-04]
+- [x] Task 2: Build CustomerProfileService in customer-profile.service.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-04]
   - Story / criterion: US-CUS01-006 / AC-US-CUS01-006-01
   - Tests first: TC-CUS01-006-J01; unit test customer-profile.service.spec.ts beside the class (one case per step and one per refusal: tenant from TenantContext, customer from the caller id, ProfileNotFoundException if none, a repeat of the same value has no second effect, the next sign-in reads the new language)
   - Files: source-code/backend/libs/identity/src/services/customer-profile.service.ts; spec source-code/backend/libs/identity/src/services/customer-profile.service.spec.ts; export in source-code/backend/libs/identity/src/index.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/customer-profile.service.ts
   - Acceptance: Every test of this card passes (TC-CUS01-006-J01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerProfileService built with 9 tests (tenant from the context, caller from the token, 404, repeat changes nothing, 422 for another language, race re-read); exported from the identity library; red run first in jest/task2-customer-profile-service-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build ProfileLanguageDto in profile-language.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-02]
   - Story / criterion: US-CUS01-006 / supporting (no criterion of its own)
