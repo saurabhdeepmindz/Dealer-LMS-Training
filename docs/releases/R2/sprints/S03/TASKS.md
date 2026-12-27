@@ -659,13 +659,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-50), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AuditChainVerifier built in libs/audit/src/services/audit-chain-verifier.service.ts with its spec (11 tests green, TC-PLT01-012-S01 unit part); finds a changed or removed entry (middle, first) and reports the first bad one; known limit logged: removing only the newest entries is not seen by the chain alone; @status built; gate in test-results/security/task72-security-gate.md
 
-- [ ] Task 73: Build CreateAuditEntryMigration in YYYYMMDDHHmm_create_audit_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-012-BE-10]
+- [x] Task 73: Build CreateAuditEntryMigration in YYYYMMDDHHmm_create_audit_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-012-BE-10]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01, AC-US-PLT01-012-02 (AC-SEC-PLT-50, AC-SEC-PLT-55)
   - Tests first: TC-PLT01-012-S01, TC-PLT01-012-S02; unit test YYYYMMDDHHmm_create_audit_entry.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first
   - Files: backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts
   - Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-012-S01, TC-PLT01-012-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CreateAuditEntryMigration built in migrations/YYYYMMDDHHmm_create_audit_entry.ts with its spec (7 tests green, TC-PLT01-012-S01/S02 unit part); append only by trigger (update, delete, truncate refused), unforkable chain (unique tenant + previous hash), tenant row-level policy; SQL checked as text, no database run; S01-S02 of story 012 are real and green (2 tests, log security/plt01-012-S01-S02-green.log); @status built; gate in test-results/security/task73-security-gate.md
 
 
 ## Regression and close
