@@ -13,3 +13,4 @@
  */
 export { Credential } from './models/credential.model.js';
 export type { CredentialAlgorithm, CredentialKind, CredentialRow } from './models/credential.model.js';
+export { CredentialRepository, DatabaseCredentialRepository, InMemoryCredentialRepository } from './repositories/credential/index.js';

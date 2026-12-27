@@ -385,12 +385,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - Credential built in libs/identity/src/models/credential.model.ts with its spec (8 tests green, TC-PLT01-008-S01 unit part); refuses any stored value that is not an argon2id or keyed token hash; toJSON hides the hash; @status built; gate in test-results/security/task42-security-gate.md
 
-- [ ] Task 43: Build CredentialRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-07]
+- [x] Task 43: Build CredentialRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-07]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)
   - Tests first: TC-PLT01-008-S01; unit test contract.spec.ts beside the class
   - Files: backend/libs/identity/src/repositories/credential/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/credential/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CredentialRepository folder built in libs/identity/src/repositories/credential (contract, database, index, in-memory fake; 10 tests green, TC-PLT01-008-S01 unit part); allow-list entry removed; @status built; gate in test-results/security/task43-security-gate.md
 
 - [x] Task 44: Build HashingFailedException in hashing-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-08]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)
