@@ -30,3 +30,5 @@ export type { IdempotencyRow } from './models/idempotency-record.model.js';
 export { IdempotencyRecordRepository, DatabaseIdempotencyRecordRepository, InMemoryIdempotencyRecordRepository } from './repositories/idempotency-record/index.js';
 export { IdempotencyInterceptor } from './interceptors/idempotency.interceptor.js';
 export type { IdempotencyOptions, ResultBodyStore } from './interceptors/idempotency.interceptor.js';
+export { AccessTokenService } from './services/access-token.service.js';
+export type { AccessClaims, AccessTokenInput, AccessTokenSettings, SigningKeyProvider } from './services/access-token.service.js';

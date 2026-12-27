@@ -431,13 +431,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-010-sessions.security.spec.ts; all fail with 'not built' (red); log in test-results/security/task47-placeholders-red.log
 
-- [ ] Task 48: Build AccessTokenService in access-token.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-01]
+- [x] Task 48: Build AccessTokenService in access-token.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-01]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)
   - Tests first: TC-PLT01-010-S01; unit test access-token.service.spec.ts beside the class
   - Files: backend/libs/core/src/services/access-token.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/access-token.service.ts
   - Security: A07 · AC-SEC-PLT-41 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S01
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-41), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AccessTokenService built in libs/core/src/services/access-token.service.ts with its spec (10 tests green, TC-PLT01-010-S01 unit part); signed token made with node:crypto HMAC-SHA256 (no jwt package added); audience-bound; every refusal is SessionExpiredException; @status built; gate in test-results/security/task48-security-gate.md
 
 - [ ] Task 49: Build SessionService in session.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-02]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-02 (AC-SEC-PLT-41, AC-SEC-PLT-43)
