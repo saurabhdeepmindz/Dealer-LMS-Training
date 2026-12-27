@@ -28,8 +28,8 @@ const EXAMPLE = Object.fromEntries(
 const PROD: Record<string, string> = {
   ...EXAMPLE,
   APP_ENV: 'production',
-  DATABASE_URL: 'postgresql://svc_lms:Zr7-vQ2m-long-random@db.internal:5432/lms',
-  CACHE_URL: 'rediss://cache.internal:6379',
+  DATABASE_URL: 'postgresql://svc_lms:Zr7-vQ2m-long-random@db.example.test:5432/lms',
+  CACHE_URL: 'rediss://cache.example.test:6379',
   PUBLIC_BASE_URL: 'https://lms.example.test',
   DOCS_ENABLED: 'false',
   DEBUG_ENABLED: 'false',
@@ -95,13 +95,13 @@ describe('StartupCheck.run', () => {
   });
 
   it.each([
-    'postgresql://postgres:postgres@db.internal:5432/lms',
-    'postgresql://admin:admin@db.internal:5432/lms',
-    'postgresql://svc:changeme@db.internal:5432/lms',
-    'postgresql://svc:Password@db.internal:5432/lms',
-    'postgresql://svc@db.internal:5432/lms',
-    'postgresql://svc:@db.internal:5432/lms',
-    'postgresql://root:Zr7-vQ2m-long-random@db.internal:5432/lms',
+    'postgresql://postgres:postgres@db.example.test:5432/lms',
+    'postgresql://admin:admin@db.example.test:5432/lms',
+    'postgresql://svc:changeme@db.example.test:5432/lms',
+    'postgresql://svc:Password@db.example.test:5432/lms',
+    'postgresql://svc@db.example.test:5432/lms',
+    'postgresql://svc:@db.example.test:5432/lms',
+    'postgresql://root:Zr7-vQ2m-long-random@db.example.test:5432/lms',
   ])('TC-PLT01-014-S03 refuses production with a default or empty database credential: %s', (url) => {
     const e = refusal({ ...PROD, DATABASE_URL: url });
     expect(e.setting).toBe('DATABASE_URL');
@@ -113,7 +113,7 @@ describe('StartupCheck.run', () => {
   });
 
   it.each([
-    ['CACHE_URL', 'redis://cache.internal:6379'],
+    ['CACHE_URL', 'redis://cache.example.test:6379'],
     ['PUBLIC_BASE_URL', 'http://lms.example.test'],
     ['SEC_COOKIE_SECURE', 'false'],
   ])('TC-PLT01-014-S03 refuses production with plain transport: %s = %s', (name, value) => {

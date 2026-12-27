@@ -27,8 +27,8 @@ const LOCAL = {
 };
 const PROD = {
   APP_ENV: 'production',
-  DATABASE_URL: 'postgresql://svc:long-random-value@db.internal:5432/lms',
-  CACHE_URL: 'rediss://cache.internal:6379',
+  DATABASE_URL: 'postgresql://svc:long-random-value@db.example.test:5432/lms',
+  CACHE_URL: 'rediss://cache.example.test:6379',
   PUBLIC_BASE_URL: 'https://lms.example.test',
   DOCS_ENABLED: 'false',
   DEBUG_ENABLED: 'false',
@@ -93,7 +93,7 @@ describe('EnvSchema.parse', () => {
   it.each([
     ['APP_ENV', 'prod'],
     ['DATABASE_URL', 'not a url'],
-    ['DATABASE_URL', 'http://db.internal/lms'],
+    ['DATABASE_URL', 'http://db.example.test/lms'],
     ['CACHE_URL', 'http://cache'],
     ['PUBLIC_BASE_URL', 'ftp://x'],
     ['DOCS_ENABLED', 'yes'],
