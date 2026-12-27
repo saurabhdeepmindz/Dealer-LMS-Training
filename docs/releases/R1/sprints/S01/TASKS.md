@@ -100,7 +100,7 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-013-alerting.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task11-placeholders-red.log.
-- [ ] Task 12: Build SecurityEventEmitter in security-event-emitter.service.ts (write the test first, then the code) (P0)  [ST-PLT01-013-BE-01]
+- [x] Task 12: Build SecurityEventEmitter in security-event-emitter.service.ts (write the test first, then the code) (P0)  [ST-PLT01-013-BE-01]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
   - Tests first: TC-PLT01-013-S01 · security-event-emitter.service.spec.ts
   - Files: backend/libs/observability/src/services/security-event-emitter.service.ts (new file)
@@ -108,6 +108,7 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Security: A09 · AC-SEC-PLT-57 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S01
   - Depends on: ST-PLT01-011-BE-03 (MaskedLogger.warn)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-57), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecurityEventEmitter built with its spec (5 tests green, libs/observability 10 green); @status built, @owasp A09 AC-SEC-PLT-57 in class block; exported from the library index; gate in test-results/security/task12-security-gate.md
 - [ ] Task 13: Build LogStoreConfig in log-store.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-01]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-02 (AC-SEC-PLT-58)
   - Tests first: TC-PLT01-013-S02

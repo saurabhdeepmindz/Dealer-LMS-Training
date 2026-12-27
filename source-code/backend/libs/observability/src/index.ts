@@ -13,3 +13,5 @@
  */
 export { MaskedLogger } from './services/masked-logger.service.js';
 export type { LogLevel, LogSink } from './services/masked-logger.service.js';
+export { SECURITY_EVENT_MARKER, SecurityEventEmitter } from './services/security-event-emitter.service.js';
+export type { SecurityEventDetail } from './services/security-event-emitter.service.js';
