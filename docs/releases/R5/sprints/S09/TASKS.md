@@ -215,13 +215,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-004-J01, TC-CUS02-004-J02, TC-CUS02-004-J03, TC-CUS02-004-S02, TC-CUS02-004-S03). The security test TC-CUS02-004-S02 of AC-SEC-CUS-02-X-02 passes, and `@owasp A01 AC-SEC-CUS-02-X-02` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS02-004-S03 of AC-SEC-CUS-20-02 passes, and `@owasp A01 AC-SEC-CUS-20-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - progress read service
 
-- [ ] Task 25: Build ProgressTransformer in progress.transformer.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-02]
+- [x] Task 25: Build ProgressTransformer in progress.transformer.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-02]
   - Story / criterion: US-CUS02-004 / AC-US-CUS02-004-07
   - Tests first: Cases TC-CUS02-004-S04. Unit test: the answer holds only the fields of the contract; a secret or personal field in the input never comes out.
   - Files: source-code/backend/apps/customer-api/src/transformer/progress.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/progress.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/apps/customer-api/src/transformer/progress.transformer.ts
   - Security: A02 · AC-SEC-CUS-02-X-05 · reuse NoStoreInterceptor.intercept · test TC-CUS02-004-S04
   - Acceptance: Every test of this card passes (TC-CUS02-004-S04). The security test TC-CUS02-004-S04 of AC-SEC-CUS-02-X-05 passes, and `@owasp A02 AC-SEC-CUS-02-X-05` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - progress answer transformer
 
 - [ ] Task 26: Build ProgressController in progress.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-004-BE-01]
   - Story / criterion: US-CUS02-004 / AC-US-CUS02-004-01, AC-US-CUS02-004-02, AC-US-CUS02-004-03, AC-US-CUS02-004-04
