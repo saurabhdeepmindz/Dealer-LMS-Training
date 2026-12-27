@@ -95,13 +95,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - InMemoryTenantSettings built (lookFor, sessionTimes, retentionDays, seed); red run first in jest/task10-in-memory-tenant-settings-red.log; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build EntryResolver in entry-resolver.service.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-04]
+- [x] Task 11: Build EntryResolver in entry-resolver.service.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-04]
   - Story / criterion: US-CUS01-001 / AC-US-CUS01-001-01, AC-US-CUS01-001-02, AC-US-CUS01-001-03, AC-US-CUS01-001-05
   - Tests first: TC-CUS01-001-J01, TC-CUS01-001-J02, TC-CUS01-001-J03, TC-CUS01-001-S02; unit test entry-resolver.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/entry-resolver.service.ts; spec source-code/backend/libs/identity/src/services/entry-resolver.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/entry-resolver.service.ts
   - Security: A01 · AC-SEC-CUS-01-02 · reuse HmacSigner.verify · test TC-CUS01-001-S02
   - Acceptance: Every test of this card passes (TC-CUS01-001-J01, TC-CUS01-001-J02, TC-CUS01-001-J03, TC-CUS01-001-S02). The security test TC-CUS01-001-S02 of AC-SEC-CUS-01-02 passes, and `@owasp A01 AC-SEC-CUS-01-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - EntryResolver built with 11 tests: look, dealer name and state, kiosk registered once, DEALER_INACTIVE, standard 404 for a bad token (TC-CUS01-001-J01 to J03, S02 unit part); red run first in jest/task11-entry-resolver-red.log; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build EntryQueryDto in entry-query.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-02]
   - Story / criterion: US-CUS01-001 / AC-US-CUS01-001-06
