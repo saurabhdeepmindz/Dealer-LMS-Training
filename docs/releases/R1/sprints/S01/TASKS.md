@@ -29,13 +29,14 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - constant built with its spec (3 tests green); @status built; security gate in test-results/security/task2-security-gate.md (Semgrep not run: needs vendored rules, L-38)
 
-- [ ] Task 3: Build LogMasker in log-masker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-02]
+- [x] Task 3: Build LogMasker in log-masker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-02]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10), AC-US-PLT01-011-04 (AC-SEC-PLT-56)
   - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S04 · log-masker.service.spec.ts
   - Files: backend/libs/common/src/services/log-masker.service.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/log-masker.service.ts
   - Security: A09 · AC-SEC-PLT-56 · new (built in this story; no platform class to reuse) · test TC-PLT01-011-S04
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-56), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - LogMasker built with its spec (7 tests green, S01 and S04 unit parts); @status built; gate in test-results/security/task3-security-gate.md (Semgrep not run, L-38)
 - [ ] Task 4: Build MaskedLogger in masked-logger.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-03]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10), AC-US-PLT01-011-04 (AC-SEC-PLT-56)
   - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S04 · masked-logger.service.spec.ts
