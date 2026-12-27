@@ -1,41 +1,38 @@
-/**
- * @lld EPIC-CUS-01 v0.1
- * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
- * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/ports/text-message.port.ts
- * @lld-synced v0.1
- * @status pseudo
- * @subtask ST-CUS01-011-BE-02
- * @story US-CUS01-011
- * @contract none
- * @slice 11  @action new  @kind port
- */
+/** One text message to send. `to` is the ten digit number of the person (the adapter adds the country code); `text` is the plain text. */
+export interface TextMessageRequest {
+  readonly tenantId: string;
+  readonly to: string;
+  readonly text: string;
+}
+
+/** What the provider gave back; only a reference. Never the provider's own text. */
+export interface TextMessageReceipt {
+  readonly reference: string;
+}
 
 /**
- * Class RTM: ST-CUS01-011-BE-02 | US-CUS01-011 | none | criteria none of its own (platform controls apply)
- * @class TextMessagePort
- * In plain words: A named door to something another epic builds. This epic only calls it; the owner epic gives the real class later. Others use it: Implemented by the connector adapter of EPIC-INT-02; every text message of the platform goes through it.
- * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * TextMessagePort: isConfigured, send. The one way every text message of the platform leaves.
+ * In plain words: `isConfigured(tenantId)` says whether the tenant has a working text message connector (choice, settings and key
+ * present); it never says more. `send(request)` sends one message through the connector of the tenant and gives a reference; the
+ * adapter reads the tenant's settings and keys from the secret service only (never from a repository, a log or a response), calls the
+ * provider through the platform outside-call client (time limit, retry with growing waits, breaker) and fails with
+ * ProviderFailedException, with no provider text. It is implemented by the connector adapter of EPIC-INT-02; until then the stand-in
+ * InMemoryTextMessage answers the same way.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-011 | workflow none | frd FR-009.2 | contract none | subtask ST-CUS01-011-BE-02
+ * @story    US-CUS01-011
+ * @subtask  ST-CUS01-011-BE-02
+ * @contract none
+ * @owasp A05 AC-SEC-CUS-01-X-01
+ * @dependencies none
  */
 export interface TextMessagePort {
+  isConfigured(tenantId: string): Promise<boolean>;
+  send(request: TextMessageRequest): Promise<TextMessageReceipt>;
+}
 
-  /**
-   * @story US-CUS01-011  @contract none  @subtask ST-CUS01-011-BE-02
-   * In plain words: contract of isConfigured: input, answer and refusals as in the register of LLD section 3 (Implemented by the connector adapter of EPIC-INT-02; every text message of the platform goes ...
-   * @dependencies none
-   */
-  // TODO: Contract of isConfigured: input, answer and refusals as in the register of LLD section 3
-  //       (Implemented by the connector adapter of EPIC-INT-02; every text message of the platform goes
-  //       through it.).
-  isConfigured(): unknown;
-
-  /**
-   * @story US-CUS01-011  @contract none  @subtask ST-CUS01-011-BE-02
-   * In plain words: contract of send: input, answer and refusals as in the register of LLD section 3 (Implemented by the connector adapter of EPIC-INT-02; every text message of the platform goes through it.).
-   * @dependencies none
-   */
-  // TODO: Contract of send: input, answer and refusals as in the register of LLD section 3
-  //       (Implemented by the connector adapter of EPIC-INT-02; every text message of the platform goes
-  //       through it.).
-  send(): unknown;
+/** True for an object that has both methods of the port (used by the contract test and by wiring checks). */
+export function isTextMessagePort(value: unknown): value is TextMessagePort {
+  const v = value as Partial<TextMessagePort> | null;
+  return typeof v === 'object' && v !== null && typeof v.isConfigured === 'function' && typeof v.send === 'function';
 }

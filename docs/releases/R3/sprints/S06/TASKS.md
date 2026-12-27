@@ -618,12 +618,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ProviderFailedException built with 3 tests; red run first in jest/task73-provider-failed-red.log; gate in test-results/security/task73-security-gate.md
 
-- [ ] Task 74: Build TextMessagePort in text-message.port.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-02]
+- [x] Task 74: Build TextMessagePort in text-message.port.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-02]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
   - Tests first: unit test text-message.port.spec.ts beside the class
   - Files: source-code/backend/libs/messaging/src/ports/text-message.port.ts; spec source-code/backend/libs/messaging/src/ports/text-message.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/ports/text-message.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - TextMessagePort built with 3 tests; red run first in jest/task74-text-message-port-red.log; gate in test-results/security/task74-security-gate.md
 
 - [ ] Task 75: Build OneTimeCodeService in one-time-code.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-04]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-01, AC-US-CUS01-004-02, AC-US-CUS01-004-03, AC-US-CUS01-004-04, AC-US-CUS01-004-05
