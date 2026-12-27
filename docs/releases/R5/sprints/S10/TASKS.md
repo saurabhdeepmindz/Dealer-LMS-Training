@@ -154,7 +154,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 15 tests green; cb classes added to customer.css; red run first in jest/task16-state-message-red.log; gate in test-results/security/task16-security-gate.md
 
-- [ ] Task 17: Build DeviceDataCleaner in device-data-cleaner.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-03]
+- [x] Task 17: Build DeviceDataCleaner in device-data-cleaner.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-03]
   - Story / criterion: US-CUS02-009 / AC-US-CUS02-009-07
   - Tests first: Cases TC-CUS02-009-S01. Unit test (Vitest): the helper does what its pseudo-code says.
   - Files: source-code/frontend/src/features/auth/utils/device-data-cleaner.ts; spec source-code/frontend/tests/unit/cus02/device-data-cleaner.spec.ts
@@ -162,6 +162,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-22-session-ended.html; UX-CUS-22-main, UX-CUS-22-kiosk-with-automatic-return, UX-CUS-22-phone-with-a-come-back-any-time-line); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Security: A02 · AC-SEC-CUS-22-01 · new control (built here) · test TC-CUS02-009-S01
   - Acceptance: Every test of this card passes (TC-CUS02-009-S01). The security test TC-CUS02-009-S01 of AC-SEC-CUS-22-01 passes, and `@owasp A02 AC-SEC-CUS-22-01` is in the class block of the pseudo-code; the class is not marked built before. The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 10 tests green; red run first in jest/task17-device-data-cleaner-red.log; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build ProgressApi in progress.service.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-04]
   - Story / criterion: US-CUS02-011 / supporting (no criterion of its own)

@@ -3,35 +3,93 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/features/auth/utils/device-data-cleaner.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS02-009-FE-03
  * @story US-CUS02-009
  * @contract none
  * @slice 9  @action new  @kind lib
  * @hf HF-CUS-22-session-ended.html  (states: main, kiosk-with-automatic-return, phone-with-a-come-back-any-time-line)
  */
+import { sessionStore } from '@/store/session.store';
+import { registrationDraftStore } from '@/store/registration-draft.store';
+import { ROUTES } from '@/constants/addressMap';
+
+/** What is kept on purpose: the language the customer chose. The encrypted offline queue is in the database, not in these stores. */
+const KEEP = ['cx-language', 'cx-offline-queue'];
+
+interface Bag {
+  readonly length: number;
+  key(index: number): string | null;
+  removeItem(key: string): void;
+}
+
+export interface CleanerParts {
+  readonly session: { clear(): void };
+  readonly draft: { clear(): void };
+  readonly queryCache?: { clear(): void };
+  readonly local?: Bag;
+  /** Session storage of the tab. */
+  readonly session2?: Bag;
+  readonly caches?: { keys(): Promise<string[]>; delete(name: string): Promise<boolean> };
+  readonly history?: { replaceState(state: unknown, title: string, url: string): void };
+  readonly entryPath: string;
+}
+
+function browserParts(): CleanerParts {
+  const w = typeof window === 'undefined' ? undefined : window;
+  return {
+    session: sessionStore,
+    draft: registrationDraftStore,
+    local: w?.localStorage,
+    session2: w?.sessionStorage,
+    caches: typeof caches === 'undefined' ? undefined : caches,
+    history: w?.history,
+    entryPath: ROUTES.welcome,
+  };
+}
+
+function emptyBag(bag: Bag | undefined, keep: readonly string[]): void {
+  if (!bag) return;
+  const names: string[] = [];
+  for (let i = 0; i < bag.length; i += 1) {
+    const k = bag.key(i);
+    if (k !== null && !keep.includes(k)) names.push(k);
+  }
+  names.forEach((k) => bag.removeItem(k));
+}
 
 /**
  * Class RTM: ST-CUS02-009-FE-03 | US-CUS02-009 | none | criteria AC-SEC-CUS-22-01
  * @class DeviceDataCleaner
  * @owasp A02 AC-SEC-CUS-22-01
  * Control (A02): After a session end name, number and scores are removed from the screen, browser storage and cache and the page is not stored [New (front end)]
- * In plain words: A small shared helper of the front end. Others use it: Call clear() on every session end; it keeps only the offline answer queue.
+ * In plain words: Call clear() on every session end; it removes the customer's details from the device and keeps only the language and the encrypted offline queue.
  * @dependencies SessionStore.clear (other epic or framework); RegistrationDraftStore.clear (other epic or framework)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class DeviceDataCleaner {
+  constructor(private readonly parts: CleanerParts = browserParts()) {}
 
-  /**
-   * @story US-CUS02-009  @contract none  @subtask ST-CUS02-009-FE-03
-   * In plain words: remove personal details (name, number, scores) from the screen, from browser storage and from the cache: reset every store (SessionStore, RegistrationDraftStore, LanguageStore keeps only ...
-   * @dependencies SessionStore.clear (other epic or framework); RegistrationDraftStore.clear (other epic or framework)
-   */
-  clear(): void {
-    // TODO: Remove personal details (name, number, scores) from the screen, from browser storage and
-    //       from the cache: reset every store (SessionStore, RegistrationDraftStore, LanguageStore keeps
-    //       only the language), clear the TanStack query cache, local and session storage, and cache
-    //       storage; keep only the encrypted offline queue. Replace the history entry so that Back shows no
-    //       earlier signed-in screen.
+  /** Every step runs even if an earlier one failed; the result names the steps that failed (no detail of the customer in it). */
+  async clear(): Promise<{ failed: string[] }> {
+    const p = this.parts;
+    const failed: string[] = [];
+    const step = async (name: string, fn: () => unknown): Promise<void> => {
+      try {
+        await fn();
+      } catch {
+        failed.push(name);
+      }
+    };
+    await step('session', () => p.session.clear());
+    await step('draft', () => p.draft.clear());
+    await step('queryCache', () => p.queryCache?.clear());
+    await step('local', () => emptyBag(p.local, KEEP));
+    await step('sessionStorage', () => emptyBag(p.session2, []));
+    await step('cacheStorage', async () => {
+      if (p.caches) for (const name of await p.caches.keys()) await p.caches.delete(name);
+    });
+    await step('history', () => p.history?.replaceState(null, '', p.entryPath));
+    return { failed };
   }
 }
