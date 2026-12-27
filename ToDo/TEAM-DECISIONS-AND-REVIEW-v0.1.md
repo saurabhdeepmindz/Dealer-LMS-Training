@@ -2,7 +2,7 @@
 
 Written for: the Deepmindz delivery lead and the customer's programme owner. Each decision has our recommendation; the team marks Accepted or Changed. The same list, with columns for the answer, is in `TEAM-DECISIONS-AND-REVIEW-v0.1.xlsx`; all open points of the 23 epics are in its third sheet.
 
-Counts: 37 + 37 key decisions, 7 review points, 238 epic open points.
+Counts: 37 + 38 key decisions, 7 review points, 238 epic open points.
 
 ## Key decisions
 
@@ -82,6 +82,7 @@ Counts: 37 + 37 key decisions, 7 review points, 238 epic open points.
 | L-35 | Module plan | Rules of the module checklist | Needs/Gives direction (later-built module needs the earlier one); 121 hand-overs with only a prose target are not in any dependency pair; 122 hand-overs have no IT id; one regression release per module while admin screens come in phase 2; performance suite wanted before S43?; module state per module, not per phase (should admin APIs and admin screens be tracked as separate completion states?). | Accept the direction; map the 121 in the next matrix issue; issue IT ids for the 122 before the release gate; regression per phase (customer, admin APIs, admin screens); track API and screens completion separately; no performance suite until S43. | Deepmindz architect | S27, release plan |
 | L-36 | Release plan | Foundation is wider than the owner list; oversize sprints; where PLT01-015 and 017 go; order of the rest of PLT-02 | Card dependencies force 15 PLT-01 stories plus PLT02-003 (162 cards, S01 to S05) before CUS-01; seven groups of stories that call each other give sprints of 40 to 98 cards (S03 67, S06 75, S08 47, S11 40, S17 46, S57 98); CUS-01 LLD says CUS-01 does not use the tenant resolver (P-7). | Accept the wider foundation (no stand-ins); accept longer sprints for the indivisible groups or re-cut those stories later; move PLT01-015 (build pipeline gates) into R1; keep PLT01-017 later; keep the rest of PLT-02 after the customer epics unless operations needs it earlier. | Owner and Deepmindz architect | S28 |
 | L-37 | Release plan | Task count per sprint and test result folder naming | The README says at most 10 tasks per sprint but the skill writes one task per sub-task (S01 has 29); the project runs Vitest, the skill folder is called jest; copy_pseudo.py copies only code suffixes (terraform, runbook and script items are written from the cards). | Keep one task per sub-task; keep the jest folder name for Vitest results; leave non-code pseudo-code to the cards. | Deepmindz architect | S28 |
+| L-38 | Build tooling | Semgrep cannot run offline with metrics off | semgrep --config auto needs the rule download and metrics on; the build rule says no data leaves the project. | Vendor a rule set in the repository (for example the project rules plus a copy of a reviewed public rule pack) and run semgrep --config <folder>; until then the gate records Semgrep as not run. | Deepmindz architect | S29, CI/CD |
 
 ## Review points
 
@@ -99,4 +100,4 @@ Counts: 37 + 37 key decisions, 7 review points, 238 epic open points.
 
 All 238 open points of the 23 epics (Appendix B of each epic), with the recommendation written in the epic, are in the third sheet of the workbook.
 
-The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-37 come from them.
+The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-38 come from them.

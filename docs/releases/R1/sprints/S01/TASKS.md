@@ -21,12 +21,14 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-011-sensitive-values.security.spec.ts; all four fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until Tasks 2 to 25 build the story; the structure check still passes.
 
-- [ ] Task 2: Build SensitiveFieldList in sensitive-fields.constant.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-01]
+- [x] Task 2: Build SensitiveFieldList in sensitive-fields.constant.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-01]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10)
   - Tests first: TC-PLT01-011-S01 · sensitive-fields.constant.spec.ts
   - Files: backend/libs/common/src/constants/sensitive-fields.constant.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/constants/sensitive-fields.constant.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - constant built with its spec (3 tests green); @status built; security gate in test-results/security/task2-security-gate.md (Semgrep not run: needs vendored rules, L-38)
+
 - [ ] Task 3: Build LogMasker in log-masker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-02]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10), AC-US-PLT01-011-04 (AC-SEC-PLT-56)
   - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S04 · log-masker.service.spec.ts
