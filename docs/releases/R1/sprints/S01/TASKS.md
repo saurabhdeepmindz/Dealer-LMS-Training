@@ -200,12 +200,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Files: backend/libs/infrastructure/src/adapters/redis-cache.adapter.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/adapters/redis-cache.adapter.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
-- [ ] Task 25: Build RateLimitedException in rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-07]
+- [x] Task 25: Build RateLimitedException in rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-07]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01 · rate-limited.exception.spec.ts
   - Files: backend/libs/security/src/errors/rate-limited.exception.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/errors/rate-limited.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RateLimitedException built in libs/security/src/errors/rate-limited.exception.ts with its spec (5 tests green); @status built; done before Task 23 because RateLimiter throws it (decision log); gate in test-results/security/task25-security-gate.md
 - [ ] Task 26: Build CheckFailedException in check-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-08]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-02 (AC-SEC-PLT-24)
   - Tests first: TC-PLT01-007-S02 · check-failed.exception.spec.ts

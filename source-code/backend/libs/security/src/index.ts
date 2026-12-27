@@ -18,3 +18,5 @@ export { RequestLimitsPolicy } from './policies/request-limits.policy.js';
 export type { RequestLimits } from './policies/request-limits.policy.js';
 export { FailClosedRunner } from './services/fail-closed-runner.service.js';
 export type { CheckOutcome, FailClosedOptions, FailureReporter } from './services/fail-closed-runner.service.js';
+export { RateLimitedException } from './errors/rate-limited.exception.js';
+export type { RateLimitedDetail } from './errors/rate-limited.exception.js';
