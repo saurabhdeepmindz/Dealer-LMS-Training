@@ -1,31 +1,33 @@
-/**
- * @lld EPIC-CUS-01 v0.1
- * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
- * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/dealer-token.port.ts
- * @lld-synced v0.1
- * @status pseudo
- * @subtask ST-CUS01-001-BE-06
- * @story US-CUS01-001
- * @contract API-AUTH-09
- * @slice 1  @action new  @kind port
- */
+/** What a verified dealer token gives: the tenant, the dealer and, for a kiosk, the kiosk id. */
+export interface DealerTokenAnswer {
+  readonly tenantId: string;
+  readonly dealerId: string;
+  readonly dealerName: string;
+  /** False when the dealer is deactivated: the link still resolves, but no registration can start from it. */
+  readonly dealerActive: boolean;
+  readonly kioskId?: string;
+}
 
 /**
- * Class RTM: ST-CUS01-001-BE-06 | US-CUS01-001 | API-AUTH-09 | criteria none of its own (platform controls apply)
- * @class DealerTokenPort
- * In plain words: A named door to something another epic builds. This epic only calls it; the owner epic gives the real class later. Others use it: Implemented once by the dealer QR class of EPIC-TEN-02; returns tenant, dealer, kiosk id when present, or refuses.
+ * DealerTokenPort: verify. A named door to the dealer QR class of EPIC-TEN-02, which is not built yet.
+ * In plain words: gives the tenant and the dealer of a signed QR value, or null when the value is missing, changed or unknown. It never
+ * throws for a bad value and never returns data for one.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-001 | workflow none | frd FR-009.2 | contract API-AUTH-09 | subtask ST-CUS01-001-BE-06
+ * @story    US-CUS01-001
+ * @subtask  ST-CUS01-001-BE-06
+ * @contract API-AUTH-09
  * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export interface DealerTokenPort {
-
-  /**
-   * @story US-CUS01-001  @contract API-AUTH-09  @subtask ST-CUS01-001-BE-06
-   * In plain words: contract of verify: input, answer and refusals as in the register of LLD section 3 (Implemented once by the dealer QR class of EPIC-TEN-02; returns tenant, dealer, kiosk id when present, ...
-   * @dependencies none
-   */
-  // TODO: Contract of verify: input, answer and refusals as in the register of LLD section 3
-  //       (Implemented once by the dealer QR class of EPIC-TEN-02; returns tenant, dealer, kiosk id when
-  //       present, or refuses.).
-  verify(): unknown;
+  verify(token: string): Promise<DealerTokenAnswer | null>;
 }
+
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+
+/** The shape the port promises; the real class of EPIC-TEN-02 and the stand-in must both pass it. */
+export const isDealerTokenAnswer = (v: unknown): v is DealerTokenAnswer => {
+  if (typeof v !== 'object' || v === null) return false;
+  const a = v as Record<string, unknown>;
+  return text(a.tenantId) && text(a.dealerId) && text(a.dealerName) && typeof a.dealerActive === 'boolean' && (a.kioskId === undefined || text(a.kioskId));
+};

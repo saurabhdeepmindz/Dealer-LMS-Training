@@ -47,12 +47,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - InvalidDealerTokenException built: standard 403 INVALID_DEALER_TOKEN, fixed message, cause kept for the log only; red run first in jest/task4-invalid-dealer-token-exception-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build DealerTokenPort in dealer-token.port.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-06]
+- [x] Task 5: Build DealerTokenPort in dealer-token.port.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-06]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
   - Tests first: unit test dealer-token.port.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/ports/dealer-token.port.ts; spec source-code/backend/libs/identity/src/ports/dealer-token.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/dealer-token.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - DealerTokenPort built: the contract and a shape guard (the dealer QR class of the tenants epic is not built; stand-in in the next tasks); red run first in jest/task5-dealer-token-port-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build KioskRegistrationPort in kiosk-registration.port.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-08]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
