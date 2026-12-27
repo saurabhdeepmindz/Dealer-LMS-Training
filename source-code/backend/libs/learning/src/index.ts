@@ -13,3 +13,5 @@
  */
 export { Progress, PROGRESS_STATES } from './models/progress.model.js';
 export type { ProgressRow, ProgressState } from './models/progress.model.js';
+export { isStageRefresh, isStageStates } from './ports/stage-state.port.js';
+export type { NextStep, SavedStep, StageRefresh, StageRefreshInput, StageStateName, StageStatePort, StageStates, StageStatesInput, StageView } from './ports/stage-state.port.js';
