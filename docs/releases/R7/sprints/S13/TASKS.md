@@ -166,12 +166,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - VehicleModelSourcePort built; red run first in jest/task18-vehicle-model-source-port-red.log; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build InMemoryVehicleModelSource in vehicle-model-source.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-07]
+- [x] Task 19: Build InMemoryVehicleModelSource in vehicle-model-source.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-07]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in answers as the port says and can be told what to return (seed, failNext). No case id of its own: it carries US-CUS03-005.
   - Files: source-code/backend/libs/learning/src/ports/vehicle-model-source.fakes.ts; spec source-code/backend/libs/learning/src/ports/vehicle-model-source.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/ports/vehicle-model-source.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - InMemoryVehicleModelSource built; red run first in jest/task19-vehicle-model-source-fakes-red.log; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build VehicleModelCatalogue in vehicle-model-catalogue.service.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-05]
   - Story / criterion: US-CUS03-005 / see Tests first (criteria AC-US-CUS03-005-01 to 09 of the story, section 2 of PRD.md)
