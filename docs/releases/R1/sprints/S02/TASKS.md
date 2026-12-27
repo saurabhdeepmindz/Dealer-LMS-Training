@@ -134,12 +134,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AddressAllowList built in libs/messaging/src/policies/address-allow-list.policy.ts with its spec (22 tests green, TC-PLT01-016-S01 unit part); @status built; gate in test-results/security/task14-security-gate.md
 
-- [ ] Task 15: Build OutsideAddresses in outside-addresses.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-03]
+- [x] Task 15: Build OutsideAddresses in outside-addresses.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-03]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-01 (AC-SEC-PLT-60)
   - Tests first: TC-PLT01-016-S01 · outside-addresses.spec.ts
   - Files: backend/config/outside-addresses.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/config/outside-addresses.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutsideAddresses built in config/outside-addresses.ts with its spec (3 tests green, TC-PLT01-016-S01); @status built; gate in test-results/security/task15-security-gate.md
 
 - [ ] Task 16: Build RetryPolicy in retry.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-04]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-03 (AC-SEC-PLT-62)
