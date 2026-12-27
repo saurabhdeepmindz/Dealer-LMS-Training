@@ -1,0 +1,53 @@
+# Release R5
+
+**Version 0.1** · 27 Dec 2026 · Draft, sprint S09 in build · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+
+[TOC]
+
+## 1. Scope
+
+R5 builds the session part of the second customer epic, EPIC-CUS-02 (session, menu and system states). S09 builds four back-end stories: the session read with the idle times, the session end, the idle time-out with token renewal, and the progress read. S10 adds the progress save and removal (back end) and the three screen stories (session ended, error and empty states, offline answers). R5 has three screens (release plan section 5.1), so a client UAT week follows it. Only S09 is planned and built here; S10 is listed from the plan and has no papers yet.
+
+| Sprint | Stories | Epic | Cards | Status |
+|---|---|---|---|---|
+| S09 | US-CUS02-001, US-CUS02-002, US-CUS02-003, US-CUS02-004 | EPIC-CUS-02 | 27 | in build (`sprints/S09/PRD.md`, `TASKS.md`: 29 tasks, `DECISIONS-LOG.md`) |
+| S10 | US-CUS02-005, US-CUS02-006, US-CUS02-009, US-CUS02-010, US-CUS02-011 | EPIC-CUS-02 | 24 (plan) | not planned yet; its `/prd` run comes after S09 passes the owner's checks |
+
+## 2. Stories, sub-tasks and sprint
+
+| Story | Sub-tasks (cards) | Sprint |
+|---|---|---|
+| US-CUS02-001 Platform tells the screen who is signed in and the idle times | 001-BE-01 to 001-BE-06 | S09 |
+| US-CUS02-002 Platform ends the session and saves progress first | 002-BE-01 to 002-BE-02 | S09 |
+| US-CUS02-003 Platform ends a quiet session on its own and renews the token | 003-BE-01 to 003-BE-06 | S09 |
+| US-CUS02-004 Platform returns my progress, scores and rewards on any device | 004-BE-01 to 004-BE-13 | S09 |
+| US-CUS02-005 Platform saves progress after every step | 7 back-end cards (plan) | S10 |
+| US-CUS02-006 Platform removes progress after the tenant's retention period | 3 back-end cards (plan) | S10 |
+| US-CUS02-009 Customer sees that the session has ended and nothing is left on the screen | 5 front-end cards (plan) | S10 |
+| US-CUS02-010 Customer sees a clear message for every error, offline, empty and slow state | 5 front-end cards (plan) | S10 |
+| US-CUS02-011 Customer's answers are kept when offline and sent when the connection returns | 4 front-end cards (plan) | S10 |
+
+## 3. Client UAT
+
+R5 has three screens (S10). The client UAT week follows S10. Date: to be set at sprint planning.
+
+## 4. Regression gate
+
+| Check | Result | Run date |
+|---|---|---|
+| Baseline of S09 | to be filled when Task 0 of S09 runs (`sprints/S09/test-results/regression/<date>_baseline/`) | |
+| Closing regression of S09 | to be filled at the close of S09 | |
+| Release regression (all earlier releases and the sprints of R5) | blank until the release closes (S10) | |
+| Security (`S`) tests of R5 | S09 adds 14 (001: 3, 002: 4, 003: 3, 004: 4); 100 carried forward | |
+| UX fidelity | not applicable in S09 (no screen); S10 adds the line | |
+
+## 5. Go / no-go
+
+Not decided. R5 closes with S10.
+
+## 6. Related documents
+
+- Release plan: `docs/releases/RELEASE-PLAN-v0.2.md`
+- Release R4: `docs/releases/R4/RELEASE.md`
+- Sprint S09: `sprints/S09/PRD.md`, `sprints/S09/TASKS.md`, `sprints/S09/DECISIONS-LOG.md`
+- Test results map: `docs/modules/CUS/test-results-index/INDEX.md`
