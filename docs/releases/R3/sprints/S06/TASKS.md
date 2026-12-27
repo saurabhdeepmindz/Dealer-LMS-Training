@@ -162,12 +162,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentRecord built with 7 tests (one owner, learning record always given, no extra column, tenant scope); red run first in jest/task18-consent-record-model-red.log; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build NoticeNotFoundException in notice-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-13]
+- [x] Task 19: Build NoticeNotFoundException in notice-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-13]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test notice-not-found.exception.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/errors/notice-not-found.exception.ts; spec source-code/backend/libs/identity/src/errors/notice-not-found.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/notice-not-found.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - NoticeNotFoundException built: standard 404 NOTICE_NOT_FOUND; red run first in jest/task19-notice-not-found-exception-red.log; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build ConsentChoicePolicy in consent-choice.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-08]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)

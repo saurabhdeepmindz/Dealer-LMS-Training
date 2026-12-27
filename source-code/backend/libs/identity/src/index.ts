@@ -63,3 +63,4 @@ export { ConsentNotice } from './models/consent-notice.model.js';
 export type { ConsentChoiceText, ConsentNoticeRow } from './models/consent-notice.model.js';
 export { CONSENT_CHOICES, ConsentRecord } from './models/consent-record.model.js';
 export type { ConsentChoiceKey, ConsentRecordRow } from './models/consent-record.model.js';
+export { NoticeNotFoundException } from './errors/notice-not-found.exception.js';
