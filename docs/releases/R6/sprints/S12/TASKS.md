@@ -278,7 +278,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - useSession built; 8 tests green
 
 
-- [ ] Task 28: Build useIdleTimer in useIdleTimer.ts (write the test first, then the code) (P0)  [ST-CUS02-008-FE-03]
+- [x] Task 28: Build useIdleTimer in useIdleTimer.ts (write the test first, then the code) (P0)  [ST-CUS02-008-FE-03]
   - Story / criterion: US-CUS02-008 / AC-US-CUS02-008-12
   - Tests first: Cases TC-CUS02-008-S01. Unit test (Vitest): loading, success and each error state.
   - Files: source-code/frontend/src/features/auth/hooks/useIdleTimer.ts; spec source-code/frontend/tests/unit/cus02/use-idle-timer.spec.ts
@@ -286,6 +286,8 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A07 - AC-SEC-CUS-21-01 - When the server ended the session the screen shows no personal details and opens Session ended
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-21-are-you-still-there.html; UX-CUS-21-main, UX-CUS-21-counter-in-the-last-5-seconds-red, UX-CUS-21-hindi-text); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (TC-CUS02-008-S01). The security test TC-CUS02-008-S01 of AC-SEC-CUS-21-01 passes, and `@owasp A07 AC-SEC-CUS-21-01` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - useIdleTimer built; 17 tests green (S01)
+
 
 - [ ] Task 29: Build IdleNotice in IdleNotice.tsx (write the test first, then the code) (P0)  [ST-CUS02-008-FE-02]
   - Story / criterion: US-CUS02-008 / supporting (no criterion of its own)
