@@ -39,12 +39,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - Certificate model built: 14 columns and nothing else, status and date checked, dealer optional, isIssued, tenant filter added by forTenant (6 tests); red run first in jest/task3-certificate-model-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build CertificateFileModel in certificate-file.model.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-05]
+- [x] Task 4: Build CertificateFileModel in certificate-file.model.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-05]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
   - Tests first: Unit test: the record keeps its columns and every read is tenant-scoped. No case id of its own: it carries US-CUS07-001.
   - Files: source-code/backend/libs/certificates/src/models/certificate-file.model.ts; spec source-code/backend/libs/certificates/src/models/certificate-file.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/models/certificate-file.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateFile model built: 8 columns and nothing else, kind pdf or share_image, state pending, ready or failed, a ready file must have its reference and checksum, tenant filter by forTenant (5 tests); red run first in jest/task4-certificate-file-model-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build PdfRenderPort in pdf-render.port.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-04]
   - Story / criterion: US-CUS07-011 / supporting (no criterion of its own)
