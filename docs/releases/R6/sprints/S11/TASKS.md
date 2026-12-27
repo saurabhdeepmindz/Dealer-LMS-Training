@@ -236,12 +236,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: FileAddressPort (owner: files epic) is built here as a port with an in-memory stand-in (new file under libs/certificates/src/ports/, named in the DECISIONS-LOG).
   - Completed: 2026-12-28 - 7 tests pass (S01-S08 of story 003 in the case names); gate OK. Tests: 7
 
-- [ ] Task 27: Build PdfAddressTransformer in pdf-address.transformer.ts (write the test first, then the code) (P0)  [ST-CUS07-003-BE-03]
+- [x] Task 27: Build PdfAddressTransformer in pdf-address.transformer.ts (write the test first, then the code) (P0)  [ST-CUS07-003-BE-03]
   - Story / criterion: US-CUS07-003 / supporting (no criterion of its own)
   - Tests first: Unit test: the answer holds only the fields of the contract; a secret or personal field in the input never comes out. No case id of its own: it carries US-CUS07-003.
   - Files: source-code/backend/apps/customer-api/src/transformer/certificate/pdf-address.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/certificate/pdf-address.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/apps/customer-api/src/transformer/certificate/pdf-address.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 4 tests pass; gate OK. Tests: 4
 
 - [ ] Task 28: Build ShareService in share.service.ts (write the test first, then the code) (P0)  [ST-CUS07-004-BE-03]
   - Story / criterion: US-CUS07-004 / AC-US-CUS07-004-01, AC-US-CUS07-004-02, AC-US-CUS07-004-03
