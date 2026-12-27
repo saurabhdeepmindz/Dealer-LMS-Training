@@ -24,13 +24,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-002-input-checks.security.spec.ts; all six fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the closing card of the story is built; the structure check passes.
 
-- [ ] Task 2: Build SortFilterWhitelist in sort-filter-whitelist.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-02]
+- [x] Task 2: Build SortFilterWhitelist in sort-filter-whitelist.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-02]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-03 (AC-SEC-PLT-17)
   - Tests first: TC-PLT01-002-S03; unit test sort-filter-whitelist.service.spec.ts beside the class
   - Files: `backend/libs/core/src/services/sort-filter-whitelist.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/sort-filter-whitelist.service.ts
   - Security: A03 · AC-SEC-PLT-17 · new (built in this story; no platform class to reuse) · test TC-PLT01-002-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-17), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SortFilterWhitelist built in libs/core/src/services/sort-filter-whitelist.service.ts with its spec (22 tests green, TC-PLT01-002-S03 unit part; red run first in jest/task2-sort-filter-whitelist-red.log); closed list, same 422 as every field failure; @status built, @owasp A03 AC-SEC-PLT-17 in the class block; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build SafeHeaderValue in safe-header-value.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-03]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-04 (AC-SEC-PLT-18)
