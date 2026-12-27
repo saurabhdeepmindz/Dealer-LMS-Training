@@ -1,0 +1,11 @@
+# Security gate, Task 20 (in-memory-tenant-minimum-set-reader)
+
+| Check | Result |
+|---|---|
+| Unit and security tests of the card | Tests  8 passed (8) (vitest exit 0; log `jest/task20-in-memory-tenant-minimum-set-reader.log`; red run before the code in `jest/task20-in-memory-tenant-minimum-set-reader-red.log`) |
+| Control check | a stand-in only (no real data); reads change nothing; a failure can be told in for tests |
+| `npm audit --omit=dev` | found 0 vulnerabilities |
+| Type check (`tsc --noEmit`) on the card's files | 0 error(s) in the card's files (0 in the whole project, all in skeletons not yet built) |
+| Structure check (`lint:structure`) | Structure check: PASS |
+| Secrets scan | no secret in the new files (test values are fake) |
+| Semgrep | NOT run: needs a vendored rule set (decision L-38); hand check of the card's files for shell calls, string-built SQL and eval |
