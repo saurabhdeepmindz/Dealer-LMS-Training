@@ -21,12 +21,13 @@ import { useSyncExternalStore } from 'react';
 import { authTextEn } from '@/resources/en/auth';
 import { authTextHi } from '@/resources/hi/auth';
 import { statesTextEn } from '@/resources/en/states';
+import { statesTextHi } from '@/resources/hi/states';
 import { languageStore, type Language, type LanguageStore } from '@/store/language.store';
 
 export type TextParams = Readonly<Record<string, string | number>>;
 export type TFunction = (key: string, params?: TextParams) => string;
 
-const TABLES: Readonly<Record<Language, Readonly<Record<string, string>>>> = { en: { ...authTextEn, ...statesTextEn }, hi: authTextHi };
+const TABLES: Readonly<Record<Language, Readonly<Record<string, string>>>> = { en: { ...authTextEn, ...statesTextEn }, hi: { ...authTextHi, ...statesTextHi } };
 const reported = new Set<string>();
 let reporter: ((entry: string) => void) | null = null;
 
