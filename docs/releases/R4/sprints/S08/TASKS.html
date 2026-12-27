@@ -1,0 +1,545 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>TASKS · Sprint S08 · Release R4 (customer epic EPIC-CUS-01: welcome, registration, consent and code screens; closes R4)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>TASKS · Sprint S08 · Release R4 (customer epic EPIC-CUS-01: welcome, registration, consent and code screens; closes R4)</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="tasks-sprint-s08-release-r4-customer-epic-epic-cus-01-welcome-registration-consent-and-code-screens-closes-r4">TASKS · Sprint S08 · Release R4 (customer epic EPIC-CUS-01: welcome, registration, consent and code screens; closes R4)</h1>
+<p>Made by <code>/prd</code> (skill <code>prd-from-lld</code>) from the sub-task documents of US-CUS01-007, 008, 009 and 010. The four stories call each other's cards (the welcome page needs the shared parts, the code page needs <code>useRequestCode</code> of the registration story, the feature door needs all four pages), so they cannot be split and are built whole (47 cards, oversize, accepted in the release plan). The cards are in one <strong>build order</strong>: the shared helpers and text of story 007 first, then the pieces of stories 008, 010 and 009 that the pages call, then the four pages (each page card holds the test pack of its story), then the four routes, and the feature door last. This differs from the order column of each sub-task document (which starts with the page card): the page card is built after the cards it calls, and its test pack is written, run red and then made green in its own task. Dates: to be set at sprint planning. No code is written by this file.</p>
+<p>Results go to <code>docs/releases/R4/sprints/S08/test-results/</code> (<code>jest/</code> holds the Vitest results of the front-end specs, <code>security/</code> the gate note of each task and the <code>S</code> test run, <code>regression/</code> the baseline and closing runs). Front-end specs live in <code>source-code/frontend/tests/unit/cus01/</code> and run with the vitest of the back-end install (<code>npm run test:unit</code>, no new package). S08 closes release R4, so the last task also runs the release gate.</p>
+<p>Counts: 50 tasks = Task 0 baseline + Task 1 (HF stylesheet) + 47 card tasks (007: 22, 008: 10, 009: 6, 010: 9) + closing regression, release gate and close (Task 49).</p>
+<p>Rules for every task: write the test first and see it fail (red run saved), build, see it pass (green run saved), then <code>tsc</code> on the front end, <code>npm run lint:structure</code> in the back end and the front end, <code>npm audit --omit=dev</code>, a hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38) and a gate note in <code>test-results/security/</code>. A task is ticked only when that gate is OK. No new npm package. The real platform classes are reused (OutputEncoder of S04); the server is a port (a fetch function) with an in-memory fake. The chat is a separate code base and is not built here. Any text from the server or the address is shown through OutputEncoder.</p>
+<ul>
+<li>[ ] Task 0: Baseline: run every test of the earlier sprints (S01 to S07: 2150 backend tests in 281 files, of which 94 are security <code>S</code> tests; <code>npm test</code> and <code>npm run test:e2e</code> in <code>source-code/backend</code>, <code>npm run test:unit</code> for the front end (72 tests in 7 files), plus <code>npm run lint:structure</code> in the back end and the front end) and save the run to <code>test-results/regression/&lt;date&gt;_baseline/</code> (P0)  [BASELINE]</li>
+<li>Story / criterion: none (regression)</li>
+<li>Tests first: none; tests carried forward: 2150 backend tests and 72 front-end tests</li>
+<li>Files: none</li>
+<li>
+<p>Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that <code>/prd</code> copied for S08 holds no spec; the front-end <code>tsc</code> shows errors only in the copied skeletons (27 files).</p>
+</li>
+<li>
+<p>[ ] Task 1: Port the HF customer stylesheet into the front end (write the test first, then the file) (P0)  [UX base, no card]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 to 010 / supporting (the module had no ported HF stylesheet yet)</li>
+<li>Tests first: a spec (<code>frontend/tests/unit/cus01/hf-stylesheet.spec.ts</code>) that checks every <code>cx-*</code> class the four HF pages use is defined in the ported file and that the colours come from tokens</li>
+<li>Files: source-code/frontend/src/styles/customer.css (the tokens, <code>customer.css</code> and <code>customer-b.css</code> of the HF page set, joined); source-code/frontend/src/app/globals.css (one import line)</li>
+<li>Pseudo-code: none (non-code file written by hand from <code>docs/HF-Mockups/HighFidelity/05-Customer/assets/</code>)</li>
+<li>
+<p>Acceptance: the spec passes; no tenant name or colour is written in the sheet except through the token variables (the tenant look sets them, F19).</p>
+</li>
+<li>
+<p>[ ] Task 2: Build AuthTypes in auth.types.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-07]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test auth-types.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/features/auth/types/auth.types.ts; spec source-code/frontend/tests/unit/cus01/auth-types.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/types/auth.types.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 3: Build AuthTextEn in auth.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-09]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test auth-text.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/resources/en/auth.ts; spec source-code/frontend/tests/unit/cus01/auth-text.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/resources/en/auth.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 4: Build AuthTextHi in auth.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-10]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test auth-text.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/resources/hi/auth.ts; spec source-code/frontend/tests/unit/cus01/auth-text.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/resources/hi/auth.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 5: Build LanguageStore in language.store.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-21]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test language-store.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/store/language.store.ts; spec source-code/frontend/tests/unit/cus01/language-store.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/store/language.store.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 6: Build UseText in use-text.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-11]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-text.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/lib/use-text.ts; spec source-code/frontend/tests/unit/cus01/use-text.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/lib/use-text.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 7: Build IdempotencyKey in idempotency-key.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-13]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test idempotency-key.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/lib/idempotency-key.ts; spec source-code/frontend/tests/unit/cus01/idempotency-key.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/lib/idempotency-key.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 8: Build ApiClient in api-client.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-12]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test api-client.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/lib/api-client.ts; spec source-code/frontend/tests/unit/cus01/api-client.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/lib/api-client.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 9: Build AddressMap in addressMap.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-22]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test address-map.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/constants/addressMap.ts; spec source-code/frontend/tests/unit/cus01/address-map.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/constants/addressMap.ts (the scaffold file already exists, so the copy did not overwrite it: the card extends it by hand from this path)</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 10: Build TenantProvider in tenant.provider.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-14]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test tenant-provider.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/providers/tenant.provider.tsx; spec source-code/frontend/tests/unit/cus01/tenant-provider.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/providers/tenant.provider.tsx</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 11: Build EntryApi in entry.service.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-05]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test entry-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/features/auth/services/entry.service.ts; spec source-code/frontend/tests/unit/cus01/entry-service.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/entry.service.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 12: Build ProfileApi in profile.service.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-06]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test profile-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/features/auth/services/profile.service.ts; spec source-code/frontend/tests/unit/cus01/profile-service.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/profile.service.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 13: Build useEntry in useEntry.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-04]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-entry.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/features/auth/hooks/useEntry.ts; spec source-code/frontend/tests/unit/cus01/use-entry.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useEntry.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 14: Build ActionBar in ActionBar.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-19]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test action-bar.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/components/ui/ActionBar/ActionBar.tsx; spec source-code/frontend/tests/unit/cus01/action-bar.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/ui/ActionBar/ActionBar.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 15: Build AlertBanner in AlertBanner.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-20]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test alert-banner.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/components/ui/AlertBanner/AlertBanner.tsx; spec source-code/frontend/tests/unit/cus01/alert-banner.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/ui/AlertBanner/AlertBanner.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 16: Build AssistantGreeting in AssistantGreeting.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-18]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test assistant-greeting.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/components/shared/AssistantGreeting/AssistantGreeting.tsx; spec source-code/frontend/tests/unit/cus01/assistant-greeting.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/shared/AssistantGreeting/AssistantGreeting.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 17: Build LanguageSwitch in LanguageSwitch.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-17]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test language-switch.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/components/layout/LanguageSwitch/LanguageSwitch.tsx; spec source-code/frontend/tests/unit/cus01/language-switch.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/layout/LanguageSwitch/LanguageSwitch.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 18: Build CustomerHeader in CustomerHeader.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-16]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test customer-header.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/components/layout/CustomerHeader/CustomerHeader.tsx; spec source-code/frontend/tests/unit/cus01/customer-header.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/layout/CustomerHeader/CustomerHeader.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 19: Build CustomerShell in CustomerShell.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-15]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test customer-shell.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/components/layout/CustomerShell/CustomerShell.tsx; spec source-code/frontend/tests/unit/cus01/customer-shell.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/layout/CustomerShell/CustomerShell.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 20: Build DealerLine in DealerLine.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-03]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test dealer-line.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/features/auth/components/DealerLine/DealerLine.tsx; spec source-code/frontend/tests/unit/cus01/dealer-line.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/DealerLine/DealerLine.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 21: Build RegistrationDraftStore in registration-draft.store.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-10]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test registration-draft-store.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/store/registration-draft.store.ts; spec source-code/frontend/tests/unit/cus01/registration-draft-store.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/store/registration-draft.store.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 22: Build RegisterSchema in registerSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-09]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test register-schema.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/features/auth/schemas/registerSchema.ts; spec source-code/frontend/tests/unit/cus01/register-schema.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/schemas/registerSchema.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 23: Build RegistrationApi in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-07]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test registration-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/features/auth/services/registration.service.ts; spec source-code/frontend/tests/unit/cus01/registration-service.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/registration.service.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 24: Build CodeRequestApi in code-request.service.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-08]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test code-request-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/features/auth/services/code-request.service.ts; spec source-code/frontend/tests/unit/cus01/code-request-service.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/code-request.service.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 25: Build useRegister in useRegister.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-05]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-register.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/features/auth/hooks/useRegister.ts; spec source-code/frontend/tests/unit/cus01/use-register.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useRegister.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 26: Build useRequestCode in useRequestCode.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-06]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-request-code.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/features/auth/hooks/useRequestCode.ts; spec source-code/frontend/tests/unit/cus01/use-request-code.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useRequestCode.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 27: Build FormField in FormField.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-04]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test form-field.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/components/ui/FormField/FormField.tsx; spec source-code/frontend/tests/unit/cus01/form-field.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/ui/FormField/FormField.tsx</li>
+<li>HF reference: HF-CUS-02-registration-name-and-mobile-number.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 28: Build AgreeCheck in AgreeCheck.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-03]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test agree-check.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/features/auth/components/AgreeCheck/AgreeCheck.tsx; spec source-code/frontend/tests/unit/cus01/agree-check.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/AgreeCheck/AgreeCheck.tsx</li>
+<li>HF reference: HF-CUS-02-registration-name-and-mobile-number.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 29: Build SessionStore in session.store.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-09]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test session-store.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/store/session.store.ts; spec source-code/frontend/tests/unit/cus01/session-store.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/store/session.store.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 30: Build CodeSchema in codeSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-08]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / AC-US-CUS01-010-11 (AC-SEC-CUS-04-08)</li>
+<li>Tests first: TC-CUS01-010-S02; unit test code-schema.spec.ts</li>
+<li>Files: source-code/frontend/src/features/auth/schemas/codeSchema.ts; spec source-code/frontend/tests/unit/cus01/code-schema.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/schemas/codeSchema.ts</li>
+<li>Security: A03 · AC-SEC-CUS-04-08 · new · test TC-CUS01-010-S02</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the Security line passes, and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 31: Build SignInApi in sign-in.service.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-07]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test sign-in-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/features/auth/services/sign-in.service.ts; spec source-code/frontend/tests/unit/cus01/sign-in-service.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/sign-in.service.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 32: Build useVerifyCode in useVerifyCode.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-05]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-verify-code.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/features/auth/hooks/useVerifyCode.ts; spec source-code/frontend/tests/unit/cus01/use-verify-code.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useVerifyCode.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 33: Build useCountdown in useCountdown.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-06]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-countdown.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/features/auth/hooks/useCountdown.ts; spec source-code/frontend/tests/unit/cus01/use-countdown.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useCountdown.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 34: Build OtpBoxes in OtpBoxes.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-03]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test otp-boxes.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/features/auth/components/OtpBoxes/OtpBoxes.tsx; spec source-code/frontend/tests/unit/cus01/otp-boxes.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/OtpBoxes/OtpBoxes.tsx</li>
+<li>HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 35: Build ResendLink in ResendLink.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-04]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test resend-link.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/features/auth/components/ResendLink/ResendLink.tsx; spec source-code/frontend/tests/unit/cus01/resend-link.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/ResendLink/ResendLink.tsx</li>
+<li>HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 36: Build ConsentApi in consent.service.ts (write the test first, then the code) (P0)  [ST-CUS01-009-FE-06]</p>
+</li>
+<li>Story / criterion: US-CUS01-009 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test consent-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)</li>
+<li>Files: source-code/frontend/src/features/auth/services/consent.service.ts; spec source-code/frontend/tests/unit/cus01/consent-service.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/consent.service.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 37: Build useConsentNotice in useConsentNotice.ts (write the test first, then the code) (P0)  [ST-CUS01-009-FE-05]</p>
+</li>
+<li>Story / criterion: US-CUS01-009 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test use-consent-notice.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)</li>
+<li>Files: source-code/frontend/src/features/auth/hooks/useConsentNotice.ts; spec source-code/frontend/tests/unit/cus01/use-consent-notice.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useConsentNotice.ts</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 38: Build ConsentChoices in ConsentChoices.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-03]</p>
+</li>
+<li>Story / criterion: US-CUS01-009 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test consent-choices.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)</li>
+<li>Files: source-code/frontend/src/features/auth/components/ConsentChoices/ConsentChoices.tsx; spec source-code/frontend/tests/unit/cus01/consent-choices.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/ConsentChoices/ConsentChoices.tsx</li>
+<li>HF reference: HF-CUS-03-consent.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 39: Build FullTextPanel in FullTextPanel.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-04]</p>
+</li>
+<li>Story / criterion: US-CUS01-009 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test full-text-panel.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)</li>
+<li>Files: source-code/frontend/src/features/auth/components/FullTextPanel/FullTextPanel.tsx; spec source-code/frontend/tests/unit/cus01/full-text-panel.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/FullTextPanel/FullTextPanel.tsx</li>
+<li>HF reference: HF-CUS-03-consent.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 40: Build WelcomePage in WelcomePage.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-02]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / AC-US-CUS01-007-01 to AC-US-CUS01-007-07 (AC-SEC-CUS-01-03)</li>
+<li>Tests first: TC-CUS01-007-J01 to J06, TC-CUS01-007-E01 to E06, TC-CUS01-007-S01, TC-CUS01-007-C09, TC-CUS01-007-C10; the test pack of the story in welcome-page.spec.tsx (J: markup of every state with English and Hindi text; E: the whole journey through the real hooks and services with an in-memory server; S and C as named; UX: the markup of each state against the HF page)</li>
+<li>Files: source-code/frontend/src/features/auth/components/WelcomePage/WelcomePage.tsx; spec source-code/frontend/tests/unit/cus01/welcome-page.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/WelcomePage/WelcomePage.tsx</li>
+<li>Security: A03 · AC-SEC-CUS-01-03 · reuse OutputEncoder (ST-PLT01-003-FE-01) · test TC-CUS01-007-S01</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>Acceptance: the security test of each criterion named in the Security line passes, and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</li>
+<li>
+<p>UX: the UX cases of the screen (one per state, English and Hindi) are checked at markup level in this task; the pixel comparison at 390 px and 1440 px needs a browser and is not run (DECISIONS-LOG).</p>
+</li>
+<li>
+<p>[ ] Task 41: Build RegisterPage in RegisterPage.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-02]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / AC-US-CUS01-008-01 to AC-US-CUS01-008-14 (AC-SEC-CUS-02-01, AC-SEC-CUS-02-04)</li>
+<li>Tests first: TC-CUS01-008-J01 to J12, TC-CUS01-008-E01 to E12, TC-CUS01-008-S01, TC-CUS01-008-S02, TC-CUS01-008-C01, TC-CUS01-008-C02; the test pack of the story in register-page.spec.tsx (J: markup of every state with English and Hindi text; E: the whole journey through the real hooks and services with an in-memory server; S and C as named; UX: the markup of each state against the HF page)</li>
+<li>Files: source-code/frontend/src/features/auth/components/RegisterPage/RegisterPage.tsx; spec source-code/frontend/tests/unit/cus01/register-page.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/RegisterPage/RegisterPage.tsx</li>
+<li>Security: A03, A04 · AC-SEC-CUS-02-01, AC-SEC-CUS-02-04 · reuse OutputEncoder (A03), new (A04) · tests TC-CUS01-008-S01, TC-CUS01-008-S02</li>
+<li>HF reference: HF-CUS-02-registration-name-and-mobile-number.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>Acceptance: the security test of each criterion named in the Security line passes, and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</li>
+<li>
+<p>UX: the UX cases of the screen (one per state, English and Hindi) are checked at markup level in this task; the pixel comparison at 390 px and 1440 px needs a browser and is not run (DECISIONS-LOG).</p>
+</li>
+<li>
+<p>[ ] Task 42: Build ConsentPage in ConsentPage.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-02]</p>
+</li>
+<li>Story / criterion: US-CUS01-009 / AC-US-CUS01-009-01 to AC-US-CUS01-009-09 (AC-SEC-CUS-03-06)</li>
+<li>Tests first: TC-CUS01-009-J01 to J08, TC-CUS01-009-E01 to E08, TC-CUS01-009-S01, TC-CUS01-009-C08; the test pack of the story in consent-page.spec.tsx (J: markup of every state with English and Hindi text; E: the whole journey through the real hooks and services with an in-memory server; S and C as named; UX: the markup of each state against the HF page)</li>
+<li>Files: source-code/frontend/src/features/auth/components/ConsentPage/ConsentPage.tsx; spec source-code/frontend/tests/unit/cus01/consent-page.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/ConsentPage/ConsentPage.tsx</li>
+<li>Security: A03 · AC-SEC-CUS-03-06 · reuse OutputEncoder (ST-PLT01-003-FE-01) · test TC-CUS01-009-S01</li>
+<li>HF reference: HF-CUS-03-consent.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>Acceptance: the security test of each criterion named in the Security line passes, and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</li>
+<li>
+<p>UX: the UX cases of the screen (one per state, English and Hindi) are checked at markup level in this task; the pixel comparison at 390 px and 1440 px needs a browser and is not run (DECISIONS-LOG).</p>
+</li>
+<li>
+<p>[ ] Task 43: Build CodePage in CodePage.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-02]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / AC-US-CUS01-010-01 to AC-US-CUS01-010-10 (AC-SEC-CUS-04-03)</li>
+<li>Tests first: TC-CUS01-010-J01 to J09, TC-CUS01-010-E01 to E09, TC-CUS01-010-S01, TC-CUS01-010-C02, TC-CUS01-010-C03; the test pack of the story in code-page.spec.tsx (J: markup of every state with English and Hindi text; E: the whole journey through the real hooks and services with an in-memory server; S and C as named; UX: the markup of each state against the HF page)</li>
+<li>Files: source-code/frontend/src/features/auth/components/CodePage/CodePage.tsx; spec source-code/frontend/tests/unit/cus01/code-page.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/CodePage/CodePage.tsx</li>
+<li>Security: A07 · AC-SEC-CUS-04-03 · new · test TC-CUS01-010-S01</li>
+<li>HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>Acceptance: the security test of each criterion named in the Security line passes, and <code>@owasp &lt;code&gt; &lt;criterion&gt;</code> is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</li>
+<li>
+<p>UX: the UX cases of the screen (one per state, English and Hindi) are checked at markup level in this task; the pixel comparison at 390 px and 1440 px needs a browser and is not run (DECISIONS-LOG).</p>
+</li>
+<li>
+<p>[ ] Task 44: Build WelcomeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-01]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: route test in routes.spec.tsx (the route renders its feature component inside CustomerShell and holds no logic; no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/app/(public)/page.tsx; spec source-code/frontend/tests/unit/cus01/routes.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/app/(public)/page.tsx</li>
+<li>HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 45: Build RegisterRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-01]</p>
+</li>
+<li>Story / criterion: US-CUS01-008 / supporting (no criterion of its own)</li>
+<li>Tests first: route test in routes.spec.tsx (the route renders its feature component inside CustomerShell and holds no logic; no case id of its own: it carries US-CUS01-008)</li>
+<li>Files: source-code/frontend/src/app/(public)/register/page.tsx; spec source-code/frontend/tests/unit/cus01/routes.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/app/(public)/register/page.tsx</li>
+<li>HF reference: HF-CUS-02-registration-name-and-mobile-number.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 46: Build ConsentRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-01]</p>
+</li>
+<li>Story / criterion: US-CUS01-009 / supporting (no criterion of its own)</li>
+<li>Tests first: route test in routes.spec.tsx (the route renders its feature component inside CustomerShell and holds no logic; no case id of its own: it carries US-CUS01-009)</li>
+<li>Files: source-code/frontend/src/app/(public)/consent/page.tsx; spec source-code/frontend/tests/unit/cus01/routes.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/app/(public)/consent/page.tsx</li>
+<li>HF reference: HF-CUS-03-consent.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 47: Build CodeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-01]</p>
+</li>
+<li>Story / criterion: US-CUS01-010 / supporting (no criterion of its own)</li>
+<li>Tests first: route test in routes.spec.tsx (the route renders its feature component inside CustomerShell and holds no logic; no case id of its own: it carries US-CUS01-010)</li>
+<li>Files: source-code/frontend/src/app/(public)/code/page.tsx; spec source-code/frontend/tests/unit/cus01/routes.spec.tsx</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/app/(public)/code/page.tsx</li>
+<li>HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are</li>
+<li>
+<p>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 48: Build AuthFeatureDoor in index.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-08]</p>
+</li>
+<li>Story / criterion: US-CUS01-007 / supporting (no criterion of its own)</li>
+<li>Tests first: unit test auth-feature-door.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)</li>
+<li>Files: source-code/frontend/src/features/auth/index.ts; spec source-code/frontend/tests/unit/cus01/auth-feature-door.spec.ts</li>
+<li>Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/index.ts (the scaffold file already exists, so the copy did not overwrite it: the card extends it by hand from this path)</li>
+<li>Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code <code>@status</code> goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, <code>lint:structure</code> (back end and front end), <code>npm audit --omit=dev</code>, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in <code>test-results/security/</code>.</li>
+</ul>
+<h2 id="closing">Closing</h2>
+<ul>
+<li>[ ] Task 49: Regression, release gate and close: re-run the baseline set plus the new tests (the 83 new test cases of the four stories and the unit tests of the 47 cards), save to <code>test-results/regression/&lt;date&gt;_closing/</code>, compare with the baseline by test name; run the release gate of R4 (all earlier releases and the sprints of R4) and save it to <code>docs/releases/R4/test-results/regression/&lt;date&gt;_release/</code>; write <code>test-results/summary.md</code>, sections 4 and 5 of <code>docs/releases/R4/RELEASE.md</code> (result proposed: go, owner decides), the module test-results index and the rendered pages (P0)  [CLOSE]</li>
+<li>Story / criterion: US-CUS01-007, 008, 009, 010</li>
+<li>Tests first: none; the run is the test</li>
+<li>Files: <code>docs/releases/R4/sprints/S08/test-results/summary.md</code>, <code>docs/releases/R4/RELEASE.md</code>, <code>docs/modules/CUS/test-results-index/INDEX.md</code></li>
+<li>Acceptance: every baseline test (the 2150 backend and the 72 front-end tests of S01 to S07) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the project shows 100 <code>S</code> tests (94 plus 6); the release gate and the UX markup comparison are written into RELEASE.md and summary.md. The go / no-go is written as proposed: go, and the owner decides. Pipeline steps are not marked done.</li>
+</ul></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

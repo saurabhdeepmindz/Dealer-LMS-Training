@@ -1,25 +1,29 @@
 # Release R4
 
-**Version 0.1** · 27 Dec 2026 · Draft, sprint S07 closed · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 27 Dec 2026 · Draft, sprint S07 closed, sprint S08 planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
 ## 1. Scope
 
-R4 is the second part of the first customer epic, EPIC-CUS-01 (welcome, registration, consent and code sign-in). S07 saves the customer's language on the profile (back end, one story); S08 builds the four customer screens of the epic (welcome, registration, consent text, code sign-in). R4 is the first release with screens (4), so a client UAT week follows it (release plan section 5.1). Only S07 is planned and built here; S08 is listed from the plan and has no papers yet.
+R4 is the second part of the first customer epic, EPIC-CUS-01 (welcome, registration, consent and code sign-in). S07 saves the customer's language on the profile (back end, one story); S08 builds the four customer screens of the epic (welcome, registration, consent text, code sign-in). R4 is the first release with screens (4), so a client UAT week follows it (release plan section 5.1). S07 is built and closed; S08 is planned (PRD, TASKS and DECISIONS-LOG written) and closes the release.
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S07 | US-CUS01-006 | EPIC-CUS-01 | 5 | built and closed 27 Dec 2026 (`sprints/S07/PRD.md`, `TASKS.md`: 7 tasks, `test-results/summary.md`) |
-| S08 | the four screen stories of EPIC-CUS-01 (ids in the release plan) | EPIC-CUS-01 | 47 (plan) | not planned yet; its `/prd` run comes after S07 passes the owner's checks |
+| S08 | US-CUS01-007, US-CUS01-008, US-CUS01-009, US-CUS01-010 | EPIC-CUS-01 | 47 | planned 27 Dec 2026 (`sprints/S08/PRD.md`, `TASKS.md`: 50 tasks, `DECISIONS-LOG.md`) |
 
 ## 2. Stories, sub-tasks and sprint
 
 | Story | Sub-tasks (cards) | Sprint |
 |---|---|---|
 | US-CUS01-006 Platform saves the customer's language | 006-BE-01 to 006-BE-05 | S07 |
+| US-CUS01-007 Customer sees the welcome screen and chooses how to start | 007-FE-01 to 007-FE-22 | S08 |
+| US-CUS01-008 Customer registers with name, number and agreement | 008-FE-01 to 008-FE-10 | S08 |
+| US-CUS01-009 Customer reads what the programme keeps and chooses | 009-FE-01 to 009-FE-06 | S08 |
+| US-CUS01-010 Customer enters the code and signs in | 010-FE-01 to 010-FE-09 | S08 |
 
-The stories of S08 are named in the release plan (section for S08) and are added here when S08 is planned.
+
 
 ## 3. Client UAT
 
