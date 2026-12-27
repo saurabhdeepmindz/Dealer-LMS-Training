@@ -25,12 +25,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - StageLockedException built: a 403 with the same code and message as every refusal of access, so it never tells a locked stage from a missing one, the reason kept for the log only (4 tests); red run first in jest/task1-stage-locked-exception-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build PolicyLookupException in policy-lookup.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-08]
+- [x] Task 2: Build PolicyLookupException in policy-lookup.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-08]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS03-002.
   - Files: source-code/backend/libs/learning/src/errors/policy-lookup.exception.ts; spec source-code/backend/libs/learning/src/errors/policy-lookup.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/errors/policy-lookup.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - PolicyLookupException built: the fail-closed refusal of a failed setting or stage lookup, 403 with the standard failed-check code and a fixed message, the cause kept for the log only (3 tests); red run first in jest/task2-policy-lookup-exception-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build ModelNotCoveredException in model-not-covered.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-08]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
