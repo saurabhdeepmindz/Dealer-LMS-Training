@@ -44,12 +44,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ProgrammeNotFoundException built: standard 404 NOT_FOUND, the same fixed body whatever the reason (4 tests); red run first in jest/task3-programme-not-found-exception-red.log; gate in test-results/security/task3-security-gate.md
 
 
-- [ ] Task 4: Build ProgrammeDefinition in programme-definition.interface.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-07]
+- [x] Task 4: Build ProgrammeDefinition in programme-definition.interface.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-07]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS03-001.
   - Files: source-code/backend/libs/learning/src/interfaces/programme-definition.interface.ts; spec source-code/backend/libs/learning/src/interfaces/programme-definition.interface.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/interfaces/programme-definition.interface.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ProgrammeDefinition built: the programme record (version, unlock switch, stages with parts, modules) and a guard that refuses a missing field and any field outside the list, so no customer state can ride on it (5 tests); red run first in jest/task4-programme-definition-interface-red.log; gate in test-results/security/task4-security-gate.md
+
 
 - [ ] Task 5: Build ProgrammeSourcePort in programme-source.port.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-08]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
