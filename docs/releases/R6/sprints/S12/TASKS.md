@@ -99,12 +99,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ModuleSwitchPolicy built: a later-phase module is offered only when the tenant switched it on (off by default, an unreadable switch is off), a module off answers a 404 that looks like a missing item, a module passes as supplied and a record with a reaction time, pass mark or child name is dropped, only counts are logged (13 tests: J01-J08 and S01); the names reactiontime and childname were added to the platform list of sensitive fields; red run first in jest/task9-module-switch-policy-red.log; gate in test-results/security/task9-security-gate.md
 
 
-- [ ] Task 10: Build ProgrammeEtag in programme-etag.service.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-06]
+- [x] Task 10: Build ProgrammeEtag in programme-etag.service.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-06]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS03-001.
   - Files: source-code/backend/libs/learning/src/services/programme-etag.service.ts; spec source-code/backend/libs/learning/src/services/programme-etag.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/services/programme-etag.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ProgrammeEtag built: a strong tag (hash) of tenant, version and switches that holds nothing of the tenant, order of the switches ignored, matches reads one tag or a list and never a star (7 tests); red run first in jest/task10-programme-etag-red.log; gate in test-results/security/task10-security-gate.md
+
 
 - [ ] Task 11: Build ContentProgrammeSource in content-programme-source.service.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-10]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
