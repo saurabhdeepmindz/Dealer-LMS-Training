@@ -615,13 +615,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-46), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RefreshRotation built in libs/identity/src/services/refresh-rotation.service.ts with its spec (9 tests green, TC-PLT01-010-S03 unit part); reuse ends the family and the refusal is thrown after the transaction so the ending is kept; two simultaneous requests: one wins, one is refused as reuse; @status built; gate in test-results/security/task68-security-gate.md
 
-- [ ] Task 69: Build CreateSessionMigration in YYYYMMDDHHmm_create_session.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-010-BE-12]
+- [x] Task 69: Build CreateSessionMigration in YYYYMMDDHHmm_create_session.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-010-BE-12]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-03 (AC-SEC-PLT-41, AC-SEC-PLT-46)
   - Tests first: TC-PLT01-010-S01, TC-PLT01-010-S03; unit test YYYYMMDDHHmm_create_session.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first
   - Files: backend/migrations/YYYYMMDDHHmm_create_session.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_session.ts
   - Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CreateSessionMigration built in migrations/YYYYMMDDHHmm_create_session.ts with its spec (7 tests green, TC-PLT01-010-S01/S03 unit part); SQL checked as text; S01-S04 of story 010 are real and green (4 tests, log security/plt01-010-S01-S04-green.log); @status built; gate in test-results/security/task69-security-gate.md
 
 
 ## Continued: US-PLT01-012

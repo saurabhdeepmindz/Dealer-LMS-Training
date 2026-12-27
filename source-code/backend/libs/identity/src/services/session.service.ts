@@ -27,7 +27,7 @@ export type SessionEndTarget = { readonly tenantId: string; readonly familyId: s
 
 /** The one shared function that ends sessions (SessionEnd.end in core fits it). */
 export interface SessionEnder {
-  end(target: SessionEndTarget, reason: string): Promise<void>;
+  end(target: SessionEndTarget, reason: string): Promise<unknown>;
 }
 
 /** What the service needs from TokenFactory.create. */

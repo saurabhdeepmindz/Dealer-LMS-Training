@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_session.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-010-BE-12
  * @story   US-PLT01-010
  * @contract none
@@ -16,7 +16,8 @@
  * CreateSessionMigration: up, down. Sessions: token, expiry, rotation, one way to end. In plain words: Creates the database table for session (up) and removes it again (down).
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { TenantPolicyBuilder } from '@libs/database';
+import type { StatementRunner } from '@libs/database';
 
 /**
  * CreateSessionMigration: up, down. Sessions: token, expiry, rotation, one way to end.
@@ -31,35 +32,33 @@
  * @dependencies TenantPolicyBuilder.apply
  */
 export class CreateSessionMigration {
-  /**
-   * CreateSessionMigration.up: up of CreateSessionMigration.
-   * In plain words: up of CreateSessionMigration.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-12
-   * @contract none
-   * @ac       AC-US-PLT01-010-01
-   * @ac       AC-US-PLT01-010-03
-   * @dependencies TenantPolicyBuilder.apply
-   */
-  up(): unknown {
-    // TODO: 1 Create table session (owner libs/identity): id, tenant_id, owner_id, family_id, refresh_hash, status (active, used, revoked), issued_at, last_seen_at, absolute_expires_at, ended_reason. Rule: One row per refresh value; the family is the sign-in
-    // TODO: 2 Add the tenant row-level policy with TenantPolicyBuilder.apply for session when it has a tenant column.
-    // TODO: 3 Make AC-SEC-PLT-41 true: Given an idle or old session, when a request arrives after the limit, then it is refused; sign-out ends the session on the server; refresh values are rotated.
-    // TODO: 4 Make AC-SEC-PLT-46 true: Given two requests that arrive at the same moment with the same refresh value, when both are handled, then only one succeeds and one new session is issued; the other is refused and treated as a reuse.
+  /** Creates the table (one row per refresh value, the family is the sign-in), its indexes and the tenant row-level policy. */
+  async up(db: StatementRunner): Promise<void> {
+    await db.raw(`CREATE TABLE session (
+  id uuid PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  owner_id uuid NOT NULL,
+  family_id uuid NOT NULL,
+  refresh_hash char(64) NOT NULL UNIQUE,
+  status varchar(16) NOT NULL CHECK (status IN ('active', 'used', 'revoked')),
+  issued_at timestamptz NOT NULL,
+  last_seen_at timestamptz NOT NULL,
+  absolute_expires_at timestamptz NOT NULL,
+  ended_reason varchar(64),
+  CHECK (status <> 'revoked' OR ended_reason IS NOT NULL)
+)`);
+    await db.raw('CREATE INDEX session_owner_active ON session (tenant_id, owner_id, status)');
+    await db.raw('CREATE INDEX session_family ON session (tenant_id, family_id)');
+    await db.raw('CREATE INDEX session_expiry ON session (tenant_id, status, last_seen_at)');
+    await TenantPolicyBuilder.apply(db, 'session');
   }
 
-  /**
-   * CreateSessionMigration.down: down of CreateSessionMigration.
-   * In plain words: down of CreateSessionMigration.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-12
-   * @contract none
-   * @ac       AC-US-PLT01-010-01
-   * @ac       AC-US-PLT01-010-03
-   */
-  down(): unknown {
-    // TODO: 1 Drop table session (the reverse of up, in the reverse order).
+  /** The reverse of up, in the reverse order. */
+  async down(db: StatementRunner): Promise<void> {
+    await TenantPolicyBuilder.remove(db, 'session');
+    await db.raw('DROP TABLE IF EXISTS session');
   }
 }
+
+export const up = (db: StatementRunner): Promise<void> => new CreateSessionMigration().up(db);
+export const down = (db: StatementRunner): Promise<void> => new CreateSessionMigration().down(db);
