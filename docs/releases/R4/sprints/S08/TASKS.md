@@ -412,13 +412,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - ConsentRoute built: server component that renders ConsentPage inside CustomerShell with registration as the back link (22 tests green); red run first in jest/task46-consent-route-red.log; gate in test-results/security/task46-security-gate.md
 
-- [ ] Task 47: Build CodeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-01]
+- [x] Task 47: Build CodeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-01]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
   - Tests first: route test in routes.spec.tsx (the route renders its feature component inside CustomerShell and holds no logic; no case id of its own: it carries US-CUS01-010)
   - Files: source-code/frontend/src/app/(public)/code/page.tsx; spec source-code/frontend/tests/unit/cus01/routes.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/app/(public)/code/page.tsx
   - HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - CodeRoute built: server component that renders CodePage inside CustomerShell with registration as the back link (its file was committed with Task 46; the red run was taken against the skeleton of the PRD commit) (22 tests green); red run first in jest/task47-code-route-red.log; gate in test-results/security/task47-security-gate.md
 
 - [x] Task 48: Build AuthFeatureDoor in index.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-08]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
