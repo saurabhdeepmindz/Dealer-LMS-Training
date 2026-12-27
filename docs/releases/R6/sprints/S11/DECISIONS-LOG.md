@@ -19,3 +19,4 @@
 | 20 | The serial year is the UTC year of the injected clock | No shared day helper exists yet. |
 | 21 | Three ports built here with in-memory stand-ins: AttemptSummaryPort, StageCompletionReaderPort, CustomerFactsPort; an issue-service verify method; the signed code is signing time in milliseconds, a dot, and the 64 hex signature | The quiz, stage and customer epics are not built; verify lets the tampered-code case be tested; the code needs the time to be checked again. |
 | 21 | Only a repeated insert (duplicate) is treated as 'already issued'; the serial of the lost race is left unused | A gap in serial numbers is harmless and safer than a second certificate. |
+| 22 | Stage names in the open-stage list are matched as awareness, education, assessment (case ignored); the assessment step is done only when the stored quiz result is PASSED | The stage epic is not built; this is the stand-in contract. OWNER: confirm the stage names when the stage epic is built. |

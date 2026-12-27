@@ -191,13 +191,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: This card needs two ports that the assessment epic will own: AttemptSummaryService and StageCompletionReaderPort. They are built here as ports with in-memory stand-ins (new files under libs/certificates/src/ports/, named in the DECISIONS-LOG). The J01 to J07 and P01 to P07 cases that card ST-CUS07-001-BE-01 owns are written here, as real tests that carry the case ids in their names.
   - Completed: 2026-12-28 - 16 tests of the issue service (J01-J07, P01-P07, S03, S04, S05 in the case names) pass; gate OK; 3 ports with stand-ins added. Tests: 16
 
-- [ ] Task 22: Build NotEarnedBuilder in not-earned-builder.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-04]
+- [x] Task 22: Build NotEarnedBuilder in not-earned-builder.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-04]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-14
   - Tests first: Cases TC-CUS07-002-S05. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/certificates/src/services/not-earned-builder.service.ts; spec source-code/backend/libs/certificates/src/services/not-earned-builder.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/services/not-earned-builder.service.ts
   - Security: A04 · AC-SEC-CUS-19-02 · reuse none (new control) · test TC-CUS07-002-S05
   - Acceptance: Every test of this card passes (TC-CUS07-002-S05). The security test TC-CUS07-002-S05 of AC-SEC-CUS-19-02 passes, and `@owasp A04 AC-SEC-CUS-19-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 6 tests pass; gate OK. Tests: 6
 
 - [ ] Task 23: Build CertificateViewService in certificate-view.service.ts; with this task the J tests of story 002 become real (write the test first, then the code) (P0)  [ST-CUS07-002-BE-03]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-01, AC-US-CUS07-002-02, AC-US-CUS07-002-03, AC-US-CUS07-002-04, AC-US-CUS07-002-05, AC-US-CUS07-002-06, AC-US-CUS07-002-07, AC-US-CUS07-002-08, AC-US-CUS07-002-09, AC-US-CUS07-002-13, AC-US-CUS07-002-15
