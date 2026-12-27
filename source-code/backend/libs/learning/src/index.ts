@@ -17,3 +17,5 @@ export { isStageRefresh, isStageStates } from './ports/stage-state.port.js';
 export type { NextStep, SavedStep, StageRefresh, StageRefreshInput, StageStateName, StageStatePort, StageStates, StageStatesInput, StageView } from './ports/stage-state.port.js';
 export { isRewardList, isScoreList } from './ports/results.port.js';
 export type { ResultsInput, ResultsPort, RewardView, ScoreView } from './ports/results.port.js';
+export { isEarnedAnswer } from './ports/certificate-state.port.js';
+export type { CertificateStateInput, CertificateStatePort } from './ports/certificate-state.port.js';
