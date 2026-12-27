@@ -14,7 +14,7 @@ import { BaseException } from '@libs/common';
 /**
  * CodeRateLimitedException: standard refusal 429 with code CODE_RATE_LIMITED. A named refusal; the fixed message holds no name, number or code value.
  * In plain words: Too many codes were asked for. Wait and try again. The answer is the same whether or not the number has an
- * account; it carries the seconds left to wait in `retryAfterSeconds` and in the Retry-After header.
+ * account; it carries the seconds left to wait in `retryAfterSeconds`, in the Retry-After header and as the field retryAfterSeconds of the body.
  *
  * @rtm      epic EPIC-CUS-01 | story US-CUS01-004 | workflow none | frd FR-009.2 | contract none | subtask ST-CUS01-004-BE-10
  * @story    US-CUS01-004
@@ -31,8 +31,10 @@ export class CodeRateLimitedException extends BaseException {
   readonly headers: Readonly<Record<string, string>>;
 
   constructor(retryAfterSeconds: number, cause?: unknown) {
-    super(CodeRateLimitedException.CODE, CodeRateLimitedException.MESSAGE, 429, [], cause);
-    this.retryAfterSeconds = Number.isFinite(retryAfterSeconds) ? Math.max(1, Math.ceil(retryAfterSeconds)) : 1;
-    this.headers = { 'Retry-After': String(this.retryAfterSeconds) };
+    const seconds = Number.isFinite(retryAfterSeconds) ? Math.max(1, Math.ceil(retryAfterSeconds)) : 1;
+    // The wait is also a field of the body: the platform error filter does not write the headers of an exception.
+    super(CodeRateLimitedException.CODE, CodeRateLimitedException.MESSAGE, 429, [{ field: 'retryAfterSeconds', message: String(seconds) }], cause);
+    this.retryAfterSeconds = seconds;
+    this.headers = { 'Retry-After': String(seconds) };
   }
 }

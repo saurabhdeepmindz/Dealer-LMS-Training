@@ -35,9 +35,12 @@ describe('CodeRateLimitedException', () => {
     expect(JSON.stringify(body)).not.toMatch(/9876543210|123456/);
   });
 
-  it('gives the same body for every wait, so it never says whether the number has an account', () => {
+  it('gives the same body for every number: only the wait field differs, and the wait is a field of the body', () => {
     const a = new CodeRateLimitedException(5).toBody('r-1');
     const b = new CodeRateLimitedException(500).toBody('r-1');
-    expect(a).toEqual(b);
+    expect(a.fields).toEqual([{ field: 'retryAfterSeconds', message: '5' }]);
+    expect(b.fields).toEqual([{ field: 'retryAfterSeconds', message: '500' }]);
+    expect({ ...a, fields: [] }).toEqual({ ...b, fields: [] });
+    expect(new CodeRateLimitedException(0).toBody('r-1').fields).toEqual([{ field: 'retryAfterSeconds', message: '1' }]);
   });
 });

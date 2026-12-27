@@ -13,8 +13,8 @@ import type { AuditWriter } from '@libs/audit';
 import { BaseException } from '@libs/common';
 import type { OutboxWriter, TenantContext, TransactionHelper } from '@libs/database';
 import type { FieldCipher } from '@libs/infrastructure';
-import type { ConnectorNotConfiguredException as ConnectorRefusal, TextMessagePort } from '@libs/messaging';
 import { ConnectorNotConfiguredException } from '@libs/messaging';
+import type { TextMessagePort } from '@libs/messaging';
 import type { SecurityEventEmitter } from '@libs/observability';
 import type { CodeAttemptsPolicy } from '../policies/code-attempts.policy.js';
 import type { OneTimeCodeRepository } from '../repositories/one-time-code/contract.js';
@@ -119,4 +119,3 @@ export class OneTimeCodeService {
   }
 }
 
-export type { ConnectorRefusal };

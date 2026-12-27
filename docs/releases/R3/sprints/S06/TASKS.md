@@ -635,12 +635,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-004-J01, TC-CUS01-004-J02, TC-CUS01-004-J03, TC-CUS01-004-J04, TC-CUS01-004-S01). The security test TC-CUS01-004-S01 of AC-SEC-CUS-02-02 passes, and `@owasp A07 AC-SEC-CUS-02-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - OneTimeCodeService built with 11 tests (TC-CUS01-004-J01..J04, S01 unit part); red run first in jest/task75-one-time-code-service-red.log; gate in test-results/security/task75-security-gate.md
 
-- [ ] Task 76: Build OneTimeCodeController in one-time-code.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-004-BE-01]
+- [x] Task 76: Build OneTimeCodeController in one-time-code.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-004-BE-01]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-01, AC-US-CUS01-004-02, AC-US-CUS01-004-03, AC-US-CUS01-004-04
   - Tests first: TC-CUS01-004-C02, TC-CUS01-004-P01, TC-CUS01-004-P02, TC-CUS01-004-P03, TC-CUS01-004-P04; unit test one-time-code.controller.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/controllers/identity/one-time-code.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/identity/one-time-code.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/controllers/identity/one-time-code.controller.ts
   - Acceptance: Every test of this card passes (TC-CUS01-004-C02, TC-CUS01-004-P01, TC-CUS01-004-P02, TC-CUS01-004-P03, TC-CUS01-004-P04). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - OneTimeCodeController built with its test pack; the five S tests of US-CUS01-004 are real; red run first in jest/task76-one-time-code-controller-red.log; gate in test-results/security/task76-security-gate.md
 
 - [ ] Task 77: Build InMemoryTextMessage in text-message.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-03]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
