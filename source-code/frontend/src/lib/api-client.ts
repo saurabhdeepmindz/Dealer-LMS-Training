@@ -99,16 +99,21 @@ export class ApiClient {
     return this.request<T>('PUT', path, body, action);
   }
 
+  /** A PUT that carries a key made earlier (a queued step keeps its own key so the server saves it once, however often it is sent). */
+  putWithKey<T = unknown>(path: string, body: unknown, key: string): Promise<T> {
+    return this.request<T>('PUT', path, body, undefined, false, key);
+  }
+
   patch<T = unknown>(path: string, body?: unknown, action?: string): Promise<T> {
     return this.request<T>('PATCH', path, body, action);
   }
 
-  private async request<T>(method: string, path: string, body?: unknown, action?: string, renewed = false): Promise<T> {
+  private async request<T>(method: string, path: string, body?: unknown, action?: string, renewed = false, fixedKey?: string): Promise<T> {
     const name = action ?? `${method} ${path}`;
     const write = method !== 'GET';
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (write) headers['Content-Type'] = 'application/json';
-    if (write) headers['Idempotency-Key'] = this.keys.create(name);
+    if (write) headers['Idempotency-Key'] = fixedKey ?? this.keys.create(name);
     const init: FetchInit = { method, headers, credentials: 'include' };
     if (write && body !== undefined) init.body = JSON.stringify(body);
     let res: FetchResponse;
@@ -117,18 +122,18 @@ export class ApiClient {
     } catch {
       throw new ApiError(0, 'NETWORK_ERROR', 'The network is not available.');
     }
-    if (write) this.keys.release(name);
+    if (write && fixedKey === undefined) this.keys.release(name);
     if (res.status >= 200 && res.status < 300) return this.unwrap<T>(res);
     const error = await this.toError(res);
-    if (res.status === 401 && this.canRenew(error, path)) return this.renewAndRepeat<T>(method, path, body, action, renewed, error);
+    if (res.status === 401 && this.canRenew(error, path)) return this.renewAndRepeat<T>(method, path, body, action, renewed, error, fixedKey);
     throw error;
   }
 
-  private async renewAndRepeat<T>(method: string, path: string, body: unknown, action: string | undefined, renewed: boolean, first: ApiError): Promise<T> {
+  private async renewAndRepeat<T>(method: string, path: string, body: unknown, action: string | undefined, renewed: boolean, first: ApiError, fixedKey?: string): Promise<T> {
     if (!renewed) {
       try {
         await this.request<unknown>('POST', REFRESH, undefined, 'refresh', true);
-        return await this.request<T>(method, path, body, action, true);
+        return await this.request<T>(method, path, body, action, true, fixedKey);
       } catch (e) {
         if (e instanceof ApiError && e.status !== 401) throw e;
       }

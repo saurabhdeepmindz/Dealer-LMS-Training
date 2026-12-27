@@ -164,13 +164,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-009-S01). The security test TC-CUS02-009-S01 of AC-SEC-CUS-22-01 passes, and `@owasp A02 AC-SEC-CUS-22-01` is in the class block of the pseudo-code; the class is not marked built before. The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 10 tests green; red run first in jest/task17-device-data-cleaner-red.log; gate in test-results/security/task17-security-gate.md
 
-- [ ] Task 18: Build ProgressApi in progress.service.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-04]
+- [x] Task 18: Build ProgressApi in progress.service.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-04]
   - Story / criterion: US-CUS02-011 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the call goes through ApiClient with the right method, address and body; answers map to the contract. No case id of its own: it carries US-CUS02-011.
   - Files: source-code/frontend/src/features/programme/services/progress.service.ts; spec source-code/frontend/tests/unit/cus02/progress-api.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/features/programme/services/progress.service.ts (the card says it depends on OfflineAnswerQueue and OfflineAnswerQueue depends on it; the cycle is cut by a small `AnswerQueue` port that ProgressApi calls and the queue implements (see the DECISIONS-LOG))
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (; ); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 13 tests green; ApiClient.putWithKey added; red run first in jest/task18-progress-api-red.log; gate in test-results/security/task18-security-gate.md
 
 - [ ] Task 19: Build OfflineAnswerQueue in offline-answer-queue.ts; with this task the E, J, S and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-011-FE-01]
   - Story / criterion: US-CUS02-011 / AC-US-CUS02-011-01, AC-US-CUS02-011-02, AC-US-CUS02-011-03, AC-US-CUS02-011-04
