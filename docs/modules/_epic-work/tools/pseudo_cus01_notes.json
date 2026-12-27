@@ -1,0 +1,762 @@
+{
+ "PublicRoutes": {
+  "plain": "The written list of routes that need no session. This story adds the five public customer routes.",
+  "methods": {
+   "add": {
+    "plain": "adds the five public customer routes to the written list",
+    "todo": [
+     "Add API-AUTH-09 (entry) and API-AUTH-08 (consent notice) as public routes, GET.",
+     "Add API-AUTH-01 (register), API-AUTH-02 (request code) and API-AUTH-03 (verify code), POST, as public routes.",
+     "Give each route its tenantFrom value: dealerToken for 09 and 01, registration for 02 and 03 (open point P-7); (suggested) dealerToken for 08.",
+     "Every other customer route stays closed without a valid token; PublicRouteList.isPublic reads this list only."
+    ]
+   }
+  }
+ },
+ "PublicTenantResolver": {
+  "methods": {
+   "fromDealerToken": {
+    "plain": "finds tenant and dealer from the signed dealer token",
+    "todo": [
+     "DealerTokenPort.verify(token): on success return tenant and dealer (and the kiosk id when present).",
+     "A token that is missing, changed or of another tenant throws InvalidDealerTokenException; no data is returned."
+    ]
+   },
+   "fromRegistrationHandle": {
+    "plain": "finds the tenant from the signed registration handle",
+    "todo": [
+     "RegistrationHandle.open(handle): check the signature and read the tenant.",
+     "A changed or missing handle throws InvalidDealerTokenException; AuditWriter.recordRefusal is written by resolve."
+    ]
+   }
+  }
+ },
+ "ConsentService": {
+  "methods": {
+   "isGiven": {
+    "plain": "tells message senders whether a choice is on",
+    "todo": [
+     "Read the latest consent_record row of the customer for the choice (messages, improve-lessons or learning-record).",
+     "No row means not given (false). Answer true only when the latest row says given.",
+     "Every message sender calls this before it sends; the answer is read fresh each time."
+    ]
+   }
+  }
+ },
+ "NoticeTextCleaner": {
+  "plain": "Makes tenant-written notice text safe: markup and script become plain text before the API returns it.",
+  "methods": {
+   "clean": {
+    "plain": "turns markup and script in tenant text into plain text",
+    "todo": [
+     "Take one text field; remove or escape every tag, script and event attribute so that only plain text is left.",
+     "Keep line breaks that belong to the text; remove control characters.",
+     "Return the cleaned text; never return the original string."
+    ]
+   }
+  }
+ },
+ "ConsentChoicePolicy": {
+  "plain": "Holds the rule of which choices a customer may withdraw.",
+  "methods": {
+   "assertWithdrawable": {
+    "plain": "refuses a withdrawal of the choice the programme needs",
+    "todo": [
+     "The learning record is always on and cannot be withdrawn: throw a standard 422 naming the field.",
+     "Messages and improve-lessons may be withdrawn; a choice that is already off is ignored without an error."
+    ]
+   }
+  }
+ },
+ "ConsentNoticeSeed": {
+  "plain": "Puts the sample consent wording in place until the tenant gives its own (TBD-CUS01-01).",
+  "methods": {
+   "seed": {
+    "plain": "loads the sample consent notice in English and Hindi",
+    "todo": [
+     "Insert one consent_notice row per language (en, hi) with version, summary, the three choices, the never-kept note and the full text.",
+     "Sample wording only (suggested); the tenant's own wording is stored as data later, not in code."
+    ]
+   }
+  }
+ },
+ "MobileNumberPolicy": {
+  "plain": "The one place that decides what a valid mobile number looks like.",
+  "methods": {
+   "normalize": {
+    "plain": "turns what the customer typed into ten digits",
+    "todo": [
+     "Accept the pattern ^\\+?[0-9]{10,13}$ (API-AUTH-01).",
+     "Remove a leading +91 or 91 so that ten digits are left; refuse anything else with a 422 naming the field.",
+     "Return the ten digits; every lookup and hash uses only this value."
+    ]
+   }
+  }
+ },
+ "MobileLookupHasher": {
+  "plain": "Makes the keyed hash used to find a customer by number without storing the number in the clear.",
+  "methods": {
+   "hash": {
+    "plain": "makes the lookup hash of a normalised number",
+    "todo": [
+     "HmacSigner.sign over the ten digits with the lookup key from KeyServicePort.getKey (key never in code or logs).",
+     "Return the hash as text; the same number gives the same hash inside one tenant, so the same Customer ID is found on kiosk and phone."
+    ]
+   }
+  }
+ },
+ "FieldCipher": {
+  "plain": "Encrypts and decrypts one personal field with a key from the key service (suggested to add to the platform, point P-2).",
+  "methods": {
+   "encrypt": {
+    "plain": "encrypts a personal field",
+    "todo": [
+     "Get the data key from KeyServicePort.getKey; never keep the key in code, a log or a response.",
+     "Encrypt with an authenticated cipher and a new random value for each call; return the stored form (version, value).",
+     "Name and number use this; the one-time code in the outbox payload uses it too."
+    ]
+   },
+   "decrypt": {
+    "plain": "decrypts a personal field for the one place that needs it",
+    "todo": [
+     "Read the version, get the matching key, decrypt and check the tag.",
+     "A value that fails the check throws; nothing is returned half-decrypted. The result is never logged."
+    ]
+   }
+  }
+ },
+ "SensitiveFieldList": {
+  "plain": "The platform list of field names that must never appear in a log, error body or audit entry.",
+  "todo": [
+   "Add the names used by this epic: name, mobile, code, registrationId handle, dealerToken (platform LogMasker and ResponseMapper read this list)."
+  ]
+ },
+ "TenancyProbe": {
+  "plain": "The platform probe that proves one tenant cannot read or write another tenant's rows; this epic adds its tables.",
+  "methods": {
+   "crossTenantRead": {
+    "plain": "proves a read across tenants returns nothing",
+    "todo": [
+     "Add registration, customer, one_time_code, consent_notice and consent_record to the probe list.",
+     "As tenant B read rows made by tenant A: expect no row and no error text that names the other tenant."
+    ]
+   },
+   "crossTenantWrite": {
+    "plain": "proves a write across tenants is refused",
+    "todo": [
+     "As tenant B try to update or delete a row of tenant A in each table above: expect zero rows changed."
+    ]
+   }
+  }
+ },
+ "OneTimeCodeHasher": {
+  "methods": {
+   "matches": {
+    "plain": "compares a typed code with the stored hash",
+    "todo": [
+     "Hash the typed code the same way as hash(); compare with HmacSigner.verify (constant time).",
+     "Return true or false only; never log the typed code or the stored hash."
+    ]
+   }
+  }
+ },
+ "CodeAttemptsPolicy": {
+  "plain": "Holds the limits of the one-time code: how soon a new code may be asked and how many wrong tries lock it.",
+  "methods": {
+   "assertCanRequest": {
+    "plain": "refuses a code request that comes too soon or too often",
+    "todo": [
+     "Read the wait and the hourly limit from OneTimeCodeConfig.",
+     "30 seconds since the last request for the number and 5 an hour (RateLimiter.hit on the number hash).",
+     "Over a limit: throw CodeRateLimitedException with the wait left; the body is the same whether or not the number has an account."
+    ]
+   },
+   "recordWrong": {
+    "plain": "adds one wrong try and locks the code at the limit",
+    "todo": [
+     "OneTimeCodeRepository.addTry; when tries reach the limit in OneTimeCodeConfig set locked_until.",
+     "Return the tries left."
+    ]
+   },
+   "isLocked": {
+    "plain": "says whether the code is locked now",
+    "todo": [
+     "True when locked_until is later than now (use the shared day and time helper); false otherwise."
+    ]
+   }
+  }
+ },
+ "MobileMasker": {
+  "plain": "Shows a number with the middle hidden, for answers and audit entries.",
+  "methods": {
+   "forDisplay": {
+    "plain": "masks a number for display",
+    "todo": [
+     "Show +91 and the first two digits, then XXXX, then the last four: +91 98XXXX4821.",
+     "Every response or audit entry that names a number uses this and nothing else."
+    ]
+   }
+  }
+ },
+ "OneTimeCodeConfig": {
+  "plain": "The typed settings of the one-time code, read from one place (suggested values, point P-5).",
+  "todo": [
+   "values: code length 6, life 5 minutes, tries 5, resend wait 30 seconds, requests per hour 5 (suggested; confirm with the tenant).",
+   "Read from environment settings with these as defaults; validate at start-up; the numbers are never written in a service."
+  ]
+ },
+ "CustomerProvisioner": {
+  "plain": "Finds the customer of a verified number or makes one the first time.",
+  "methods": {
+   "findOrCreate": {
+    "plain": "finds or creates the customer after a good code",
+    "todo": [
+     "CustomerRepository.findByMobileHash inside the tenant; when found return the same customer (same Customer ID on kiosk and phone).",
+     "When not found: CustomerIdGenerator.next, then CustomerRepository.insert with name and number from the registration (already encrypted), dealer and language.",
+     "Link the registration's consent records to the customer. Runs inside the caller's transaction."
+    ]
+   }
+  }
+ },
+ "CustomerIdGenerator": {
+  "plain": "Makes the Customer ID that the platform keeps for every customer.",
+  "methods": {
+   "next": {
+    "plain": "makes the next Customer ID",
+    "todo": [
+     "Return a new unique Customer ID inside the tenant; it holds nothing taken from the name or the number.",
+     "Two calls at the same moment never return the same value (use the database sequence or a unique key with retry)."
+    ]
+   }
+  }
+ },
+ "CustomerSignInJourney": {
+  "plain": "End-to-end test of the sign-in on kiosk and phone (workflows WF-02 to WF-04).",
+  "methods": {
+   "walkThrough": {
+    "plain": "walks the whole sign-in",
+    "todo": [
+     "Entry with a dealer token, consent notice, register, request code (InMemoryTextMessage keeps the text), verify, session cookies set.",
+     "Second device with the same number: same Customer ID and progress.",
+     "Already-registered path, expired code, wrong code, locked after the limit; no case shows the correct code or the account state."
+    ]
+   }
+  }
+ },
+ "SmsTemplate": {
+  "plain": "Makes the text of the one-time code message in the customer's language.",
+  "methods": {
+   "render": {
+    "plain": "renders the code message",
+    "todo": [
+     "Choose the text for the language (en or hi) from data; fill the programme name, the six digits and the life in minutes (wording suggested, point P-10).",
+     "Return the plain text; the code is not logged."
+    ]
+   }
+  }
+ },
+ "SmsDeadLetterAlarm": {
+  "plain": "Raises an alarm when text messages reach the dead-letter queue, so that nobody has to look for the fault.",
+  "methods": {
+   "alarmOnThreshold": {
+    "plain": "alarms when sends fail past the threshold",
+    "todo": [
+     "Alarm when one or more entries of effect sms.send-code are in the dead-letter state (threshold suggested: 1 in 5 minutes).",
+     "The alarm names the tenant and the count only; no number and no code."
+    ]
+   }
+  }
+ },
+ "RegisterRoute": {
+  "methods": {
+   "render": {
+    "plain": "opens the registration screen",
+    "todo": [
+     "Read the dealer token and language from the address; render RegisterPage inside CustomerShell. No logic here (F1)."
+    ]
+   }
+  }
+ },
+ "ConsentRoute": {
+  "methods": {
+   "render": {
+    "plain": "opens the consent screen",
+    "todo": [
+     "Render ConsentPage inside CustomerShell. No logic here (F1)."
+    ]
+   }
+  }
+ },
+ "CodeRoute": {
+  "methods": {
+   "render": {
+    "plain": "opens the code screen",
+    "todo": [
+     "Render CodePage inside CustomerShell. No logic here (F1)."
+    ]
+   }
+  }
+ },
+ "CodePage": {
+  "methods": {
+   "render": {
+    "plain": "draws the code screen and its states",
+    "todo": [
+     "Heading, assistant line, 'Code sent to' with the masked number (from the request answer), Change number, OtpBoxes, ResendLink, Verify (ActionBar).",
+     "States: main, expired (message and Send a new code), locked (message, countdown, boxes and Verify disabled). Text from UseText in English and Hindi.",
+     "Usable at 390 px and on the kiosk touch screen."
+    ]
+   }
+  }
+ },
+ "CustomerHeader": {
+  "plain": "Draws the header: logo, programme name, language switch and, on inner screens, a back arrow.",
+  "methods": {
+   "render": {
+    "plain": "draws the header",
+    "todo": [
+     "Show the tenant logo and programme name from TenantProvider; LanguageSwitch on the right; back arrow when asked.",
+     "Logo and names are text and image only, never markup (OutputEncoder)."
+    ]
+   }
+  }
+ },
+ "CustomerShell": {
+  "plain": "The frame of every customer screen: header, body and action bar, with the tenant look as CSS variables.",
+  "methods": {
+   "render": {
+    "plain": "draws the frame",
+    "todo": [
+     "Place CustomerHeader, the body and the ActionBar slot; apply the tenant look from TenantProvider (no tenant name in code, F19).",
+     "Leave a slot for the idle notice that EPIC-CUS-02 fills."
+    ]
+   }
+  }
+ },
+ "LanguageSwitch": {
+  "plain": "The EN / Hindi switch.",
+  "methods": {
+   "render": {
+    "plain": "draws and handles the switch",
+    "todo": [
+     "Two options; choosing one calls LanguageStore.set and every text changes at once without a reload and without losing the dealer token.",
+     "After sign-in the choice is saved through ProfileApi.saveLanguage (API-AUTH-10)."
+    ]
+   }
+  }
+ },
+ "AssistantGreeting": {
+  "plain": "The card with the assistant name, the label and the greeting; a compact form for inner screens.",
+  "methods": {
+   "render": {
+    "plain": "draws the greeting card",
+    "todo": [
+     "Show the assistant name and label from the tenant look and the greeting text from UseText.",
+     "Compact variant for registration, consent and code screens. The conversation itself is not here (TBD-CUS01-04)."
+    ]
+   }
+  }
+ },
+ "ActionBar": {
+  "plain": "The bottom bar with the primary and the secondary button.",
+  "methods": {
+   "render": {
+    "plain": "draws the action bar",
+    "todo": [
+     "Primary and secondary button with text from UseText; a button can be disabled; large touch targets for the kiosk (F21)."
+    ]
+   }
+  }
+ },
+ "AlertBanner": {
+  "plain": "A message box with a kind (info, warning, error).",
+  "methods": {
+   "render": {
+    "plain": "draws an alert",
+    "todo": [
+     "Kind decides the colour and role; text from UseText; shown as plain text (OutputEncoder.render). Optional action buttons (Try again, Change number)."
+    ]
+   }
+  }
+ },
+ "FormField": {
+  "plain": "A label, an input with an optional prefix, a hint and an error text.",
+  "methods": {
+   "render": {
+    "plain": "draws one form field",
+    "todo": [
+     "Label above the input, prefix (+91) inside the box, hint under it, error text in place of the hint when set.",
+     "Every field has a label and an error id read by the screen reader."
+    ]
+   }
+  }
+ },
+ "AddressMap": {
+  "plain": "The one list of screen addresses.",
+  "methods": {
+   "routes": {
+    "plain": "adds the customer addresses",
+    "todo": [
+     "Add welcome, register, consent, code, home, menu and ended (F18); components use these names, never typed addresses."
+    ]
+   }
+  }
+ },
+ "DealerLine": {
+  "plain": "Shows 'You are at <dealer>' as read-only text.",
+  "methods": {
+   "render": {
+    "plain": "draws the dealer line",
+    "todo": [
+     "Dealer name from the entry answer, shown as plain text through OutputEncoder.render; not an input."
+    ]
+   }
+  }
+ },
+ "AgreeCheck": {
+  "plain": "The agreement tick box with the link Read what you agree to.",
+  "methods": {
+   "render": {
+    "plain": "draws the agreement box",
+    "todo": [
+     "A tick box with a label and the link that opens the consent screen; the draft is saved first (RegistrationDraftStore.save).",
+     "An unticked box shows 'Please agree to continue.' when the form is checked."
+    ]
+   }
+  }
+ },
+ "ConsentChoices": {
+  "plain": "The three consent choices as tick boxes.",
+  "methods": {
+   "render": {
+    "plain": "draws the three choices",
+    "todo": [
+     "My learning record (needed, ticked and locked), Messages, Improve the lessons; each its own tick box."
+    ]
+   },
+   "toggle": {
+    "plain": "changes one optional choice",
+    "todo": [
+     "Flip Messages or Improve the lessons; the learning record cannot be unticked; save into RegistrationDraftStore."
+    ]
+   }
+  }
+ },
+ "useEntry": {
+  "plain": "Loads the welcome entry for the screen.",
+  "methods": {
+   "query": {
+    "plain": "asks for the entry",
+    "todo": [
+     "Call EntryApi.resolve with the dealer token and language; expose loading, resolved, inactive and error states."
+    ]
+   }
+  }
+ },
+ "useRegister": {
+  "plain": "Sends the registration.",
+  "methods": {
+   "submit": {
+    "plain": "sends the registration",
+    "todo": [
+     "Call RegistrationApi.register with the draft and one Idempotency-Key per action; keep the key until the answer arrives.",
+     "Return registrationId and alreadyRegistered, or the error."
+    ]
+   }
+  }
+ },
+ "useRequestCode": {
+  "plain": "Asks for a one-time code; used by Send code and Resend code.",
+  "methods": {
+   "send": {
+    "plain": "asks for the code",
+    "todo": [
+     "Call CodeRequestApi.request with the registrationId and one Idempotency-Key per action.",
+     "Return resendAfterSeconds and the masked number; map 429 to the wait message and 503 to the text-message-failed state."
+    ]
+   }
+  }
+ },
+ "useConsentNotice": {
+  "plain": "Loads the consent notice.",
+  "methods": {
+   "query": {
+    "plain": "asks for the notice",
+    "todo": [
+     "Call ConsentApi.notice in the chosen language; expose loading, loaded and failed states."
+    ]
+   }
+  }
+ },
+ "useVerifyCode": {
+  "plain": "Sends the code.",
+  "methods": {
+   "submit": {
+    "plain": "sends the code",
+    "todo": [
+     "Call SignInApi.verify with the registrationId and the six digits; one Idempotency-Key per action; a double tap sends one call."
+    ]
+   }
+  }
+ },
+ "useCountdown": {
+  "plain": "A countdown in seconds.",
+  "methods": {
+   "tick": {
+    "plain": "counts down once a second",
+    "todo": [
+     "Start from the seconds given, reduce by one each second, stop at zero; clean up the timer when the screen closes."
+    ]
+   }
+  }
+ },
+ "EntryApi": {
+  "plain": "Client of API-AUTH-09.",
+  "methods": {
+   "resolve": {
+    "plain": "asks for the entry",
+    "todo": [
+     "GET /api/customer/v1/auth/entry through ApiClient with the dealer token and language; return look, dealer name and state."
+    ]
+   }
+  }
+ },
+ "ProfileApi": {
+  "plain": "Client of API-AUTH-10.",
+  "methods": {
+   "saveLanguage": {
+    "plain": "saves the language",
+    "todo": [
+     "PATCH through ApiClient with the language; used after sign-in and by the menu (EPIC-CUS-02)."
+    ]
+   }
+  }
+ },
+ "RegistrationApi": {
+  "plain": "Client of API-AUTH-01.",
+  "methods": {
+   "register": {
+    "plain": "registers",
+    "todo": [
+     "POST through ApiClient with name, mobile, language, choices and the dealer token; return registrationId and alreadyRegistered."
+    ]
+   }
+  }
+ },
+ "CodeRequestApi": {
+  "plain": "Client of API-AUTH-02.",
+  "methods": {
+   "request": {
+    "plain": "requests a code",
+    "todo": [
+     "POST through ApiClient with registrationId; return resendAfterSeconds and maskedMobile."
+    ]
+   }
+  }
+ },
+ "SignInApi": {
+  "plain": "Client of API-AUTH-03.",
+  "methods": {
+   "verify": {
+    "plain": "verifies the code",
+    "todo": [
+     "POST through ApiClient with registrationId and the six digits; map CODE_WRONG, CODE_EXPIRED, CODE_LOCKED to their states."
+    ]
+   }
+  }
+ },
+ "ConsentApi": {
+  "plain": "Client of API-AUTH-08 and API-AUTH-07.",
+  "methods": {
+   "notice": {
+    "plain": "reads the notice",
+    "todo": [
+     "GET through ApiClient with the language; return summary, choices, never-kept note, full text and version."
+    ]
+   },
+   "withdraw": {
+    "plain": "withdraws choices",
+    "todo": [
+     "PATCH through ApiClient with the two booleans; called by the menu (EPIC-CUS-02)."
+    ]
+   }
+  }
+ },
+ "RegisterSchema": {
+  "plain": "Checks the registration form in the browser.",
+  "methods": {
+   "parse": {
+    "plain": "checks name, number and agreement",
+    "todo": [
+     "Name 2 to 80 characters: 'Please enter your name.'; number ten digits with optional +91: 'Enter a 10-digit mobile number.'; box ticked: 'Please agree to continue.'",
+     "Return the clean values or the field messages; send nothing when wrong."
+    ]
+   }
+  }
+ },
+ "CodeSchema": {
+  "plain": "Checks the code in the browser.",
+  "methods": {
+   "parse": {
+    "plain": "keeps only six digits",
+    "todo": [
+     "Drop every character that is not a digit; accept exactly six digits; return them as text."
+    ]
+   }
+  }
+ },
+ "AuthFeatureDoor": {
+  "plain": "The public door of the auth feature (F7).",
+  "methods": {
+   "export": {
+    "plain": "exports the feature",
+    "todo": [
+     "Export WelcomePage, RegisterPage, ConsentPage, CodePage, ConsentApi, ProfileApi and the types; other features import only from here."
+    ]
+   }
+  }
+ },
+ "AuthTypes": {
+  "todo": [
+   "Types of the entry answer, registration answer, code request answer, session answer and the state names (resolved, dealer-inactive, CODE_WRONG, CODE_EXPIRED, CODE_LOCKED)."
+  ]
+ },
+ "AuthTextEn": {
+  "todo": [
+   "Every English text of the four screens, keyed 'auth.<screen>.<key>': headings, labels, hints, field messages, button names, state messages, stage chips."
+  ]
+ },
+ "AuthTextHi": {
+  "todo": [
+   "The same keys in Hindi; nothing on the HF pages is left in English."
+  ]
+ },
+ "UseText": {
+  "plain": "Reads a screen text by its key in the chosen language.",
+  "methods": {
+   "useText": {
+    "plain": "returns the text",
+    "todo": [
+     "Read LanguageStore.current; return the string for 'area.key'; a missing key shows the English text and is logged once (no personal data)."
+    ]
+   }
+  }
+ },
+ "ApiClient": {
+  "methods": {
+   "get": {
+    "plain": "sends a GET",
+    "todo": [
+     "Send cookies, map the standard error body to an ApiError, hand a 401 to the session-ended handler (EPIC-CUS-02)."
+    ]
+   },
+   "put": {
+    "plain": "sends a PUT",
+    "todo": [
+     "As post: Idempotency-Key, cookies, error mapping."
+    ]
+   },
+   "patch": {
+    "plain": "sends a PATCH",
+    "todo": [
+     "As post: Idempotency-Key, cookies, error mapping."
+    ]
+   }
+  }
+ },
+ "IdempotencyKey": {
+  "plain": "Makes the key that stops a double tap from acting twice.",
+  "methods": {
+   "create": {
+    "plain": "makes a key",
+    "todo": [
+     "A new random value of 16 to 64 characters for each user action; the caller keeps it while the action is open so that a repeat sends the same key."
+    ]
+   }
+  }
+ },
+ "TenantProvider": {
+  "plain": "Holds the tenant look for every component.",
+  "methods": {
+   "setLook": {
+    "plain": "stores the look",
+    "todo": [
+     "Take logo, programme name, assistant name and label, languages from the entry answer; set the CSS variables (F19)."
+    ]
+   },
+   "look": {
+    "plain": "reads the look",
+    "todo": [
+     "Return the stored look; before the entry answer arrives return neutral defaults."
+    ]
+   }
+  }
+ },
+ "LanguageStore": {
+  "plain": "Holds the chosen language in browser memory.",
+  "methods": {
+   "set": {
+    "plain": "sets the language",
+    "todo": [
+     "Store 'en' or 'hi'; all UseText readers update at once."
+    ]
+   },
+   "current": {
+    "plain": "reads the language",
+    "todo": [
+     "Return the stored language; default is the language the address asks for, then English."
+    ]
+   }
+  }
+ },
+ "RegistrationDraftStore": {
+  "plain": "Keeps what the customer typed while they read the consent screen.",
+  "methods": {
+   "save": {
+    "plain": "saves the draft",
+    "todo": [
+     "Keep name, number and choices in browser memory only (never in storage that outlives the tab)."
+    ]
+   },
+   "read": {
+    "plain": "reads the draft",
+    "todo": [
+     "Return the draft or nothing."
+    ]
+   },
+   "clear": {
+    "plain": "clears the draft",
+    "todo": [
+     "Forget the draft at sign-in and at session end."
+    ]
+   }
+  }
+ },
+ "SessionStore": {
+  "plain": "Client-only marker of the session (no token).",
+  "methods": {
+   "set": {
+    "plain": "sets the marker",
+    "todo": [
+     "Keep customer name, language, device kind and idle times from the verify answer; the tokens stay in http-only cookies."
+    ]
+   },
+   "clear": {
+    "plain": "clears the marker",
+    "todo": [
+     "Forget everything; called by the session-ended handler (EPIC-CUS-02)."
+    ]
+   }
+  }
+ },
+ "OtpBoxes": {
+  "methods": {
+   "onPaste": {
+    "plain": "fills the boxes from a pasted code",
+    "todo": [
+     "Take the pasted text, keep digits only, fill up to six boxes and move focus to the last one."
+    ]
+   }
+  }
+ }
+}

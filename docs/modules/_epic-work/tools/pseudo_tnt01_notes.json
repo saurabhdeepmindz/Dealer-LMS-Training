@@ -1,0 +1,410 @@
+{
+ "TenantTransitions": {
+  "plain": "The one table of allowed tenant state changes, given to StatusTransitionPolicy as data.",
+  "methods": {
+   "table": {
+    "plain": "lists the allowed changes",
+    "todo": [
+     "Active to Suspended (suspend), Suspended to Active (reactivate), Active to Offboarded and Suspended to Offboarded (offboard, to confirm); every other pair is not allowed.",
+     "Offboarded is final: no change leaves it (AC-SEC-TNT01-44-02). The table is data; no state name is written in a service."
+    ]
+   }
+  }
+ },
+ "ReasonTextPolicy": {
+  "plain": "Cleans the reason typed for a suspend or an offboard.",
+  "methods": {
+   "clean": {
+    "plain": "returns the reason as plain text",
+    "todo": [
+     "Trim, refuse empty text and text longer than the reason length of TenantsConfig; keep markup as text (it is encoded on output).",
+     "Remove line breaks from the version written to log lines (SafeHeaderValue.clean and LogMasker); the stored reason keeps its text (AC-SEC-TNT01-44-05)."
+    ]
+   }
+  }
+ },
+ "RetentionPolicy": {
+  "plain": "Works out the date the customer data of an offboarded tenant is deleted.",
+  "methods": {
+   "deletionDate": {
+    "plain": "returns the deletion date",
+    "todo": [
+     "Add the retention days of TenantsConfig (90 assumed until the owner decides Q-020, TBD-TNT01-05) to the offboarding date; return the date only."
+    ]
+   }
+  }
+ },
+ "ShortCodePolicy": {
+  "plain": "Rules of the tenant short code.",
+  "methods": {
+   "assertFormat": {
+    "plain": "refuses a short code of the wrong shape",
+    "todo": [
+     "Letters only, length from TenantsConfig (3 to 6); a wrong code throws ValidationFailedException naming the field short code; nothing is saved (AC-SEC-TNT01-43-02)."
+    ]
+   },
+   "assertFree": {
+    "plain": "refuses a short code that is taken",
+    "todo": [
+     "Look up the code ignoring case (TenantRepository.findByShortCode); when found throw ShortCodeTakenException (SHORT_CODE_TAKEN) with the name of the owner tenant."
+    ]
+   },
+   "matches": {
+    "plain": "compares a typed code with the real code",
+    "todo": [
+     "Compare the typed text with the stored code ignoring case and surrounding spaces; return true or false; used by offboarding as the typed confirmation."
+    ]
+   }
+  }
+ },
+ "TenantDataEraser": {
+  "plain": "Deletes the customer data and keys of an offboarded tenant, step by step.",
+  "methods": {
+   "markDeleted": {
+    "plain": "marks the tenant as deleted",
+    "todo": [
+     "Set deletedAt on the offboarding record; the record and the history stay (only the customer data goes); AuditWriter.record the result; running again changes nothing."
+    ]
+   }
+  }
+ },
+ "TenantQueryService": {
+  "plain": "Reads the tenant list and the summary tiles.",
+  "methods": {
+   "tiles": {
+    "plain": "returns the counts for the summary tiles",
+    "todo": [
+     "TenantRepository.countByState for Active, Suspended, Offboarded and TenantFootprintPort.countsFor the customers across tenants; numbers only (TBD-TNT01-02: the tiles come from the list answer)."
+    ]
+   }
+  }
+ },
+ "TenantRegistrationService": {
+  "plain": "Creates the tenant row and its first state.",
+  "methods": {
+   "register": {
+    "plain": "writes the tenant record",
+    "todo": [
+     "Inside the caller's transaction: ShortCodePolicy.assertFormat and assertFree; TenantRepository.insert with state Active, region and language; return the tenant id.",
+     "No write outside the transaction; the caller adds history, programme and first administrator."
+    ]
+   }
+  }
+ },
+ "TenantStateReader": {
+  "plain": "Reads the state of a tenant for other libraries (cached briefly).",
+  "methods": {
+   "stateOf": {
+    "plain": "returns the state of a tenant",
+    "todo": [
+     "Read the state through the short cache (suggested 30 seconds, to confirm); an unknown tenant or an error returns 'not open' (fail closed, AC-SEC-TNT01-X-01).",
+     "The cache entry is cleared on every state change."
+    ]
+   },
+   "exists": {
+    "plain": "tells whether a tenant exists",
+    "todo": [
+     "Return true when the tenant row exists; used by TNT-02 before a mapping or a limit."
+    ]
+   },
+   "listPage": {
+    "plain": "returns one page of tenants for other libraries",
+    "todo": [
+     "Return tenant id, name and state for the page asked, with the platform page limits; no customer data."
+    ]
+   }
+  }
+ },
+ "TenantRbacMatrix": {
+  "plain": "Entries of the tenant routes for the permission matrix test.",
+  "methods": {
+   "register": {
+    "plain": "adds the tenant routes to the permission matrix",
+    "todo": [
+     "Add API-PLT-01 to 06 with permission platform.tenants.*: allowed for Platform Administrator only; every other role and no session are refused with the standard error and a security-log entry (AC-SEC-TNT01-42-02)."
+    ]
+   }
+  }
+ },
+ "TenantOffboardingRunbook": {
+  "plain": "Runbook for the deletion of an offboarded tenant's data.",
+  "todo": [
+   "Write the order of the steps: stop access, wait for the deletion date, run OffboardingDeletionJob, check every erasure step is done.",
+   "Write how long backups keep data (set by the platform foundation) and how to prove deletion: the step list, the audit entry and the record that stays.",
+   "Mark the retention days as to confirm (TBD-TNT01-05)."
+  ]
+ },
+ "TenantsListRoute": {
+  "plain": "Route file of the tenants list (PLT-42, phase 2); a thin wrapper.",
+  "todo": [
+   "Return TenantsListPage only; no logic here (F1)."
+  ]
+ },
+ "CreateTenantRoute": {
+  "plain": "Route file of the create-tenant wizard (PLT-43, phase 2); a thin wrapper.",
+  "todo": [
+   "Return CreateTenantWizard only; no logic here (F1)."
+  ]
+ },
+ "TenantDetailRoute": {
+  "plain": "Route file of the tenant details (PLT-44, phase 2); a thin wrapper.",
+  "todo": [
+   "Read tenantId from the path and pass it to TenantDetailPage; an unknown id is shown as not found by the server answer (no logic here, F1)."
+  ]
+ },
+ "TenantsListPage": {
+  "plain": "Tenants list page (PLT-42, phase 2): states main, no tenants yet, loading, suspend dialog.",
+  "methods": {
+   "render": {
+    "plain": "tenants list page (plt-42, phase 2): states main, no tenants yet, loading, suspend dialog",
+    "todo": [
+     "Draw the page head with Create a tenant, TenantSummaryTiles, the toolbar (search and state filter, sent to the server) and TenantsTable.",
+     "Data from useTenants; skeleton rows while loading; empty block when no tenant."
+    ]
+   }
+  }
+ },
+ "TenantSummaryTiles": {
+  "plain": "Summary tiles: Active, Suspended, Offboarded and customers across tenants.",
+  "methods": {
+   "render": {
+    "plain": "summary tiles: active, suspended, offboarded and customers across tenants",
+    "todo": [
+     "Show the four numbers from the list answer as text; no calculation in the page."
+    ]
+   }
+  }
+ },
+ "SuspendDialog": {
+  "plain": "Modal 'Suspend' shared by the list and the details page (phase 2).",
+  "methods": {
+   "render": {
+    "plain": "draws the suspend dialog",
+    "todo": [
+     "Show the tenant name (OutputEncoder), the reason field and the two buttons; the reason length comes from the server answer."
+    ]
+   }
+  }
+ },
+ "CompanyStep": {
+  "plain": "Step 1 of the wizard: company fields and short code.",
+  "methods": {
+   "render": {
+    "plain": "step 1 of the wizard: company fields and short code",
+    "todo": [
+     "Draw company name, short code, region and language; show the error text under the field from createTenantSchema or the server answer; the short code is shown in capitals only for display."
+    ]
+   }
+  }
+ },
+ "ProgrammeStep": {
+  "plain": "Step 2 of the wizard: programme name and default models choice.",
+  "methods": {
+   "render": {
+    "plain": "step 2 of the wizard: programme name and default models choice",
+    "todo": [
+     "Draw the programme name and the choice 'platform default models'; an own set is picked later (EPIC-TNT-02)."
+    ]
+   }
+  }
+ },
+ "FirstAdminStep": {
+  "plain": "Step 3 of the wizard: first administrator.",
+  "methods": {
+   "render": {
+    "plain": "step 3 of the wizard: first administrator",
+    "todo": [
+     "Draw the administrator name and work e-mail; the e-mail is shown only here and on the review."
+    ]
+   }
+  }
+ },
+ "ReviewStep": {
+  "plain": "Step 4 of the wizard: review and create.",
+  "methods": {
+   "render": {
+    "plain": "step 4 of the wizard: review and create",
+    "todo": [
+     "Show all entered values as text through OutputEncoder with a Create button; the button is disabled while sending."
+    ]
+   }
+  }
+ },
+ "CreateResultNotice": {
+  "plain": "Alert after create: created, invitation e-mail failed, duplicate short code.",
+  "methods": {
+   "render": {
+    "plain": "alert after create: created, invitation e-mail failed, duplicate short code",
+    "todo": [
+     "Choose the text from the result or the error code (SHORT_CODE_TAKEN shows the owner's name as text); the failed-e-mail state shows a Resend button that calls useCreateTenant.resendInvitation."
+    ]
+   }
+  }
+ },
+ "CreateTenantWizard": {
+  "plain": "Four-step wizard to create a tenant (PLT-43, phase 2): states main, invitation e-mail could not be sent, duplicate short code, tenant created.",
+  "methods": {
+   "render": {
+    "plain": "draws the step navigation and the current step",
+    "todo": [
+     "Draw the step navigation (Company, Programme, First administrator, Review) and the current step component; step state is local (F9)."
+    ]
+   },
+   "next": {
+    "plain": "moves to the next step",
+    "todo": [
+     "Validate the current step with createTenantSchema; when valid go to the next step, else show the field errors; Back keeps the entered values."
+    ]
+   }
+  }
+ },
+ "HistoryTable": {
+  "plain": "History table of one tenant (PLT-44, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "history table of one tenant (plt-44, phase 2)",
+    "todo": [
+     "Show date, who, change and reason for each history row; reasons and names as text through OutputEncoder."
+    ]
+   }
+  }
+ },
+ "TenantDetailsCard": {
+  "plain": "Details card of one tenant (PLT-44, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "details card of one tenant (plt-44, phase 2)",
+    "todo": [
+     "Show company, short code, programme, counts, models and usage as text; links open PLT-45 and PLT-46 (EPIC-TNT-02)."
+    ]
+   }
+  }
+ },
+ "OffboardDialog": {
+  "plain": "Modal to offboard a tenant in two steps (PLT-44, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "draws the two steps",
+    "todo": [
+     "Step 1: warning text, the deletion date from the server (TBD-TNT01-05) and the reason field; step 2: type the short code to confirm."
+    ]
+   },
+   "confirmStep1": {
+    "plain": "moves from step 1 to step 2",
+    "todo": [
+     "Validate the reason with offboardSchema; when valid show step 2; nothing is sent yet."
+    ]
+   }
+  }
+ },
+ "useCreateTenant": {
+  "plain": "Creates a tenant and resends the first invitation (phase 2).",
+  "methods": {
+   "create": {
+    "plain": "creates a tenant",
+    "todo": [
+     "Call TenantsApi.create with a new Idempotency-Key; return created or the standard error code (SHORT_CODE_TAKEN); on success refresh useTenants."
+    ]
+   },
+   "resendInvitation": {
+    "plain": "sends the invitation again",
+    "todo": [
+     "Call the resend operation API-ACC-03 of EPIC-STF-01 (UsersApi.resend of LLD-EPIC-STF-01) with a new Idempotency-Key."
+    ]
+   }
+  }
+ },
+ "useOffboardTenant": {
+  "plain": "Offboards a tenant (phase 2).",
+  "todo": [
+   "Call TenantsApi.offboard with the reason, the typed short code and a new Idempotency-Key; on success refresh useTenant and useTenants; return the error code on failure."
+  ]
+ },
+ "useReactivateTenant": {
+  "plain": "Reactivates a tenant (phase 2).",
+  "todo": [
+   "Call TenantsApi.reactivate with a new Idempotency-Key; on success refresh useTenants and useTenant."
+  ]
+ },
+ "useSuspendTenant": {
+  "plain": "Suspends a tenant (phase 2).",
+  "todo": [
+   "Call TenantsApi.suspend with the reason and a new Idempotency-Key; on success refresh useTenants and useTenant."
+  ]
+ },
+ "useTenant": {
+  "plain": "Reads one tenant with its history (phase 2).",
+  "todo": [
+   "Call TenantsApi.read with the tenant id through the shared query client; return loading, error, data."
+  ]
+ },
+ "useTenants": {
+  "plain": "Reads the tenants list (phase 2).",
+  "todo": [
+   "Call TenantsApi.list with page, search, state filter and sort through the shared query client; server paged; return rows, tiles, loading, error."
+  ]
+ },
+ "createTenantSchema": {
+  "plain": "Checks the create-tenant form per step.",
+  "methods": {
+   "parse": {
+    "plain": "checks the fields of one step",
+    "todo": [
+     "Company name required; short code letters only, 3 to 6; region and language from the lists; programme name required; administrator name and e-mail shape; return field errors; the server checks again."
+    ]
+   }
+  }
+ },
+ "offboardSchema": {
+  "plain": "Checks the offboard form.",
+  "methods": {
+   "parse": {
+    "plain": "checks the reason and the typed code",
+    "todo": [
+     "Reason required and within the length; typed short code required (compared with the real code by the server, ignoring case)."
+    ]
+   }
+  }
+ },
+ "TenantsApi": {
+  "plain": "The calls of the tenant screens (phase 2).",
+  "methods": {
+   "list": {
+    "plain": "calls API-PLT-01",
+    "todo": [
+     "GET tenants with page, search, state filter and sort."
+    ]
+   },
+   "create": {
+    "plain": "calls API-PLT-02",
+    "todo": [
+     "POST the tenant with an Idempotency-Key; the answer says whether the invitation e-mail was sent."
+    ]
+   },
+   "read": {
+    "plain": "calls API-PLT-03",
+    "todo": [
+     "GET one tenant with its history."
+    ]
+   },
+   "suspend": {
+    "plain": "calls API-PLT-04",
+    "todo": [
+     "POST suspend with the reason and an Idempotency-Key."
+    ]
+   },
+   "reactivate": {
+    "plain": "calls API-PLT-05",
+    "todo": [
+     "POST reactivate with an Idempotency-Key."
+    ]
+   },
+   "offboard": {
+    "plain": "calls API-PLT-06",
+    "todo": [
+     "POST offboard with the reason, the typed short code and an Idempotency-Key."
+    ]
+   }
+  }
+ }
+}

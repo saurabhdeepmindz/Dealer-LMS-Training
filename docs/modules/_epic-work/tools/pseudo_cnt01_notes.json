@@ -1,0 +1,619 @@
+{
+ "StorageConfig": {
+  "plain": "Typed storage settings read from one place (B12, B17).",
+  "methods": {
+   "purposes": {
+    "plain": "lists each file purpose with its allowed kinds and size limit",
+    "todo": [
+     "One entry per purpose: lesson picture, question picture, vehicle picture, assistant picture, spreadsheet, picture zip, answer video; each with allowed kinds and the largest size (values (suggested), to confirm).",
+     "FilePurposePolicy.rulesFor reads this list; no number is written anywhere else (AC-SEC-CNT01-28-05)."
+    ]
+   },
+   "addressLifetimes": {
+    "plain": "lists how long each kind of file address lives",
+    "todo": [
+     "Seconds for a staff address, a customer chat address, a tenant file address and an upload address; short by default (values (suggested), to confirm).",
+     "FileAddressService and the adapters read these; nothing else sets a lifetime."
+    ]
+   },
+   "videoLength": {
+    "plain": "holds the longest answer video",
+    "todo": [
+     "One value for the longest answer video, used by FilePurposePolicy for the answer video purpose (value (suggested), to confirm)."
+    ]
+   }
+  }
+ },
+ "JsonStartingContentAdapter": {
+  "plain": "Reads the starting content template (TBD-CNT01-03 stand-in).",
+  "methods": {
+   "read": {
+    "plain": "reads the template into rows",
+    "todo": [
+     "Implement StartingContentSourcePort.read: read the template file with PlainDataReader.parse and return stage, lesson, question, answer and model rows in file order.",
+     "Never write: the loader checks and writes. The real template reader is built by the owner of the template (TBD-CNT01-03); this class is the stand-in behind the port."
+    ]
+   }
+  }
+ },
+ "LogoFileAdapter": {
+  "plain": "Gives the tenant settings epic its own stored logo (LogoFilePort of LLD-EPIC-TEN-01).",
+  "methods": {
+   "readOwn": {
+    "plain": "reads the logo file of the tenant",
+    "todo": [
+     "Read the stored file of the logo through FileStore.get for the tenant in TenantContext; a file of another tenant is not found.",
+     "Return the file reference and kind only."
+    ]
+   },
+   "shortAddress": {
+    "plain": "makes a short address for the logo",
+    "todo": [
+     "Call FileAddressService.forTenantFile for the logo and return the short-lived address (lifetime from StorageConfig)."
+    ]
+   }
+  }
+ },
+ "MediaAddressAdapter": {
+  "plain": "Gives the customer learning library a short address for a lesson picture (MediaAddressPort of LLD-EPIC-CUS-03).",
+  "methods": {
+   "signedAddress": {
+    "plain": "makes a signed address for one picture",
+    "todo": [
+     "Call FileAddressService.forChat for the customer of the session (an address bound to one customer and one file) and return it with its expiry.",
+     "A file that is not an accepted lesson picture of the tenant gives ContentNotFoundException; no address is made."
+    ]
+   }
+  }
+ },
+ "FilePurposePolicy": {
+  "plain": "One place that says what each kind of file may be.",
+  "methods": {
+   "rulesFor": {
+    "plain": "returns the allowed kinds and size limit of a purpose",
+    "todo": [
+     "Take the purpose and read its allowed kinds and largest size from StorageConfig.purposes; an unknown purpose throws a standard 422 (AC-SEC-CNT01-28-05).",
+     "Return the rules only; the checking of the bytes is done by FileChecker."
+    ]
+   }
+  }
+ },
+ "HindiRulePolicy": {
+  "plain": "The Hindi-before-publish rule written once for every content type.",
+  "methods": {
+   "assertReadyToPublish": {
+    "plain": "refuses a publish when the Hindi text is missing",
+    "todo": [
+     "Ask ContentSettingsReaderPort.hindiRequiredBeforePublish for the tenant; when false, return.",
+     "When true, check every required Hindi field of the item (lessons: title and text); the first missing one throws HindiMissingException that names the field (HTTP 422).",
+     "The default setting stand-in is DefaultContentSettingsReader (TBD-CNT02-01)."
+    ]
+   }
+  }
+ },
+ "LessonListPolicy": {
+  "plain": "The allowed names and size of the lesson list query.",
+  "methods": {
+   "assertSort": {
+    "plain": "checks the sort name",
+    "todo": [
+     "Call SortFilterWhitelist.assertSort with the names of API-CNT-05: position, title, updatedAt; any other name is refused (AC-SEC-CNT01-27-06)."
+    ]
+   },
+   "assertFilter": {
+    "plain": "checks the filter names",
+    "todo": [
+     "Call SortFilterWhitelist.assertFilter with the names stage and status; any other name, and a status that is not draft, inReview or published, is refused (AC-SEC-CNT01-27-08)."
+    ]
+   }
+  }
+ },
+ "LessonTransitions": {
+  "plain": "The table of allowed lesson steps (the model for other content types).",
+  "methods": {
+   "table": {
+    "plain": "lists the allowed steps",
+    "todo": [
+     "Return the pairs from the status diagram: draft to inReview, inReview to draft, draft or inReview to published, published to draft, draft or inReview or published to deleted.",
+     "StatusTransitionPolicy.assertAllowed reads this table; deleted has no way out (AC-SEC-CNT01-27-03)."
+    ]
+   }
+  }
+ },
+ "ContentFileService": {
+  "plain": "Starts, completes and expires one upload.",
+  "methods": {
+   "startUpload": {
+    "plain": "starts an upload and gives a signed address",
+    "todo": [
+     "Call FilePurposePolicy.rulesFor(purpose); refuse a declared type or size outside the rules before anything is stored.",
+     "UploadRepository.insert (state started, expiry from StorageConfig), then ObjectAddressPort.issueUpload for a quarantine address bound to the upload id, size and type.",
+     "Return the upload id and the signed address; the route is rate limited."
+    ]
+   },
+   "expireStale": {
+    "plain": "expires old uploads",
+    "todo": [
+     "UploadRepository.expireOlderThan(now) marks the uploads whose lifetime ended as expired; remove their quarantine bytes with FileStoragePort.remove.",
+     "Called by UploadExpiryJob.run; a failed removal is logged and retried at the next run."
+    ]
+   }
+  }
+ },
+ "ContentImportLoader": {
+  "plain": "Loads the starting content of a tenant, all or nothing.",
+  "methods": {
+   "load": {
+    "plain": "checks and writes the starting content in one transaction",
+    "todo": [
+     "Read the rows through StartingContentSourcePort.read; ContentTemplateChecker.check every row and file; any failure stops here and nothing is written (AC-SEC-CNT01-X-02).",
+     "In TransactionHelper.run call each TemplatePartLoader.load in the order of order(); write the audit entry once; any failure rolls back all of it.",
+     "Return the counts per kind."
+    ]
+   },
+   "order": {
+    "plain": "puts the parts in loading order",
+    "todo": [
+     "Return the registered parts in this order: stages and lessons first, then questions, then answers and vehicle models, then videos, so that a row never points to a missing one."
+    ]
+   }
+  }
+ },
+ "ContentTemplateChecker": {
+  "plain": "Checks every row and file of the template before anything is written.",
+  "methods": {
+   "check": {
+    "plain": "collects every wrong row and file",
+    "todo": [
+     "For each row check the required fields, the language tags, the lengths and that every named picture file exists in the template; keep each finding with its row.",
+     "Return the list; an empty list means the template may be loaded (AC-SEC-CNT01-X-02)."
+    ]
+   }
+  }
+ },
+ "ContentVersionService": {
+  "plain": "The one version rule of every content type (T5).",
+  "methods": {
+   "assertBase": {
+    "plain": "refuses a save made on an older version",
+    "todo": [
+     "Compare the stored current version with the base version of the request; when the stored one is newer throw ContentVersionConflictException (HTTP 409)."
+    ]
+   },
+   "nextNumber": {
+    "plain": "gives the number of the new version",
+    "todo": [
+     "Return the stored current version plus one; a version row is never updated or removed (AC-SEC-CNT01-28-07)."
+    ]
+   }
+  }
+ },
+ "FileAddressService": {
+  "plain": "Makes short-lived addresses of stored files.",
+  "methods": {
+   "forStaff": {
+    "plain": "makes an address for a signed-in staff member",
+    "todo": [
+     "Read the file of the tenant with FileStore.get (the checksum is checked); DownloadPermissionGuard has already checked the permission.",
+     "Call FileAddressPort.addressFor with the staff id and the short lifetime from StorageConfig; set CacheHeaderPolicy.forPrivateFile."
+    ]
+   },
+   "forTenantFile": {
+    "plain": "makes an address for a file of the tenant",
+    "todo": [
+     "Read the file of the tenant with FileStore.get; make the address bound to the tenant and the file, with the lifetime from StorageConfig.",
+     "Used for the logo of the tenant settings epic through LogoFileAdapter."
+    ]
+   }
+  }
+ },
+ "LessonOrderService": {
+  "plain": "Keeps the customer order of the lessons of a stage.",
+  "methods": {
+   "moveTo": {
+    "plain": "moves a lesson to a position in its stage",
+    "todo": [
+     "Read the lessons of the stage; swap the lesson with the neighbour at the asked position (the position rule is TBD-CNT01-01).",
+     "Call renumber so that positions stay 1, 2, 3 without gaps."
+    ]
+   },
+   "renumber": {
+    "plain": "closes gaps in the positions",
+    "todo": [
+     "Write positions 1 to n in the current order with LessonRepository.update, inside the transaction of the caller."
+    ]
+   }
+  }
+ },
+ "LessonVersionStore": {
+  "plain": "Keeps every saved version of a lesson (T5).",
+  "methods": {
+   "append": {
+    "plain": "adds a new version row",
+    "todo": [
+     "Insert a version with the number from ContentVersionService.nextNumber, both languages, picture file id and who saved it; no earlier row is changed."
+    ]
+   },
+   "readPublished": {
+    "plain": "reads the published version",
+    "todo": [
+     "Read the version marked published for the lesson of the tenant with both languages and the picture; draft and unpublished versions are never returned."
+    ]
+   },
+   "markPublished": {
+    "plain": "marks one version as the published one",
+    "todo": [
+     "Set the published version of the lesson to the given number; the earlier published version stays in the history."
+    ]
+   },
+   "history": {
+    "plain": "lists all versions of a lesson",
+    "todo": [
+     "Return version number, saved at, saved by and status for every version, newest first."
+    ]
+   },
+   "titlesFor": {
+    "plain": "gives the titles of lessons in one language",
+    "todo": [
+     "Take the tenant, the lesson ids and the language; return a map lesson id to the title of the published version in that language (used by EPIC-CUS-06)."
+    ]
+   }
+  }
+ },
+ "PublishedContentCounter": {
+  "plain": "Counts published content missing in a language.",
+  "methods": {
+   "register": {
+    "plain": "adds one count source",
+    "todo": [
+     "Keep the LanguageCountSource in a list by its kind; a second source of the same kind replaces the first."
+    ]
+   }
+  }
+ },
+ "PublishedLessonReader": {
+  "plain": "The read door of the customer learning library for lessons.",
+  "methods": {
+   "listPublished": {
+    "plain": "lists the published lessons of a stage",
+    "todo": [
+     "Read the published lessons of the stage in customer order for the tenant of TenantContext; return id, title and picture reference, never a draft."
+    ]
+   }
+  }
+ },
+ "StageOrderService": {
+  "plain": "Keeps the order of the stages.",
+  "methods": {
+   "swapWithNeighbour": {
+    "plain": "swaps a stage with the one above or below",
+    "todo": [
+     "Read the stage and its neighbour; swap the two positions with StageRepository.swapPositions inside the caller's transaction.",
+     "At the first or last position the move is refused with the standard 422."
+    ]
+   },
+   "renumber": {
+    "plain": "closes gaps in the stage positions",
+    "todo": [
+     "Write positions 1 to n in the current order after a remove."
+    ]
+   }
+  }
+ },
+ "StageReader": {
+  "plain": "The read door of the customer learning library for stages.",
+  "methods": {
+   "listForTenant": {
+    "plain": "lists stages with their published lessons",
+    "todo": [
+     "Read the stages of the tenant in order; for each add the published lessons with LessonRepository.treeRows (published only); a stage with no published lesson has an empty list.",
+     "The tenant comes from TenantContext.requireTenant, never from a parameter."
+    ]
+   },
+   "find": {
+    "plain": "reads one stage",
+    "todo": [
+     "Read one stage of the tenant; another tenant's id throws ContentNotFoundException."
+    ]
+   }
+  }
+ },
+ "StageService": {
+  "plain": "The stage operations (write side).",
+  "methods": {
+   "list": {
+    "plain": "lists the stages with their lessons",
+    "todo": [
+     "Read the stages of the tenant in order and the lessons of those stages with LessonRepository.treeRows; return the tree."
+    ]
+   },
+   "find": {
+    "plain": "reads one stage",
+    "todo": [
+     "StageRepository.findForTenant; another tenant's id throws ContentNotFoundException."
+    ]
+   },
+   "create": {
+    "plain": "adds a stage at the end",
+    "todo": [
+     "In TransactionHelper.run add the stage at the end of the tenant's list with StageRepository.insert and write the audit entry; a repeat with the same Idempotency-Key returns the first result."
+    ]
+   },
+   "rename": {
+    "plain": "renames a stage",
+    "todo": [
+     "Find the stage of the tenant; in one transaction StageRepository.rename (2 to 40 plain characters) and the audit entry."
+    ]
+   }
+  }
+ },
+ "CdnObjectAddressAdapter": {
+  "plain": "The network storage side of ObjectAddressPort (point P-3).",
+  "methods": {
+   "issueUpload": {
+    "plain": "makes a signed upload address",
+    "todo": [
+     "Make a time-limited address for one object key in the quarantine place, bound to the size and the type; the key is made by the server, never by the client."
+    ]
+   },
+   "signDownload": {
+    "plain": "makes a signed download address",
+    "todo": [
+     "Make a network address for the stored object that lives for a very short time; the object key never reaches the screen."
+    ]
+   }
+  }
+ },
+ "SignedFileAddressAdapter": {
+  "plain": "Implements FileAddressPort of LLD-EPIC-CUS-06.",
+  "methods": {
+   "addressFor": {
+    "plain": "signs a file address for one subject",
+    "todo": [
+     "Sign the file id, the subject id and the expiry time with HmacSigner using the key of KeyServicePort; return the address."
+    ]
+   },
+   "verify": {
+    "plain": "checks a file address",
+    "todo": [
+     "Check the signature, the expiry time and the subject; a wrong, changed or expired address is refused with the standard error and no file detail."
+    ]
+   }
+  }
+ },
+ "ContentCrossCheck": {
+  "plain": "The suite that proves the shared rules on every content operation.",
+  "methods": {
+   "forEachOwnerOperation": {
+    "plain": "runs the three scenarios on each operation",
+    "todo": [
+     "For each operation registered by CNT-01 to CNT-04: call as a suspended tenant (expect the standard refusal), call with another tenant's id (expect nothing), save twice (expect a new version).",
+     "Report each scenario with the owner story; the bulk video check is listed as not testable (TBD-CNT01-04)."
+    ]
+   },
+   "assertRules": {
+    "plain": "checks one result against the rule",
+    "todo": [
+     "Compare the answer with the expected refusal or new version and fail the test with the operation name when it differs."
+    ]
+   }
+  }
+ },
+ "ContentTenancyProbe": {
+  "plain": "Adds the content tables to the platform tenant probe.",
+  "methods": {
+   "register": {
+    "plain": "adds one content resource",
+    "todo": [
+     "Add the resource (lesson, question, answer, video) once; crossTenantRead then runs TenancyProbe for it."
+    ]
+   }
+  }
+ },
+ "PictureField": {
+  "plain": "The shared picture input (choose, upload with progress, replace).",
+  "methods": {
+   "render": {
+    "plain": "the shared picture input (choose, upload with progress, replace)",
+    "todo": [
+     "Show the current picture, a Choose button and a Replace button; the choice calls useFileUpload and shows progress.",
+     "A refused file shows the reason of the 422 in a StateMessage; the field returns the fileId to the form only after the upload is accepted.",
+     "Alternative text for the picture is a plain text field (OutputEncoder for any echo)."
+    ]
+   }
+  }
+ },
+ "LeaveWithoutSavingDialog": {
+  "plain": "The Leave without saving? dialog (CNT-28 state unsaved changes).",
+  "methods": {
+   "render": {
+    "plain": "the leave without saving? dialog (cnt-28 state unsaved changes)",
+    "todo": [
+     "Show the title and the line that changes are not saved; two buttons: Keep editing and Leave.",
+     "Close on Escape and keep the focus on the first button."
+    ]
+   }
+  }
+ },
+ "LessonFilterBar": {
+  "plain": "The search and status filter bar of the list (CNT-27).",
+  "methods": {
+   "render": {
+    "plain": "the search and status filter bar of the list (cnt-27)",
+    "todo": [
+     "Show a search box, a status select and Clear filters; changes call the parent with the new values (server-side filter, B19).",
+     "Clear filters resets both fields; the values are checked by the allowed names of the list route."
+    ]
+   }
+  }
+ },
+ "LessonLanguageCard": {
+  "plain": "One card with the title and text of a lesson in one language (CNT-28).",
+  "methods": {
+   "render": {
+    "plain": "one card with the title and text of a lesson in one language (cnt-28)",
+    "todo": [
+     "Show the title field (up to 60 characters) and the text field (20 to 5000 characters) of the language of the card; English is required, Hindi is optional until publish.",
+     "Show the field messages sent by the server (422); the Hindi-missing warning is shown by the page above the card."
+    ]
+   }
+  }
+ },
+ "StageGroup": {
+  "plain": "One stage block with its lessons (CNT-27).",
+  "methods": {
+   "render": {
+    "plain": "one stage block with its lessons (cnt-27)",
+    "todo": [
+     "Show Stage n: name with move up and move down; move calls StageApi.move through useIdempotentAction.",
+     "List a LessonRow for each lesson; a stage with no lesson shows the empty state (StateMessage)."
+    ]
+   }
+  }
+ },
+ "StageStatusCard": {
+  "plain": "The stage and status choice of a lesson (CNT-28).",
+  "methods": {
+   "render": {
+    "plain": "the stage and status choice of a lesson (cnt-28)",
+    "todo": [
+     "Show a stage select filled from StageApi.list and a status select (Draft, In review, Published).",
+     "Choosing Published shows nothing extra here; the server decides whether the lesson may be published."
+    ]
+   }
+  }
+ },
+ "LessonSchema": {
+  "plain": "Checks the lesson form before the call (mirror of the server rules).",
+  "methods": {
+   "parse": {
+    "plain": "checks the lesson form",
+    "todo": [
+     "Title 1 to 60 characters, text 20 to 5000 characters, a stage chosen, a known status; return the field messages; the server checks again."
+    ]
+   }
+  }
+ },
+ "StageSchema": {
+  "plain": "Checks the stage name before the call.",
+  "methods": {
+   "parse": {
+    "plain": "checks the stage name",
+    "todo": [
+     "Name 2 to 40 plain characters; return the field message; the server checks again."
+    ]
+   }
+  }
+ },
+ "FileUploadService": {
+  "plain": "The only front-end code that talks to API-FIL-01 to 03.",
+  "methods": {
+   "createUpload": {
+    "plain": "asks for an upload",
+    "todo": [
+     "POST API-FIL-01 with purpose, file name, type and size through the shared api client; return the upload id and signed address."
+    ]
+   },
+   "send": {
+    "plain": "sends the bytes to the signed address",
+    "todo": [
+     "PUT the file to the signed address and report progress to the caller; no session token is sent to the storage address."
+    ]
+   },
+   "complete": {
+    "plain": "tells the server the bytes are sent",
+    "todo": [
+     "POST API-FIL-02 with the upload id; return the file id or the refusal reason of the 422."
+    ]
+   },
+   "address": {
+    "plain": "asks for a short address of a file",
+    "todo": [
+     "GET API-FIL-03 for a file id; return the address and its expiry; never keep it after it expires."
+    ]
+   }
+  }
+ },
+ "LessonApi": {
+  "plain": "The calls of the lesson screens.",
+  "methods": {
+   "list": {
+    "plain": "lists lessons",
+    "todo": [
+     "GET API-CNT-05 through the shared api client with search, status and page; return the typed page."
+    ]
+   },
+   "open": {
+    "plain": "opens one lesson",
+    "todo": [
+     "GET API-CNT-07 with the lesson id; return both languages, picture, status and versions."
+    ]
+   },
+   "create": {
+    "plain": "creates a lesson",
+    "todo": [
+     "POST API-CNT-06 with a new Idempotency-Key; return the lesson."
+    ]
+   },
+   "save": {
+    "plain": "saves a lesson",
+    "todo": [
+     "PATCH API-CNT-08 with the base version and an Idempotency-Key; a 409 is passed to the page as a reload message."
+    ]
+   },
+   "publish": {
+    "plain": "publishes a lesson",
+    "todo": [
+     "POST API-CNT-10 with an Idempotency-Key; a 422 for missing Hindi is passed on with its field name."
+    ]
+   },
+   "unpublish": {
+    "plain": "unpublishes a lesson",
+    "todo": [
+     "POST API-CNT-11 with an Idempotency-Key."
+    ]
+   },
+   "remove": {
+    "plain": "deletes a lesson",
+    "todo": [
+     "DELETE API-CNT-09 with an Idempotency-Key."
+    ]
+   }
+  }
+ },
+ "StageApi": {
+  "plain": "The calls of the stage screens.",
+  "methods": {
+   "list": {
+    "plain": "lists stages",
+    "todo": [
+     "GET API-CNT-01 and return the stage tree."
+    ]
+   },
+   "create": {
+    "plain": "adds a stage",
+    "todo": [
+     "POST API-CNT-02 with the name and a new Idempotency-Key."
+    ]
+   },
+   "rename": {
+    "plain": "renames a stage",
+    "todo": [
+     "PATCH API-CNT-03 with the new name."
+    ]
+   },
+   "move": {
+    "plain": "moves a stage",
+    "todo": [
+     "PATCH API-CNT-03 with the direction (up or down)."
+    ]
+   },
+   "remove": {
+    "plain": "removes a stage",
+    "todo": [
+     "DELETE API-CNT-04; a 409 (stage not empty) is passed to the page as a message."
+    ]
+   }
+  }
+ }
+}

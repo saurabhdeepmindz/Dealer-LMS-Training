@@ -124,14 +124,14 @@ sequenceDiagram
 
 # ---------------------------------------------------------------- 4 environments
 sl(4, "Development, UAT and production built from one infrastructure code", [
- ("infra/terraform/modules/", "InfrastructureModules", "provision (network, services, data, storage, queue, cache, key service)", "", IN, "", False, "none (platform)"),
- ("infra/terraform/environments/", "EnvironmentStacks", "compose (dev, uat, production; own services and data each)", "", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/service-task/", "ServiceTaskSettings", "runLeastRights", "03", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/secrets/", "EnvironmentSecretsLayout", "provision", "02", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/transport-encryption/", "TransportAndEncryption", "enforce", "05", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/deployment-role/", "DeploymentRole", "limitRights", "07", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/edge/", "EdgeRateRules", "limitAtEdge", "11", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/cost-tags/", "CostTags", "tag (environment, tenant group, service)", "", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/main.tf", "InfrastructureModules", "provision (network, services, data, storage, queue, cache, key service)", "", IN, "", False, "none (platform)"),
+ ("infra/terraform/environments/main.tf", "EnvironmentStacks", "compose (dev, uat, production; own services and data each)", "", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/service-task/main.tf", "ServiceTaskSettings", "runLeastRights", "03", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/secrets/main.tf", "EnvironmentSecretsLayout", "provision", "02", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/transport-encryption/main.tf", "TransportAndEncryption", "enforce", "05", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/deployment-role/main.tf", "DeploymentRole", "limitRights", "07", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/edge/main.tf", "EdgeRateRules", "limitAtEdge", "11", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/cost-tags/main.tf", "CostTags", "tag (environment, tenant group, service)", "", IN, "", False, "none (platform)"),
  ("infra/terraform/checks/plan-check.sh", "PlanCheck", "run", "", IN, "", False, "none (platform)"),
  ("tests/tenancy/environment-separation.spec.ts", "EnvironmentSeparationSpec", "assertNoProductionDataInDevelopment", "", BE, "", False, "none (platform)"),
 ], [
@@ -151,7 +151,7 @@ sl(5, "One pipeline: build, test, deploy, roll back", [
  ("infra/jenkins/stages/health-watch.groovy", "HealthWatch", "watchReadiness, rollBack", "", IN, "", False, "API-HLT-02"),
  ("infra/jenkins/stages/release-approval.groovy", "ReleaseApproval", "requireApprover", "06", IN, "{blue}Approver named by the customer before UAT (TBD-PLT02-05){/blue}", False, "none (platform)"),
  ("infra/jenkins/stages/planned-stop-notice.groovy", "PlannedStopNotice", "announce", "", IN, "{blue}3 days notice, open point P-4{/blue}", False, "none (platform)"),
- ("infra/terraform/modules/operator-access/", "OperatorAccess", "restrict", "01", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/operator-access/main.tf", "OperatorAccess", "restrict", "01", IN, "", False, "none (platform)"),
  ("libs/security/src/constants/platform-permissions.ts", "PlatformPermissions", "(constants: platform.operate, tenant.setup, assistant.quality.read)", "01", BE, "Use these names in @RequirePermission on platform routes.", False, "none (platform)"),
  ("tests/api/phase-one-scope.spec.ts", "PhaseOneScopeSpec", "assertOnlyPhaseOneRoutes", "", BE, "", False, "none (platform)"),
  ("config/phase-one-scope.ts", "PhaseOneScope", "routes, jobs, settings", "", BE, "", False, "none (platform)"),
@@ -197,7 +197,7 @@ sl(6, "Speed and capacity targets proved in UAT", [
 
 # ---------------------------------------------------------------- 7 CDN
 sl(7, "Videos and files come through the content delivery network", [
- ("infra/terraform/modules/delivery-network/", "DeliveryNetworkSettings", "configure (origin, cache rules, https only)", "", IN, "{blue}Choice of network is a customer decision (D-03){/blue}", False, "none (platform)"),
+ ("infra/terraform/modules/delivery-network/main.tf", "DeliveryNetworkSettings", "configure (origin, cache rules, https only)", "", IN, "{blue}Choice of network is a customer decision (D-03){/blue}", False, "none (platform)"),
  ("libs/infrastructure/src/policies/cache-header.policy.ts", "CacheHeaderPolicy", "forStaticFile, forPrivateFile", "", BE, "The files epic calls forPrivateFile when it makes a short-lived file address.", False, "API-FIL-03 (read)"),
  ("tests/performance/video-start.spec.ts", "VideoStartSpec", "measureOnThrottledLine", "", BE, "", False, "none (platform)"),
 ], [
@@ -216,10 +216,10 @@ sl(8, "Slow work and timed jobs run in the background and are safe to repeat", [
  ("libs/queues/src/policies/message-type-list.policy.ts", "MessageTypeList", "assertKnown, register", "10", BE, "An epic registers its message types with their queue and maximum age.", False, "none (platform)"),
  ("libs/queues/src/errors/message-refused.exception.ts", "MessageRefusedException", "toBody", "10", BE, "", False, "none (platform)"),
  ("libs/queues/src/services/message-dedupe.service.ts", "MessageDedupe", "claim", "", BE, "A handler runs inside claim(key): the same key never has its effect twice.", False, "none (platform)"),
- ("libs/queues/src/repositories/processed-message/", "ProcessedMessageRepository", "insertIfAbsent, purgeOlderThan", "", BE, "", False, "none (platform)"),
+ ("libs/queues/src/repositories/processed-message/processed-message.repository.ts", "ProcessedMessageRepository", "insertIfAbsent, purgeOlderThan", "", BE, "", False, "none (platform)"),
  ("migrations/20261230_create_processed_message.ts", "CreateProcessedMessageMigration", "up, down", "", BE, "", False, "none (platform)"),
  ("libs/queues/src/services/job-status.service.ts", "JobStatusService", "start, complete, fail, read", "", BE, "Return the job id with start(type); poll with read(jobId). Imports, exports and bulk uploads use it.", False, "none (platform)"),
- ("libs/queues/src/repositories/job-status/", "JobStatusRepository", "insert, update, find", "", BE, "", False, "none (platform)"),
+ ("libs/queues/src/repositories/job-status/job-status.repository.ts", "JobStatusRepository", "insert, update, find", "", BE, "", False, "none (platform)"),
  ("migrations/20261230_create_job_status.ts", "CreateJobStatusMigration", "up, down", "", BE, "", False, "none (platform)"),
  ("apps/background-worker/src/processors/job-consumer.processor.ts", "JobConsumer", "consume", "10", BE, "An epic adds a handler registered by message type; the consumer does the rest.", False, "none (platform)"),
  ("apps/background-worker/src/jobs/dead-letter-alarm.job.ts", "DeadLetterAlarm", "raise", "", BE, "", False, "none (platform)"),
@@ -290,7 +290,7 @@ sl(10, "Structured logs, metrics, traces and the availability report", [
  ("libs/observability/src/adapters/cloudwatch-availability.adapter.ts", "CloudWatchAvailabilityAdapter", "usableShare", "", BE, "", False, "none (platform)"),
  ("libs/reports/src/services/availability-report.service.ts", "AvailabilityReport", "monthly", "", BE, "", False, "none (platform)"),
  ("apps/scheduler-job/src/jobs/monthly-availability.job.ts", "MonthlyAvailabilityJob", "run", "", BE, "", False, "none (platform)"),
- ("infra/terraform/modules/logging/", "EnvironmentLogStore", "configure", "08", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/logging/main.tf", "EnvironmentLogStore", "configure", "08", IN, "", False, "none (platform)"),
  ("tests/api/monitoring-surface.spec.ts", "MonitoringSurfaceSpec", "assertNoMonitoringRoute", "", BE, "", False, "none (platform)"),
 ], [
  ("LogContextEnricher.enrich", "Add tenant id (TenantContext.current, absent on a public route), request id, service name and time to the entry before MaskedLogger masks and writes it. {blue}MaskedLogger must accept enrichers: a change request to the owner of LLD-EPIC-PLT-01 (point P-3).{/blue}", "TenantContext.current, MaskedLogger.log"),
@@ -302,8 +302,8 @@ sl(10, "Structured logs, metrics, traces and the availability report", [
 
 # ---------------------------------------------------------------- 11 alarms
 sl(11, "Alarms before customers feel the problem", [
- ("infra/terraform/modules/alarms/", "PlatformAlarmRules", "alarmOnThreshold", "", IN, "", False, "none (platform)"),
- ("infra/terraform/modules/alerts/", "AlertRouting", "route, escalate", "09", IN, "{blue}Delivery team operations e-mail first; customer contacts later (TBD-PLT02-07){/blue}", False, "none (platform)"),
+ ("infra/terraform/modules/alarms/main.tf", "PlatformAlarmRules", "alarmOnThreshold", "", IN, "", False, "none (platform)"),
+ ("infra/terraform/modules/alerts/main.tf", "AlertRouting", "route, escalate", "09", IN, "{blue}Delivery team operations e-mail first; customer contacts later (TBD-PLT02-07){/blue}", False, "none (platform)"),
  ("libs/observability/src/policies/alarm-condition-list.policy.ts", "AlarmConditionList", "names", "", BE, "An epic adds a metric name here when its failure should raise an alarm.", False, "none (platform)"),
 ], [
  ("PlatformAlarmRules.alarmOnThreshold", "One alarm per named condition: high rate of server errors, slow 95th percentile, repeated task restarts, a message in a dead-letter queue, database load or storage near its limit, failed certificate jobs, failed code sends, language-model errors, delivery-network errors. Each has a threshold and a metric name from AlarmConditionList.", "AlarmConditionList.names, MetricsPublisher.count"),
@@ -318,7 +318,7 @@ sl(12, "Assistant answer quality is measured and gates the launch", [
  ("libs/reports/src/ports/audited-verdict-reader.port.ts", "AuditedVerdictReaderPort", "read", "", BE, "Implemented by the content library (audit method of CNT-03 and CNT-04).", False, "TBD-PLT02-03 (TBD-Future)"),
  ("libs/reports/src/ports/audited-verdict-reader.fakes.ts", "InMemoryAuditedVerdictReader", "seed, read", "", BE, "", False, "TBD-PLT02-03 (TBD-Future)"),
  ("config/answer-quality-settings.ts", "AnswerQualitySettings", "threshold, recipients", "", BE, "{blue}98 percent from the FRD; sample size open{/blue}", False, "TBD-PLT02-03 (TBD-Future)"),
- ("libs/reports/src/repositories/answer-quality-result/", "AnswerQualityResultRepository", "save, findByMonth, latest", "", BE, "", False, "TBD-PLT02-03 (TBD-Future)"),
+ ("libs/reports/src/repositories/answer-quality-result/answer-quality-result.repository.ts", "AnswerQualityResultRepository", "save, findByMonth, latest", "", BE, "", False, "TBD-PLT02-03 (TBD-Future)"),
  ("migrations/20261230_create_answer_quality_result.ts", "CreateAnswerQualityResultMigration", "up, down", "", BE, "", False, "TBD-PLT02-03 (TBD-Future)"),
  ("apps/scheduler-job/src/jobs/monthly-answer-quality.job.ts", "MonthlyAnswerQualityJob", "run", "", BE, "", False, "TBD-PLT02-03 (TBD-Future)"),
 ], [

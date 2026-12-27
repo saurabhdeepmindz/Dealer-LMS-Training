@@ -1,0 +1,412 @@
+{
+ "CertificateListFields": {
+  "plain": "Names of the sort and filter fields of the certificate register (API-RES-04).",
+  "methods": {
+   "sortNames": {
+    "plain": "lists the fields the register may be sorted by",
+    "todo": [
+     "Return the fixed list: serial, name, dealer, date, status (suggested; the HF table columns).",
+     "SortFilterWhitelist.assertFilter refuses any other name."
+    ]
+   },
+   "filterNames": {
+    "plain": "lists the fields the register may be filtered by",
+    "todo": [
+     "Return the fixed list: search text, status (valid or revoked), dealer (API-RES-04)."
+    ]
+   }
+  }
+ },
+ "CertificateStatusTransitions": {
+  "plain": "Allowed steps of a certificate.",
+  "methods": {
+   "table": {
+    "plain": "returns the table of allowed steps",
+    "todo": [
+     "Return one step only: Valid to Revoked. A change back to Valid, or a repeat of Revoked, is refused by StatusTransitionPolicy.assertAllowed with IllegalTransitionException (409); there is no undo in the first release (point P-7)."
+    ]
+   }
+  }
+ },
+ "CustomerListFields": {
+  "plain": "Names of the sort and filter fields of the customer list (API-RES-02).",
+  "methods": {
+   "sortNames": {
+    "plain": "lists the fields the list may be sorted by",
+    "todo": [
+     "Return the fixed list: name, dealer, stage, progress, registered date (suggested; the HF table columns)."
+    ]
+   },
+   "filterNames": {
+    "plain": "lists the fields the list may be filtered by",
+    "todo": [
+     "Return the fixed list: search text, dealer, stage; stage values are Awareness, Education, Assessment and Completed (point P-4)."
+    ]
+   }
+  }
+ },
+ "DashboardFields": {
+  "plain": "Allowed values of the dashboard filters (API-RES-01).",
+  "methods": {
+   "periods": {
+    "plain": "lists the periods",
+    "todo": [
+     "Return: today, last 7 days, last 30 days, programme to date (the default)."
+    ]
+   },
+   "groups": {
+    "plain": "lists the groups",
+    "todo": [
+     "Return the groups through DealerGroupPolicy.groupsOf of LLD-EPIC-TEN-02 (point P-1)."
+    ]
+   },
+   "cities": {
+    "plain": "lists the cities",
+    "todo": [
+     "Return the cities of the dealers of the tenant, read through the dealer table with the tenant filter (point P-1)."
+    ]
+   }
+  }
+ },
+ "DashboardPeriodPolicy": {
+  "methods": {
+   "resolve": {
+    "plain": "turns a period name into dates",
+    "todo": [
+     "Map the name to a start and an end date in the programme time zone; programme to date starts at the first registration of the tenant.",
+     "An unknown name is refused before this point by assertFilters; the end date is never later than now."
+    ]
+   }
+  }
+ },
+ "ExportFileBuilder": {
+  "plain": "Builds the export file without a mobile number (AC-SEC-TEN03-36-07).",
+  "methods": {
+   "build": {
+    "plain": "writes the CSV file",
+    "todo": [
+     "Write the header row, then each row; the mobile number column does not exist in the layout.",
+     "Pass every text cell through CsvCellPolicy.neutralise (and CsvCellEncoder.safe of LLD-EPIC-DLR-01): a cell that begins with = + - or @ is written as plain text so that no formula runs.",
+     "Return the bytes to the processor; storing the file is done by the processor (FileStore.put)."
+    ]
+   }
+  }
+ },
+ "GroupComparison": {
+  "plain": "Pilot against control figures.",
+  "methods": {
+   "compare": {
+    "plain": "groups the figures by pilot and control",
+    "todo": [
+     "Take the figures per dealer and the group of each dealer (DealerGroupPolicy.groupsOf); add up registered, completed and pass rate per group.",
+     "A group with no dealer is returned with zeros, not left out."
+    ]
+   }
+  }
+ },
+ "ReportsRouteEntries": {
+  "plain": "Reports routes for the route inventory (platform RouteInventory).",
+  "methods": {
+   "register": {
+    "plain": "lists every reports route once",
+    "todo": [
+     "Register API-RES-01 to 05, 07 and 08 as guarded routes with RouteInventory.assertGuardedOrPublic."
+    ]
+   }
+  }
+ },
+ "ReportsRbacEntries": {
+  "plain": "Restricted reports actions for the direct-call matrix (platform RbacMatrix).",
+  "methods": {
+   "register": {
+    "plain": "lists the restricted actions once",
+    "todo": [
+     "Register the dashboard, customer list and record, certificate register, revoke and export actions with RbacMatrix.forEachRestrictedAction; every other role must be refused (AC-SEC-TEN03-26-01, 36-01, 37-01)."
+    ]
+   }
+  }
+ },
+ "ReportsProbeEntries": {
+  "plain": "Reports resources for the cross-tenant probe (platform TenancyProbe).",
+  "methods": {
+   "register": {
+    "plain": "lists the resources once",
+    "todo": [
+     "Register the customer record, the certificate, the revoke action and the export by id with TenancyProbe.crossTenantRead; an id of another tenant must answer not found (AC-SEC-TEN03-36-02, 37-02, 36-08)."
+    ]
+   }
+  }
+ },
+ "DashboardRoute": {
+  "plain": "Route of the dashboard (phase 2).",
+  "methods": {
+   "render": {
+    "plain": "shows the page inside the console",
+    "todo": [
+     "Return DashboardPage; no logic and no data call here. The console shell is owned by nobody yet (LLD open point L-06): use the local copy named in the LLD."
+    ]
+   }
+  }
+ },
+ "CustomersRoute": {
+  "plain": "Route of the customers page (phase 2).",
+  "methods": {
+   "render": {
+    "plain": "shows the page inside the console",
+    "todo": [
+     "Return CustomersPage; no logic and no data call here."
+    ]
+   }
+  }
+ },
+ "CertificatesRoute": {
+  "plain": "Route of the certificates page (phase 2).",
+  "methods": {
+   "render": {
+    "plain": "shows the page inside the console",
+    "todo": [
+     "Return CertificatesPage; no logic and no data call here."
+    ]
+   }
+  }
+ },
+ "AddressMap": {
+  "plain": "Console addresses (phase 2).",
+  "methods": {
+   "results": {
+    "plain": "gives the address of the dashboard",
+    "todo": [
+     "Return /results; every link to the page is built from this value."
+    ]
+   },
+   "resultsCustomers": {
+    "plain": "gives the address of the customers page",
+    "todo": [
+     "Return /results/customers."
+    ]
+   },
+   "resultsCertificates": {
+    "plain": "gives the address of the certificates page",
+    "todo": [
+     "Return /results/certificates."
+    ]
+   }
+  }
+ },
+ "AssistantAnswersCard": {
+  "plain": "Assistant answers card of the dashboard.",
+  "methods": {
+   "render": {
+    "plain": "shows the shares of assistant answers",
+    "todo": [
+     "Show approved, language model and not answered shares as sent by the server; calculate nothing here.",
+     "Link to the unanswered questions page of EPIC-CNT-03 using its address from AddressMap."
+    ]
+   }
+  }
+ },
+ "FigureCards": {
+  "plain": "The six opening figures.",
+  "methods": {
+   "render": {
+    "plain": "shows registered, learning now, completed, certificates, pass rate, average score",
+    "todo": [
+     "Show each figure as sent; a tenant with no data shows zeros and a hint (state: no data yet); while loading show skeleton cards."
+    ]
+   }
+  }
+ },
+ "GroupComparisonCard": {
+  "plain": "Pilot against control card.",
+  "methods": {
+   "render": {
+    "plain": "shows the two groups side by side",
+    "todo": [
+     "Show the figures of each group from the server answer; no figure is calculated on the page."
+    ]
+   }
+  }
+ },
+ "PeriodSelect": {
+  "plain": "Period filter of the dashboard.",
+  "methods": {
+   "render": {
+    "plain": "shows the period choice",
+    "todo": [
+     "Offer the four periods of DashboardFields.periods; a change updates the address and so calls the dashboard again.",
+     "The default is programme to date."
+    ]
+   }
+  }
+ },
+ "useDashboard": {
+  "plain": "Query for the dashboard figures (API-RES-01).",
+  "methods": {
+   "query": {
+    "plain": "reads the figures for a period",
+    "todo": [
+     "Call DashboardService.read with the period and filters from the address; key = dashboard plus the filters; return figures, dealer rows, group comparison and assistant shares."
+    ]
+   }
+  }
+ },
+ "DashboardService": {
+  "plain": "Call of the dashboard screen (API-RES-01).",
+  "methods": {
+   "read": {
+    "plain": "reads the dashboard",
+    "todo": [
+     "GET the dashboard route (API-RES-01) with the period through the shared api client; return typed figures."
+    ]
+   }
+  }
+ },
+ "CustomersSearchBar": {
+  "plain": "Search and filters of the customer list.",
+  "methods": {
+   "render": {
+    "plain": "shows search, dealer and stage",
+    "todo": [
+     "Fields: search text, dealer, stage (Awareness, Education, Assessment, Completed); each change updates the address and is parsed by customerFilterSchema."
+    ]
+   }
+  }
+ },
+ "SkippedQuestionsNote": {
+  "plain": "Note of skipped questions in a customer record.",
+  "methods": {
+   "render": {
+    "plain": "shows how many questions were skipped",
+    "todo": [
+     "Show the count sent by the server with the fixed rule that skipping counts as not correct (state: record with skipped questions); shown only when the count is above zero."
+    ]
+   }
+  }
+ },
+ "useCertificates": {
+  "plain": "Query for the certificate register (API-RES-04).",
+  "methods": {
+   "query": {
+    "plain": "reads the register page",
+    "todo": [
+     "Call ReportsService.certificates with the filters from the address; return rows and counts (issued, valid, revoked)."
+    ]
+   }
+  }
+ },
+ "useCustomerRecord": {
+  "plain": "Query for one customer record (API-RES-03).",
+  "methods": {
+   "query": {
+    "plain": "reads one record",
+    "todo": [
+     "Call ReportsService.customer with the customer id; keep the answer only while the panel is open; never write it to local storage."
+    ]
+   }
+  }
+ },
+ "useCustomers": {
+  "plain": "Query for the customer list (API-RES-02).",
+  "methods": {
+   "query": {
+    "plain": "reads the page of customers",
+    "todo": [
+     "Call ReportsService.customers with the filters and the cursor from the address; return rows and the count."
+    ]
+   }
+  }
+ },
+ "useExport": {
+  "plain": "Start and follow an export (API-RES-07, API-RES-08).",
+  "methods": {
+   "mutate": {
+    "plain": "starts the export",
+    "todo": [
+     "Call ReportsService.startExport with the report type, the filters of the page and an Idempotency-Key; show the 409 that names a running job."
+    ]
+   },
+   "poll": {
+    "plain": "follows the export until it is ready",
+    "todo": [
+     "Call ReportsService.exportState every few seconds (suggested) until ready or failed; stop when the page closes.",
+     "When ready, offer the short-lived address once; the file is never built on the page."
+    ]
+   }
+  }
+ },
+ "useRevokeCertificate": {
+  "plain": "Mutation that revokes a certificate (API-RES-05).",
+  "methods": {
+   "mutate": {
+    "plain": "sends the revoke",
+    "todo": [
+     "Call ReportsService.revoke with the certificate id, the reason and an Idempotency-Key; on success refresh the register key.",
+     "Return the conflict (already revoked) or the field error; the row changes only after the server answers."
+    ]
+   }
+  }
+ },
+ "customerFilterSchema": {
+  "plain": "Checks the filters of the customer list.",
+  "methods": {
+   "parse": {
+    "plain": "reads search, dealer, stage from the address",
+    "todo": [
+     "Accept plain text up to the length limit and a stage from the fixed list; an unknown value is dropped; the server checks again."
+    ]
+   }
+  }
+ },
+ "revokeSchema": {
+  "plain": "Checks the revoke reason.",
+  "methods": {
+   "parse": {
+    "plain": "checks the reason",
+    "todo": [
+     "At least 5 characters of plain text; the message names the minimum; the server checks again (RevokeReasonPolicy.assertReason)."
+    ]
+   }
+  }
+ },
+ "ReportsService": {
+  "plain": "Calls of the results screens (API-RES-02 to 05, 07, 08).",
+  "methods": {
+   "customers": {
+    "plain": "reads the customer list",
+    "todo": [
+     "GET the customers route (API-RES-02) with filters and cursor through the shared api client."
+    ]
+   },
+   "customer": {
+    "plain": "reads one customer record",
+    "todo": [
+     "GET the record route (API-RES-03) with the customer id; the answer carries the masked mobile number only."
+    ]
+   },
+   "certificates": {
+    "plain": "reads the certificate register",
+    "todo": [
+     "GET the certificates route (API-RES-04) with filters and cursor."
+    ]
+   },
+   "revoke": {
+    "plain": "revokes a certificate",
+    "todo": [
+     "POST the revoke route (API-RES-05) with the id, the reason and an Idempotency-Key."
+    ]
+   },
+   "startExport": {
+    "plain": "starts an export",
+    "todo": [
+     "POST the exports route (API-RES-07) with the type, the filters and an Idempotency-Key; return the job id and the status path."
+    ]
+   },
+   "exportState": {
+    "plain": "reads the export state",
+    "todo": [
+     "GET the export state route (API-RES-08); return the state and, when ready, the short-lived address."
+    ]
+   }
+  }
+ }
+}

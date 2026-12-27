@@ -1,0 +1,323 @@
+{
+ "ChatVideoController": {
+  "plain": "Thin door for the chat's video answers (TBD-CNT04-02: routes suggested).",
+  "methods": {
+   "modelAnswer": {
+    "plain": "takes a language-model answer to store",
+    "todo": [
+     "SignatureGuard and ReplayGuard refuse a call without a valid signature or session; tenant from the verified session; call ModelAnswerRecorder.record."
+    ]
+   }
+  }
+ },
+ "ChatVideoTransformer": {
+  "plain": "Builds the answer body for the chat.",
+  "methods": {
+   "toAnswer": {
+    "plain": "builds the body",
+    "todo": [
+     "Return the answer text, the video and small-version addresses when there are any, and the read-aloud mark when there is no video or any address failed; no other field."
+    ]
+   }
+  }
+ },
+ "AnswerVideoListPolicy": {
+  "plain": "Checks the list query of answer videos (API-CNT-25).",
+  "methods": {
+   "assertFilter": {
+    "plain": "checks the filters",
+    "todo": [
+     "SortFilterWhitelist.assertFilter for category, language and status; refuse an unknown value."
+    ]
+   }
+  }
+ },
+ "AnswerVideoTransitions": {
+  "plain": "Allowed moves of an answer video (section 4.2).",
+  "methods": {
+   "table": {
+    "plain": "gives the move table",
+    "todo": [
+     "Draft to InReview, InReview to Draft, InReview or Draft to Published, Published to Retired, Retired to Draft, Draft or Retired to Removed; Removed is final."
+    ]
+   }
+  }
+ },
+ "VideoLengthPolicy": {
+  "plain": "Checks the length of a video.",
+  "methods": {
+   "assertWithin": {
+    "plain": "checks the length",
+    "todo": [
+     "Refuse a video longer than the limit or with no readable length (limit value suggested)."
+    ]
+   }
+  }
+ },
+ "VideoLinkPolicy": {
+  "plain": "Checks the link of a video to an approved answer.",
+  "methods": {
+   "assertOneFor": {
+    "plain": "checks one video for each answer and language",
+    "todo": [
+     "AnswerVideoRepository.existsFor with tenant, answer and language while not removed; if one exists throw VideoAlreadyLinkedException (409)."
+    ]
+   },
+   "assertAnswerApproved": {
+    "plain": "checks the answer is approved",
+    "todo": [
+     "ApprovedAnswerReader.find (CNT-03); refuse when the answer is missing, of another tenant, or not approved."
+    ]
+   }
+  }
+ },
+ "AnswerVideoFlagReader": {
+  "plain": "Tells the answer list which answers have a published video.",
+  "methods": {
+   "flagsFor": {
+    "plain": "returns one flag for each language",
+    "todo": [
+     "For the answer ids of a page, read published videos of the tenant and return a flag for English and Hindi; implements VideoFlagReaderPort of CNT-03."
+    ]
+   }
+  }
+ },
+ "AnswerVideoQuery": {
+  "plain": "Reads the video list and the count cards.",
+  "methods": {
+   "tiles": {
+    "plain": "counts videos by state",
+    "todo": [
+     "AnswerVideoRepository.countByState with the tenant condition; return the cards."
+    ]
+   }
+  }
+ },
+ "AnswerVideoReader": {
+  "plain": "Reads one video for the services.",
+  "methods": {
+   "find": {
+    "plain": "finds one video of the tenant",
+    "todo": [
+     "AnswerVideoRepository.findForTenant; another tenant gives not found."
+    ]
+   }
+  }
+ },
+ "AnswerVideoService": {
+  "plain": "Registers, saves and removes answer videos.",
+  "methods": {
+   "save": {
+    "plain": "edits, publishes or retires",
+    "todo": [
+     "Read the video of the tenant.",
+     "StatusTransitionPolicy.assertAllowed with AnswerVideoTransitions.table.",
+     "For published: PublishPolicy.assertMayPublish, VideoLinkPolicy.assertAnswerApproved and preparation done or file playable.",
+     "One transaction: update and AuditWriter.record with AnswerChangeSummary.between."
+    ]
+   },
+   "remove": {
+    "plain": "removes a video",
+    "todo": [
+     "Set Removed, ShownFirstService.dropVideo, keep the file and the audit entries, one transaction."
+    ]
+   }
+  }
+ },
+ "ShownFirstService": {
+  "plain": "Keeps the questions shown first (at most 8).",
+  "methods": {
+   "read": {
+    "plain": "reads the list",
+    "todo": [
+     "ShownFirstRepository.listFor with the tenant condition, in position order."
+    ]
+   },
+   "dropVideo": {
+    "plain": "drops a video from the list",
+    "todo": [
+     "ShownFirstRepository.dropVideo in the caller's transaction; positions are closed up (suggested)."
+    ]
+   }
+  }
+ },
+ "VideoAddressService": {
+  "plain": "Makes the short-lived video addresses.",
+  "methods": {
+   "addressFor": {
+    "plain": "makes one address",
+    "todo": [
+     "Read the stored file of the tenant, ChecksumGuard.verify (a changed file is refused), then FileAddressService.forChat."
+    ]
+   }
+  }
+ },
+ "VideoBatchReport": {
+  "plain": "Builds the report of the bulk check.",
+  "methods": {
+   "add": {
+    "plain": "adds one file result",
+    "todo": [
+     "Record the file, the matched answer and language, and a status: ready, link later or refused with the reason."
+    ]
+   },
+   "build": {
+    "plain": "builds the report",
+    "todo": [
+     "Return the three lists ready, link later and refused; save nothing."
+    ]
+   }
+  }
+ },
+ "VideoLanguageCountSource": {
+  "plain": "Counts answers that miss a video language (for the language counter of CNT-01).",
+  "methods": {
+   "countMissing": {
+    "plain": "counts missing",
+    "todo": [
+     "Count approved answers of the tenant with no published video in English or Hindi."
+    ]
+   }
+  }
+ },
+ "VideoNameMatcher": {
+  "plain": "Matches a file name to an answer code and language.",
+  "methods": {
+   "match": {
+    "plain": "reads code and language from the name",
+    "todo": [
+     "Parse the file name with a fixed pattern (point P-7, to confirm); never use the name as a path; no match gives link later."
+    ]
+   }
+  }
+ },
+ "VideoPreparationService": {
+  "plain": "Prepares the small version of a video.",
+  "methods": {
+   "markFailed": {
+    "plain": "marks the preparation failed",
+    "todo": [
+     "Set preparation to failed with a reason; the handler retries a limited number of times."
+    ]
+   }
+  }
+ },
+ "ShownFirstCard": {
+  "plain": "Card for the questions shown first (CNT-48).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show up to 8 questions in order; allow reorder and removal; send the whole list through AnswerVideoApi.replaceShownFirst."
+    ]
+   }
+  }
+ },
+ "UploadProgressCard": {
+  "plain": "Shows the progress of an upload (CNT-48, state upload in progress).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show one line per file with the progress of useFileUpload; the refused state shows the reason from the check."
+    ]
+   }
+  }
+ },
+ "VideoCountTiles": {
+  "plain": "Count cards by state (CNT-48).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show the counts of AnswerVideoApi.list tiles for each state."
+    ]
+   }
+  }
+ },
+ "VideoFilterBar": {
+  "plain": "Search and filters of the video list (CNT-48).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show search, category, language and status; send them to AnswerVideoApi.list."
+    ]
+   }
+  }
+ },
+ "VideoTable": {
+  "plain": "Table of answer videos (CNT-48).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show thumb, title, answer code, language, length, state; row actions publish, retire, remove; the empty state when none."
+    ]
+   }
+  }
+ },
+ "VideoThumb": {
+  "plain": "Picture of a video (CNT-48).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show the picture of the video or a placeholder when none."
+    ]
+   }
+  }
+ },
+ "AnswerVideoSchema": {
+  "plain": "Checks the video form before it is sent (CNT-48).",
+  "methods": {
+   "parse": {
+    "plain": "checks the form",
+    "todo": [
+     "Require answer, language, title and file id; refuse anything else with a field error; the server checks again."
+    ]
+   }
+  }
+ },
+ "AnswerVideoApi": {
+  "plain": "The calls of the answer videos screen (API-CNT-25 to 29).",
+  "methods": {
+   "list": {
+    "plain": "reads a page and the counts",
+    "todo": [
+     "GET the list route (API-CNT-25) through the shared api client."
+    ]
+   },
+   "register": {
+    "plain": "registers an uploaded file",
+    "todo": [
+     "POST the register route (API-CNT-26) with an Idempotency-Key."
+    ]
+   },
+   "save": {
+    "plain": "edits, publishes or retires",
+    "todo": [
+     "PUT the update route (API-CNT-27) with an Idempotency-Key."
+    ]
+   },
+   "remove": {
+    "plain": "removes a video",
+    "todo": [
+     "DELETE the route (API-CNT-28); expect 204."
+    ]
+   },
+   "replaceShownFirst": {
+    "plain": "replaces the shown-first list",
+    "todo": [
+     "PUT the list route (API-CNT-29) with at most 8 ids."
+    ]
+   },
+   "check": {
+    "plain": "checks many files",
+    "todo": [
+     "POST the bulk check route (TBD-CNT04-01); nothing is saved."
+    ]
+   }
+  }
+ }
+}

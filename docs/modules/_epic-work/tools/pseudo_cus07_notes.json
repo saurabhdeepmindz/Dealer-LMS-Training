@@ -1,0 +1,509 @@
+{
+ "CertificateIdParamDto": {
+  "plain": "Checks the path value of the certificate routes (API-CRT-02, 03).",
+  "methods": {
+   "schema": {
+    "plain": "accepts one certificate id and nothing else",
+    "todo": [
+     "Declare certificateId as a UUID from the path; every other field or query value is refused by StrictValidationPipe.",
+     "The id is only a lookup key: the service still checks that the certificate is the signed-in customer's own (not found otherwise)."
+    ]
+   }
+  }
+ },
+ "SerialParamDto": {
+  "plain": "Checks the serial number of the public check (API-PUB-01).",
+  "methods": {
+   "schema": {
+    "plain": "accepts a serial number of the agreed form only",
+    "todo": [
+     "Declare serial as text of at most 32 letters, digits and hyphens (suggested; the format is not agreed, P-1, TBD-CUS07-01).",
+     "A value that does not fit is not a validation error for the caller: it gets the same not-found answer as an unknown serial (AC-SEC-CUS-24-04)."
+    ]
+   }
+  }
+ },
+ "CustomerApiModule": {
+  "plain": "Wires the customer API for the certificate routes.",
+  "methods": {
+   "imports": {
+    "plain": "adds the certificates library to the customer API",
+    "todo": [
+     "Import CertificatesModule so that CertificateController (API-CRT-01 to 03) and the public check controller can use the services.",
+     "Bind CertificateIssuerPort for EPIC-CUS-06 and CertificateStorePort for EPIC-TEN-03 to the classes of this epic; in tests bind stand-ins."
+    ]
+   }
+  }
+ },
+ "PdfAddressTransformer": {
+  "plain": "Shapes the answer of the PDF address call.",
+  "methods": {
+   "toView": {
+    "plain": "returns the address or the preparing state",
+    "todo": [
+     "Call ResponseMapper.map with the shape: state (ready or preparing), address, expiresAt (5 minutes after the call, P-10).",
+     "Never add the storage path, the checksum or another customer's data."
+    ]
+   }
+  }
+ },
+ "ShareTransformer": {
+  "plain": "Shapes the answer of the share call.",
+  "methods": {
+   "toView": {
+    "plain": "returns the share text, picture address and check link",
+    "todo": [
+     "Call ResponseMapper.map with the shape: text, pictureAddress (when ready), checkLink.",
+     "No mobile number, dealer, full name or session value in any field (AC-SEC-CUS-17-04)."
+    ]
+   }
+  }
+ },
+ "PublicCertificateTransformer": {
+  "plain": "Shapes the answer of the public check so that only the minimum leaves.",
+  "methods": {
+   "toView": {
+    "plain": "returns only the fields a stranger may see",
+    "todo": [
+     "Genuine answer: first name and last initial, issue date, issuer, programme and serial; nothing else (ResponseMapper.map with this shape).",
+     "No mobile number, dealer, full name, certificate id or signed code in the answer (AC-SEC-CUS-24-06)."
+    ]
+   }
+  }
+ },
+ "CertificateConfig": {
+  "plain": "Holds the platform defaults of the certificate; the tenant's design wins.",
+  "methods": {
+   "defaults": {
+    "plain": "lists the default certificate values",
+    "todo": [
+     "Serial format SR-<year>-<six digits> (suggested; not agreed, P-1), address validity 5 minutes (P-10), public check limit 30 a minute from one address (P-10), check alert threshold (suggested).",
+     "The tenant's name, wording, logo and design are read by CertificateDesignReader, not kept here."
+    ]
+   }
+  }
+ },
+ "PublicRoutes": {
+  "plain": "The written list of routes that need no session; this story adds the public check.",
+  "methods": {
+   "list": {
+    "plain": "adds the public check route to the written list",
+    "todo": [
+     "Add API-PUB-01 (check a certificate by serial), GET, as a public route; the tenant comes from the page address (TenantResolverPort).",
+     "Every other certificate route stays closed without a valid session; PublicRouteList.isPublic reads this list only."
+    ]
+   }
+  }
+ },
+ "CertificateStoreAdapter": {
+  "plain": "Implements CertificateStorePort of LLD-EPIC-TEN-03 over CertificateRepository; the register and revoke classes of that epic call it.",
+  "methods": {
+   "findPage": {
+    "plain": "lists the tenant's certificates a page at a time",
+    "todo": [
+     "Read through BaseModel.forTenant with the filters and page of the caller; return rows without the mobile number."
+    ]
+   },
+   "findOne": {
+    "plain": "reads one certificate of the tenant",
+    "todo": [
+     "Read one row through forTenant; an id of another tenant is not found."
+    ]
+   },
+   "countByStatus": {
+    "plain": "counts certificates per status",
+    "todo": [
+     "Count issued and revoked rows of the tenant through forTenant."
+    ]
+   },
+   "markRevoked": {
+    "plain": "marks one certificate revoked",
+    "todo": [
+     "StatusTransitionPolicy.assertAllowed(CertificateTransitions.table, issued, revoked); store who and when; a revoked certificate answers not found on the public page."
+    ]
+   }
+  }
+ },
+ "CertificatesIndex": {
+  "plain": "Public exports of the certificates library.",
+  "methods": {
+   "exports": {
+    "plain": "exports the services, ports and exceptions other epics may use",
+    "todo": [
+     "Export CertificateIssueService, CertificateStoreAdapter and the ports; do not export repositories or models (B3)."
+    ]
+   }
+  }
+ },
+ "CertificatesModule": {
+  "plain": "Declares the providers of the certificates library.",
+  "methods": {
+   "providers": {
+    "plain": "registers services, repositories, policies and port bindings",
+    "todo": [
+     "List every class of this epic as a provider; bind PdfRenderPort and the message ports; in tests replace them with stand-ins."
+    ]
+   }
+  }
+ },
+ "CertificateTransitions": {
+  "plain": "The written table of allowed certificate status changes.",
+  "methods": {
+   "table": {
+    "plain": "lists the allowed moves",
+    "todo": [
+     "Allowed: none to issued, issued to revoked. Anything else (for example issued back to not earned) is refused by StatusTransitionPolicy and the status stays (AC-SEC-CUS-07-X-02)."
+    ]
+   }
+  }
+ },
+ "CertificateDesignReader": {
+  "plain": "Reads the tenant's certificate name, wording, logo and design.",
+  "methods": {
+   "read": {
+    "plain": "reads the design values",
+    "todo": [
+     "Read through TenantSettingsReader; with no values set return the placeholder wording and layout until the tenant approves its design (P-9, TBD-CUS07-04).",
+     "Return plain text and a logo reference only; markup is made safe where it is printed."
+    ]
+   }
+  }
+ },
+ "CertificateRenderer": {
+  "methods": {
+   "renderShareImage": {
+    "plain": "makes the share picture",
+    "todo": [
+     "Draw the card (first name and last initial, serial, certificate name, QR code of the check link) as a picture through the render port; text as text only (OutputEncoder).",
+     "No mobile number or dealer on the picture."
+    ]
+   }
+  }
+ },
+ "CheckAnswerBuilder": {
+  "methods": {
+   "genuine": {
+    "plain": "builds the genuine answer",
+    "todo": [
+     "Take first name, last initial, issue date, issuer, programme and serial; return only these through PublicCertificateTransformer.toView.",
+     "The answer has the same fixed shape every time so that it carries nothing more (AC-SEC-CUS-24-08)."
+    ]
+   },
+   "notFound": {
+    "plain": "builds the one not-found answer",
+    "todo": [
+     "Return one fixed body with the same text and size for an unknown serial, a badly formed one, a revoked one and a changed signed code (AC-SEC-CUS-24-04).",
+     "Never include the serial the caller sent."
+    ]
+   }
+  }
+ },
+ "CheckLinkService": {
+  "plain": "Makes the public check link used by the card, the PDF and the share.",
+  "methods": {
+   "build": {
+    "plain": "builds the link for one serial",
+    "todo": [
+     "Take the tenant's public address and the serial; add the signed code only if the owner decides so (P-2); return one address.",
+     "The same link is used for the QR code, the share text and the PDF (ST-CUS07-002-BE-06)."
+    ]
+   }
+  }
+ },
+ "SerialNumberService": {
+  "methods": {
+   "isWellFormed": {
+    "plain": "checks the shape of a serial",
+    "todo": [
+     "Match the fixed pattern of CertificateConfig.defaults and nothing else; no database call, so an odd value costs nothing and gives the not-found answer."
+    ]
+   }
+  }
+ },
+ "CertificateRbacEntries": {
+  "plain": "Entries of the certificate routes for the permission matrix test.",
+  "methods": {
+   "register": {
+    "plain": "adds the routes to the permission matrix",
+    "todo": [
+     "Add API-CRT-01 to 03 with the certificate permission: allowed for the Customer role, refused for other roles and for no session; API-PUB-01 is listed as public.",
+     "Each refusal gives the standard error and a security-log entry."
+    ]
+   }
+  }
+ },
+ "CertificateTenancyEntries": {
+  "plain": "Entries of the certificate data for the tenant-separation test.",
+  "methods": {
+   "register": {
+    "plain": "adds the certificate data to the tenant probe",
+    "todo": [
+     "Add certificate, certificate_file and serial_counter: a caller of tenant B reads nothing of tenant A; a customer cannot read another customer's certificate; the public check of tenant A never answers for a serial of tenant B."
+    ]
+   }
+  }
+ },
+ "CertificateRoute": {
+  "plain": "Route file of the certificate on the phone (CUS-16); a thin wrapper.",
+  "methods": {
+   "render": {
+    "plain": "route file of the certificate on the phone (cus-16); a thin wrapper",
+    "todo": [
+     "Return CertificatePage only (F1). The signed-out check is done by CustomerLayout (LLD-EPIC-CUS-02)."
+    ]
+   }
+  }
+ },
+ "CertificateFullRoute": {
+  "plain": "Route file of the full certificate (CUS-17); a thin wrapper.",
+  "methods": {
+   "render": {
+    "plain": "route file of the full certificate (cus-17); a thin wrapper",
+    "todo": [
+     "Return CertificateFullPage only (F1)."
+    ]
+   }
+  }
+ },
+ "ShareRoute": {
+  "plain": "Route file of the share screen (CUS-18); a thin wrapper.",
+  "methods": {
+   "render": {
+    "plain": "route file of the share screen (cus-18); a thin wrapper",
+    "todo": [
+     "Return SharePage only (F1)."
+    ]
+   }
+  }
+ },
+ "CheckRoute": {
+  "plain": "Route file of the public check page (CUS-24); a thin wrapper.",
+  "methods": {
+   "render": {
+    "plain": "route file of the public check page (cus-24); a thin wrapper",
+    "todo": [
+     "Return CheckPage only (F1); this route sits in the public group and needs no session; the serial from the QR code is read from the address by the page."
+    ]
+   }
+  }
+ },
+ "AddressMap": {
+  "plain": "The one list of screen addresses.",
+  "methods": {
+   "routes": {
+    "plain": "adds the certificate addresses",
+    "todo": [
+     "Add certificate, certificate/full, certificate/share and the public check address to ROUTES (F18); a component never writes an address as text."
+    ]
+   }
+  }
+ },
+ "CertificatePage": {
+  "plain": "The certificate on the phone (CUS-16): states main, Hindi text, long name.",
+  "methods": {
+   "render": {
+    "plain": "the certificate on the phone (cus-16): states main, hindi text, long name",
+    "todo": [
+     "Read the certificate with useCertificate; when the state is not earned show CertificateNotEarnedPage instead.",
+     "Draw the title Congratulations!, the assistant line with the first name from the session, the certificate card (name, date, serial, issuer, QrCode) with the placeholder note, and the buttons View full certificate and Share.",
+     "A long name wraps inside the card; Hindi text follows the EN / हिं switch; all text as text (OutputEncoder) through useText."
+    ]
+   }
+  }
+ },
+ "QrCode": {
+  "plain": "The QR code on the certificate.",
+  "methods": {
+   "render": {
+    "plain": "the qr code on the certificate",
+    "todo": [
+     "Draw the QR code of the check link given by the API (CheckLinkService.build); the component never builds the link.",
+     "Give it a text alternative: Scan to check this certificate."
+    ]
+   }
+  }
+ },
+ "CertificateFullPage": {
+  "plain": "The full certificate (CUS-17): states main, preparing the PDF, download failed.",
+  "methods": {
+   "render": {
+    "plain": "the full certificate (cus-17): states main, preparing the pdf, download failed",
+    "todo": [
+     "Read the certificate with useCertificate; show the title Your certificate, the large card and the note about the landscape PDF.",
+     "Show PdfDownloadButton; the certificate stays viewable while the PDF is being made.",
+     "A download failure shows the failed notice and keeps the certificate valid on screen."
+    ]
+   }
+  }
+ },
+ "PdfDownloadButton": {
+  "plain": "The Download PDF button.",
+  "methods": {
+   "render": {
+    "plain": "the download pdf button",
+    "todo": [
+     "On tap ask for the address with usePdfAddress; when the answer is preparing show Preparing... and the note, and ask again after a short wait.",
+     "When the address arrives, open it to save the file; the address is time-limited and is never kept; on failure show the failed notice."
+    ]
+   }
+  }
+ },
+ "SharePage": {
+  "plain": "The share screen (CUS-18): states main, no app to share with, sharing cancelled.",
+  "methods": {
+   "render": {
+    "plain": "the share screen (cus-18): states main, no app to share with, sharing cancelled",
+    "todo": [
+     "Ask for the share data with certificateService.share (new Idempotency-Key); show a preview card and the heading Share with.",
+     "Open the phone's own share sheet with the text, picture and check link; if it is closed without choosing show Sharing cancelled and let the customer share again.",
+     "If the phone has no share option show ShareFallbackNotice (copy the link); Open the check page opens the public page (CUS-24)."
+    ]
+   }
+  }
+ },
+ "ShareFallbackNotice": {
+  "plain": "The notice shown when the phone has no app to share with.",
+  "methods": {
+   "render": {
+    "plain": "the notice shown when the phone has no app to share with",
+    "todo": [
+     "Show the message and a Copy link button that copies the check link given by the API; confirm with a short note.",
+     "(suggested) also offer the PDF download, as the epic says; to confirm."
+    ]
+   }
+  }
+ },
+ "CertificateNotEarnedPage": {
+  "plain": "The certificate not yet earned (CUS-19): state main.",
+  "methods": {
+   "render": {
+    "plain": "the certificate not yet earned (cus-19): state main",
+    "todo": [
+     "Read the state with useCertificate and the progress with the progress hook of LLD-EPIC-CUS-02; show the title Your certificate is waiting and the assistant line.",
+     "Draw CertificateSteps; the main button reads Go to the quiz when the quiz is not taken, Continue learning when the stages are not finished."
+    ]
+   }
+  }
+ },
+ "CertificateSteps": {
+  "plain": "The three steps before the certificate.",
+  "methods": {
+   "render": {
+    "plain": "the three steps before the certificate",
+    "todo": [
+     "Show the steps from the API: 1 Awareness and Education, 2 Assessment (the quiz, with the pass mark), 3 Your certificate; each with its real state (done, not finished, not taken, not passed yet, opens when you pass).",
+     "The step states come from the server, never from the device."
+    ]
+   }
+  }
+ },
+ "CheckPage": {
+  "plain": "The public check page (CUS-24): states main, genuine, not found, Hindi text.",
+  "methods": {
+   "render": {
+    "plain": "the public check page (cus-24): states main, genuine, not found, hindi text",
+    "todo": [
+     "Read the serial from the address; when present call checkService.check at once and show the result on the same page; otherwise show SerialInput.",
+     "Show CheckResultCard for the answer; never show more than the API gave; the page has no session and keeps no data.",
+     "Its language comes from the EN / हिं switch or the browser and is not saved (TBD-CUS07-12)."
+    ]
+   }
+  }
+ },
+ "CheckResultCard": {
+  "plain": "The result card of the public check.",
+  "methods": {
+   "render": {
+    "plain": "the result card of the public check",
+    "todo": [
+     "Genuine: show This certificate is genuine with issuer, name (first name and last initial), date, serial and certificate name.",
+     "Not found: show Certificate not found and the serial typed, as text (OutputEncoder); the same card for unknown, altered and revoked (AC-SEC-CUS-24-04)."
+    ]
+   }
+  }
+ },
+ "SerialInput": {
+  "plain": "The serial number field of the public check.",
+  "methods": {
+   "render": {
+    "plain": "the serial number field of the public check",
+    "todo": [
+     "Show the field with the hint Enter the serial number printed on the certificate and the Check button.",
+     "Check the shape with serialSchema before sending; an empty or odd value shows a field message and sends nothing."
+    ]
+   }
+  }
+ },
+ "certificateKeys": {
+  "plain": "The query keys of the certificate data.",
+  "methods": {
+   "all": {
+    "plain": "the root key",
+    "todo": [
+     "Return ['certificate']; every other key starts with it."
+    ]
+   },
+   "current": {
+    "plain": "key of the customer's certificate",
+    "todo": [
+     "Return ['certificate', 'current']."
+    ]
+   }
+  }
+ },
+ "useCertificate": {
+  "plain": "Reads the customer's certificate or the not-earned state (API-CRT-01).",
+  "methods": {
+   "query": {
+    "plain": "reads the certificate",
+    "todo": [
+     "Call certificateService.getCurrent through the shared api client with key certificateKeys.current; do not keep the data in local storage; return loading, error and data."
+    ]
+   }
+  }
+ },
+ "usePdfAddress": {
+  "plain": "Asks for the signed PDF address (API-CRT-02).",
+  "methods": {
+   "query": {
+    "plain": "asks for the address",
+    "todo": [
+     "Call certificateService.pdfAddress with the certificate id when the customer taps Download; do not cache the address (it lasts 5 minutes)."
+    ]
+   }
+  }
+ },
+ "serialSchema": {
+  "plain": "Checks a serial number before it is sent.",
+  "methods": {
+   "parse": {
+    "plain": "checks the serial",
+    "todo": [
+     "Accept the fixed pattern of the serial (same as the server) and refuse the rest with a field message; the server checks again."
+    ]
+   }
+  }
+ },
+ "certificateService": {
+  "plain": "The calls of the certificate screens.",
+  "methods": {
+   "share": {
+    "plain": "asks for the share data",
+    "todo": [
+     "POST API-CRT-03 through the shared api client with a new Idempotency-Key; return text, picture address and check link."
+    ]
+   }
+  }
+ },
+ "checkService": {
+  "plain": "The call of the public check page.",
+  "methods": {
+   "check": {
+    "plain": "checks a serial",
+    "todo": [
+     "GET API-PUB-01 with the serial; return genuine or not found; treat a 429 as a try-again-later message."
+    ]
+   }
+  }
+ }
+}

@@ -2,7 +2,7 @@
 
 Updated 2026-12-27 · skills root `D:\Saurabh Verma\NewPresales\Skills\Project-Skills` · plan not yet agreed
 
-Status counts: Done 16, Deferred 11, Waiting on others 4, In progress 1, Not started 18
+Status counts: Done 17, Deferred 11, Waiting on others 4, In progress 1, Not started 17
 
 | # | Step | Skill | Status | Ran | Latest | Version check | Location of skill file |
 |---|---|---|---|---|---|---|---|
@@ -30,8 +30,8 @@ Status counts: Done 16, Deferred 11, Waiting on others 4, In progress 1, Not sta
 | S15 | Test data | create-test-data | Done | 1.1 | 1.2 | Re-run advised (ran v1.1, latest v1.2) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-data\SKILL.md` |
 | S16 | Epics | create-epics | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epics\SKILL.md` |
 | S17 | User stories (each names its HF screen) | create-user-stories | Done | 1.4 | 1.4 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-user-stories\SKILL.md` |
-| S18 | Epic low-level design | create-epic-lld | In progress | - | 1.2 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epic-lld\SKILL.md` |
-| S19 | Sub-tasks | create-subtasks | Not started | - | 1.3 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-subtasks\SKILL.md` |
+| S18 | Epic low-level design | create-epic-lld | Done | 1.2 | 1.2 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epic-lld\SKILL.md` |
+| S19 | Sub-tasks | create-subtasks | In progress | - | 1.3 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-subtasks\SKILL.md` |
 | S20 | Test cases: core | create-test-cases-core | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-core\SKILL.md` |
 | S21 | Test cases: functional | create-test-cases-functional | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-functional\SKILL.md` |
 | S22 | Test cases: workflow | create-test-cases-workflow | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-workflow\SKILL.md` |

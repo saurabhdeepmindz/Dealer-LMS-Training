@@ -1,0 +1,461 @@
+{
+ "ChatPolicyController": {
+  "plain": "Route of the chat's three calls (TBD-Future transport, TBD-TNT02-02); signed calls only.",
+  "methods": {
+   "session": {
+    "plain": "returns the active set, the voice length and the switches",
+    "todo": [
+     "Check the signature with SignatureGuard (SignatureVerifier and ReplayGuard of the platform); refuse an unsigned or replayed call.",
+     "Take the tenant from the verified chat session; call ChatPolicyService.session; return names and numbers only, never a provider key."
+    ]
+   },
+   "mayUse": {
+    "plain": "tells whether the chat may use a capability",
+    "todo": [
+     "Check the signature as above; call ChatPolicyService.mayUse with tenant and capability from the session; any failure answers 'not allowed' for the paid capabilities (fail closed)."
+    ]
+   },
+   "reportUse": {
+    "plain": "receives one use from the chat",
+    "todo": [
+     "Check the signature as above; the body carries use id, capability, engine and amount only; call ChatPolicyService.reportUse once; a use id seen before gives the first answer."
+    ]
+   }
+  }
+ },
+ "LimitValuePolicy": {
+  "plain": "Checks the limit fields of a tenant.",
+  "methods": {
+   "assertValid": {
+    "plain": "refuses a limit value that is out of range",
+    "todo": [
+     "Each present field (assistant questions, model calls, speech minutes) is a whole number from 0 up; null clears a limit.",
+     "The voice length is a whole number of seconds from 30 to 1800; switches are true or false; collect every wrong field into one ValidationFailedException (field error list)."
+    ]
+   }
+  }
+ },
+ "ModelSetPolicy": {
+  "plain": "Checks that a model set is complete and valid.",
+  "methods": {
+   "assertValid": {
+    "plain": "refuses a set with a missing or unknown part",
+    "todo": [
+     "All four parts (speech to text, language model, text to speech, avatar) must exist in the active catalogue; the voice length is a whole number from 30 to 1800.",
+     "Throw ValidationFailedException with the field names; a key from the body never decides the catalogue (AC-SEC-TNT02-45-01)."
+    ]
+   }
+  }
+ },
+ "UsagePeriodPolicy": {
+  "plain": "Turns a period word into a month and a reset date.",
+  "methods": {
+   "resolve": {
+    "plain": "returns the month asked for",
+    "todo": [
+     "Accept 'this' or 'last' only (anything else is refused by the whitelist); return the first day of that month in the platform time zone (suggested UTC, to confirm)."
+    ]
+   },
+   "resetDate": {
+    "plain": "returns the date the counters start again",
+    "todo": [
+     "Return the first day of the next month at 00:00 in the same time zone; the tenant page shows it with a reached limit."
+    ]
+   }
+  }
+ },
+ "LimitSnapshotCache": {
+  "plain": "Keeps one limits snapshot per tenant for the limit checker.",
+  "methods": {
+   "get": {
+    "plain": "returns the limits of a tenant",
+    "todo": [
+     "Read the snapshot from the cache; when missing read TenantLimitService.read and store it with a short life (suggested 60 seconds, to confirm); return null limits as 'no limit'."
+    ]
+   },
+   "invalidate": {
+    "plain": "drops the snapshot of a tenant",
+    "todo": [
+     "Delete the cache entry of the tenant; called by TenantLimitService.set after the commit so the next check sees the new values."
+    ]
+   }
+  }
+ },
+ "LiveCounter": {
+  "plain": "Fast counter per tenant, capability and month.",
+  "methods": {
+   "increment": {
+    "plain": "adds one use to the counter",
+    "todo": [
+     "Add the amount to the cache counter of tenant, capability and month; called only after the commit (TransactionHelper.afterCommit)."
+    ]
+   },
+   "read": {
+    "plain": "reads the counter",
+    "todo": [
+     "Return the cache value; when the entry is missing call rebuild once and return the result."
+    ]
+   },
+   "rebuild": {
+    "plain": "builds the counter again from the records",
+    "todo": [
+     "Sum the usage records of the month (UsageRecordRepository.sumByMonth) and set the counter; running again gives the same number."
+    ]
+   }
+  }
+ },
+ "ModelCatalogueService": {
+  "plain": "Reads the model catalogue and the platform default set; saves the default.",
+  "methods": {
+   "readCatalogue": {
+    "plain": "returns the active catalogue",
+    "todo": [
+     "Read the active catalogue items (name, part, tier) from the catalogue repository; text only."
+    ]
+   },
+   "readDefault": {
+    "plain": "returns the platform default set",
+    "todo": [
+     "Read the default set and its version; the version is returned so a save can be compared."
+    ]
+   }
+  }
+ },
+ "TenantLimitService": {
+  "plain": "Reads and sets the limits of one tenant.",
+  "methods": {
+   "read": {
+    "plain": "returns limits, switches and voice length",
+    "todo": [
+     "Read the tenant limit row (TenantLimitRepository); no row means no limit, switches at their defaults (suggested off, to confirm); return the version."
+    ]
+   }
+  }
+ },
+ "TenantModelMappingService": {
+  "plain": "Maps a tenant to the default set or an own set.",
+  "methods": {
+   "read": {
+    "plain": "returns the active set of a tenant",
+    "todo": [
+     "Read the mapping row; mode 'platform default' returns the default set (ModelCatalogueService.readDefault), mode 'own set' returns the tenant's parts; never return a key, only the key-present flags."
+    ]
+   }
+  }
+ },
+ "TenantProviderKeyStore": {
+  "plain": "Keeps provider keys in the secrets store; the table keeps path and last four characters.",
+  "methods": {
+   "put": {
+    "plain": "stores one provider key",
+    "todo": [
+     "Write the key to the secrets store under the tenant path; save only secret_path and the last four characters in tenant_provider_key_ref.",
+     "The key never reaches a log (MaskedLogger), an audit entry or an answer."
+    ]
+   },
+   "flags": {
+    "plain": "tells which keys are present",
+    "todo": [
+     "Read tenant_provider_key_ref and return provider and present true or false; never the path or the last four."
+    ]
+   }
+  }
+ },
+ "UsageMeter": {
+  "plain": "The only way a use is counted.",
+  "methods": {
+   "liveCount": {
+    "plain": "returns the live count of a capability",
+    "todo": [
+     "Return LiveCounter.read for tenant, capability and the current month."
+    ]
+   }
+  }
+ },
+ "UsageReportService": {
+  "plain": "Builds usage against limits.",
+  "methods": {
+   "forTenant": {
+    "plain": "returns counts and limits of one tenant for a month",
+    "todo": [
+     "Read the month's counts (MonthlyCountRepository) and the limits (TenantLimitService.read) for the tenant from the session or the caller; add percent and state from UsageStateCalculator."
+    ]
+   }
+  }
+ },
+ "UsageStateCalculator": {
+  "plain": "Percent, amount left and state of a count against a limit.",
+  "methods": {
+   "stateOf": {
+    "plain": "returns within, over 80 or reached",
+    "todo": [
+     "No limit gives 'no limit set'; percent below 80 gives within; 80 up to below 100 gives over 80; 100 or more gives reached."
+    ]
+   },
+   "percent": {
+    "plain": "returns the percent used",
+    "todo": [
+     "Count divided by limit times 100, rounded down to a whole number; a limit of 0 counts as reached when the count is 0 or more (to confirm)."
+    ]
+   }
+  }
+ },
+ "ModelCatalogueSeed": {
+  "plain": "Inserts the first catalogue items and the platform default set.",
+  "methods": {
+   "run": {
+    "plain": "writes the first catalogue rows if missing",
+    "todo": [
+     "Insert catalogue items for the four parts (names to confirm) and one platform default set; running twice changes nothing; no provider key is seeded."
+    ]
+   }
+  }
+ },
+ "TenantUsageRoute": {
+  "plain": "Route file of the tenant usage page (TEN-38, phase 2); a thin wrapper.",
+  "todo": [
+   "Return TenantUsagePage only; no logic here (F1)."
+  ]
+ },
+ "LimitsUsageRoute": {
+  "plain": "Route file of the limits and usage page (PLT-46, phase 2); a thin wrapper.",
+  "todo": [
+   "Return LimitsUsagePage only; no logic here (F1)."
+  ]
+ },
+ "DefaultSetCard": {
+  "plain": "Card 'Platform default set' with four pickers and the voice length (PLT-45, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "draws the pickers and the voice length",
+    "todo": [
+     "Draw four pickers fed by the catalogue (useModels) and the voice length field; names through OutputEncoder; unsaved-changes state while the form differs from the saved set."
+    ]
+   },
+   "save": {
+    "plain": "saves the default set",
+    "todo": [
+     "Validate with defaultSetSchema; call useSaveDefault with a new Idempotency-Key and the version read earlier; on 409 reload and tell the person."
+    ]
+   }
+  }
+ },
+ "ModelsAvatarPage": {
+  "plain": "Models and avatar page (PLT-45, phase 2): states main, unsaved changes, voice length out of range, mapping drawer.",
+  "methods": {
+   "render": {
+    "plain": "models and avatar page (plt-45, phase 2): states main, unsaved changes, voice length out of range, mapping drawer",
+    "todo": [
+     "Draw DefaultSetCard, the unsaved-changes bar with Discard and Save defaults, and TenantMappingTable.",
+     "Data from useModels; leaving the page with unsaved changes asks first."
+    ]
+   }
+  }
+ },
+ "MappingDrawer": {
+  "plain": "Drawer to change the model mapping of one tenant (phase 2).",
+  "methods": {
+   "render": {
+    "plain": "draws the mapping choice",
+    "todo": [
+     "Show the tenant name (OutputEncoder) and the choice platform default or own set; own pick list and key entry are not drawn (TBD-TNT02-04), so show them as stand-in fields marked to confirm."
+    ]
+   },
+   "submit": {
+    "plain": "sends the mapping",
+    "todo": [
+     "Call useMapTenant.map with a new Idempotency-Key and the version; a key typed here goes only to the server and is never kept in the page state after the call."
+    ]
+   }
+  }
+ },
+ "LimitsUsagePage": {
+  "plain": "Limits and usage page for all tenants (PLT-46, phase 2): states main, over 100 percent, no limit set, loading, set limits drawer.",
+  "methods": {
+   "render": {
+    "plain": "limits and usage page for all tenants (plt-46, phase 2): states main, over 100 percent, no limit set, loading, set limits drawer",
+    "todo": [
+     "Draw the alert from the response flags, the toolbar (search, month; Export is TBD-TNT02-01), UsageTable and LimitsDrawer.",
+     "Data from useLimits; skeleton rows while loading."
+    ]
+   }
+  }
+ },
+ "LimitsDrawer": {
+  "plain": "Drawer 'set limits' with switches (PLT-46, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "draws the limit fields and switches",
+    "todo": [
+     "Draw the three limit fields, the two switches and the voice length, filled from the row; empty means no limit."
+    ]
+   },
+   "submit": {
+    "plain": "sends the limits",
+    "todo": [
+     "Validate with limitsSchema; call useSaveLimits with a new Idempotency-Key and the version; on 409 reload."
+    ]
+   }
+  }
+ },
+ "useLimits": {
+  "plain": "Reads usage against limits for all tenants (phase 2).",
+  "todo": [
+   "Call LimitsApi.list with page, search and month through the shared query client; server paged; return loading, error, data."
+  ]
+ },
+ "useSaveLimits": {
+  "plain": "Saves the limits of one tenant (phase 2).",
+  "todo": [
+   "Call LimitsApi.setLimits with a new Idempotency-Key and the version; on success refresh useLimits; return the error code on failure."
+  ]
+ },
+ "useMapTenant": {
+  "plain": "Maps a tenant to a model set (phase 2).",
+  "todo": [
+   "Call ModelsApi.mapTenant with a new Idempotency-Key; on success refresh useModels."
+  ]
+ },
+ "useModels": {
+  "plain": "Reads the catalogue, the default set and the tenant mappings (phase 2).",
+  "todo": [
+   "Call ModelsApi.catalogue through the shared query client; return catalogue, default with version, tenants with mode, loading, error."
+  ]
+ },
+ "useSaveDefault": {
+  "plain": "Saves the platform default set (phase 2).",
+  "todo": [
+   "Call ModelsApi.saveDefault with a new Idempotency-Key and the version; on success refresh useModels; on 409 return the conflict."
+  ]
+ },
+ "defaultSetSchema": {
+  "plain": "Checks the default set form.",
+  "methods": {
+   "parse": {
+    "plain": "checks the four parts and the length",
+    "todo": [
+     "Four parts chosen from the catalogue; voice length a whole number 30 to 1800 (shows 'voice length out of range'); return field errors."
+    ]
+   }
+  }
+ },
+ "limitsSchema": {
+  "plain": "Checks the limits form.",
+  "methods": {
+   "parse": {
+    "plain": "checks the limit fields",
+    "todo": [
+     "Whole numbers from 0 up; empty clears a limit; voice length 30 to 1800; return field errors; the server checks again."
+    ]
+   }
+  }
+ },
+ "LimitsApi": {
+  "plain": "The calls of the limits and usage page (phase 2).",
+  "methods": {
+   "list": {
+    "plain": "calls API-PLT-10",
+    "todo": [
+     "GET usage against limits with page, search and month through the shared api client."
+    ]
+   },
+   "setLimits": {
+    "plain": "calls API-PLT-11",
+    "todo": [
+     "PUT the limits of one tenant with the version and an Idempotency-Key."
+    ]
+   }
+  }
+ },
+ "ModelsApi": {
+  "plain": "The calls of the models page (phase 2).",
+  "methods": {
+   "catalogue": {
+    "plain": "calls API-PLT-07",
+    "todo": [
+     "GET the catalogue, the default set and the tenant mappings."
+    ]
+   },
+   "saveDefault": {
+    "plain": "calls API-PLT-08",
+    "todo": [
+     "PUT the default set with the version and an Idempotency-Key."
+    ]
+   },
+   "mapTenant": {
+    "plain": "calls API-PLT-09",
+    "todo": [
+     "PUT the mapping of one tenant with the version and an Idempotency-Key; provider keys go in the body only."
+    ]
+   }
+  }
+ },
+ "RequestChangeDialog": {
+  "plain": "Dialog 'Request a change' (TEN-38, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "draws the request form",
+    "todo": [
+     "Draw capability, wanted number and reason; the platform contact name is TBD-TNT02-03 (not shown)."
+    ]
+   },
+   "submit": {
+    "plain": "sends the request",
+    "todo": [
+     "Validate with changeRequestSchema; call useRequestChange.send with a new Idempotency-Key; disable the button while sending; show the reason back as text through OutputEncoder."
+    ]
+   }
+  }
+ },
+ "UsageCard": {
+  "plain": "Card of one capability with its bar (TEN-38, phase 2).",
+  "methods": {
+   "render": {
+    "plain": "card of one capability with its bar (ten-38, phase 2)",
+    "todo": [
+     "Show capability name, used, limit, percent and left from the props; bar normal below 80 percent, warning from 80, over at 100; 'Ask for more' opens RequestChangeDialog."
+    ]
+   }
+  }
+ },
+ "useRequestChange": {
+  "plain": "Sends a limit change request (phase 2).",
+  "todo": [
+   "Call UsageApi.requestChange with a new Idempotency-Key; return the standard error code on failure."
+  ]
+ },
+ "useTenantUsage": {
+  "plain": "Reads the tenant's own usage (phase 2).",
+  "todo": [
+   "Call UsageApi.read with the period; the tenant comes from the session, never from the page; return loading, error, data."
+  ]
+ },
+ "changeRequestSchema": {
+  "plain": "Checks the change request form.",
+  "methods": {
+   "parse": {
+    "plain": "checks capability, number and reason",
+    "todo": [
+     "Capability from the list; whole number above 0; reason not empty and up to the server limit; return field errors."
+    ]
+   }
+  }
+ },
+ "UsageApi": {
+  "plain": "The calls of the tenant usage page (phase 2).",
+  "methods": {
+   "read": {
+    "plain": "calls API-RES-06",
+    "todo": [
+     "GET own usage for this month or last month; no tenant id is sent."
+    ]
+   },
+   "requestChange": {
+    "plain": "calls API-SET-09",
+    "todo": [
+     "POST the change request with an Idempotency-Key."
+    ]
+   }
+  }
+ }
+}

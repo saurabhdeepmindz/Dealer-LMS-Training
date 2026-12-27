@@ -1,0 +1,456 @@
+{
+ "VehicleModelController": {
+  "plain": "Thin door for the vehicle models of a tenant (internal; routes TBD-CNT03-02).",
+  "methods": {
+   "list": {
+    "plain": "lists the models",
+    "todo": [
+     "RouteGuard.canActivate with the content permission (role check); call VehicleModelService.list; answer through the transformer (suggested)."
+    ]
+   },
+   "open": {
+    "plain": "opens one model with its hotspots",
+    "todo": [
+     "Role check; call VehicleModelService.find with the id from the path; another tenant's id gives not found (suggested)."
+    ]
+   },
+   "create": {
+    "plain": "adds a model as Draft",
+    "todo": [
+     "Role check; StrictValidationPipe; IdempotencyInterceptor (a double click has no second effect); call VehicleModelService.create."
+    ]
+   },
+   "save": {
+    "plain": "saves a model and its hotspots",
+    "todo": [
+     "Role check; StrictValidationPipe; IdempotencyInterceptor; call VehicleModelService.save (picture and hotspot rules run inside)."
+    ]
+   },
+   "publish": {
+    "plain": "publishes a model",
+    "todo": [
+     "Role check; IdempotencyInterceptor; call VehicleModelService.publish; PublishPolicy decides whether this role may publish."
+    ]
+   }
+  }
+ },
+ "ChatContentTransformer": {
+  "plain": "Builds the one body the chat reads and reads the body the chat sends back.",
+  "methods": {
+   "toContent": {
+    "plain": "builds the content body",
+    "todo": [
+     "Take the approved answers (question, text, code, topic in the language of the session) and the assistant settings (name, labels, switch, limit, waiting messages) and build one body.",
+     "Leave out every field that is not in the contract; never include a draft, in-review or retired answer."
+    ]
+   },
+   "fromReturned": {
+    "plain": "reads what the chat sends back",
+    "todo": [
+     "Read the session reference, the question, the answer and the flags; refuse a missing field; hand the masked question to UnansweredQuestionRecorder through ChatContentService.record."
+    ]
+   }
+  }
+ },
+ "UnansweredListPolicy": {
+  "plain": "Checks the list query of the review page (API-CNT-22).",
+  "methods": {
+   "assertSort": {
+    "plain": "checks the sort name",
+    "todo": [
+     "SortFilterWhitelist.assertSort with the allowed names of the tab (count, last date, status); anything else is refused (list of allowed names)."
+    ]
+   },
+   "assertFilter": {
+    "plain": "checks status and period",
+    "todo": [
+     "SortFilterWhitelist.assertFilter for status and period; refuse an unknown value."
+    ]
+   },
+   "assertPage": {
+    "plain": "checks the page size",
+    "todo": [
+     "RequestLimitsPolicy.assertWithin refuses a page size over the limit; RateLimitGuard stays on the route."
+    ]
+   }
+  }
+ },
+ "UnansweredTransitions": {
+  "plain": "Allowed moves of an unanswered question.",
+  "methods": {
+   "table": {
+    "plain": "gives the move table",
+    "todo": [
+     "ToReview to AddedAsDraft (resolve addAsAnswer), ToReview to NotRelevant (resolve notRelevant), ToReview to Flagged and Flagged to ToReview (flag); AddedAsDraft and NotRelevant are final, so a repeat is refused without change."
+    ]
+   }
+  }
+ },
+ "UnansweredReviewService": {
+  "plain": "Lists, resolves and flags the questions the assistant could not answer.",
+  "methods": {
+   "resolve": {
+    "plain": "turns an item into a draft answer or marks it not relevant",
+    "todo": [
+     "Read the item of the tenant (another tenant: not found).",
+     "StatusTransitionPolicy.assertAllowed with UnansweredTransitions.table; an item already resolved is refused without change.",
+     "addAsAnswer: ApprovedAnswerService.create linked to the item (Draft). notRelevant: mark resolved with who and when.",
+     "One TransactionHelper.run with AuditWriter.record (who, what, when)."
+    ]
+   },
+   "flag": {
+    "plain": "sets or clears the safety flag on a model answer",
+    "todo": [
+     "Read the model answer of the tenant.",
+     "FallbackReviewQueue.flag (EPIC-CUS-05) sets or clears the flag.",
+     "SafetyNotifierPort.flagged on set (TBD-CNT03-05; stand-in does nothing).",
+     "AuditWriter.record in the same transaction."
+    ]
+   }
+  }
+ },
+ "VehicleTypeListAdapter": {
+  "plain": "Gives the question editor the vehicle types of the tenant (suggested).",
+  "methods": {
+   "allowed": {
+    "plain": "returns the allowed vehicle types",
+    "todo": [
+     "Return VehicleModelService.types for the tenant; the editor refuses a type not in the list (suggested)."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerListPolicy": {
+  "plain": "Checks the list query of approved answers (API-CNT-18).",
+  "methods": {
+   "assertSort": {
+    "plain": "checks the sort name",
+    "todo": [
+     "SortFilterWhitelist.assertSort with the allowed names (code, topic, status, date); refuse any other."
+    ]
+   },
+   "assertFilter": {
+    "plain": "checks status and topic",
+    "todo": [
+     "SortFilterWhitelist.assertFilter for status and topic; refuse an unknown value."
+    ]
+   },
+   "assertPage": {
+    "plain": "checks the page size",
+    "todo": [
+     "RequestLimitsPolicy.assertWithin refuses a page size over the limit."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerTransitions": {
+  "plain": "Allowed moves of an approved answer (section 4.2).",
+  "methods": {
+   "table": {
+    "plain": "gives the move table",
+    "todo": [
+     "Draft to InReview, InReview to Draft (returned), InReview to Approved, Approved to Draft (new version), and Draft, InReview or Approved to Retired; Retired is final."
+    ]
+   }
+  }
+ },
+ "HotspotRules": {
+  "plain": "Checks the hotspots of a vehicle model.",
+  "methods": {
+   "assertHotspots": {
+    "plain": "checks positions, texts and count",
+    "todo": [
+     "Each x and y is between 0 and 100 percent.",
+     "Each hotspot has text in both languages.",
+     "The number of hotspots is within the limit (suggested)."
+    ]
+   }
+  }
+ },
+ "AnswerChangeSummary": {
+  "plain": "Describes what changed between two versions of an answer for the audit entry.",
+  "methods": {
+   "between": {
+    "plain": "builds the old and new value",
+    "todo": [
+     "Compare question, text in each language, topic and status of the two versions; return the changed fields with old and new value, no more."
+    ]
+   }
+  }
+ },
+ "AnswerLanguageCountSource": {
+  "plain": "Counts the answers that miss one language (for the language counter of CNT-01).",
+  "methods": {
+   "countMissing": {
+    "plain": "counts answers with a missing language",
+    "todo": [
+     "Count the approved or draft answers of the tenant whose English or Hindi text is empty; tenant from TenantContext.requireTenant."
+    ]
+   }
+  }
+ },
+ "AnswerTemplatePartLoader": {
+  "plain": "Template part that loads the starting answers.",
+  "methods": {
+   "part": {
+    "plain": "names the part",
+    "todo": [
+     "Return the part name for the template loader of EPIC-CNT-01 (TBD-CNT03-03: template columns)."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerQuery": {
+  "plain": "Reads approved answers for the list and the detail view.",
+  "methods": {
+   "open": {
+    "plain": "opens one answer with its versions",
+    "todo": [
+     "ApprovedAnswerRepository.findForTenant (another tenant: not found).",
+     "ApprovedAnswerVersionRepository.listFor adds the versions; return the current and approved version."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerReader": {
+  "plain": "The one reader of approved answers for the assistant and the customer window.",
+  "methods": {
+   "publishedPage": {
+    "plain": "returns one page of approved answers",
+    "todo": [
+     "Tenant from TenantContext.requireTenant, never a parameter.",
+     "ApprovedAnswerRepository.listPublished with cursor and limit; status approved only; return the approved version text."
+    ]
+   },
+   "find": {
+    "plain": "returns one approved answer",
+    "todo": [
+     "Read the answer of the tenant; return the approved version only when status is approved, else none."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerService": {
+  "plain": "Creates, saves and retires approved answers.",
+  "methods": {
+   "retire": {
+    "plain": "retires an answer from any state",
+    "todo": [
+     "Read the answer of the tenant.",
+     "In one transaction set Retired, keep every version, AuditWriter.record.",
+     "The assistant stops using it at once because ApprovedAnswerReader returns approved answers only."
+    ]
+   }
+  }
+ },
+ "VehicleModelPartLoader": {
+  "plain": "Template part that loads the starting vehicle models.",
+  "methods": {
+   "part": {
+    "plain": "names the part",
+    "todo": [
+     "Return the part name for the template loader of EPIC-CNT-01."
+    ]
+   }
+  }
+ },
+ "VehicleModelService": {
+  "plain": "Keeps vehicle models and hotspots of a tenant.",
+  "methods": {
+   "list": {
+    "plain": "lists the models",
+    "todo": [
+     "VehicleModelRepository.listForTenant with the tenant condition; return name, type, status, picture and hotspot count."
+    ]
+   },
+   "find": {
+    "plain": "reads one model with hotspots",
+    "todo": [
+     "VehicleModelRepository.findForTenant (another tenant: not found); HotspotRepository.listFor adds the hotspots."
+    ]
+   },
+   "create": {
+    "plain": "adds a model as Draft",
+    "todo": [
+     "VehiclePictureRules.assertAccepted and HotspotRules.assertHotspots.",
+     "In one transaction insert the model (Draft), HotspotRepository.replaceFor, AuditWriter.record."
+    ]
+   },
+   "publish": {
+    "plain": "publishes a model",
+    "todo": [
+     "Read the model of the tenant; PublishPolicy.assertMayPublish.",
+     "In one transaction set Published and AuditWriter.record with old and new status."
+    ]
+   }
+  }
+ },
+ "AddAsAnswerDialog": {
+  "plain": "Dialog that turns an unanswered question into a draft answer (CNT-32).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show the question, text fields in English and Hindi and the topic; send through UnansweredApi.resolve with an idempotency key; show the saving, error and done states."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerDialog": {
+  "plain": "Dialog to add or edit an approved answer (TEN-31).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show question, text in both languages, topic and status; check with ApprovedAnswerSchema; save through ApprovedAnswerApi with an idempotency key; keep the base version to meet a stale save."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerTable": {
+  "plain": "Table of approved answers (TEN-31).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show code, question, topic, status and the video flags for each language; sort and search through ApprovedAnswerApi.list; show the empty state when there are none."
+    ]
+   }
+  }
+ },
+ "DeleteAnswerDialog": {
+  "plain": "Confirmation before an answer is retired (TEN-31).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Use ConfirmDialog (shared console set, open point L-06) to ask; on yes call ApprovedAnswerApi.remove; show the result."
+    ]
+   }
+  }
+ },
+ "ModelAnswerTable": {
+  "plain": "Table of language-model answers to review (CNT-32).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show the masked text, language, date and flag; allow flag and clear through UnansweredApi.flag; show the empty state."
+    ]
+   }
+  }
+ },
+ "ReviewTabs": {
+  "plain": "Two tabs: unanswered questions and language-model answers (CNT-32).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Keep the active tab in the page state; switch between UnansweredTable and ModelAnswerTable."
+    ]
+   }
+  }
+ },
+ "UnansweredTable": {
+  "plain": "Table of unanswered questions (CNT-32).",
+  "methods": {
+   "render": {
+    "plain": "draws it",
+    "todo": [
+     "Show masked question, count, last date, dealer and status; actions add as answer and not relevant call UnansweredApi.resolve; show the empty state."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerSchema": {
+  "plain": "Checks an approved answer before it is sent (TEN-31).",
+  "methods": {
+   "parse": {
+    "plain": "checks one answer form",
+    "todo": [
+     "Require question and text in the lengths of the contract and a topic from the list; refuse anything else with a field error; the server checks again."
+    ]
+   }
+  }
+ },
+ "UnansweredSchema": {
+  "plain": "Checks the resolve form before it is sent (CNT-32).",
+  "methods": {
+   "parse": {
+    "plain": "checks the resolve form",
+    "todo": [
+     "Accept addAsAnswer with text and topic, or notRelevant; refuse anything else with a field error; the server checks again."
+    ]
+   }
+  }
+ },
+ "ApprovedAnswerApi": {
+  "plain": "The calls of the approved answers panel (API-CNT-18 to 21).",
+  "methods": {
+   "list": {
+    "plain": "reads a page",
+    "todo": [
+     "GET the list route with search, sort and cursor through the shared api client; return typed rows."
+    ]
+   },
+   "create": {
+    "plain": "adds an answer",
+    "todo": [
+     "POST the create route (API-CNT-19) with an Idempotency-Key; return the Draft."
+    ]
+   },
+   "save": {
+    "plain": "saves an answer",
+    "todo": [
+     "PUT the update route (API-CNT-20) with the base version and an Idempotency-Key."
+    ]
+   },
+   "remove": {
+    "plain": "retires an answer",
+    "todo": [
+     "DELETE the route (API-CNT-21); expect 204."
+    ]
+   }
+  }
+ },
+ "UnansweredApi": {
+  "plain": "The calls of the review page (API-CNT-22 to 24).",
+  "methods": {
+   "list": {
+    "plain": "reads a tab",
+    "todo": [
+     "GET the list route (API-CNT-22) with tab, sort, filter and cursor."
+    ]
+   },
+   "resolve": {
+    "plain": "resolves an item",
+    "todo": [
+     "POST the resolve route (API-CNT-23) with the action and an Idempotency-Key."
+    ]
+   },
+   "flag": {
+    "plain": "flags a model answer",
+    "todo": [
+     "POST the flag route (API-CNT-24) with flagged true or false and an Idempotency-Key."
+    ]
+   }
+  }
+ },
+ "AssistantSettingsApi": {
+  "plain": "The calls of the assistant settings page (API-SET-05 and 06, EPIC-TEN-01).",
+  "methods": {
+   "read": {
+    "plain": "reads the settings",
+    "todo": [
+     "GET the settings route (API-SET-05) through the shared api client."
+    ]
+   },
+   "save": {
+    "plain": "saves the settings",
+    "todo": [
+     "PUT the settings route (API-SET-06) with an Idempotency-Key; field checks are on the server."
+    ]
+   }
+  }
+ }
+}

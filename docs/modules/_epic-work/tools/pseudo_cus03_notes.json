@@ -1,0 +1,614 @@
+{
+ "LearningLimits": {
+  "methods": {
+   "listLimits": {
+    "plain": "lists the limits of the learning routes",
+    "todo": [
+     "Return the page-size and search-length limits read through SecurityConfig (page size 100, search 50 characters).",
+     "Used by RequestLimitsPolicy and SortFilterWhitelist; no limit is written in a controller."
+    ]
+   }
+  }
+ },
+ "TipLanguagePicker": {
+  "methods": {
+   "pick": {
+    "plain": "chooses the text of a tip in the customer's language",
+    "todo": [
+     "Take the tip texts by language and the customer language.",
+     "Return the text in that language; when it is missing fall back to the tenant default language.",
+     "Never return an empty text when any language has one."
+    ]
+   }
+  }
+ },
+ "ModuleSwitchPolicy": {
+  "methods": {
+   "isOn": {
+    "plain": "tells whether a module is on for the tenant",
+    "todo": [
+     "Read the module switches of the tenant through ProgrammeSettingsPort.read.",
+     "Return true only when the switch is on; a missing switch is off (fail closed)."
+    ]
+   }
+  }
+ },
+ "StageUnlockPolicy": {
+  "methods": {
+   "openStages": {
+    "plain": "works out which stages are open",
+    "todo": [
+     "Take the visible stages in the tenant order and the stage states.",
+     "The first stage is open; a later stage is open only when the one before it is done.",
+     "Return the open stage ids; a stage with a skipped tip is not done."
+    ]
+   }
+  }
+ },
+ "ContentLessonReader": {
+  "methods": {
+   "find": {
+    "plain": "finds a lesson of the tenant for the progress save",
+    "todo": [
+     "Read the published lesson through ContentProgrammeSource by tenant and lesson id.",
+     "Return the lesson and its stage; a lesson of another tenant or not published returns none."
+    ]
+   }
+  }
+ },
+ "ContentProgrammeSource": {
+  "methods": {
+   "readPublished": {
+    "plain": "reads the published programme of the tenant",
+    "todo": [
+     "Read the published stages (StageReader.listForTenant) and the published lessons (PublishedLessonReader.listPublished) of EPIC-CNT-01 for the tenant.",
+     "Return stages in order with their lesson ids and the published version number; nothing else."
+    ]
+   }
+  }
+ },
+ "ProgrammeEtag": {
+  "methods": {
+   "forVersion": {
+    "plain": "makes the entity tag of a programme version",
+    "todo": [
+     "Hash the tenant id, the published version and the module switches into a strong tag."
+    ]
+   },
+   "matches": {
+    "plain": "compares a tag from the request",
+    "todo": [
+     "Compare the If-None-Match value with the current tag; equal means answer 304 with no body."
+    ]
+   }
+  }
+ },
+ "StageCompletionService": {
+  "methods": {
+   "summary": {
+    "plain": "builds the summary of a completed stage",
+    "todo": [
+     "Read the tip states of the stage; refuse with 409 when the stage is not complete.",
+     "Return the count of tips seen (skipped tips are not counted), the three stage states and the next stage id.",
+     "No mobile number or name is returned."
+    ]
+   }
+  }
+ },
+ "StageProgressService": {
+  "methods": {
+   "assertUnlocked": {
+    "plain": "refuses a stage that is still locked",
+    "todo": [
+     "Take the customer and the stage id; read the states with statesFor.",
+     "If StageUnlockPolicy.isOpen is false throw a 403 refusal without naming the reason; otherwise return."
+    ]
+   }
+  }
+ },
+ "VehicleModelCatalogue": {
+  "methods": {
+   "list": {
+    "plain": "lists the vehicle models of the tenant",
+    "todo": [
+     "Read the models through VehicleModelSourcePort for the tenant (EPIC-CNT-03), covered models first.",
+     "Apply the page size and search the controller passed; return id, name and covered flag only."
+    ]
+   }
+  }
+ },
+ "LessonOpenApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-03",
+    "todo": [
+     "Send the happy case of API-PRG-03 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "ModuleSwitchApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-01 and API-PRG-03",
+    "todo": [
+     "Send the happy case of API-PRG-01 and API-PRG-03 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "ProgrammeDefinitionApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-01",
+    "todo": [
+     "Send the happy case of API-PRG-01 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "ProgressRulesApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-04",
+    "todo": [
+     "Send the happy case of API-PRG-04 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "StageCompletionApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-06",
+    "todo": [
+     "Send the happy case of API-PRG-06 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "StageLockApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-03 and API-PRG-06",
+    "todo": [
+     "Send the happy case of API-PRG-03 and API-PRG-06 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "VehicleModelApiSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the contract cases of API-PRG-05",
+    "todo": [
+     "Send the happy case of API-PRG-05 and check status, body shape and headers against the contract.",
+     "Send each refusal case of the criteria (no token 401, other tenant 404, bad input 422, locked 403 or not complete 409) and check the standard error body.",
+     "Check no mobile number, name or internal id appears in any answer."
+    ]
+   }
+  }
+ },
+ "ProgrammeTenancyCases": {
+  "methods": {
+   "register": {
+    "plain": "adds the programme routes to the shared tenancy probe",
+    "todo": [
+     "Register API-PRG-01, -03, -05 and -06 with a sample id of another tenant.",
+     "The shared probe calls each as a customer of a second tenant and expects 404 and no data."
+    ]
+   }
+  }
+ },
+ "HomeRoute": {
+  "methods": {
+   "default": {
+    "plain": "shows the home page",
+    "todo": [
+     "Thin route (F1): render HomePage; data comes from useProgramme and useProgress."
+    ]
+   }
+  }
+ },
+ "StageCompleteRoute": {
+  "methods": {
+   "default": {
+    "plain": "shows the stage complete page",
+    "todo": [
+     "Thin route (F1): read the stage id from the address and render StageCompletePage."
+    ]
+   }
+  }
+ },
+ "GuideCardSlot": {
+  "methods": {
+   "render": {
+    "plain": "hosts the assistant guide card",
+    "todo": [
+     "Render the slot with the message and context passed in; the card itself is another code base.",
+     "Pass the sound and expand state from GuideCardStore; show nothing when the card is off."
+    ]
+   },
+   "onCardEvent": {
+    "plain": "receives events from the guide card",
+    "todo": [
+     "Accept only the events sound-changed and expanded-changed; store them in GuideCardStore; ignore any other event."
+    ]
+   }
+  }
+ },
+ "CompletionMark": {
+  "methods": {
+   "render": {
+    "plain": "draws the stage complete heading and tip count",
+    "todo": [
+     "Show 'Stage N complete' and 'You have seen X of Y tips' (seen tips only)."
+    ]
+   }
+  }
+ },
+ "GeneralTipsNotice": {
+  "methods": {
+   "render": {
+    "plain": "tells the customer there are no tips for the model yet",
+    "todo": [
+     "Show 'We do not have tips for your model yet' and the 'General tips' label; text from the language files."
+    ]
+   }
+  }
+ },
+ "HotspotPicture": {
+  "methods": {
+   "render": {
+    "plain": "draws the picture with red points",
+    "todo": [
+     "Draw the picture with its alternative text and one button per point; a generic picture has no points."
+    ]
+   },
+   "onPoint": {
+    "plain": "shows the note of a tapped point",
+    "todo": [
+     "Set the chosen point; PointNote shows its text; tapping again closes it."
+    ]
+   }
+  }
+ },
+ "LessonTipPage": {
+  "methods": {
+   "hostPicker": {
+    "plain": "hosts the vehicle picker for the Education stage",
+    "todo": [
+     "Show VehiclePicker only for a lesson that needs a model; the chosen model id goes with the lesson read."
+    ]
+   }
+  }
+ },
+ "NextStepAction": {
+  "methods": {
+   "render": {
+    "plain": "draws the Continue button for the next lesson",
+    "todo": [
+     "Link to the next lesson id from the server answer; all stages done shows the certificate and 'Take the quiz again' buttons."
+    ]
+   }
+  }
+ },
+ "OrderNote": {
+  "methods": {
+   "render": {
+    "plain": "draws the note that stages open in order",
+    "todo": [
+     "Show 'Stages open in order' text from the language files."
+    ]
+   }
+  }
+ },
+ "PointNote": {
+  "methods": {
+   "render": {
+    "plain": "draws the note of a point",
+    "todo": [
+     "Show the text of the chosen point as plain text (OutputEncoder.render); nothing when none is chosen."
+    ]
+   }
+  }
+ },
+ "SkippedTipsNotice": {
+  "methods": {
+   "render": {
+    "plain": "offers the skipped tips again",
+    "todo": [
+     "Show 'You skipped N tips: ...' with the buttons 'Go back to skipped tips' and 'Not now'."
+    ]
+   }
+  }
+ },
+ "StageList": {
+  "methods": {
+   "render": {
+    "plain": "draws the stage cards",
+    "todo": [
+     "One StageRow per stage in the order given; a locked card is not a link; with more than four stages fold the finished ones (F22)."
+    ]
+   }
+  }
+ },
+ "StageRow": {
+  "methods": {
+   "render": {
+    "plain": "draws one stage card",
+    "todo": [
+     "Show name and state (Done, Open now, Locked); an open card links to its first lesson."
+    ]
+   }
+  }
+ },
+ "StageSummaryRow": {
+  "methods": {
+   "render": {
+    "plain": "draws one row of the stage summary",
+    "todo": [
+     "Show the stage name and its state (Done, Open now, Locked)."
+    ]
+   }
+  }
+ },
+ "TipActions": {
+  "methods": {
+   "onSkip": {
+    "plain": "skips the tip",
+    "todo": [
+     "Disable the buttons; save the tip as skipped through useSaveTip with its Idempotency-Key; move to the next tip once."
+    ]
+   }
+  }
+ },
+ "TipPicture": {
+  "methods": {
+   "render": {
+    "plain": "draws the tip picture",
+    "todo": [
+     "Show the picture with its alternative text and the 'AI-generated picture' label when the flag is set."
+    ]
+   }
+  }
+ },
+ "TipProgressBar": {
+  "methods": {
+   "render": {
+    "plain": "draws the tip progress bar",
+    "todo": [
+     "Show a segmented bar and the text 'Tip N of M' for the current tip."
+    ]
+   }
+  }
+ },
+ "VehiclePicker": {
+  "methods": {
+   "render": {
+    "plain": "draws the vehicle choice",
+    "todo": [
+     "Show 'Which vehicle do you ride?' with covered models first and 'Another model' last."
+    ]
+   }
+  }
+ },
+ "programmeKeys": {
+  "methods": {
+   "all": {
+    "plain": "root key",
+    "todo": [
+     "Return the root query key for the programme feature."
+    ]
+   },
+   "programme": {
+    "plain": "key of the programme read",
+    "todo": [
+     "Return the root key plus 'programme'."
+    ]
+   },
+   "progress": {
+    "plain": "key of the progress read",
+    "todo": [
+     "Return the root key plus 'progress'."
+    ]
+   },
+   "lesson": {
+    "plain": "key of one lesson",
+    "todo": [
+     "Return the root key plus 'lesson', the lesson id and the model id."
+    ]
+   }
+  }
+ },
+ "useLesson": {
+  "methods": {
+   "useLesson": {
+    "plain": "reads the lesson with its tips",
+    "todo": [
+     "Query LessonClient.getLesson with the key from programmeKeys.",
+     "Return data, loading and error; a 401 goes to SessionExpiredHandler; no data is kept after exit."
+    ]
+   }
+  }
+ },
+ "useProgramme": {
+  "methods": {
+   "useProgramme": {
+    "plain": "reads the stage list",
+    "todo": [
+     "Query ProgrammeClient.getProgramme with the key from programmeKeys.",
+     "Return data, loading and error; a 401 goes to SessionExpiredHandler; no data is kept after exit."
+    ]
+   }
+  }
+ },
+ "useProgress": {
+  "methods": {
+   "useProgress": {
+    "plain": "reads the stage and tip states",
+    "todo": [
+     "Query ProgressApi.read with the key from programmeKeys.",
+     "Return data, loading and error; a 401 goes to SessionExpiredHandler; no data is kept after exit."
+    ]
+   }
+  }
+ },
+ "useStageCompletion": {
+  "methods": {
+   "useStageCompletion": {
+    "plain": "reads the stage summary",
+    "todo": [
+     "Query StageCompletionClient.getCompletion with the key from programmeKeys.",
+     "Return data, loading and error; a 401 goes to SessionExpiredHandler; no data is kept after exit."
+    ]
+   }
+  }
+ },
+ "useVehicleModels": {
+  "methods": {
+   "useVehicleModels": {
+    "plain": "reads the vehicle model list",
+    "todo": [
+     "Query VehicleModelClient.listModels with the key from programmeKeys.",
+     "Return data, loading and error; a 401 goes to SessionExpiredHandler; no data is kept after exit."
+    ]
+   }
+  }
+ },
+ "useSaveTip": {
+  "methods": {
+   "useSaveTip": {
+    "plain": "saves a tip as seen or skipped",
+    "todo": [
+     "Make one Idempotency-Key for the action and reuse it on retry, so a double tap saves one tip.",
+     "Send through ProgressApi.save; on network failure OfflineAnswerQueue.add keeps it.",
+     "After success refetch the progress keys."
+    ]
+   }
+  }
+ },
+ "LessonClient": {
+  "methods": {
+   "getLesson": {
+    "plain": "reads one lesson",
+    "todo": [
+     "GET API-PRG-03 with the lesson id and the model id; return tips, pictures, alternative texts."
+    ]
+   }
+  }
+ },
+ "ProgrammeClient": {
+  "methods": {
+   "getProgramme": {
+    "plain": "reads the stage list",
+    "todo": [
+     "GET API-PRG-01 with the entity tag; a 304 keeps the cached list."
+    ]
+   }
+  }
+ },
+ "StageCompletionClient": {
+  "methods": {
+   "getCompletion": {
+    "plain": "reads the stage summary",
+    "todo": [
+     "GET API-PRG-06 for the stage id; a 409 is returned as 'not complete'."
+    ]
+   }
+  }
+ },
+ "VehicleModelClient": {
+  "methods": {
+   "listModels": {
+    "plain": "lists the vehicle models",
+    "todo": [
+     "GET API-PRG-05 with page size and search; return id, name, covered."
+    ]
+   }
+  }
+ },
+ "GuideCardStore": {
+  "methods": {
+   "setSound": {
+    "plain": "sets the guide card sound",
+    "todo": [
+     "Set the sound flag in the client store; it is kept for this session only."
+    ]
+   },
+   "setExpanded": {
+    "plain": "sets the guide card expanded",
+    "todo": [
+     "Set the expanded flag in the client store; it is kept for this session only."
+    ]
+   }
+  }
+ },
+ "EducationTipUxSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the UX cases of HF-CUS-07 (Education tip with the vehicle picker)",
+    "todo": [
+     "Open the screen in each state of the UX ids of the story; compare with the HF page (texts, order, colours, buttons).",
+     "Check the language switch to Hindi, the narrow phone width and keyboard use; check locked items are not links."
+    ]
+   }
+  }
+ },
+ "GuideCardSlotUxSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the UX cases of the guide card slot on HF-CUS-05, -06 and -08",
+    "todo": [
+     "Open the screen in each state of the UX ids of the story; compare with the HF page (texts, order, colours, buttons).",
+     "Check the language switch to Hindi, the narrow phone width and keyboard use; check locked items are not links."
+    ]
+   }
+  }
+ },
+ "HomeUxSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the UX cases of HF-CUS-05 (home, three stages)",
+    "todo": [
+     "Open the screen in each state of the UX ids of the story; compare with the HF page (texts, order, colours, buttons).",
+     "Check the language switch to Hindi, the narrow phone width and keyboard use; check locked items are not links."
+    ]
+   }
+  }
+ },
+ "LessonTipUxSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the UX cases of HF-CUS-06 (Awareness tip)",
+    "todo": [
+     "Open the screen in each state of the UX ids of the story; compare with the HF page (texts, order, colours, buttons).",
+     "Check the language switch to Hindi, the narrow phone width and keyboard use; check locked items are not links."
+    ]
+   }
+  }
+ },
+ "StageCompleteUxSpec": {
+  "methods": {
+   "run": {
+    "plain": "runs the UX cases of HF-CUS-08 (stage complete)",
+    "todo": [
+     "Open the screen in each state of the UX ids of the story; compare with the HF page (texts, order, colours, buttons).",
+     "Check the language switch to Hindi, the narrow phone width and keyboard use; check locked items are not links."
+    ]
+   }
+  }
+ }
+}

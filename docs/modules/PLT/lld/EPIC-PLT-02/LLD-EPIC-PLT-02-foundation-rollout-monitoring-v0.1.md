@@ -63,7 +63,7 @@ The stories name classes and folders in their hints. Where this LLD uses another
 | ServiceUnavailableException | NotReadyException | Avoids a clash with the framework class |
 | StructuredLogger | LogContextEnricher (with MaskedLogger of PLT-01) | PLT-01 says MaskedLogger is the only logger an epic uses; this class adds the tenant id and the request id to it |
 | AlarmRules | PlatformAlarmRules | PLT-01 slice 13 already has a class named AlarmRules (security alarms) |
-| TenantOnboarding (libs/tenants, EPIC-TNT-01) | Not written here: cited from LLD-EPIC-TNT-01 (CreateTenantService, ST-TNT01-002-BE-04; TenantRegistrationService, ST-TNT01-002-BE-05) | The story that owns API-PLT-02 owns its service; this epic owns only the readiness check and the resolver |
+| TenantOnboarding (libs/tenants, EPIC-TNT-01) | Not written here: cited from LLD-EPIC-TNT-01 (to come) | The story that owns API-PLT-02 owns its service; this epic owns only the readiness check and the resolver |
 | QueuePort, JobConsumer, SchedulerJobs | Same names | JobConsumer is in `apps/background-worker/processors` (B11) |
 | ProviderAdapters (libs/messaging) | ProviderCallPolicy (messaging), SpeechFallbackPolicy (speech) | The adapters belong to the speech and message epics; this epic gives the limits and the fallback rule |
 | TargetNotMetException, EnvironmentApplyFailed, DeploymentFailed | Result values of the test and pipeline code, not API exceptions | They are failures of a build, not an answer to a customer |
@@ -337,8 +337,8 @@ Classes of other epics that this slice calls (cited, not written here):
 
 | Class | Owner | Stand-in until it exists | Why |
 |---|---|---|---|
-| DealerListService.list and DealerRepository.countByStatus (libs/dealers) | LLD-EPIC-TEN-02 (ST-TEN02-001-BE-09; DealerRepository in its register, no size-class count, see section 11) | InMemoryGoLiveReaders (kept as the test double) | Counts come from the dealer list (API-NET-01), not from a typed number |
-| PublishedContentCounter.missingByLanguage (libs/content) | LLD-EPIC-CNT-01 (ST-CNT01-007-BE-04); its sources LessonLanguageCountSource (ST-CNT01-007-BE-05), QuestionLanguageCountSource (LLD-EPIC-CNT-02, ST-CNT02-003-BE-07), AnswerLanguageCountSource (LLD-EPIC-CNT-03, ST-CNT03-008-BE-03), VideoLanguageCountSource (LLD-EPIC-CNT-04, ST-CNT04-003-BE-03) | InMemoryGoLiveReaders (kept as the test double) | Items present per language |
+| DealerListReader (libs/dealers) | LLD-EPIC-TEN-02 (to come) | InMemoryGoLiveReaders | Counts come from the dealer list (API-NET-01), not from a typed number |
+| PublishedContentCounter (libs/content) | LLD-EPIC-CNT-01 to CNT-04 (to come) | InMemoryGoLiveReaders | Items present per language |
 
 ### Slice 3: A new tenant goes into service by configuration and content only (US-PLT02-003)
 
@@ -391,9 +391,9 @@ Classes of other epics that this slice calls (cited, not written here):
 
 | Class | Owner | Stand-in until it exists | Why |
 |---|---|---|---|
-| TenantOnboarding (libs/tenants), API-PLT-02 | LLD-EPIC-TNT-01 (TenantCreateController, ST-TNT01-002-BE-01; CreateTenantService, ST-TNT01-002-BE-04; TenantStatus, ST-TNT01-004-BE-07) | none needed: tests call the probe | Creates the tenant record, file prefix and secrets path; owns the status values |
-| Settings operations API-SET-02, API-SET-04 | LLD-EPIC-TEN-01 (BrandingService, ST-TEN01-002-BE-09; ProgrammeSettingsService, ST-TEN01-003-BE-08; SettingsSaveService, ST-TEN01-001-BE-06) | InMemoryTenantMinimumSetReader (kept as the test double) | Applied by the operator before the readiness check |
-| Import operations API-CNT-30 to 32 | LLD-EPIC-CNT-02 (QuestionImportController, ST-CNT02-004-BE-10; QuestionImportLoadController, ST-CNT02-005-BE-08) | InMemoryTenantMinimumSetReader (kept as the test double) | Content load of the new tenant |
+| TenantOnboarding (libs/tenants), API-PLT-02 | LLD-EPIC-TNT-01 (to come) | none needed: tests call the probe | Creates the tenant record, file prefix and secrets path; owns the status values |
+| Settings operations API-SET-02, API-SET-04 | LLD-EPIC-TEN-01 (to come) | InMemoryTenantMinimumSetReader | Applied by the operator before the readiness check |
+| Import operations API-CNT-30 to 32 | LLD-EPIC-CNT-02 (to come) | InMemoryTenantMinimumSetReader | Content load of the new tenant |
 
 Sequence of the main flow:
 
@@ -429,14 +429,14 @@ Kind IN is used for infrastructure code: the files are suggestions; their final 
 
 | Sub-task | File | Class: methods | Criteria | Contract | Action |
 |---|---|---|---|---|---|
-| ST-PLT02-004-IN-01 | `infra/terraform/modules/` | InfrastructureModules: provision (network, services, data, storage, queue, cache, key service) | - | none (platform) | new |
-| ST-PLT02-004-IN-02 | `infra/terraform/environments/` | EnvironmentStacks: compose (dev, uat, production; own services and data each) | - | none (platform) | new |
-| ST-PLT02-004-IN-03 | `infra/terraform/modules/service-task/` | ServiceTaskSettings: runLeastRights | 03 | none (platform) | new |
-| ST-PLT02-004-IN-04 | `infra/terraform/modules/secrets/` | EnvironmentSecretsLayout: provision | 02 | none (platform) | new |
-| ST-PLT02-004-IN-05 | `infra/terraform/modules/transport-encryption/` | TransportAndEncryption: enforce | 05 | none (platform) | new |
-| ST-PLT02-004-IN-06 | `infra/terraform/modules/deployment-role/` | DeploymentRole: limitRights | 07 | none (platform) | new |
-| ST-PLT02-004-IN-07 | `infra/terraform/modules/edge/` | EdgeRateRules: limitAtEdge | 11 | none (platform) | new |
-| ST-PLT02-004-IN-08 | `infra/terraform/modules/cost-tags/` | CostTags: tag (environment, tenant group, service) | - | none (platform) | new |
+| ST-PLT02-004-IN-01 | `infra/terraform/modules/main.tf` | InfrastructureModules: provision (network, services, data, storage, queue, cache, key service) | - | none (platform) | new |
+| ST-PLT02-004-IN-02 | `infra/terraform/environments/main.tf` | EnvironmentStacks: compose (dev, uat, production; own services and data each) | - | none (platform) | new |
+| ST-PLT02-004-IN-03 | `infra/terraform/modules/service-task/main.tf` | ServiceTaskSettings: runLeastRights | 03 | none (platform) | new |
+| ST-PLT02-004-IN-04 | `infra/terraform/modules/secrets/main.tf` | EnvironmentSecretsLayout: provision | 02 | none (platform) | new |
+| ST-PLT02-004-IN-05 | `infra/terraform/modules/transport-encryption/main.tf` | TransportAndEncryption: enforce | 05 | none (platform) | new |
+| ST-PLT02-004-IN-06 | `infra/terraform/modules/deployment-role/main.tf` | DeploymentRole: limitRights | 07 | none (platform) | new |
+| ST-PLT02-004-IN-07 | `infra/terraform/modules/edge/main.tf` | EdgeRateRules: limitAtEdge | 11 | none (platform) | new |
+| ST-PLT02-004-IN-08 | `infra/terraform/modules/cost-tags/main.tf` | CostTags: tag (environment, tenant group, service) | - | none (platform) | new |
 | ST-PLT02-004-IN-09 | `infra/terraform/checks/plan-check.sh` | PlanCheck: run | - | none (platform) | new |
 | ST-PLT02-004-BE-01 | `tests/tenancy/environment-separation.spec.ts` | EnvironmentSeparationSpec: assertNoProductionDataInDevelopment | - | none (platform) | new |
 
@@ -473,7 +473,7 @@ Story: Operations deploy each release through the pipeline and put the previous 
 | ST-PLT02-005-IN-03 | `infra/jenkins/stages/health-watch.groovy` | HealthWatch: watchReadiness, rollBack | - | API-HLT-02 | new |
 | ST-PLT02-005-IN-04 | `infra/jenkins/stages/release-approval.groovy` | ReleaseApproval: requireApprover | 06 | none (platform) | new |
 | ST-PLT02-005-IN-05 | `infra/jenkins/stages/planned-stop-notice.groovy` | PlannedStopNotice: announce | - | none (platform) | new |
-| ST-PLT02-005-IN-06 | `infra/terraform/modules/operator-access/` | OperatorAccess: restrict | 01 | none (platform) | new |
+| ST-PLT02-005-IN-06 | `infra/terraform/modules/operator-access/main.tf` | OperatorAccess: restrict | 01 | none (platform) | new |
 | ST-PLT02-005-BE-01 | `libs/security/src/constants/platform-permissions.ts` | PlatformPermissions: (constants: platform.operate, tenant.setup, assistant.quality.read) | 01 | none (platform) | new |
 | ST-PLT02-005-BE-02 | `tests/api/phase-one-scope.spec.ts` | PhaseOneScopeSpec: assertOnlyPhaseOneRoutes | - | none (platform) | new |
 | ST-PLT02-005-BE-03 | `config/phase-one-scope.ts` | PhaseOneScope: routes, jobs, settings | - | none (platform) | new |
@@ -542,7 +542,7 @@ Classes of other epics that this slice calls (cited, not written here):
 
 | Class | Owner | Stand-in until it exists | Why |
 |---|---|---|---|
-| Customer operations API-PRG-03, API-AST-03 | LLD-EPIC-CUS-03 (LessonController, ST-CUS03-003-BE-01, API-PRG-03) and LLD-EPIC-CUS-04 (AskTextController, ST-CUS04-003-BE-01, API-AST-03) | A stub route that answers after a fixed delay | Operations to time |
+| Customer operations API-PRG-03, API-AST-03 | LLD-EPIC-CUS-03 and LLD-EPIC-CUS-04 (to come) | A stub route that answers after a fixed delay | Operations to time |
 
 ### Slice 7: Videos and files come through the content delivery network (US-PLT02-007)
 
@@ -552,7 +552,7 @@ No security criterion of the epic belongs to this story (the private-file rule i
 
 | Sub-task | File | Class: methods | Criteria | Contract | Action |
 |---|---|---|---|---|---|
-| ST-PLT02-007-IN-01 | `infra/terraform/modules/delivery-network/` | DeliveryNetworkSettings: configure (origin, cache rules, https only) | - | none (platform) | new |
+| ST-PLT02-007-IN-01 | `infra/terraform/modules/delivery-network/main.tf` | DeliveryNetworkSettings: configure (origin, cache rules, https only) | - | none (platform) | new |
 | ST-PLT02-007-BE-01 | `libs/infrastructure/src/policies/cache-header.policy.ts` | CacheHeaderPolicy: forStaticFile, forPrivateFile | - | API-FIL-03 (read) | new |
 | ST-PLT02-007-BE-02 | `tests/performance/video-start.spec.ts` | VideoStartSpec: measureOnThrottledLine | - | none (platform) | new |
 
@@ -573,7 +573,7 @@ Classes of other epics that this slice calls (cited, not written here):
 
 | Class | Owner | Stand-in until it exists | Why |
 |---|---|---|---|
-| File address operation API-FIL-03, FileAddressExpiredException | LLD-EPIC-CNT-01 (FileController, ST-CNT01-005-BE-15, API-FIL-03; the exception has no row there, see section 11) | none: this slice only sets headers and network rules | Owns the short-lived address |
+| File address operation API-FIL-03, FileAddressExpiredException | LLD-EPIC-CNT-01 (to come) | none: this slice only sets headers and network rules | Owns the short-lived address |
 
 ### Slice 8: Slow work and timed jobs run in the background and are safe to repeat (US-PLT02-008)
 
@@ -589,10 +589,10 @@ Story: Slow work and timed jobs run in the background and are safe to repeat (si
 | ST-PLT02-008-BE-06 | `libs/queues/src/policies/message-type-list.policy.ts` | MessageTypeList: assertKnown, register | 10 | none (platform) | new |
 | ST-PLT02-008-BE-07 | `libs/queues/src/errors/message-refused.exception.ts` | MessageRefusedException: toBody | 10 | none (platform) | new |
 | ST-PLT02-008-BE-08 | `libs/queues/src/services/message-dedupe.service.ts` | MessageDedupe: claim | - | none (platform) | new |
-| ST-PLT02-008-BE-09 | `libs/queues/src/repositories/processed-message/` | ProcessedMessageRepository: insertIfAbsent, purgeOlderThan | - | none (platform) | new |
+| ST-PLT02-008-BE-09 | `libs/queues/src/repositories/processed-message/processed-message.repository.ts` | ProcessedMessageRepository: insertIfAbsent, purgeOlderThan | - | none (platform) | new |
 | ST-PLT02-008-BE-10 | `migrations/20261230_create_processed_message.ts` | CreateProcessedMessageMigration: up, down | - | none (platform) | new |
 | ST-PLT02-008-BE-11 | `libs/queues/src/services/job-status.service.ts` | JobStatusService: start, complete, fail, read | - | none (platform) | new |
-| ST-PLT02-008-BE-12 | `libs/queues/src/repositories/job-status/` | JobStatusRepository: insert, update, find | - | none (platform) | new |
+| ST-PLT02-008-BE-12 | `libs/queues/src/repositories/job-status/job-status.repository.ts` | JobStatusRepository: insert, update, find | - | none (platform) | new |
 | ST-PLT02-008-BE-13 | `migrations/20261230_create_job_status.ts` | CreateJobStatusMigration: up, down | - | none (platform) | new |
 | ST-PLT02-008-BE-14 | `apps/background-worker/src/processors/job-consumer.processor.ts` | JobConsumer: consume | 10 | none (platform) | new |
 | ST-PLT02-008-BE-15 | `apps/background-worker/src/jobs/dead-letter-alarm.job.ts` | DeadLetterAlarm: raise | - | none (platform) | new |
@@ -687,8 +687,8 @@ Classes of other epics that this slice calls (cited, not written here):
 
 | Class | Owner | Stand-in until it exists | Why |
 |---|---|---|---|
-| SpeechPort and SpeechAdapter (libs/speech) | LLD-EPIC-CUS-05 (ST-CUS05-003-BE-01, ST-CUS05-003-BE-02; used by SpeechIntakeService of LLD-EPIC-CUS-04) | A fake that answers late or fails | Owner of the speech and answer flow |
-| TextMessagePort (libs/messaging) | LLD-EPIC-CUS-01 (ST-CUS01-011-BE-02); adapter ConnectorTextMessage in LLD-EPIC-INT-02 | A fake that answers late or fails | Sends the one-time code |
+| SpeechPort and its provider adapter (libs/speech) | LLD-EPIC-CUS-04 (to come) | A fake that answers late or fails | Owner of the speech and answer flow |
+| TextMessagePort (libs/messaging) | LLD-EPIC-CUS-01 (to come) | A fake that answers late or fails | Sends the one-time code |
 
 ### Slice 10: Structured logs, metrics, traces and the availability report (US-PLT02-010)
 
@@ -709,7 +709,7 @@ No monitoring or log operation is added to the contract (point P-3 of the epic):
 | ST-PLT02-010-BE-09 | `libs/observability/src/adapters/cloudwatch-availability.adapter.ts` | CloudWatchAvailabilityAdapter: usableShare | - | none (platform) | new |
 | ST-PLT02-010-BE-10 | `libs/reports/src/services/availability-report.service.ts` | AvailabilityReport: monthly | - | none (platform) | new |
 | ST-PLT02-010-BE-11 | `apps/scheduler-job/src/jobs/monthly-availability.job.ts` | MonthlyAvailabilityJob: run | - | none (platform) | new |
-| ST-PLT02-010-IN-01 | `infra/terraform/modules/logging/` | EnvironmentLogStore: configure | 08 | none (platform) | new |
+| ST-PLT02-010-IN-01 | `infra/terraform/modules/logging/main.tf` | EnvironmentLogStore: configure | 08 | none (platform) | new |
 | ST-PLT02-010-BE-12 | `tests/api/monitoring-surface.spec.ts` | MonitoringSurfaceSpec: assertNoMonitoringRoute | - | none (platform) | new |
 
 Steps of the main methods (control steps in bold words):
@@ -737,8 +737,8 @@ PLT-01 slice 13 already holds the security alarms (its class AlarmRules). The pl
 
 | Sub-task | File | Class: methods | Criteria | Contract | Action |
 |---|---|---|---|---|---|
-| ST-PLT02-011-IN-01 | `infra/terraform/modules/alarms/` | PlatformAlarmRules: alarmOnThreshold | - | none (platform) | new |
-| ST-PLT02-011-IN-02 | `infra/terraform/modules/alerts/` | AlertRouting: route, escalate | 09 | none (platform) | new |
+| ST-PLT02-011-IN-01 | `infra/terraform/modules/alarms/main.tf` | PlatformAlarmRules: alarmOnThreshold | - | none (platform) | new |
+| ST-PLT02-011-IN-02 | `infra/terraform/modules/alerts/main.tf` | AlertRouting: route, escalate | 09 | none (platform) | new |
 | ST-PLT02-011-BE-01 | `libs/observability/src/policies/alarm-condition-list.policy.ts` | AlarmConditionList: names | - | none (platform) | new |
 
 Steps of the main methods (control steps in bold words):
@@ -767,7 +767,7 @@ The conversation chat is a separate code base: only the report of its answers is
 | ST-PLT02-012-BE-03 | `libs/reports/src/ports/audited-verdict-reader.port.ts` | AuditedVerdictReaderPort: read | - | TBD-PLT02-03 (TBD-Future) | new |
 | ST-PLT02-012-BE-04 | `libs/reports/src/ports/audited-verdict-reader.fakes.ts` | InMemoryAuditedVerdictReader: seed, read | - | TBD-PLT02-03 (TBD-Future) | new |
 | ST-PLT02-012-BE-05 | `config/answer-quality-settings.ts` | AnswerQualitySettings: threshold, recipients | - | TBD-PLT02-03 (TBD-Future) | new |
-| ST-PLT02-012-BE-06 | `libs/reports/src/repositories/answer-quality-result/` | AnswerQualityResultRepository: save, findByMonth, latest | - | TBD-PLT02-03 (TBD-Future) | new |
+| ST-PLT02-012-BE-06 | `libs/reports/src/repositories/answer-quality-result/answer-quality-result.repository.ts` | AnswerQualityResultRepository: save, findByMonth, latest | - | TBD-PLT02-03 (TBD-Future) | new |
 | ST-PLT02-012-BE-07 | `migrations/20261230_create_answer_quality_result.ts` | CreateAnswerQualityResultMigration: up, down | - | TBD-PLT02-03 (TBD-Future) | new |
 | ST-PLT02-012-BE-08 | `apps/scheduler-job/src/jobs/monthly-answer-quality.job.ts` | MonthlyAnswerQualityJob: run | - | TBD-PLT02-03 (TBD-Future) | new |
 
@@ -793,7 +793,7 @@ Classes of other epics that this slice calls (cited, not written here):
 
 | Class | Owner | Stand-in until it exists | Why |
 |---|---|---|---|
-| Audit method and verdict records | No owner row: LLD-EPIC-CNT-03 and LLD-EPIC-CNT-04 hold no audit verdict (CNT-04 point P-5, see section 11) | InMemoryAuditedVerdictReader (stays the only implementation) | The platform reports and gates only |
+| Audit method and verdict records | LLD-EPIC-CNT-03 and LLD-EPIC-CNT-04 (to come) | InMemoryAuditedVerdictReader | The platform reports and gates only |
 
 ## 7. Contract ownership
 
@@ -839,12 +839,12 @@ The Class.method of a `Reuse` row is the class of this epic that calls or config
 
 | Need | Status | Where used | How reached | Stand-in until it exists |
 |---|---|---|---|---|
-| Dealer list (API-NET-01), dealer size class and status | LLD-EPIC-TEN-02 (DealerListService, ST-TEN02-001-BE-09); size class not held, see section 11 | Slice 2 | `GoLiveDealerReaderPort` | `InMemoryGoLiveReaders` |
-| Content counts per language | Written: LLD-EPIC-CNT-01 PublishedContentCounter (ST-CNT01-007-BE-04) with sources in CNT-02, CNT-03, CNT-04 | Slice 2 | `GoLiveContentReaderPort` | `InMemoryGoLiveReaders` |
-| Tenant record, status values, create and open operations (API-PLT-02) | Written: LLD-EPIC-TNT-01 (ST-TNT01-002-BE-04, ST-TNT01-004-BE-07) | Slice 3 | tenants library behind `TenantResolverService`; the open operation calls `assertCanOpen` | `InMemoryTenantResolver` |
-| Facts about settings, branding, lessons, dealers and first administrator | Written: LLD-EPIC-TEN-01, CNT-01 to CNT-04, TEN-02, STF-01 | Slice 3 | `TenantMinimumSetReaderPort` | `InMemoryTenantMinimumSetReader` |
-| Speech and text-message providers and their ports | Written: LLD-EPIC-CUS-05 (SpeechPort), LLD-EPIC-CUS-01 (TextMessagePort) | Slice 9 | Calls go through `OutsideCallClient` | A fake that is slow or fails |
-| Audited verdicts of assistant answers | No owner row in CNT-03 or CNT-04 (TBD-Future) | Slice 12 | `AuditedVerdictReaderPort` | `InMemoryAuditedVerdictReader` |
+| Dealer list (API-NET-01), dealer size class and status | TBD-Future (TEN-02 LLD to come) | Slice 2 | `GoLiveDealerReaderPort` | `InMemoryGoLiveReaders` |
+| Content counts per language | TBD-Future (CNT-01 to CNT-04) | Slice 2 | `GoLiveContentReaderPort` | `InMemoryGoLiveReaders` |
+| Tenant record, status values, create and open operations (API-PLT-02) | TBD-Future (TNT-01 LLD to come) | Slice 3 | tenants library behind `TenantResolverService`; the open operation calls `assertCanOpen` | `InMemoryTenantResolver` |
+| Facts about settings, branding, lessons, dealers and first administrator | TBD-Future (TEN-01, CNT, TEN-02, STF) | Slice 3 | `TenantMinimumSetReaderPort` | `InMemoryTenantMinimumSetReader` |
+| Speech and text-message providers and their ports | TBD-Future (CUS-04, CUS-01) | Slice 9 | Calls go through `OutsideCallClient` | A fake that is slow or fails |
+| Audited verdicts of assistant answers | TBD-Future (CNT-03, CNT-04) | Slice 12 | `AuditedVerdictReaderPort` | `InMemoryAuditedVerdictReader` |
 | Conversation chat (separate code base) | TBD-Future TBD-PLT02-06 | Slices 6, 9, 12 | Measured and called at the API edge only | Stub route with a fixed delay |
 | AWS account of the customer, domain | External, awaited (HQ-01); TBD-PLT02-04 | Slices 4, 5, 7, 11 | Terraform variables | The delivery team's own account |
 | Release approver, alert contacts | TBD-PLT02-05, TBD-PLT02-07 | Slices 5, 11 | Named before UAT | Delivery team operations e-mail and channel |
@@ -858,7 +858,7 @@ The Class.method of a `Reuse` row is the class of this epic that calls or config
 
 | Risk | Effect | Answer |
 |---|---|---|
-| The tenant status values are owned by the tenants epic (TenantStatus, ST-TNT01-004-BE-07: Active, Suspended, Offboarded; Active is `open`) | TenantOpenGuard may use other names | LLD-EPIC-TNT-01 point P-10 maps the names; confirm in point P-4 |
+| The tenant status values are owned by the tenants epic and not yet written | TenantOpenGuard may use other names | Names are suggested here; TNT-01 confirms (point P-4) |
 | A new global guard changes the order of `SecureBootstrap.apply` | PLT-01 must list TenantOpenGuard after SessionGuard | Point P-5 |
 | Infrastructure account of the customer arrives late (HQ-01) | Environments are built twice | Same Terraform code with variables (slice 4) |
 | Load test run late finds a slow query | Go-live date at risk | Run the test in the first weeks of UAT (build order step 9) |
@@ -912,9 +912,6 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | P-7 | How the resolver finds the tenant on a public route: host name, tenant code in the QR link, or key id of a signed call | All three are methods of `TenantResolverPort`; host name first |
 | P-8 | Performance and availability numbers (2 s, 3 s, 500 ms, 800 ms, 99.5 percent, 98 percent) | Kept in `PerformanceTargets`, `AvailabilityReport` settings and `AnswerQualitySettings`; validated in UAT |
 | P-9 | Queue tool (SQS suggested) and whether jobs run as short tasks or functions | Behind `QueuePort`; decided in the HLD review |
-| P-10 | Alignment: LLD-EPIC-TEN-02 holds no dealer size class and counts only by status (`DealerRepository.countByStatus`); `GoLiveDealerReaderPort.countBySizeAndStatus` needs both | TEN-02 adds a size-class field and a count by size and status, or this port counts by status only and size is read from the dealer list |
-| P-11 | Alignment: `FileAddressExpiredException` is named here but LLD-EPIC-CNT-01 has no class of that name for API-FIL-03 | CNT-01 confirms the error name, or this epic drops the name and sets headers only |
-| P-12 | Alignment: `AuditedVerdictReaderPort` has no owner; no story of LLD-EPIC-CNT-03 or CNT-04 holds an audit verdict (CNT-04 point P-5) | Keep `InMemoryAuditedVerdictReader` as the only implementation until a story owns the verdicts |
 
 ## 12. Version history
 
