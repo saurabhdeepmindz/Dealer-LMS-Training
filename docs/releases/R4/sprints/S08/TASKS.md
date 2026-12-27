@@ -111,12 +111,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - ProfileApi built: saveLanguage sends PATCH API-AUTH-10 with en or hi only and checks the answer (4 tests green); red run first in jest/task12-profile-service-red.log; gate in test-results/security/task12-security-gate.md
 
-- [ ] Task 13: Build useEntry in useEntry.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-04]
+- [x] Task 13: Build useEntry in useEntry.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-04]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
-  - Tests first: unit test use-entry.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
-  - Files: source-code/frontend/src/features/auth/hooks/useEntry.ts; spec source-code/frontend/tests/unit/cus01/use-entry.spec.ts
+  - Tests first: unit test use-entry.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
+  - Files: source-code/frontend/src/features/auth/hooks/useEntry.ts; spec source-code/frontend/tests/unit/cus01/use-entry.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useEntry.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - useEntry built: EntryQuery.query gives loading, resolved, inactive, unavailable (no token asks nothing) and error; the hook ignores a late answer after the screen closes (8 tests green); red run first in jest/task13-use-entry-red.log; gate in test-results/security/task13-security-gate.md
 
 - [ ] Task 14: Build ActionBar in ActionBar.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-19]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
