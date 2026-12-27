@@ -39,6 +39,11 @@ describe('AuthTextEn', () => {
     for (const text of HF_TEXTS) expect(values.has(text), text).toBe(true);
   });
 
+  it('writes the Hindi language button in Devanagari and holds no broken characters', () => {
+    expect(authTextEn['auth.common.langHi']).toBe('हिं');
+    for (const [k, v] of Object.entries(authTextEn)) expect(v, k).not.toMatch(/[\u00c0-\u00ff]|\ufffd/);
+  });
+
   it('has no empty text and names no tenant or company', () => {
     for (const [k, v] of Object.entries(authTextEn)) {
       expect(v.trim().length, k).toBeGreaterThan(0);

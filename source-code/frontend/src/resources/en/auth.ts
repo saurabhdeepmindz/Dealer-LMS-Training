@@ -22,7 +22,7 @@ export const authTextEn: Readonly<Record<string, string>> = {
   'auth.common.menu': 'Menu',
   'auth.common.language': 'Language',
   'auth.common.langEn': 'EN',
-  'auth.common.langHi': 'à¤¹à¤¿à¤‚',
+  'auth.common.langHi': 'हिं',
   'auth.common.loading': 'Loading...',
   'auth.common.tryAgain': 'Try again',
   'auth.welcome.title': 'Welcome to {programme}',

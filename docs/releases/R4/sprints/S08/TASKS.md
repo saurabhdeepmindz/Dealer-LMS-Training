@@ -146,13 +146,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - AssistantGreeting built: full and compact form, assistant name and tenant label from the look, greeting through OutputEncoder, neutral name before the entry answer (5 tests green); red run first in jest/task16-assistant-greeting-red.log; gate in test-results/security/task16-security-gate.md
 
-- [ ] Task 17: Build LanguageSwitch in LanguageSwitch.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-17]
+- [x] Task 17: Build LanguageSwitch in LanguageSwitch.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-17]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test language-switch.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/components/layout/LanguageSwitch/LanguageSwitch.tsx; spec source-code/frontend/tests/unit/cus01/language-switch.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/layout/LanguageSwitch/LanguageSwitch.tsx
   - HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - LanguageSwitch built: EN and Hindi buttons as the HF page draws them, chooseLanguage sets the LanguageStore (every text changes at once, no reload, no link) and tells the screen, which saves it with ProfileApi after sign-in (5 tests green; the English text table was re-written with the correct Hindi button text, with a test in auth-text.spec.ts); red run first in jest/task17-language-switch-red.log; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build CustomerHeader in CustomerHeader.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-16]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
