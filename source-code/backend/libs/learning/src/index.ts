@@ -11,4 +11,5 @@
  *
  * @status  skeleton
  */
-export {};
+export { Progress, PROGRESS_STATES } from './models/progress.model.js';
+export type { ProgressRow, ProgressState } from './models/progress.model.js';

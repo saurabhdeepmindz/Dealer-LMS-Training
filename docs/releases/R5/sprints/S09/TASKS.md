@@ -142,12 +142,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - progress table with tenant policy
 
-- [ ] Task 16: Build Progress in progress.model.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-04]
+- [x] Task 16: Build Progress in progress.model.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-04]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
   - Tests first: Unit test: the record keeps its columns and every read is tenant-scoped. No case id of its own: it carries US-CUS02-004.
   - Files: source-code/backend/libs/learning/src/models/progress.model.ts; spec source-code/backend/libs/learning/src/models/progress.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/models/progress.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - progress record with tenant scope
 
 - [ ] Task 17: Build StageStatePort in stage-state.port.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-06]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
