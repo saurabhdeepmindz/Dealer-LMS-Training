@@ -128,12 +128,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CreateCertificateFileMigration built: the certificate file table with tenant_id, a unique index for each certificate and kind, a ready file must have its reference and checksum, the tenant policy after the table; down in reverse order (5 tests, recording runner); red run first in jest/task14-certificate-file-migration-red.log; gate in test-results/security/task14-security-gate.md
 
-- [ ] Task 15: Build CreateSerialCounterMigration in YYYYMMDDHHmm_create_certificate_serial_counter.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-03]
+- [x] Task 15: Build CreateSerialCounterMigration in YYYYMMDDHHmm_create_certificate_serial_counter.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-03]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
   - Tests first: Cases TC-CUS07-001-S01. Migration test on an empty database: up makes the tables with tenant_id and the policy; down removes them.
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.ts
   - Acceptance: Every test of this card passes (TC-CUS07-001-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CreateSerialCounterMigration built: the counter table, one row for each tenant and year, the tenant policy after the table; down in reverse order (3 tests, recording runner); red run first in jest/task15-serial-counter-migration-red.log; gate in test-results/security/task15-security-gate.md
 
 - [ ] Task 16: Build SerialCounterRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-09]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
