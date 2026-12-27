@@ -243,7 +243,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/consent.service.ts
   - Security: A01, A09 · AC-SEC-CUS-03-02; AC-SEC-CUS-03-03 · reuse AuditWriter.record, BaseModel.forTenant · test TC-CUS01-002-S02, TC-CUS01-002-S03
   - Acceptance: Every test of this card passes (TC-CUS01-002-J01, TC-CUS01-002-J02, TC-CUS01-002-J03, TC-CUS01-002-J04, TC-CUS01-002-J05, TC-CUS01-002-S02, TC-CUS01-002-S03). The security test TC-CUS01-002-S02 of AC-SEC-CUS-03-02 passes, and `@owasp A01 AC-SEC-CUS-03-02` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-002-S03 of AC-SEC-CUS-03-03 passes, and `@owasp A09 AC-SEC-CUS-03-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - ConsentService built with 17 tests (TC-CUS01-002-J01 to J05, S02, S03 unit parts); red run first in jest/task28-consent-service-red.log; gate in test-results/security/task28-security-gate.md
+  - Completed: 2026-12-27 - ConsentService built with 15 tests (TC-CUS01-002-J01 to J05, S02, S03 unit parts); red run first in jest/task28-consent-service-red.log; gate in test-results/security/task28-security-gate.md
 
 - [x] Task 29: Build ConsentNoticeSeed in consent-notice.sample.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-15]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
@@ -284,7 +284,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - CreateRegistrationAndCustomerTablesMigration built with 5 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task33-registration-customer-migration-red.log; gate in test-results/security/task33-security-gate.md
+  - Completed: 2026-12-27 - CreateRegistrationAndCustomerTablesMigration built with 6 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task33-registration-customer-migration-red.log; gate in test-results/security/task33-security-gate.md
 
 - [x] Task 34: Build MobileNumberPolicy in mobile-number.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-06]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
@@ -308,7 +308,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/libs/identity/src/services/registration-handle.service.ts; spec source-code/backend/libs/identity/src/services/registration-handle.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/registration-handle.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - RegistrationHandle built with 9 tests; red run first in jest/task36-registration-handle-red.log; gate in test-results/security/task36-security-gate.md
+  - Completed: 2026-12-27 - RegistrationHandle built with 8 tests; red run first in jest/task36-registration-handle-red.log; gate in test-results/security/task36-security-gate.md
 
 - [ ] Task 37: Build PublicTenantResolver in public-tenant-resolver.service.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-05]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
