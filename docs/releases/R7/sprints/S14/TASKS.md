@@ -71,12 +71,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - InMemoryLessonSource built: the stand-in for the published lessons (seed, failNext, answerNext), tenants kept apart, answers are copies (7 tests); red run first in jest/task7-lesson-source-fakes-red.log; gate in test-results/security/task7-security-gate.md
 
-- [ ] Task 8: Build FakeMediaAddress in media-address.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-12]
+- [x] Task 8: Build FakeMediaAddress in media-address.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-12]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in gives short-lived addresses, can say a file is not available, and does not serve an address after its time limit; it keeps tenants apart and can be told to fail once. No case id of its own: it carries US-CUS03-003.
   - Files: source-code/backend/libs/content/src/ports/media-address.fakes.ts; spec source-code/backend/libs/content/src/ports/media-address.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/content/src/ports/media-address.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - FakeMediaAddress built: the stand-in for the signed file address (short life, tenants kept apart, an address not served after its time limit, failNext) (7 tests); red run first in jest/task8-media-address-fakes-red.log; gate in test-results/security/task8-security-gate.md
 
 - [ ] Task 9: Build AssessmentResultPort in assessment-result.port.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-06]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own)
