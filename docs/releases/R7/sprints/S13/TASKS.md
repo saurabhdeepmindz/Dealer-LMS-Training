@@ -41,12 +41,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - ModelNotCoveredException built: the signal that turns a lesson open into general tips, a safe code and message, only the reason none or not-covered, no model name (4 tests); red run first in jest/task3-model-not-covered-exception-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build StageTransitionTable in stage-transition.table.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-04]
+- [x] Task 4: Build StageTransitionTable in stage-transition.table.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-04]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
   - Tests first: Unit test: each rule at its limit, one below and one above. No case id of its own: it carries US-CUS03-002.
   - Files: source-code/backend/libs/learning/src/policies/stage-transition.table.ts; spec source-code/backend/libs/learning/src/policies/stage-transition.table.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/policies/stage-transition.table.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - StageTransitionTable built: locked to open and open to done as frozen data for the platform status policy, done final, prototype names refused (6 tests); red run first in jest/task4-stage-transition-table-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build TipTransitionTable in tip-transition.table.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-02]
   - Story / criterion: US-CUS03-004 / supporting (no criterion of its own)
