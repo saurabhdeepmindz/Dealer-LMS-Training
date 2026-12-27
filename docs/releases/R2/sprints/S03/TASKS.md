@@ -186,7 +186,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - IdempotencyRecordRepository built in libs/core/src/repositories/idempotency-record/ (contract.ts, database.ts, index.ts, in-memory.fakes.ts) with contract.spec.ts and database.spec.ts (12 tests green, TC-PLT01-005-S02 unit part); a minimal SqlRunner interface was added to libs/database (no database package); the B5 allow-list entry was removed; @status built; gate in test-results/security/task20-security-gate.md
 
-- [ ] Task 21: Build IdempotencyInterceptor in idempotency.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-03]
+- [x] Task 21: Build IdempotencyInterceptor in idempotency.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-03]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)
   - Tests first: TC-PLT01-005-S02; unit test idempotency.interceptor.spec.ts beside the class
   - Files: backend/libs/core/src/interceptors/idempotency.interceptor.ts
@@ -194,6 +194,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A04 · AC-SEC-PLT-21 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S02
   - Depends on: ST-PLT01-005-BE-04 (IdempotencyRecordRepository.find); ST-PLT01-005-BE-04 (IdempotencyRecordRepository.save)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-21), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - IdempotencyInterceptor built in libs/core/src/interceptors/idempotency.interceptor.ts with its spec (9 tests green, TC-PLT01-005-S02 unit part, includes the 23:00 clock case); the first answer is kept through a ResultBodyStore port (fake in the spec); the in-flight lock is in this process (see DECISIONS-LOG); @status built, @owasp A04 AC-SEC-PLT-21 in the class block; gate in test-results/security/task21-security-gate.md
 
 - [x] Task 22: Build IdempotencyRecord in idempotency-record.model.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-05]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)

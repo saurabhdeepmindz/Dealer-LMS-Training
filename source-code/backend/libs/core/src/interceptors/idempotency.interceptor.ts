@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/interceptors/idempotency.interceptor.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-005-BE-03
  * @story   US-PLT01-005
  * @contract none
@@ -16,7 +16,44 @@
  * IdempotencyInterceptor: intercept. Status steps, repeated actions and threat notes. In plain words: Put on every state-changing route that has the Idempotency-Key header in the contract.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { randomUUID } from 'node:crypto';
+import { Observable, from, lastValueFrom } from 'rxjs';
+import type { CallHandler, ExecutionContext, NestInterceptor } from '@nestjs/common';
+import { BaseException } from '@libs/common';
+import { IdempotencyRecord } from '../models/idempotency-record.model.js';
+import type { IdempotencyRecordRepository } from '../repositories/idempotency-record/contract.js';
+
+/** Where the first answer is kept; the record holds only the reference (kept apart from the table, as the column name says). */
+export interface ResultBodyStore {
+  put(body: unknown): Promise<string>;
+  get(reference: string): Promise<unknown>;
+}
+
+/** What the interceptor is given at wiring time. `maxAgeSeconds` comes from configuration (24 hours is the LLD suggestion). */
+export interface IdempotencyOptions {
+  readonly repository: IdempotencyRecordRepository;
+  readonly store: ResultBodyStore;
+  readonly maxAgeSeconds: number;
+  readonly now?: () => number;
+}
+
+interface HttpRequest {
+  method?: string;
+  originalUrl?: string;
+  url?: string;
+  headers?: Record<string, unknown>;
+  caller?: { userId?: unknown; tenantId?: unknown };
+}
+interface HttpResponse {
+  statusCode?: number;
+  status?(code: number): unknown;
+  setHeader?(name: string, value: string): unknown;
+}
+
+const KEY_HEADER = 'idempotency-key';
+const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+const text = (v: unknown): v is string => typeof v === 'string' && v !== '';
 
 /**
  * IdempotencyInterceptor: intercept. Status steps, repeated actions and threat notes.
@@ -30,22 +67,51 @@
  * @owasp A04 AC-SEC-PLT-21
  * @dependencies IdempotencyRecordRepository.find, IdempotencyRecordRepository.save
  */
-export class IdempotencyInterceptor {
+export class IdempotencyInterceptor implements NestInterceptor {
+  private readonly running = new Set<string>();
+
+  constructor(private readonly options: IdempotencyOptions) {}
+
   /**
-   * IdempotencyInterceptor.intercept: Repeated action has no second effect
-   * In plain words: Repeated action has no second effect
-   *
-   * @story    US-PLT01-005
-   * @subtask  ST-PLT01-005-BE-03
-   * @contract none
-   * @ac       AC-US-PLT01-005-02
-   * @dependencies IdempotencyRecordRepository.find, IdempotencyRecordRepository.save
+   * A write that carries an Idempotency-Key runs once: the first result is stored, a repeat gets that result back and does not run,
+   * a request that arrives while the first still runs gets 409. Reads, requests with no key and requests with no verified caller pass.
    */
-  intercept(): unknown {
-    // TODO: 1 Read the key header (and the route and caller).
-    // TODO: 2 When a record exists return its stored first result.
-    // TODO: 3 Otherwise run the action.
-    // TODO: 4 Save the result under the key (kept 24 hours, suggested).
-    // TODO: 5 A second request that arrives while the first runs waits or gets 409.
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    const http = context.switchToHttp();
+    const request = http.getRequest<HttpRequest>();
+    const method = String(request.method ?? '').toUpperCase();
+    const key = request.headers?.[KEY_HEADER];
+    const caller = request.caller;
+    if (READ_METHODS.has(method) || key === undefined || !text(caller?.tenantId) || !text(caller?.userId)) return next.handle();
+    if (typeof key !== 'string' || !KEY_PATTERN.test(key)) {
+      throw new BaseException('IDEMPOTENCY_KEY_INVALID', 'The repeat-protection key is not valid.', 400);
+    }
+    const route = `${method} ${(request.originalUrl ?? request.url ?? '').split('?')[0]}`;
+    return from(this.run(caller.tenantId, caller.userId, route, key, http.getResponse<HttpResponse>(), next));
+  }
+
+  private async run(tenantId: string, callerId: string, route: string, key: string, response: HttpResponse, next: CallHandler): Promise<unknown> {
+    const { repository, store, maxAgeSeconds } = this.options;
+    const nowMs = (this.options.now ?? Date.now)();
+    const found = await repository.find(tenantId, callerId, route, key);
+    if (found && !found.isExpired(nowMs, maxAgeSeconds)) {
+      response.status?.(found.result_status);
+      response.setHeader?.('Idempotent-Replay', 'true');
+      return store.get(found.result_body_ref);
+    }
+    const lock = JSON.stringify([tenantId, callerId, route, key]);
+    if (this.running.has(lock)) throw new BaseException('REQUEST_IN_PROGRESS', 'The same request is still being handled.', 409);
+    this.running.add(lock);
+    try {
+      const result = await lastValueFrom(next.handle(), { defaultValue: undefined });
+      const record = IdempotencyRecord.from({
+        id: randomUUID(), tenant_id: tenantId, key, route, caller_id: callerId,
+        result_status: response.statusCode ?? 200, result_body_ref: await store.put(result), created_at: new Date(nowMs).toISOString(),
+      });
+      await repository.save(record);
+      return result;
+    } finally {
+      this.running.delete(lock);
+    }
   }
 }
