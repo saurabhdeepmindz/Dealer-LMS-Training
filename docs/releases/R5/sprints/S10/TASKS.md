@@ -183,13 +183,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-011-C04, TC-CUS02-011-E01, TC-CUS02-011-E02, TC-CUS02-011-E03, TC-CUS02-011-J01, TC-CUS02-011-J02, TC-CUS02-011-J03, TC-CUS02-011-S01). The security test TC-CUS02-011-S01 of AC-SEC-CUS-23-03 passes, and `@owasp A02 AC-SEC-CUS-23-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 18 tests green (E01-E03, J01-J03, S01, C04); ports moved to lib; red run first in jest/task19-offline-answer-queue-red.log; gate in test-results/security/task19-security-gate.md
 
-- [ ] Task 20: Build useKioskReturn in useKioskReturn.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-04]
+- [x] Task 20: Build useKioskReturn in useKioskReturn.ts (write the test first, then the code) (P0)  [ST-CUS02-009-FE-04]
   - Story / criterion: US-CUS02-009 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): loading, success and each error state. No case id of its own: it carries US-CUS02-009.
   - Files: source-code/frontend/src/features/auth/hooks/useKioskReturn.ts; spec source-code/frontend/tests/unit/cus02/use-kiosk-return.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/features/auth/hooks/useKioskReturn.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-22-session-ended.html; UX-CUS-22-main, UX-CUS-22-kiosk-with-automatic-return, UX-CUS-22-phone-with-a-come-back-any-time-line); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The markup of its states carries the classes and texts of the HF page (the pixel comparison needs a browser and is not run, see the DECISIONS-LOG). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 8 tests green; red run first in jest/task20-use-kiosk-return-red.log; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build SessionEndedPage in SessionEndedPage.tsx; with this task the E, J and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-009-FE-02]
   - Story / criterion: US-CUS02-009 / AC-US-CUS02-009-01, AC-US-CUS02-009-02, AC-US-CUS02-009-03, AC-US-CUS02-009-04, AC-US-CUS02-009-05, AC-US-CUS02-009-06
