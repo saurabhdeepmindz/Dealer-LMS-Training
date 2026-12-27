@@ -99,13 +99,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-006-J01, TC-CUS02-006-J02, TC-CUS02-006-P01, TC-CUS02-006-P02, TC-CUS02-006-S01). The security test TC-CUS02-006-S01 of AC-SEC-CUS-02-X-06 passes, and `@owasp A09 AC-SEC-CUS-02-X-06` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - ProgressRetentionJob built: per tenant the cut-off from RetentionPolicy (none set: nothing done), rows removed in batches with one transaction per batch, one audit entry per tenant and run, a failed batch undone and reported as RetentionFailedException for that tenant only (12 tests: J01, J02, P01, P02, S01 and the rollback test); red run first in jest/task10-progress-retention-job-red.log; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build ConnectionStatus in connection-status.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-03]
+- [x] Task 11: Build ConnectionStatus in connection-status.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-03]
   - Story / criterion: US-CUS02-011 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the helper does what its pseudo-code says. No case id of its own: it carries US-CUS02-011.
   - Files: source-code/frontend/src/lib/connection-status.ts; spec source-code/frontend/tests/unit/cus02/connection-status.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/lib/connection-status.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (; ); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 9 tests green; red run first in jest/task11-connection-status-red.log; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build EncryptedQueueStore in encrypted-queue-store.ts (write the test first, then the code) (P0)  [ST-CUS02-011-FE-02]
   - Story / criterion: US-CUS02-011 / supporting (no criterion of its own)

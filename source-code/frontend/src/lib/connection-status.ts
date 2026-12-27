@@ -3,39 +3,98 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/lib/connection-status.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS02-011-FE-03
  * @story US-CUS02-011
  * @contract none
  * @slice 11  @action new  @kind lib
  * @hf   (states: )
  */
+/** What the class needs from the browser: the online flag and the online/offline events (a fake is used in the tests). */
+export interface ConnectionEnv {
+  isOnline(): boolean;
+  listen(event: 'online' | 'offline', fn: () => void): () => void;
+}
+
+export type ConnectionListener = (online: boolean) => void;
+
+const browserEnv: ConnectionEnv = {
+  isOnline: () => (typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean' ? true : navigator.onLine),
+  listen: (event, fn) => {
+    if (typeof window === 'undefined') return () => undefined;
+    window.addEventListener(event, fn);
+    return () => window.removeEventListener(event, fn);
+  },
+};
 
 /**
  * Class RTM: ST-CUS02-011-FE-03 | US-CUS02-011 | none | criteria none of its own (platform controls apply)
  * @class ConnectionStatus
- * In plain words: A small shared helper of the front end.
+ * In plain words: Tells whether the device is online: the browser flag and the last request must both agree.
  * @dependencies none beyond the platform base
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class ConnectionStatus {
+  private failed = false;
+  private last: boolean;
+  private readonly listeners = new Set<ConnectionListener>();
+  private stops: Array<() => void> = [];
 
-  /**
-   * @story US-CUS02-011  @contract none  @subtask ST-CUS02-011-FE-03
-   * In plain words: tells whether the device is online
-   * @dependencies none
-   */
-  online(): void {
-    // TODO: Read navigator.onLine and the last failed request; return true only when both agree.
+  constructor(private readonly env: ConnectionEnv = browserEnv) {
+    this.last = this.online();
   }
 
-  /**
-   * @story US-CUS02-011  @contract none  @subtask ST-CUS02-011-FE-03
-   * In plain words: calls back when the connection changes
-   * @dependencies none
-   */
-  onChange(): void {
-    // TODO: Listen to the online and offline events; call each listener with the new state; return an
-    //       unsubscribe function.
+  /** True only when the browser says online and the last request did not fail on the network. */
+  online(): boolean {
+    return this.env.isOnline() && !this.failed;
+  }
+
+  /** A request failed on the network (status 0): the device is treated as offline until one works. */
+  requestFailed(): void {
+    this.failed = true;
+    this.publish();
+  }
+
+  /** A request worked: the device is online again. */
+  requestWorked(): void {
+    this.failed = false;
+    this.publish();
+  }
+
+  /** Calls back with the new state on every change; returns the function that stops it. */
+  onChange(listener: ConnectionListener): () => void {
+    if (this.listeners.size === 0) this.attach();
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+      if (this.listeners.size === 0) this.detach();
+    };
+  }
+
+  private attach(): void {
+    const sync = (): void => {
+      // A browser event is newer than the last failed request, so it resets the failure when the browser says online.
+      if (this.env.isOnline()) this.failed = false;
+      this.publish();
+    };
+    this.stops = [this.env.listen('online', sync), this.env.listen('offline', sync)];
+  }
+
+  private detach(): void {
+    this.stops.forEach((stop) => stop());
+    this.stops = [];
+  }
+
+  private publish(): void {
+    const now = this.online();
+    if (now === this.last) return;
+    this.last = now;
+    this.listeners.forEach((fn) => {
+      try {
+        fn(now);
+      } catch {
+        /* one failing listener must not stop the others */
+      }
+    });
   }
 }
