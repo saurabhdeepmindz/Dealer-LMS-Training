@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
-export { CodePage } from './CodePage';
+export { CodePage, CodeView, CodeFlow } from './CodePage';
+export type { CodePageProps, CodeState, CodeDeps, CodeViewProps } from './CodePage';

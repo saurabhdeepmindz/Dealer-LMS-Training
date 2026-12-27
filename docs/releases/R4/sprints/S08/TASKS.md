@@ -374,7 +374,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - UX: the UX cases of the screen (one per state, English and Hindi) are checked at markup level in this task; the pixel comparison at 390 px and 1440 px needs a browser and is not run (DECISIONS-LOG).
   - Completed: 2026-12-27 - ConsentPage built: ConsentView and screen over useConsentNotice, ConsentChoices and FullTextPanel; choices kept in the draft and sent with the registration; notice text shown as plain text; FullTextPanel back link optional and expanded in the failed state; Hindi note aligned with the HF page (47 tests green: J01-J08, E01-E08, S01, C08, UX markup against HF); red run first in jest/task42-consent-page-red.log; gate in test-results/security/task42-security-gate.md
 
-- [ ] Task 43: Build CodePage in CodePage.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-02]
+- [x] Task 43: Build CodePage in CodePage.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-02]
   - Story / criterion: US-CUS01-010 / AC-US-CUS01-010-01 to AC-US-CUS01-010-10 (AC-SEC-CUS-04-03)
   - Tests first: TC-CUS01-010-J01 to J09, TC-CUS01-010-E01 to E09, TC-CUS01-010-S01, TC-CUS01-010-C02, TC-CUS01-010-C03; the test pack of the story in code-page.spec.tsx (J: markup of every state with English and Hindi text; E: the whole journey through the real hooks and services with an in-memory server; S and C as named; UX: the markup of each state against the HF page)
   - Files: source-code/frontend/src/features/auth/components/CodePage/CodePage.tsx; spec source-code/frontend/tests/unit/cus01/code-page.spec.tsx
@@ -383,6 +383,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: the security test of each criterion named in the Security line passes, and `@owasp <code> <criterion>` is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - UX: the UX cases of the screen (one per state, English and Hindi) are checked at markup level in this task; the pixel comparison at 390 px and 1440 px needs a browser and is not run (DECISIONS-LOG).
+  - Completed: 2026-12-27 - CodePage built: CodeFlow (verify, wrong, expired, locked, new code, change number, session start, language saved after sign-in) with CodeView and screen; fixed text per code state; a customer without a registration is taken to registration (36 tests green: J01-J09, E01-E09, S01, C02, C03, UX markup against HF); red run first in jest/task43-code-page-red.log; gate in test-results/security/task43-security-gate.md
 
 - [ ] Task 44: Build WelcomeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-01]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
