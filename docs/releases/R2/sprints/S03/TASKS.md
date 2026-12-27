@@ -455,12 +455,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/session/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 51: Build Session in session.model.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-05]
+- [x] Task 51: Build Session in session.model.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-05]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)
   - Tests first: TC-PLT01-010-S01; unit test session.model.spec.ts beside the class
   - Files: backend/libs/identity/src/models/session.model.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/models/session.model.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - Session model built in libs/identity/src/models/session.model.ts with its spec (10 tests green, TC-PLT01-010-S01 unit part); limits compared on UTC instants (no local date arithmetic, 23:00 case tested); refresh hash hidden from JSON; @status built; gate in test-results/security/task51-security-gate.md
 
 - [ ] Task 52: Build SessionCookieWriter in session-cookie.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-07]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-02 (AC-SEC-PLT-43)

@@ -16,3 +16,5 @@ export type { CredentialAlgorithm, CredentialKind, CredentialRow } from './model
 export { CredentialRepository, DatabaseCredentialRepository, InMemoryCredentialRepository } from './repositories/credential/index.js';
 export { SessionExpiredException } from './errors/session-expired.exception.js';
 export { RefreshReuseException } from './errors/refresh-reuse.exception.js';
+export { Session } from './models/session.model.js';
+export type { SessionLimits, SessionRow, SessionStatus } from './models/session.model.js';
