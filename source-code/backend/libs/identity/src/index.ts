@@ -52,7 +52,7 @@ export type { DealerTokenAnswer, DealerTokenPort } from './ports/dealer-token.po
 export { isKioskRegistration } from './ports/kiosk-registration.port.js';
 export type { KioskRegistration, KioskRegistrationPort } from './ports/kiosk-registration.port.js';
 export { isSessionTimes, isTenantLook } from './ports/tenant-settings.port.js';
-export type { SessionTimes, TenantLook, TenantSettingsPort } from './ports/tenant-settings.port.js';
+export type { PhoneSessionTimes, SessionTimes, TenantLook, TenantSettingsPort } from './ports/tenant-settings.port.js';
 export { InMemoryDealerTokenVerifier } from './ports/dealer-token.fakes.js';
 export { InMemoryKioskRegistration } from './ports/kiosk-registration.fakes.js';
 export { InMemoryTenantSettings } from './ports/tenant-settings.fakes.js';
@@ -110,3 +110,5 @@ export type { CodeVerificationDeps, VerifyInput, VerifyResult } from './services
 export { OneTimeCodeService, SEND_CODE_EFFECT, CODE_REQUEST_ROUTE } from './services/one-time-code.service.js';
 export type { CodeRequestResult, CodeRequestSettings, OneTimeCodeServiceDeps } from './services/one-time-code.service.js';
 export { SessionNotFoundException } from './errors/session-not-found.exception.js';
+export { SessionSettingsProvider } from './services/session-settings-provider.service.js';
+export type { EffectiveSessionTimes, SessionDefaults, SessionTimesSource } from './services/session-settings-provider.service.js';

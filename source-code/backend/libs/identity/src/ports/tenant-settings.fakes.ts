@@ -41,7 +41,7 @@ export class InMemoryTenantSettings implements TenantSettingsPort {
     if (!isTenantLook(settings?.look)) throw new Error('InMemoryTenantSettings.seed: the look breaks the port contract');
     const times = settings.times ?? DEFAULT_TIMES;
     if (!isSessionTimes(times)) throw new Error('InMemoryTenantSettings.seed: the session times break the port contract');
-    this.tenants.set(tenantId, { look: { ...settings.look, languages: [...settings.look.languages] }, times: { ...times }, retentionDays: settings.retentionDays ?? DEFAULT_RETENTION });
+    this.tenants.set(tenantId, { look: { ...settings.look, languages: [...settings.look.languages] }, times: { ...times, ...(times.phone ? { phone: { ...times.phone } } : {}) }, retentionDays: settings.retentionDays ?? DEFAULT_RETENTION });
   }
 
   async lookFor(tenantId: string): Promise<TenantLook | null> {
@@ -51,7 +51,7 @@ export class InMemoryTenantSettings implements TenantSettingsPort {
 
   async sessionTimes(tenantId: string): Promise<SessionTimes | null> {
     const t = this.tenants.get(tenantId);
-    return t ? { ...t.times } : null;
+    return t ? { ...t.times, ...(t.times.phone ? { phone: { ...t.times.phone } } : {}) } : null;
   }
 
   async retentionDays(tenantId: string): Promise<number | null> {

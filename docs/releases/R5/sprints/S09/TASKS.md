@@ -32,12 +32,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SessionNotFoundException built: standard 404 SESSION_NOT_FOUND, fixed message, cause kept for the log only (3 tests); exported from the identity library; red run first in jest/task2-session-not-found-exception-red.log; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build SessionSettingsProvider in session-settings-provider.service.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-04]
+- [x] Task 3: Build SessionSettingsProvider in session-settings-provider.service.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-04]
   - Story / criterion: US-CUS02-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS02-001.
   - Files: source-code/backend/libs/identity/src/services/session-settings-provider.service.ts; spec source-code/backend/libs/identity/src/services/session-settings-provider.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/identity/src/services/session-settings-provider.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - SessionSettingsProvider built: forTenant reads the tenant times on each call, a phone with no phone time gets the kiosk values, no settings gives the typed defaults (9 tests; the 30 of the touched port folder also pass); SessionTimes got an optional phone block (port, fake, index); red run first in jest/task3-session-settings-provider-red.log; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build CustomerSessionReader in customer-session-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-03]
   - Story / criterion: US-CUS02-001 / AC-US-CUS02-001-01, AC-US-CUS02-001-02, AC-US-CUS02-001-03

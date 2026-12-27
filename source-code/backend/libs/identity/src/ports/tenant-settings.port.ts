@@ -7,11 +7,18 @@ export interface TenantLook {
   readonly languages: readonly string[];
 }
 
+/** The idle and notice times a tenant sets for phones only (EPIC-CUS-02); a tenant that sets none leaves the block out and phones use the kiosk times. */
+export interface PhoneSessionTimes {
+  readonly idleSeconds: number;
+  readonly noticeSeconds: number;
+}
+
 /** The idle, notice and longest-session times of a tenant, in seconds. */
 export interface SessionTimes {
   readonly idleSeconds: number;
   readonly noticeSeconds: number;
   readonly absoluteSeconds: number;
+  readonly phone?: PhoneSessionTimes;
 }
 
 /**
@@ -39,8 +46,11 @@ export const isTenantLook = (v: unknown): v is TenantLook => {
   return text(a.programmeName) && text(a.logo) && text(a.assistantName) && text(a.assistantLabel) && Array.isArray(a.languages) && a.languages.length > 0 && a.languages.every(text);
 };
 
+const pair = (a: Record<string, unknown>): boolean => whole(a.idleSeconds) && whole(a.noticeSeconds) && (a.noticeSeconds as number) < (a.idleSeconds as number);
+
 export const isSessionTimes = (v: unknown): v is SessionTimes => {
   if (typeof v !== 'object' || v === null) return false;
   const a = v as Record<string, unknown>;
-  return whole(a.idleSeconds) && whole(a.noticeSeconds) && whole(a.absoluteSeconds) && (a.noticeSeconds as number) < (a.idleSeconds as number);
+  if (!pair(a) || !whole(a.absoluteSeconds)) return false;
+  return a.phone === undefined || (typeof a.phone === 'object' && a.phone !== null && pair(a.phone as Record<string, unknown>));
 };
