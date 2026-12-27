@@ -161,13 +161,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-005-status-and-repeat.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task17-placeholders-red.log
 
-- [ ] Task 18: Build StatusTransitionPolicy in status-transition.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-01]
+- [x] Task 18: Build StatusTransitionPolicy in status-transition.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-01]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)
   - Tests first: TC-PLT01-005-S01; unit test status-transition.policy.spec.ts beside the class
   - Files: backend/libs/core/src/policies/status-transition.policy.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/policies/status-transition.policy.ts
   - Security: A04 · AC-SEC-PLT-20 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S01
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-20), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - StatusTransitionPolicy built in libs/core/src/policies/status-transition.policy.ts with its spec (7 tests green, TC-PLT01-005-S01 unit part); @status built, @owasp A04 AC-SEC-PLT-20 in the class block; gate in test-results/security/task18-security-gate.md
 
 - [x] Task 19: Build TransitionTable in transition-table.interface.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-02]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)

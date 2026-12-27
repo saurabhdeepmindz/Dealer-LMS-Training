@@ -24,3 +24,4 @@ export { IllegalTransitionException } from './errors/illegal-transition.exceptio
 export type { TransitionDetail } from './errors/illegal-transition.exception.js';
 export { defineTransitionTable } from './interfaces/transition-table.interface.js';
 export type { TransitionTable } from './interfaces/transition-table.interface.js';
+export { StatusTransitionPolicy } from './policies/status-transition.policy.js';
