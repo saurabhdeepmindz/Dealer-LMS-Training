@@ -233,12 +233,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS03-004-P01, TC-CUS03-004-P02, TC-CUS03-004-P03, TC-CUS03-004-P04, TC-CUS03-004-P05, TC-CUS03-004-P06, TC-CUS03-004-P07, TC-CUS03-004-P08, TC-CUS03-004-P09, TC-CUS03-004-P10). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - ProgressRulesApiSpec built over API-PRG-04 and API-PRG-02; red run first in jest/task26-progress-rules-api-red.log; gate in test-results/security/task26-security-gate.md
 
-- [ ] Task 27: Build VehicleModelApiSpec in vehicle-model.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-005-IN-01]
+- [x] Task 27: Build VehicleModelApiSpec in vehicle-model.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-005-IN-01]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. It walks the happy case of API-PRG-05 and each refusal (no token 401, no right 403, another tenant, bad input 422) and checks that no mobile number, name or internal id appears in any answer.
   - Files: source-code/backend/tests/api/vehicle-model.api.spec.ts (the spec is the file itself; shared helper `tests/api/` world files as needed)
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/tests/api/vehicle-model.api.spec.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - VehicleModelApiSpec built over API-PRG-05; red run first in jest/task27-vehicle-model-api-red.log; gate in test-results/security/task27-security-gate.md
 
 ## Closing
 
