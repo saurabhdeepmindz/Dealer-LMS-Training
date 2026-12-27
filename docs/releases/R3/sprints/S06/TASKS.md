@@ -651,7 +651,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - InMemoryTextMessage built with 6 tests; red run first in jest/task77-in-memory-text-message-red.log; gate in test-results/security/task77-security-gate.md
 
-- [ ] Task 78: Build CustomerSignInJourney in customer-sign-in.e2e.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-11]
+- [x] Task 78: Build CustomerSignInJourney in customer-sign-in.e2e.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-11]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
   - Tests first: unit test customer-sign-in.e2e.spec.ts beside the class
   - Files: source-code/backend/tests/e2e/customer-sign-in.e2e.ts; spec source-code/backend/tests/e2e/customer-sign-in.e2e.spec.ts
@@ -665,6 +665,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/services/sms-template.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SmsTemplate built with 8 tests; red run first in jest/task79-sms-template-red.log; gate in test-results/security/task79-security-gate.md
+  - Completed: 2026-12-27 - CustomerSignInJourney built with 4 tests; red run first in jest/task78-sign-in-journey-red.log; gate in test-results/security/task78-security-gate.md
 
 - [ ] Task 80: Write SmsDeadLetterAlarm in sms-dead-letter-alarm.tf (write the check first, then the file) (P0)  [ST-CUS01-011-IN-01]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)

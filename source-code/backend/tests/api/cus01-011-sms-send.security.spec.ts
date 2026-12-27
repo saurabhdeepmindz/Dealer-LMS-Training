@@ -166,7 +166,6 @@ describe('US-CUS01-011 security tests', () => {
     expect(row.status).toBe('issued');
 
     // A second request whose message can never be sent: three failed tries, then the code is withdrawn and the alarm is raised.
-    for (const k of [...(new MemoryCache().counts.keys())]) void k;
     const other = await build(port);
     other.configured.add(T1);
     await other.request.request({ registrationId: await other.register('9123456780') });

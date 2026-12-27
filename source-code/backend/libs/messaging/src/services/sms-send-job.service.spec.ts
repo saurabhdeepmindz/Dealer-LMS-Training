@@ -10,7 +10,6 @@
  * In plain words: the job sends the code in the language of the customer through the port of the tenant, turns every failure into a neutral one with a log line that holds no code, and on the last failure raises the alarm and marks the code as unsent.
  */
 import { describe, expect, it } from 'vitest';
-import { HmacSigner } from '@libs/common';
 import { FieldCipher } from '@libs/infrastructure';
 import { ProviderFailedException } from '../errors/provider-failed.exception.js';
 import { InMemoryTextMessage } from '../ports/text-message.fakes.js';
@@ -18,7 +17,6 @@ import { OutboxDispatcher } from './outbox-dispatcher.service.js';
 import { SMS_DEAD_LETTER_EVENT, SMS_SEND_EFFECT, SmsSendJob } from './sms-send-job.service.js';
 import { SmsTemplate } from './sms-template.service.js';
 
-void HmacSigner;
 const keys = { async getKey(name: string) { return Buffer.alloc(32, name.length); }, async currentKeyId() { return 'k1'; } };
 const cipher = new FieldCipher(keys);
 const payload = async (over: Record<string, unknown> = {}) => ({ codeRecordId: 'oc-1', codeEncrypted: await cipher.encrypt('482915', 'otc.code'), mobileEncrypted: await cipher.encrypt('9876543210', 'customer.mobile'), language: 'en', ...over });
