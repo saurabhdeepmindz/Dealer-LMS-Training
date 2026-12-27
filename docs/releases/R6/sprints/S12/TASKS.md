@@ -194,13 +194,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ModuleSwitchApiSpec built (the spec file replaces the copied pseudo-code): the eight P cases of story 007 over the programme route, in the MVP no hazard scenarios and no reaction-time module are offered, a module is offered by kind only when the tenant switched it on, with no clip, answer text, pass mark or reaction time in any answer (8 tests); API-PRG-03 is built in S14; red run first in jest/task19-module-switch-api-red.log (the copied file held no test); gate in test-results/security/task19-security-gate.md
 
 
-- [ ] Task 20: Build SessionApi in session.service.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-06]
+- [x] Task 20: Build SessionApi in session.service.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-06]
   - Story / criterion: US-CUS02-007 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the call goes through ApiClient with the right method, address and body; answers map to the contract. No case id of its own: it carries US-CUS02-007.
   - Files: source-code/frontend/src/features/auth/services/session.service.ts; spec source-code/frontend/tests/unit/cus02/session-api.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/features/auth/services/session.service.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-20-menu.html; UX-CUS-20-main, UX-CUS-20-hindi-labels, UX-CUS-20-certificate-earned); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - SessionApi built; 6 tests green
+
 
 - [ ] Task 21: Build SessionExpiredHandler in session-expired-handler.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-07]
   - Story / criterion: US-CUS02-007 / AC-US-CUS02-007-10
