@@ -641,12 +641,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AuditWriteFailedException built in libs/audit/src/errors/audit-write-failed.exception.ts with its spec (3 tests green, TC-PLT01-012-S02 unit part); taken before AuditWriter, which throws it; @status built; gate in test-results/security/task70-security-gate.md
 
-- [ ] Task 71: Build AuditChainCheck in audit-chain-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-09]
+- [x] Task 71: Build AuditChainCheck in audit-chain-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-09]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)
   - Tests first: TC-PLT01-012-S01; unit test audit-chain-check.service.spec.ts beside the class
   - Files: backend/apps/scheduler-job/src/services/audit-chain-check.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/scheduler-job/src/services/audit-chain-check.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AuditChainCheck built in apps/scheduler-job/src/services/audit-chain-check.service.ts with its spec (6 tests green, TC-PLT01-012-S01 unit part); alarm names the tenant only; a check that cannot run is also an alarm; tenant list and tenant runner are minimal ports (PLT02-003 planned S05); @status built; gate in test-results/security/task71-security-gate.md
 
 - [x] Task 72: Build AuditChainVerifier in audit-chain-verifier.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-05]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)
