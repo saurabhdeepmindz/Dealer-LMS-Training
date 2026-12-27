@@ -142,12 +142,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
 
 ## US-PLT02-003 · Platform administrator puts a new tenant into service by configuration and content only (the tenant resolver)
 
-- [ ] Task 16: Write the test pack of the story: every test case of its section 2 (TC-PLT02-003-J01 to J04, P01 to P04, C02) as failing tests, and the placeholders of TC-PLT02-003-S01 and S02, and see them fail (P0)  [ST-PLT02-003-BE-01, step 0]
+- [x] Task 16: Write the test pack of the story: every test case of its section 2 (TC-PLT02-003-J01 to J04, P01 to P04, C02) as failing tests, and the placeholders of TC-PLT02-003-S01 and S02, and see them fail (P0)  [ST-PLT02-003-BE-01, step 0]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-01 to AC-US-PLT02-003-06
   - Tests first: TC-PLT02-003-J01, J02, J03, J04, P01, P02, P03, P04, C02 (failing tests) and TC-PLT02-003-S01, S02 (placeholders)
   - Files: source-code/backend/apps/admin-api/src/controllers/platform/tenant-readiness.controller.spec.ts, source-code/backend/tests/api/plt02-003-new-tenant.security.spec.ts
   - Pseudo-code: none (test pack)
   - Acceptance: all eleven test cases exist, run and fail for the reason "not built"; results saved in `test-results/security/` (the S placeholders) and `test-results/jest/` (the pack).
+  - Completed: 2026-12-27 - test pack written in source-code/backend/apps/admin-api/src/controllers/platform/tenant-readiness.controller.spec.ts (the nine cases TC-PLT02-003-J01 to J04, P01 to P04, C02: all fail with 'not built', jest/task16-test-pack-red.log) and the placeholders of TC-PLT02-003-S01 and S02 in tests/api/plt02-003-new-tenant.security.spec.ts (both fail with 'not built', security/task16-placeholders-red.log). The default suite is red from here until Task 24 (pack) and Tasks 27 and 28 (S tests); tsc and the structure check pass.
 
 - [ ] Task 17: Build TenantNotReadyException in tenant-not-ready.exception.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-06]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02, AC-US-PLT02-003-03 (supporting)
