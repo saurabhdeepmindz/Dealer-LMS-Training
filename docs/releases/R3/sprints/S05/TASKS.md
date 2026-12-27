@@ -150,12 +150,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: all eleven test cases exist, run and fail for the reason "not built"; results saved in `test-results/security/` (the S placeholders) and `test-results/jest/` (the pack).
   - Completed: 2026-12-27 - test pack written in source-code/backend/apps/admin-api/src/controllers/platform/tenant-readiness.controller.spec.ts (the nine cases TC-PLT02-003-J01 to J04, P01 to P04, C02: all fail with 'not built', jest/task16-test-pack-red.log) and the placeholders of TC-PLT02-003-S01 and S02 in tests/api/plt02-003-new-tenant.security.spec.ts (both fail with 'not built', security/task16-placeholders-red.log). The default suite is red from here until Task 24 (pack) and Tasks 27 and 28 (S tests); tsc and the structure check pass.
 
-- [ ] Task 17: Build TenantNotReadyException in tenant-not-ready.exception.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-06]
+- [x] Task 17: Build TenantNotReadyException in tenant-not-ready.exception.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-06]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02, AC-US-PLT02-003-03 (supporting)
   - Tests first: unit test tenant-not-ready.exception.spec.ts beside the class
   - Files: backend/libs/reports/src/errors/tenant-not-ready.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/reports/src/errors/tenant-not-ready.exception.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantNotReadyException built in libs/reports/src/errors with its spec (4 tests); standard body, status 409, fixed message, the missing items as fields (plain item names only, nothing else reaches the body); red run first in jest/task17-tenant-not-ready-exception-red.log; @status built; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build TenantMinimumSetReaderPort in tenant-minimum-set-reader.port.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-04]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02 (supporting)
