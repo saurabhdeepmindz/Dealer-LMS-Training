@@ -61,3 +61,5 @@ export { EntryResolver } from './services/entry-resolver.service.js';
 export type { EntryInput, EntryResolverDeps, EntryResult, EntryState } from './services/entry-resolver.service.js';
 export { ConsentNotice } from './models/consent-notice.model.js';
 export type { ConsentChoiceText, ConsentNoticeRow } from './models/consent-notice.model.js';
+export { CONSENT_CHOICES, ConsentRecord } from './models/consent-record.model.js';
+export type { ConsentChoiceKey, ConsentRecordRow } from './models/consent-record.model.js';
