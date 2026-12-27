@@ -156,12 +156,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders of TC-PLT01-007-S01 and S02 written in tests/api/plt01-007-limits.security.spec.ts and run red 'not built' (2 failed); log in test-results/security/task18-placeholders-red.log
-- [ ] Task 19: Build RateLimitGuard in rate-limit.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-02]
+- [x] Task 19: Build RateLimitGuard in rate-limit.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-02]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01 · rate-limit.guard.spec.ts
   - Files: backend/libs/security/src/guards/rate-limit.guard.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/rate-limit.guard.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RateLimitGuard built in libs/security/src/guards/rate-limit.guard.ts with its spec (6 tests green); @status built; gate in test-results/security/task19-security-gate.md
 - [ ] Task 20: Build RequestLimitsPolicy in request-limits.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-03]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01 · request-limits.policy.spec.ts

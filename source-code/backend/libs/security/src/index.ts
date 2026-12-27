@@ -12,3 +12,5 @@
  * @status  skeleton
  */
 export { NoStoreInterceptor, NoStore } from './interceptors/no-store.interceptor.js';
+export { RateLimit, RateLimitGuard } from './guards/rate-limit.guard.js';
+export type { RateLimitChecker, RateLimitRule } from './guards/rate-limit.guard.js';
