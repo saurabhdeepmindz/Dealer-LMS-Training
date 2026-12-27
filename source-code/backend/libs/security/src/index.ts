@@ -22,3 +22,5 @@ export { RateLimitedException } from './errors/rate-limited.exception.js';
 export type { RateLimitedDetail } from './errors/rate-limited.exception.js';
 export { RateLimiter } from './services/rate-limiter.service.js';
 export { CheckFailedException } from './errors/check-failed.exception.js';
+export { PublicRouteList } from './services/public-route-list.service.js';
+export type { PublicRoute } from './services/public-route-list.service.js';
