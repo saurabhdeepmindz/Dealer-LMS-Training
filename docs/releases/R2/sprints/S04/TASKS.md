@@ -96,12 +96,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
 
 ## US-PLT01-003 · Platform shows text as text and sends the project's browser protections with every response
 
-- [ ] Task 10: Write the placeholder of each security test of the story (TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-003-BE-02, step 0]
+- [x] Task 10: Write the placeholder of each security test of the story (TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-003-BE-02, step 0]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 to AC-US-PLT01-003-04
   - Tests first: TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04 (placeholders)
   - Files: source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.ts (and the small test setup of the front end: `vitest.config.mts`, run with the back end's vitest, no new package)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.ts; all four fail with 'not built' (red); log in test-results/security/task10-placeholders-red.log. Front-end test setup added without a new package: vitest.config.mts, script test:unit (runs the vitest of the back end), tests/unit excluded from the front-end tsc. The front-end suite is red from here until the closing card of the story is built; the structure check passes.
 
 - [ ] Task 11: Build CorsAllowList in cors-allow-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-01]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-03 (AC-SEC-PLT-28)
