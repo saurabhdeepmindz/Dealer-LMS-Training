@@ -178,12 +178,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentChoicePolicy built with 4 tests; red run first in jest/task20-consent-choice-policy-red.log; gate in test-results/security/task20-security-gate.md
 
-- [ ] Task 21: Build ConsentNoticeRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-11]
+- [x] Task 21: Build ConsentNoticeRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-11]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test database.ts beside the class
   - Files: source-code/backend/libs/identity/src/repositories/consent-notice/contract.ts; spec source-code/database.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/consent-notice/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConsentNoticeRepository folder built (contract, database, in-memory, index) with 8 tests; allow-list entry removed; red run first in jest/task21-consent-notice-repository-red.log; gate in test-results/security/task21-security-gate.md
 
 - [ ] Task 22: Build ConsentRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-12]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
