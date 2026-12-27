@@ -80,12 +80,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - InMemoryProgrammeSource built: answers from what a test seeded per tenant, an empty programme for any other tenant, copies, failNext and answerNext (5 tests); red run first in jest/task7-programme-source-fakes-red.log; gate in test-results/security/task7-security-gate.md
 
 
-- [ ] Task 8: Build InMemoryProgrammeSettings in programme-settings.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-12]
+- [x] Task 8: Build InMemoryProgrammeSettings in programme-settings.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-12]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in answers as the port says and can be told what to return (seed, failNext). No case id of its own: it carries US-CUS03-001.
   - Files: source-code/backend/libs/learning/src/ports/programme-settings.fakes.ts; spec source-code/backend/libs/learning/src/ports/programme-settings.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/ports/programme-settings.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - InMemoryProgrammeSettings built: answers from what a test seeded per tenant, the safe default (unlock in order, no later-phase module on) for any other tenant, copies, failNext and answerNext (4 tests); red run first in jest/task8-programme-settings-fakes-red.log; gate in test-results/security/task8-security-gate.md
+
 
 - [ ] Task 9: Build ModuleSwitchPolicy in module-switch.policy.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-01]
   - Story / criterion: US-CUS03-007 / AC-US-CUS03-007-01 to 08 (the J cases), AC-US-CUS03-007-09
