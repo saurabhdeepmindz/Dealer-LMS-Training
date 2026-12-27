@@ -109,3 +109,4 @@ export { CodeVerificationService, VERIFY_ROUTE } from './services/code-verificat
 export type { CodeVerificationDeps, VerifyInput, VerifyResult } from './services/code-verification.service.js';
 export { OneTimeCodeService, SEND_CODE_EFFECT, CODE_REQUEST_ROUTE } from './services/one-time-code.service.js';
 export type { CodeRequestResult, CodeRequestSettings, OneTimeCodeServiceDeps } from './services/one-time-code.service.js';
+export { SessionNotFoundException } from './errors/session-not-found.exception.js';

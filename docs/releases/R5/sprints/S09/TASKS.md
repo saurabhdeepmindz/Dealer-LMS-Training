@@ -24,12 +24,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-001-S01). The security test TC-CUS02-001-S01 of AC-SEC-CUS-21-03 passes, and `@owasp A05 AC-SEC-CUS-21-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CustomerSessionConfig built: idle 90, notice 20, longest 8 hours and sweep 15 minutes from typed settings, a bad value stops the start-up and names the setting (12 tests incl. S01); settings.example.env extended; @status built; red run first in jest/task1-customer-session-config-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build SessionNotFoundException in session-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-06]
+- [x] Task 2: Build SessionNotFoundException in session-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-06]
   - Story / criterion: US-CUS02-001 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS02-001.
   - Files: source-code/backend/libs/identity/src/errors/session-not-found.exception.ts; spec source-code/backend/libs/identity/src/errors/session-not-found.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/identity/src/errors/session-not-found.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - SessionNotFoundException built: standard 404 SESSION_NOT_FOUND, fixed message, cause kept for the log only (3 tests); exported from the identity library; red run first in jest/task2-session-not-found-exception-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build SessionSettingsProvider in session-settings-provider.service.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-04]
   - Story / criterion: US-CUS02-001 / supporting (no criterion of its own)
