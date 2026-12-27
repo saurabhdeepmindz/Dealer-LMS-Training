@@ -4,7 +4,7 @@
 # @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
 # @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alert-channels.tf
 # @lld-synced   v0.1
-# @status       pseudo
+# @status       built
 # @subtask ST-PLT01-013-IN-03
 # @story   US-PLT01-013
 # @contract none

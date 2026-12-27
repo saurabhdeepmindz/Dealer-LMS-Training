@@ -124,12 +124,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alarms.tf
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AlarmRules built in source-code/infra/terraform/alarms.tf with its spec (5 tests green; terraform validate/plan NOT run); @status built; gate in test-results/security/task14-security-gate.md
-- [ ] Task 15: Build AlertChannels in alert-channels.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-03]
+- [x] Task 15: Build AlertChannels in alert-channels.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-03]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
   - Tests first: TC-PLT01-013-S01
   - Files: infra/terraform/alert-channels.tf (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alert-channels.tf
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AlertChannels built in source-code/infra/terraform/alert-channels.tf with its spec (5 tests green; terraform validate/plan NOT run); @status built; gate in test-results/security/task15-security-gate.md
 - [ ] Task 16: Build IncidentPlan in INCIDENT-PLAN-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-04]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-03 (AC-SEC-PLT-59)
   - Tests first: TC-PLT01-013-S03
