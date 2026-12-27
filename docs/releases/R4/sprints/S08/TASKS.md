@@ -198,12 +198,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - RegisterSchema built: parse checks name (2 to 80, letters only), number (ten digits, optional +91, sent as +91 and ten digits) and the agreement box, with the exact field messages and text keys; a wrong form returns no value (26 tests green); red run first in jest/task22-register-schema-red.log; gate in test-results/security/task22-security-gate.md
 
-- [ ] Task 23: Build RegistrationApi in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-07]
+- [x] Task 23: Build RegistrationApi in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-07]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
   - Tests first: unit test registration-service.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)
   - Files: source-code/frontend/src/features/auth/services/registration.service.ts; spec source-code/frontend/tests/unit/cus01/registration-service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/services/registration.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - RegistrationApi built: register posts API-AUTH-01 through ApiClient (action register, learning record always true) and returns registrationId and alreadyRegistered (5 tests green); red run first in jest/task23-registration-service-red.log; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build CodeRequestApi in code-request.service.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-08]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
