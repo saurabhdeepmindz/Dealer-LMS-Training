@@ -84,13 +84,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SafeCommand built in libs/common/src/services/safe-command.service.ts with its spec (16 tests green, TC-PLT01-002-S05 unit part; red run first in jest/task8-safe-command-red.log); execFile with no shell, fixed list, checked values; @status built; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build SemgrepInputRules in input-rules.yml (write the test first, then the code); with this task the six `S` tests of the story become real (P0)  [ST-PLT01-002-IN-01]
+- [x] Task 9: Build SemgrepInputRules in input-rules.yml (write the test first, then the code); with this task the six `S` tests of the story become real (P0)  [ST-PLT01-002-IN-01]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-02, AC-US-PLT01-002-05 (AC-SEC-PLT-14, AC-SEC-PLT-19); closes TC-PLT01-002-S01 to S06
   - Tests first: TC-PLT01-002-S02, TC-PLT01-002-S05; a spec that reads the rule file (as in S01 and S02, Semgrep is not run); the six placeholders of Task 1 are made real
   - Files: `source-code/infra/semgrep/input-rules.yml`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/input-rules.yml (non-code file: written by hand from this path)
   - Security: A03 · AC-SEC-PLT-14 and AC-SEC-PLT-19 · new · test TC-PLT01-002-S02, TC-PLT01-002-S05
   - Acceptance: the security test of each criterion named in the OWASP row passes (S tests of AC-SEC-PLT-14 and AC-SEC-PLT-19), and @owasp is in the header of the rule file. All security tests of the story (TC-PLT01-002-S01 to S06) are real, pass and are saved under `test-results/security/`. Security gate of `/dev` run.
+  - Completed: 2026-12-27 - input-rules.yml written in infra/semgrep with its spec (8 tests green; red run first in jest/task9-input-rules-red.log, rule file absent); the six S tests TC-PLT01-002-S01 to S06 are real and pass (6 tests, security/plt01-002-S01-S06-green.log); @status built, @owasp A03 AC-SEC-PLT-14 and AC-SEC-PLT-19 in the header; Semgrep not run (decision L-38), the same scans made by hand; gate in test-results/security/task9-security-gate.md
 
 
 ## US-PLT01-003 · Platform shows text as text and sends the project's browser protections with every response

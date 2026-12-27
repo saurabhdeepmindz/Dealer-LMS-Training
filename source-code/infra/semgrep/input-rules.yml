@@ -1,0 +1,150 @@
+# @file    input-rules.yml
+# @module  Infra
+# @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
+# @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
+# @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/input-rules.yml
+# @lld-synced   v0.1
+# @status       built
+# @subtask ST-PLT01-002-IN-01
+# @story   US-PLT01-002
+# @contract none
+# @author  Platform team
+# @version 0.1.0
+# @since   2026-12-27
+#
+# SemgrepInputRules: noBuiltQuery, noShellCall, noUnsafeParse. Input: only well-formed data, hostile text stays text. In plain words: Hostile strings stay plain text; bound values, no built queries.
+
+# class SemgrepInputRules
+# SemgrepInputRules: noBuiltQuery, noShellCall, noUnsafeParse. Input: only well-formed data, hostile text stays text.
+# In plain words: Hostile strings stay plain text; bound values, no built queries.
+#
+# @rtm      epic EPIC-PLT-01 | story US-PLT01-002 | workflow none | frd FR-009.2 | contract none | subtask ST-PLT01-002-IN-01
+# @story    US-PLT01-002
+# @subtask  ST-PLT01-002-IN-01
+# @contract none
+# @ac       AC-US-PLT01-002-02
+# @ac       AC-US-PLT01-002-05
+# @owasp A03 AC-SEC-PLT-14
+# @owasp A03 AC-SEC-PLT-19
+# @dependencies none (framework only)
+
+# method noBuiltQuery
+# SemgrepInputRules.noBuiltQuery: Hostile strings stay plain text; bound values, no built queries
+# In plain words: a query is never built by putting a value into its text; the value is bound.
+#
+# @story    US-PLT01-002
+# @subtask  ST-PLT01-002-IN-01
+# @contract none
+# @ac       AC-US-PLT01-002-02
+
+# method noShellCall
+# SemgrepInputRules.noShellCall: No operating-system command from input; fixed or listed arguments only
+# In plain words: a program is started only through SafeCommand (libs/common), which uses no shell.
+#
+# @story    US-PLT01-002
+# @subtask  ST-PLT01-002-IN-01
+# @contract none
+# @ac       AC-US-PLT01-002-05
+
+# method noUnsafeParse
+# SemgrepInputRules.noUnsafeParse: noUnsafeParse of SemgrepInputRules.
+# In plain words: input is never run as code or turned into an object of a type the input names.
+#
+# @story    US-PLT01-002
+# @subtask  ST-PLT01-002-IN-01
+# @contract none
+# @ac       AC-US-PLT01-002-02
+# @ac       AC-US-PLT01-002-05
+
+# In plain words: three groups of rules for Semgrep. (1) A query text must not be built from a value: a template with a value
+# inside, or a join with +, in the first argument of query or raw is refused; only a constant written in capitals (a column list)
+# may be placed in the text. (2) No shell: exec, execSync, spawn and spawnSync are refused (use SafeCommand, which uses execFile),
+# and so is any option that turns a shell on. (3) No input run as code: eval, new Function, the vm functions and loaders that
+# build an object of a named type (yaml.load, unserialize, deserialize) are refused. The rule files are checked by
+# tests/infra/input-rules.yml.spec.ts, which also makes the same scan by hand (Semgrep is not run in this sprint, decision L-38).
+rules:
+  - id: input-query-built-from-value
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Do not build a query text from a value. Write the text with $1, $2 and pass the values as bound parameters
+      (a search text goes through SearchTerm.toLikePattern and a bound parameter).
+    metadata:
+      owasp:
+        - A03:2021 Injection
+      criterion: AC-SEC-PLT-14
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$X}...`, ...)
+          - pattern: $DB.raw(`...${$X}...`, ...)
+          - pattern: $DB.query($A + $B, ...)
+          - pattern: $DB.raw($A + $B, ...)
+      - metavariable-regex:
+          metavariable: $DB
+          regex: ^(this\.)?(db|sql|runner|client|connection|pool|tx|trx|knex)$
+      - focus-metavariable: $X
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^(?![A-Z][A-Z0-9_]*$).*
+    paths:
+      exclude:
+        - "libs/database/src/utils/tenant-policy.util.ts"
+        - "**/*.spec.ts"
+        - "tests/"
+        - "scripts/"
+
+  - id: input-shell-command
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Do not start a program through a shell. Use SafeCommand (libs/common): a fixed list of commands, execFile, no shell,
+      values checked against a list or a pattern.
+    metadata:
+      owasp:
+        - A03:2021 Injection
+      criterion: AC-SEC-PLT-19
+    pattern-either:
+      - pattern: exec(...)
+      - pattern: execSync(...)
+      - pattern: spawn(...)
+      - pattern: spawnSync(...)
+      - pattern: $CP.exec(...)
+      - pattern: $CP.execSync(...)
+      - pattern: $CP.spawn(...)
+      - pattern: $CP.spawnSync(...)
+      - pattern: |
+          $F($CMD, $ARGS, {..., shell: true, ...})
+    paths:
+      exclude:
+        - "libs/common/src/services/safe-command.service.ts"
+        - "**/*.spec.ts"
+        - "tests/"
+        - "scripts/"
+
+  - id: input-run-as-code-or-typed-object
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Input must never be run as code or turned into an object of a type that the input names. Read plain data with
+      PlainDataReader (libs/core): JSON, comma-separated text or cell text, with a schema.
+    metadata:
+      owasp:
+        - A03:2021 Injection
+        - A08:2021 Software and Data Integrity Failures
+      criterion: AC-SEC-PLT-53
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: vm.runInContext(...)
+      - pattern: vm.runInNewContext(...)
+      - pattern: vm.runInThisContext(...)
+      - pattern: new vm.Script(...)
+      - pattern: yaml.load(...)
+      - pattern: $S.unserialize(...)
+      - pattern: unserialize(...)
+      - pattern: $S.deserialize(...)
+    paths:
+      exclude:
+        - "**/*.spec.ts"
+        - "tests/"
+        - "scripts/"
