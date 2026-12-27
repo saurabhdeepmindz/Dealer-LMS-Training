@@ -73,13 +73,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SessionRepository extended by hand with listIdleBefore (contract, SQL version with bound values and the in-memory fake): active sessions of the tenant seen before the cutoff, quietest first, limit checked, never another tenant (6 new tests, 24 in the folder); red run first in jest/task7-session-repository-idle-before-red.log; gate in test-results/security/task7-security-gate.md
 
-- [ ] Task 8: Build CustomerIdleGuard in customer-idle.guard.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-02]
+- [x] Task 8: Build CustomerIdleGuard in customer-idle.guard.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-02]
   - Story / criterion: US-CUS02-003 / AC-US-CUS02-003-01, AC-US-CUS02-003-02, AC-US-CUS02-003-04, AC-US-CUS02-003-05
   - Tests first: Cases TC-CUS02-003-J01, TC-CUS02-003-J02, TC-CUS02-003-S01, TC-CUS02-003-S03. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/apps/customer-api/src/guards/customer-idle.guard.ts; spec source-code/backend/apps/customer-api/src/guards/customer-idle.guard.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/apps/customer-api/src/guards/customer-idle.guard.ts
   - Security: A04, A07 · AC-SEC-CUS-21-01 AC-SEC-CUS-21-04 · reuse FailClosedRunner.run, SessionService.validate · test TC-CUS02-003-S01, TC-CUS02-003-S03
   - Acceptance: Every test of this card passes (TC-CUS02-003-J01, TC-CUS02-003-J02, TC-CUS02-003-S01, TC-CUS02-003-S03). The security test TC-CUS02-003-S01 of AC-SEC-CUS-21-01 passes, and `@owasp A07 AC-SEC-CUS-21-01` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS02-003-S03 of AC-SEC-CUS-21-04 passes, and `@owasp A04 AC-SEC-CUS-21-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerIdleGuard built: idle limit of the tenant checked on every request from the server clock, past it the session is ended as an idle time-out and refused 401, a failing check refuses 403, use recorded (14 tests: J01, J02, S01, S03); must run before SessionGuard (DECISIONS-LOG); red run first in jest/task8-customer-idle-guard-red.log; gate in test-results/security/task8-security-gate.md
 
 - [ ] Task 9: Build CustomerTokenRefresher in customer-token-refresher.service.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-03]
   - Story / criterion: US-CUS02-003 / supporting (no criterion of its own)
