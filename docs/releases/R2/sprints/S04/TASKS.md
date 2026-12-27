@@ -147,12 +147,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-15), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - OutputEncoder built in frontend/src/components/shared/OutputEncoder with its index.ts and its spec in frontend/tests/unit (14 tests green, TC-PLT01-003-S01 unit part; red run first in jest/task15-output-encoder-red.log); text is escaped by React, no markup prop; the F2 entry of the front-end allow-list removed; @status built; gate in test-results/security/task15-security-gate.md
 
-- [ ] Task 16: Build NoRawHtmlRule in eslint.config.mjs (extend the existing file; write the check first, then the rule) (P0)  [ST-PLT01-003-FE-02]
+- [x] Task 16: Build NoRawHtmlRule in eslint.config.mjs (extend the existing file; write the check first, then the rule) (P0)  [ST-PLT01-003-FE-02]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 (AC-SEC-PLT-15)
   - Tests first: TC-PLT01-003-S01; a spec that lints a sample file with the config and expects the raw-HTML property to be refused (saved as a report)
   - Files: frontend/eslint.config.mjs (extend the existing file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/eslint.config.mjs (non-code file: written by hand from this path)
   - Acceptance: the check passes (written first), the config still lints the existing code, and the pseudo-code header is kept as a comment. Results saved to `test-results/`; security gate of `/dev` run.
+  - Completed: 2026-12-27 - NoRawHtmlRule written into frontend/eslint.config.mjs (existing config kept, five raw-markup patterns are errors) with its spec in frontend/tests/unit (7 tests green, TC-PLT01-003-S01 lint part; red run first in jest/task16-no-raw-html-red.log); the code of the front end holds none; @status built; gate in test-results/security/task16-security-gate.md
 
 - [ ] Task 17: Build SriHashes in sri-hashes.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-05]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-04 (AC-SEC-PLT-52)
