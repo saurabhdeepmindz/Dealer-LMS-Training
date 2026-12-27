@@ -16,6 +16,8 @@
  * FailClosedRunner: run. Limits and fail-closed checks. In plain words: Wrap any new security check in run(check) so an error means refuse.
  */
 
+import { CheckFailedException } from '../errors/check-failed.exception.js';
+
 /** The answer of a run: the check's value, or a plain refusal with no detail. */
 export type CheckOutcome<T> = { readonly allowed: true; readonly value: T } | { readonly allowed: false };
 
@@ -70,6 +72,21 @@ export class FailClosedRunner {
     if (value === TIMED_OUT) return this.refuse('check_timeout', detail);
     if (value === undefined || value === null) return this.refuse('check_empty', detail);
     return { allowed: true, value };
+  }
+
+  /**
+   * FailClosedRunner.runOrThrow: the value of the check, or CheckFailedException (403) when run would refuse.
+   * In plain words: for a guard that wants the refusal as an error and not as an outcome.
+   *
+   * @story    US-PLT01-007
+   * @subtask  ST-PLT01-007-BE-04
+   * @contract none
+   * @ac       AC-US-PLT01-007-02
+   */
+  async runOrThrow<T>(check: () => T | Promise<T>, detail: { tenant?: string; route?: string } = {}): Promise<T> {
+    const outcome = await this.run(check, detail);
+    if (!outcome.allowed) throw new CheckFailedException();
+    return outcome.value;
   }
 
   private async withTimeout<T>(check: () => T | Promise<T>): Promise<T | typeof TIMED_OUT> {

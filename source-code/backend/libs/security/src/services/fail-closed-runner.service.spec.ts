@@ -11,6 +11,7 @@
  * the caller gets no detail and one security-event line is written.
  */
 import { describe, expect, it, vi } from 'vitest';
+import { CheckFailedException } from '../errors/check-failed.exception.js';
 import { FailClosedRunner } from './fail-closed-runner.service.js';
 
 const setup = (timeoutMs = 50) => {
@@ -77,5 +78,13 @@ describe('FailClosedRunner.run', () => {
     await runner.run(async () => 1);
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+
+  it('runOrThrow gives the value, or throws CheckFailedException for every kind of failure', async () => {
+    const { runner } = setup(20);
+    await expect(runner.runOrThrow(async () => 7)).resolves.toBe(7);
+    await expect(runner.runOrThrow(async () => { throw new Error('x'); })).rejects.toBeInstanceOf(CheckFailedException);
+    await expect(runner.runOrThrow(async () => null)).rejects.toBeInstanceOf(CheckFailedException);
+    await expect(runner.runOrThrow(() => new Promise(() => {}))).rejects.toBeInstanceOf(CheckFailedException);
   });
 });
