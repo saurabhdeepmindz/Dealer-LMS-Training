@@ -220,12 +220,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ImageIgnoreRules built in source-code/.dockerignore with its spec (tests/infra/dockerignore.spec.ts, 23 tests green, TC-PLT01-015-S01 image part; Docker NOT run); @status built; gate in test-results/security/task24-security-gate.md
 
-- [ ] Task 25: Build DependencyAudit in dependency-audit.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-04]
+- [x] Task 25: Build DependencyAudit in dependency-audit.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-04]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-02 (AC-SEC-PLT-34)
   - Tests first: TC-PLT01-015-S02 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: scripts/security-gates/dependency-audit.cjs
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/dependency-audit.cjs
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - DependencyAudit built in source-code/backend/scripts/security-gates/dependency-audit.cjs with its spec (14 tests green, TC-PLT01-015-S02); @status built; gate in test-results/security/task25-security-gate.md
 
 - [ ] Task 26: Build AcceptedFindings in accepted-findings.json (write the test first, then the code) (P0)  [ST-PLT01-015-IN-05]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-02 (AC-SEC-PLT-34)
