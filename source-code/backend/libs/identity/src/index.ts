@@ -98,3 +98,5 @@ export type { CustomerCookieWriter, CustomerSessionDeps, CustomerSessionEnder, C
 export { CodeWrongException } from './errors/code-wrong.exception.js';
 export { CodeExpiredException } from './errors/code-expired.exception.js';
 export { CodeLockedException } from './errors/code-locked.exception.js';
+export { CustomerIdGenerator, CUSTOMER_ID_PREFIX, CUSTOMER_ID_LENGTH } from './services/customer-id-generator.service.js';
+export type { IdBytes } from './services/customer-id-generator.service.js';
