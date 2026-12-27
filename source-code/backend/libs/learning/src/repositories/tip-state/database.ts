@@ -33,7 +33,7 @@ export class DatabaseTipStateRepository extends TipStateRepository {
 
   override async listByStage(tenantId: string, customerId: string, lessonIds: readonly string[]): Promise<TipState[]> {
     if (lessonIds.length === 0) return [];
-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM tip_state WHERE tenant_id = $1 AND customer_id = $2 AND lesson_id = ANY($3::text[]) ORDER BY lesson_id, tip_index`, [tenantId, customerId, [...lessonIds]]);
+    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM tip_state WHERE tenant_id = $1 AND customer_id = $2 AND lesson_id = ANY($3::uuid[]) ORDER BY lesson_id, tip_index`, [tenantId, customerId, [...lessonIds]]);
     return res.rows.map(toState);
   }
 

@@ -97,12 +97,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CreateStageStateMigration built: stage_state with the columns of the LLD, the three states, a finish time only for a done stage, one row per tenant, customer and stage, the tenant policy; down in reverse order (6 tests, statements recorded, no database run); red run first in jest/task10-create-stage-state-migration-red.log; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build CreateTipStateMigration in YYYYMMDDHHmm_create_tip_state.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-06]
+- [x] Task 11: Build CreateTipStateMigration in YYYYMMDDHHmm_create_tip_state.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-06]
   - Story / criterion: US-CUS03-004 / supporting (no criterion of its own)
   - Tests first: Migration test with a recording SQL runner (no real database): up makes the table with tenant_id and the row-level policy; down removes the policy first and then the table. No case id of its own: it carries US-CUS03-004.
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.ts; spec source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CreateTipStateMigration built: tip_state with the columns of the LLD, seen or skipped only, one row per tenant, customer, lesson and tip, the tenant policy; down in reverse order (6 tests, statements recorded, no database run); the Task 9 list-by-stage query now binds uuid[] to match the uuid columns; red run first in jest/task11-create-tip-state-migration-red.log; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build LearningLimits in learning-limits.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-07]
   - Story / criterion: US-CUS03-004 / see Tests first (criteria AC-US-CUS03-004-01 to 14 of the story, section 2 of PRD.md)

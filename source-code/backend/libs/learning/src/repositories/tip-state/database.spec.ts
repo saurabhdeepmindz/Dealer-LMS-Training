@@ -45,7 +45,7 @@ describe('DatabaseTipStateRepository', () => {
   it('listByStage binds the lesson list as one array value and orders by lesson then tip; an empty list asks nothing', async () => {
     const a = runnerOf([stored]);
     await new DatabaseTipStateRepository(a.runner).listByStage('t1', 'c1', ['l1', 'l2']);
-    expect(a.calls[0]!.sql).toMatch(/WHERE tenant_id = \$1 AND customer_id = \$2 AND lesson_id = ANY\(\$3::text\[\]\) ORDER BY lesson_id, tip_index$/);
+    expect(a.calls[0]!.sql).toMatch(/WHERE tenant_id = \$1 AND customer_id = \$2 AND lesson_id = ANY\(\$3::uuid\[\]\) ORDER BY lesson_id, tip_index$/);
     expect(a.calls[0]!.bindings).toEqual(['t1', 'c1', ['l1', 'l2']]);
     const b = runnerOf([stored]);
     expect(await new DatabaseTipStateRepository(b.runner).listByStage('t1', 'c1', [])).toEqual([]);
