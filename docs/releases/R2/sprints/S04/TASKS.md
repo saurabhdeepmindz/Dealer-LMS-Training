@@ -155,13 +155,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the check passes (written first), the config still lints the existing code, and the pseudo-code header is kept as a comment. Results saved to `test-results/`; security gate of `/dev` run.
   - Completed: 2026-12-27 - NoRawHtmlRule written into frontend/eslint.config.mjs (existing config kept, five raw-markup patterns are errors) with its spec in frontend/tests/unit (7 tests green, TC-PLT01-003-S01 lint part; red run first in jest/task16-no-raw-html-red.log); the code of the front end holds none; @status built; gate in test-results/security/task16-security-gate.md
 
-- [ ] Task 17: Build SriHashes in sri-hashes.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-05]
+- [x] Task 17: Build SriHashes in sri-hashes.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-05]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-04 (AC-SEC-PLT-52)
   - Tests first: TC-PLT01-003-S04; unit test sri-hashes.spec.ts beside the class
   - Files: `frontend/src/lib/security/sri-hashes.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/lib/security/sri-hashes.ts
   - Security: A08 · AC-SEC-PLT-52 · new · test TC-PLT01-003-S04
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-52), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SriHashes built in frontend/src/lib/security/sri-hashes.ts with its spec in frontend/tests/unit (9 tests green, TC-PLT01-003-S04 unit part; red run first in jest/task17-sri-hashes-red.log); a cross-origin file needs its written hash, the list starts empty; @status built, @owasp A08 AC-SEC-PLT-52 in the class block; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build SriCheck in check-sri.cjs (write the test first, then the code); with this task the four `S` tests of the story become real (P0)  [ST-PLT01-003-FE-06]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-04 (AC-SEC-PLT-52); closes TC-PLT01-003-S01 to S04
