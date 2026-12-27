@@ -14,12 +14,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S11 holds no spec. Housekeeping done by `/prd` so that the structure check passes at the baseline: skeleton `database.ts` and `index.ts` files were added to the three repository folders of `libs/certificates/src/repositories/` (B5; the repository cards complete them).
 
-- [ ] Task 1: Build CertificateStatus in certificate-status.enum.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-10]
+- [x] Task 1: Build CertificateStatus in certificate-status.enum.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-10]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS07-001.
   - Files: source-code/backend/libs/certificates/src/enums/certificate-status.enum.ts; spec source-code/backend/libs/certificates/src/enums/certificate-status.enum.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/enums/certificate-status.enum.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateStatus built: issued and revoked, the three file states, a frozen list, a name outside it is refused (4 tests); red run first in jest/task1-certificate-status-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build CertificateTransitions in certificate-transitions.policy.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-11]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-09
