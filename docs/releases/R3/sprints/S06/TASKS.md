@@ -211,7 +211,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-27 - ConsentNoticeQueryDto built with 3 tests; red run first in jest/task24-consent-notice-query-dto-red.log; gate in test-results/security/task24-security-gate.md
   - Completed: 2026-12-27 - NoticeTextCleaner built with 7 tests (TC-CUS01-002-S06 unit part); red run first in jest/task23-notice-text-cleaner-red.log; gate in test-results/security/task23-security-gate.md
 
-- [ ] Task 25: Build ConsentWithdrawDto in consent-withdraw.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-03]
+- [x] Task 25: Build ConsentWithdrawDto in consent-withdraw.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-03]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test consent-withdraw.dto.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/dtos/identity/consent-withdraw.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/identity/consent-withdraw.dto.spec.ts
@@ -234,6 +234,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A02 · AC-SEC-CUS-03-04 · reuse ResponseMapper.map · test TC-CUS01-002-S04
   - Acceptance: Every test of this card passes (TC-CUS01-002-S04). The security test TC-CUS01-002-S04 of AC-SEC-CUS-03-04 passes, and `@owasp A02 AC-SEC-CUS-03-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentChoicesTransformer built with 2 tests (TC-CUS01-002-S04 unit part); red run first in jest/task27-consent-choices-transformer-red.log; gate in test-results/security/task27-security-gate.md
+  - Completed: 2026-12-27 - ConsentWithdrawDto built with 4 tests; red run first in jest/task25-consent-withdraw-dto-red.log; gate in test-results/security/task25-security-gate.md
 
 - [ ] Task 28: Build ConsentService in consent.service.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-06]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-01, AC-US-CUS01-002-02, AC-US-CUS01-002-03, AC-US-CUS01-002-04, AC-US-CUS01-002-05, AC-US-CUS01-002-07, AC-US-CUS01-002-08

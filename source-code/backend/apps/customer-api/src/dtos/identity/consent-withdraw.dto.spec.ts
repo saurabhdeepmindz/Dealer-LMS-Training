@@ -43,8 +43,8 @@ describe('ConsentWithdrawDto', () => {
   });
 
   it('takes the Idempotency-Key header as 16 to 64 plain characters', () => {
-    expect(key.transform('a'.repeat(16), { type: 'param', data: 'Idempotency-Key' })).toBe('a'.repeat(16));
-    expect(key.transform('Ab_-'.repeat(16), { type: 'param', data: 'Idempotency-Key' })).toBe('Ab_-'.repeat(16));
-    for (const bad of ['short', 'a'.repeat(65), 'a'.repeat(15) + '\n', 'a b'.repeat(8), '']) expect(fields(key, bad, 'param', 'Idempotency-Key')).toEqual(['Idempotency-Key']);
+    expect(key.transform('a'.repeat(16), { type: 'param', data: 'idempotencyKey' })).toBe('a'.repeat(16));
+    expect(key.transform('Ab_-'.repeat(16), { type: 'param', data: 'idempotencyKey' })).toBe('Ab_-'.repeat(16));
+    for (const bad of ['short', 'a'.repeat(65), 'a'.repeat(15) + '\n', 'a b'.repeat(8), '']) expect(fields(key, bad, 'param', 'idempotencyKey')).toEqual(['idempotencyKey']);
   });
 });

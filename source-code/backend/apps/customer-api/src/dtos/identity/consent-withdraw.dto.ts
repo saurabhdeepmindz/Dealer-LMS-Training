@@ -31,8 +31,8 @@ export class ConsentWithdrawDto {
     body: Object.freeze({ messages: { type: 'boolean', optional: true }, improveLessons: { type: 'boolean', optional: true } }),
   } as const) as PipeSchemas;
 
-  /** The schema of the Idempotency-Key header, checked on its own (it is read as a plain string). */
+  /** The schema of the Idempotency-Key header, checked on its own (the controller reads the header and names it idempotencyKey). */
   static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ 'Idempotency-Key': { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
+    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
   } as const) as PipeSchemas;
 }
