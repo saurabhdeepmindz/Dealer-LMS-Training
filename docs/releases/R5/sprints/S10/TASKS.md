@@ -47,12 +47,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - RetentionFailedException built: standard 500 RETENTION_FAILED, fixed message, cause kept for the log only (3 tests); red run first in jest/task4-retention-failed-exception-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build RetentionPolicy in retention.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-006-BE-02]
+- [x] Task 5: Build RetentionPolicy in retention.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-006-BE-02]
   - Story / criterion: US-CUS02-006 / supporting (no criterion of its own)
   - Tests first: Unit test: each rule at its limit, one below and one above. No case id of its own: it carries US-CUS02-006.
   - Files: source-code/backend/libs/learning/src/policies/retention.policy.ts; spec source-code/backend/libs/learning/src/policies/retention.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/policies/retention.policy.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - RetentionPolicy built: cut-off is now minus the tenant's retention days, none for a tenant with no rule, a bad period or a missing tenant is refused, only the settings door is read (6 tests); red run first in jest/task5-retention-policy-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build ProgressSaveService in progress-save.service.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-04]
   - Story / criterion: US-CUS02-005 / AC-US-CUS02-005-01, AC-US-CUS02-005-02, AC-US-CUS02-005-03, AC-US-CUS02-005-04, AC-US-CUS02-005-06, AC-US-CUS02-005-09
