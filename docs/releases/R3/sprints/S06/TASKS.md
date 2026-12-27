@@ -39,12 +39,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - EntryNotFoundException built: standard 404 ENTRY_NOT_FOUND, fixed message, cause kept for the log only; red run first in jest/task3-entry-not-found-exception-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build InvalidDealerTokenException in invalid-dealer-token.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-13]
+- [x] Task 4: Build InvalidDealerTokenException in invalid-dealer-token.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-13]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
   - Tests first: unit test invalid-dealer-token.exception.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/errors/invalid-dealer-token.exception.ts; spec source-code/backend/libs/identity/src/errors/invalid-dealer-token.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/invalid-dealer-token.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - InvalidDealerTokenException built: standard 403 INVALID_DEALER_TOKEN, fixed message, cause kept for the log only; red run first in jest/task4-invalid-dealer-token-exception-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build DealerTokenPort in dealer-token.port.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-06]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)

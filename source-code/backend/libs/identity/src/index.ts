@@ -46,3 +46,4 @@ export type { SecondStepOptions, SecretOpener } from './services/second-step-che
 export { NeutralAnswerPolicy } from './policies/neutral-answer.policy.js';
 export type { NeutralAnswer, NeutralKind, NeutralOptions, NeutralRequest, NeutralWork } from './policies/neutral-answer.policy.js';
 export { EntryNotFoundException } from './errors/entry-not-found.exception.js';
+export { InvalidDealerTokenException } from './errors/invalid-dealer-token.exception.js';
