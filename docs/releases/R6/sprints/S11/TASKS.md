@@ -87,12 +87,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS07-003-S04). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateFileException built: standard 500 CERTIFICATE_FILE_UNAVAILABLE, fixed message, no reference, checksum or path in the body (3 tests, S04 part); red run first in jest/task9-certificate-file-red.log; gate in test-results/security/task9-security-gate.md
 
-- [ ] Task 10: Build CertificateDesignReader in certificate-design-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-05]
+- [x] Task 10: Build CertificateDesignReader in certificate-design-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-05]
   - Story / criterion: US-CUS07-002 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS07-002.
   - Files: source-code/backend/libs/certificates/src/services/certificate-design-reader.service.ts; spec source-code/backend/libs/certificates/src/services/certificate-design-reader.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/services/certificate-design-reader.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateDesignReader built: reads name, wording, logo, design and issuer of one tenant through TenantDesignPort (stand-in InMemoryTenantDesign), placeholder values when nothing is set, wrong types ignored, nothing kept (6 tests); red run first in jest/task10-certificate-design-reader-red.log; gate in test-results/security/task10-security-gate.md
 
 - [ ] Task 11: Build CertificateConfig in certificate.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-15]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
