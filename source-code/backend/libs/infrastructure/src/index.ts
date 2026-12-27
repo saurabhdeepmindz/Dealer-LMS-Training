@@ -29,3 +29,4 @@ export type { FileRefusalDetail, FileRefusalReason } from './errors/file-refused
 export { KeyServicePort } from './ports/key-service.port.js';
 export { KmsKeyServiceAdapter } from './adapters/kms-key-service.adapter.js';
 export type { KmsLike } from './adapters/kms-key-service.adapter.js';
+export { FieldCipher } from './services/field-cipher.service.js';

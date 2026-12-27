@@ -326,13 +326,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - MobileLookupHasher built with 6 tests; red run first in jest/task38-mobile-lookup-hasher-red.log; gate in test-results/security/task38-security-gate.md
 
-- [ ] Task 39: Build FieldCipher in field-cipher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-08]
+- [x] Task 39: Build FieldCipher in field-cipher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-08]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-10
   - Tests first: TC-CUS01-003-S02; unit test field-cipher.service.spec.ts beside the class
   - Files: source-code/backend/libs/infrastructure/src/services/field-cipher.service.ts; spec source-code/backend/libs/infrastructure/src/services/field-cipher.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/infrastructure/src/services/field-cipher.service.ts
   - Security: A02 · AC-SEC-CUS-02-03 · new class of this story · test TC-CUS01-003-S02
   - Acceptance: Every test of this card passes (TC-CUS01-003-S02). The security test TC-CUS01-003-S02 of AC-SEC-CUS-02-03 passes, and `@owasp A02 AC-SEC-CUS-02-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - FieldCipher built with 10 tests (TC-CUS01-003-S02 unit part); red run first in jest/task39-field-cipher-red.log; gate in test-results/security/task39-security-gate.md
 
 - [ ] Task 40: Build Registration in registration.model.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-09]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
