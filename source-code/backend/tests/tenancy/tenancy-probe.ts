@@ -108,3 +108,6 @@ export const CUSTOMER_PROBE_TABLES: readonly string[] = Object.freeze(['registra
 
 /** The tenant-owned tables of EPIC-CUS-02 that the probe walks (their resources are in progress-table.probe.ts). */
 export const LEARNING_PROBE_TABLES: readonly string[] = Object.freeze(['progress']);
+
+/** The tenant-owned tables of EPIC-CUS-07 that the probe walks (their resources are in certificate.tenancy.ts). */
+export const CERTIFICATE_PROBE_TABLES: readonly string[] = Object.freeze(['certificate', 'certificate_file', 'serial_counter']);

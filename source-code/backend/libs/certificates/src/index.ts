@@ -36,3 +36,4 @@ export { InMemoryAttemptSummary, InMemoryStageCompletionReader, InMemoryCustomer
 export type { AttemptSummaryPort, StageCompletionReaderPort, CustomerFactsPort } from './ports/issue-sources.port.js';
 export { InMemoryFileAddress, InMemoryFileBytes } from './ports/file-address.fakes.js';
 export type { FileAddressPort, FileBytesPort } from './ports/file-address.port.js';
+export { InMemorySerialCounterRepository } from './repositories/certificate-serial-counter/in-memory.fakes.js';

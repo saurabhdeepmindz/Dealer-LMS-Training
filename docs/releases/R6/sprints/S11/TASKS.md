@@ -324,13 +324,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: A test card: it walks the route list of the certificate controller and fails when the guard or the permission is taken away.
   - Completed: 2026-12-28 - 3 tests pass; gate OK. Tests: 3
 
-- [ ] Task 37: Build CertificateTenancyEntries in certificate.tenancy.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-09]
+- [x] Task 37: Build CertificateTenancyEntries in certificate.tenancy.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-09]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-10, AC-US-CUS07-002-15
   - Tests first: Cases TC-CUS07-002-S01, TC-CUS07-002-S06. This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed.
   - Files: source-code/backend/tests/tenancy/certificate.tenancy.ts; spec source-code/backend/tests/tenancy/certificate.tenancy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/tests/tenancy/certificate.tenancy.ts
   - Acceptance: Every test of this card passes (TC-CUS07-002-S01, TC-CUS07-002-S06). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: A test card: it walks the certificate tables and fails when the tenant filter or the row policy is taken away.
+  - Completed: 2026-12-28 - 6 tests pass; gate OK. Tests: 6
 
 - [ ] Task 38: Extend CertificatesModule in module.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-16]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
