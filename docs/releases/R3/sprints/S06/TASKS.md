@@ -585,13 +585,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CustomerSessionTransformer built with 3 tests; red run first in jest/task69-customer-session-transformer-red.log; gate in test-results/security/task69-security-gate.md
 
-- [ ] Task 70: Build SignInController in sign-in.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-005-BE-01]
+- [x] Task 70: Build SignInController in sign-in.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-005-BE-01]
   - Story / criterion: US-CUS01-005 / AC-US-CUS01-005-01, AC-US-CUS01-005-02, AC-US-CUS01-005-03, AC-US-CUS01-005-04, AC-US-CUS01-005-05, AC-US-CUS01-005-06, AC-US-CUS01-005-07, AC-US-CUS01-005-08, AC-US-CUS01-005-09, AC-US-CUS01-005-14
   - Tests first: TC-CUS01-005-C03, TC-CUS01-005-P01, TC-CUS01-005-P02, TC-CUS01-005-P03, TC-CUS01-005-P04, TC-CUS01-005-P05, TC-CUS01-005-P06, TC-CUS01-005-P07, TC-CUS01-005-P08, TC-CUS01-005-P09, TC-CUS01-005-S05; unit test sign-in.controller.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/controllers/identity/sign-in.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/identity/sign-in.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/controllers/identity/sign-in.controller.ts
   - Security: A02 · AC-SEC-CUS-04-07 · reuse NoStoreInterceptor.intercept · test TC-CUS01-005-S05
   - Acceptance: Every test of this card passes (TC-CUS01-005-C03, TC-CUS01-005-P01, TC-CUS01-005-P02, TC-CUS01-005-P03, TC-CUS01-005-P04, TC-CUS01-005-P05, TC-CUS01-005-P06, TC-CUS01-005-P07, TC-CUS01-005-P08, TC-CUS01-005-P09, TC-CUS01-005-S05). The security test TC-CUS01-005-S05 of AC-SEC-CUS-04-07 passes, and `@owasp A02 AC-SEC-CUS-04-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - SignInController built with its test pack; the nine S tests of US-CUS01-005 are real (controller spec 15 tests, security spec 9 tests); red run first in jest/task70-sign-in-controller-red.log; gate in test-results/security/task70-security-gate.md
 
 - [ ] Task 71: Write the placeholder of each security test of the story (TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-011-BE-01, step 0]
   - Story / criterion: US-CUS01-011 / AC-US-CUS01-011-04, AC-US-CUS01-011-05, AC-US-CUS01-011-06

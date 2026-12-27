@@ -139,7 +139,7 @@ export class CodeVerificationService {
       if (won !== 1) return undefined;
       const { customer, created } = await this.deps.provisioner.findOrCreate({ tenantId, registration: reg });
       await this.deps.registrations.markUsed(tenantId, reg.id, customer.id);
-      const session = await this.deps.sessions.start({ tenantId, customerId: customer.id, res: input.res });
+      const session = await this.deps.sessions.start({ tenantId, customerId: customer.id, unitId: customer.dealer_id, res: input.res });
       await this.deps.audit.record({ kind: 'action', result: 'applied', tenantId, actorId: who, what: `sign-in succeeded (${created ? 'new customer' : 'returning customer'})` });
       return { customer, created, session };
     });

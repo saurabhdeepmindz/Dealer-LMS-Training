@@ -87,6 +87,8 @@ describe('CodeVerificationService.verify: a right code', () => {
     expect(s.customers.rows).toHaveLength(1);
     expect((r.h.get('Set-Cookie') as string[]).length).toBe(2);
     expect(await s.sessionsRepo.listActive(T1, s.customers.rows[0]!.id)).toHaveLength(1);
+    expect(s.customers.rows[0]!.dealer_id).toBe('d1');
+    expect(await s.sessionsRepo.listActive(T1, s.customers.rows[0]!.id)).toHaveLength(1);
   });
 
   it('J02 a returning number gets the same Customer ID and a new session value on the next sign-in', async () => {
