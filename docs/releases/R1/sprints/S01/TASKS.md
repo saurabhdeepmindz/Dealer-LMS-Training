@@ -109,13 +109,14 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Depends on: ST-PLT01-011-BE-03 (MaskedLogger.warn)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-57), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SecurityEventEmitter built with its spec (5 tests green, libs/observability 10 green); @status built, @owasp A09 AC-SEC-PLT-57 in class block; exported from the library index; gate in test-results/security/task12-security-gate.md
-- [ ] Task 13: Build LogStoreConfig in log-store.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-01]
+- [x] Task 13: Build LogStoreConfig in log-store.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-01]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-02 (AC-SEC-PLT-58)
   - Tests first: TC-PLT01-013-S02
   - Files: infra/terraform/log-store.tf (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/log-store.tf
   - Security: A09 · AC-SEC-PLT-58 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S02
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-58), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - LogStoreConfig built in source-code/infra/terraform/log-store.tf with its spec (7 tests green; terraform validate/plan NOT run, no Terraform binary); @status built, @owasp A09 AC-SEC-PLT-58; gate in test-results/security/task13-security-gate.md
 - [ ] Task 14: Build AlarmRules in alarms.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-02]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
   - Tests first: TC-PLT01-013-S01
