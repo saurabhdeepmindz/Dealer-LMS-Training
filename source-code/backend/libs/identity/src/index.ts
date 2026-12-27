@@ -116,3 +116,5 @@ export { CustomerSessionReader } from './services/customer-session-reader.servic
 export type { CustomerSessionReaderDeps, SessionDeviceKinds, SessionRead, SessionReadInput, SessionTimesProvider } from './services/customer-session-reader.service.js';
 export { IdleSessionPolicy } from './policies/idle-session.policy.js';
 export type { PlatformSessionLimits } from './policies/idle-session.policy.js';
+export { CustomerTokenRefresher } from './services/customer-token-refresher.service.js';
+export type { CustomerTokenRefresherDeps, RefreshInput } from './services/customer-token-refresher.service.js';
