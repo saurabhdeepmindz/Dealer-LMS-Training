@@ -341,7 +341,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SecureRandom built in libs/common/src/services/secure-random.service.ts with its spec (11 tests green, TC-PLT01-008-S02 unit part); node:crypto only, no new package; @status built; gate in test-results/security/task37-security-gate.md
 
-- [ ] Task 38: Build PasswordHasher in password-hasher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-02]
+- [x] Task 38: Build PasswordHasher in password-hasher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-02]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)
   - Tests first: TC-PLT01-008-S01; unit test password-hasher.service.spec.ts beside the class
   - Files: backend/libs/common/src/services/password-hasher.service.ts
@@ -349,6 +349,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A02 · AC-SEC-PLT-08 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-008-S01
   - Depends on: ST-PLT01-008-BE-01 (SecureRandom.bytes)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-08), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - PasswordHasher built in libs/common/src/services/password-hasher.service.ts with its spec (11 tests green, TC-PLT01-008-S01 unit part); argon2id through node:crypto argon2Sync, no new package; @status built; gate in test-results/security/task38-security-gate.md
 
 - [ ] Task 39: Build KeyServicePort in key-service.port.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-04]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)

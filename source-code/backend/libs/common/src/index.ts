@@ -18,3 +18,5 @@ export type { FieldIssue, StandardErrorBody } from './errors/base.exception.js';
 export { HashingFailedException } from './errors/hashing-failed.exception.js';
 export { SecureRandom } from './services/secure-random.service.js';
 export type { RandomSource } from './services/secure-random.service.js';
+export { PasswordHasher } from './services/password-hasher.service.js';
+export type { HashCost } from './services/password-hasher.service.js';
