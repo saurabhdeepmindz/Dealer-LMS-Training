@@ -158,12 +158,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS03-004-J01, TC-CUS03-004-J02, TC-CUS03-004-J03, TC-CUS03-004-J04, TC-CUS03-004-J05, TC-CUS03-004-J06, TC-CUS03-004-J07, TC-CUS03-004-J08, TC-CUS03-004-J09, TC-CUS03-004-J10, TC-CUS03-004-S02, TC-CUS03-004-S03). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LessonProgressService built; LessonStepRules.applyStep widened (decision row 17); red run first in jest/task17-lesson-progress-service-red.log; gate in test-results/security/task17-security-gate.md
 
-- [ ] Task 18: Build VehicleModelSourcePort in vehicle-model-source.port.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-06]
+- [x] Task 18: Build VehicleModelSourcePort in vehicle-model-source.port.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-06]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give. No case id of its own: it carries US-CUS03-005.
   - Files: source-code/backend/libs/learning/src/ports/vehicle-model-source.port.ts; spec source-code/backend/libs/learning/src/ports/vehicle-model-source.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/ports/vehicle-model-source.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - VehicleModelSourcePort built; red run first in jest/task18-vehicle-model-source-port-red.log; gate in test-results/security/task18-security-gate.md
 
 - [ ] Task 19: Build InMemoryVehicleModelSource in vehicle-model-source.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-07]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
