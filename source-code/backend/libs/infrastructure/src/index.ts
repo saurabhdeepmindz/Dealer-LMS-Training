@@ -16,3 +16,5 @@ export { CachePort } from './ports/cache.port.js';
 export { INCREMENT_SCRIPT, RedisCacheAdapter } from './adapters/redis-cache.adapter.js';
 export type { RedisLike } from './adapters/redis-cache.adapter.js';
 export { KeyServicePort } from './ports/key-service.port.js';
+export { KmsKeyServiceAdapter } from './adapters/kms-key-service.adapter.js';
+export type { KmsLike } from './adapters/kms-key-service.adapter.js';
