@@ -18,7 +18,7 @@ export class InMemoryAuditEntryRepository extends AuditEntryRepository {
 
   override async append(entry: AuditEntry): Promise<void> {
     if (this.rows.some((r) => r.id === entry.id)) throw new Error('AuditEntry: this id is already saved');
-    const tail = await this.lastHash(entry.tenant_id as string);
+    const tail = [...this.rows].reverse().find((r) => r.tenant_id === entry.tenant_id)?.hash ?? '0'.repeat(64);
     if (entry.prev_hash !== tail) throw new Error('AuditEntry: the previous hash does not continue the chain of the tenant');
     this.rows.push(entry);
   }

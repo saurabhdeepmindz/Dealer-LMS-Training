@@ -21,3 +21,5 @@ export { AuditEntryRepository, DatabaseAuditEntryRepository, InMemoryAuditEntryR
 export type { AuditRange } from './repositories/audit-entry/index.js';
 export { AuditContextBuilder } from './services/audit-context-builder.service.js';
 export type { AuditContext, RequestCaller } from './services/audit-context-builder.service.js';
+export { AuditWriter } from './services/audit-writer.service.js';
+export type { AuditEvent, TextMasker } from './services/audit-writer.service.js';

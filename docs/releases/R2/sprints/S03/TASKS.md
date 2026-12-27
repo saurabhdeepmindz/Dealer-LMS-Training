@@ -558,7 +558,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AuditEntryRepository folder built in libs/audit/src/repositories/audit-entry (contract, database, index, in-memory fake; 11 tests green, TC-PLT01-012-S01/S02 unit part); append only, per-tenant advisory lock before reading the last entry; extra method last() added for the writer's time rule (see DECISIONS-LOG); last allow-list entry removed (list is empty); @status built; gate in test-results/security/task62-security-gate.md
 
-- [ ] Task 63: Build AuditWriter in audit-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-01]
+- [x] Task 63: Build AuditWriter in audit-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-01]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)
   - Tests first: TC-PLT01-012-S02; unit test audit-writer.service.spec.ts beside the class
   - Files: backend/libs/audit/src/services/audit-writer.service.ts
@@ -566,6 +566,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A09 · AC-SEC-PLT-55 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-012-S02
   - Depends on: ST-PLT01-012-BE-02 (AuditContextBuilder.fromRequest); ST-PLT01-012-BE-04 (AuditChainHasher.link); ST-PLT01-012-BE-07 (AuditEntryRepository.append); ST-PLT01-011-BE-02 (LogMasker.mask)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-55), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AuditWriter built in libs/audit/src/services/audit-writer.service.ts with its spec (10 tests green, TC-PLT01-012-S02 unit part); entry in the action's transaction, text masked with LogMasker, every problem becomes AuditWriteFailedException; time kept strictly rising per tenant; @status built; gate in test-results/security/task63-security-gate.md
 
 
 ## Continued: US-PLT01-001
