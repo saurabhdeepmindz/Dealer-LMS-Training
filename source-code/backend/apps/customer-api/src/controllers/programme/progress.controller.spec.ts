@@ -113,7 +113,7 @@ describe('TC-CUS02-004-P01: the customer reads the own progress, scores and rewa
   });
 });
 
-describe('TC-CUS02-004-P02 / P03: the same progress on any device and after an exit', () => {
+describe('TC-CUS02-004-P02 and TC-CUS02-004-P03: the same progress on any device and after an exit', () => {
   it('P02 a second device (another session of the same customer) reads exactly the same progress', async () => {
     expect((await read('phone-token')).body).toEqual((await read('kiosk-token')).body);
   });

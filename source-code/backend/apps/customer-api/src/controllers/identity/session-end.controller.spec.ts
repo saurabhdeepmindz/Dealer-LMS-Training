@@ -94,7 +94,7 @@ const exit = (token: string | null = 'tok-s1', key?: string, server: INestApplic
 };
 const statusOf = async (id: string) => (await repo.findById('t1', id))?.status;
 
-describe('TC-CUS02-002-P01/J01: the end from the menu', () => {
+describe('TC-CUS02-002-P01 and TC-CUS02-002-J01: the end from the menu', () => {
   it('P01 ends the session on the server, answers 204 with no body, clears both cookies and writes one audit entry', async () => {
     const res = await exit();
     expect(res.status).toBe(204);
@@ -107,7 +107,7 @@ describe('TC-CUS02-002-P01/J01: the end from the menu', () => {
   });
 });
 
-describe('TC-CUS02-002-P02/P03/J02/J03: the end from the notice and by the counter use the same call', () => {
+describe('TC-CUS02-002-P02, TC-CUS02-002-P03, TC-CUS02-002-J02 and TC-CUS02-002-J03: the end from the notice and by the counter use the same call', () => {
   it('P02 the notice exit and P03 the counter end are the same call: each ends the session of its token at once', async () => {
     expect((await exit('tok-s1')).status).toBe(204);
     expect((await exit('tok-s3')).status).toBe(204);
@@ -117,7 +117,7 @@ describe('TC-CUS02-002-P02/P03/J02/J03: the end from the notice and by the count
   });
 });
 
-describe('TC-CUS02-002-P04/J04: the end made again when the connection works again', () => {
+describe('TC-CUS02-002-P04 and TC-CUS02-002-J04: the end made again when the connection works again', () => {
   it('P04 the first call ends the session once; the retry has no second effect (no second audit, the screen sees ended)', async () => {
     const first = await exit('tok-s1', 'retry-key-00000001');
     const again = await exit('tok-s1', 'retry-key-00000001');
@@ -128,7 +128,7 @@ describe('TC-CUS02-002-P04/J04: the end made again when the connection works aga
   });
 });
 
-describe('TC-CUS02-002-P05/J05: the end touches no progress and only its own session', () => {
+describe('TC-CUS02-002-P05 and TC-CUS02-002-J05: the end touches no progress and only its own session', () => {
   it('P05 the end changes the session rows only: the other session of the same customer on another device stays active', async () => {
     await exit('tok-s1');
     expect(await statusOf('s2')).toBe('active');

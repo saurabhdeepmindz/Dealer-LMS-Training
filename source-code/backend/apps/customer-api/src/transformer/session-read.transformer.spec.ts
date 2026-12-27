@@ -18,33 +18,33 @@ import type { SessionReadView } from './session-read.transformer.js';
 const read: SessionReadView = { customerId: 'C-0001', name: 'Asha', language: 'hi', idleSeconds: 90, noticeSeconds: 20, expiresAt: '2026-12-27T18:00:00.000Z', deviceKind: 'kiosk' };
 
 describe('SessionReadTransformer.toResponse', () => {
-  it('S03 answers 200 {data:{customerId, name, language, idleSeconds, noticeSeconds, expiresAt, deviceKind}} and nothing else', () => {
+  it('TC-CUS02-001-S03 answers 200 {data:{customerId, name, language, idleSeconds, noticeSeconds, expiresAt, deviceKind}} and nothing else', () => {
     const out = new SessionReadTransformer().toResponse(read);
     expect(out).toEqual({ data: read });
     expect(Object.keys(out.data)).toEqual(['customerId', 'name', 'language', 'idleSeconds', 'noticeSeconds', 'expiresAt', 'deviceKind']);
   });
 
-  it('S03 carries the name and never a mobile number, in any spelling, even when the input holds one', () => {
+  it('TC-CUS02-001-S03 carries the name and never a mobile number, in any spelling, even when the input holds one', () => {
     const dirty = { ...read, mobile: '9876543210', mobileNumber: '9876543210', phone: '9876543210', mobile_encrypted: 'k.iv.m', mobile_hash: 'h' } as unknown as SessionReadView;
     const text = JSON.stringify(new SessionReadTransformer().toResponse(dirty));
     expect(text).toContain('Asha');
     expect(text).not.toMatch(/9876543210|mobile|phone|k\.iv|"h"/i);
   });
 
-  it('S03 leaves out every secret and every other field of the input: tokens, ids, tenant, refresh hash', () => {
+  it('TC-CUS02-001-S03 leaves out every secret and every other field of the input: tokens, ids, tenant, refresh hash', () => {
     const dirty = { ...read, token: 'secret-token', accessToken: 'at-1', refreshToken: 'rt-1', id: 'cu1', tenant_id: 't1', refresh_hash: 'abc', password: 'pw-1' } as unknown as SessionReadView;
     const text = JSON.stringify(new SessionReadTransformer().toResponse(dirty));
     expect(text).not.toMatch(/secret-token|at-1|rt-1|cu1|t1|abc|pw-1/);
   });
 
-  it('S03 refuses a result that is not shaped as the contract says, so a stored value is never copied as it is', () => {
+  it('TC-CUS02-001-S03 refuses a result that is not shaped as the contract says, so a stored value is never copied as it is', () => {
     const t = new SessionReadTransformer();
     for (const bad of [undefined, {}, { ...read, customerId: '' }, { ...read, name: 7 }, { ...read, language: 'fr' }, { ...read, idleSeconds: '90' }, { ...read, noticeSeconds: 0 }, { ...read, expiresAt: 'tomorrow' }, { ...read, deviceKind: 'tablet' }]) {
       expect(() => t.toResponse(bad as never)).toThrow();
     }
   });
 
-  it('S03 a name with markup is passed as plain text, unchanged, for the screen to encode', () => {
+  it('TC-CUS02-001-S03 a name with markup is passed as plain text, unchanged, for the screen to encode', () => {
     const out = new SessionReadTransformer().toResponse({ ...read, name: '<b>Asha</b>' });
     expect(out.data.name).toBe('<b>Asha</b>');
   });

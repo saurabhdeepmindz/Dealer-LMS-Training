@@ -1,6 +1,6 @@
 # Release R5
 
-**Version 0.1** · 27 Dec 2026 · Draft, sprint S09 in build · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 27 Dec 2026 · Draft, sprint S09 built, S10 not planned yet · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -10,7 +10,7 @@ R5 builds the session part of the second customer epic, EPIC-CUS-02 (session, me
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S09 | US-CUS02-001, US-CUS02-002, US-CUS02-003, US-CUS02-004 | EPIC-CUS-02 | 27 | in build (`sprints/S09/PRD.md`, `TASKS.md`: 29 tasks, `DECISIONS-LOG.md`) |
+| S09 | US-CUS02-001, US-CUS02-002, US-CUS02-003, US-CUS02-004 | EPIC-CUS-02 | 27 | built and closed 27 Dec 2026 (`sprints/S09/PRD.md`, `TASKS.md`: 29 tasks, `DECISIONS-LOG.md`, `test-results/summary.md`) |
 | S10 | US-CUS02-005, US-CUS02-006, US-CUS02-009, US-CUS02-010, US-CUS02-011 | EPIC-CUS-02 | 24 (plan) | not planned yet; its `/prd` run comes after S09 passes the owner's checks |
 
 ## 2. Stories, sub-tasks and sprint
@@ -35,10 +35,10 @@ R5 has three screens (S10). The client UAT week follows S10. Date: to be set at 
 
 | Check | Result | Run date |
 |---|---|---|
-| Baseline of S09 | to be filled when Task 0 of S09 runs (`sprints/S09/test-results/regression/<date>_baseline/`) | |
-| Closing regression of S09 | to be filled at the close of S09 | |
+| Baseline of S09 | 281 files, 2150 back-end tests, 1 e2e, 51 files and 568 front-end tests pass; structure check pass (one allow-list entry); audit 0; tsc 0 errors both (`sprints/S09/test-results/regression/2026-12-27_baseline/`) | 27 Dec 2026 |
+| Closing regression of S09 | 308 files, 2351 back-end tests pass (201 new, 0 skipped, all 2148 baseline names present); e2e 1 pass; 51 files, 568 front-end tests pass; structure check pass (both, allow-list empty); audit 0; tsc 0 errors (both); Semgrep, a real database, a browser not run (`sprints/S09/test-results/regression/2026-12-27_closing/`) | 27 Dec 2026 |
 | Release regression (all earlier releases and the sprints of R5) | blank until the release closes (S10) | |
-| Security (`S`) tests of R5 | S09 adds 14 (001: 3, 002: 4, 003: 3, 004: 4); 100 carried forward | |
+| Security (`S`) tests of R5 | S09 adds 14 (001: 3, 002: 4, 003: 3, 004: 4), all pass; 100 carried forward; 114 in the project (`sprints/S09/test-results/security/s-tests.log`) | 27 Dec 2026 |
 | UX fidelity | not applicable in S09 (no screen); S10 adds the line | |
 
 ## 5. Go / no-go

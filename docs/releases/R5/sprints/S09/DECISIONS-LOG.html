@@ -58,5 +58,70 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>The test counts in the plan (259 carried forward) are story-level case ids; the real figures that must stay green are 2150 backend, 1 e2e and 568 front-end tests, compared by name</td>
 <td>As in S07 and S08</td>
 </tr>
+<tr>
+<td>1 to 3</td>
+<td>The device kind (LLD open point P-1: a <code>device_kind</code> column on the session) is not added to the session table. <code>SessionDeviceKinds.kindOf</code> is an optional dependency of the reader, the guard and the refresher; without it every session is treated as a kiosk. The tenant phone times are an optional <code>phone</code> block of <code>SessionTimes</code> in <code>TenantSettingsPort</code> (not a device-kind parameter). OWNER: decide where the device kind is stored (session column or from the sign-in) before phone times can differ in real use</td>
+<td>The LLD leaves P-1 open; adding a column to a table of another epic is not the smallest choice. Behaviour is the same as on the kiosk until the owner decides</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>CustomerIdleGuard</code> must be registered before <code>SessionGuard</code> in the global guard list, because <code>SessionService.validate</code> records the use of the session (last seen) and would hide the quiet time. The Nest module wiring is not part of S09, so this order is recorded here and tested in the guard spec (S01)</td>
+<td>Order matters for the idle rule; the wiring comes with the module sprint</td>
+</tr>
+<tr>
+<td>10</td>
+<td>The idle sweep ends a session with the longest limit of the two device kinds of the tenant, so a phone session is never ended early by the sweep; the exact limit is decided by the guard and the refresher on the next call</td>
+<td>Safe side: the sweep may end a kiosk session a little later than the guard, never a phone session too early</td>
+</tr>
+<tr>
+<td>11</td>
+<td>API-AUTH-04 (token renewal) is a signed-in route: <code>RouteGuard</code> needs the access token and the tenant comes from the verified caller; the refresh value is read from the <code>refresh</code> cookie; the right is the suggested name <code>customer.session.refresh</code>; the answer is 204 with the new cookies, not stored, 30 calls a minute. OWNER: the contract names the refresh cookie as its security, and the screen client renews on a 401 after the access token expired, but the public-route list has no line for it and no tenant source for a public renewal; the list has a spec that pins the five CUS-01 lines, so no line was added. Decide whether renewal after the access token expired needs a public line with a tenant source (for example the tenant in the refresh value)</td>
+<td>Smallest choice that keeps the platform guards: renewal works inside the notice time, while the access token is still valid</td>
+</tr>
+<tr>
+<td>12, 13, 26</td>
+<td>Permission names are suggestions, as in S06 and S07: <code>customer.session.read</code>, <code>customer.session.end</code>, <code>customer.session.refresh</code>, <code>customer.progress.read</code>. They must be given to the customer role when the tenant roles are seeded</td>
+<td>The role names of the customer are not in the contract</td>
+</tr>
+<tr>
+<td>12</td>
+<td>The platform writes no security-log entry for a call with no or a bad token (401: nobody is known to write it for); it writes a refusal entry for a known caller without the right (403). The S02 test asserts the 401 and the 403 entry. Criterion AC-SEC-CUS-02-X-01 says an entry is written "without a valid session": the 401 case has no entry by platform design (RouteGuard comment). OWNER: confirm this reading or ask the platform epic for a 401 entry</td>
+<td>Platform behaviour, not changed in this epic</td>
+</tr>
+<tr>
+<td>13</td>
+<td>A repeat of Exit session with the same Idempotency-Key finds the session already revoked, so the guard refuses it 401 before the interceptor can replay; there is no second effect and no second audit entry (S02). The screen shows the ended result for 204 and for 401. A key shorter than 16 characters is refused 400 by the idempotency interceptor (the contract lists 400)</td>
+<td>Guards run before interceptors in Nest; the end is already safe to repeat</td>
+</tr>
+<tr>
+<td>13</td>
+<td>The session end looks up the session family with <code>SessionRepository.findById</code> in the controller and ends that family only, so another device of the same customer stays signed in (S03). The end never touches progress</td>
+<td>The criterion says "a session that has ended on one device"</td>
+</tr>
+<tr>
+<td>14</td>
+<td>The end-of-session journey (S04) uses the real guards, session service, token rotation, session end, cookie writers, idle guard, refresh and end controllers; the session read uses a stub reader (the real reader needs the customer table and the field cipher). The log of the run is every request line, the audit entries and the customer session service log, passed through <code>LogMasker.maskLine</code>; the name stays visible in a masked log by the platform decision TC-PLT01-011-S01, so the scan checks that the run never writes the name at all. It fails when the revoke or the masking is taken out</td>
+<td>Smallest honest walk without a browser; the screens belong to S10</td>
+</tr>
+<tr>
+<td>17 to 22</td>
+<td>The three ports of story 004 had no field list in the LLD. Chosen: <code>StageStatePort.statesFor({tenantId, customerId, steps})</code> gives percent, counts, stages (id, name, state, done and total) and the next step; <code>refresh({tenantId, customerId, lessonId})</code> gives the stage and its state; <code>ResultsPort.scoresFor/rewardsFor({tenantId, customerId})</code>; <code>CertificateStatePort.isEarned({tenantId, customerId})</code> gives a plain yes or no. Each port file also exports a guard function that checks what the owner epic gives back (extra fields refused), and the progress service refuses any wrong shape, so a broken owner class never reaches the customer. The stand-ins hold a simple stage rule (a stage is done when all its lessons are done, open when it is the first or the one before is done); the real rules belong to EPIC-CUS-03</td>
+<td>The contract test of a port is the guard test plus the stand-in test; the owner epics must pass the same guards</td>
+</tr>
+<tr>
+<td>15</td>
+<td>The progress table uses <code>uuid</code> for <code>customer_id</code> and <code>lesson_id</code>, a unique key on tenant, customer and lesson, an index on tenant and saved time for the retention job, and <code>CHECK</code> rules on state and tip index. Encryption at rest is storage level (EncryptionBaseline), not a column rule. The run on a real test database is not done: the migration and the repository are tested as SQL text with a recording runner and in memory</td>
+<td>No database here; as in S03 to S06</td>
+</tr>
+<tr>
+<td>26</td>
+<td>The next step of the progress answer carries <code>tipIndex</code> as well as <code>lessonId</code> and <code>stageId</code> (the LLD suggested shape has the first two only), so the screen can resume at the tip reached. Stage entries carry <code>stageId</code>, <code>state</code> and <code>percent</code> (counts and the stage name stay inside). OWNER: confirm the shape when the contract file is finalised (the contract file gives the body as a generic envelope)</td>
+<td>The contract file does not fix the fields; the extra field is small and needed for J03</td>
+</tr>
+<tr>
+<td>28</td>
+<td>The first closing run showed 28 failures in three specs that read <code>settings.example.env</code> (every message <code>APP_ENV invalid</code>); the same specs passed alone and in the three following full runs with no code change, and the file has Unix line ends. The cause is not found (the first run was the only one made right after the commit of Task 27). The log of that run is kept in <code>regression/2026-12-27_closing-first-run/</code>. OWNER or next sprint: watch for a repeat; if it comes back, look at specs that read shared files while others run in parallel</td>
+<td>Reported, not hidden; the counted closing run is the clean one</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

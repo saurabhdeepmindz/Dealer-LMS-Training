@@ -25,7 +25,7 @@ const read: ProgressView = {
 };
 
 describe('ProgressTransformer.toResponse', () => {
-  it('S04 answers {data} with the counts, the stages with state and percent, the next step, scores, rewards and certificate flag', () => {
+  it('TC-CUS02-004-S04 answers {data} with the counts, the stages with state and percent, the next step, scores, rewards and certificate flag', () => {
     const out = new ProgressTransformer().toResponse(read);
     expect(out).toEqual({
       data: {
@@ -39,13 +39,13 @@ describe('ProgressTransformer.toResponse', () => {
     });
   });
 
-  it('S04 gives next null when everything is done, and an empty stage list with percent 0', () => {
+  it('TC-CUS02-004-S04 gives next null when everything is done, and an empty stage list with percent 0', () => {
     const out = new ProgressTransformer().toResponse({ ...read, next: null, stages: [{ stageId: 's', name: 'n', state: 'locked', lessonsDone: 0, lessonsTotal: 0 }] });
     expect(out.data.next).toBeNull();
     expect(out.data.stages).toEqual([{ stageId: 's', state: 'locked', percent: 0 }]);
   });
 
-  it('S04 leaves out every secret and personal field of the input, at the top and inside stages, scores and rewards', () => {
+  it('TC-CUS02-004-S04 leaves out every secret and personal field of the input, at the top and inside stages, scores and rewards', () => {
     const dirty = {
       ...read, mobile: '9876543210', token: 'secret-token', customer_id: 'cu1', tenant_id: 't1', id: 'p1',
       stages: read.stages.map((s) => ({ ...s, mobile: '9876543210', tenant_id: 't1' })),
@@ -58,7 +58,7 @@ describe('ProgressTransformer.toResponse', () => {
     expect(text).toContain('Basics done');
   });
 
-  it('S04 refuses a result that is not shaped as the contract says, so a stored value is never copied as it is', () => {
+  it('TC-CUS02-004-S04 refuses a result that is not shaped as the contract says, so a stored value is never copied as it is', () => {
     const t = new ProgressTransformer();
     for (const bad of [undefined, {}, { ...read, next: undefined, stages: [] , percent: 101 }, { ...read, percent: 101 }, { ...read, stages: 'x' }, { ...read, stages: [{ stageId: '', state: 'open', lessonsDone: 0, lessonsTotal: 1, name: '' }] }, { ...read, stages: [{ ...read.stages[0], state: 'finished' }] }, { ...read, scores: [{ stageId: 'a', score: 'x', outOf: 1 }] }, { ...read, certificateEarned: 'yes' }, { ...read, next: { lessonId: 'l' } }]) {
       expect(() => t.toResponse(bad as never)).toThrow();

@@ -70,7 +70,7 @@ describe('TC-CUS02-004-J01: progress, scores and rewards are held against the cu
   });
 });
 
-describe('TC-CUS02-004-J02 / J03: the same progress on any device and after an exit', () => {
+describe('TC-CUS02-004-J02 and TC-CUS02-004-J03: the same progress on any device and after an exit', () => {
   it('J02 a second read (the second device) returns exactly the same progress, scores and rewards', async () => {
     const { service } = await setup();
     expect(await service.read({ customerId: 'c1' })).toEqual(await service.read({ customerId: 'c1' }));
