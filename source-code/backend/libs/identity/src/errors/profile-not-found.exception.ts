@@ -3,21 +3,30 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/profile-not-found.exception.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-006-BE-05
  * @story US-CUS01-006
  * @contract API-AUTH-10
  * @slice 6  @action new  @kind exception
  */
 
+import { BaseException } from '@libs/common';
+
 /**
- * Class RTM: ST-CUS01-006-BE-05 | US-CUS01-006 | API-AUTH-10 | criteria none of its own (platform controls apply)
- * @class ProfileNotFoundException
- * In plain words: A named refusal. The platform error filter turns it into the standard error body; the message holds no personal data.
- * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * ProfileNotFoundException: standard refusal 404 with code PROFILE_NOT_FOUND. A named refusal; the fixed message holds no name, number or code value.
+ * In plain words: The profile of the signed-in customer was not found.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-006 | workflow none | frd FR-011.1 | contract API-AUTH-10 | subtask ST-CUS01-006-BE-05
+ * @story    US-CUS01-006
+ * @subtask  ST-CUS01-006-BE-05
+ * @contract API-AUTH-10
+ * @dependencies none (framework only)
  */
-export class ProfileNotFoundException {
-  // TODO: LLD says: (404 standard error)
-  // TODO: Carry the error code and a safe message; no name, number or code value in the message.
+export class ProfileNotFoundException extends BaseException {
+  static readonly CODE = 'PROFILE_NOT_FOUND';
+  static readonly MESSAGE = 'The profile was not found.';
+
+  constructor(cause?: unknown) {
+    super(ProfileNotFoundException.CODE, ProfileNotFoundException.MESSAGE, 404, [], cause);
+  }
 }

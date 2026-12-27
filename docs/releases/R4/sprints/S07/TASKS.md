@@ -15,12 +15,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S07 holds no spec; `tsc` shows errors only in the copied skeletons.
   - Completed: 2026-12-27 - npm test 276 files / 2117 tests, npm run test:e2e 1 test, front end 72 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped, tsc 0 errors; equals the S06 closing run; saved in test-results/regression/2026-12-27_baseline/
 
-- [ ] Task 1: Build ProfileNotFoundException in profile-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-05]
+- [x] Task 1: Build ProfileNotFoundException in profile-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-05]
   - Story / criterion: US-CUS01-006 / supporting (no criterion of its own)
   - Tests first: unit test profile-not-found.exception.spec.ts beside the class (standard 404 body, fixed message, no personal data, cause not in the body)
   - Files: source-code/backend/libs/identity/src/errors/profile-not-found.exception.ts; spec source-code/backend/libs/identity/src/errors/profile-not-found.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/profile-not-found.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ProfileNotFoundException built: standard 404 PROFILE_NOT_FOUND, fixed message, cause kept for the log only (3 tests); red run first in jest/task1-profile-not-found-exception-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build CustomerProfileService in customer-profile.service.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-04]
   - Story / criterion: US-CUS01-006 / AC-US-CUS01-006-01

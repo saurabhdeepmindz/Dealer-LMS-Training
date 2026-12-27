@@ -64,6 +64,7 @@ export type { ConsentChoiceText, ConsentNoticeRow } from './models/consent-notic
 export { CONSENT_CHOICES, ConsentRecord } from './models/consent-record.model.js';
 export type { ConsentChoiceKey, ConsentRecordRow } from './models/consent-record.model.js';
 export { NoticeNotFoundException } from './errors/notice-not-found.exception.js';
+export { ProfileNotFoundException } from './errors/profile-not-found.exception.js';
 export { ConsentChoicePolicy } from './policies/consent-choice.policy.js';
 export { ConsentNoticeRepository, DatabaseConsentNoticeRepository, InMemoryConsentNoticeRepository } from './repositories/consent-notice/index.js';
 export { ConsentRecordRepository, DatabaseConsentRecordRepository, InMemoryConsentRecordRepository } from './repositories/consent-record/index.js';
