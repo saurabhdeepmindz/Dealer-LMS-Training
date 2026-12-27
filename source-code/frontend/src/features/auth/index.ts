@@ -21,6 +21,7 @@ export { WelcomePage } from '@/features/auth/components/WelcomePage';
 export { RegisterPage } from '@/features/auth/components/RegisterPage';
 export { ConsentPage } from '@/features/auth/components/ConsentPage';
 export { CodePage } from '@/features/auth/components/CodePage';
+export { SessionEndedPage } from '@/features/auth/components/SessionEndedPage';
 export { ConsentApi } from '@/features/auth/services/consent.service';
 export { ProfileApi } from '@/features/auth/services/profile.service';
 export type { Language, EntryAnswer, ConsentNotice, ConsentValues, SignedInAnswer, RegisterAnswer, CodeRequestAnswer } from '@/features/auth/types/auth.types';

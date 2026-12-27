@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  pseudo
+ * @status  built
  */
-export { SessionEndedPage } from './SessionEndedPage';
+export { SessionEndedPage, SessionEndedView, SessionEndedController } from './SessionEndedPage';
+export type { SessionEndedPageProps, SessionEndedViewProps, Opened, EndedParts } from './SessionEndedPage';
