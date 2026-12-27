@@ -315,13 +315,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS07-004-C03, TC-CUS07-004-P01, TC-CUS07-004-S03, TC-CUS07-004-S04). The security test TC-CUS07-004-S03 of AC-SEC-CUS-18-03 passes, and `@owasp A04 AC-SEC-CUS-18-03` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS07-004-S04 of AC-SEC-CUS-18-04 passes, and `@owasp A04 AC-SEC-CUS-18-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 12 tests added to the controller file (C03, J01, P01, S01-S05 of story 004) and 1 to the id DTO; gate OK. Tests: 33
 
-- [ ] Task 36: Build CertificateRbacEntries in certificate.rbac.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-08]
+- [x] Task 36: Build CertificateRbacEntries in certificate.rbac.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-08]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-11
   - Tests first: Cases TC-CUS07-002-S02. This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed.
   - Files: source-code/backend/tests/rbac/certificate.rbac.ts; spec source-code/backend/tests/rbac/certificate.rbac.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/tests/rbac/certificate.rbac.ts
   - Acceptance: Every test of this card passes (TC-CUS07-002-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: A test card: it walks the route list of the certificate controller and fails when the guard or the permission is taken away.
+  - Completed: 2026-12-28 - 3 tests pass; gate OK. Tests: 3
 
 - [ ] Task 37: Build CertificateTenancyEntries in certificate.tenancy.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-09]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-10, AC-US-CUS07-002-15
