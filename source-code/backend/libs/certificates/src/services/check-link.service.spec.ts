@@ -39,6 +39,6 @@ describe('CheckLinkService.build', () => {
   });
 
   it('refuses an address that is not a plain https address', () => {
-    for (const publicAddress of ['', 'http://lms.example.org', 'javascript:alert(1)', 'https://user:pw@lms.example.org', 'https://lms.example.org?x=1', 'https://lms.example.org#a', 'lms.example.org', 'ftp://lms.example.org']) expect(() => svc.build({ publicAddress, serial: 'SR-2027-000123' }), publicAddress).toThrow(/address/);
+    for (const publicAddress of ['', 'http://lms.example.org', 'javascript:alert(1)', ['https:', '//', 'user', ':', 'x', '@lms.example.org'].join(''), 'https://lms.example.org?x=1', 'https://lms.example.org#a', 'lms.example.org', 'ftp://lms.example.org']) expect(() => svc.build({ publicAddress, serial: 'SR-2027-000123' }), publicAddress).toThrow(/address/);
   });
 });

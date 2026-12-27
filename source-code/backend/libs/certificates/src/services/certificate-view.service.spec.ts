@@ -46,7 +46,7 @@ const make = async (tenant = 't1') => {
 };
 
 describe('CertificateViewService.current', () => {
-  it('gives the certificate with name, wording, logo, holder, dealer, date, serial and check link (TC-CUS07-002-J01, J02, J03, J07)', async () => {
+  it('gives the certificate with name, wording, logo, holder, dealer, date, serial and check link (TC-CUS07-002-J01, J02, J03, J07, P01, P02, P03, P07)', async () => {
     const { svc, certificates, designs, files } = await make();
     await certificates.insert('t1', row());
     designs.seed('t1', { wording: 'Well done', logo: 'logo-1' });
@@ -73,7 +73,7 @@ describe('CertificateViewService.current', () => {
     expect(await certificates.findCurrent('t1', 'c1')).toBeUndefined();
   });
 
-  it('shows a changed tenant name at once while the serial and signed code stay as issued (TC-CUS07-002-J08)', async () => {
+  it('shows a changed tenant name at once while the serial and signed code stay as issued (TC-CUS07-002-J08, P08)', async () => {
     const { svc, certificates, designs } = await make();
     const stored = await certificates.insert('t1', row());
     designs.seed('t1', { certificateName: 'Road Safety Pass' });
@@ -84,7 +84,7 @@ describe('CertificateViewService.current', () => {
     expect(v.certificate.signedCode).toBe(stored.signed_code);
   });
 
-  it('uses the name Safety Ready certificate when the tenant set none (TC-CUS07-002-J09)', async () => {
+  it('uses the name Safety Ready certificate when the tenant set none (TC-CUS07-002-J09, P09)', async () => {
     const { svc, certificates } = await make();
     await certificates.insert('t1', row());
     const v = await svc.current({ customerId: 'c1' });
@@ -92,7 +92,7 @@ describe('CertificateViewService.current', () => {
     expect(v.certificate.certificateName).toBe('Safety Ready certificate');
   });
 
-  it('never gives another customer or another tenant certificate (TC-CUS07-002-P01, S06)', async () => {
+  it('never gives another customer or another tenant certificate (TC-CUS07-002-S06)', async () => {
     const { svc, certificates } = await make('t2');
     await certificates.insert('t1', row());
     expect((await svc.current({ customerId: 'c1' })).state).toBe('not_earned');
@@ -101,7 +101,7 @@ describe('CertificateViewService.current', () => {
     expect((await same.svc.current({ customerId: 'c2' })).state).toBe('not_earned');
   });
 
-  it('reads no certificate id from the call (TC-CUS07-002-P02)', async () => {
+  it('reads no certificate id from the call (TC-CUS07-002-S01)', async () => {
     const { svc, certificates } = await make();
     await certificates.insert('t1', row({ id: 'mine' }));
     const v = await svc.current({ customerId: 'c1', certificateId: 'guess', tenantId: 't9' } as never);
@@ -109,12 +109,12 @@ describe('CertificateViewService.current', () => {
     expect(v.certificate.id).toBe('mine');
   });
 
-  it('refuses a call with no customer (TC-CUS07-002-P03)', async () => {
+  it('refuses a call with no customer (supporting)', async () => {
     const { svc } = await make();
     await expect(svc.current({ customerId: '' })).rejects.toThrow();
   });
 
-  it('holds no mobile number and no attempt in what it gives (TC-CUS07-002-P04)', async () => {
+  it('holds no mobile number and no attempt in what it gives (TC-CUS07-002-S03)', async () => {
     const { svc, certificates } = await make();
     await certificates.insert('t1', row());
     expect(JSON.stringify(await svc.current({ customerId: 'c1' }))).not.toMatch(/mobile|phone|attempt/i);

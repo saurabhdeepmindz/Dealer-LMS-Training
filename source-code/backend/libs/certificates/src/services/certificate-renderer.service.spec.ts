@@ -3,7 +3,7 @@
  * @module  Certificates
  * @story   US-CUS07-011
  * @subtask ST-CUS07-011-BE-03
- * @tc      TC-CUS07-011-S01
+ * @tc      TC-CUS07-011-P01, E01, S02
  * @ac      AC-SEC-CUS-07-X-07
  * @status  built
  * @since   2026-12-28
@@ -29,7 +29,7 @@ const make = () => {
 };
 
 describe('CertificateRenderer', () => {
-  it('makes the pdf in the language of the customer with the certificate fields as text', async () => {
+  it('makes the pdf in the language of the customer with the certificate fields as text (TC-CUS07-011-P01, E01)', async () => {
     const { r, port } = make();
     const out = await r.renderPdf(cert, design);
     expect(out.contentType).toBe('application/pdf');
@@ -38,7 +38,7 @@ describe('CertificateRenderer', () => {
     expect(port.calls[0]!.fields).toMatchObject({ holderName: 'Asha Kumari Rao', dealerName: 'North Motors', serial: 'SR-2027-000001', issuedOn: '2027-03-01', wording: 'Well done', logo: 'logo-1' });
   });
 
-  it('prints markup in the tenant name, logo or wording as plain text and never changes it into something that runs (TC-CUS07-011-S01)', async () => {
+  it('prints markup in the tenant name, logo or wording as plain text and never changes it into something that runs (TC-CUS07-011-S02)', async () => {
     const { r, port } = make();
     const evil = '<script>alert(1)</script><img src=x onerror=alert(2)>';
     await r.renderPdf(cert, { ...design, wording: evil, logo: evil, certificateName: evil });

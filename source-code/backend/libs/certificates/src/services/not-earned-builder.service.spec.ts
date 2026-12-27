@@ -24,7 +24,7 @@ const make = (open: string[], result?: string) => {
 };
 
 describe('NotEarnedBuilder.build', () => {
-  it('lists the three stages with their real state and what is missing (TC-CUS07-002-J05, TC-CUS07-002-J06)', async () => {
+  it('lists the three stages with their real state and what is missing (TC-CUS07-002-J05, J06, P05, P06)', async () => {
     const out = await make(['education', 'assessment']).build({ tenantId: 't1', customerId: 'c1' });
     expect(out.state).toBe('not_earned');
     expect(out.steps).toEqual([
@@ -35,23 +35,23 @@ describe('NotEarnedBuilder.build', () => {
     expect(out.missing).toEqual(['Education', 'Assessment']);
   });
 
-  it('shows the assessment open when all stages are done but the quiz was not passed (TC-CUS07-002-J04)', async () => {
+  it('shows the assessment open when all stages are done but the quiz was not passed (TC-CUS07-002-J04, P04)', async () => {
     const out = await make([], 'FAILED').build({ tenantId: 't1', customerId: 'c1' });
     expect(out.steps.map((s) => s.state)).toEqual(['done', 'done', 'open']);
     expect(out.missing).toEqual(['Assessment']);
   });
 
-  it('shows the assessment done when the quiz was passed (TC-CUS07-002-P04)', async () => {
+  it('shows the assessment done when the quiz was passed (supporting)', async () => {
     const out = await make(['awareness'], 'PASSED').build({ tenantId: 't1', customerId: 'c1' });
     expect(out.steps.map((s) => s.state)).toEqual(['open', 'done', 'done']);
   });
 
-  it('treats a customer with no quiz at all as all open for the assessment (TC-CUS07-002-P05)', async () => {
+  it('treats a customer with no quiz at all as all open for the assessment (supporting)', async () => {
     const out = await make([]).build({ tenantId: 't1', customerId: 'c1' });
     expect(out.steps[2]).toEqual({ name: 'Assessment', state: 'open' });
   });
 
-  it('refuses a call with no tenant or no customer, and gives the same shape every time (TC-CUS07-002-P06)', async () => {
+  it('refuses a call with no tenant or no customer, and gives the same shape every time (supporting)', async () => {
     const b = make([]);
     await expect(b.build({ tenantId: '', customerId: 'c1' })).rejects.toThrow();
     await expect(b.build({ tenantId: 't1', customerId: '' })).rejects.toThrow();

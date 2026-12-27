@@ -56,6 +56,7 @@ let files: InMemoryCertificateFileRepository;
 let addresses: InMemoryFileAddress;
 let stages: InMemoryStageCompletionReader;
 let bytes: InMemoryFileBytes;
+let designs: InMemoryTenantDesign;
 
 const build = async (): Promise<INestApplication> => {
   certificates = new InMemoryCertificateRepository();
@@ -63,6 +64,7 @@ const build = async (): Promise<INestApplication> => {
   addresses = new InMemoryFileAddress();
   stages = new InMemoryStageCompletionReader();
   bytes = new InMemoryFileBytes();
+  designs = new InMemoryTenantDesign();
   stages.seed('t2', 'c1', ['education']);
   stages.seed('t1', 'c2', ['education', 'assessment']);
   await certificates.insert('t1', ROW);
@@ -75,7 +77,7 @@ const build = async (): Promise<INestApplication> => {
   const verify = async (token: string) => { const w = WHO[token]; if (!w) throw new SessionExpiredException(); return { ...w, unitId: 'd1' }; };
   const routeGuard = new RouteGuard({ verify }, new PermissionResolver(rights), new PublicRouteList(PublicRoutes), { async recordRefusal(e) { refusals.push(e as never); } }, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 200 }), 'customer-api');
   const links = new CheckLinkService();
-  const designReader = new CertificateDesignReader(new InMemoryTenantDesign());
+  const designReader = new CertificateDesignReader(designs);
   const view = new CertificateViewService({
     tenant: tenantContext, certificates, files, design: designReader, links, publicAddress: 'https://lms.example.com',
     notEarned: new NotEarnedBuilder(stages, new InMemoryAttemptSummary()),
@@ -111,7 +113,7 @@ const current = (token: string | null = 'c1-token', url = CURRENT) => {
 };
 
 describe('TC-CUS07-002-C01: contract check of API-CRT-01', () => {
-  it('C01 GET /api/customer/v1/certificates/current answers 200 {data:{state: ISSUED, certificate:{...}}} for a customer with a certificate', async () => {
+  it('C01 GET /api/customer/v1/certificates/current answers 200 {data:{state: ISSUED, certificate:{...}}} for a customer with a certificate (TC-CUS07-002-P01, P02, P03, P07, P09)', async () => {
     const res = await current();
     expect(res.status).toBe(200);
     expect(Object.keys(res.body)).toEqual(['data']);
@@ -119,11 +121,16 @@ describe('TC-CUS07-002-C01: contract check of API-CRT-01', () => {
     expect(Object.keys(res.body.data.certificate).sort()).toEqual(['certificateId', 'certificateName', 'checkLink', 'dealerName', 'holderName', 'issuedOn', 'issuer', 'language', 'logo', 'pdfState', 'programme', 'serial']);
     expect(res.body.data.certificate).toMatchObject({ certificateId: ROW.id, serial: 'SR-2027-000001', holderName: 'Asha Kumari Rao', programme: 'Safety Ready certificate', pdfState: 'PREPARING', checkLink: 'https://lms.example.com/check?serial=SR-2027-000001' });
   });
-  it('C01 a customer who has not earned it gets 200 {data:{state: NOT_EARNED, missing:[{stage, state}]}} and no certificate is made', async () => {
+  it('C01 a customer who has not earned it gets 200 {data:{state: NOT_EARNED, missing:[{stage, state}]}} and no certificate is made (TC-CUS07-002-P04, P05, P06)', async () => {
     const res = await current('c2-token');
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ data: { state: 'NOT_EARNED', missing: [{ stage: 'Awareness', state: 'done' }, { stage: 'Education', state: 'open' }, { stage: 'Assessment', state: 'open' }] } });
     expect(await certificates.findCurrent('t1', 'c2')).toBeUndefined();
+  });
+  it('C01 a change of the tenant name shows at once and the serial stays as issued (TC-CUS07-002-P08)', async () => {
+    designs.seed('t1', { certificateName: 'Road Safety Pass' });
+    const res = await current();
+    expect(res.body.data.certificate).toMatchObject({ certificateName: 'Road Safety Pass', programme: 'Road Safety Pass', serial: 'SR-2027-000001' });
   });
   it('C01 the statuses of the contract: 401 without a session, 403 without the right', async () => {
     const statuses = [(await current(null)).status, (await current('norights-token')).status, (await current()).status];
@@ -312,7 +319,7 @@ describe('TC-CUS07-004-S01 to S05: share is only for the owner and shows little'
     expect(body).not.toMatch(/North Motors|Kumari|Asha Kumari Rao|mobile|phone|token|session/i);
     expect(body).toContain('Asha R.');
   });
-  it('S03 the same Idempotency-Key sent twice gives the same answer and writes one audit entry', async () => {
+  it('S03 (TC-CUS07-004-S03) the same Idempotency-Key sent twice gives the same answer and writes one audit entry', async () => {
     const key = 'share-same-key-0001';
     const a = await share('c1-token', ROW.id, key);
     const b = await share('c1-token', ROW.id, key);
@@ -320,7 +327,7 @@ describe('TC-CUS07-004-S01 to S05: share is only for the owner and shows little'
     expect(b.headers['idempotent-replay']).toBe('true');
     expect(audit.filter((e) => e.what === 'certificate.share')).toHaveLength(1);
   });
-  it('S04 more than 30 share calls in a minute are refused with the standard too-many-requests error', async () => {
+  it('S04 (TC-CUS07-004-S04) more than 30 share calls in a minute are refused with the standard too-many-requests error', async () => {
     const codes: number[] = [];
     for (let i = 0; i < 31; i++) codes.push((await share()).status);
     expect(codes.slice(0, 30).every((c) => c === 200)).toBe(true);

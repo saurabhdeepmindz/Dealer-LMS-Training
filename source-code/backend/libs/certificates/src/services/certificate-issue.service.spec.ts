@@ -3,7 +3,7 @@
  * @module  Certificates
  * @story   US-CUS07-001
  * @subtask ST-CUS07-001-BE-13
- * @tc      TC-CUS07-001-J01 to J07, P01 to P07, S03, S04, S05
+ * @tc      TC-CUS07-001-J01 to J07, P01 to P07, S01, S03, S04, S05
  * @ac      AC-US-CUS07-001-01, AC-SEC-CUS-07-X-01, AC-SEC-CUS-07-X-03, AC-SEC-CUS-07-X-04, AC-SEC-CUS-07-X-05
  * @status  built
  * @since   2026-12-28
@@ -66,7 +66,7 @@ const build = () => {
 };
 
 describe('CertificateIssueService.issueIfEligible', () => {
-  it('issues one certificate with serial, signed code and holder facts when the customer passed and no stage is open (TC-CUS07-001-J01)', async () => {
+  it('issues one certificate with serial, signed code and holder facts when the customer passed and no stage is open (TC-CUS07-001-J01, J02, P01, P02)', async () => {
     const { svc } = build();
     const c = await svc.issueIfEligible({ customerId: 'c1' });
     expect(c?.status).toBe('issued');
@@ -78,7 +78,7 @@ describe('CertificateIssueService.issueIfEligible', () => {
     expect(c?.signed_code).toMatch(/^[0-9]+\.[0-9a-f]{64}$/);
   });
 
-  it('gives the same certificate unchanged on a second call, with no second serial (TC-CUS07-001-J02)', async () => {
+  it('gives the same certificate unchanged on a second call, with no second serial (TC-CUS07-001-J05, P05)', async () => {
     const { svc } = build();
     const a = await svc.issueIfEligible({ customerId: 'c1' });
     const b = await svc.issueIfEligible({ customerId: 'c1' });
@@ -86,21 +86,21 @@ describe('CertificateIssueService.issueIfEligible', () => {
     expect(b?.serial).toBe(a?.serial);
   });
 
-  it('gives nothing when the customer has not passed or there is no attempt (TC-CUS07-001-J03)', async () => {
+  it('gives nothing when the customer has not passed or there is no attempt (TC-CUS07-001-J04, P04)', async () => {
     const { svc, deps } = build();
     (deps.summary as InMemoryAttemptSummary).seed('t1', 'c1', { attemptId: 'a1', result: 'FAILED' });
     expect(await svc.issueIfEligible({ customerId: 'c1' })).toBeUndefined();
     expect(await svc.issueIfEligible({ customerId: 'nobody' })).toBeUndefined();
   });
 
-  it('gives nothing while a stage is still open (TC-CUS07-001-J04)', async () => {
+  it('gives nothing while a stage is still open (TC-CUS07-001-J03, P03)', async () => {
     const { svc, deps } = build();
     (deps.stages as InMemoryStageCompletionReader).seed('t1', 'c1', ['stage-3']);
     expect(await svc.issueIfEligible({ customerId: 'c1' })).toBeUndefined();
     expect(await svc.currentFor('c1')).toBeUndefined();
   });
 
-  it('makes the pdf and the share image pending and queues one render message (TC-CUS07-001-J05)', async () => {
+  it('makes the pdf and the share image pending and queues one render message', async () => {
     const { svc, deps, outbox } = build();
     const c = await svc.issueIfEligible({ customerId: 'c1' });
     expect((await deps.files.find('t1', c!.id, 'pdf'))?.state).toBe('pending');
@@ -108,7 +108,7 @@ describe('CertificateIssueService.issueIfEligible', () => {
     expect(outbox).toEqual([{ effect: 'certificate.render', payload: { certificateId: c!.id } }]);
   });
 
-  it('gives a signed code that verifies as it is and fails when one character changes (TC-CUS07-001-J06)', async () => {
+  it('gives a signed code that verifies as it is and fails when one character changes (TC-CUS07-001-J06, P06)', async () => {
     const { svc } = build();
     const c = (await svc.issueIfEligible({ customerId: 'c1' }))!;
     expect(await svc.verify(c)).toBe(true);
@@ -118,7 +118,7 @@ describe('CertificateIssueService.issueIfEligible', () => {
     expect(await svc.verify({ ...c, signed_code: 'garbage' } as never)).toBe(false);
   });
 
-  it('currentFor gives the certificate of the customer or nothing (TC-CUS07-001-J07)', async () => {
+  it('currentFor gives the certificate of the customer or nothing', async () => {
     const { svc } = build();
     expect(await svc.currentFor('c1')).toBeUndefined();
     const c = await svc.issueIfEligible({ customerId: 'c1' });
@@ -128,14 +128,14 @@ describe('CertificateIssueService.issueIfEligible', () => {
 });
 
 describe('CertificateIssueService under load and failure', () => {
-  it('two passes at the same moment make only one certificate and one serial is used for it (TC-CUS07-001-P01)', async () => {
+  it('two passes at the same moment make only one certificate and one serial is used for it (TC-CUS07-001-S01)', async () => {
     const { svc } = build();
     const [a, b] = await Promise.all([svc.issueIfEligible({ customerId: 'c1' }), svc.issueIfEligible({ customerId: 'c1' })]);
     expect(a?.id).toBe(b?.id);
     expect(a?.serial).toBe(b?.serial);
   });
 
-  it('many customers each get their own serial, none twice (TC-CUS07-001-P02)', async () => {
+  it('many customers each get their own serial, none twice (TC-CUS07-001-J07, P07)', async () => {
     const { svc, deps } = build();
     for (let i = 0; i < 20; i++) {
       (deps.summary as InMemoryAttemptSummary).seed('t1', `x${i}`, { attemptId: `a${i}`, result: 'PASSED' });
@@ -145,7 +145,7 @@ describe('CertificateIssueService under load and failure', () => {
     expect(new Set(got.map((c) => c?.serial)).size).toBe(20);
   });
 
-  it('a failing step throws the named failure and the transaction is rolled back (TC-CUS07-001-P03, TC-CUS07-001-S03)', async () => {
+  it('a failing step throws the named failure and the transaction is rolled back (TC-CUS07-001-S03)', async () => {
     const { svc, deps, tx } = build();
     deps.outbox.add = async () => { throw new Error('queue down'); };
     const err = await svc.issueIfEligible({ customerId: 'c1' }).catch((e) => e);
@@ -154,7 +154,7 @@ describe('CertificateIssueService under load and failure', () => {
     expect(tx.rolledBack).toBe(1);
   });
 
-  it('each step failing gives the same named failure (TC-CUS07-001-P04)', async () => {
+  it('each step failing gives the same named failure', async () => {
     for (const step of ['summary', 'stages', 'customers', 'audit', 'signer'] as const) {
       const { svc, deps } = build();
       const d = deps as unknown as Record<string, Record<string, unknown>>;
@@ -164,14 +164,14 @@ describe('CertificateIssueService under load and failure', () => {
     }
   });
 
-  it('a transition that is not allowed stops the issue with the named failure (TC-CUS07-001-P05)', async () => {
+  it('a transition that is not allowed stops the issue with the named failure', async () => {
     const { svc, deps } = build();
     (deps as { transitions: unknown }).transitions = new CertificateTransitions({ assertAllowed: () => { throw new Error('409'); } });
     const again = new CertificateIssueService(deps);
     await expect(again.issueIfEligible({ customerId: 'c1' })).rejects.toBeInstanceOf(CertificateIssueFailedException);
   });
 
-  it('joins the caller transaction and uses the tenant of the session, not a call field (TC-CUS07-001-P06)', async () => {
+  it('joins the caller transaction and uses the tenant of the session, not a call field', async () => {
     const { svc, deps, tx } = build();
     const c = await svc.issueIfEligible({ customerId: 'c1', tenantId: 't-evil' } as never);
     expect(c?.tenant_id).toBe('t1');
@@ -179,7 +179,7 @@ describe('CertificateIssueService under load and failure', () => {
     expect(await deps.certificates.findCurrent('t-evil', 'c1')).toBeUndefined();
   });
 
-  it('refuses a call with no customer (TC-CUS07-001-P07)', async () => {
+  it('refuses a call with no customer', async () => {
     const { svc } = build();
     await expect(svc.issueIfEligible({ customerId: '' })).rejects.toThrow();
     await expect(svc.issueIfEligible(undefined as never)).rejects.toThrow();

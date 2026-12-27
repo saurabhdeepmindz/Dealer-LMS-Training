@@ -3,7 +3,7 @@
  * @module  BackgroundWorker
  * @story   US-CUS07-011
  * @subtask ST-CUS07-011-BE-01
- * @tc      TC-CUS07-011-J01, J02, P01, P02, S01, S02, E01, E02 (processor level), TC-CUS07-017-S04 (second tap)
+ * @tc      TC-CUS07-011-P02, E02, S01 (the E cases of the test pack are covered at processor level; no browser)
  * @ac      AC-US-CUS07-011-01 to 05, AC-SEC-CUS-17-03, AC-SEC-CUS-17-04, AC-SEC-CUS-07-X-07
  * @status  built
  * @since   2026-12-28
@@ -46,7 +46,7 @@ const make = async (o: { attempts?: number; render?: StubPdfRender } = {}) => {
 const msg = (id = 'cert-1') => ({ tenantId: 't1', body: JSON.stringify({ certificateId: id }) });
 
 describe('CertificateRenderProcessor.handle', () => {
-  it('makes both files, stores them for the tenant and marks them ready with the checksum (TC-CUS07-011-J01, J02)', async () => {
+  it('makes both files, stores them for the tenant and marks them ready with the checksum (TC-CUS07-011-P02, E02, S01)', async () => {
     const { p, files, stored } = await make();
     expect(await p.handle(msg())).toEqual({ pdf: 'ready', share_image: 'ready' });
     const pdf = await files.find('t1', 'cert-1', 'pdf');
@@ -56,7 +56,7 @@ describe('CertificateRenderProcessor.handle', () => {
     expect(stored[0]!.caller).toMatchObject({ tenantId: 't1' });
   });
 
-  it('makes nothing a second time when the files are ready, even if the message comes twice (TC-CUS07-011-P01, TC-CUS07-017-S04)', async () => {
+  it('makes nothing a second time when the files are ready, even if the message comes twice (TC-CUS07-011-P02, E02)', async () => {
     const { p, render, stored } = await make();
     await p.handle(msg());
     expect(await p.handle(msg())).toEqual({ pdf: 'skipped', share_image: 'skipped' });
@@ -65,7 +65,7 @@ describe('CertificateRenderProcessor.handle', () => {
     expect(stored).toHaveLength(2);
   });
 
-  it('tries a failing step again with a growing wait and then succeeds (TC-CUS07-011-P02, E01)', async () => {
+  it('tries a failing step again with a growing wait and then succeeds', async () => {
     const { p, render, sleeps, files } = await make();
     render.failNext(new Error('tool down'));
     expect(await p.handle(msg())).toEqual({ pdf: 'ready', share_image: 'ready' });
@@ -73,7 +73,7 @@ describe('CertificateRenderProcessor.handle', () => {
     expect((await files.find('t1', 'cert-1', 'pdf'))?.state).toBe('ready');
   });
 
-  it('marks the file failed after the set number of tries and raises an alarm with kind and tenant only (TC-CUS07-011-S02, E02)', async () => {
+  it('marks the file failed after the set number of tries and raises an alarm with kind and tenant only (TC-CUS07-011-E02)', async () => {
     const always = new StubPdfRender();
     always.render = async () => { throw new Error('secret detail 9876543210'); };
     const { p, files, events, sleeps } = await make({ attempts: 2, render: always });
@@ -86,7 +86,7 @@ describe('CertificateRenderProcessor.handle', () => {
     expect(JSON.stringify(events)).not.toMatch(/secret|9876543210/);
   });
 
-  it('makes nothing for an unknown certificate or a certificate of another tenant (TC-CUS07-011-S01)', async () => {
+  it('makes nothing for an unknown certificate or a certificate of another tenant', async () => {
     const { p, render } = await make();
     expect(await p.handle(msg('nope'))).toEqual({ pdf: 'missing', share_image: 'missing' });
     expect(await p.handle({ tenantId: 't2', body: JSON.stringify({ certificateId: 'cert-1' }) })).toEqual({ pdf: 'missing', share_image: 'missing' });

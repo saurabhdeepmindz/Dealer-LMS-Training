@@ -82,7 +82,7 @@ describe('CertificateDownloadService.addressFor', () => {
     expect(addresses.calls).toHaveLength(0);
   });
 
-  it('refuses a changed file by its checksum and gives no address (TC-CUS07-003-S04)', async () => {
+  it('refuses a changed file by its checksum and gives no address (TC-CUS07-003-S04, TC-CUS07-011-S01)', async () => {
     const { svc, bytes, addresses } = await make();
     bytes.put('ref-1', Buffer.from('%PDF-1.4 tampered'));
     await expect(svc.addressFor({ customerId: 'c1', certificateId: 'cert-1' })).rejects.toBeInstanceOf(CertificateFileException);

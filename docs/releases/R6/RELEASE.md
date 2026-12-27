@@ -1,6 +1,6 @@
 # Release R6
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S11 planned (S12 to follow) · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Draft, sprint S11 closed 28 Dec 2026 (S12 to follow) · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -10,7 +10,7 @@ R6 builds the certificate back end of EPIC-CUS-07 (Safety Ready certificate, sha
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S11 | US-CUS07-001, US-CUS07-002, US-CUS07-003, US-CUS07-004, US-CUS07-011 | EPIC-CUS-07 | 40 (back end 40) | planned 28 Dec 2026 (`sprints/S11/PRD.md`, `TASKS.md`: 42 tasks, `DECISIONS-LOG.md`) |
+| S11 | US-CUS07-001, US-CUS07-002, US-CUS07-003, US-CUS07-004, US-CUS07-011 | EPIC-CUS-07 | 40 (back end 40) | closed 28 Dec 2026 (`sprints/S11/PRD.md`, `TASKS.md`: 42 tasks, `DECISIONS-LOG.md`, `test-results/summary.md`) |
 | S12 | US-CUS02-007, US-CUS02-008, US-CUS03-001, US-CUS03-007 | EPIC-CUS-02, EPIC-CUS-03 | 30 | not planned yet |
 
 ## 2. Stories, sub-tasks and sprint
@@ -33,9 +33,9 @@ To be written when S12 is planned. Date: to be set at sprint planning.
 | Check | Result | Run date |
 |---|---|---|
 | Baseline of S11 | 318 files, 2435 back-end tests, 1 e2e, 66 files and 726 front-end tests pass; structure check pass (both, allow-list empty); audit 0; tsc 0 errors (both) (`sprints/S11/test-results/regression/2026-12-28_baseline/`) | 28 Dec 2026 |
-| Closing regression of S11 | blank until S11 closes | |
+| Closing regression of S11 | 359 files, 2695 back-end tests (260 new, 0 skipped; run twice, both 2695 of 2695), 1 e2e, 66 files and 726 front-end tests pass; every baseline test is present by name; structure check pass (both, allow-list empty); audit 0; tsc 0 errors (both) (`sprints/S11/test-results/regression/2026-12-28_closing/`; the first run's 3 failures and their fix are in `sprints/S11/test-results/summary.md`) | 28 Dec 2026 |
 | Release regression (all earlier releases and the sprints of R6) | blank until S12 closes | |
-| Security (`S`) tests of R6 | blank until S11 closes | |
+| Security (`S`) tests of R6 | S11: 26 of 26 new `S` tests pass; project total 125 + 26 = 151 (the total of R6 is final when S12 closes) | 28 Dec 2026 |
 
 ## 5. Go / no-go
 
