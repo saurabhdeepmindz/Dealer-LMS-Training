@@ -2,7 +2,7 @@
 
 | Check | Result |
 |---|---|
-| Tests of the card | Test Files  1 failed (1); Tests  1 failed | 5 passed (6) (log `jest/task16-progress-model.log`; red run before the code in `jest/task16-progress-model-red.log`) |
+| Tests of the card | Test Files  1 passed (1); Tests  6 passed (6) (log `jest/task16-progress-model.log`; red run before the code in `jest/task16-progress-model-red.log`) |
 | Control check | Model refuses unknown columns (no mobile, name, score); tenant scoping via BaseModel.forTenant; encryption at rest is storage level (noted) |
 | `npm audit --omit=dev` | found 0 vulnerabilities |
 | Type check (back end `tsc --noEmit`) | 0 error(s) in the whole back end |

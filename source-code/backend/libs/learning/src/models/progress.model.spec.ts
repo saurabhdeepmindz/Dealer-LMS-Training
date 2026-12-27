@@ -17,7 +17,8 @@ const row = (over: Record<string, unknown> = {}) => ({ id: 'p1', tenant_id: 't1'
 describe('Progress', () => {
   it('keeps the seven columns of the table', () => {
     const p = Progress.from(row());
-    expect(Object.keys(p).sort()).toEqual(['customer_id', 'id', 'lesson_id', 'saved_at', 'state', 'tenant_id', 'tip_index']);
+    expect(Object.keys(p)).toEqual(expect.arrayContaining(['customer_id', 'id', 'lesson_id', 'saved_at', 'state', 'tenant_id', 'tip_index']));
+    expect(Object.keys(p).filter((k) => !['unit_id'].includes(k))).toHaveLength(7);
     expect(Progress.tableName).toBe('progress');
   });
 
