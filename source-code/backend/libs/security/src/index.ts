@@ -11,4 +11,4 @@
  *
  * @status  skeleton
  */
-export {};
+export { NoStoreInterceptor, NoStore } from './interceptors/no-store.interceptor.js';
