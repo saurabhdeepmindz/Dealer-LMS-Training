@@ -40,13 +40,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - PublicRoutes built in config/public-routes.ts with its spec (4 tests green, TC-PLT01-001-S01 unit part); frozen and empty on purpose (decision in DECISIONS-LOG); @status built; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build PermissionResolver in permission-resolver.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-04]
+- [x] Task 4: Build PermissionResolver in permission-resolver.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-04]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03, AC-US-PLT01-001-05 (AC-SEC-PLT-03, AC-SEC-PLT-05)
   - Tests first: TC-PLT01-001-S03, TC-PLT01-001-S05; unit test permission-resolver.service.spec.ts beside the class
   - Files: backend/libs/security/src/services/permission-resolver.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/permission-resolver.service.ts
   - Security: A01 · AC-SEC-PLT-05 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S05
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-05), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - PermissionResolver built in libs/security/src/services/permission-resolver.service.ts with its spec (9 tests green, TC-PLT01-001-S03 and S05 unit parts); reads the rights on every request through a structural PermissionReader; @status built, @owasp A01 AC-SEC-PLT-05 in the class block; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build RequirePermission in require-permission.decorator.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-06]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)

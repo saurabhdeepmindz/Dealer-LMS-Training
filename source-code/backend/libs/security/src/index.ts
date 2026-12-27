@@ -24,3 +24,5 @@ export { RateLimiter } from './services/rate-limiter.service.js';
 export { CheckFailedException } from './errors/check-failed.exception.js';
 export { PublicRouteList } from './services/public-route-list.service.js';
 export type { PublicRoute } from './services/public-route-list.service.js';
+export { PermissionResolver } from './services/permission-resolver.service.js';
+export type { CallerIdentity, PermissionReader } from './services/permission-resolver.service.js';
