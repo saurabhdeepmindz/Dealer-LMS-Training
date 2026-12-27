@@ -216,12 +216,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/errors/check-failed.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - CheckFailedException built in libs/security/src/errors/check-failed.exception.ts with its spec (4 tests) and FailClosedRunner.runOrThrow added (15 tests green in all); @status built; gate in test-results/security/task26-security-gate.md
-- [ ] Task 27: Build WafRules in waf-rules.tf (write the test first, then the code) (P0)  [ST-PLT01-007-IN-01]
+- [x] Task 27: Build WafRules in waf-rules.tf (write the test first, then the code) (P0)  [ST-PLT01-007-IN-01]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01
   - Files: infra/terraform/waf-rules.tf (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/waf-rules.tf
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-007-S01, TC-PLT01-007-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - WafRules built in infra/terraform/waf-rules.tf with its spec (7 tests green); @status built; TC-PLT01-007-S01 and S02 are real and green (tests/api/plt01-007-limits.security.spec.ts, 2 tests); results in test-results/security/ (plt01-007-S01-S02-green.log, task27-security-gate.md)
 
 - [ ] Task 28: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the three stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
