@@ -117,13 +117,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ContentProgrammeSource built over two small doors of the content epic (stand-ins in the test): stages and lessons in order with the published version, nothing else, an orphan lesson left out, a bad answer refused (5 tests); red run first in jest/task11-content-programme-source-red.log; gate in test-results/security/task11-security-gate.md
 
 
-- [ ] Task 12: Build ProgrammeDefinitionService in programme-definition.service.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-05]
+- [x] Task 12: Build ProgrammeDefinitionService in programme-definition.service.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-05]
   - Story / criterion: US-CUS03-001 / AC-US-CUS03-001-01, AC-US-CUS03-001-02, AC-US-CUS03-001-03, AC-US-CUS03-001-05, AC-US-CUS03-001-06
   - Tests first: Cases TC-CUS03-001-J01, TC-CUS03-001-J02, TC-CUS03-001-J03, TC-CUS03-001-S02, TC-CUS03-001-S03. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/learning/src/services/programme-definition.service.ts; spec source-code/backend/libs/learning/src/services/programme-definition.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/services/programme-definition.service.ts
   - Security: A01, A04 - AC-SEC-CUS-05-02; AC-SEC-CUS-05-06 - Tenant and customer come from the session, never from a request value; A failed lookup refuses; no stage is open by default
   - Acceptance: Every test of this card passes (TC-CUS03-001-J01, TC-CUS03-001-J02, TC-CUS03-001-J03, TC-CUS03-001-S02, TC-CUS03-001-S03). The security test TC-CUS03-001-S02 of AC-SEC-CUS-05-02 passes, and `@owasp A01 AC-SEC-CUS-05-02` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS03-001-S03 of AC-SEC-CUS-05-06 passes, and `@owasp A04 AC-SEC-CUS-05-06` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ProgrammeDefinitionService built: the tenant comes from the session (read has no argument), the lookups run inside the fail-closed runner and a failed or bad answer refuses with no stage, hidden stages are left out and the tenant's order is kept, the later-phase modules and the ETag (with the unlock switch) are in the answer, no customer data (14 tests: J01-J03, S02, S03); red run first in jest/task12-programme-definition-service-red.log; gate in test-results/security/task12-security-gate.md
+
 
 - [ ] Task 13: Build ProgrammeRequestDto in programme-request.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-02]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
