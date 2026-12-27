@@ -306,13 +306,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS07-003-C02, TC-CUS07-003-P01, TC-CUS07-003-P02, TC-CUS07-003-P03, TC-CUS07-003-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 21 tests of the controller file pass (12 of story 003 added: C02, J01-J03, P01-P03, S01-S08 in the case names); gate OK. Tests: 21
 
-- [ ] Task 35: Extend CertificateController in certificate.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS07-004-BE-01]
+- [x] Task 35: Extend CertificateController in certificate.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS07-004-BE-01]
   - Story / criterion: US-CUS07-004 / AC-US-CUS07-004-01, AC-US-CUS07-004-04, AC-US-CUS07-004-05
   - Tests first: Cases TC-CUS07-004-C03, TC-CUS07-004-P01, TC-CUS07-004-S03, TC-CUS07-004-S04. API test (P cases): the route answers as the contract says for a good call and for each refusal it names.
   - Files: source-code/backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/certificate/certificate.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts
   - Security: A01, A04 · AC-SEC-CUS-07-X-06 AC-SEC-CUS-18-03 AC-SEC-CUS-18-04 · reuse IdempotencyInterceptor, RateLimitGuard · test TC-CUS07-004-S03, TC-CUS07-004-S04
   - Acceptance: Every test of this card passes (TC-CUS07-004-C03, TC-CUS07-004-P01, TC-CUS07-004-S03, TC-CUS07-004-S04). The security test TC-CUS07-004-S03 of AC-SEC-CUS-18-03 passes, and `@owasp A04 AC-SEC-CUS-18-03` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS07-004-S04 of AC-SEC-CUS-18-04 passes, and `@owasp A04 AC-SEC-CUS-18-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 12 tests added to the controller file (C03, J01, P01, S01-S05 of story 004) and 1 to the id DTO; gate OK. Tests: 33
 
 - [ ] Task 36: Build CertificateRbacEntries in certificate.rbac.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-08]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-11

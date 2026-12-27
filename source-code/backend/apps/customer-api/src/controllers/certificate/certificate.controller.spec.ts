@@ -3,7 +3,7 @@
  * @module  CustomerApi
  * @story   US-CUS07-002, US-CUS07-003, US-CUS07-004
  * @subtask ST-CUS07-002-BE-01, ST-CUS07-003-BE-01, ST-CUS07-004-BE-01
- * @tc      TC-CUS07-002-C01, S01, S02, S03, S06; TC-CUS07-003-C02, J01-J03, P01-P03, S01-S08
+ * @tc      TC-CUS07-002-C01, S01, S02, S03, S06; TC-CUS07-003-C02, J01-J03, P01-P03, S01-S08; TC-CUS07-004-C03, J01, P01, S01-S05
  * @status  built
  * @since   2026-12-28
  *
@@ -30,7 +30,7 @@ import { PublicRoutes } from '../../../../../config/public-routes.js';
 import { CertificateTransformer } from '../../transformer/certificate/certificate.transformer.js';
 import { PdfAddressTransformer } from '../../transformer/certificate/pdf-address.transformer.js';
 import { ShareTransformer } from '../../transformer/certificate/share.transformer.js';
-import { CERTIFICATE_PDF_RATE, CERTIFICATE_READ_PERMISSION, CertificateController } from './certificate.controller.js';
+import { CERTIFICATE_PDF_RATE, CERTIFICATE_READ_PERMISSION, CERTIFICATE_SHARE_PERMISSION, CERTIFICATE_SHARE_RATE, CertificateController } from './certificate.controller.js';
 
 class MemoryCache extends CachePort {
   readonly counts = new Map<string, number>();
@@ -70,7 +70,7 @@ const build = async (): Promise<INestApplication> => {
   await files.insertPending('t1', { id: 'f2', certificate_id: ROW.id, kind: 'share_image' });
   const tenantContext = new TenantContext();
   const rights = new InMemoryRolePermissionReader();
-  for (const [token, who] of Object.entries(WHO)) if (token !== 'norights-token') rights.seed(who.tenantId, who.userId, [CERTIFICATE_READ_PERMISSION, 'customer.certificate.share']);
+  for (const [token, who] of Object.entries(WHO)) if (token !== 'norights-token') rights.seed(who.tenantId, who.userId, [CERTIFICATE_READ_PERMISSION, CERTIFICATE_SHARE_PERMISSION]);
   rights.seed('t1', 'c3', ['customer.consent.withdraw']);
   const verify = async (token: string) => { const w = WHO[token]; if (!w) throw new SessionExpiredException(); return { ...w, unitId: 'd1' }; };
   const routeGuard = new RouteGuard({ verify }, new PermissionResolver(rights), new PublicRouteList(PublicRoutes), { async recordRefusal(e) { refusals.push(e as never); } }, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 200 }), 'customer-api');
@@ -262,5 +262,68 @@ describe('TC-CUS07-003-S01 to S08: the PDF address is only for the owner', () =>
     const res = await pdf(null);
     expect(res.status).toBe(401);
     expect(Object.keys(res.body).sort()).toEqual(['code', 'fields', 'message', 'requestId']);
+  });
+});
+
+const SHARE = (id: string = ROW.id) => `/api/customer/v1/certificates/${id}/share`;
+let keyNo = 0;
+const share = (token: string | null = 'c1-token', id: string = ROW.id, key: string | null = `share-key-${String(++keyNo).padStart(8, '0')}`) => {
+  let r = request(app.getHttpServer()).post(SHARE(id));
+  if (token) r = r.set('Authorization', `Bearer ${token}`);
+  if (key) r = r.set('Idempotency-Key', key);
+  return r.send({});
+};
+const LINK = 'https://lms.example.com/check?serial=SR-2027-000001';
+
+describe('TC-CUS07-004-C03: contract check of API-CRT-03', () => {
+  it('C03 POST /api/customer/v1/certificates/{certificateId}/share answers 200 {data:{text, pictureAddress, checkLink}} (J01)', async () => {
+    await files.markReady('t1', ROW.id, 'share_image', { fileRef: 'img-1', checksum: 'x'.repeat(64) });
+    const res = await share();
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { text: `Asha K. earned the Safety Ready certificate (SR-2027-000001). Check it here: ${LINK}`.replace('Asha K.', 'Asha R.'), pictureAddress: 'https://files.example.com/img-1?for=c1&seconds=300', checkLink: LINK } });
+    expect(String(res.headers['cache-control'])).toMatch(/no-store/);
+  });
+  it('C03 while the picture is being made the answer has the text and the link and no picture address (P01)', async () => {
+    const res = await share();
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body.data).sort()).toEqual(['checkLink', 'text']);
+  });
+  it('C03 the statuses of the contract: 200, 400 (a bad Idempotency-Key), 422 (no Idempotency-Key, or an id that is not a UUID), 401, 403, 404, 422', async () => {
+    const statuses = [(await share()).status, (await share('c1-token', ROW.id, 'short')).status, (await share('c1-token', ROW.id, null)).status, (await share(null)).status, (await share('norights-token')).status, (await share('c2-token')).status, (await share('c1-token', 'not-a-uuid')).status];
+    expect(statuses).toEqual([200, 400, 422, 401, 403, 404, 422]);
+  });
+  it('C03 the limit is 30 calls a minute and the route is not on the written public-route list', () => {
+    expect(CERTIFICATE_SHARE_RATE).toEqual({ name: 'customer-certificate-share', limit: 30, windowSeconds: 60 });
+    expect(new PublicRouteList(PublicRoutes).isPublic('POST', SHARE())).toBe(false);
+  });
+});
+
+describe('TC-CUS07-004-S01 to S05: share is only for the owner and shows little', () => {
+  it('S01, S05 another customer, a made-up id or another tenant gives the standard 404 with nothing of the certificate', async () => {
+    for (const res of [await share('c2-token'), await share('c1-token', OTHER_ID), await share('tenant2-token')]) {
+      expect(res.status).toBe(404);
+      expect(res.body.code).toBe('NOT_FOUND');
+      expect(JSON.stringify(res.body)).not.toMatch(/SR-2027|Asha/);
+    }
+  });
+  it('S02 the text, picture and link hold only first name and last initial, serial, certificate name and link: no mobile number, dealer, full name or session value', async () => {
+    await files.markReady('t1', ROW.id, 'share_image', { fileRef: 'img-1', checksum: 'x'.repeat(64) });
+    const body = JSON.stringify((await share()).body);
+    expect(body).not.toMatch(/North Motors|Kumari|Asha Kumari Rao|mobile|phone|token|session/i);
+    expect(body).toContain('Asha R.');
+  });
+  it('S03 the same Idempotency-Key sent twice gives the same answer and writes one audit entry', async () => {
+    const key = 'share-same-key-0001';
+    const a = await share('c1-token', ROW.id, key);
+    const b = await share('c1-token', ROW.id, key);
+    expect(b.body).toEqual(a.body);
+    expect(b.headers['idempotent-replay']).toBe('true');
+    expect(audit.filter((e) => e.what === 'certificate.share')).toHaveLength(1);
+  });
+  it('S04 more than 30 share calls in a minute are refused with the standard too-many-requests error', async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 31; i++) codes.push((await share()).status);
+    expect(codes.slice(0, 30).every((c) => c === 200)).toBe(true);
+    expect(codes[30]).toBe(429);
   });
 });

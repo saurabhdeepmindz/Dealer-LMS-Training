@@ -32,4 +32,10 @@ describe('CertificateIdParamDto', () => {
   it('refuses a field that is not listed', () => {
     expect(fieldOf({ certificateId: ID, customerId: 'c2' })).toContain('customerId');
   });
+  it('accepts an Idempotency-Key of 16 to 64 plain characters and refuses a missing, short or odd one', () => {
+    const key = new StrictValidationPipe(CertificateIdParamDto.keySchemas);
+    const k = (v: unknown) => { try { return key.transform(v, { type: 'param', data: 'idempotencyKey' }); } catch (e) { return 'refused'; } };
+    expect(k('share-key-00000001')).toBe('share-key-00000001');
+    for (const bad of [undefined, '', 'short', 'x'.repeat(65), 'has space in it 0000', 5]) expect(k(bad), String(bad)).toBe('refused');
+  });
 });

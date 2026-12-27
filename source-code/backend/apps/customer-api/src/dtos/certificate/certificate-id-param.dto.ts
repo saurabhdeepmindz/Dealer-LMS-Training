@@ -26,4 +26,9 @@ export class CertificateIdParamDto {
   static readonly schemas: PipeSchemas = Object.freeze({
     param: Object.freeze({ certificateId: { type: 'string', max: 36, format: 'uuid' } }),
   } as const) as PipeSchemas;
+
+  /** The Idempotency-Key header of the share call (the controller reads it and names it idempotencyKey): 16 to 64 plain characters, and it is needed. */
+  static readonly keySchemas: PipeSchemas = Object.freeze({
+    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
+  } as const) as PipeSchemas;
 }
