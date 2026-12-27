@@ -125,13 +125,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-002-C05, TC-CUS02-002-J01, TC-CUS02-002-J02, TC-CUS02-002-J03, TC-CUS02-002-J04, TC-CUS02-002-J05, TC-CUS02-002-P01, TC-CUS02-002-P02, TC-CUS02-002-P03, TC-CUS02-002-P04, TC-CUS02-002-P05, TC-CUS02-002-S01, TC-CUS02-002-S02, TC-CUS02-002-S03). The security test TC-CUS02-002-S01 of AC-SEC-CUS-20-01 passes, and `@owasp A07 AC-SEC-CUS-20-01` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS02-002-S02 of AC-SEC-CUS-20-03 passes, and `@owasp A04 AC-SEC-CUS-20-03` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS02-002-S03 of AC-SEC-CUS-22-02 passes, and `@owasp A07 AC-SEC-CUS-22-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. The route is signed-in only (it is not on the public-route list).
   - Completed: 2026-12-27 - session end route with J, P, S, C tests
 
-- [ ] Task 14: Build SessionEndJourney in session-end.e2e.ts (write the test first, then the code) (P0)  [ST-CUS02-002-BE-02]
+- [x] Task 14: Build SessionEndJourney in session-end.e2e.ts (write the test first, then the code) (P0)  [ST-CUS02-002-BE-02]
   - Story / criterion: US-CUS02-002 / AC-US-CUS02-002-09
   - Tests first: Cases TC-CUS02-002-S04. This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed.
   - Files: source-code/backend/tests/e2e/session-end.e2e.ts; spec source-code/backend/tests/e2e/session-end.e2e.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/tests/e2e/session-end.e2e.ts
   - Security: A09 · AC-SEC-CUS-22-03 · reuse LogMasker.mask · test TC-CUS02-002-S04
   - Acceptance: Every test of this card passes (TC-CUS02-002-S04). The security test TC-CUS02-002-S04 of AC-SEC-CUS-22-03 passes, and `@owasp A09 AC-SEC-CUS-22-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - journey of the three ends with log scan
 
 - [ ] Task 15: Build CreateProgressMigration in YYYYMMDDHHmm_create_progress_table.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-12]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
