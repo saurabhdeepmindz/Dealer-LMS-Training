@@ -254,13 +254,14 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - LockHashCheck built in source-code/backend/scripts/security-gates/verify-lock-hashes.cjs with its spec (16 tests green, TC-PLT01-015-S05; the real lock file passes); @status built; gate in test-results/security/task28-security-gate.md
 
-- [ ] Task 29: Build SbomWriter in sbom.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-08]
+- [x] Task 29: Build SbomWriter in sbom.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-08]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-04 (AC-SEC-PLT-36)
   - Tests first: TC-PLT01-015-S04 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: scripts/security-gates/sbom.cjs
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/sbom.cjs
   - Security: A06 · AC-SEC-PLT-36 · new (built in this story; no platform class to reuse) · test TC-PLT01-015-S04
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-36), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SbomWriter built in source-code/backend/scripts/security-gates/sbom.cjs with its spec (7 tests green, TC-PLT01-015-S04; real lock file gives one component per package); @status built; gate in test-results/security/task29-security-gate.md
 
 - [ ] Task 30: Build BranchRulesCheck in verify-branch-rules.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-09]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-06, AC-US-PLT01-015-07 (AC-SEC-PLT-38, AC-SEC-PLT-48)
