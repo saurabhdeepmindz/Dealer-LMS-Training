@@ -1,0 +1,1595 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security test cases EPIC-RWD-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security test cases EPIC-RWD-01</h1><p>Security cases per story, sweep and status matrix</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-security-cases-by-story'>2. Security cases by story</a><ul><li><a href='#us-rwd01-001-tenant-administrator-sets-the-three-reward-tiers'>US-RWD01-001 Tenant Administrator sets the three reward tiers</a></li><li><a href='#us-rwd01-002-platform-grants-a-tier-once-when-a-stage-is-completed'>US-RWD01-002 Platform grants a tier once when a stage is completed</a></li><li><a href='#us-rwd01-003-tenant-and-dealer-administrators-define-coupons'>US-RWD01-003 Tenant and dealer administrators define coupons</a></li><li><a href='#us-rwd01-004-platform-issues-one-signed-coupon-per-earned-tier'>US-RWD01-004 Platform issues one signed coupon per earned tier</a></li><li><a href='#us-rwd01-005-customer-reads-own-tier-coupons-and-credit-status'>US-RWD01-005 Customer reads own tier, coupons and credit status</a></li><li><a href='#us-rwd01-006-dealer-staff-check-a-coupon-code-and-see-why-it-is-refused'>US-RWD01-006 Dealer staff check a coupon code and see why it is refused</a></li><li><a href='#us-rwd01-007-dealer-staff-redeem-a-coupon-exactly-once'>US-RWD01-007 Dealer staff redeem a coupon exactly once</a></li><li><a href='#us-rwd01-008-platform-stores-a-points-credit-and-shows-its-status'>US-RWD01-008 Platform stores a points credit and shows its status</a></li><li><a href='#us-rwd01-009-platform-retries-a-pending-points-credit-without-crediting-twice'>US-RWD01-009 Platform retries a pending points credit without crediting twice</a></li><li><a href='#us-rwd01-010-loyalty-connector-port-with-a-first-adapter-and-a-signed-callback'>US-RWD01-010 Loyalty connector port with a first adapter and a signed callback</a></li><li><a href='#us-rwd01-011-reward-events-are-written-to-the-audit-log'>US-RWD01-011 Reward events are written to the audit log</a></li><li><a href='#us-rwd01-012-rewards-access-control-and-isolation-test-pack'>US-RWD01-012 Rewards access-control and isolation test pack</a></li></ul></li><li><a href='#3-controls-with-no-case-na'>3. Controls with no case (N/A)</a></li><li><a href='#4-sweep-hostile-strings-over-every-route'>4. Sweep: hostile strings over every route</a></li><li><a href='#5-authentication-status-matrix'>5. Authentication status matrix</a></li><li><a href='#6-real-environment-skips'>6. Real-environment skips</a></li><li><a href='#7-sources-and-checks'>7. Sources and checks</a></li></ul></nav><div class='wrap'><h1 id="security-test-cases-user-stories-epic-rwd-01-rewards-coupons-and-loyalty-points-v01">Security test cases - User Stories — EPIC-RWD-01 Rewards, coupons and loyalty points (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the team to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-security-cases-by-story">2. Security cases by story</a><ul>
+<li><a href="#us-rwd01-001-tenant-administrator-sets-the-three-reward-tiers">US-RWD01-001 Tenant Administrator sets the three reward tiers</a></li>
+<li><a href="#us-rwd01-002-platform-grants-a-tier-once-when-a-stage-is-completed">US-RWD01-002 Platform grants a tier once when a stage is completed</a></li>
+<li><a href="#us-rwd01-003-tenant-and-dealer-administrators-define-coupons">US-RWD01-003 Tenant and dealer administrators define coupons</a></li>
+<li><a href="#us-rwd01-004-platform-issues-one-signed-coupon-per-earned-tier">US-RWD01-004 Platform issues one signed coupon per earned tier</a></li>
+<li><a href="#us-rwd01-005-customer-reads-own-tier-coupons-and-credit-status">US-RWD01-005 Customer reads own tier, coupons and credit status</a></li>
+<li><a href="#us-rwd01-006-dealer-staff-check-a-coupon-code-and-see-why-it-is-refused">US-RWD01-006 Dealer staff check a coupon code and see why it is refused</a></li>
+<li><a href="#us-rwd01-007-dealer-staff-redeem-a-coupon-exactly-once">US-RWD01-007 Dealer staff redeem a coupon exactly once</a></li>
+<li><a href="#us-rwd01-008-platform-stores-a-points-credit-and-shows-its-status">US-RWD01-008 Platform stores a points credit and shows its status</a></li>
+<li><a href="#us-rwd01-009-platform-retries-a-pending-points-credit-without-crediting-twice">US-RWD01-009 Platform retries a pending points credit without crediting twice</a></li>
+<li><a href="#us-rwd01-010-loyalty-connector-port-with-a-first-adapter-and-a-signed-callback">US-RWD01-010 Loyalty connector port with a first adapter and a signed callback</a></li>
+<li><a href="#us-rwd01-011-reward-events-are-written-to-the-audit-log">US-RWD01-011 Reward events are written to the audit log</a></li>
+<li><a href="#us-rwd01-012-rewards-access-control-and-isolation-test-pack">US-RWD01-012 Rewards access-control and isolation test pack</a></li>
+</ul>
+</li>
+<li><a href="#3-controls-with-no-case-na">3. Controls with no case (N/A)</a></li>
+<li><a href="#4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</a></li>
+<li><a href="#5-authentication-status-matrix">5. Authentication status matrix</a></li>
+<li><a href="#6-real-environment-skips">6. Real-environment skips</a></li>
+<li><a href="#7-sources-and-checks">7. Sources and checks</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every security case (letter S) of the epic, the criterion <code>AC-SEC</code>, the control the low-level design names, the internal OWASP tag, the abuse steps, the expected answer, the test layer, the data set and account, the sub-task card and where the case must run. The case ids are exactly the ids of the trace file of the epic; no id is added. It is generated from the stories file, the trace, the LLD control table, the test-data index, the baseline and the contracts; do not edit it by hand.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each control to its test. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-RWD-01 Rewards, coupons and loyalty points</td>
+</tr>
+<tr>
+<td>Security cases (S)</td>
+<td>34 in 12 stories</td>
+</tr>
+<tr>
+<td>Cases by OWASP tag</td>
+<td>A01 15, A02 2, A03 4, A04 7, A07 1, A08 2, A09 1, A10 2</td>
+</tr>
+<tr>
+<td>Cases by layer</td>
+<td>Jest unit 4, pytest API 30</td>
+</tr>
+<tr>
+<td>Cases that need the real environment or the pipeline</td>
+<td>0 (named skips with owners in section 6)</td>
+</tr>
+<tr>
+<td>Controls with no case (N/A in the LLD or the baseline)</td>
+<td>2 (reasons in section 3)</td>
+</tr>
+<tr>
+<td>Routes in the sweep</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Authentication status matrix</td>
+<td>not needed: the epic has no sign-in, session renewal or password path</td>
+</tr>
+</tbody>
+</table>
+<p>Layers. pytest API: a call to the route of the test application. Jest unit: a unit test of a back-end class (hash, mask, signature, allow-list). Playwright and Vitest component: a screen test in a real browser, or a component test, for a front-end story. Pipeline scan, Configuration check and Review record: controls of the baseline that are proved by a build step, a setting or a written record.</p>
+<p>Tag. Every automated test carries <code>// @owasp &lt;A-code&gt; &lt;AC-SEC id&gt;  (&lt;control&gt;)</code> so the OWASP check can trace it; the tag is shown in the third column.</p>
+<h2 id="2-security-cases-by-story">2. Security cases by story</h2>
+<h3 id="us-rwd01-001-tenant-administrator-sets-the-three-reward-tiers">US-RWD01-001 Tenant Administrator sets the three reward tiers</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-RWD01-01 GET /api/admin/v1/rewards/tiers, TBD-RWD01-02 PUT /api/admin/v1/rewards/tiers/{tier}</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-001-S01</td>
+<td>AC-SEC-RWD01-X-01 (AC-US-RWD01-001-08): Given a caller without the Tenant Administrator role, when they define a tier, then it is refused and a security-log entry is written.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-01  (It is refused and a security-log entry is written)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{tier}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-001-S02</td>
+<td>AC-SEC-RWD01-X-02 (AC-US-RWD01-001-09): Given a signed-in user of tenant A, when they send a tier id of tenant B, then the record is not returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-02  (The record is not returned or changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{tier}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-001-S03</td>
+<td>AC-SEC-RWD01-X-12 (AC-US-RWD01-001-10): Given any field of a tier (wrong type, length, range, hostile text), when it is sent, then it is refused or stored as plain text.</td>
+<td><code>@owasp A03 AC-SEC-RWD01-X-12  (It is refused or stored as plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-001-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>ST-RWD01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-001-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-RWD01-001-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-001-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-001-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-001 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>It is refused and a security-log entry is written</td>
+<td>RewardTierController.save</td>
+<td>ST-RWD01-001-BE-01</td>
+<td>AC-SEC-RWD01-X-01</td>
+<td>TC-RWD01-001-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The record is not returned or changed</td>
+<td>RewardTierRepository.find</td>
+<td>ST-RWD01-001-BE-06</td>
+<td>AC-SEC-RWD01-X-02</td>
+<td>TC-RWD01-001-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>It is refused or stored as plain text</td>
+<td>SaveRewardTierDto.rules</td>
+<td>ST-RWD01-001-BE-02</td>
+<td>AC-SEC-RWD01-X-12</td>
+<td>TC-RWD01-001-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-002-platform-grants-a-tier-once-when-a-stage-is-completed">US-RWD01-002 Platform grants a tier once when a stage is completed</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-002-S01</td>
+<td>AC-SEC-RWD01-X-10 (AC-US-RWD01-002-06): Given a tier grant, coupon issue and credit request, when one step fails, then none of them is kept; a tier is never granted without its coupon or credit request.</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-10  (None of them is kept)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-002-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-002 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>None of them is kept; a tier is never granted without its coupon or credit request</td>
+<td>RewardTierGrantService.grant</td>
+<td>ST-RWD01-002-BE-01</td>
+<td>AC-SEC-RWD01-X-10</td>
+<td>TC-RWD01-002-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-003-tenant-and-dealer-administrators-define-coupons">US-RWD01-003 Tenant and dealer administrators define coupons</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-RWD01-04 GET /api/admin/v1/rewards/coupon-definitions, TBD-RWD01-05 POST /api/admin/v1/rewards/coupon-definitions, TBD-RWD01-06 PATCH /api/admin/v1/rewards/coupon-definitions/{definitionId}, TBD-RWD01-07 POST /api/admin/v1/rewards/coupon-definitions/{definitionId}/deactivate</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-003-S01</td>
+<td>AC-SEC-RWD01-X-01 (AC-US-RWD01-003-08): Given a Dealer Administrator, when they define a tenant coupon, or the tenant does not allow it, then it is refused and a security-log entry is written; a Dealer Administrator may define only dealer coupons, and only when the tenant allows it.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-01  (It is refused and a security-log entry is written)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S02</td>
+<td>AC-SEC-RWD01-X-02 (AC-US-RWD01-003-09): Given a signed-in user of tenant A, when they send a coupon definition id of tenant B, then the record is not returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-02  (The record is not returned or changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S03</td>
+<td>AC-SEC-RWD01-X-03 (AC-US-RWD01-003-10): Given Dealer Staff of dealer D1, when they call a coupon definition route or ask for a record of dealer D2, then it is refused; staff can only check and redeem.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-03  (It is refused; staff can only check and redeem)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S04</td>
+<td>AC-SEC-RWD01-X-12 (AC-US-RWD01-003-11): Given any field of a coupon (name, value, code; wrong type, length, range, hostile text), when it is sent, then it is refused or stored as plain text; a coupon name shown to customers cannot carry script.</td>
+<td><code>@owasp A03 AC-SEC-RWD01-X-12  (It is refused or stored as plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S05</td>
+<td>AC-SEC-RWD01-X-13 (AC-US-RWD01-003-12): Given a list with a sort or filter name that is not on the allowed list, when it is sent, then it is refused.</td>
+<td><code>@owasp A03 AC-SEC-RWD01-X-13  (It is refused)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-003-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>ST-RWD01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-RWD01-001-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-RWD01-003-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-001-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-003-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-003-BE-09</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-003 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>It is refused; staff can only check and redeem</td>
+<td>CouponDefinitionService.change</td>
+<td>ST-RWD01-003-BE-06</td>
+<td>AC-SEC-RWD01-X-03</td>
+<td>TC-RWD01-003-S03</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>It is refused</td>
+<td>CouponDefinitionLists.names</td>
+<td>ST-RWD01-003-BE-09</td>
+<td>AC-SEC-RWD01-X-13</td>
+<td>TC-RWD01-003-S05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-004-platform-issues-one-signed-coupon-per-earned-tier">US-RWD01-004 Platform issues one signed coupon per earned tier</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-004-S01</td>
+<td>AC-SEC-RWD01-X-05 (AC-US-RWD01-004-08): Given a coupon code, when it is built, then it cannot be guessed or forged: a code with a changed character, a changed value or another tenant's signature fails the signature check.</td>
+<td><code>@owasp A08 AC-SEC-RWD01-X-05  (It cannot be guessed or forged: a code with a changed character, a changed value or)</code></td>
+<td>1. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-004-S01</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-004-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-004 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A08</td>
+<td>It cannot be guessed or forged: a code with a changed character, a changed value or another tenant's signature fails the signature check</td>
+<td>CouponCodeSigner.verify</td>
+<td>ST-RWD01-004-BE-02</td>
+<td>AC-SEC-RWD01-X-05</td>
+<td>TC-RWD01-004-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-005-customer-reads-own-tier-coupons-and-credit-status">US-RWD01-005 Customer reads own tier, coupons and credit status</h3>
+<p>Type BE | actor Customer | routes: TBD-RWD01-09 GET /api/customer/v1/rewards, TBD-RWD01-10 GET /api/customer/v1/rewards/coupons</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-005-S01</td>
+<td>AC-SEC-RWD01-X-04 (AC-US-RWD01-005-04): Given a customer, when they change the customer id or coupon id in a request, then they cannot read or present another customer's coupon.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-04  (They cannot read or present another customer's coupon)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-005-S02</td>
+<td>AC-SEC-RWD01-X-11 (AC-US-RWD01-005-05): Given a coupon in any state, when a change that is not an allowed move (Valid to Redeemed or Expired) is requested, then it is refused.</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-11  (It is refused)</code></td>
+<td>1. Request every status change that is not an allowed step from each status (every pair of the transition table).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); a change that is not an allowed step: 409 CONFLICT, nothing changed; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-005-S03</td>
+<td>AC-SEC-RWD01-X-13 (AC-US-RWD01-005-06): Given a list of coupons with a sort or filter name that is not on the allowed list, when it is sent, then it is refused.</td>
+<td><code>@owasp A03 AC-SEC-RWD01-X-13  (It is refused)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-005-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D5 Dealers and QR codes, D2 Tenants</td>
+<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>ST-RWD01-005-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-005-S02</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-RWD01-005-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-005-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-RWD01-003-BE-09</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-005 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>They cannot read or present another customer's coupon</td>
+<td>CouponQueryService.ownCoupons</td>
+<td>ST-RWD01-005-BE-04</td>
+<td>AC-SEC-RWD01-X-04</td>
+<td>TC-RWD01-005-S01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>It is refused</td>
+<td>CouponStatePolicy.assertMove</td>
+<td>ST-RWD01-005-BE-05</td>
+<td>AC-SEC-RWD01-X-11</td>
+<td>TC-RWD01-005-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-006-dealer-staff-check-a-coupon-code-and-see-why-it-is-refused">US-RWD01-006 Dealer staff check a coupon code and see why it is refused</h3>
+<p>Type BE | actor Dealer Staff | routes: TBD-RWD01-11 POST /api/admin/v1/rewards/coupons/check</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-006-S01</td>
+<td>AC-SEC-RWD01-X-03 (AC-US-RWD01-006-10): Given Dealer Staff of dealer D1, when they ask for a coupon or redemption record of dealer D2, then it is refused; staff can only check and redeem.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-03  (It is refused; staff can only check and redeem)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S02</td>
+<td>AC-SEC-RWD01-X-06 (AC-US-RWD01-006-11): Given the signature check is slow or fails inside the platform, when a code is presented, then the coupon is refused and not treated as valid (safe on error).</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-06  (The coupon is refused and not treated as valid (safe on error))</code></td>
+<td>1. Make the permission or token check fail on purpose (stub raises); the request must be refused, never allowed.<br>2. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); a failing check refuses (401 or 403 or 503), it never allows; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S03</td>
+<td>AC-SEC-RWD01-X-07 (AC-US-RWD01-006-12): Given repeated wrong codes from one staff session or one address, when the limit of 20 failed checks in 10 minutes is passed, then further checks are limited with a clear message and a security-log entry is written.</td>
+<td><code>@owasp A07 AC-SEC-RWD01-X-07  (Further checks are limited with a clear message and a security-log entry is written)</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>3. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.<br>4. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S04</td>
+<td>AC-SEC-RWD01-X-17 (AC-US-RWD01-006-13): Given a response or log line for a coupon, redemption or credit, when it is produced, then it carries no phone number, loyalty identifier or full code beyond what the actor needs; a code in a log is masked.</td>
+<td><code>@owasp A02 AC-SEC-RWD01-X-17  (It carries no phone number, loyalty identifier or full code beyond what the actor needs)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S05</td>
+<td>AC-SEC-RWD01-X-20 (AC-US-RWD01-006-14): Given a suspended or offboarded tenant, when a coupon is presented or defined, then the call is refused with the standard message and nothing is changed.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-20  (The call is refused with the standard message and nothing is changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-006-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-RWD01-003-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S02</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-RWD01-006-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-RWD01-006-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S04</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-RWD01-006-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-006-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-RWD01-006-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-006 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The call is refused with the standard message and nothing is changed</td>
+<td>CouponCheckService.check</td>
+<td>ST-RWD01-006-BE-04</td>
+<td>AC-SEC-RWD01-X-20</td>
+<td>TC-RWD01-006-S05</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>It carries no phone number, loyalty identifier or full code beyond what the actor needs; a code in a log is masked</td>
+<td>CouponCodeMasker.mask</td>
+<td>ST-RWD01-006-BE-08</td>
+<td>AC-SEC-RWD01-X-17</td>
+<td>TC-RWD01-006-S04</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The coupon is refused and not treated as valid (safe on error)</td>
+<td>CouponCheckService.check</td>
+<td>ST-RWD01-006-BE-04</td>
+<td>AC-SEC-RWD01-X-06</td>
+<td>TC-RWD01-006-S02</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Further checks are limited with a clear message and a security-log entry is written</td>
+<td>FailedCheckLimiter.assertWithin</td>
+<td>ST-RWD01-006-BE-06</td>
+<td>AC-SEC-RWD01-X-07</td>
+<td>TC-RWD01-006-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-007-dealer-staff-redeem-a-coupon-exactly-once">US-RWD01-007 Dealer staff redeem a coupon exactly once</h3>
+<p>Type BE | actor Dealer Staff | routes: TBD-RWD01-12 POST /api/admin/v1/rewards/coupons/redeem</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-007-S01</td>
+<td>AC-SEC-RWD01-X-08 (AC-US-RWD01-007-05): Given a coupon, when two redemptions arrive at the same moment, then the coupon is locked so that only one succeeds; the loser is refused as already used.</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-08  (The coupon is locked so that only one succeeds)</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-007-S02</td>
+<td>AC-SEC-RWD01-X-11 (AC-US-RWD01-007-06): Given a coupon in any state, when a change that is not an allowed move (Valid to Redeemed or Expired) is requested, then it is refused.</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-11  (It is refused)</code></td>
+<td>1. Request every status change that is not an allowed step from each status (every pair of the transition table).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); a change that is not an allowed step: 409 CONFLICT, nothing changed; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-007-S03</td>
+<td>AC-SEC-RWD01-X-19 (AC-US-RWD01-007-07): Given a role or dealer assignment change for a staff member, when they make their next request, then the new rights apply and a deactivated staff member cannot redeem.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-19  (The new rights apply and a deactivated staff member cannot redeem)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-007-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-RWD01-007-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-007-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-RWD01-005-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-007-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D5 Dealers and QR codes, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-RWD01-007-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-007 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The new rights apply and a deactivated staff member cannot redeem</td>
+<td>CouponRedeemController.redeem</td>
+<td>ST-RWD01-007-BE-01</td>
+<td>AC-SEC-RWD01-X-19</td>
+<td>TC-RWD01-007-S03</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The coupon is locked so that only one succeeds; the loser is refused as already used</td>
+<td>CouponRedemptionService.redeem</td>
+<td>ST-RWD01-007-BE-04</td>
+<td>AC-SEC-RWD01-X-08</td>
+<td>TC-RWD01-007-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-008-platform-stores-a-points-credit-and-shows-its-status">US-RWD01-008 Platform stores a points credit and shows its status</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-RWD01-14 GET /api/admin/v1/rewards/credits</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-008-S01</td>
+<td>AC-SEC-RWD01-X-10 (AC-US-RWD01-008-05): Given a tier grant, coupon issue and credit request, when one step fails, then none of them is kept; a tier is never granted without its coupon or credit request.</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-10  (None of them is kept)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-008-S02</td>
+<td>AC-SEC-RWD01-X-17 (AC-US-RWD01-008-06): Given a response or log line for a credit, when it is produced, then it carries no phone number or loyalty identifier beyond what the actor needs.</td>
+<td><code>@owasp A02 AC-SEC-RWD01-X-17  (It carries no phone number, loyalty identifier or full code beyond what the actor needs)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-008-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-008-S02</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-006-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-008 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-009-platform-retries-a-pending-points-credit-without-crediting-twice">US-RWD01-009 Platform retries a pending points credit without crediting twice</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-009-S01</td>
+<td>AC-SEC-RWD01-X-09 (AC-US-RWD01-009-03): Given a points credit sent twice (retry, replay, queue repeat), when the second is handled, then no second credit is applied; the stored credit key makes the repeat harmless.</td>
+<td><code>@owasp A04 AC-SEC-RWD01-X-09  (No second credit is applied)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-009-S02</td>
+<td>AC-SEC-RWD01-X-14 (AC-US-RWD01-009-04): Given a call to the loyalty system, when it is slow or down, then it times out, retries wait longer each time, and the platform stays available.</td>
+<td><code>@owasp A10 AC-SEC-RWD01-X-14  (It times out, retries wait longer each time, and the platform stays available)</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-009-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-009-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-009 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>No second credit is applied; the stored credit key makes the repeat harmless</td>
+<td>PointsCreditRetryService.sendOne</td>
+<td>ST-RWD01-009-BE-01</td>
+<td>AC-SEC-RWD01-X-09</td>
+<td>TC-RWD01-009-S01</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>It times out, retries wait longer each time, and the platform stays available</td>
+<td>PointsCreditRetryService.runDue</td>
+<td>ST-RWD01-009-BE-01</td>
+<td>AC-SEC-RWD01-X-14</td>
+<td>TC-RWD01-009-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-010-loyalty-connector-port-with-a-first-adapter-and-a-signed-callback">US-RWD01-010 Loyalty connector port with a first adapter and a signed callback</h3>
+<p>Type INT | actor Tenant Administrator | routes: TBD-RWD01-16 POST /api/public/v1/rewards/credits/callback</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-010-S01</td>
+<td>AC-SEC-RWD01-X-15 (AC-US-RWD01-010-04): Given the loyalty connector address and keys, when the platform calls out, then only the address the Tenant Administrator or the platform provider configured is used and a user-typed address is never fetched; the keys are held outside the code and never appear in responses or logs.</td>
+<td><code>@owasp A10 AC-SEC-RWD01-X-15  (Only the address the Tenant Administrator or the platform provider configured is used and)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
+<td>an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-010-S02</td>
+<td>AC-SEC-RWD01-X-16 (AC-US-RWD01-010-05): Given the loyalty system calls back to confirm a credit, when the call arrives without a valid signature or repeats an old one, then it is refused.</td>
+<td><code>@owasp A08 AC-SEC-RWD01-X-16  (It is refused)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>2. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-010-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D1 Platform masters, D4 Programme content</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-010-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-010-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-010-BE-07</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-010 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A08</td>
+<td>It is refused</td>
+<td>CreditCallbackController.receive</td>
+<td>ST-RWD01-010-BE-07</td>
+<td>AC-SEC-RWD01-X-16</td>
+<td>TC-RWD01-010-S02</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Only the address the Tenant Administrator or the platform provider configured is used and a user-typed address is never fetched; the keys are held outside the code and never appear in responses or logs</td>
+<td>LoyaltyTargetResolver.targetFor</td>
+<td>ST-RWD01-010-BE-04</td>
+<td>AC-SEC-RWD01-X-15</td>
+<td>TC-RWD01-010-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-011-reward-events-are-written-to-the-audit-log">US-RWD01-011 Reward events are written to the audit log</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-011-S01</td>
+<td>AC-SEC-RWD01-X-18 (AC-US-RWD01-011-02): Given a tier, coupon, redemption or credit event, when it happens, then the audit log records it; a past entry cannot be changed or removed unnoticed.</td>
+<td><code>@owasp A09 AC-SEC-RWD01-X-18  (The audit log records it)</code></td>
+<td>1. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-011-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-RWD01-011-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-011 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A09</td>
+<td>The audit log records it; a past entry cannot be changed or removed unnoticed</td>
+<td>RewardAuditRecorder.record</td>
+<td>ST-RWD01-011-BE-01</td>
+<td>AC-SEC-RWD01-X-18</td>
+<td>TC-RWD01-011-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-rwd01-012-rewards-access-control-and-isolation-test-pack">US-RWD01-012 Rewards access-control and isolation test pack</h3>
+<p>Type INT | actor QA engineer | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-012-S01</td>
+<td>AC-SEC-RWD01-X-01 (AC-US-RWD01-012-01): Given a caller without the Tenant Administrator role, when they define a tier or tenant coupon, then it is refused and a security-log entry is written; a Dealer Administrator may define only dealer coupons, and only when the tenant allows it.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-01  (It is refused and a security-log entry is written)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin instead of pipeline or tool run (no user session); the same call must be refused although the screen hides the button.<br>3. Send a body or query field that names another tenant or dealer; the field must be ignored.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S02</td>
+<td>AC-SEC-RWD01-X-02 (AC-US-RWD01-012-02): Given a signed-in user of tenant A, when they send an id of tenant B (tier, coupon definition, coupon, redemption), then the record is not returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-02  (The record is not returned or changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S03</td>
+<td>AC-SEC-RWD01-X-03 (AC-US-RWD01-012-03): Given Dealer Staff of dealer D1, when they ask for a coupon or redemption record of dealer D2 or call a coupon definition route, then it is refused; staff can only check and redeem.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-03  (It is refused; staff can only check and redeem)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S04</td>
+<td>AC-SEC-RWD01-X-04 (AC-US-RWD01-012-04): Given a customer, when they change the customer id or coupon id in a request, then they cannot read or present another customer's coupon.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-04  (They cannot read or present another customer's coupon)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S05</td>
+<td>AC-SEC-RWD01-X-19 (AC-US-RWD01-012-05): Given a role or dealer assignment change for a staff member, when they make their next request, then the new rights apply and a deactivated staff member cannot redeem.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-19  (The new rights apply and a deactivated staff member cannot redeem)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin instead of pipeline or tool run (no user session); the same call must be refused although the screen hides the button.<br>3. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S06</td>
+<td>AC-SEC-RWD01-X-20 (AC-US-RWD01-012-06): Given a suspended or offboarded tenant, when a coupon is presented or defined, then the call is refused with the standard message and nothing is changed.</td>
+<td><code>@owasp A01 AC-SEC-RWD01-X-20  (The call is refused with the standard message and nothing is changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-RWD01-012-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session); wrong role: hero-admin</td>
+<td>ST-RWD01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session)</td>
+<td>ST-RWD01-001-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session)</td>
+<td>ST-RWD01-003-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes, D6 Customers and progress states</td>
+<td>own: pipeline or tool run (no user session)</td>
+<td>ST-RWD01-005-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session); wrong role: hero-admin</td>
+<td>ST-RWD01-007-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-RWD01-012-S06</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session)</td>
+<td>ST-RWD01-006-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-RWD01-012 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-controls-with-no-case-na">3. Controls with no case (N/A)</h2>
+<p>A control marked N/A in the baseline or in the LLD gets no case; the reason is kept so a reviewer can disagree.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Where marked</th>
+<th>Control</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A05</td>
+<td>LLD EPIC-RWD-01</td>
+<td>Settings and defaults</td>
+<td>no new setting, header or error detail is introduced; headers, the standard error body and the production settings come from the platform (LLD-EPIC-PLT-01 slices 3, 11 and 14)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>LLD EPIC-RWD-01</td>
+<td>Libraries and their versions</td>
+<td>no library is added by this epic; coupon signing and random values use the platform classes and the dependency rules of LLD-EPIC-PLT-01 slice 15</td>
+</tr>
+</tbody>
+</table>
+<p>OWASP codes claimed with a case: A01, A02, A03, A04, A07, A08, A09, A10. Codes marked N/A: A05, A06.</p>
+<h2 id="4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</h2>
+<p>One test reads the route list of the contract files and sends the same hostile strings in the <strong>path</strong>, the <strong>query</strong> and the <strong>body</strong> of every route. No route may answer 5xx or show a stack, a query, a path or a library name; a value that is not valid plain text is refused with 400, 404, 413 or 422 and the standard error body, and a header never carries a line break from input. A new route is covered by adding it to the list.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Hostile string</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>NUL and control characters</td>
+<td><code>%00</code>, <code>\x00</code>, <code>\x07\x1b</code>, a tab and a form feed</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Header break</td>
+<td><code>x\r\nX-Injected: 1</code>, <code>x%0d%0aSet-Cookie: a=b</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, <code>"&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SQL quote</td>
+<td><code>' OR '1'='1' --</code>, <code>'; DROP TABLE t; --</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Very long</td>
+<td>10,000 characters in a field or segment, 1,000,000 bytes in a body</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Template syntax</td>
+<td><code>{{7*7}}</code>, <code>${7*7}</code>, <code>&lt;%= 7*7 %&gt;</code>, <code>#{7*7}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Routes of the epic: 12 HTTP routes owned, 4 internal (job or event, no HTTP route)</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method and path</th>
+<th>Public</th>
+<th>In the path</th>
+<th>In the query</th>
+<th>In the body</th>
+<th>Header</th>
+<th>Hostile strings sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-RWD01-01</td>
+<td>GET /api/admin/v1/rewards/tiers</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-02</td>
+<td>PUT /api/admin/v1/rewards/tiers/{tier}</td>
+<td>no</td>
+<td>tier</td>
+<td>a made-up parameter</td>
+<td>rewardType, value, validityDays, fundingNote, otherDescription</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-03</td>
+<td>EVENT internal: stage.completed -&gt; RewardTierService.grant (no public route)</td>
+<td>no</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not an HTTP route: the message or job payload is checked by the unit test of its reader (H1 to H6)</td>
+</tr>
+<tr>
+<td>TBD-RWD01-04</td>
+<td>GET /api/admin/v1/rewards/coupon-definitions</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>status, tier, sort, page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-05</td>
+<td>POST /api/admin/v1/rewards/coupon-definitions</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>name, type, value, validityDays, limit, tier</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-06</td>
+<td>PATCH /api/admin/v1/rewards/coupon-definitions/{definitionId}</td>
+<td>no</td>
+<td>definitionId</td>
+<td>a made-up parameter</td>
+<td>name, value, validityDays, limit, tier</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-07</td>
+<td>POST /api/admin/v1/rewards/coupon-definitions/{definitionId}/deactivate</td>
+<td>no</td>
+<td>definitionId</td>
+<td>a made-up parameter</td>
+<td>a made-up field</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-08</td>
+<td>EVENT internal: tier.granted -&gt; CouponIssueService.issue (no public route)</td>
+<td>no</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not an HTTP route: the message or job payload is checked by the unit test of its reader (H1 to H6)</td>
+</tr>
+<tr>
+<td>TBD-RWD01-09</td>
+<td>GET /api/customer/v1/rewards</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-10</td>
+<td>GET /api/customer/v1/rewards/coupons</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>state, sort</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-11</td>
+<td>POST /api/admin/v1/rewards/coupons/check</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>code</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-12</td>
+<td>POST /api/admin/v1/rewards/coupons/redeem</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>code</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-13</td>
+<td>EVENT internal: tier.granted (points) -&gt; LoyaltyPort.queueCredit (no public route)</td>
+<td>no</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not an HTTP route: the message or job payload is checked by the unit test of its reader (H1 to H6)</td>
+</tr>
+<tr>
+<td>TBD-RWD01-14</td>
+<td>GET /api/admin/v1/rewards/credits</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>status, page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-RWD01-15</td>
+<td>JOB internal: PointsCreditJob (worker, no public route)</td>
+<td>no</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not an HTTP route: the message or job payload is checked by the unit test of its reader (H1 to H6)</td>
+</tr>
+<tr>
+<td>TBD-RWD01-16</td>
+<td>POST /api/public/v1/rewards/credits/callback</td>
+<td>yes</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>creditKey, result</td>
+<td>signature, timestamp</td>
+<td>H1 to H6 in each place</td>
+</tr>
+</tbody>
+</table>
+<p>Company and tenant scope manifest: every route with an identifier in the path, the scope rule, and the case that proves the limit.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Identifier in the path</th>
+<th>Scope rule</th>
+<th>Proving case or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-RWD01-02 PUT /api/admin/v1/rewards/tiers/{tier}</td>
+<td>tier</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>TC-RWD01-001-S01</td>
+</tr>
+<tr>
+<td>TBD-RWD01-06 PATCH /api/admin/v1/rewards/coupon-definitions/{definitionId}</td>
+<td>definitionId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>TC-RWD01-003-S01</td>
+</tr>
+<tr>
+<td>TBD-RWD01-07 POST /api/admin/v1/rewards/coupon-definitions/{definitionId}/deactivate</td>
+<td>definitionId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>TC-RWD01-003-S01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-authentication-status-matrix">5. Authentication status matrix</h2>
+<p>Not needed: the epic has no path that signs a user in, renews a session or sets a password. The authentication matrices are in the epics that have such paths (EPIC-STF-01, EPIC-CUS-01, EPIC-CUS-02).</p>
+<h2 id="6-real-environment-skips">6. Real-environment skips</h2>
+<p>A control that needs the real environment (headers behind the load balancer, certificates, container user, alarms, stored-data settings) runs there; outside it the test is skipped by name and the owner answers for it. Controls proved only by a build step run in the pipeline and are skipped by name outside it.</p>
+<p>None: every case of the epic runs in the unit or integration run.</p>
+<h2 id="7-sources-and-checks">7. Sources and checks</h2>
+<p>Sources: the stories file of the epic (criteria, OWASP map, contracts), the trace file, the OWASP control table of the LLD, the secure-coding baseline, the test-data index, the contract files, the SUBTASKS documents. The functional document and the trace are not changed.</p>
+<p>Checks run by the build: every S id of the trace appears once and no other id appears; every control row of the LLD for a story with a case is carried by a case; every OWASP code the LLD claims has a case or an N/A reason. Cases whose LLD row was matched by criterion only (not by story): 14; cases with no card in the LLD: 0.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

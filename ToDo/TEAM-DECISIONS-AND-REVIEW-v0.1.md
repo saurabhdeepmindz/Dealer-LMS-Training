@@ -2,7 +2,7 @@
 
 Written for: the Deepmindz delivery lead and the customer's programme owner. Each decision has our recommendation; the team marks Accepted or Changed. The same list, with columns for the answer, is in `TEAM-DECISIONS-AND-REVIEW-v0.1.xlsx`; all open points of the 23 epics are in its third sheet.
 
-Counts: 37 + 26 key decisions, 7 review points, 238 epic open points.
+Counts: 37 + 28 key decisions, 7 review points, 238 epic open points.
 
 ## Key decisions
 
@@ -71,6 +71,8 @@ Counts: 37 + 26 key decisions, 7 review points, 238 epic open points.
 | L-24 | Test cases | Keyboard (K) cases cannot be written into the test-case trace by the core builder | K cases (33 dialogs, 132 ids) live in the functional documents and DIALOG-KEYBOARD-MATRIX until the core builder can write K rows. | Extend the core builder in a later skill version so K rows enter the trace. | Deepmindz architect | S21, S22 |
 | L-25 | Dialogs | Escape key behaviour of each dialog | The stories say nothing; expected behaviour is taken from the close or cancel button on the HF page and marked suggested; the idle notice assumes Escape off. | Confirm with the tenant; keep Escape off only for the idle notice. | Tenant and Deepmindz | All dialogs |
 | L-26 | Dialogs | Dialogs described in stories but not drawn: change-role panel (STF01-015), avatar window, menu itself | Not in the HF pages, so no K cases. | Draw them in the phase 2 screen work, then add K cases. | Deepmindz | STF-01, CUS-04 |
+| L-27 | Journeys | Journey ids and owners for later-phase workflows W9, W10, W11, W14, W15 (no story yet) and the chat stand-in | Five workflows have no owner story; the chat comes from a separate code base; no dealer administrator or dealer staff accounts in the test data. | Issue ids when the stories exist; name an owner of the chat stand-in; add dealer accounts to the test data (D5/D3). | Deepmindz architect | S22 |
+| L-28 | Journeys | Refused roles in RBAC steps, owner-story rule, artifact folder and video retention, staff sign-in workflow (P-14) | Refused roles come from the HF screen roles; there is no role-by-screen matrix; artifact retention is a proposal. | Confirm the refused roles; draw the staff sign-in workflow; keep screenshots per step and one video, retention 30 days. | Deepmindz and tenant | S22 |
 
 ## Review points
 
@@ -88,4 +90,4 @@ Counts: 37 + 26 key decisions, 7 review points, 238 epic open points.
 
 All 238 open points of the 23 epics (Appendix B of each epic), with the recommendation written in the epic, are in the third sheet of the workbook.
 
-The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-26 come from them.
+The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-28 come from them.

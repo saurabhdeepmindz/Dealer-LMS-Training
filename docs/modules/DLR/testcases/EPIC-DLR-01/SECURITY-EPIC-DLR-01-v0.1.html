@@ -1,0 +1,1399 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security test cases EPIC-DLR-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security test cases EPIC-DLR-01</h1><p>Security cases per story, sweep and status matrix</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-security-cases-by-story'>2. Security cases by story</a><ul><li><a href='#us-dlr01-001-dealer-administrator-reads-the-dealer-dashboard-and-funnel'>US-DLR01-001 Dealer Administrator reads the dealer dashboard and funnel</a></li><li><a href='#us-dlr01-002-dealer-administrator-tracks-the-dealers-coupons'>US-DLR01-002 Dealer Administrator tracks the dealer&#x27;s coupons</a></li><li><a href='#us-dlr01-003-dealer-administrator-exports-the-coupon-list'>US-DLR01-003 Dealer Administrator exports the coupon list</a></li><li><a href='#us-dlr01-004-dealer-users-read-the-dealers-unanswered-questions'>US-DLR01-004 Dealer users read the dealer&#x27;s unanswered questions</a></li><li><a href='#us-dlr01-005-dealer-staff-mark-a-question-handled-or-pass-it-to-the-content-owner'>US-DLR01-005 Dealer staff mark a question handled or pass it to the content owner</a></li><li><a href='#us-dlr01-006-platform-computes-the-monthly-safety-score-of-each-dealer'>US-DLR01-006 Platform computes the monthly safety score of each dealer</a></li><li><a href='#us-dlr01-007-tenant-administrator-sets-the-score-formula-and-reads-all-dealers-scores'>US-DLR01-007 Tenant Administrator sets the score formula and reads all dealers&#x27; scores</a></li><li><a href='#us-dlr01-008-dealer-administrator-reads-the-dealers-performance-report'>US-DLR01-008 Dealer Administrator reads the dealer&#x27;s performance report</a></li><li><a href='#us-dlr01-009-dealer-scope-comes-from-the-session-on-every-dealer-console-route'>US-DLR01-009 Dealer scope comes from the session on every dealer-console route</a></li><li><a href='#us-dlr01-010-dealer-console-reads-exports-and-changes-are-audited-and-limited'>US-DLR01-010 Dealer-console reads, exports and changes are audited and limited</a></li><li><a href='#us-dlr01-011-dealer-isolation-test-pack'>US-DLR01-011 Dealer isolation test pack</a></li></ul></li><li><a href='#3-controls-with-no-case-na'>3. Controls with no case (N/A)</a></li><li><a href='#4-sweep-hostile-strings-over-every-route'>4. Sweep: hostile strings over every route</a></li><li><a href='#5-authentication-status-matrix'>5. Authentication status matrix</a></li><li><a href='#6-real-environment-skips'>6. Real-environment skips</a></li><li><a href='#7-sources-and-checks'>7. Sources and checks</a></li></ul></nav><div class='wrap'><h1 id="security-test-cases-user-stories-epic-dlr-01-dealer-dashboard-redemption-tracking-and-performance-v01">Security test cases - User Stories — EPIC-DLR-01 Dealer dashboard, redemption tracking and performance (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the team to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-security-cases-by-story">2. Security cases by story</a><ul>
+<li><a href="#us-dlr01-001-dealer-administrator-reads-the-dealer-dashboard-and-funnel">US-DLR01-001 Dealer Administrator reads the dealer dashboard and funnel</a></li>
+<li><a href="#us-dlr01-002-dealer-administrator-tracks-the-dealers-coupons">US-DLR01-002 Dealer Administrator tracks the dealer's coupons</a></li>
+<li><a href="#us-dlr01-003-dealer-administrator-exports-the-coupon-list">US-DLR01-003 Dealer Administrator exports the coupon list</a></li>
+<li><a href="#us-dlr01-004-dealer-users-read-the-dealers-unanswered-questions">US-DLR01-004 Dealer users read the dealer's unanswered questions</a></li>
+<li><a href="#us-dlr01-005-dealer-staff-mark-a-question-handled-or-pass-it-to-the-content-owner">US-DLR01-005 Dealer staff mark a question handled or pass it to the content owner</a></li>
+<li><a href="#us-dlr01-006-platform-computes-the-monthly-safety-score-of-each-dealer">US-DLR01-006 Platform computes the monthly safety score of each dealer</a></li>
+<li><a href="#us-dlr01-007-tenant-administrator-sets-the-score-formula-and-reads-all-dealers-scores">US-DLR01-007 Tenant Administrator sets the score formula and reads all dealers' scores</a></li>
+<li><a href="#us-dlr01-008-dealer-administrator-reads-the-dealers-performance-report">US-DLR01-008 Dealer Administrator reads the dealer's performance report</a></li>
+<li><a href="#us-dlr01-009-dealer-scope-comes-from-the-session-on-every-dealer-console-route">US-DLR01-009 Dealer scope comes from the session on every dealer-console route</a></li>
+<li><a href="#us-dlr01-010-dealer-console-reads-exports-and-changes-are-audited-and-limited">US-DLR01-010 Dealer-console reads, exports and changes are audited and limited</a></li>
+<li><a href="#us-dlr01-011-dealer-isolation-test-pack">US-DLR01-011 Dealer isolation test pack</a></li>
+</ul>
+</li>
+<li><a href="#3-controls-with-no-case-na">3. Controls with no case (N/A)</a></li>
+<li><a href="#4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</a></li>
+<li><a href="#5-authentication-status-matrix">5. Authentication status matrix</a></li>
+<li><a href="#6-real-environment-skips">6. Real-environment skips</a></li>
+<li><a href="#7-sources-and-checks">7. Sources and checks</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every security case (letter S) of the epic, the criterion <code>AC-SEC</code>, the control the low-level design names, the internal OWASP tag, the abuse steps, the expected answer, the test layer, the data set and account, the sub-task card and where the case must run. The case ids are exactly the ids of the trace file of the epic; no id is added. It is generated from the stories file, the trace, the LLD control table, the test-data index, the baseline and the contracts; do not edit it by hand.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each control to its test. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-DLR-01 Dealer dashboard, redemption tracking and performance</td>
+</tr>
+<tr>
+<td>Security cases (S)</td>
+<td>27 in 11 stories</td>
+</tr>
+<tr>
+<td>Cases by OWASP tag</td>
+<td>A01 15, A02 2, A03 3, A04 6, A09 1</td>
+</tr>
+<tr>
+<td>Cases by layer</td>
+<td>pytest API 27</td>
+</tr>
+<tr>
+<td>Cases that need the real environment or the pipeline</td>
+<td>0 (named skips with owners in section 6)</td>
+</tr>
+<tr>
+<td>Controls with no case (N/A in the LLD or the baseline)</td>
+<td>5 (reasons in section 3)</td>
+</tr>
+<tr>
+<td>Routes in the sweep</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Authentication status matrix</td>
+<td>not needed: the epic has no sign-in, session renewal or password path</td>
+</tr>
+</tbody>
+</table>
+<p>Layers. pytest API: a call to the route of the test application. Jest unit: a unit test of a back-end class (hash, mask, signature, allow-list). Playwright and Vitest component: a screen test in a real browser, or a component test, for a front-end story. Pipeline scan, Configuration check and Review record: controls of the baseline that are proved by a build step, a setting or a written record.</p>
+<p>Tag. Every automated test carries <code>// @owasp &lt;A-code&gt; &lt;AC-SEC id&gt;  (&lt;control&gt;)</code> so the OWASP check can trace it; the tag is shown in the third column.</p>
+<h2 id="2-security-cases-by-story">2. Security cases by story</h2>
+<h3 id="us-dlr01-001-dealer-administrator-reads-the-dealer-dashboard-and-funnel">US-DLR01-001 Dealer Administrator reads the dealer dashboard and funnel</h3>
+<p>Type BE | actor Dealer Administrator | routes: TBD-DLR01-01 GET /api/admin/v1/dealer-console/dashboard</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-001-S01</td>
+<td>AC-SEC-DLR01-X-06 (AC-US-DLR01-001-09): Given a recent-activity list, when it is returned, then it carries no phone number, e-mail, vehicle or other personal data beyond the customer name; the same holds in logs.</td>
+<td><code>@owasp A02 AC-SEC-DLR01-X-06  (It carries no phone number, e-mail, vehicle or other personal data beyond the customer)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-001-S02</td>
+<td>AC-SEC-DLR01-X-08 (AC-US-DLR01-001-10): Given a period that is wrong in type, length or range or not on the allowed list, when it is sent, then it is refused with the field named.</td>
+<td><code>@owasp A03 AC-SEC-DLR01-X-08  (It is refused with the field named)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-001-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D4 Programme content, D5 Dealers and QR codes, D6 Customers and progress states</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-DLR01-001-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-001-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-DLR01-001-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-001 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A02</td>
+<td>It carries no phone number, e-mail, vehicle or other personal data beyond the customer name; the same holds in logs</td>
+<td>DealerDashboardTransformer.toBody</td>
+<td>ST-DLR01-001-BE-03</td>
+<td>AC-SEC-DLR01-X-06</td>
+<td>TC-DLR01-001-S01</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>It is refused with the field named</td>
+<td>DashboardQueryDto.rules</td>
+<td>ST-DLR01-001-BE-02</td>
+<td>AC-SEC-DLR01-X-08</td>
+<td>TC-DLR01-001-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-002-dealer-administrator-tracks-the-dealers-coupons">US-DLR01-002 Dealer Administrator tracks the dealer's coupons</h3>
+<p>Type BE | actor Dealer Administrator | routes: TBD-DLR01-02 GET /api/admin/v1/dealer-console/coupons</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-002-S01</td>
+<td>AC-SEC-DLR01-X-01 (AC-US-DLR01-002-08): Given a caller without a Dealer Administrator or Dealer Staff role, when they call a dealer-console route, then it is refused and a security-log entry is written; Dealer Staff cannot read the coupon list, score or formula.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-01  (It is refused and a security-log entry is written)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-002-S02</td>
+<td>AC-SEC-DLR01-X-03 (AC-US-DLR01-002-09): Given a Dealer Administrator, when they ask for a list or total, then the dealer filter is applied in the data layer on every query, including counts and totals; a direct call without the filter returns nothing.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-03  (The dealer filter is applied in the data layer on every query, including counts and totals)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-002-S03</td>
+<td>AC-SEC-DLR01-X-09 (AC-US-DLR01-002-10): Given a request for more rows than the page limit, when it is sent, then it is refused or limited with a clear message.</td>
+<td><code>@owasp A04 AC-SEC-DLR01-X-09  (It is refused or limited with a clear message)</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-002-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes, D6 Customers and progress states</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-002-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes, D6 Customers and progress states</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-002-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-DLR01-010-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-002 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>It is refused and a security-log entry is written; Dealer Staff cannot read the coupon list, score or formula</td>
+<td>DealerCouponController.list</td>
+<td>ST-DLR01-002-BE-01</td>
+<td>AC-SEC-DLR01-X-01</td>
+<td>TC-DLR01-002-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The dealer filter is applied in the data layer on every query, including counts and totals; a direct call without the filter returns nothing</td>
+<td>DealerCouponReport.list</td>
+<td>ST-DLR01-002-BE-04</td>
+<td>AC-SEC-DLR01-X-03</td>
+<td>TC-DLR01-002-S02</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>It is refused or limited with a clear message</td>
+<td>DealerConsoleLimiter.assertPage</td>
+<td>ST-DLR01-010-BE-03</td>
+<td>AC-SEC-DLR01-X-09</td>
+<td>TC-DLR01-002-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-003-dealer-administrator-exports-the-coupon-list">US-DLR01-003 Dealer Administrator exports the coupon list</h3>
+<p>Type BE | actor Dealer Administrator | routes: TBD-DLR01-03 POST /api/admin/v1/dealer-console/coupons/exports, TBD-DLR01-04 GET /api/admin/v1/dealer-console/coupons/exports/{exportId}</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-003-S01</td>
+<td>AC-SEC-DLR01-X-07 (AC-US-DLR01-003-03): Given a coupon export, when the file is created, then cells starting with =, +, - or @ are written as text, and the file address works only for the requesting dealer's user, expires after a short time, and is not valid for another file.</td>
+<td><code>@owasp A03 AC-SEC-DLR01-X-07  (Cells starting with =, +)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.<br>4. Send a file with a wrong type (by content, not name), over the size limit, with an unsafe name, and a damaged file; then change one byte of a stored file.<br>5. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; a bad file: 422 VALIDATION_FAILED or 415/413 as the contract says, nothing stored; a changed stored file is detected and refused; an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-003-S02</td>
+<td>AC-SEC-DLR01-X-09 (AC-US-DLR01-003-04): Given many exports in a short time, when they are sent, then they are refused or limited with a clear message.</td>
+<td><code>@owasp A04 AC-SEC-DLR01-X-09  (It is refused or limited with a clear message)</code></td>
+<td>1. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{exportId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-003-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D5 Dealers and QR codes, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-DLR01-003-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-003-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-010-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-003 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>Cells starting with =, +, - or @ are written as text, and the file address works only for the requesting dealer's user, expires after a short time, and is not valid for another file</td>
+<td>CsvCellEncoder.safe</td>
+<td>ST-DLR01-003-BE-06</td>
+<td>AC-SEC-DLR01-X-07</td>
+<td>TC-DLR01-003-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-004-dealer-users-read-the-dealers-unanswered-questions">US-DLR01-004 Dealer users read the dealer's unanswered questions</h3>
+<p>Type BE | actor Dealer Staff | routes: TBD-DLR01-05 GET /api/admin/v1/dealer-console/unanswered-questions</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-004-S01</td>
+<td>AC-SEC-DLR01-X-06 (AC-US-DLR01-004-05): Given an unanswered list, when it is returned, then it carries no phone number, e-mail, vehicle or other personal data; the same holds in logs.</td>
+<td><code>@owasp A02 AC-SEC-DLR01-X-06  (It carries no phone number, e-mail, vehicle or other personal data beyond the customer)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-004-S02</td>
+<td>AC-SEC-DLR01-X-13 (AC-US-DLR01-004-06): Given a question text typed by a customer, when it is shown in the dealer list, then it is shown as plain text and any markup or script in it does not run.</td>
+<td><code>@owasp A03 AC-SEC-DLR01-X-13  (It is shown as plain text and any markup or script in it does not run)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-004-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-DLR01-001-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-004-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
+<td>ST-DLR01-004-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-004 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>It is shown as plain text and any markup or script in it does not run</td>
+<td>UnansweredQuestionTransformer.toBody</td>
+<td>ST-DLR01-004-BE-03</td>
+<td>AC-SEC-DLR01-X-13</td>
+<td>TC-DLR01-004-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-005-dealer-staff-mark-a-question-handled-or-pass-it-to-the-content-owner">US-DLR01-005 Dealer staff mark a question handled or pass it to the content owner</h3>
+<p>Type BE | actor Dealer Staff | routes: TBD-DLR01-06 PUT /api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled, TBD-DLR01-07 DELETE /api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled, TBD-DLR01-08 POST /api/admin/v1/dealer-console/unanswered-questions/{questionId}/pass-on</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-005-S01</td>
+<td>AC-SEC-DLR01-X-10 (AC-US-DLR01-005-05): Given the handled mark or the pass-on is sent twice (double click, retry), when the second arrives, then it has no second effect.</td>
+<td><code>@owasp A04 AC-SEC-DLR01-X-10  (It has no second effect)</code></td>
+<td>1. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{questionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-005-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-005 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>It has no second effect</td>
+<td>DealerQuestionMarkService.markHandled</td>
+<td>ST-DLR01-005-BE-03</td>
+<td>AC-SEC-DLR01-X-10</td>
+<td>TC-DLR01-005-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-006-platform-computes-the-monthly-safety-score-of-each-dealer">US-DLR01-006 Platform computes the monthly safety score of each dealer</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-006-S01</td>
+<td>AC-SEC-DLR01-X-11 (AC-US-DLR01-006-04): Given the score job fails midway, when it is run again, then no dealer is left with a partial score and no dealer is scored twice.</td>
+<td><code>@owasp A04 AC-SEC-DLR01-X-11  (No dealer is left with a partial score and no dealer is scored twice)</code></td>
+<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-006-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-DLR01-006-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-006 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>No dealer is left with a partial score and no dealer is scored twice</td>
+<td>DealerScoreService.runForMonth</td>
+<td>ST-DLR01-006-BE-02</td>
+<td>AC-SEC-DLR01-X-11</td>
+<td>TC-DLR01-006-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-007-tenant-administrator-sets-the-score-formula-and-reads-all-dealers-scores">US-DLR01-007 Tenant Administrator sets the score formula and reads all dealers' scores</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-DLR01-10 GET /api/admin/v1/dealer-console/score-formula, TBD-DLR01-11 PUT /api/admin/v1/dealer-console/score-formula, TBD-DLR01-12 GET /api/admin/v1/dealer-console/scores</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-007-S01</td>
+<td>AC-SEC-DLR01-X-01 (AC-US-DLR01-007-03): Given a caller without the Tenant Administrator role, when they call the formula or all-scores route, then it is refused and a security-log entry is written.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-01  (It is refused and a security-log entry is written)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-007-S02</td>
+<td>AC-SEC-DLR01-X-04 (AC-US-DLR01-007-04): Given a Tenant Administrator or Content Owner, when they call a dealer-console route meant for dealer users, then they are refused unless the contract names that role for the route; tenant-wide reports stay on the tenant report routes.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-04  (They are refused unless the contract names that role for the route)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-007-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>ST-DLR01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-007-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>ST-DLR01-009-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-007 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>They are refused unless the contract names that role for the route; tenant-wide reports stay on the tenant report routes</td>
+<td>DealerConsolePermissions.names</td>
+<td>ST-DLR01-009-BE-02</td>
+<td>AC-SEC-DLR01-X-04</td>
+<td>TC-DLR01-007-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-008-dealer-administrator-reads-the-dealers-performance-report">US-DLR01-008 Dealer Administrator reads the dealer's performance report</h3>
+<p>Type BE | actor Dealer Administrator | routes: TBD-DLR01-13 GET /api/admin/v1/dealer-console/performance</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-008-S01</td>
+<td>AC-SEC-DLR01-X-02 (AC-US-DLR01-008-04): Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B, then the record is not returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-02  (The record is not returned or changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-008-S02</td>
+<td>AC-SEC-DLR01-X-03 (AC-US-DLR01-008-05): Given a Dealer Administrator, when they ask for a figure, then the dealer filter is applied in the data layer on every query, including the tenant average; a direct call without the filter returns nothing.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-03  (The dealer filter is applied in the data layer on every query, including counts and totals)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-008-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-008-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-008 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The record is not returned or changed</td>
+<td>DealerScope.scopeFor</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>AC-SEC-DLR01-X-02</td>
+<td>TC-DLR01-008-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-009-dealer-scope-comes-from-the-session-on-every-dealer-console-route">US-DLR01-009 Dealer scope comes from the session on every dealer-console route</h3>
+<p>Type BE | actor Dealer Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-009-S01</td>
+<td>AC-SEC-DLR01-X-01 (AC-US-DLR01-009-03): Given a caller without a Dealer Administrator or Dealer Staff role, when they call a dealer-console route, then it is refused and a security-log entry is written.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-01  (It is refused and a security-log entry is written)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S02</td>
+<td>AC-SEC-DLR01-X-02 (AC-US-DLR01-009-04): Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B (a customer, coupon, question or export id), then the record is not returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-02  (The record is not returned or changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S03</td>
+<td>AC-SEC-DLR01-X-03 (AC-US-DLR01-009-05): Given a Dealer Administrator, when they ask for a figure, list or export, then the dealer filter is applied in the data layer on every query; a direct call without the filter returns nothing.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-03  (The dealer filter is applied in the data layer on every query, including counts and totals)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S04</td>
+<td>AC-SEC-DLR01-X-05 (AC-US-DLR01-009-06): Given a staff member whose dealer assignment is changed or who is deactivated, when they make their next request, then the new rights apply.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-05  (The new rights apply)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S05</td>
+<td>AC-SEC-DLR01-X-12 (AC-US-DLR01-009-07): Given the dealer's id, when it is read for a request, then it comes from the signed session only; a different id in the body, query or header does not change the scope.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-12  (It comes from the signed session only)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.<br>5. Change one character of the signed value or payload; replay a valid one a second time.<br>6. Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S06</td>
+<td>AC-SEC-DLR01-X-15 (AC-US-DLR01-009-08): Given an error inside a permission or dealer-scope lookup, when the request is handled, then it is refused (safe on error) and no figure is returned.</td>
+<td><code>@owasp A04 AC-SEC-DLR01-X-15  (It is refused (safe on error) and no figure is returned)</code></td>
+<td>1. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S07</td>
+<td>AC-SEC-DLR01-X-16 (AC-US-DLR01-009-09): Given a suspended or offboarded tenant, when a dealer user calls a dealer-console route, then the call is refused with the standard message and the session ends.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-16  (The call is refused with the standard message and the session ends)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-009-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D4 Programme content</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S06</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-009-S07</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>ST-DLR01-009-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-009 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The new rights apply</td>
+<td>DealerScope.rolesNow</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>AC-SEC-DLR01-X-05</td>
+<td>TC-DLR01-009-S04</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>It comes from the signed session only; a different id in the body, query or header does not change the scope</td>
+<td>DealerScope.fromSession</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>AC-SEC-DLR01-X-12</td>
+<td>TC-DLR01-009-S05</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The call is refused with the standard message and the session ends</td>
+<td>DealerConsoleRoutes.list</td>
+<td>ST-DLR01-009-BE-03</td>
+<td>AC-SEC-DLR01-X-16</td>
+<td>TC-DLR01-009-S07</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>It is refused (safe on error) and no figure is returned</td>
+<td>DealerScope.requireDealer</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>AC-SEC-DLR01-X-15</td>
+<td>TC-DLR01-009-S06</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-010-dealer-console-reads-exports-and-changes-are-audited-and-limited">US-DLR01-010 Dealer-console reads, exports and changes are audited and limited</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-010-S01</td>
+<td>AC-SEC-DLR01-X-09 (AC-US-DLR01-010-02): Given a request for more rows than the page limit, or many exports in a short time, when it is sent, then it is refused or limited with a clear message.</td>
+<td><code>@owasp A04 AC-SEC-DLR01-X-09  (It is refused or limited with a clear message)</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-010-S02</td>
+<td>AC-SEC-DLR01-X-14 (AC-US-DLR01-010-03): Given the dealer-console read of any export, list or score, when it happens, then the audit log records it; an entry cannot be changed or removed unnoticed.</td>
+<td><code>@owasp A09 AC-SEC-DLR01-X-14  (The audit log records it)</code></td>
+<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-010-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-DLR01-010-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-010-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-DLR01-010-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-010 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A09</td>
+<td>The audit log records it; an entry cannot be changed or removed unnoticed</td>
+<td>DealerConsoleAudit.record</td>
+<td>ST-DLR01-010-BE-01</td>
+<td>AC-SEC-DLR01-X-14</td>
+<td>TC-DLR01-010-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-dlr01-011-dealer-isolation-test-pack">US-DLR01-011 Dealer isolation test pack</h3>
+<p>Type INT | actor QA engineer | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-011-S01</td>
+<td>AC-SEC-DLR01-X-02 (AC-US-DLR01-011-03): Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B, then the record is not returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-02  (The record is not returned or changed)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-011-S02</td>
+<td>AC-SEC-DLR01-X-03 (AC-US-DLR01-011-04): Given a direct call to any dealer-console query without the dealer filter, when it is made, then it returns nothing.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-03  (The dealer filter is applied in the data layer on every query, including counts and totals)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-DLR01-011-S03</td>
+<td>AC-SEC-DLR01-X-04 (AC-US-DLR01-011-05): Given a Tenant Administrator or Content Owner, when they call a dealer-console route, then they are refused unless the contract names that role for the route.</td>
+<td><code>@owasp A01 AC-SEC-DLR01-X-04  (They are refused unless the contract names that role for the route)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin instead of pipeline or tool run (no user session); the same call must be refused although the screen hides the button.<br>3. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-DLR01-011-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session)</td>
+<td>ST-DLR01-009-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-011-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session)</td>
+<td>ST-DLR01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-DLR01-011-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
+<td>own: pipeline or tool run (no user session); wrong role: hero-admin</td>
+<td>ST-DLR01-009-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-DLR01-011 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-controls-with-no-case-na">3. Controls with no case (N/A)</h2>
+<p>A control marked N/A in the baseline or in the LLD gets no case; the reason is kept so a reviewer can disagree.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Where marked</th>
+<th>Control</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A05</td>
+<td>LLD EPIC-DLR-01</td>
+<td>Settings and defaults</td>
+<td>no new setting, header or error detail is introduced; headers, the standard error body and production settings come from the platform (LLD-EPIC-PLT-01 slices 3, 11 and 14)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>LLD EPIC-DLR-01</td>
+<td>Libraries and their versions</td>
+<td>no library is added by this epic; the platform dependency rules of LLD-EPIC-PLT-01 slice 15 apply</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>LLD EPIC-DLR-01</td>
+<td>Sign-in, session, passwords</td>
+<td>no sign-in, session or password is built here; sessions and roles are read from the platform session (LLD-EPIC-PLT-01 slice 10)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>LLD EPIC-DLR-01</td>
+<td>Integrity of files, updates and data in transit</td>
+<td>the export file is only written and never read back as input, and no update or outside data is accepted; storage and queue integrity come from FileStore (LLD-EPIC-PLT-01) and MessageEnvelope (LLD-EPIC-PLT-02)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>LLD EPIC-DLR-01</td>
+<td>Calls to other addresses on a user's behalf</td>
+<td>this epic makes no call to an address on a user's behalf; the dealer console only reads stored data</td>
+</tr>
+</tbody>
+</table>
+<p>OWASP codes claimed with a case: A01, A02, A03, A04, A09. Codes marked N/A: A05, A06, A07, A08, A10.</p>
+<h2 id="4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</h2>
+<p>One test reads the route list of the contract files and sends the same hostile strings in the <strong>path</strong>, the <strong>query</strong> and the <strong>body</strong> of every route. No route may answer 5xx or show a stack, a query, a path or a library name; a value that is not valid plain text is refused with 400, 404, 413 or 422 and the standard error body, and a header never carries a line break from input. A new route is covered by adding it to the list.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Hostile string</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>NUL and control characters</td>
+<td><code>%00</code>, <code>\x00</code>, <code>\x07\x1b</code>, a tab and a form feed</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Header break</td>
+<td><code>x\r\nX-Injected: 1</code>, <code>x%0d%0aSet-Cookie: a=b</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, <code>"&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SQL quote</td>
+<td><code>' OR '1'='1' --</code>, <code>'; DROP TABLE t; --</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Very long</td>
+<td>10,000 characters in a field or segment, 1,000,000 bytes in a body</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Template syntax</td>
+<td><code>{{7*7}}</code>, <code>${7*7}</code>, <code>&lt;%= 7*7 %&gt;</code>, <code>#{7*7}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Routes of the epic: 12 HTTP routes owned, 1 internal (job or event, no HTTP route)</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method and path</th>
+<th>Public</th>
+<th>In the path</th>
+<th>In the query</th>
+<th>In the body</th>
+<th>Header</th>
+<th>Hostile strings sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-DLR01-01</td>
+<td>GET /api/admin/v1/dealer-console/dashboard</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>period, from, to</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-02</td>
+<td>GET /api/admin/v1/dealer-console/coupons</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>state, period, from, to, sort, page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-03</td>
+<td>POST /api/admin/v1/dealer-console/coupons/exports</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>state, period, from, to</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-04</td>
+<td>GET /api/admin/v1/dealer-console/coupons/exports/{exportId}</td>
+<td>no</td>
+<td>exportId</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-05</td>
+<td>GET /api/admin/v1/dealer-console/unanswered-questions</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>period, from, to, handled, sort, page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-06</td>
+<td>PUT /api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled</td>
+<td>no</td>
+<td>questionId</td>
+<td>a made-up parameter</td>
+<td>a made-up field</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-07</td>
+<td>DELETE /api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled</td>
+<td>no</td>
+<td>questionId</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-08</td>
+<td>POST /api/admin/v1/dealer-console/unanswered-questions/{questionId}/pass-on</td>
+<td>no</td>
+<td>questionId</td>
+<td>a made-up parameter</td>
+<td>a made-up field</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-09</td>
+<td>JOB internal: DealerScoreJob (monthly, no public route)</td>
+<td>no</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>not an HTTP route: the message or job payload is checked by the unit test of its reader (H1 to H6)</td>
+</tr>
+<tr>
+<td>TBD-DLR01-10</td>
+<td>GET /api/admin/v1/dealer-console/score-formula</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-11</td>
+<td>PUT /api/admin/v1/dealer-console/score-formula</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>measures</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-12</td>
+<td>GET /api/admin/v1/dealer-console/scores</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>month, page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-DLR01-13</td>
+<td>GET /api/admin/v1/dealer-console/performance</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>month</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+</tbody>
+</table>
+<p>Company and tenant scope manifest: every route with an identifier in the path, the scope rule, and the case that proves the limit.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Identifier in the path</th>
+<th>Scope rule</th>
+<th>Proving case or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-DLR01-04 GET /api/admin/v1/dealer-console/coupons/exports/{exportId}</td>
+<td>exportId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>no case names this route: reason to be given by the owner (listed in the weak spots of the project coverage page)</td>
+</tr>
+<tr>
+<td>TBD-DLR01-06 PUT /api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled</td>
+<td>questionId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>no case names this route: reason to be given by the owner (listed in the weak spots of the project coverage page)</td>
+</tr>
+<tr>
+<td>TBD-DLR01-07 DELETE /api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled</td>
+<td>questionId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>no case names this route: reason to be given by the owner (listed in the weak spots of the project coverage page)</td>
+</tr>
+<tr>
+<td>TBD-DLR01-08 POST /api/admin/v1/dealer-console/unanswered-questions/{questionId}/pass-on</td>
+<td>questionId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>no case names this route: reason to be given by the owner (listed in the weak spots of the project coverage page)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-authentication-status-matrix">5. Authentication status matrix</h2>
+<p>Not needed: the epic has no path that signs a user in, renews a session or sets a password. The authentication matrices are in the epics that have such paths (EPIC-STF-01, EPIC-CUS-01, EPIC-CUS-02).</p>
+<h2 id="6-real-environment-skips">6. Real-environment skips</h2>
+<p>A control that needs the real environment (headers behind the load balancer, certificates, container user, alarms, stored-data settings) runs there; outside it the test is skipped by name and the owner answers for it. Controls proved only by a build step run in the pipeline and are skipped by name outside it.</p>
+<p>None: every case of the epic runs in the unit or integration run.</p>
+<h2 id="7-sources-and-checks">7. Sources and checks</h2>
+<p>Sources: the stories file of the epic (criteria, OWASP map, contracts), the trace file, the OWASP control table of the LLD, the secure-coding baseline, the test-data index, the contract files, the SUBTASKS documents. The functional document and the trace are not changed.</p>
+<p>Checks run by the build: every S id of the trace appears once and no other id appears; every control row of the LLD for a story with a case is carried by a case; every OWASP code the LLD claims has a case or an N/A reason. Cases whose LLD row was matched by criterion only (not by story): 11; cases with no card in the LLD: 0.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

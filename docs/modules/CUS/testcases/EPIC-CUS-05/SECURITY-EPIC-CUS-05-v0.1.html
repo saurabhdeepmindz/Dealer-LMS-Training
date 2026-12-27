@@ -1,0 +1,1023 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security test cases EPIC-CUS-05</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security test cases EPIC-CUS-05</h1><p>Security cases per story, sweep and status matrix</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-security-cases-by-story'>2. Security cases by story</a><ul><li><a href='#us-cus05-001-platform-gives-the-chat-the-tenants-assistant-settings-and-wording'>US-CUS05-001 Platform gives the chat the tenant&#x27;s assistant settings and wording</a></li><li><a href='#us-cus05-002-platform-decides-whether-the-fallback-answer-may-be-used-and-counts-its-use-per-tenant'>US-CUS05-002 Platform decides whether the fallback answer may be used and counts its use per tenant</a></li><li><a href='#us-cus05-003-platform-turns-a-customers-speech-into-text-and-discards-the-clip'>US-CUS05-003 Platform turns a customer&#x27;s speech into text and discards the clip</a></li><li><a href='#us-cus05-004-tenants-own-speech-service-delivers-speech-to-text-and-text-to-speech'>US-CUS05-004 Tenant&#x27;s own speech service delivers speech to text and text to speech</a></li><li><a href='#us-cus05-005-platform-hands-the-question-to-the-chat-component-and-takes-back-the-answer'>US-CUS05-005 Platform hands the question to the chat component and takes back the answer</a></li><li><a href='#us-cus05-006-platform-records-a-question-with-no-approved-answer-without-personal-details'>US-CUS05-006 Platform records a question with no approved answer, without personal details</a></li><li><a href='#us-cus05-007-platform-logs-every-answer-with-its-source-for-audit'>US-CUS05-007 Platform logs every answer with its source for audit</a></li><li><a href='#us-cus05-008-safety-team-reviews-fallback-answers-and-marks-them-unsafe-or-approves-them'>US-CUS05-008 Safety team reviews fallback answers and marks them unsafe or approves them</a></li></ul></li><li><a href='#3-controls-with-no-case-na'>3. Controls with no case (N/A)</a></li><li><a href='#4-sweep-hostile-strings-over-every-route'>4. Sweep: hostile strings over every route</a></li><li><a href='#5-authentication-status-matrix'>5. Authentication status matrix</a></li><li><a href='#6-real-environment-skips'>6. Real-environment skips</a></li><li><a href='#7-sources-and-checks'>7. Sources and checks</a></li></ul></nav><div class='wrap'><h1 id="security-test-cases-epic-cus-05-assistant-engine-speech-languages-answer-safety-rules-and-fallback-interface-epic-v01">Security test cases - EPIC-CUS-05 Assistant engine: speech, languages, answer safety rules and fallback (interface epic) (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the team to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-security-cases-by-story">2. Security cases by story</a><ul>
+<li><a href="#us-cus05-001-platform-gives-the-chat-the-tenants-assistant-settings-and-wording">US-CUS05-001 Platform gives the chat the tenant's assistant settings and wording</a></li>
+<li><a href="#us-cus05-002-platform-decides-whether-the-fallback-answer-may-be-used-and-counts-its-use-per-tenant">US-CUS05-002 Platform decides whether the fallback answer may be used and counts its use per tenant</a></li>
+<li><a href="#us-cus05-003-platform-turns-a-customers-speech-into-text-and-discards-the-clip">US-CUS05-003 Platform turns a customer's speech into text and discards the clip</a></li>
+<li><a href="#us-cus05-004-tenants-own-speech-service-delivers-speech-to-text-and-text-to-speech">US-CUS05-004 Tenant's own speech service delivers speech to text and text to speech</a></li>
+<li><a href="#us-cus05-005-platform-hands-the-question-to-the-chat-component-and-takes-back-the-answer">US-CUS05-005 Platform hands the question to the chat component and takes back the answer</a></li>
+<li><a href="#us-cus05-006-platform-records-a-question-with-no-approved-answer-without-personal-details">US-CUS05-006 Platform records a question with no approved answer, without personal details</a></li>
+<li><a href="#us-cus05-007-platform-logs-every-answer-with-its-source-for-audit">US-CUS05-007 Platform logs every answer with its source for audit</a></li>
+<li><a href="#us-cus05-008-safety-team-reviews-fallback-answers-and-marks-them-unsafe-or-approves-them">US-CUS05-008 Safety team reviews fallback answers and marks them unsafe or approves them</a></li>
+</ul>
+</li>
+<li><a href="#3-controls-with-no-case-na">3. Controls with no case (N/A)</a></li>
+<li><a href="#4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</a></li>
+<li><a href="#5-authentication-status-matrix">5. Authentication status matrix</a></li>
+<li><a href="#6-real-environment-skips">6. Real-environment skips</a></li>
+<li><a href="#7-sources-and-checks">7. Sources and checks</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every security case (letter S) of the epic, the criterion <code>AC-SEC</code>, the control the low-level design names, the internal OWASP tag, the abuse steps, the expected answer, the test layer, the data set and account, the sub-task card and where the case must run. The case ids are exactly the ids of the trace file of the epic; no id is added. It is generated from the stories file, the trace, the LLD control table, the test-data index, the baseline and the contracts; do not edit it by hand.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each control to its test. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-CUS-05 Assistant engine: speech, languages, answer safety rules and fallback (interface epic)</td>
+</tr>
+<tr>
+<td>Security cases (S)</td>
+<td>22 in 8 stories</td>
+</tr>
+<tr>
+<td>Cases by OWASP tag</td>
+<td>A01 7, A02 4, A03 2, A04 4, A05 1, A09 2, A10 2</td>
+</tr>
+<tr>
+<td>Cases by layer</td>
+<td>Jest unit 3, pytest API 19</td>
+</tr>
+<tr>
+<td>Cases that need the real environment or the pipeline</td>
+<td>0 (named skips with owners in section 6)</td>
+</tr>
+<tr>
+<td>Controls with no case (N/A in the LLD or the baseline)</td>
+<td>3 (reasons in section 3)</td>
+</tr>
+<tr>
+<td>Routes in the sweep</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Authentication status matrix</td>
+<td>not needed: the epic has no sign-in, session renewal or password path</td>
+</tr>
+</tbody>
+</table>
+<p>Layers. pytest API: a call to the route of the test application. Jest unit: a unit test of a back-end class (hash, mask, signature, allow-list). Playwright and Vitest component: a screen test in a real browser, or a component test, for a front-end story. Pipeline scan, Configuration check and Review record: controls of the baseline that are proved by a build step, a setting or a written record.</p>
+<p>Tag. Every automated test carries <code>// @owasp &lt;A-code&gt; &lt;AC-SEC id&gt;  (&lt;control&gt;)</code> so the OWASP check can trace it; the tag is shown in the third column.</p>
+<h2 id="2-security-cases-by-story">2. Security cases by story</h2>
+<h3 id="us-cus05-001-platform-gives-the-chat-the-tenants-assistant-settings-and-wording">US-CUS05-001 Platform gives the chat the tenant's assistant settings and wording</h3>
+<p>Type BE | actor Tenant administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-001-S01</td>
+<td>AC-SEC-CUS-05-X-02 (AC-US-CUS05-001-05): Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-02  (A signed-in user of one tenant)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-S02</td>
+<td>AC-SEC-CUS-05-X-14 (AC-US-CUS05-001-06): Given an answer, a fallback review or a setting change (switch, limit, label), when it happens, then an entry with who, what, when and result is written to the audit log.</td>
+<td><code>@owasp A09 AC-SEC-CUS-05-X-14  (An answer, a fallback review or a setting change (switch, limit, label))</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-001-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-CUS05-006-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-CUS05-007-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-001 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A signed-in user of one tenant - when they change an id to another tenant's question record or answer : it is not returned; unanswered questions and the answer log are visible only inside the tenant.</td>
+<td>UnansweredQuestionRepository.findByNormalised</td>
+<td>ST-CUS05-006-BE-03</td>
+<td>AC-SEC-CUS-05-X-02</td>
+<td>TC-CUS05-001-S01</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>An answer, a fallback review or a setting change (switch, limit, label) - when it happens : an entry with who, what, when and result is written to the audit log.</td>
+<td>AssistantAnswerLog.append</td>
+<td>ST-CUS05-007-BE-04</td>
+<td>AC-SEC-CUS-05-X-14</td>
+<td>TC-CUS05-001-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-002-platform-decides-whether-the-fallback-answer-may-be-used-and-counts-its-use-per-tenant">US-CUS05-002 Platform decides whether the fallback answer may be used and counts its use per tenant</h3>
+<p>Type BE | actor Tenant administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-002-S01</td>
+<td>AC-SEC-CUS-05-X-10 (AC-US-CUS05-002-03): Given a tenant's fallback usage limit and a request rate beyond the stated rate, when a question is sent, then the fallback is not called past the limit and the request is limited with the standard error.</td>
+<td><code>@owasp A04 AC-SEC-CUS-05-X-10  (A tenant's fallback usage limit and a request rate beyond the stated rate)</code></td>
+<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-S02</td>
+<td>AC-SEC-CUS-05-X-11 (AC-US-CUS05-002-04): Given an error inside the answer check or the settings lookup, when the question is handled, then the fallback is not used and the tenant's refusal message is shown, never an unchecked answer.</td>
+<td><code>@owasp A04 AC-SEC-CUS-05-X-11  (An error inside the answer check or the settings lookup)</code></td>
+<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-002-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-CUS05-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-CUS05-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-002 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>A tenant's fallback usage limit and a request rate beyond the stated rate - when a question is sent : the fallback is not called past the limit and the request is limited with the standard error.</td>
+<td>FallbackLimitPolicy.isAllowed</td>
+<td>ST-CUS05-002-BE-01</td>
+<td>AC-SEC-CUS-05-X-10</td>
+<td>TC-CUS05-002-S01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An error inside the answer check or the settings lookup - when the question is handled : the fallback is not used and the tenant's refusal message is shown, never an unchecked answer.</td>
+<td>FallbackLimitPolicy.isAllowed</td>
+<td>ST-CUS05-002-BE-01</td>
+<td>AC-SEC-CUS-05-X-11</td>
+<td>TC-CUS05-002-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-003-platform-turns-a-customers-speech-into-text-and-discards-the-clip">US-CUS05-003 Platform turns a customer's speech into text and discards the clip</h3>
+<p>Type BE | actor Customer | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-003-S01</td>
+<td>AC-SEC-CUS-05-X-05 (AC-US-CUS05-003-05): Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked.</td>
+<td><code>@owasp A02 AC-SEC-CUS-05-X-05  (A speech clip, a typed question or a stored record)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-S02</td>
+<td>AC-SEC-CUS-05-X-07 (AC-US-CUS05-003-06): Given a speech clip that is of the wrong type, too long or too large, when it is sent, then it is refused with the standard error and nothing is kept.</td>
+<td><code>@owasp A03 AC-SEC-CUS-05-X-07  (A speech clip that is of the wrong type, too long or too large)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-003-S01</td>
+<td>Jest unit</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-S02</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-003 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A02</td>
+<td>A speech clip, a typed question or a stored record - when it is read from storage or from a log line : no voice recording, name or mobile number is present and sensitive fields are masked.</td>
+<td>SpeechAdapter.toText</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>AC-SEC-CUS-05-X-05</td>
+<td>TC-CUS05-003-S01</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A speech clip that is of the wrong type, too long or too large - when it is sent : it is refused with the standard error and nothing is kept.</td>
+<td>SpeechAdapter.toText</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>AC-SEC-CUS-05-X-07</td>
+<td>TC-CUS05-003-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-004-tenants-own-speech-service-delivers-speech-to-text-and-text-to-speech">US-CUS05-004 Tenant's own speech service delivers speech to text and text to speech</h3>
+<p>Type INT | actor Tenant administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-004-S01</td>
+<td>AC-SEC-CUS-05-X-06 (AC-US-CUS05-004-02): Given the tenant's speech keys and language-model keys, when the repository, build images and logs are scanned, then no key is found; keys are read per tenant from the secrets store.</td>
+<td><code>@owasp A02 AC-SEC-CUS-05-X-06  (The tenant's speech keys and language-model keys)</code></td>
+<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-004-S02</td>
+<td>AC-SEC-CUS-05-X-12 (AC-US-CUS05-004-03): Given a slow or failing speech service, language model or chat component, when the platform calls it, then the call times out, retries back off and stop, a breaker holds further calls, and no provider detail reaches the customer.</td>
+<td><code>@owasp A10 AC-SEC-CUS-05-X-12  (A slow or failing speech service, language model or chat component)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
+<td>an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-004-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-004-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-004 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A02</td>
+<td>The tenant's speech keys and language-model keys - when the repository, build images and logs are scanned : no key is found; keys are read per tenant from the secrets store.</td>
+<td>SpeechAdapter.toText</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>AC-SEC-CUS-05-X-06</td>
+<td>TC-CUS05-004-S01</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>A slow or failing speech service, language model or chat component - when the platform calls it : the call times out, retries back off and stop, a breaker holds further calls, and no provider detail reaches the customer.</td>
+<td>ChatGatewayAdapter.ask</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>AC-SEC-CUS-05-X-12</td>
+<td>TC-CUS05-004-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-005-platform-hands-the-question-to-the-chat-component-and-takes-back-the-answer">US-CUS05-005 Platform hands the question to the chat component and takes back the answer</h3>
+<p>Type INT | actor Customer | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-005-S01</td>
+<td>AC-SEC-CUS-05-X-01 (AC-US-CUS05-005-04): Given a caller without a signed-in session, when they call an assistant operation or read unanswered questions, then the server refuses with the standard error and writes a security-log entry.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-01  (A caller without a signed-in session)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Change one character of the signed value or payload; replay a valid one a second time.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-S02</td>
+<td>AC-SEC-CUS-05-X-12 (AC-US-CUS05-005-05): Given a slow or failing speech service, language model or chat component, when the platform calls it, then the call times out, retries back off and stop, a breaker holds further calls, and no provider detail reaches the customer.</td>
+<td><code>@owasp A10 AC-SEC-CUS-05-X-12  (A slow or failing speech service, language model or chat component)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
+<td>an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-S03</td>
+<td>AC-SEC-CUS-05-X-13 (AC-US-CUS05-005-06): Given a failure, when the server answers, then the body is the standard failure body without stack, provider name or key.</td>
+<td><code>@owasp A05 AC-SEC-CUS-05-X-13  (A failure - when the server answers : the body is the standard failure body without)</code></td>
+<td>1. Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.</td>
+<td>the project's header set is present, an unknown origin gets no allow header, an error body is the standard body with no stack or setting; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-S04</td>
+<td>AC-SEC-CUS-05-X-15 (AC-US-CUS05-005-07): Given the assistant interface, when the design is reviewed, then a threat note for the assistant exists (gap G8).</td>
+<td><code>@owasp A04 AC-SEC-CUS-05-X-15  (The assistant interface)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-005-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-S02</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-S04</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS05-005-IN-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-005 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A caller without a signed-in session - when they call an assistant operation or read unanswered questions : the server refuses with the standard error and writes a security-log entry.</td>
+<td>ChatGatewayAdapter.ask</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>AC-SEC-CUS-05-X-01</td>
+<td>TC-CUS05-005-S01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The assistant interface - when the design is reviewed : a threat note for the assistant exists (gap G8).</td>
+<td>AssistantThreatNote.copyFor</td>
+<td>ST-CUS05-005-IN-01</td>
+<td>AC-SEC-CUS-05-X-15</td>
+<td>TC-CUS05-005-S04</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A failure - when the server answers : the body is the standard failure body without stack, provider name or key.</td>
+<td>ChatGatewayAdapter.ask</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>AC-SEC-CUS-05-X-13</td>
+<td>TC-CUS05-005-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-006-platform-records-a-question-with-no-approved-answer-without-personal-details">US-CUS05-006 Platform records a question with no approved answer, without personal details</h3>
+<p>Type BE | actor Content owner | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-006-S01</td>
+<td>AC-SEC-CUS-05-X-01 (AC-US-CUS05-006-03): Given a caller without a signed-in session, when they call an assistant operation or read unanswered questions, then the server refuses with the standard error and writes a security-log entry.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-01  (A caller without a signed-in session)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Change one character of the signed value or payload; replay a valid one a second time.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-S02</td>
+<td>AC-SEC-CUS-05-X-02 (AC-US-CUS05-006-04): Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-02  (A signed-in user of one tenant)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-content, then as hero-content with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-S03</td>
+<td>AC-SEC-CUS-05-X-05 (AC-US-CUS05-006-05): Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked.</td>
+<td><code>@owasp A02 AC-SEC-CUS-05-X-05  (A speech clip, a typed question or a stored record)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-S04</td>
+<td>AC-SEC-CUS-05-X-08 (AC-US-CUS05-006-06): Given a question or label that contains hostile strings or markup, when it is stored, shown to the content owner or shown to the customer, then it is plain text and no query or script runs.</td>
+<td><code>@owasp A03 AC-SEC-CUS-05-X-08  (A question or label that contains hostile strings or markup)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-006-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-005-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-content; other tenant: demo-content</td>
+<td>ST-CUS05-006-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-S03</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D4 Programme content, D5 Dealers and QR codes, D6 Customers and progress states</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-006-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-006 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>A question or label that contains hostile strings or markup - when it is stored, shown to the content owner or shown to the customer : it is plain text and no query or script runs.</td>
+<td>UnansweredQuestionRecorder.record</td>
+<td>ST-CUS05-006-BE-06</td>
+<td>AC-SEC-CUS-05-X-08</td>
+<td>TC-CUS05-006-S04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-007-platform-logs-every-answer-with-its-source-for-audit">US-CUS05-007 Platform logs every answer with its source for audit</h3>
+<p>Type BE | actor Safety reviewer | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-007-S01</td>
+<td>AC-SEC-CUS-05-X-02 (AC-US-CUS05-007-02): Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-02  (A signed-in user of one tenant)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-content, then as hero-content with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-S02</td>
+<td>AC-SEC-CUS-05-X-05 (AC-US-CUS05-007-03): Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked.</td>
+<td><code>@owasp A02 AC-SEC-CUS-05-X-05  (A speech clip, a typed question or a stored record)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-S03</td>
+<td>AC-SEC-CUS-05-X-09 (AC-US-CUS05-007-04): Given the same question sent twice, when the second arrives, then it has no second effect: one answer log entry and one count increase.</td>
+<td><code>@owasp A04 AC-SEC-CUS-05-X-09  (The same question sent twice)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-S04</td>
+<td>AC-SEC-CUS-05-X-14 (AC-US-CUS05-007-05): Given an answer, a fallback review or a setting change (switch, limit, label), when it happens, then an entry with who, what, when and result is written to the audit log.</td>
+<td><code>@owasp A09 AC-SEC-CUS-05-X-14  (An answer, a fallback review or a setting change (switch, limit, label))</code></td>
+<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
+<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-007-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-content; other tenant: demo-content</td>
+<td>ST-CUS05-006-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-S02</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-003-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-007-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D1 Platform masters</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-007-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-007 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>The same question sent twice - when the second arrives : it has no second effect: one answer log entry and one count increase.</td>
+<td>AssistantAnswerLog.append</td>
+<td>ST-CUS05-007-BE-04</td>
+<td>AC-SEC-CUS-05-X-09</td>
+<td>TC-CUS05-007-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus05-008-safety-team-reviews-fallback-answers-and-marks-them-unsafe-or-approves-them">US-CUS05-008 Safety team reviews fallback answers and marks them unsafe or approves them</h3>
+<p>Type BE | actor Safety reviewer | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-008-S01</td>
+<td>AC-SEC-CUS-05-X-03 (AC-US-CUS05-008-02): Given a content owner or safety reviewer action (mark unsafe, make approved answer), when someone without that role tries it, then it is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-03  (A content owner or safety reviewer action (mark unsafe, make approved answer))</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a D6 customer token instead of hero-content; the same call must be refused although the screen hides the button.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS05-008-S02</td>
+<td>AC-SEC-CUS-05-X-04 (AC-US-CUS05-008-03): Given a fallback answer waiting for review, when a person who is not the named reviewer tries to act on it, then it is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-CUS-05-X-04  (A fallback answer waiting for review)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
+<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-008-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D7 Limits and sign-in states</td>
+<td>own: hero-content; wrong role: a D6 customer token</td>
+<td>ST-CUS05-008-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS05-008-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D7 Limits and sign-in states</td>
+<td>own: hero-content</td>
+<td>ST-CUS05-008-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS05-008 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A content owner or safety reviewer action (mark unsafe, make approved answer) - when someone without that role tries it : it is refused and logged.</td>
+<td>FallbackReviewQueue.decide</td>
+<td>ST-CUS05-008-BE-05</td>
+<td>AC-SEC-CUS-05-X-03</td>
+<td>TC-CUS05-008-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A fallback answer waiting for review - when a person who is not the named reviewer tries to act on it : it is refused and logged.</td>
+<td>FallbackReviewQueue.decide</td>
+<td>ST-CUS05-008-BE-05</td>
+<td>AC-SEC-CUS-05-X-04</td>
+<td>TC-CUS05-008-S02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-controls-with-no-case-na">3. Controls with no case (N/A)</h2>
+<p>A control marked N/A in the baseline or in the LLD gets no case; the reason is kept so a reviewer can disagree.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Where marked</th>
+<th>Control</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A06</td>
+<td>LLD EPIC-CUS-05</td>
+<td>Libraries and their versions</td>
+<td>no new library is added as a control; the speech and language-model software kits are chosen at dependency review (LLD-EPIC-PLT-01) and no criterion of the stories names one</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>LLD EPIC-CUS-05</td>
+<td>Sign-in, session, passwords</td>
+<td>this epic has no sign-in, session or password of its own; the session of the customer is checked by SessionGuard on the routes of EPIC-CUS-04 (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>LLD EPIC-CUS-05</td>
+<td>Integrity of files, updates and data in transit</td>
+<td>no file is stored and no signed update is made; the speech clip is checked by <code>FileChecker</code> (see A03) and discarded</td>
+</tr>
+</tbody>
+</table>
+<p>OWASP codes claimed with a case: A01, A02, A03, A04, A05, A09, A10. Codes marked N/A: A06, A07, A08.</p>
+<h2 id="4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</h2>
+<p>One test reads the route list of the contract files and sends the same hostile strings in the <strong>path</strong>, the <strong>query</strong> and the <strong>body</strong> of every route. No route may answer 5xx or show a stack, a query, a path or a library name; a value that is not valid plain text is refused with 400, 404, 413 or 422 and the standard error body, and a header never carries a line break from input. A new route is covered by adding it to the list.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Hostile string</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>NUL and control characters</td>
+<td><code>%00</code>, <code>\x00</code>, <code>\x07\x1b</code>, a tab and a form feed</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Header break</td>
+<td><code>x\r\nX-Injected: 1</code>, <code>x%0d%0aSet-Cookie: a=b</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, <code>"&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SQL quote</td>
+<td><code>' OR '1'='1' --</code>, <code>'; DROP TABLE t; --</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Very long</td>
+<td>10,000 characters in a field or segment, 1,000,000 bytes in a body</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Template syntax</td>
+<td><code>{{7*7}}</code>, <code>${7*7}</code>, <code>&lt;%= 7*7 %&gt;</code>, <code>#{7*7}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Routes of the epic: 0 HTTP routes owned. The epic owns no route; 0 route(s) used from other epics are listed for the scope manifest and are swept in their own epic.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method and path</th>
+<th>Public</th>
+<th>In the path</th>
+<th>In the query</th>
+<th>In the body</th>
+<th>Header</th>
+<th>Hostile strings sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Company and tenant scope manifest: every route with an identifier in the path, the scope rule, and the case that proves the limit.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Identifier in the path</th>
+<th>Scope rule</th>
+<th>Proving case or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(none)</td>
+<td>-</td>
+<td>no route of the epic has an identifier in the path</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-authentication-status-matrix">5. Authentication status matrix</h2>
+<p>Not needed: the epic has no path that signs a user in, renews a session or sets a password. The authentication matrices are in the epics that have such paths (EPIC-STF-01, EPIC-CUS-01, EPIC-CUS-02).</p>
+<h2 id="6-real-environment-skips">6. Real-environment skips</h2>
+<p>A control that needs the real environment (headers behind the load balancer, certificates, container user, alarms, stored-data settings) runs there; outside it the test is skipped by name and the owner answers for it. Controls proved only by a build step run in the pipeline and are skipped by name outside it.</p>
+<p>None: every case of the epic runs in the unit or integration run.</p>
+<h2 id="7-sources-and-checks">7. Sources and checks</h2>
+<p>Sources: the stories file of the epic (criteria, OWASP map, contracts), the trace file, the OWASP control table of the LLD, the secure-coding baseline, the test-data index, the contract files, the SUBTASKS documents. The functional document and the trace are not changed.</p>
+<p>Checks run by the build: every S id of the trace appears once and no other id appears; every control row of the LLD for a story with a case is carried by a case; every OWASP code the LLD claims has a case or an N/A reason. Cases whose LLD row was matched by criterion only (not by story): 7; cases with no card in the LLD: 0.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
