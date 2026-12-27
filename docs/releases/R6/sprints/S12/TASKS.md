@@ -17,12 +17,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - baseline green: 2695 backend tests in 359 files (the two copied pseudo-code files of the test cards 001-IN-02 and 007-IN-01 hold no test and are listed as no test suite), 1 e2e, 726 front-end tests in 66 files, structure check passes in both, audit 0, back-end tsc 0 errors (front-end tsc 8 errors, all in the copied skeletons); equals the S11 closing run; saved in test-results/regression/2026-12-28_baseline.
 
 
-- [ ] Task 1: Build ModuleSwitchedOffException in module-switched-off.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-03]
+- [x] Task 1: Build ModuleSwitchedOffException in module-switched-off.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-03]
   - Story / criterion: US-CUS03-007 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS03-007.
   - Files: source-code/backend/libs/learning/src/errors/module-switched-off.exception.ts; spec source-code/backend/libs/learning/src/errors/module-switched-off.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/errors/module-switched-off.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ModuleSwitchedOffException built: standard 404 NOT_FOUND, the same fixed body whatever the reason, the reason kept for the log only (4 tests); red run first in jest/task1-module-switched-off-exception-red.log; gate in test-results/security/task1-security-gate.md
+
 
 - [ ] Task 2: Build LaterModule in later-module.interface.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-02]
   - Story / criterion: US-CUS03-007 / supporting (no criterion of its own)
