@@ -594,12 +594,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-005-C03, TC-CUS01-005-P01, TC-CUS01-005-P02, TC-CUS01-005-P03, TC-CUS01-005-P04, TC-CUS01-005-P05, TC-CUS01-005-P06, TC-CUS01-005-P07, TC-CUS01-005-P08, TC-CUS01-005-P09, TC-CUS01-005-S05). The security test TC-CUS01-005-S05 of AC-SEC-CUS-04-07 passes, and `@owasp A02 AC-SEC-CUS-04-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SignInController built with its test pack; the nine S tests of US-CUS01-005 are real (controller spec 15 tests, security spec 9 tests); red run first in jest/task70-sign-in-controller-red.log; gate in test-results/security/task70-security-gate.md
 
-- [ ] Task 71: Write the placeholder of each security test of the story (TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-011-BE-01, step 0]
+- [x] Task 71: Write the placeholder of each security test of the story (TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-011-BE-01, step 0]
   - Story / criterion: US-CUS01-011 / AC-US-CUS01-011-04, AC-US-CUS01-011-05, AC-US-CUS01-011-06
   - Tests first: TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03 (placeholders)
   - Files: source-code/backend/tests/api/cus01-011-sms-delivery.security.spec.ts
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-011-BE-01) is built.
+  - Completed: 2026-12-27 - 3 placeholders for TC-CUS01-011-S01 to S03 in tests/api/cus01-011-sms-send.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 81) is built; the structure check passes; red run first in security/task71-placeholders-red.log; gate in test-results/security/task71-security-gate.md
 
 - [ ] Task 72: Build ConnectorNotConfiguredException in connector-not-configured.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-05]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
