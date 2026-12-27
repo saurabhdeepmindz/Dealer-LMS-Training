@@ -41,7 +41,7 @@ export class CreateOneTimeCodeTableMigration {
   locked_until timestamptz,
   status text NOT NULL CHECK (status IN ('issued', 'used', 'superseded', 'expired', 'locked', 'unsent'))
 )`);
-    await db.raw('CREATE UNIQUE INDEX one_time_code_one_issued ON one_time_code (tenant_id, registration_id) WHERE status = \\'issued\\'');
+    await db.raw('CREATE UNIQUE INDEX one_time_code_one_issued ON one_time_code (tenant_id, registration_id) WHERE status = \'issued\'');
     await db.raw('CREATE INDEX one_time_code_latest ON one_time_code (tenant_id, registration_id, issued_at DESC)');
     for (const table of TABLES) await TenantPolicyBuilder.apply(db, table);
   }

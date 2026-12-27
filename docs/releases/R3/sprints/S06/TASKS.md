@@ -419,7 +419,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-004-S04). The security test TC-CUS01-004-S04 of AC-SEC-CUS-01-X-02 passes, and `@owasp A05 AC-SEC-CUS-01-X-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - OneTimeCodeConfig built with 11 tests (TC-CUS01-004-S04); example settings file extended; red run first in jest/task49-one-time-code-config-red.log; gate in test-results/security/task49-security-gate.md
 
-- [ ] Task 50: Build CreateOneTimeCodeMigration in YYYYMMDDHHmm_create_one_time_code_table.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-12]
+- [x] Task 50: Build CreateOneTimeCodeMigration in YYYYMMDDHHmm_create_one_time_code_table.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-12]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
   - Tests first: review or check named on the card (no test code)
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.ts
@@ -433,6 +433,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/models/one-time-code.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - OneTimeCode built with 6 tests; red run first in jest/task51-one-time-code-model-red.log; gate in test-results/security/task51-security-gate.md
+  - Completed: 2026-12-27 - CreateOneTimeCodeTableMigration built with 6 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task50-one-time-code-migration-red.log; gate in test-results/security/task50-security-gate.md
 
 - [ ] Task 52: Build CodeRateLimitedException in code-rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-10]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
