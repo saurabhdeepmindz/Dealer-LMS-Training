@@ -13,7 +13,6 @@
 
 import { IdempotencyKey, idempotencyKey } from '@/lib/idempotency-key';
 import { handleSessionEnded } from '@/lib/session-expired-handler';
-import { getSessionExpiredHandler } from '@/lib/session-expired-handler';
 
 export interface FetchInit {
   method: string;
@@ -177,6 +176,6 @@ export class ApiClient {
 let shared: ApiClient | null = null;
 /** The one client of the running screens (made when first needed, so nothing is called at import). */
 export function getApiClient(): ApiClient {
-  shared ??= new ApiClient({ onSessionEnded: () => getSessionExpiredHandler().handle() });
+  shared ??= new ApiClient({ onSessionEnded: handleSessionEnded });
   return shared;
 }

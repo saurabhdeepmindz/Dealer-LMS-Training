@@ -9,7 +9,7 @@
  *
  * In plain words: a refusal of the session (a stale screen, or Back after exit) clears the session and the device and opens Session ended once, with no earlier detail kept.
  */
-import { ApiClient, type FetchLike, type FetchResponse } from '@/lib/api-client';
+import { ApiClient, getApiClient, type FetchLike, type FetchResponse } from '@/lib/api-client';
 import { SessionExpiredHandler, handleSessionEnded, installSessionExpiredHandler } from '@/lib/session-expired-handler';
 import { ROUTES } from '@/constants/addressMap';
 
@@ -75,5 +75,16 @@ describe('SessionExpiredHandler.handle (TC-CUS02-007-S01)', () => {
   it('does nothing when no handler is installed', () => {
     installSessionExpiredHandler(null);
     expect(() => handleSessionEnded()).not.toThrow();
+  });
+  it('the shared client of the running screens is wired to the installed handler', async () => {
+    const t = parts();
+    installSessionExpiredHandler(new SessionExpiredHandler(t.p));
+    const answers = [reply(401, { code: 'UNAUTHORIZED', message: 'x' }), reply(401, { code: 'UNAUTHORIZED', message: 'x' })];
+    const seen = vi.spyOn(globalThis, 'fetch').mockImplementation((async () => answers.shift()) as unknown as typeof fetch);
+    await expect(getApiClient().get('/api/customer/v1/programme/progress')).rejects.toBeDefined();
+    seen.mockRestore();
+    await tick();
+    expect(t.log).toContain(`go:${ROUTES.ended}`);
+    installSessionExpiredHandler(null);
   });
 });
