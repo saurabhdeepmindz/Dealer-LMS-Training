@@ -53,14 +53,15 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Files: backend/libs/identity/src/services/breached-password-list.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/breached-password-list.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
-  - Completed: 2026-12-27 - BreachedPasswordList built in libs/identity/src/services with its spec (TC-PLT01-009-S04 unit part, 8 tests); whole-password match, letter case ignored, comment and blank lines skipped; red run first in jest/task5-breached-password-list-red.log; @status built; gate in test-results/security/task5-security-gate.md
+  - Completed: 2026-12-27 - BreachedPasswordList built in libs/identity/src/services with its spec (TC-PLT01-009-S04 unit part, 6 tests); whole-password match, letter case ignored, comment and blank lines skipped; red run first in jest/task5-breached-password-list-red.log; @status built; gate in test-results/security/task5-security-gate.md
 
-- [ ] Task 6: Build PasswordHistoryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-06]
+- [x] Task 6: Build PasswordHistoryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-06]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-02 (AC-SEC-PLT-40)
   - Tests first: TC-PLT01-009-S02; unit test contract.spec.ts beside the class
   - Files: backend/libs/identity/src/repositories/password-history/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/password-history/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - PasswordHistoryRepository folder built in libs/identity/src/repositories/password-history (contract, database, index, in-memory fake; 8 tests green, TC-PLT01-009-S02 unit part); hashes only, newest first, tenant and account filter, values as bindings; allow-list entry removed; red run first in jest/task6-password-history-repository-red.log; @status built; gate in test-results/security/task6-security-gate.md
 
 - [ ] Task 7: Build PasswordPolicy in password-policy.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-04]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-02, AC-US-PLT01-009-04 (AC-SEC-PLT-40, AC-SEC-PLT-44)
