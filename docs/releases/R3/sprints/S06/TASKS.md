@@ -460,13 +460,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-004-S03). The security test TC-CUS01-004-S03 of AC-SEC-CUS-04-02 passes, and `@owasp A07 AC-SEC-CUS-04-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CodeAttemptsPolicy built with 12 tests (TC-CUS01-004-S03); red run first in jest/task54-code-attempts-policy-red.log; gate in test-results/security/task54-security-gate.md
 
-- [ ] Task 55: Build OneTimeCodeHasher in one-time-code-hasher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-05]
+- [x] Task 55: Build OneTimeCodeHasher in one-time-code-hasher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-05]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-06
   - Tests first: TC-CUS01-004-S02; unit test one-time-code-hasher.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/one-time-code-hasher.service.ts; spec source-code/backend/libs/identity/src/services/one-time-code-hasher.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/one-time-code-hasher.service.ts
   - Security: A02 · AC-SEC-CUS-04-01 · reuse SecureRandom.digits · test TC-CUS01-004-S02
   - Acceptance: Every test of this card passes (TC-CUS01-004-S02). The security test TC-CUS01-004-S02 of AC-SEC-CUS-04-01 passes, and `@owasp A02 AC-SEC-CUS-04-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - OneTimeCodeHasher built with 9 tests (TC-CUS01-004-S02 unit part); red run first in jest/task55-one-time-code-hasher-red.log; gate in test-results/security/task55-security-gate.md
 
 - [ ] Task 56: Build MobileMasker in mobile-masker.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-07]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)

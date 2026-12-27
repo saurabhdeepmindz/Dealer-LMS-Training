@@ -3,42 +3,47 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/one-time-code-hasher.service.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-004-BE-05
  * @story US-CUS01-004
  * @contract API-AUTH-02
  * @slice 4  @action new  @kind service
  */
+import type { HmacSigner } from '@libs/common';
+
+/** The name of the key for the code hash (kept in the key service, never in code). */
+export const ONE_TIME_CODE_KEY = 'one-time-code';
+
+const DIGITS = /^[0-9]{4,8}$/;
+const RECORD_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /**
- * Class RTM: ST-CUS01-004-BE-05 | US-CUS01-004 | API-AUTH-02 | criteria AC-SEC-CUS-04-01
- * @class OneTimeCodeHasher
+ * OneTimeCodeHasher: hash, matches. Keeps a code unreadable at rest.
+ * In plain words: `hash` is the keyed hash (HmacSigner.sign, key from the key service) over the code and the id of the code record,
+ * so the same digits give another hash for another record. `matches` hashes the typed code the same way and compares it with the
+ * stored hash in constant time (HmacSigner.verify); it answers true or false only, and a typed value that is not 4 to 8 digits is
+ * simply false. The code and the stored hash are never logged and never put in a message. The code itself is made elsewhere from
+ * the secure random source and is never kept.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-004 | workflow none | frd FR-009.2 | contract API-AUTH-02 | subtask ST-CUS01-004-BE-05
+ * @story    US-CUS01-004
+ * @subtask  ST-CUS01-004-BE-05
+ * @contract API-AUTH-02
+ * @ac       AC-US-CUS01-004-08
  * @owasp A02 AC-SEC-CUS-04-01
- * Control (A02): The code is made from the secure random source, stored only as a keyed hash and never in a response, log line or error body [Reuse SecureRandom.digits (LLD-EPIC-PLT-01)]
- * In plain words: Does one job of the story: platform sends a one-time code to a registered number. In short: keyed hash (HmacSigner.sign, key from KeyServicePort) over the code and the code record id; matches compares in constant time (HmacSigner.verify). The code itself is never kept.
- * @dependencies HmacSigner.sign (LLD-EPIC-PLT-01, ST-PLT01-004-BE-06); HmacSigner.verify (LLD-EPIC-PLT-01, ST-PLT01-004-BE-06)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * @dependencies HmacSigner.sign (ST-PLT01-004-BE-02); HmacSigner.verify (ST-PLT01-004-BE-02); KeyServicePort (ST-PLT01-008-BE-04)
  */
 export class OneTimeCodeHasher {
+  constructor(private readonly signer: Pick<HmacSigner, 'sign' | 'verify'>) {}
 
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-05
-   * In plain words: keyed hash (HmacSigner.sign, key from KeyServicePort) over the code and the code record id; matches compares in constant time (HmacSigner.verify). The code itself is never kept.
-   * @dependencies HmacSigner.sign (LLD-EPIC-PLT-01, ST-PLT01-004-BE-06); HmacSigner.verify (LLD-EPIC-PLT-01, ST-PLT01-004-BE-06)
-   */
-  hash(): void {
-    // TODO: Keyed hash (HmacSigner.sign, key from KeyServicePort) over the code and the code record
-    //       id; matches compares in constant time (HmacSigner.verify). The code itself is never kept.
+  async hash(code: string, codeRecordId: string): Promise<string> {
+    if (typeof code !== 'string' || !DIGITS.test(code)) throw new Error('OneTimeCodeHasher: the code must be 4 to 8 digits');
+    if (typeof codeRecordId !== 'string' || !RECORD_ID.test(codeRecordId)) throw new Error('OneTimeCodeHasher: the code record id is missing or not usable');
+    return this.signer.sign(`${codeRecordId}:${code}`, ONE_TIME_CODE_KEY);
   }
 
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-05
-   * In plain words: compares a typed code with the stored hash
-   * @dependencies HmacSigner.verify (LLD-EPIC-PLT-01, ST-PLT01-004-BE-06)
-   */
-  matches(): void {
-    // TODO: 1 Hash the typed code the same way as hash(); compare with HmacSigner.verify (constant
-    //       time).
-    // TODO: 2 Return true or false only; never log the typed code or the stored hash.
+  async matches(typed: unknown, codeRecordId: string, storedHash: string): Promise<boolean> {
+    if (typeof typed !== 'string' || !DIGITS.test(typed) || typeof codeRecordId !== 'string' || !RECORD_ID.test(codeRecordId)) return false;
+    return this.signer.verify(`${codeRecordId}:${typed}`, storedHash, ONE_TIME_CODE_KEY);
   }
 }

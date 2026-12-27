@@ -91,3 +91,4 @@ export { OneTimeCodeRepository, DatabaseOneTimeCodeRepository, InMemoryOneTimeCo
 export type { TryResult } from './repositories/one-time-code/index.js';
 export { CodeAttemptsPolicy } from './policies/code-attempts.policy.js';
 export type { AttemptSettings, HitLimiter } from './policies/code-attempts.policy.js';
+export { OneTimeCodeHasher, ONE_TIME_CODE_KEY } from './services/one-time-code-hasher.service.js';
