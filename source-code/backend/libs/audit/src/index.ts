@@ -25,3 +25,5 @@ export { AuditWriter } from './services/audit-writer.service.js';
 export type { AuditEvent, TextMasker } from './services/audit-writer.service.js';
 export { Audited, AuditInterceptor } from './interceptors/audit.interceptor.js';
 export type { AuditRecorder, AuditTransaction } from './interceptors/audit.interceptor.js';
+export { AuditChainVerifier } from './services/audit-chain-verifier.service.js';
+export type { ChainReport } from './services/audit-chain-verifier.service.js';
