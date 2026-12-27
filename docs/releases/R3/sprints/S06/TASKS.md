@@ -410,13 +410,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-004-BE-01) is built.
   - Completed: 2026-12-27 - 5 placeholders for TC-CUS01-004-S01 to S05 in tests/api/cus01-004-one-time-code.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 76) is built; the structure check passes; red run first in security/task48-placeholders-red.log; gate in test-results/security/task48-security-gate.md
 
-- [ ] Task 49: Build OneTimeCodeConfig in one-time-code.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-11]
+- [x] Task 49: Build OneTimeCodeConfig in one-time-code.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-11]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-08
   - Tests first: TC-CUS01-004-S04; unit test one-time-code.spec.ts beside the class
   - Files: source-code/backend/config/one-time-code.ts; spec source-code/backend/config/one-time-code.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/config/one-time-code.ts
   - Security: A05 · AC-SEC-CUS-01-X-02 · new class of this story · test TC-CUS01-004-S04
   - Acceptance: Every test of this card passes (TC-CUS01-004-S04). The security test TC-CUS01-004-S04 of AC-SEC-CUS-01-X-02 passes, and `@owasp A05 AC-SEC-CUS-01-X-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - OneTimeCodeConfig built with 11 tests (TC-CUS01-004-S04); example settings file extended; red run first in jest/task49-one-time-code-config-red.log; gate in test-results/security/task49-security-gate.md
 
 - [ ] Task 50: Build CreateOneTimeCodeMigration in YYYYMMDDHHmm_create_one_time_code_table.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-12]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
