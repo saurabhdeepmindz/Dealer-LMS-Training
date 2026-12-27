@@ -14,6 +14,8 @@
 export { SensitiveFieldList } from './constants/sensitive-fields.constant.js';
 export { LogMasker } from './services/log-masker.service.js';
 export { SafeHeaderValue } from './services/safe-header-value.service.js';
+export { HmacSigner } from './services/hmac-signer.service.js';
+export type { SigningKeyProvider } from './services/hmac-signer.service.js';
 export { SafeCommand } from './services/safe-command.service.js';
 export type { CommandParam, CommandResult, CommandRunner, CommandSpec } from './services/safe-command.service.js';
 export { BaseException } from './errors/base.exception.js';

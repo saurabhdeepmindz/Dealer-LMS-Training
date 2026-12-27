@@ -233,13 +233,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-49), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - FileStore built in libs/infrastructure/src/services/file-store.service.ts with its spec (10 tests green, TC-PLT01-004-S01 and S02 unit parts; red run first in jest/task25-file-store-red.log); the reference row (StoredFileIndex port, in-memory in the spec) and the refusal sink (FileEventSink port) are minimal interfaces; no file without its row; another tenant gets the missing-file answer; @status built, @owasp A08 AC-SEC-PLT-49 in the class block; gate in test-results/security/task25-security-gate.md
 
-- [ ] Task 26: Build HmacSigner in hmac-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-06]
+- [x] Task 26: Build HmacSigner in hmac-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-06]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-03 (AC-SEC-PLT-51)
   - Tests first: TC-PLT01-004-S03; unit test hmac-signer.service.spec.ts beside the class
   - Files: `backend/libs/common/src/services/hmac-signer.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/hmac-signer.service.ts
   - Security: A08 · AC-SEC-PLT-51 · new · test TC-PLT01-004-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-51), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - HmacSigner built in libs/common/src/services/hmac-signer.service.ts with its spec (19 tests green, TC-PLT01-004-S03 unit part; red run first in jest/task26-hmac-signer-red.log); HMAC-SHA256, key from a provider (minimal SigningKeyProvider interface, KeyServicePort fits), verify never throws and never passes on a missing or weak key; @status built, @owasp A08 AC-SEC-PLT-51 in the class block; gate in test-results/security/task26-security-gate.md
 
 - [ ] Task 27: Build DocumentSigner in document-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-07]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-03 (AC-SEC-PLT-51)
