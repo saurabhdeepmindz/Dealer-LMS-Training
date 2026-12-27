@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/sign-in-attempt-state/contract.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-02
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,17 @@
  * SignInAttemptStateRepository: find, increment, reset. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Helps the platform keep this promise: Given the stated number of failed sign-ins, when another is tried, then the account is locked for the stated time and there is a way to unlock it.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { SignInAttemptState } from '../../models/sign-in-attempt-state.model.js';
+
+/** What one failed sign-in tells the store: when it happened, how far back the count reaches, and the lock to set at the limit. */
+export interface FailureInput {
+  readonly tenantId: string;
+  readonly accountId: string;
+  readonly at: string;
+  readonly windowStart: string;
+  readonly maxFailures: number;
+  readonly lockedUntil: string;
+}
 
 /**
  * SignInAttemptStateRepository: find, increment, reset. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -29,43 +39,16 @@
  * @ac       AC-US-PLT01-009-01
  * @dependencies none (framework only)
  */
-export class SignInAttemptStateRepository {
-  /**
-   * SignInAttemptStateRepository.find: find of SignInAttemptStateRepository.
-   * In plain words: find of SignInAttemptStateRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-02
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   */
-  find(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-39 true: Given the stated number of failed sign-ins, when another is tried, then the account is locked for the stated time and there is a way to unlock it.
-  }
+export abstract class SignInAttemptStateRepository {
+  /** The state of one account of the tenant; undefined when it never failed. */
+  abstract find(tenantId: string, accountId: string): Promise<SignInAttemptState | undefined>;
 
   /**
-   * SignInAttemptStateRepository.increment: increment of SignInAttemptStateRepository.
-   * In plain words: increment of SignInAttemptStateRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-02
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
+   * Counts one failure in one step (so two requests cannot both read the same count): a failure older than the window starts the
+   * count again at 1; when the new count reaches the limit, locked_until is set. Returns the state after the change.
    */
-  increment(): unknown {
-    // TODO: 1 Helper of SignInAttemptStateRepository.find, SignInAttemptStateRepository.reset: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
-  }
+  abstract increment(input: FailureInput): Promise<SignInAttemptState>;
 
-  /**
-   * SignInAttemptStateRepository.reset: reset of SignInAttemptStateRepository.
-   * In plain words: reset of SignInAttemptStateRepository.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-02
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   */
-  reset(): unknown {
-    // TODO: 1 Helper of SignInAttemptStateRepository.find, SignInAttemptStateRepository.increment: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
-  }
+  /** Clears the count and the lock (a good sign-in, the end of the lock, or an administrator unlock). */
+  abstract reset(tenantId: string, accountId: string): Promise<void>;
 }

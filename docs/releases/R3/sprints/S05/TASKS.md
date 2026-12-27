@@ -30,12 +30,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SignInAttemptState built in libs/identity/src/models with its spec (TC-PLT01-009-S01 unit part); keeps only valid counts and dates, isLockedAt frees the account at the end moment; red run first in jest/task2-sign-in-attempt-state-model-red.log; @status built; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build SignInAttemptStateRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-02]
+- [x] Task 3: Build SignInAttemptStateRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-02]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
   - Tests first: TC-PLT01-009-S01; unit test contract.spec.ts beside the class
   - Files: backend/libs/identity/src/repositories/sign-in-attempt-state/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/sign-in-attempt-state/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SignInAttemptStateRepository folder built in libs/identity/src/repositories/sign-in-attempt-state (contract, database, index, in-memory fake; TC-PLT01-009-S01 unit part); the count is made in one insert-or-update statement and the lock is set at the limit; allow-list entry removed; red run first in jest/task3-sign-in-attempt-state-repository-red.log; @status built; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build LockoutPolicy in lockout.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-01]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
