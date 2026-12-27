@@ -166,12 +166,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TenantMinimumSetReaderPort built in libs/reports/src/ports with its spec (TC-PLT02-003-C02 first part, 3 tests); the port gives the facts of a tenant (environment, languages, branding, lessons, dealers, administrators, running services) or null; isTenantFacts is the contract check, the stand-in is checked against it in Task 20; red run first in jest/task18-tenant-minimum-set-reader-port-red.log; @status built; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build TenantResolverPort in tenant-resolver.port.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-07]
+- [x] Task 19: Build TenantResolverPort in tenant-resolver.port.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-07]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-03, AC-US-PLT02-003-05 (supporting)
   - Tests first: contract test of the port against the stand-in (tenant-resolver.port.spec.ts)
   - Files: backend/libs/tenants/src/ports/tenant-resolver.port.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/tenants/src/ports/tenant-resolver.port.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantResolverPort built in libs/tenants/src/ports with its spec (6 tests); four ways to find a tenant (host, code, key id) and its status, null for an unknown one; the five status names of the LLD; isResolvedTenant and isTenantStatus are the contract checks; red run first in jest/task19-tenant-resolver-port-red.log; @status built; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build InMemoryTenantMinimumSetReader in tenant-minimum-set-reader.fakes.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-05]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02 (supporting)
