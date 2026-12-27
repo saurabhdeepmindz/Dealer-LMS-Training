@@ -11,14 +11,13 @@
  * @hf   (states: )
  */
 import { ApiError, getApiClient, type ApiClient } from '@/lib/api-client';
+import type { AnswerQueue, SaveAnswer, SaveOutcome, StepBody } from '@/lib/offline/offline-answer-queue';
 
 const BASE = '/api/customer/v1/programme';
-const STATES = ['seen', 'skipped', 'done'] as const;
+const STATES: readonly string[] = ['seen', 'skipped', 'done'];
 const UNEXPECTED = (): ApiError => new ApiError(200, 'UNEXPECTED_ANSWER', 'The server could not answer. Please try again.');
 
-export type StepState = (typeof STATES)[number];
-export interface StepBody { readonly state: StepState; readonly tipIndex?: number }
-export interface SaveAnswer { readonly lessonId: string; readonly state: string; readonly tipIndex: number; readonly savedAt: string; readonly stageState: string }
+export type { StepState, StepBody, SaveAnswer, SaveOutcome, AnswerQueue } from '@/lib/offline/offline-answer-queue';
 export interface StageView { readonly stageId: string; readonly state: 'done' | 'open' | 'locked'; readonly percent: number }
 export interface NextStep { readonly stageId: string; readonly lessonId: string; readonly tipIndex: number }
 /** Stage and tip states only: no score, reward or name. */
@@ -31,17 +30,6 @@ export interface ProgressView {
   readonly stages: readonly StageView[];
   readonly next: NextStep | null;
   readonly certificateEarned: boolean;
-}
-
-/** What a save gives back: saved, kept on the device for later, or refused by the platform (dropped). */
-export type SaveOutcome =
-  | { readonly kind: 'saved'; readonly answer: SaveAnswer }
-  | { readonly kind: 'kept' }
-  | { readonly kind: 'dropped'; readonly error: ApiError };
-
-/** The offline queue as ProgressApi sees it (a port, so the two classes do not import each other). */
-export interface AnswerQueue {
-  add(lessonId: string, body: StepBody): Promise<SaveOutcome>;
 }
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
