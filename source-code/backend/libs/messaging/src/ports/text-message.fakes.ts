@@ -3,55 +3,60 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/ports/text-message.fakes.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-011-BE-03
  * @story US-CUS01-011
  * @contract none (test)
  * @slice 11  @action new  @kind fake
  */
+import { ConnectorNotConfiguredException } from '../errors/connector-not-configured.exception.js';
+import { ProviderFailedException } from '../errors/provider-failed.exception.js';
+import type { TextMessagePort, TextMessageReceipt, TextMessageRequest } from './text-message.port.js';
+
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 /**
- * Class RTM: ST-CUS01-011-BE-03 | US-CUS01-011 | none (test) | criteria none of its own (platform controls apply)
- * @class InMemoryTextMessage
- * In plain words: A stand-in for the port, used by tests until the owner epic gives the real class. Others use it: Stand-in for tests of every epic that sends a message.
- * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * InMemoryTextMessage: isConfigured, send, seed, failNext. Stand-in for tests of every epic that sends a message.
+ * In plain words: behaves as the connector adapter of EPIC-INT-02 will: a tenant is configured only when a test seeds it; `send`
+ * keeps the message in `sent` (in memory only), answers a reference, and fails with ConnectorNotConfiguredException for a tenant that
+ * is not configured; `failNext(n)` makes the next n sends fail with ProviderFailedException (no provider text), so the retry and
+ * dead-letter tests can run. It checks the same inputs as the real one will: a ten digit number and a non-empty text.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-011 | workflow none | frd FR-009.2 | contract none | subtask ST-CUS01-011-BE-03
+ * @story    US-CUS01-011
+ * @subtask  ST-CUS01-011-BE-03
+ * @contract none (test)
+ * @dependencies none
  */
-export class InMemoryTextMessage {
+export class InMemoryTextMessage implements TextMessagePort {
+  readonly sent: TextMessageRequest[] = [];
+  private readonly configured = new Map<string, boolean>();
+  private failures = 0;
 
-  /**
-   * @story US-CUS01-011  @contract none (test)  @subtask ST-CUS01-011-BE-03
-   * In plain words: behave as the real class will, from the values given to seed(); keep everything in memory.
-   * @dependencies none
-   */
-  isConfigured(): void {
-    // TODO: Behave as the real class will, from the values given to seed(); keep everything in memory.
+  async isConfigured(tenantId: string): Promise<boolean> {
+    return this.configured.get(tenantId) === true;
   }
 
-  /**
-   * @story US-CUS01-011  @contract none (test)  @subtask ST-CUS01-011-BE-03
-   * In plain words: behave as the real class will, from the values given to seed(); keep everything in memory.
-   * @dependencies none
-   */
-  send(): void {
-    // TODO: Behave as the real class will, from the values given to seed(); keep everything in memory.
+  async send(request: TextMessageRequest): Promise<TextMessageReceipt> {
+    if (!text(request?.tenantId) || !/^[0-9]{10}$/.test(String(request.to)) || !text(request.text)) throw new Error('InMemoryTextMessage.send: a tenant, a ten digit number and a text are needed');
+    if (this.configured.get(request.tenantId) !== true) throw new ConnectorNotConfiguredException();
+    if (this.failures > 0) {
+      this.failures -= 1;
+      throw new ProviderFailedException(new Error('stand-in provider failure'));
+    }
+    this.sent.push({ ...request });
+    return { reference: `mem-${this.sent.length}` };
   }
 
-  /**
-   * @story US-CUS01-011  @contract none (test)  @subtask ST-CUS01-011-BE-03
-   * In plain words: fill the stand-in with the values a test wants (tenant, dealer, look ...).
-   * @dependencies none
-   */
-  seed(): void {
-    // TODO: Fill the stand-in with the values a test wants (tenant, dealer, look ...).
+  /** Say whether a tenant has a working connector. */
+  seed(input: { tenantId: string; configured: boolean }): void {
+    if (!text(input?.tenantId)) throw new Error('InMemoryTextMessage.seed: a tenant is needed');
+    this.configured.set(input.tenantId, input.configured === true);
   }
 
-  /**
-   * @story US-CUS01-011  @contract none (test)  @subtask ST-CUS01-011-BE-03
-   * In plain words: make the next call fail once, so that the retry and dead-letter tests can run.
-   * @dependencies none
-   */
-  failNext(): void {
-    // TODO: Make the next call fail once, so that the retry and dead-letter tests can run.
+  /** The next `count` sends (one by default) fail with ProviderFailedException. */
+  failNext(count = 1): void {
+    if (!Number.isInteger(count) || count < 1) throw new Error('InMemoryTextMessage.failNext: a whole number from 1');
+    this.failures += count;
   }
 }

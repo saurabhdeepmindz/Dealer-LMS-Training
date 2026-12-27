@@ -28,3 +28,4 @@ export { isTextMessagePort } from './ports/text-message.port.js';
 export type { TextMessagePort, TextMessageReceipt, TextMessageRequest } from './ports/text-message.port.js';
 export { ConnectorNotConfiguredException } from './errors/connector-not-configured.exception.js';
 export { ProviderFailedException } from './errors/provider-failed.exception.js';
+export { InMemoryTextMessage } from './ports/text-message.fakes.js';

@@ -643,12 +643,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-004-C02, TC-CUS01-004-P01, TC-CUS01-004-P02, TC-CUS01-004-P03, TC-CUS01-004-P04). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - OneTimeCodeController built with its test pack; the five S tests of US-CUS01-004 are real; red run first in jest/task76-one-time-code-controller-red.log; gate in test-results/security/task76-security-gate.md
 
-- [ ] Task 77: Build InMemoryTextMessage in text-message.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-03]
+- [x] Task 77: Build InMemoryTextMessage in text-message.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-03]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
   - Tests first: unit test text-message.fakes.spec.ts beside the class
   - Files: source-code/backend/libs/messaging/src/ports/text-message.fakes.ts; spec source-code/backend/libs/messaging/src/ports/text-message.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/ports/text-message.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - InMemoryTextMessage built with 6 tests; red run first in jest/task77-in-memory-text-message-red.log; gate in test-results/security/task77-security-gate.md
 
 - [ ] Task 78: Build CustomerSignInJourney in customer-sign-in.e2e.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-11]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
