@@ -221,13 +221,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - CreateIdempotencyRecordMigration built in migrations/YYYYMMDDHHmm_create_idempotency_record.ts with its spec (6 tests green, TC-PLT01-005-S02 unit part); the file keeps the name the LLD gives (see DECISIONS-LOG); SQL is read as text, no database was run; @status built; gate in test-results/security/task24-security-gate.md
 
-- [ ] Task 25: Build ThreatNoteTemplate in THREAT-NOTE-TEMPLATE.md (write the test first, then the code) (P0)  [ST-PLT01-005-IN-01]
+- [x] Task 25: Build ThreatNoteTemplate in THREAT-NOTE-TEMPLATE.md (write the test first, then the code) (P0)  [ST-PLT01-005-IN-01]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-03 (AC-SEC-PLT-23)
   - Tests first: TC-PLT01-005-S03; evidence is the pipeline or configuration check named in the story test plan, saved as a report
   - Files: docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md
   - Security: A04 · AC-SEC-PLT-23 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-23), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ThreatNoteTemplate built in docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md (written from the pseudo-code at the path the card names; the copy tool does not copy .md files) with its spec tests/docs/threat-note-template.md.spec.ts (6 tests green, TC-PLT01-005-S03 unit part); @status built; gate in test-results/security/task25-security-gate.md
 
 - [ ] Task 26: Build ThreatNoteCheck in check-threat-notes.cjs (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-005-IN-02]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-03 (AC-SEC-PLT-23)
