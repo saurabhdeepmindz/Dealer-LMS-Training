@@ -47,12 +47,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ProfileLanguageTransformer built with 3 tests (only {data:{language}}, no other field, invalid result refused); red run first in jest/task4-profile-language-transformer-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build ProfileController in profile.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-006-BE-01]
+- [x] Task 5: Build ProfileController in profile.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-006-BE-01]
   - Story / criterion: US-CUS01-006 / AC-US-CUS01-006-01
   - Tests first: TC-CUS01-006-C10, TC-CUS01-006-P01; API test profile.controller.spec.ts beside the class (good call 200 {data:{language}}, 422 for a bad language or an unknown field, refusal without a session, repeat with the same Idempotency-Key has no second effect, the next sign-in answer carries the saved language)
   - Files: source-code/backend/apps/customer-api/src/controllers/identity/profile.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/identity/profile.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/controllers/identity/profile.controller.ts
   - Acceptance: Every test of this card passes (TC-CUS01-006-C10, TC-CUS01-006-P01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. The route is signed-in only (it is not on the public-route list).
+  - Completed: 2026-12-27 - ProfileController built with 13 tests (P01 good call, repeat, refusals 401, 403, 404, 422, 400; C10 contract check; route not public); the P and C tests of the story are real; red run first in jest/task5-profile-controller-red.log; gate in test-results/security/task5-security-gate.md
 
 ## Closing
 
