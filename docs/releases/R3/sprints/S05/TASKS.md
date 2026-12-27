@@ -47,12 +47,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-39), and `@owasp A07 AC-SEC-PLT-39` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - LockoutPolicy built in libs/identity/src/policies with its spec (TC-PLT01-009-S01 unit part, 11 tests); lock at the stated limit for the stated time (numbers from SecurityConfig.lockout through a function), time-out and administrator unlock, one audit line each; 23:00 local clock case; red run first in jest/task4-lockout-policy-red.log; @status built, @owasp A07 AC-SEC-PLT-39; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build BreachedPasswordList in breached-password-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-05]
+- [x] Task 5: Build BreachedPasswordList in breached-password-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-05]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-04 (AC-SEC-PLT-44)
   - Tests first: TC-PLT01-009-S04; unit test breached-password-list.service.spec.ts beside the class
   - Files: backend/libs/identity/src/services/breached-password-list.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/breached-password-list.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - BreachedPasswordList built in libs/identity/src/services with its spec (TC-PLT01-009-S04 unit part, 8 tests); whole-password match, letter case ignored, comment and blank lines skipped; red run first in jest/task5-breached-password-list-red.log; @status built; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build PasswordHistoryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-06]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-02 (AC-SEC-PLT-40)

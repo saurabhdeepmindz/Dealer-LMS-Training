@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/breached-password-list.service.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-05
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,7 @@
  * BreachedPasswordList: contains. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Used by PasswordPolicy.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+const normal = (v: string): string => v.normalize('NFKC').toLowerCase();
 
 /**
  * BreachedPasswordList: contains. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -30,16 +30,23 @@
  * @dependencies none (framework only)
  */
 export class BreachedPasswordList {
-  /**
-   * BreachedPasswordList.contains: contains of BreachedPasswordList.
-   * In plain words: contains of BreachedPasswordList.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-05
-   * @contract none
-   * @ac       AC-US-PLT01-009-04
-   */
-  contains(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-44 true: Given a new password that is on the list of common or breached passwords, when it is set, then it is refused with the standard error and the rule is stated to the user.
+  private readonly entries: ReadonlySet<string>;
+
+  constructor(entries: Iterable<string>) {
+    this.entries = new Set([...entries].filter((e) => typeof e === 'string' && e.trim() !== '').map((e) => normal(e.trim())));
+  }
+
+  /** One password per line; a line that starts with # and a blank line are skipped. */
+  static fromText(text: string): BreachedPasswordList {
+    return new BreachedPasswordList(String(text).split(/\r?\n/).map((l) => l.trim()).filter((l) => l !== '' && !l.startsWith('#')));
+  }
+
+  get size(): number {
+    return this.entries.size;
+  }
+
+  /** True when the whole candidate is on the list (letter case does not matter). */
+  contains(candidate: string): boolean {
+    return typeof candidate === 'string' && candidate !== '' && this.entries.has(normal(candidate));
   }
 }
