@@ -583,7 +583,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-01; S test of AC-SEC-PLT-03), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RouteGuard built in libs/security/src/guards/route.guard.ts with its spec (13 tests green, TC-PLT01-001-S01/S03/S05 unit part); closed by default, written public list, rights read on every request, refusal entry through AuditWriter.recordRefusal, fail closed through FailClosedRunner; sets request.caller; no or bad token is 401 without an entry (nobody is known to write it for); @status built; gate in test-results/security/task64-security-gate.md
 
-- [ ] Task 65: Build HolderPolicy in holder.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-05]
+- [x] Task 65: Build HolderPolicy in holder.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-05]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-04 (AC-SEC-PLT-04)
   - Tests first: TC-PLT01-001-S04; unit test holder.policy.spec.ts beside the class
   - Files: backend/libs/security/src/policies/holder.policy.ts
@@ -591,6 +591,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A01 · AC-SEC-PLT-04 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S04
   - Depends on: ST-PLT01-012-BE-01 (AuditWriter.recordRefusal); ST-PLT01-005-BE-01 (StatusTransitionPolicy.assertAllowed)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-04), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - HolderPolicy built in libs/security/src/policies/holder.policy.ts with its spec (8 tests green, TC-PLT01-001-S04 unit part); only the named holder of the same tenant passes; a missing item and a wrong holder get the same answer and a refusal entry; the status step is checked with StatusTransitionPolicy; @status built; gate in test-results/security/task65-security-gate.md
 
 - [ ] Task 66: Build TenancyProbe in tenancy-probe.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-001-BE-18]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)

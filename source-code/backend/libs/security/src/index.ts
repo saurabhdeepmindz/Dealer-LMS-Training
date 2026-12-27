@@ -40,3 +40,5 @@ export { SessionGuard } from './guards/session.guard.js';
 export type { PublicRouteChecker, SessionValidator, TokenVerifier } from './guards/session.guard.js';
 export { RouteGuard } from './guards/route.guard.js';
 export type { CallerTokenVerifier, RefusalRecorder } from './guards/route.guard.js';
+export { HolderPolicy } from './policies/holder.policy.js';
+export type { HeldItem, HolderRefusalRecorder, HolderStep, HolderTransitions } from './policies/holder.policy.js';
