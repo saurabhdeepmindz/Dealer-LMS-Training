@@ -466,12 +466,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - Session model built in libs/identity/src/models/session.model.ts with its spec (10 tests green, TC-PLT01-010-S01 unit part); limits compared on UTC instants (no local date arithmetic, 23:00 case tested); refresh hash hidden from JSON; @status built; gate in test-results/security/task51-security-gate.md
 
-- [ ] Task 52: Build SessionCookieWriter in session-cookie.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-07]
+- [x] Task 52: Build SessionCookieWriter in session-cookie.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-07]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-02 (AC-SEC-PLT-43)
   - Tests first: TC-PLT01-010-S02; unit test session-cookie.service.spec.ts beside the class
   - Files: backend/libs/security/src/services/session-cookie.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/session-cookie.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionCookieWriter built in libs/security/src/services/session-cookie.service.ts with its spec (9 tests green, TC-PLT01-010-S02 unit part); flags from SecurityConfig.cookie(); weaker flags refused at construction (no http-only, same-site none, not secure unless local); @status built; gate in test-results/security/task52-security-gate.md
 
 - [ ] Task 53: Build SessionGuard in session.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-08]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)

@@ -34,3 +34,5 @@ export { TenantContextInterceptor } from './interceptors/tenant-context.intercep
 export type { TenantScopeRunner } from './interceptors/tenant-context.interceptor.js';
 export { RolePermissionReaderPort } from './ports/role-permission-reader.port.js';
 export { InMemoryRolePermissionReader } from './ports/role-permission-reader.fakes.js';
+export { SessionCookieWriter } from './services/session-cookie.service.js';
+export type { CookieFlags, CookieOptions, CookieResponse } from './services/session-cookie.service.js';
