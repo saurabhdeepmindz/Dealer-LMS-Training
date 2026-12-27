@@ -83,12 +83,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/internal-error.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - InternalErrorException built with its spec (2 tests green); filter now uses it for every 500 (core specs 21 green); @status built; gate in test-results/security/task9-security-gate.md
-- [ ] Task 10: Build LogScan in scan-test-logs.cjs (write the test first, then the code) (P0)  [ST-PLT01-011-IN-01]
+- [x] Task 10: Build LogScan in scan-test-logs.cjs (write the test first, then the code) (P0)  [ST-PLT01-011-IN-01]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-04 (AC-SEC-PLT-56)
   - Tests first: TC-PLT01-011-S04
   - Files: scripts/security-gates/scan-test-logs.cjs (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/scan-test-logs.cjs
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - LogScan built with its spec (11 tests green); the four S tests of US-PLT01-011 are real and green (tests/api/plt01-011-sensitive-values.security.spec.ts, 4 tests); @status built; results in test-results/security/ (plt01-011-S01-S04-green.log, task10-security-gate.md)
 
 ## US-PLT01-013 · Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan
 
