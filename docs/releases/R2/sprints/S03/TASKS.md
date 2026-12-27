@@ -108,12 +108,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TenantPolicyBuilder built in libs/database/src/utils/tenant-policy.util.ts with its spec (8 tests green, TC-PLT01-001-S02 unit part); static statements/apply/remove; the SQL is only checked as text (no database here); @status built; gate in test-results/security/task11-security-gate.md
 
-- [ ] Task 12: Build RolePermissionReaderPort in role-permission-reader.port.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-13]
+- [x] Task 12: Build RolePermissionReaderPort in role-permission-reader.port.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-13]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)
   - Tests first: TC-PLT01-001-S03; unit test role-permission-reader.port.spec.ts beside the class
   - Files: backend/libs/security/src/ports/role-permission-reader.port.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/ports/role-permission-reader.port.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RolePermissionReaderPort built in libs/security/src/ports/role-permission-reader.port.ts with its spec (3 tests green, TC-PLT01-001-S03 unit part); an abstract class with no default rights; the real reader comes from the staff and access epic; @status built; gate in test-results/security/task12-security-gate.md
 
 - [ ] Task 13: Build InMemoryRolePermissionReader in role-permission-reader.fakes.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-14]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)
