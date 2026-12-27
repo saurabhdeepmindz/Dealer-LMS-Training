@@ -46,7 +46,7 @@ export class CreateRegistrationAndCustomerTablesMigration {
   created_at timestamptz NOT NULL,
   UNIQUE (tenant_id, handle_hash)
 )`);
-    await db.raw('CREATE UNIQUE INDEX registration_open_mobile ON registration (tenant_id, mobile_hash) WHERE status <> 'used'');
+    await db.raw('CREATE UNIQUE INDEX registration_open_mobile ON registration (tenant_id, mobile_hash) WHERE status <> \'used\'');
     await db.raw(`CREATE TABLE customer (
   id uuid PRIMARY KEY,
   tenant_id uuid NOT NULL,

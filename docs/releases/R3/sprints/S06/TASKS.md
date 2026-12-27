@@ -278,12 +278,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - Customer built with 4 tests; red run first in jest/task32-customer-model-red.log; gate in test-results/security/task32-security-gate.md
 
-- [ ] Task 33: Build CreateRegistrationTablesMigration in YYYYMMDDHHmm_create_registration_and_customer_tables.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-14]
+- [x] Task 33: Build CreateRegistrationTablesMigration in YYYYMMDDHHmm_create_registration_and_customer_tables.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-14]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: review or check named on the card (no test code)
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CreateRegistrationAndCustomerTablesMigration built with 5 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task33-registration-customer-migration-red.log; gate in test-results/security/task33-security-gate.md
 
 - [ ] Task 34: Build MobileNumberPolicy in mobile-number.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-06]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
