@@ -139,12 +139,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Security: A09 · AC-SEC-PLT-59 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-59), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - IncidentPlan built in docs/runbook/INCIDENT-PLAN-v0.1.md with its spec (7 tests green); @status built, @owasp A09 AC-SEC-PLT-59; gate in test-results/security/task16-security-gate.md
-- [ ] Task 17: Build IncidentWalkthrough in INCIDENT-WALKTHROUGH-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-05]
+- [x] Task 17: Build IncidentWalkthrough in INCIDENT-WALKTHROUGH-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-05]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-03 (AC-SEC-PLT-59)
   - Tests first: TC-PLT01-013-S03
   - Files: docs/runbook/INCIDENT-WALKTHROUGH-v0.1.md (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docs/runbook/INCIDENT-WALKTHROUGH-v0.1.md
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - IncidentWalkthrough built in docs/runbook/INCIDENT-WALKTHROUGH-v0.1.md with its spec (7 tests green); the three S tests of US-PLT01-013 are real and green (tests/api/plt01-013-alerting.security.spec.ts, 3 tests); @status built; results in test-results/security/ (plt01-013-S01-S03-green.log, task17-security-gate.md)
 
 ## US-PLT01-007 · Platform limits oversized and too frequent requests and refuses when a security check fails
 

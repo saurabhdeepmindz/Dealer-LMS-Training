@@ -32,8 +32,8 @@ describe('INCIDENT-WALKTHROUGH-v0.1.md (IncidentWalkthrough)', () => {
 
   it('walks every numbered step of the plan with a result', () => {
     const plan = readFileSync(join(ROOT, 'docs', 'runbook', 'INCIDENT-PLAN-v0.1.md'), 'utf8');
-    const steps = plan.split(/^## /m).find((p) => /^steps/i.test(p)) ?? '';
-    const planCount = (steps.match(/^\d+\. /gm) ?? []).length;
+    const steps = plan.split(/^## /m).find((p) => /^\d+\. steps/i.test(p)) ?? '';
+    const planCount = (steps.split("\n").slice(1).join("\n").match(/^\d+\. /gm) ?? []).length;
     const rows = body.split('\n').filter((l) => /^\| \d+ \|/.test(l));
     expect(planCount).toBeGreaterThanOrEqual(6);
     expect(rows).toHaveLength(planCount);
