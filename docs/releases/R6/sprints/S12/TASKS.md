@@ -174,13 +174,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ProgrammeTenancyCases built: the programme (read through the real service, as the route does) and the module switches walk the tenancy probe in both directions with no stage, switch or error text crossing, nothing of tenant A changes from tenant B, real rows are planted, and a source that ignores the tenant is named (5 tests); API-PRG-03, -05 and -06 are added when their routes are built (S13, S14); red run first in jest/task17-programme-tenancy-red.log; gate in test-results/security/task17-security-gate.md
 
 
-- [ ] Task 18: Build ProgrammeDefinitionApiSpec in programme-definition.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-001-IN-02]
+- [x] Task 18: Build ProgrammeDefinitionApiSpec in programme-definition.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-001-IN-02]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. No case id of its own: it carries US-CUS03-001.
   - Files: source-code/backend/tests/api/programme-definition.api.spec.ts; spec source-code/backend/tests/api/programme-definition.api.spec.ts (the file is the spec)
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/tests/api/programme-definition.api.spec.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: the pseudo-code file is named `*.api.spec.ts` and holds no test; the card is itself a test, so the file is replaced by the real spec (the red run is the runner's 'No test suite found').
+  - Completed: 2026-12-28 - ProgrammeDefinitionApiSpec built (the spec file replaces the copied pseudo-code; a small shared helper, programme-api.world.ts, builds the running programme route for it and for the module-switch spec): the happy case against the contract, the 304, 401, 403, another tenant, 422, and no mobile number, name or internal id in any answer (7 tests); red run first in jest/task18-programme-definition-api-red.log (the copied file held no test); gate in test-results/security/task18-security-gate.md
+
 
 - [ ] Task 19: Build ModuleSwitchApiSpec in module-switch.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-007-IN-01]
   - Story / criterion: US-CUS03-007 / AC-US-CUS03-007-01 to 08 (the P cases, over the route)
