@@ -79,12 +79,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS07-001-S03). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateIssueFailedException built: standard 500 CERTIFICATE_ISSUE_FAILED, fixed message, the cause for the log only (3 tests, S03 part); red run first in jest/task8-certificate-issue-failed-red.log; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build CertificateFileException in certificate-file.exception.ts (write the test first, then the code) (P0)  [ST-CUS07-003-BE-05]
+- [x] Task 9: Build CertificateFileException in certificate-file.exception.ts (write the test first, then the code) (P0)  [ST-CUS07-003-BE-05]
   - Story / criterion: US-CUS07-003 / AC-US-CUS07-003-07
   - Tests first: Cases TC-CUS07-003-S04. Unit test: the error body holds the standard code and message and no personal data.
   - Files: source-code/backend/libs/certificates/src/errors/certificate-file.exception.ts; spec source-code/backend/libs/certificates/src/errors/certificate-file.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/errors/certificate-file.exception.ts
   - Acceptance: Every test of this card passes (TC-CUS07-003-S04). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateFileException built: standard 500 CERTIFICATE_FILE_UNAVAILABLE, fixed message, no reference, checksum or path in the body (3 tests, S04 part); red run first in jest/task9-certificate-file-red.log; gate in test-results/security/task9-security-gate.md
 
 - [ ] Task 10: Build CertificateDesignReader in certificate-design-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-05]
   - Story / criterion: US-CUS07-002 / supporting (no criterion of its own)
