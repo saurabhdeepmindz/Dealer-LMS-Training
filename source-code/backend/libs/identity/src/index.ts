@@ -79,3 +79,5 @@ export { RegistrationHandle, REGISTRATION_HANDLE_KEY } from './services/registra
 export { PublicTenantResolver } from './services/public-tenant-resolver.service.js';
 export type { PublicRequestInput, PublicRouteLine, PublicTenant } from './services/public-tenant-resolver.service.js';
 export { MobileLookupHasher, MOBILE_LOOKUP_KEY } from './services/mobile-lookup-hasher.service.js';
+export { Registration, REGISTRATION_STATUSES } from './models/registration.model.js';
+export type { DeviceKind, RegistrationRow, RegistrationStatus } from './models/registration.model.js';

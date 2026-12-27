@@ -335,12 +335,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-003-S02). The security test TC-CUS01-003-S02 of AC-SEC-CUS-02-03 passes, and `@owasp A02 AC-SEC-CUS-02-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - FieldCipher built with 10 tests (TC-CUS01-003-S02 unit part); red run first in jest/task39-field-cipher-red.log; gate in test-results/security/task39-security-gate.md
 
-- [ ] Task 40: Build Registration in registration.model.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-09]
+- [x] Task 40: Build Registration in registration.model.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-09]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test registration.model.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/models/registration.model.ts; spec source-code/backend/libs/identity/src/models/registration.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/models/registration.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - Registration built with 5 tests; red run first in jest/task40-registration-model-red.log; gate in test-results/security/task40-security-gate.md
 
 - [ ] Task 41: Build RegistrationRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-11]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
