@@ -13,7 +13,7 @@ import * as door from '@/features/auth';
 
 describe('AuthFeatureDoor', () => {
   it('exports the four screens, the consent client and the profile client', () => {
-    expect(Object.keys(door).sort()).toEqual(['CodePage', 'ConsentApi', 'ConsentPage', 'MenuPage', 'ProfileApi', 'RegisterPage', 'SessionEndedPage', 'WelcomePage']);
+    expect(Object.keys(door).sort()).toEqual(['CodePage', 'ConsentApi', 'ConsentPage', 'IdleGuard', 'MenuPage', 'ProfileApi', 'RegisterPage', 'SessionEndedPage', 'WelcomePage']);
   });
 
   it('exports the screens as components and the clients as classes', () => {

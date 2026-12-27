@@ -299,7 +299,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - IdleNotice built; 11 tests green
 
 
-- [ ] Task 30: Build CustomerLayout in layout.tsx (write the test first, then the code) (P0)  [ST-CUS02-008-FE-01]
+- [x] Task 30: Build CustomerLayout in layout.tsx (write the test first, then the code) (P0)  [ST-CUS02-008-FE-01]
   - Story / criterion: US-CUS02-008 / AC-US-CUS02-008-01, AC-US-CUS02-008-02, AC-US-CUS02-008-03, AC-US-CUS02-008-04, AC-US-CUS02-008-05, AC-US-CUS02-008-06, AC-US-CUS02-008-07, AC-US-CUS02-008-08, AC-US-CUS02-008-09, AC-US-CUS02-008-10, AC-US-CUS02-008-11
   - Tests first: Cases TC-CUS02-008-C05, TC-CUS02-008-C06, TC-CUS02-008-E01, TC-CUS02-008-E02, TC-CUS02-008-E03, TC-CUS02-008-E04, TC-CUS02-008-E05, TC-CUS02-008-E06, TC-CUS02-008-E07, TC-CUS02-008-E08, TC-CUS02-008-E09, TC-CUS02-008-E10, TC-CUS02-008-E11, TC-CUS02-008-J01, TC-CUS02-008-J02, TC-CUS02-008-J03, TC-CUS02-008-J04, TC-CUS02-008-J05, TC-CUS02-008-J06, TC-CUS02-008-J07, TC-CUS02-008-J08, TC-CUS02-008-J09, TC-CUS02-008-J10, TC-CUS02-008-J11. Unit test (Vitest): the helper does what its pseudo-code says.
   - Files: source-code/frontend/src/app/(customer)/layout.tsx; spec source-code/frontend/tests/unit/cus02/customer-layout.spec.tsx
@@ -307,6 +307,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-21-are-you-still-there.html; UX-CUS-21-main, UX-CUS-21-counter-in-the-last-5-seconds-red, UX-CUS-21-hindi-text); the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (TC-CUS02-008-C05, TC-CUS02-008-C06, TC-CUS02-008-E01, TC-CUS02-008-E02, TC-CUS02-008-E03, TC-CUS02-008-E04, TC-CUS02-008-E05, TC-CUS02-008-E06, TC-CUS02-008-E07, TC-CUS02-008-E08, TC-CUS02-008-E09, TC-CUS02-008-E10, TC-CUS02-008-E11, TC-CUS02-008-J01, TC-CUS02-008-J02, TC-CUS02-008-J03, TC-CUS02-008-J04, TC-CUS02-008-J05, TC-CUS02-008-J06, TC-CUS02-008-J07, TC-CUS02-008-J08, TC-CUS02-008-J09, TC-CUS02-008-J10, TC-CUS02-008-J11). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: the E cases are written as component and controller tests with the same case ids (no browser). The UX proof of the three states is the markup comparison with HF-CUS-21-are-you-still-there.html; the pixel comparison is not run.
+  - Completed: 2026-12-28 - CustomerLayout built (IdleGuard in the auth feature); 20 tests green (J01-J11, E01-E11, C05, C06, UX)
 
 ## Closing
 

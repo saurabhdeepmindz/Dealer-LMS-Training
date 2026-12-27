@@ -16,7 +16,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { handleSessionEnded } from '@/lib/session-expired-handler';
 import { ConnectionStatus } from '@/lib/connection-status';
 import { Countdown, type Scheduler } from '@/features/auth/hooks/useCountdown';
-import { DEFAULT_IDLE_SECONDS, DEFAULT_NOTICE_SECONDS, useSession } from '@/features/auth/hooks/useSession';
+import { DEFAULT_IDLE_SECONDS, DEFAULT_NOTICE_SECONDS, useSession, type SessionState } from '@/features/auth/hooks/useSession';
 import { useExitSession } from '@/features/auth/hooks/useExitSession';
 import { DeviceDataCleaner } from '@/features/auth/utils/device-data-cleaner';
 
@@ -137,6 +137,12 @@ export class IdleTimer {
   }
 }
 
+/** Puts the times of the session on the timer; a session the server has ended goes to the expired handler instead. */
+export function applySession(timer: IdleTimer, s: Pick<SessionState, 'status' | 'idleSeconds' | 'noticeSeconds'>): void {
+  if (s.status === 'ended') timer.onServerEnd();
+  else timer.start(s.idleSeconds, s.noticeSeconds);
+}
+
 const EVENTS = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
 
 /**
@@ -160,8 +166,7 @@ export function useIdleTimer(go: (path: string) => void, timer?: IdleTimer): Idl
   const t = ref.current;
   const snap = useSyncExternalStore(t.subscribe, t.snapshot, t.snapshot);
   useEffect(() => {
-    if (session.status === 'ended') t.onServerEnd();
-    else t.start(session.idleSeconds, session.noticeSeconds);
+    applySession(t, session);
   }, [t, session.status, session.idleSeconds, session.noticeSeconds]);
   useEffect(() => {
     const onUse = (): void => t.use();
