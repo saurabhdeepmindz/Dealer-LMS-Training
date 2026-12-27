@@ -510,12 +510,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-005-BE-01) is built.
   - Completed: 2026-12-27 - 9 placeholders for TC-CUS01-005-S01 to S09 in tests/api/cus01-005-sign-in.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 70) is built; the structure check passes; red run first in security/task60-placeholders-red.log; gate in test-results/security/task60-security-gate.md
 
-- [ ] Task 61: Build CodeWrongException in code-wrong.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-08]
+- [x] Task 61: Build CodeWrongException in code-wrong.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-08]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
   - Tests first: unit test code-wrong.exception.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/errors/code-wrong.exception.ts; spec source-code/backend/libs/identity/src/errors/code-wrong.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/code-wrong.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeWrongException built with 3 tests; red run first in jest/task61-code-wrong-red.log; gate in test-results/security/task61-security-gate.md
 
 - [ ] Task 62: Build CodeExpiredException in code-expired.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-09]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
