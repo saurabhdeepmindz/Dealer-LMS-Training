@@ -482,12 +482,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SessionGuard built in libs/security/src/guards/session.guard.ts with its spec (8 tests green, TC-PLT01-010-S01 unit part); checks token then session through the fail-closed runner; 401 for no/bad/old session, fail-closed refusal (CheckFailedException) when a check breaks; @status built; gate in test-results/security/task53-security-gate.md
 
-- [ ] Task 54: Build SessionCleanup in session-cleanup.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-09]
+- [x] Task 54: Build SessionCleanup in session-cleanup.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-09]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-04 (AC-SEC-PLT-41, AC-SEC-PLT-47)
   - Tests first: TC-PLT01-010-S01, TC-PLT01-010-S04; unit test session-cleanup.service.spec.ts beside the class
   - Files: backend/apps/scheduler-job/src/services/session-cleanup.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/scheduler-job/src/services/session-cleanup.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionCleanup built in apps/scheduler-job/src/services/session-cleanup.service.ts with its spec (7 tests green, TC-PLT01-010-S01/S04 unit part); ends sessions tenant by tenant only through the shared end function; the tenant list and the tenant runner are minimal ports (tenant resolver PLT02-003 is planned for S05); @status built; gate in test-results/security/task54-security-gate.md
 
 - [x] Task 55: Build SessionExpiredException in session-expired.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-10]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)
