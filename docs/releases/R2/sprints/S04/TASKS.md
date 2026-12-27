@@ -269,8 +269,10 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
 
 ## Regression and close
 
-- [ ] Task 30: Regression and close, and release gate of R2: re-run the baseline set plus the new tests (all 13 new `S` tests included), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name, run the release gate of R2 (all earlier releases and the sprints of R2) and write `test-results/summary.md` and the go / no-go line of `RELEASE.md` (P0)  [CLOSE]
+- [x] Task 30: Regression and close, and release gate of R2: re-run the baseline set plus the new tests (all 13 new `S` tests included), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name, run the release gate of R2 (all earlier releases and the sprints of R2) and write `test-results/summary.md` and the go / no-go line of `RELEASE.md` (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
   - Tests first: none; the run is the test
   - Files: `docs/releases/R2/sprints/S04/test-results/summary.md`, `docs/releases/R2/test-results/regression/<date>_release/`
   - Acceptance: every baseline test (the 1007 of S01 to S03) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the three stories show their `S` results (6 + 4 + 3 = 13); the release gate shows the 43 + 13 = 56 `S` tests of R2 and R1 together; `INDEX.md` of module PLT and `RELEASE.md` are updated with the figures (go / no-go is the owner's decision).
+
+  - Completed: 2026-12-27 - Closing regression and release gate of R2 run: backend 159 files, 1330 tests pass (the 1007 earlier tests all present by name, none skipped), e2e 1, front end 7 files 72 tests, structure checks (both) pass, audit 0, tsc 0 errors; the 13 S tests of S04 pass (56 for R1 and R2); logs in test-results/regression/2026-12-27_closing/ and docs/releases/R2/test-results/regression/2026-12-27_release/; summary in test-results/summary.md; RELEASE.md and INDEX.md updated; go / no-go left to the owner
