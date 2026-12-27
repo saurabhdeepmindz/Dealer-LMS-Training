@@ -14,12 +14,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
 
 ## US-PLT01-009 · Platform locks an account after repeated failures and keeps staff passwords and the second step strong
 
-- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-009-S01, TC-PLT01-009-S02, TC-PLT01-009-S03, TC-PLT01-009-S04, TC-PLT01-009-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-009-BE-14, step 0]
+- [x] Task 1: Write the placeholder of each security test of the story (TC-PLT01-009-S01, TC-PLT01-009-S02, TC-PLT01-009-S03, TC-PLT01-009-S04, TC-PLT01-009-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-009-BE-14, step 0]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 to AC-US-PLT01-009-05
   - Tests first: TC-PLT01-009-S01, TC-PLT01-009-S02, TC-PLT01-009-S03, TC-PLT01-009-S04, TC-PLT01-009-S05 (placeholders)
   - Files: source-code/backend/tests/api/plt01-009-staff-sign-in.security.spec.ts
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-009-staff-sign-in.security.spec.ts; all five fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the closing card of the story (Task 15) is built; the structure check passes.
 
 - [ ] Task 2: Build SignInAttemptState in sign-in-attempt-state.model.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-03]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
