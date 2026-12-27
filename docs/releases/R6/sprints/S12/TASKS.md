@@ -184,13 +184,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - ProgrammeDefinitionApiSpec built (the spec file replaces the copied pseudo-code; a small shared helper, programme-api.world.ts, builds the running programme route for it and for the module-switch spec): the happy case against the contract, the 304, 401, 403, another tenant, 422, and no mobile number, name or internal id in any answer (7 tests); red run first in jest/task18-programme-definition-api-red.log (the copied file held no test); gate in test-results/security/task18-security-gate.md
 
 
-- [ ] Task 19: Build ModuleSwitchApiSpec in module-switch.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-007-IN-01]
+- [x] Task 19: Build ModuleSwitchApiSpec in module-switch.api.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-007-IN-01]
   - Story / criterion: US-CUS03-007 / AC-US-CUS03-007-01 to 08 (the P cases, over the route)
   - Tests first: Cases TC-CUS03-007-P01, TC-CUS03-007-P02, TC-CUS03-007-P03, TC-CUS03-007-P04, TC-CUS03-007-P05, TC-CUS03-007-P06, TC-CUS03-007-P07, TC-CUS03-007-P08. API test (P cases): the programme route answers as the contract says with the module switches of the tenant (each later-phase module off in the MVP, on when the tenant switches it on); this card is itself a test.
   - Files: source-code/backend/tests/api/module-switch.api.spec.ts; spec source-code/backend/tests/api/module-switch.api.spec.ts (the file is the spec)
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/tests/api/module-switch.api.spec.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: the pseudo-code file is named `*.api.spec.ts` and holds no test; the card is itself a test, so the file is replaced by the real spec (the red run is the runner's 'No test suite found').
+  - Completed: 2026-12-28 - ModuleSwitchApiSpec built (the spec file replaces the copied pseudo-code): the eight P cases of story 007 over the programme route, in the MVP no hazard scenarios and no reaction-time module are offered, a module is offered by kind only when the tenant switched it on, with no clip, answer text, pass mark or reaction time in any answer (8 tests); API-PRG-03 is built in S14; red run first in jest/task19-module-switch-api-red.log (the copied file held no test); gate in test-results/security/task19-security-gate.md
+
 
 - [ ] Task 20: Build SessionApi in session.service.ts (write the test first, then the code) (P0)  [ST-CUS02-007-FE-06]
   - Story / criterion: US-CUS02-007 / supporting (no criterion of its own)
