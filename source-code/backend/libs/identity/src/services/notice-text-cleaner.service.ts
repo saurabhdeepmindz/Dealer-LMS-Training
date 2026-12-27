@@ -13,9 +13,9 @@ const BLOCKS = /<\s*(script|style|iframe|object|embed)\b[\s\S]*?<\s*\/\s*\1\s*>/
 const OPEN_BLOCKS = /<\s*(script|style|iframe|object|embed)\b[\s\S]*$/gi;
 const COMMENTS = /<!--[\s\S]*?-->/g;
 const TAGS = /<\/?[A-Za-z!?][^>]*>/g;
-// Control characters except the line feed; the tab becomes a space below.
+// Control characters except the line feed (the tab becomes a space below), and the invisible direction marks.
 // eslint-disable-next-line no-control-regex
-const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029]/g;
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 const MAX_ROUNDS = 8;
 
 /**

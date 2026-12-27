@@ -194,7 +194,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentRecordRepository folder built (contract, database, in-memory, index) with 12 tests; attachToCustomer added for the registration that becomes a customer; allow-list entry removed; red run first in jest/task22-consent-record-repository-red.log; gate in test-results/security/task22-security-gate.md
 
-- [ ] Task 23: Build NoticeTextCleaner in notice-text-cleaner.service.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-07]
+- [x] Task 23: Build NoticeTextCleaner in notice-text-cleaner.service.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-07]
   - Story / criterion: US-CUS01-002 / AC-US-CUS01-002-11
   - Tests first: TC-CUS01-002-S06; unit test notice-text-cleaner.service.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/services/notice-text-cleaner.service.ts; spec source-code/backend/libs/identity/src/services/notice-text-cleaner.service.spec.ts
@@ -209,6 +209,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/consent-notice-query.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ConsentNoticeQueryDto built with 3 tests; red run first in jest/task24-consent-notice-query-dto-red.log; gate in test-results/security/task24-security-gate.md
+  - Completed: 2026-12-27 - NoticeTextCleaner built with 7 tests (TC-CUS01-002-S06 unit part); red run first in jest/task23-notice-text-cleaner-red.log; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 25: Build ConsentWithdrawDto in consent-withdraw.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-03]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
