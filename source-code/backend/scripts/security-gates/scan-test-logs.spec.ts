@@ -67,6 +67,13 @@ describe('LogScan', () => {
     expect(new LogScan().run([file])).toEqual([]);
   });
 
+  it('does not read a test title as a logged value, but still reads a leak printed on another line', () => {
+    const title = write('titles.log', ' \u2713 libs/x.spec.ts > CachePort > is a class token: a consumer asks Nest 3ms\n \u00d7 y.spec.ts > password: refused when empty 2ms\n');
+    expect(new LogScan().run([title])).toEqual([]);
+    const leak = write('leak.log', ' \u2713 libs/x.spec.ts > ok 3ms\npassword=hunter2\n');
+    expect(new LogScan().run([leak])).toMatchObject([{ line: 2, rule: 'sensitive-value' }]);
+  });
+
   it('scans every .log and .txt file of a folder, and fails on a missing path', () => {
     const sub = join(dir, 'tree'); mkdirSync(sub);
     writeFileSync(join(sub, 'a.log'), 'fine\n');

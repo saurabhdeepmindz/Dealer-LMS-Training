@@ -7,4 +7,6 @@ Map only: the results live with the sprint (`docs/releases/R<n>/sprints/S<nn>/te
 | R1 | S01 | US-PLT01-011, US-PLT01-013, US-PLT01-007 | TC-PLT01-011-S01..S04, TC-PLT01-013-S01..S03, TC-PLT01-007-S01..S02 (9) | 0 | `docs/releases/R1/sprints/S01/test-results/` | closed 27 Dec 2026: 170 tests green (baseline 1), S tests 9 of 9 pass |
 | R1 | S02 | US-PLT01-014, US-PLT01-016, US-PLT01-015 | TC-PLT01-014-S01..S06, TC-PLT01-016-S01..S03, TC-PLT01-015-S01..S07 (16) | 170 (S01, of which 9 `S`) | `docs/releases/R1/sprints/S02/test-results/` | closed 27 Dec 2026: 501 tests green (baseline 170, none skipped), S tests 16 of 16 pass (25 of 25 for R1) |
 
+Release gate of R1 (27 Dec 2026): `docs/releases/R1/test-results/regression/2026-12-27_release/`; 502 tests green, 0 skipped, S tests 25 of 25; proposed: go, owner decides; UAT week to be set.
+
 Foundation: not built before S01 (no `foundation-<date>` results exist).

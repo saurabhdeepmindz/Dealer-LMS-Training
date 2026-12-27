@@ -28,4 +28,5 @@ Each task has its own log in `jest/` and its security gate note in `security/` (
 - The database resource is not yet in `encryption.tf` (only the key and its output).
 - The Jenkins label (`isolated-build`), credential ids (`repo-settings-reader`, `image-registry`), `REPO_SETTINGS_URL` and `IMAGE_REPO` must be created in Jenkins; the settings export must be mapped to the snapshot fields of `verify-branch-rules.cjs`. The release image stage builds `docker/Dockerfile.base` until the application image file exists.
 - Existing `^` ranges in `package.json` are held by the lock file and `npm ci`; they are not pinned in this sprint (no package was added or changed).
+- The release gate run (`docs/releases/R1/test-results/regression/2026-12-27_release/`) has 502 tests: one test was added after this closing run, for a false finding of the log scan on an S01 test title (the scan now skips vitest result lines). All 502 pass.
 - Dates, UAT and go / no-go belong to the owner (see `docs/releases/R1/RELEASE.md`).

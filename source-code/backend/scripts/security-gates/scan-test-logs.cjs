@@ -28,6 +28,8 @@ const PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
 const CLOUD_KEY = /\b(AKIA|ASIA)[0-9A-Z]{16}\b/;
 const MASKED = /^(\*+\d{0,4}|\[?redacted\]?|<redacted>|null|undefined|none|true|false)$/i;
 const LOG_FILE = /\.(log|txt)$/i;
+/** A vitest result line (a mark, then the test name): a test title is source code, not a logged value. */
+const RESULT_LINE = /^\s*[\u2713\u00d7\u2193\u276f]\s/;
 
 /** The names of SensitiveFieldList: one owner, read from its source file so the list is never copied. */
 function sensitiveNames() {
@@ -88,6 +90,7 @@ class LogScan {
   }
 
   ruleOf(text) {
+    if (RESULT_LINE.test(text)) return null;
     if (PRIVATE_KEY.test(text)) return 'private-key';
     if (CLOUD_KEY.test(text)) return 'cloud-access-key';
     const url = URL_PASSWORD.exec(text);

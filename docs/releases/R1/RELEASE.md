@@ -1,6 +1,6 @@
 # Release R1
 
-**Version 0.1** · 27 Dec 2026 · Draft · Dates: to be set at sprint planning. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 27 Dec 2026 · Draft · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -34,15 +34,21 @@ R1 has no screen. The client UAT week does not apply; the release regression gat
 |---|---|---|
 | Baseline of S01 (scaffold suites) | green: 1 test, e2e 1, structure pass | 27 Dec 2026 |
 | Closing regression of S01 | green: 28 files, 170 tests, e2e 1, structure pass, audit 0 | 27 Dec 2026 |
-| Baseline of S02 (the 170 tests of S01) | blank until S02 Task 0 runs | |
-| Closing regression of S02 | 59 files, 501 tests pass (170 of S01 still pass, none skipped); e2e 1 of 1; structure pass; audit 0 vulnerabilities | `sprints/S02/test-results/regression/2026-12-27_closing/` |
-| Release regression (all earlier releases and the sprints of R1) | blank until the release closes (task of S02) | |
-| Security (`S`) tests of R1: 9 from S01 plus 16 of S02 (25 in all) | S01: 9 of 9 pass; S02: 16 of 16 pass | `sprints/S02/test-results/summary.md` |
+| Baseline of S02 (the 170 tests of S01) | green: 28 files, 170 tests, e2e 1, structure pass (`sprints/S02/test-results/regression/2026-12-27_baseline/`) | 27 Dec 2026 |
+| Closing regression of S02 | green: 59 files, 501 tests (the 170 of S01 still pass, 0 skipped), e2e 1 of 1, structure pass, audit 0 (`sprints/S02/test-results/regression/2026-12-27_closing/`) | 27 Dec 2026 |
+| Release regression (all earlier releases and the sprints of R1) | green: 59 files, 502 tests, 0 failed, 0 skipped, 0 todo; e2e 1 of 1; `lint:structure` pass; `npm audit --omit=dev` 0 vulnerabilities; `tsc --noEmit` 0 errors for the whole project; dependency audit, lock file check, environment check and log scan pass (`test-results/regression/2026-12-27_release/`). There is no earlier release; R1 is the first. | 27 Dec 2026 |
+| Security (`S`) tests of R1: 9 from S01 plus 16 of S02 (25 in all) | 25 of 25 pass (S01: 9 of 9; S02: 16 of 16: 014 6, 016 3, 015 7) | 27 Dec 2026 |
 | UX fidelity | not applicable (no screen) | |
+
+The release run has one test more than the S02 closing run (502 against 501): while running the release gate the log scan flagged a test title of the S01 log ("class token: a consumer ...") as a logged value. The scan now skips vitest result lines (test titles are source code) and one test covers it; the 170 tests of S01 and the 331 of S02 all still pass.
+
+Not run and not claimed: Semgrep (decision L-38), `terraform validate` and `plan`, Docker builds, gitleaks and Jenkins (no binary or server here); the files for these are checked by specs that read them. Open points are listed in `sprints/S02/test-results/summary.md`.
 
 ## 5. Go / no-go
 
-Open. Decided when S02 closes. A failure of the release gate blocks the next release until it is fixed or the owner accepts it in writing.
+Ready for UAT / go: proposed: go, owner decides. The figures above are green and nothing is blocked by the gate. R1 has no screen, so the client UAT week does not apply to it as a screen review; the owner decides go or no-go and the release regression is the evidence. UAT week: to be set.
+
+A failure of the release gate blocks the next release until it is fixed or the owner accepts it in writing.
 
 ## 6. Related documents
 

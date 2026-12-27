@@ -299,8 +299,9 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: every baseline test case (the 170 of S01) still passes, none newly skipped, every new test passes (a skip must name the later story that owns it); the three stories show their `S` results (6 + 3 + 7 = 16); `INDEX.md` of module PLT is updated with the figures.
   - Completed: 2026-12-27 - Closing regression run: npm test 59 files / 501 tests pass (170 of S01 unchanged and passing, 0 skipped), e2e 1 of 1, structure pass, audit 0 vulnerabilities; S tests 16 of 16 (25 ids of R1 pass); summary.md written; INDEX.md and RELEASE.md rows updated
 
-- [ ] Task 34: Release gate of R1: run the regression of all earlier releases and of the sprints of R1 (S01 and S02), save to `docs/releases/R1/test-results/regression/<date>_release/`, and write the result into `docs/releases/R1/RELEASE.md` (P0)  [RELEASE-GATE]
+- [x] Task 34: Release gate of R1: run the regression of all earlier releases and of the sprints of R1 (S01 and S02), save to `docs/releases/R1/test-results/regression/<date>_release/`, and write the result into `docs/releases/R1/RELEASE.md` (P0)  [RELEASE-GATE]
   - Story / criterion: release R1 (all stories)
   - Tests first: none; the run is the test
   - Files: `docs/releases/R1/RELEASE.md`, `docs/releases/R1/test-results/regression/<date>_release/`
   - Acceptance: the whole suite is green and saved; RELEASE.md section 4 holds the figures (tests, `S` tests 25 of 25, structure, audit) and states 'ready for UAT / go' as a proposal. The go / no-go decision and the UAT week belong to the owner and are not written as decided. A failure blocks the UAT week until fixed or accepted in writing.
+  - Completed: 2026-12-27 - Release gate run and saved in docs/releases/R1/test-results/regression/2026-12-27_release/: 59 files, 502 tests pass (0 failed, 0 skipped), e2e 1 of 1, lint:structure pass, npm audit 0 vulnerabilities, tsc 0 errors, dependency audit, lock hash check, environment check and log scan pass, SBOM written (387 components), S tests 25 of 25; RELEASE.md sections 4 and 5 written (proposed: go, owner decides; UAT week to be set)
