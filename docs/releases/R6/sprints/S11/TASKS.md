@@ -288,13 +288,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: The Playwright cases E01 and E02 are covered by processor-level tests that carry the same ids (no browser here).
   - Completed: 2026-12-28 - 6 tests pass (E01, E02 of story 011 covered at processor level); gate OK. Tests: 6
 
-- [ ] Task 33: Build CertificateController in certificate.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS07-002-BE-01]
+- [x] Task 33: Build CertificateController in certificate.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS07-002-BE-01]
   - Story / criterion: US-CUS07-002 / AC-US-CUS07-002-01, AC-US-CUS07-002-02, AC-US-CUS07-002-03, AC-US-CUS07-002-04, AC-US-CUS07-002-05, AC-US-CUS07-002-06, AC-US-CUS07-002-07, AC-US-CUS07-002-08, AC-US-CUS07-002-09, AC-US-CUS07-002-11
   - Tests first: Cases TC-CUS07-002-C01, TC-CUS07-002-P01, TC-CUS07-002-P02, TC-CUS07-002-P03, TC-CUS07-002-P04, TC-CUS07-002-P05, TC-CUS07-002-P06, TC-CUS07-002-P07, TC-CUS07-002-P08, TC-CUS07-002-P09, TC-CUS07-002-S02. API test (P cases): the route answers as the contract says for a good call and for each refusal it names.
   - Files: source-code/backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/certificate/certificate.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts
   - Security: A01 · AC-SEC-CUS-16-01 AC-SEC-CUS-16-02 · reuse SessionGuard · test TC-CUS07-002-S02
   - Acceptance: Every test of this card passes (TC-CUS07-002-C01, TC-CUS07-002-P01, TC-CUS07-002-P02, TC-CUS07-002-P03, TC-CUS07-002-P04, TC-CUS07-002-P05, TC-CUS07-002-P06, TC-CUS07-002-P07, TC-CUS07-002-P08, TC-CUS07-002-P09, TC-CUS07-002-S02). The security test TC-CUS07-002-S02 of AC-SEC-CUS-16-02 passes, and `@owasp A01 AC-SEC-CUS-16-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 9 tests pass over HTTP (C01, S01, S02, S03, S06 of story 002 in the case names); gate OK; answers aligned with the contract shapes (see DECISIONS-LOG). Tests: 9
 
 - [ ] Task 34: Extend CertificateController in certificate.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS07-003-BE-01]
   - Story / criterion: US-CUS07-003 / AC-US-CUS07-003-01, AC-US-CUS07-003-02, AC-US-CUS07-003-03, AC-US-CUS07-003-05

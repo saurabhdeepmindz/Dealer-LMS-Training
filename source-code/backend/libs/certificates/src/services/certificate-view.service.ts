@@ -10,6 +10,7 @@
  * @slice 2  @action new  @kind service
  */
 import type { CertificateRepository } from '../repositories/certificate/contract.js';
+import type { CertificateFileRepository } from '../repositories/certificate-file/contract.js';
 import type { CertificateStatusValue } from '../enums/certificate-status.enum.js';
 import type { CertificateDesign } from './certificate-design-reader.service.js';
 import type { CheckLinkService } from './check-link.service.js';
@@ -19,6 +20,7 @@ export interface CertificateViewDeps {
   /** TenantContext: the tenant of the verified session. */
   readonly tenant: { requireTenant(): string };
   readonly certificates: Pick<CertificateRepository, 'findCurrent'>;
+  readonly files: Pick<CertificateFileRepository, 'find'>;
   readonly design: { read(tenantId: string): Promise<CertificateDesign> };
   readonly links: Pick<CheckLinkService, 'build'>;
   readonly notEarned: Pick<NotEarnedBuilder, 'build'>;
@@ -39,6 +41,8 @@ export interface EarnedCertificate {
   readonly status: CertificateStatusValue;
   readonly language: string;
   readonly checkLink: string;
+  /** READY when the pdf can be asked for, PREPARING otherwise. */
+  readonly pdfState: 'READY' | 'PREPARING';
 }
 
 export type CertificateView =
@@ -76,12 +80,13 @@ export class CertificateViewService {
     const found = await this.deps.certificates.findCurrent(tenantId, customerId);
     if (found === undefined) return this.deps.notEarned.build({ tenantId, customerId });
     const design = await this.deps.design.read(tenantId);
+    const pdf = await this.deps.files.find(tenantId, found.id, 'pdf');
     return {
       state: 'earned',
       certificate: {
         id: found.id, serial: found.serial, signedCode: found.signed_code, holderName: found.holder_name, dealerName: found.dealer_name, certificateName: design.certificateName,
         issuer: found.issuer, issuedOn: found.issued_on, status: found.status, language: found.language,
-        checkLink: this.deps.links.build({ publicAddress: this.deps.publicAddress, serial: found.serial }),
+        checkLink: this.deps.links.build({ publicAddress: this.deps.publicAddress, serial: found.serial }), pdfState: pdf?.state === 'ready' ? 'READY' : 'PREPARING',
       },
       design: { wording: design.wording, logo: design.logo, designRef: design.designRef },
     };

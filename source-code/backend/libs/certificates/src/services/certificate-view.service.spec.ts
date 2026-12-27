@@ -17,6 +17,7 @@ import { CertificateDesignReader } from './certificate-design-reader.service.js'
 import { CheckLinkService } from './check-link.service.js';
 import { NotEarnedBuilder } from './not-earned-builder.service.js';
 import { InMemoryCertificateRepository } from '../repositories/certificate/in-memory.fakes.js';
+import { InMemoryCertificateFileRepository } from '../repositories/certificate-file/in-memory.fakes.js';
 import { InMemoryTenantDesign } from '../ports/tenant-design.fakes.js';
 import { InMemoryAttemptSummary, InMemoryStageCompletionReader } from '../ports/issue-sources.fakes.js';
 
@@ -27,6 +28,7 @@ const row = (o: Record<string, unknown> = {}) => ({
 
 const make = async (tenant = 't1') => {
   const certificates = new InMemoryCertificateRepository();
+  const files = new InMemoryCertificateFileRepository();
   const designs = new InMemoryTenantDesign();
   const stages = new InMemoryStageCompletionReader();
   const summary = new InMemoryAttemptSummary();
@@ -34,17 +36,18 @@ const make = async (tenant = 't1') => {
   const svc = new CertificateViewService({
     tenant: { requireTenant: () => tenant },
     certificates,
+    files,
     design: new CertificateDesignReader(designs),
     links: new CheckLinkService(),
     notEarned: new NotEarnedBuilder(stages, summary),
     publicAddress: 'https://lms.example.com',
   });
-  return { svc, certificates, designs };
+  return { svc, certificates, designs, files };
 };
 
 describe('CertificateViewService.current', () => {
   it('gives the certificate with name, wording, logo, holder, dealer, date, serial and check link (TC-CUS07-002-J01, J02, J03, J07)', async () => {
-    const { svc, certificates, designs } = await make();
+    const { svc, certificates, designs, files } = await make();
     await certificates.insert('t1', row());
     designs.seed('t1', { wording: 'Well done', logo: 'logo-1' });
     const v = await svc.current({ customerId: 'c1' });
@@ -53,6 +56,11 @@ describe('CertificateViewService.current', () => {
     expect(v.certificate).toMatchObject({ id: 'cert-1', serial: 'SR-2027-000001', holderName: 'Asha Rao', dealerName: 'North Motors', issuedOn: '2027-03-01', status: 'issued', language: 'en' });
     expect(v.certificate.checkLink).toBe('https://lms.example.com/check?serial=SR-2027-000001');
     expect(v.design).toMatchObject({ wording: 'Well done', logo: 'logo-1' });
+    expect(v.certificate.pdfState).toBe('PREPARING');
+    await files.insertPending('t1', { id: 'f1', certificate_id: 'cert-1', kind: 'pdf' });
+    await files.markReady('t1', 'cert-1', 'pdf', { fileRef: 'r', checksum: 'x'.repeat(64) });
+    const again = await svc.current({ customerId: 'c1' });
+    expect(again.state === 'earned' && again.certificate.pdfState).toBe('READY');
   });
 
   it('gives the not-yet-earned state with the three steps when there is no certificate, and creates none (TC-CUS07-002-J04, J05, J06, S04)', async () => {

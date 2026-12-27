@@ -50,7 +50,7 @@ describe('CertificateDownloadService.addressFor', () => {
   it('gives a signed address valid 5 minutes for this customer when the file is ready (TC-CUS07-003-J01, S03)', async () => {
     const { svc, addresses } = await make();
     const out = await svc.addressFor({ customerId: 'c1', certificateId: 'cert-1' });
-    expect(out).toEqual({ state: 'ready', address: 'https://files.example.com/ref-1?for=c1&seconds=300', expiresAt: '2027-03-01T10:05:00.000Z' });
+    expect(out).toEqual({ state: 'ready', address: 'https://files.example.com/ref-1?for=c1&seconds=300', expiresAt: '2027-03-01T10:05:00.000Z', expiresInSeconds: 300 });
     expect(addresses.calls).toEqual([{ fileRef: 'ref-1', customerId: 'c1', seconds: 300 }]);
   });
 

@@ -31,3 +31,8 @@ export { InMemoryCertificateRepository } from './repositories/certificate/in-mem
 export { InMemoryCertificateFileRepository } from './repositories/certificate-file/in-memory.fakes.js';
 export type { CertificateRepository } from './repositories/certificate/contract.js';
 export type { CertificateFileRepository } from './repositories/certificate-file/contract.js';
+export { NotEarnedBuilder } from './services/not-earned-builder.service.js';
+export { InMemoryAttemptSummary, InMemoryStageCompletionReader, InMemoryCustomerFacts } from './ports/issue-sources.fakes.js';
+export type { AttemptSummaryPort, StageCompletionReaderPort, CustomerFactsPort } from './ports/issue-sources.port.js';
+export { InMemoryFileAddress, InMemoryFileBytes } from './ports/file-address.fakes.js';
+export type { FileAddressPort, FileBytesPort } from './ports/file-address.port.js';

@@ -14,7 +14,7 @@ import { BaseException } from '@libs/common';
 /**
  * Class RTM: ST-CUS07-003-BE-05 | US-CUS07-003 | none | criteria AC-SEC-CUS-17-03
  * @class CertificateFileException
- * CertificateFileException: standard failure 500 with code CERTIFICATE_FILE_UNAVAILABLE. A named refusal of the download step.
+ * CertificateFileException: standard failure 503 with code CERTIFICATE_FILE_UNAVAILABLE. A named refusal of the download step.
  * In plain words: Thrown when the stored certificate file cannot be read or its checksum does not match; the certificate is not changed; the message is fixed and holds no
  * file reference, checksum or path, and the cause is kept for the log only.
  * @dependencies none beyond the platform base (BaseException)
@@ -25,6 +25,6 @@ export class CertificateFileException extends BaseException {
   static readonly MESSAGE = 'The certificate file could not be read.';
 
   constructor(cause?: unknown) {
-    super(CertificateFileException.CODE, CertificateFileException.MESSAGE, 500, [], cause);
+    super(CertificateFileException.CODE, CertificateFileException.MESSAGE, 503, [], cause);
   }
 }

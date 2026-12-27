@@ -33,7 +33,7 @@ export interface CertificateDownloadDeps {
 
 /** The answer: an address, or the sign that the file is still being made. */
 export type DownloadAnswer =
-  | { readonly state: 'ready'; readonly address: string; readonly expiresAt: string }
+  | { readonly state: 'ready'; readonly address: string; readonly expiresAt: string; readonly expiresInSeconds: number }
   | { readonly state: 'preparing' };
 
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
@@ -78,7 +78,7 @@ export class CertificateDownloadService {
     await this.check(file.file_ref, file.checksum);
     const address = await d.addresses.addressFor(file.file_ref, customerId, d.settings.addressSeconds);
     await d.audit.record({ kind: 'action', what: 'certificate.download', result: 'applied', actorId: customerId, tenantId });
-    return { state: 'ready', address, expiresAt: new Date(d.now().getTime() + d.settings.addressSeconds * 1000).toISOString() };
+    return { state: 'ready', address, expiresInSeconds: d.settings.addressSeconds, expiresAt: new Date(d.now().getTime() + d.settings.addressSeconds * 1000).toISOString() };
   }
 
   private async check(fileRef: string, checksum: string): Promise<void> {

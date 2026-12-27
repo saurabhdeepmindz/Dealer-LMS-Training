@@ -12,12 +12,12 @@
 import { ResponseMapper } from '@libs/core';
 import type { CertificateView } from '@libs/certificates';
 
+/** The answer of API-CRT-01 as the contract check TC-CUS07-002-C01 names it (a suggested shape). */
 export interface CertificateResponse {
-  readonly data: Record<string, unknown> & { readonly state: 'earned' | 'not_earned' };
+  readonly data: Record<string, unknown> & { readonly state: 'ISSUED' | 'NOT_EARNED' };
 }
 
-const CERTIFICATE_FIELDS = ['id', 'serial', 'holderName', 'dealerName', 'certificateName', 'issuer', 'issuedOn', 'status', 'language', 'checkLink'] as const;
-const DESIGN_FIELDS = ['wording', 'logo', 'designRef'] as const;
+const CERTIFICATE_FIELDS = ['certificateId', 'certificateName', 'holderName', 'issuedOn', 'serial', 'issuer', 'programme', 'logo', 'dealerName', 'language', 'checkLink', 'pdfState'] as const;
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 /**
@@ -36,21 +36,22 @@ export class CertificateTransformer {
 
   /**
    * @story US-CUS07-002  @contract none  @subtask ST-CUS07-002-BE-02
-   * In plain words: the earned certificate with its design, or the not-yet-earned steps and what is missing.
+   * In plain words: state ISSUED with the certificate fields of the contract (the programme name and the logo come from the tenant design; the wording is for the PDF only), or NOT_EARNED with the three stages and the state of each.
    * @dependencies ResponseMapper.map (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
    */
   toView(view: CertificateView): CertificateResponse {
     if (typeof view !== 'object' || view === null) throw new Error('CertificateTransformer: the result is missing');
     if (view.state === 'not_earned') {
       if (!Array.isArray(view.steps) || !Array.isArray(view.missing)) throw new Error('CertificateTransformer: the not-yet-earned result is missing its steps');
-      return { data: { state: 'not_earned', steps: view.steps.map((s) => ({ name: s.name, state: s.state })), missing: [...view.missing] } };
+      return { data: { state: 'NOT_EARNED', missing: view.steps.map((s) => ({ stage: s.name, state: s.state })) } };
     }
     if (view.state !== 'earned') throw new Error('CertificateTransformer: the state is not known');
     const c = view.certificate as unknown as Record<string, unknown> | undefined;
     const d = view.design as unknown as Record<string, unknown> | undefined;
-    if (!c || !d || !text(c.id) || !text(c.serial) || !text(c.holderName) || !text(c.certificateName) || !text(c.issuedOn) || !text(c.checkLink)) {
+    if (!c || !d || !text(c.id) || !text(c.serial) || !text(c.holderName) || !text(c.certificateName) || !text(c.issuedOn) || !text(c.checkLink) || !['READY', 'PREPARING'].includes(c.pdfState as string)) {
       throw new Error('CertificateTransformer: the certificate is missing a field');
     }
-    return { data: { state: 'earned', certificate: this.mapper.map(c, CERTIFICATE_FIELDS), design: this.mapper.map(d, DESIGN_FIELDS) } };
+    const flat = { ...c, certificateId: c.id, programme: c.certificateName, logo: d.logo };
+    return { data: { state: 'ISSUED', certificate: this.mapper.map(flat, CERTIFICATE_FIELDS) } };
   }
 }
