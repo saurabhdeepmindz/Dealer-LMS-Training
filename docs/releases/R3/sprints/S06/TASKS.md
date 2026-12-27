@@ -443,12 +443,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CodeRateLimitedException built with 4 tests; red run first in jest/task52-code-rate-limited-exception-red.log; gate in test-results/security/task52-security-gate.md
 
-- [ ] Task 53: Build OneTimeCodeRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-09]
+- [x] Task 53: Build OneTimeCodeRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-09]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
   - Tests first: unit test database.ts beside the class
   - Files: source-code/backend/libs/identity/src/repositories/one-time-code/contract.ts; spec source-code/database.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/one-time-code/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - OneTimeCodeRepository folder built (contract, database, in-memory, index) with 15 tests; the allowlist entry is removed; the customer tables probe now walks all five tables; red run first in jest/task53-one-time-code-repository-red.log; gate in test-results/security/task53-security-gate.md
 
 - [ ] Task 54: Build CodeAttemptsPolicy in code-attempts.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-06]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-07

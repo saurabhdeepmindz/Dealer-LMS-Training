@@ -8,7 +8,7 @@
  * @since   2026-12-27
  *
  * CustomerTablesProbe: resources. The tenant-owned tables of EPIC-CUS-01 for the tenancy probe.
- * In plain words: for each table (registration, customer, consent_notice, consent_record; one_time_code is added by its own card)
+ * In plain words: for each table (registration, customer, consent_notice, consent_record, one_time_code)
  * it gives a probe resource over the repository of that table: it plants a row as tenant A, reads it as A, then as tenant B tries
  * to read and to change it. The tenant is the one of the running scope (TenantContext), never an argument. Every refusal text is
  * recorded so the test can check that no text names the other tenant. A table with no write path (the consent notice is read only)
@@ -18,7 +18,7 @@
  * @dependencies TenancyProbe.crossTenantRead (ST-PLT01-001-BE-18); TenantContext (ST-PLT01-001-BE-09)
  */
 import { TenantContext } from '@libs/database';
-import { ConsentNotice, InMemoryConsentNoticeRepository, InMemoryConsentRecordRepository, InMemoryCustomerRepository, InMemoryRegistrationRepository } from '@libs/identity';
+import { ConsentNotice, InMemoryConsentNoticeRepository, InMemoryConsentRecordRepository, InMemoryCustomerRepository, InMemoryOneTimeCodeRepository, InMemoryRegistrationRepository } from '@libs/identity';
 import type { ProbeResource, ProbeScope, RunAs } from './tenancy-probe.js';
 
 export interface CustomerTablesWorld {
@@ -31,6 +31,7 @@ export interface CustomerTablesWorld {
     readonly customers: InMemoryCustomerRepository;
     readonly notices: InMemoryConsentNoticeRepository;
     readonly records: InMemoryConsentRecordRepository;
+    readonly codes: InMemoryOneTimeCodeRepository;
   };
 }
 
@@ -45,6 +46,7 @@ export function customerTablesWorld(over: Partial<CustomerTablesWorld['repositor
     customers: over.customers ?? new InMemoryCustomerRepository(),
     notices: over.notices ?? new InMemoryConsentNoticeRepository(),
     records: over.records ?? new InMemoryConsentRecordRepository(),
+    codes: over.codes ?? new InMemoryOneTimeCodeRepository(),
   };
   const errors: string[] = [];
   const guard = async <T>(work: () => Promise<T>, fallback: T): Promise<T> => {
@@ -105,5 +107,16 @@ export function customerTablesWorld(over: Partial<CustomerTablesWorld['repositor
     write: (id) => guard(async () => (await repositories.records.switchOff(tenant(), id, 'messages', AT)) > 0, false),
     value: async (id) => String((repositories.records as InMemoryConsentRecordRepository).rows.find((r) => r.customer_id === id && r.choice === 'messages')?.given),
   };
-  return { runAs, resources: [registration, customer, notice, record], errors, repositories };
+  const code: ProbeResource = {
+    name: 'one_time_code',
+    async plant(scope) {
+      const id = next('o');
+      await repositories.codes.insert(scope.tenantId, { id, tenant_id: scope.tenantId, registration_id: `reg-${id}`, code_hash: 'h'.repeat(64), issued_at: AT, expires_at: '2026-12-27T10:05:00.000Z', tries: 0, locked_until: null, status: 'issued' });
+      return id;
+    },
+    read: (id) => guard(() => repositories.codes.latestFor(tenant(), `reg-${id}`), undefined),
+    write: (id) => guard(async () => (await repositories.codes.markUnsent(tenant(), id)) > 0, false),
+    value: async (id) => (repositories.codes as InMemoryOneTimeCodeRepository).rows.find((r) => r.id === id)?.status,
+  };
+  return { runAs, resources: [registration, customer, notice, record, code], errors, repositories };
 }

@@ -3,101 +3,52 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/one-time-code/contract.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-004-BE-09
  * @story US-CUS01-004
  * @contract API-AUTH-02
  * @slice 4  @action new  @kind repository
  */
+import type { OneTimeCode, OneTimeCodeRow } from '../../models/one-time-code.model.js';
+
+/** What addTry gives back: the tries made now and whether the code was locked by this try. */
+export interface TryResult {
+  readonly tries: number;
+  readonly locked: boolean;
+}
 
 /**
- * Class RTM: ST-CUS01-004-BE-09 | US-CUS01-004 | API-AUTH-02 | criteria none of its own (platform controls apply)
- * @class OneTimeCodeRepository
- * In plain words: The only place that reads or writes its table; every query is tenant-scoped and built with bound values.
- * @dependencies TenantContext (LLD-EPIC-PLT-01, ST-PLT01-001-BE-09); BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * OneTimeCodeRepository: insert, supersedeOlder, latestFor, addTry, markUsedIfOpen, markUnsent. Keeps the codes made for registrations.
+ * In plain words: stores a code record (only the keyed hash), closes the older issued code of a registration, finds the newest
+ * one, counts a wrong try (and locks the code when the limit is reached) with one conditional update, marks a code used only if it
+ * is still open (so one caller wins), and marks a code unsent when the text message failed. The tenant filter is always on, so
+ * the rows of another tenant never appear; no query text is built from input.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-004 | workflow none | frd FR-009.2 | contract API-AUTH-02 | subtask ST-CUS01-004-BE-09
+ * @story    US-CUS01-004
+ * @subtask  ST-CUS01-004-BE-09
+ * @contract API-AUTH-02
+ * @dependencies TenantContext (ST-PLT01-001-BE-09); BaseModel.forTenant (ST-PLT01-001-BE-10); OneTimeCode (ST-CUS01-004-BE-08)
  */
-export class OneTimeCodeRepository {
+export abstract class OneTimeCodeRepository {
+  /** Stores the record in the tenant and gives the stored row. A second issued code for the same registration is refused with an error. */
+  abstract insert(tenantId: string, row: OneTimeCodeRow): Promise<OneTimeCode>;
+
+  /** Marks the issued code of a registration as superseded. Gives how many rows changed (0 or 1). */
+  abstract supersedeOlder(tenantId: string, registrationId: string): Promise<number>;
+
+  /** The newest code of a registration (by issued_at), whatever its status, or undefined. */
+  abstract latestFor(tenantId: string, registrationId: string): Promise<OneTimeCode | undefined>;
 
   /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-09
-   * In plain words: insert the row(s) for table one_time_code; tenant_id comes from TenantContext, never from the caller; return the stored row.
-   * @dependencies TenantContext (LLD-EPIC-PLT-01, ST-PLT01-001-BE-09)
+   * Counts one wrong try on a code that is still issued, in one conditional update; when the tries reach `maxTries` the code is
+   * locked until `lockedUntil`. Gives the tries made and whether this try locked it, or undefined when the code is no longer issued.
    */
-  insert(): void {
-    // TODO: Insert the row(s) for table one_time_code; tenant_id comes from TenantContext, never from
-    //       the caller; return the stored row.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       registration_id, code_hash, issued_at, expires_at, tries, locked_until, status (issued, used,
-    //       superseded, expired, locked, unsent)
-  }
+  abstract addTry(tenantId: string, id: string, maxTries: number, lockedUntil: string): Promise<TryResult | undefined>;
 
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-09
-   * In plain words: change table one_time_code with one conditional update (the WHERE clause holds the expected state), so that two callers at the same moment cannot both win; say how many rows changed.
-   * @dependencies none
-   */
-  supersedeOlder(): void {
-    // TODO: Change table one_time_code with one conditional update (the WHERE clause holds the
-    //       expected state), so that two callers at the same moment cannot both win; say how many rows
-    //       changed.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       registration_id, code_hash, issued_at, expires_at, tries, locked_until, status (issued, used,
-    //       superseded, expired, locked, unsent)
-  }
+  /** Marks a code used only if it is issued, not expired and not locked at `at`. Gives how many rows changed (0 or 1): one caller wins. */
+  abstract markUsedIfOpen(tenantId: string, id: string, at: string): Promise<number>;
 
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-09
-   * In plain words: read table one_time_code by the key in the method name; the tenant filter is always on (BaseModel.forTenant); return nothing when absent.
-   * @dependencies BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10)
-   */
-  latestFor(): void {
-    // TODO: Read table one_time_code by the key in the method name; the tenant filter is always on
-    //       (BaseModel.forTenant); return nothing when absent.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       registration_id, code_hash, issued_at, expires_at, tries, locked_until, status (issued, used,
-    //       superseded, expired, locked, unsent)
-  }
-
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-09
-   * In plain words: change table one_time_code with one conditional update (the WHERE clause holds the expected state), so that two callers at the same moment cannot both win; say how many rows changed.
-   * @dependencies none
-   */
-  addTry(): void {
-    // TODO: Change table one_time_code with one conditional update (the WHERE clause holds the
-    //       expected state), so that two callers at the same moment cannot both win; say how many rows
-    //       changed.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       registration_id, code_hash, issued_at, expires_at, tries, locked_until, status (issued, used,
-    //       superseded, expired, locked, unsent)
-  }
-
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-09
-   * In plain words: change table one_time_code with one conditional update (the WHERE clause holds the expected state), so that two callers at the same moment cannot both win; say how many rows changed.
-   * @dependencies none
-   */
-  markUsedIfOpen(): void {
-    // TODO: Change table one_time_code with one conditional update (the WHERE clause holds the
-    //       expected state), so that two callers at the same moment cannot both win; say how many rows
-    //       changed.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       registration_id, code_hash, issued_at, expires_at, tries, locked_until, status (issued, used,
-    //       superseded, expired, locked, unsent)
-  }
-
-  /**
-   * @story US-CUS01-004  @contract API-AUTH-02  @subtask ST-CUS01-004-BE-09
-   * In plain words: change table one_time_code with one conditional update (the WHERE clause holds the expected state), so that two callers at the same moment cannot both win; say how many rows changed.
-   * @dependencies none
-   */
-  markUnsent(): void {
-    // TODO: Change table one_time_code with one conditional update (the WHERE clause holds the
-    //       expected state), so that two callers at the same moment cannot both win; say how many rows
-    //       changed.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       registration_id, code_hash, issued_at, expires_at, tries, locked_until, status (issued, used,
-    //       superseded, expired, locked, unsent)
-  }
+  /** Marks an issued code unsent (the text message could not be sent). Gives how many rows changed (0 or 1). */
+  abstract markUnsent(tenantId: string, id: string): Promise<number>;
 }

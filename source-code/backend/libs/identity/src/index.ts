@@ -87,3 +87,5 @@ export type { RegisterInput, RegisterResult, RegistrationServiceDeps } from './s
 export { OneTimeCode, ONE_TIME_CODE_STATUSES } from './models/one-time-code.model.js';
 export type { OneTimeCodeRow, OneTimeCodeStatus } from './models/one-time-code.model.js';
 export { CodeRateLimitedException } from './errors/code-rate-limited.exception.js';
+export { OneTimeCodeRepository, DatabaseOneTimeCodeRepository, InMemoryOneTimeCodeRepository } from './repositories/one-time-code/index.js';
+export type { TryResult } from './repositories/one-time-code/index.js';

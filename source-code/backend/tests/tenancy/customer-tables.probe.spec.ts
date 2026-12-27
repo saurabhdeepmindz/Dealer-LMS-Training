@@ -10,13 +10,13 @@
  * In plain words: the tenancy probe walks the customer tables: as tenant B it reads no row of tenant A, changes none, and no error text names the other tenant; and it names a table that leaks, so it fails when the tenant filter is removed.
  */
 import { describe, expect, it } from 'vitest';
-import { InMemoryCustomerRepository, InMemoryRegistrationRepository } from '@libs/identity';
+import { InMemoryCustomerRepository, InMemoryOneTimeCodeRepository, InMemoryRegistrationRepository } from '@libs/identity';
 import { customerTablesWorld } from './customer-tables.probe.js';
 import { CUSTOMER_PROBE_TABLES, TenancyProbe } from './tenancy-probe.js';
 
 const A = { tenantId: 'tenant-aaaa', unitId: 'unit-a1' };
 const B = { tenantId: 'tenant-bbbb', unitId: 'unit-b1' };
-const PROBED = ['registration', 'customer', 'consent_notice', 'consent_record'];
+const PROBED = ['registration', 'customer', 'consent_notice', 'consent_record', 'one_time_code'];
 
 describe('the customer tables of EPIC-CUS-01 in the tenancy probe', () => {
   it('lists the five tables of the epic', () => {
@@ -24,7 +24,7 @@ describe('the customer tables of EPIC-CUS-01 in the tenancy probe', () => {
     expect(Object.isFrozen(CUSTOMER_PROBE_TABLES)).toBe(true);
   });
 
-  it('has a probe resource for each table that has a repository now', () => {
+  it('has a probe resource for each of the five tables', () => {
     expect(customerTablesWorld().resources.map((r) => r.name)).toEqual(PROBED);
     for (const name of PROBED) expect(CUSTOMER_PROBE_TABLES).toContain(name);
   });
@@ -53,6 +53,7 @@ describe('the customer tables of EPIC-CUS-01 in the tenancy probe', () => {
     expect(world.repositories.customers.rows.length).toBeGreaterThan(0);
     expect(world.repositories.records.rows.length).toBeGreaterThan(0);
     expect(world.repositories.notices.rows.length).toBeGreaterThan(0);
+    expect(world.repositories.codes.rows.length).toBeGreaterThan(0);
   });
 
   it('fails when the control is removed: a customer table that ignores the tenant is named', async () => {
@@ -76,6 +77,17 @@ describe('the customer tables of EPIC-CUS-01 in the tenancy probe', () => {
     const world = customerTablesWorld({ registrations: new LeakyRegistrations() });
     const reads = await new TenancyProbe(world.runAs, { unitProbes: false }).crossTenantRead(world.resources, A, B);
     expect(reads).toEqual([{ resource: 'registration', probe: 'other-tenant-read' }]);
+  });
+
+  it('fails when the tenant filter of the one-time code table is removed', async () => {
+    class LeakyCodes extends InMemoryOneTimeCodeRepository {
+      override async latestFor(_tenantId: string, registrationId: string) { return this.rows.find((r) => r.registration_id === registrationId); }
+      override async markUnsent(_tenantId: string, id: string) { const r = this.rows.find((x) => x.id === id); if (!r) return 0; r.status = 'unsent'; return 1; }
+    }
+    const world = customerTablesWorld({ codes: new LeakyCodes() });
+    const probe = new TenancyProbe(world.runAs, { unitProbes: false });
+    expect(await probe.crossTenantRead(world.resources, A, B)).toEqual([{ resource: 'one_time_code', probe: 'other-tenant-read' }]);
+    expect(await probe.crossTenantWrite(world.resources, A, B)).toEqual([{ resource: 'one_time_code', probe: 'other-tenant-write' }]);
   });
 
   it('keeps the unit probes for the tables that need them: with the default options the other-unit probes still run', async () => {
