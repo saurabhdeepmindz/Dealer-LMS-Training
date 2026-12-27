@@ -164,12 +164,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LessonQueryDto built: the lesson id of the path, the language (en or hi) and the model id of the query, any other field refused by name (6 tests); red run first in jest/task18-lesson-query-dto-red.log; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build LessonResponseDto in lesson-response.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-03]
+- [x] Task 19: Build LessonResponseDto in lesson-response.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-03]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
   - Tests first: Unit test: the answer holds exactly the listed fields (lesson, tips, pictures, tip states, vehicle) and nothing else. No case id of its own: it carries US-CUS03-003.
   - Files: source-code/backend/apps/customer-api/src/dtos/programme/lesson-response.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/programme/lesson-response.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/apps/customer-api/src/dtos/programme/lesson-response.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonResponseDto built: the exact fields of the answer of API-PRG-03 (lesson, tips, signed picture addresses, tip states, vehicle part) checked by matches (4 tests); red run first in jest/task19-lesson-response-dto-red.log; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build LessonTransformer in lesson.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-04]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
