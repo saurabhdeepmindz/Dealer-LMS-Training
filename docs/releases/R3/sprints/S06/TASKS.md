@@ -113,12 +113,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-001-S03). The security test TC-CUS01-001-S03 of AC-SEC-CUS-01-03 passes, and `@owasp A03 AC-SEC-CUS-01-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - EntryQueryDto built: schema of API-AUTH-09 (dealer token plain characters, language en or hi) with 6 tests (TC-CUS01-001-S03 unit part); red run first in jest/task12-entry-query-dto-red.log; gate in test-results/security/task12-security-gate.md
 
-- [ ] Task 13: Build EntryTransformer in entry.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-03]
+- [x] Task 13: Build EntryTransformer in entry.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-03]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
   - Tests first: unit test entry.transformer.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/transformer/entry.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/entry.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/entry.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - EntryTransformer built with 4 tests (answer of API-AUTH-09 through ResponseMapper); red run first in jest/task13-entry-transformer-red.log; gate in test-results/security/task13-security-gate.md
 
 - [ ] Task 14: Build EntryController in entry.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-001-BE-01]
   - Story / criterion: US-CUS01-001 / AC-US-CUS01-001-01, AC-US-CUS01-001-02, AC-US-CUS01-001-03, AC-US-CUS01-001-04
