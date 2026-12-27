@@ -47,12 +47,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - StageNotCompleteException built: a 409 with its own code STAGE_NOT_COMPLETE and a fixed message that names no stage, count or customer, the reason kept for the log only (3 tests); red run first in jest/task4-stage-not-complete-exception-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build PublishedLessonSourcePort in lesson-source.port.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-09]
+- [x] Task 5: Build PublishedLessonSourcePort in lesson-source.port.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-09]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give; the shape check refuses anything else. No case id of its own: it carries US-CUS03-003.
   - Files: source-code/backend/libs/content/src/ports/lesson-source.port.ts; spec source-code/backend/libs/content/src/ports/lesson-source.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/content/src/ports/lesson-source.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - PublishedLessonSourcePort built: the door to the published lessons with the shape and the content rules of the lesson checked by isPublishedLessonContent (alternative text of every picture, helmet items, family story scenes, reward link) (10 tests); red run first in jest/task5-lesson-source-port-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build MediaAddressPort in media-address.port.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-11]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
