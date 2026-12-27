@@ -2,7 +2,7 @@
 
 Written for: the Deepmindz delivery lead and the customer's programme owner. Each decision has our recommendation; the team marks Accepted or Changed. The same list, with columns for the answer, is in `TEAM-DECISIONS-AND-REVIEW-v0.1.xlsx`; all open points of the 23 epics are in its third sheet.
 
-Counts: 37 + 31 key decisions, 7 review points, 238 epic open points.
+Counts: 37 + 34 key decisions, 7 review points, 238 epic open points.
 
 ## Key decisions
 
@@ -76,6 +76,9 @@ Counts: 37 + 31 key decisions, 7 review points, 238 epic open points.
 | L-29 | Security cases | Session and lock rules the security cases assume | Does a lock or deactivation end open sessions? Does a password reset clear the lock? Is a number registered in another tenant a new customer? Does the five-wrong-codes lock stop an open customer session? Suggested cells are marked (suggested). | Yes to ending sessions on lock or deactivation; reset does not clear the lock; a number in another tenant is a new customer; the code lock does not end an open session. | Tenant and Deepmindz | STF-01, CUS-01, CUS-02 |
 | L-30 | Security cases | Owners, test accounts and routes with no tenant-limit case | Skip owners are roles, not persons; no Dealer Administrator or Dealer Staff account in D3; 10 routes with an id in the path (CNT-01 API-CNT-07/09/10/11, DLR-01 TBD-DLR01-04/06/07/08 and two in INT) have no case proving the tenant limit. | Name the persons; add dealer accounts to D3; add the 10 tenant-limit cases in the next sprint. | Deepmindz delivery lead | S23 |
 | L-31 | OWASP web probes | Staging, alert level, advisories, chat lead, production permission, severity scale location | No staging yet (11 probes are named skips); DEFECT-SEVERITY is not in docs/standards (S1 to S4 scale written into the plan). | Add the severity scale to docs/standards; ZAP baseline medium and above fails the pipeline; an advisory with no fix may be accepted 30 days; name the chat code base lead; production probes only with written permission. | Deepmindz delivery lead | S24 |
+| L-32 | Workflow coverage | Owners and story tags for workflows with gaps | W9, W10, W11, W14, W15 have no owner story (W15 is not later phase and INT-01 stories carry workflow none); W4 step 5, W7 step 9, W8 step 7, W13 steps 5 and 6 have no story naming them; 10 first-release hand-overs have no journey (W1 to W3, W3 to W4, W4 to W13, W5 to W6, W6 to W8, W12 to W13, W2 to W12). | Tag INT-01 stories W15; name the missing steps in the stories; add journeys for the 10 first-release hand-overs before the release gate. | Deepmindz architect | S25, release gate |
+| L-33 | Workflow coverage | Accept platform-control reuse and library hand-overs as proved by security and unit tests? One journey per workflow or journeys for the business chains? | 53 hand-overs are platform-control reuse, 106 epic section 11 rows point at libraries; 5 business workflow chains have no journey of their own. | Accept reuse as proved by the S and unit cases; add one journey per business chain. | Deepmindz architect | S25 |
+| L-34 | Requirements | FR-045.x listed as scope of CNT-02 and CNT-04 but its stories are in CNT-01 | The RTM shows 8 (CNT-02) and 11 (CNT-04) rows as Gap: requirement has no story, although every FR-045.x has stories in CNT-01. | Make each FR-045.x belong to one epic in the epic requirement lists, or let the RTM accept covered-by-another-epic. | Deepmindz architect | S26 |
 
 ## Review points
 
@@ -93,4 +96,4 @@ Counts: 37 + 31 key decisions, 7 review points, 238 epic open points.
 
 All 238 open points of the 23 epics (Appendix B of each epic), with the recommendation written in the epic, are in the third sheet of the workbook.
 
-The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-31 come from them.
+The open points of the 23 epic LLDs (section 11 of each) are in the fourth sheet, "LLD open points". Key decisions L-01 to L-34 come from them.
