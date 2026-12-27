@@ -89,13 +89,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - InMemoryProgrammeSettings built: answers from what a test seeded per tenant, the safe default (unlock in order, no later-phase module on) for any other tenant, copies, failNext and answerNext (4 tests); red run first in jest/task8-programme-settings-fakes-red.log; gate in test-results/security/task8-security-gate.md
 
 
-- [ ] Task 9: Build ModuleSwitchPolicy in module-switch.policy.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-01]
+- [x] Task 9: Build ModuleSwitchPolicy in module-switch.policy.ts (write the test first, then the code) (P0)  [ST-CUS03-007-BE-01]
   - Story / criterion: US-CUS03-007 / AC-US-CUS03-007-01 to 08 (the J cases), AC-US-CUS03-007-09
   - Tests first: Cases TC-CUS03-007-J01, TC-CUS03-007-J02, TC-CUS03-007-J03, TC-CUS03-007-J04, TC-CUS03-007-J05, TC-CUS03-007-J06, TC-CUS03-007-J07, TC-CUS03-007-J08, TC-CUS03-007-S01. Unit test: each rule at its limit, one below and one above; a spy on the log lines shows only counts.
   - Files: source-code/backend/libs/learning/src/policies/module-switch.policy.ts; spec source-code/backend/libs/learning/src/policies/module-switch.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/policies/module-switch.policy.ts
   - Security: A02 - AC-SEC-CUS-03-X-05 - No child data and no reaction time reach a log
   - Acceptance: Every test of this card passes (TC-CUS03-007-J01, TC-CUS03-007-J02, TC-CUS03-007-J03, TC-CUS03-007-J04, TC-CUS03-007-J05, TC-CUS03-007-J06, TC-CUS03-007-J07, TC-CUS03-007-J08, TC-CUS03-007-S01). The security test TC-CUS03-007-S01 of AC-SEC-CUS-03-X-05 passes, and `@owasp A02 AC-SEC-CUS-03-X-05` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - ModuleSwitchPolicy built: a later-phase module is offered only when the tenant switched it on (off by default, an unreadable switch is off), a module off answers a 404 that looks like a missing item, a module passes as supplied and a record with a reaction time, pass mark or child name is dropped, only counts are logged (13 tests: J01-J08 and S01); the names reactiontime and childname were added to the platform list of sensitive fields; red run first in jest/task9-module-switch-policy-red.log; gate in test-results/security/task9-security-gate.md
+
 
 - [ ] Task 10: Build ProgrammeEtag in programme-etag.service.ts (write the test first, then the code) (P0)  [ST-CUS03-001-BE-06]
   - Story / criterion: US-CUS03-001 / supporting (no criterion of its own)

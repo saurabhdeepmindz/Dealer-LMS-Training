@@ -15,4 +15,5 @@
  * @contract API-AUTH-01
  * @dependencies LogMasker (ST-PLT01-011-BE-02); ResponseMapper (ST-PLT01-011-BE-04)
  */
-export const CustomerSensitiveFields: readonly string[] = Object.freeze(['mobile', 'registrationid', 'handle', 'dealertoken']);
+// 'reactiontime' and 'childname' are added by EPIC-CUS-03 (ST-CUS03-007-BE-01): no reaction time and no child's name may reach a log or an answer.
+export const CustomerSensitiveFields: readonly string[] = Object.freeze(['mobile', 'registrationid', 'handle', 'dealertoken', 'reactiontime', 'childname']);
