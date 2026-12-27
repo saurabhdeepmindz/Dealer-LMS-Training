@@ -178,12 +178,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TransitionTable built in libs/core/src/interfaces/transition-table.interface.ts with its spec (5 tests green, TC-PLT01-005-S01 unit part); an interface plus defineTransitionTable (checks and freezes); taken before Task 18; @status built; gate in test-results/security/task19-security-gate.md
 
-- [ ] Task 20: Build IdempotencyRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-04]
+- [x] Task 20: Build IdempotencyRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-04]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)
   - Tests first: TC-PLT01-005-S02; unit test contract.spec.ts beside the class
   - Files: backend/libs/core/src/repositories/idempotency-record/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/repositories/idempotency-record/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - IdempotencyRecordRepository built in libs/core/src/repositories/idempotency-record/ (contract.ts, database.ts, index.ts, in-memory.fakes.ts) with contract.spec.ts and database.spec.ts (12 tests green, TC-PLT01-005-S02 unit part); a minimal SqlRunner interface was added to libs/database (no database package); the B5 allow-list entry was removed; @status built; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build IdempotencyInterceptor in idempotency.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-03]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)

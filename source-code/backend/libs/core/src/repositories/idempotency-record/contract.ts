@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/repositories/idempotency-record/contract.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-005-BE-04
  * @story   US-PLT01-005
  * @contract none
@@ -16,7 +16,7 @@
  * IdempotencyRecordRepository: find, save, purgeOlderThan. Status steps, repeated actions and threat notes. In plain words: Helps the platform keep this promise: Given an action sent twice (double click, retry, replay), when the second arrives, then it has no second effect.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { IdempotencyRecord } from '../../models/idempotency-record.model.js';
 
 /**
  * IdempotencyRecordRepository: find, save, purgeOlderThan. Status steps, repeated actions and threat notes.
@@ -29,43 +29,13 @@
  * @ac       AC-US-PLT01-005-02
  * @dependencies none (framework only)
  */
-export class IdempotencyRecordRepository {
-  /**
-   * IdempotencyRecordRepository.find: find of IdempotencyRecordRepository.
-   * In plain words: find of IdempotencyRecordRepository.
-   *
-   * @story    US-PLT01-005
-   * @subtask  ST-PLT01-005-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-005-02
-   */
-  find(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-21 true: Given an action sent twice (double click, retry, replay), when the second arrives, then it has no second effect.
-  }
+export abstract class IdempotencyRecordRepository {
+  /** The stored first result for this tenant, caller, route and key; undefined when none. */
+  abstract find(tenantId: string, callerId: string, route: string, key: string): Promise<IdempotencyRecord | undefined>;
 
-  /**
-   * IdempotencyRecordRepository.save: save of IdempotencyRecordRepository.
-   * In plain words: save of IdempotencyRecordRepository.
-   *
-   * @story    US-PLT01-005
-   * @subtask  ST-PLT01-005-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-005-02
-   */
-  save(): unknown {
-    // TODO: 1 Helper of IdempotencyRecordRepository.find, IdempotencyRecordRepository.purgeOlderThan: do the part of the work its name says, as the steps of those methods need it (LLD slice 5).
-  }
+  /** Saves the record only if no record with the same tenant, caller, route and key exists. False means one already exists (a repeat). */
+  abstract save(record: IdempotencyRecord): Promise<boolean>;
 
-  /**
-   * IdempotencyRecordRepository.purgeOlderThan: purgeOlderThan of IdempotencyRecordRepository.
-   * In plain words: purgeOlderThan of IdempotencyRecordRepository.
-   *
-   * @story    US-PLT01-005
-   * @subtask  ST-PLT01-005-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-005-02
-   */
-  purgeOlderThan(): unknown {
-    // TODO: 1 Helper of IdempotencyRecordRepository.find, IdempotencyRecordRepository.save: do the part of the work its name says, as the steps of those methods need it (LLD slice 5).
-  }
+  /** Deletes the records created before the cutoff; returns how many were removed. */
+  abstract purgeOlderThan(cutoff: Date): Promise<number>;
 }

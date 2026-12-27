@@ -20,3 +20,4 @@ export { RlsSession } from './services/rls-session.service.js';
 export type { ScopeReader, SqlTransaction } from './services/rls-session.service.js';
 export { TenantPolicyBuilder } from './utils/tenant-policy.util.js';
 export type { StatementRunner, TenantPolicyOptions } from './utils/tenant-policy.util.js';
+export type { SqlResult, SqlRunner } from './sql-runner.js';

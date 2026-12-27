@@ -27,3 +27,4 @@ export type { TransitionTable } from './interfaces/transition-table.interface.js
 export { StatusTransitionPolicy } from './policies/status-transition.policy.js';
 export { IdempotencyRecord } from './models/idempotency-record.model.js';
 export type { IdempotencyRow } from './models/idempotency-record.model.js';
+export { IdempotencyRecordRepository, DatabaseIdempotencyRecordRepository, InMemoryIdempotencyRecordRepository } from './repositories/idempotency-record/index.js';
