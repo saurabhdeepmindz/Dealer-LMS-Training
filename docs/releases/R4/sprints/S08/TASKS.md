@@ -281,12 +281,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - useVerifyCode built: VerifyAction.submit sends one call for a double tap and returns the state of SignInApi or an error state without server text; hook with busy (8 tests green); red run first in jest/task32-use-verify-code-red.log; gate in test-results/security/task32-security-gate.md
 
-- [ ] Task 33: Build useCountdown in useCountdown.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-06]
+- [x] Task 33: Build useCountdown in useCountdown.ts (write the test first, then the code) (P0)  [ST-CUS01-010-FE-06]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
   - Tests first: unit test use-countdown.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)
   - Files: source-code/frontend/src/features/auth/hooks/useCountdown.ts; spec source-code/frontend/tests/unit/cus01/use-countdown.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useCountdown.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - useCountdown built: Countdown starts from the seconds given, counts by the clock (a slow timer is not late), stops at zero, cleans up its timer; exact at the limit; hook with restart (9 tests green); red run first in jest/task33-use-countdown-red.log; gate in test-results/security/task33-security-gate.md
 
 - [ ] Task 34: Build OtpBoxes in OtpBoxes.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-03]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)

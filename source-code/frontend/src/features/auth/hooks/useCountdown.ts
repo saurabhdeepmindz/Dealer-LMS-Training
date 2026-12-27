@@ -3,7 +3,7 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/hooks/useCountdown.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-010-FE-06
  * @story US-CUS01-010
  * @contract none
@@ -11,22 +11,90 @@
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
 
+'use client';
+
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+/** The clock and the timer the countdown needs (a fake is used in the tests). */
+export interface Scheduler {
+  now(): number;
+  every(fn: () => void, ms: number): number;
+  cancel(id: number): void;
+}
+
+const browserScheduler: Scheduler = {
+  now: () => Date.now(),
+  every: (fn, ms) => globalThis.setInterval(fn, ms) as unknown as number,
+  cancel: (id) => globalThis.clearInterval(id),
+};
+
+/** The counting, apart from React: the seconds left come from the clock, so a slow timer does not make the count late. */
+export class Countdown {
+  private endsAt = 0;
+  private left = 0;
+  private timer: number | null = null;
+  private readonly listeners = new Set<() => void>();
+
+  constructor(private readonly scheduler: Scheduler = browserScheduler) {}
+
+  /** useCountdown.tick: start from the seconds given; one second is taken off each second; stops at zero. */
+  start(seconds: number): void {
+    this.stop();
+    if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) {
+      this.left = 0;
+      return;
+    }
+    this.endsAt = this.scheduler.now() + Math.floor(seconds) * 1000;
+    this.left = Math.floor(seconds);
+    this.timer = this.scheduler.every(() => this.tick(), 1000);
+    this.notify();
+  }
+
+  remaining(): number {
+    return this.left;
+  }
+
+  /** Clean up the timer (when the screen closes). */
+  stop(): void {
+    if (this.timer !== null) this.scheduler.cancel(this.timer);
+    this.timer = null;
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  private tick(): void {
+    const left = Math.max(0, Math.ceil((this.endsAt - this.scheduler.now()) / 1000));
+    if (left === this.left) return;
+    this.left = left;
+    if (left === 0) this.stop();
+    this.notify();
+  }
+
+  private notify(): void {
+    this.listeners.forEach((fn) => fn());
+  }
+}
+
 /**
  * Class RTM: ST-CUS01-010-FE-06 | US-CUS01-010 | none | criteria none of its own (platform controls apply)
  * @class useCountdown
  * In plain words: A countdown in seconds.
  * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function useCountdown(): unknown {
-
-  /**
-   * @story US-CUS01-010  @contract none  @subtask ST-CUS01-010-FE-06
-   * In plain words: counts down once a second
-   * @dependencies none
-   */
-  function tick(): void {
-    // TODO: Start from the seconds given, reduce by one each second, stop at zero; clean up the timer
-    //       when the screen closes.
-  }
+export function useCountdown(seconds: number, scheduler?: Scheduler): { remaining: number; restart: (seconds: number) => void } {
+  const countdown = useRef<Countdown | null>(null);
+  countdown.current ??= new Countdown(scheduler);
+  const c = countdown.current;
+  if (c.remaining() === 0 && seconds > 0 && typeof window === 'undefined') c.start(seconds);
+  useEffect(() => {
+    if (typeof window !== 'undefined' || c.remaining() === 0) c.start(seconds);
+    return () => c.stop();
+    // the countdown starts once for the seconds given; restart is called by the screen
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seconds]);
+  const remaining = useSyncExternalStore(c.subscribe, () => c.remaining(), () => c.remaining());
+  return { remaining, restart: (s: number) => c.start(s) };
 }
