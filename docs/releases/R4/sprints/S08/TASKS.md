@@ -332,13 +332,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - ConsentChoices built: learning record ticked and locked, Messages and Improve the lessons toggled and kept in the draft, server texts as plain text (10 tests green); red run first in jest/task38-consent-choices-red.log; gate in test-results/security/task38-security-gate.md
 
-- [ ] Task 39: Build FullTextPanel in FullTextPanel.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-04]
+- [x] Task 39: Build FullTextPanel in FullTextPanel.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-04]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)
   - Tests first: unit test full-text-panel.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)
   - Files: source-code/frontend/src/features/auth/components/FullTextPanel/FullTextPanel.tsx; spec source-code/frontend/tests/unit/cus01/full-text-panel.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/FullTextPanel/FullTextPanel.tsx
   - HF reference: HF-CUS-03-consent.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - FullTextPanel built: full text loaded on tap, one call for a double tap, failed state with Try again and Back to registration, plain-text paragraphs (10 tests green); red run first in jest/task39-full-text-panel-red.log; gate in test-results/security/task39-security-gate.md
 
 - [ ] Task 40: Build WelcomePage in WelcomePage.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-02]
   - Story / criterion: US-CUS01-007 / AC-US-CUS01-007-01 to AC-US-CUS01-007-07 (AC-SEC-CUS-01-03)

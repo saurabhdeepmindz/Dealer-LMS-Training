@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
-export { FullTextPanel } from './FullTextPanel';
+export { FullTextPanel, loadFullText } from './FullTextPanel';
+export type { FullTextPanelProps, PanelState } from './FullTextPanel';
