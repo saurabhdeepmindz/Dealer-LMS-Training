@@ -112,12 +112,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - CorsAllowList built in libs/security/src/services/cors-allow-list.service.ts with its spec (20 tests green, TC-PLT01-003-S03 unit part; red run first in jest/task11-cors-allow-list-red.log); exact origins, closed when empty, CORS options from the list; @status built; gate in test-results/security/task11-security-gate.md
 
-- [ ] Task 12: Build SecurityHeadersInterceptor in security-headers.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-02]
+- [x] Task 12: Build SecurityHeadersInterceptor in security-headers.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-02]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02 (AC-SEC-PLT-27)
   - Tests first: TC-PLT01-003-S02; unit test security-headers.interceptor.spec.ts beside the class
   - Files: `backend/libs/security/src/interceptors/security-headers.interceptor.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/interceptors/security-headers.interceptor.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecurityHeadersInterceptor built in libs/security/src/interceptors/security-headers.interceptor.ts with its spec (7 tests green, TC-PLT01-003-S02 unit part; red run first in jest/task12-security-headers-red.log); headers set before the route runs, so errors carry them; @status built; gate in test-results/security/task12-security-gate.md
 
 - [ ] Task 13: Build SecurityHeaderSet in security-header-set.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-03]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02 (AC-SEC-PLT-27)
