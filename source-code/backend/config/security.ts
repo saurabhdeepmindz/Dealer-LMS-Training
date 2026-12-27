@@ -40,6 +40,9 @@ export interface RetrySettings {
   readonly baseDelayMs: number;
   readonly maxDelayMs: number;
   readonly timeoutMs: number;
+  readonly breakerFailures: number;
+  readonly breakerOpenSeconds: number;
+  readonly maxConcurrent: number;
 }
 
 /** A whole number from 1 up, at most ten digits: no sign, no decimal point, no exponent, no spaces. */
@@ -104,13 +107,16 @@ export class SecurityConfig {
     };
   }
 
-  /** SecurityConfig.retry: how often and how long to wait for an outside call, and its time-out. */
+  /** SecurityConfig.retry: how often and how long to wait for an outside call, its time-out, the breaker and the cap on calls at once. */
   retry(): RetrySettings {
     const r = {
       maxAttempts: this.whole('SEC_RETRY_MAX_ATTEMPTS'),
       baseDelayMs: this.whole('SEC_RETRY_BASE_DELAY_MS'),
       maxDelayMs: this.whole('SEC_RETRY_MAX_DELAY_MS'),
       timeoutMs: this.whole('SEC_CALL_TIMEOUT_MS'),
+      breakerFailures: this.whole('SEC_BREAKER_FAILURES'),
+      breakerOpenSeconds: this.whole('SEC_BREAKER_OPEN_SECONDS'),
+      maxConcurrent: this.whole('SEC_CALL_MAX_CONCURRENT'),
     };
     if (r.baseDelayMs > r.maxDelayMs) throw new ConfigInvalidException('SEC_RETRY_BASE_DELAY_MS', 'invalid');
     return r;

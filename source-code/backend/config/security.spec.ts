@@ -37,6 +37,9 @@ export const SECURITY_EXAMPLE: Record<string, string> = {
   SEC_RETRY_BASE_DELAY_MS: '200',
   SEC_RETRY_MAX_DELAY_MS: '5000',
   SEC_CALL_TIMEOUT_MS: '5000',
+  SEC_BREAKER_FAILURES: '5',
+  SEC_BREAKER_OPEN_SECONDS: '30',
+  SEC_CALL_MAX_CONCURRENT: '10',
 };
 
 const without = (name: string): SettingsSource => {
@@ -67,7 +70,9 @@ describe('SecurityConfig', () => {
     expect(c.session()).toEqual({ accessTokenSeconds: 900, idleSeconds: 90, idleNoticeSeconds: 20, absoluteSeconds: 28800 });
     expect(c.cookie()).toEqual({ secure: true, httpOnly: true, sameSite: 'strict' });
     expect(c.limits()).toEqual({ maxBodyBytes: 1048576, maxPageSize: 100, rateLimit: 60, rateWindowSeconds: 60 });
-    expect(c.retry()).toEqual({ maxAttempts: 3, baseDelayMs: 200, maxDelayMs: 5000, timeoutMs: 5000 });
+    expect(c.retry()).toEqual({
+      maxAttempts: 3, baseDelayMs: 200, maxDelayMs: 5000, timeoutMs: 5000, breakerFailures: 5, breakerOpenSeconds: 30, maxConcurrent: 10,
+    });
   });
 
   it('TC-PLT01-014-S06 follows the settings: another value in gives another value out', () => {

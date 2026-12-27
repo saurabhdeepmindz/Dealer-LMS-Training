@@ -12,3 +12,5 @@
  * @status  skeleton
  */
 export { AddressAllowList } from './policies/address-allow-list.policy.js';
+export { RetryPolicy } from './policies/retry.policy.js';
+export type { RetrySettings } from './policies/retry.policy.js';
