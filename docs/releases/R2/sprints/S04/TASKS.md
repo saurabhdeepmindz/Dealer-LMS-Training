@@ -68,12 +68,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-53), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - PlainDataReader built in libs/core/src/services/plain-data-reader.service.ts with its spec (21 tests green, TC-PLT01-002-S06 unit part; red run first in jest/task6-plain-data-reader-red.log); JSON, csv and cell text only, checked with the schema of StrictValidationPipe; @status built, @owasp A08 AC-SEC-PLT-53 in the class block; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build SearchTerm in search-term.util.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-05]
+- [x] Task 7: Build SearchTerm in search-term.util.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-05]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-02 (AC-SEC-PLT-14)
   - Tests first: TC-PLT01-002-S02; unit test search-term.util.spec.ts beside the class
   - Files: `backend/libs/database/src/utils/search-term.util.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/utils/search-term.util.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SearchTerm built in libs/database/src/utils/search-term.util.ts with its spec (9 tests green, TC-PLT01-002-S02 unit part; red run first in jest/task7-search-term-red.log); LIKE pattern for a bound value, pattern characters escaped; @status built; gate in test-results/security/task7-security-gate.md
 
 - [ ] Task 8: Build SafeCommand in safe-command.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-06]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-05 (AC-SEC-PLT-19)

@@ -19,6 +19,8 @@ export type { WhereBuilder } from './models/base.model.js';
 export { RlsSession } from './services/rls-session.service.js';
 export type { ScopeReader, SqlTransaction } from './services/rls-session.service.js';
 export { TenantPolicyBuilder } from './utils/tenant-policy.util.js';
+export { SearchTerm } from './utils/search-term.util.js';
+export type { LikeMode } from './utils/search-term.util.js';
 export type { StatementRunner, TenantPolicyOptions } from './utils/tenant-policy.util.js';
 export type { SqlResult, SqlRunner } from './sql-runner.js';
 export { ActionFailedException } from './errors/action-failed.exception.js';
