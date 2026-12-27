@@ -103,13 +103,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - TipLanguagePicker built: the text in the customer's language, the tenant default when missing, any language with a text before an empty one, a refusal when none has one (6 tests); red run first in jest/task11-tip-language-picker-red.log; gate in test-results/security/task11-security-gate.md
 
-- [ ] Task 12: Build LessonMediaAddressResolver in lesson-media-address.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-07]
+- [x] Task 12: Build LessonMediaAddressResolver in lesson-media-address.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-07]
   - Story / criterion: US-CUS03-003 / see Tests first (criteria AC-US-CUS03-003-01 to 21 of the story, section 2 of PRD.md)
   - Tests first: Cases TC-CUS03-003-S03. Unit test beside the class: one case per step of the pseudo-code and one per refusal; a changed file is refused and an address used after its time limit is not served.
   - Files: source-code/backend/libs/content/src/services/lesson-media-address.service.ts; spec source-code/backend/libs/content/src/services/lesson-media-address.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/content/src/services/lesson-media-address.service.ts
   - Security: A08 - AC-SEC-CUS-06-07 - A used-up address is not served; a changed file is refused
   - Acceptance: Every test of this card passes (TC-CUS03-003-S03). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonMediaAddressResolver built: signed short-lived addresses after the real file store and checksum guard have read and compared the file; a changed file is refused, an address after its time limit is not served (S03) (9 tests); red run first in jest/task12-lesson-media-address-red.log; gate in test-results/security/task12-security-gate.md
 
 - [ ] Task 13: Build LessonContentReader in lesson-content-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-06]
   - Story / criterion: US-CUS03-003 / see Tests first (criteria AC-US-CUS03-003-01 to 21 of the story, section 2 of PRD.md)
