@@ -97,13 +97,14 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SecondStepSecretRepository folder built in libs/identity/src/repositories/second-step-secret (contract, database, index, in-memory fake; 6 tests green, TC-PLT01-009-S05 unit part); the table holds a reference to the secret, not the secret; allow-list entry removed (the allow-list is empty again); red run first in jest/task10-second-step-secret-repository-red.log; @status built; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build SecondStepCheck in second-step-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-09]
+- [x] Task 11: Build SecondStepCheck in second-step-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-09]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-05 (AC-SEC-PLT-45)
   - Tests first: TC-PLT01-009-S05; unit test second-step-check.service.spec.ts beside the class
   - Files: backend/libs/identity/src/services/second-step-check.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/second-step-check.service.ts
   - Security: A07 · AC-SEC-PLT-45 · new (built in this story; no platform class to reuse) · test TC-PLT01-009-S05
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-45), and `@owasp A07 AC-SEC-PLT-45` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecondStepCheck built in libs/identity/src/services with its spec (TC-PLT01-009-S05 unit part, 11 tests); a privileged role needs a second proof unless a written reason waives it; the proof is an RFC 6238 six-digit time code, constant-time compare, wrong, old or malformed codes refused, an unknown account or an unopened secret is a refusal; checked with the RFC test values; red run first in jest/task11-second-step-check-red.log; @status built, @owasp A07 AC-SEC-PLT-45; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build NeutralAnswerPolicy in neutral-answer.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-11]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-03 (AC-SEC-PLT-42)
