@@ -30,7 +30,7 @@ describe('CodeRateLimitedException', () => {
 
   it('gives the standard body with no name, number or code value, whatever the cause', () => {
     const e = new CodeRateLimitedException(30, new Error('number 9876543210 code 123456'));
-    const body = e.toBody('req-12345678');
+    const body = e.toBody('req-abcdefgh');
     expect(Object.keys(body).sort()).toEqual(['code', 'fields', 'message', 'requestId']);
     expect(JSON.stringify(body)).not.toMatch(/9876543210|123456/);
   });

@@ -435,12 +435,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-27 - OneTimeCode built with 6 tests; red run first in jest/task51-one-time-code-model-red.log; gate in test-results/security/task51-security-gate.md
   - Completed: 2026-12-27 - CreateOneTimeCodeTableMigration built with 6 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task50-one-time-code-migration-red.log; gate in test-results/security/task50-security-gate.md
 
-- [ ] Task 52: Build CodeRateLimitedException in code-rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-10]
+- [x] Task 52: Build CodeRateLimitedException in code-rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-10]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
   - Tests first: unit test code-rate-limited.exception.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/errors/code-rate-limited.exception.ts; spec source-code/backend/libs/identity/src/errors/code-rate-limited.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/code-rate-limited.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeRateLimitedException built with 4 tests; red run first in jest/task52-code-rate-limited-exception-red.log; gate in test-results/security/task52-security-gate.md
 
 - [ ] Task 53: Build OneTimeCodeRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-09]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
