@@ -198,12 +198,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - certificate state stand-in
 
-- [ ] Task 23: Build ProgressRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-05]
+- [x] Task 23: Build ProgressRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-05]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
   - Tests first: Integration test on the test database: each method with two tenants; the other tenant's rows never appear. No case id of its own: it carries US-CUS02-004.
   - Files: source-code/backend/libs/learning/src/repositories/progress/contract.ts, database.ts, index.ts, in-memory.fakes.ts; specs contract.spec.ts and database.spec.ts; remove the entry of this folder in source-code/backend/structure-allowlist.json
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/repositories/progress/contract.ts (copied as `contract.ts` only; the card builds `database.ts`, `index.ts` and `in-memory.fakes.ts` beside it)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - repository with database and in-memory forms; B5 entry removed
 
 - [ ] Task 24: Build ProgressService in progress.service.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-03]
   - Story / criterion: US-CUS02-004 / AC-US-CUS02-004-01, AC-US-CUS02-004-02, AC-US-CUS02-004-03, AC-US-CUS02-004-05, AC-US-CUS02-004-06
