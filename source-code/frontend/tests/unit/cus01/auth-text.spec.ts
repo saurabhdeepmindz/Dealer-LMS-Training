@@ -10,6 +10,7 @@
  * keys and the same placeholders); no text names a tenant or a company.
  */
 import { authTextEn } from '@/resources/en/auth';
+import { authTextHi } from '@/resources/hi/auth';
 
 const SCREENS = ['common', 'welcome', 'register', 'consent', 'code'];
 const HF_TEXTS = [
@@ -43,5 +44,37 @@ describe('AuthTextEn', () => {
       expect(v.trim().length, k).toBeGreaterThan(0);
       expect(v, k).not.toMatch(/hero|motocorp|dealer-lms/i);
     }
+  });
+});
+
+describe('AuthTextHi', () => {
+  const holes = (s: string): string[] => [...s.matchAll(/\{([a-z]+)\}/g)].map((m) => m[1] ?? '').sort();
+  const SAME_AS_ENGLISH = new Set(['auth.common.langEn', 'auth.register.mobilePrefix', 'auth.register.mobilePlaceholder']);
+
+  it('has exactly the keys of the English table', () => {
+    expect(Object.keys(authTextHi).sort()).toEqual(Object.keys(authTextEn).sort());
+  });
+
+  it('uses the same placeholders as the English text of each key', () => {
+    for (const k of Object.keys(authTextEn)) expect(holes(authTextHi[k] ?? ''), k).toEqual(holes(authTextEn[k] ?? ''));
+  });
+
+  it('leaves nothing in English: every text carries Devanagari, except three technical values', () => {
+    for (const [k, v] of Object.entries(authTextHi)) {
+      expect(v.trim().length, k).toBeGreaterThan(0);
+      if (SAME_AS_ENGLISH.has(k)) continue;
+      expect(/[\u0900-\u097F]/.test(v), k).toBe(true);
+    }
+  });
+
+  it('shows the HF Hindi texts of the welcome screen', () => {
+    expect(authTextHi['auth.welcome.start']).toBe('शुरू करें');
+    expect(authTextHi['auth.welcome.registered']).toBe('मैं पहले से पंजीकृत हूँ');
+    expect(authTextHi['auth.welcome.stage1']).toBe('1 जागरूकता');
+    expect(authTextHi['auth.welcome.languageNote']).toBe('भाषा: ऊपर के बटन से बदलें');
+  });
+
+  it('names no tenant or company', () => {
+    for (const [k, v] of Object.entries(authTextHi)) expect(v, k).not.toMatch(/hero|motocorp/i);
   });
 });
