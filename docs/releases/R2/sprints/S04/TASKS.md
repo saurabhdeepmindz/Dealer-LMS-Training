@@ -242,12 +242,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-51), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - HmacSigner built in libs/common/src/services/hmac-signer.service.ts with its spec (19 tests green, TC-PLT01-004-S03 unit part; red run first in jest/task26-hmac-signer-red.log); HMAC-SHA256, key from a provider (minimal SigningKeyProvider interface, KeyServicePort fits), verify never throws and never passes on a missing or weak key; @status built, @owasp A08 AC-SEC-PLT-51 in the class block; gate in test-results/security/task26-security-gate.md
 
-- [ ] Task 27: Build DocumentSigner in document-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-07]
+- [x] Task 27: Build DocumentSigner in document-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-07]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-03 (AC-SEC-PLT-51)
   - Tests first: TC-PLT01-004-S03; unit test document-signer.service.spec.ts beside the class
   - Files: `backend/libs/certificates/src/services/document-signer.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/certificates/src/services/document-signer.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - DocumentSigner built in libs/certificates/src/services/document-signer.service.ts with its spec (14 tests green, TC-PLT01-004-S03 unit part; red run first in jest/task27-document-signer-red.log); signs the fingerprint with tenant, document, signer, time and key name through HmacSigner; verify never throws and never passes on a doubt; the certificates index now exports it; @status built; gate in test-results/security/task27-security-gate.md
 
 - [ ] Task 28: Build DownloadPermissionGuard in download-permission.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-08]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)

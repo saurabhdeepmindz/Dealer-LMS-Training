@@ -11,4 +11,5 @@
  *
  * @status  skeleton
  */
-export {};
+export { DocumentSigner } from './services/document-signer.service.js';
+export type { SignedDocument, SigningFacts } from './services/document-signer.service.js';
