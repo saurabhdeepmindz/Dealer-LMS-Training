@@ -93,3 +93,8 @@ export { CodeAttemptsPolicy } from './policies/code-attempts.policy.js';
 export type { AttemptSettings, HitLimiter } from './policies/code-attempts.policy.js';
 export { OneTimeCodeHasher, ONE_TIME_CODE_KEY } from './services/one-time-code-hasher.service.js';
 export { MobileMasker } from './services/mobile-masker.service.js';
+export { CustomerSessionService } from './services/customer-session.service.js';
+export type { CustomerCookieWriter, CustomerSessionDeps, CustomerSessionEnder, CustomerSessionEndReason, CustomerSessionIssuer, CustomerSessionSettings, CustomerSessionStart } from './services/customer-session.service.js';
+export { CodeWrongException } from './errors/code-wrong.exception.js';
+export { CodeExpiredException } from './errors/code-expired.exception.js';
+export { CodeLockedException } from './errors/code-locked.exception.js';
