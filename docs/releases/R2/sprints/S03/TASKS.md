@@ -100,12 +100,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RlsSession built in libs/database/src/services/rls-session.service.ts with its spec (5 tests green, TC-PLT01-001-S02 unit part); minimal SqlTransaction interface, no database package; @status built; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build TenantPolicyBuilder in tenant-policy.util.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-12]
+- [x] Task 11: Build TenantPolicyBuilder in tenant-policy.util.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-12]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)
   - Tests first: TC-PLT01-001-S02; unit test tenant-policy.util.spec.ts beside the class
   - Files: backend/libs/database/src/utils/tenant-policy.util.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/utils/tenant-policy.util.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantPolicyBuilder built in libs/database/src/utils/tenant-policy.util.ts with its spec (8 tests green, TC-PLT01-001-S02 unit part); static statements/apply/remove; the SQL is only checked as text (no database here); @status built; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build RolePermissionReaderPort in role-permission-reader.port.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-13]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)
