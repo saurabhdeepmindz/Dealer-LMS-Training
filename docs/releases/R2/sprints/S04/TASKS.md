@@ -258,12 +258,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - DownloadPermissionGuard built in apps/file-services/src/guards/download-permission.guard.ts with its spec (15 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task28-download-guard-red.log); a clear yes from the owner's FileAccessChecker is needed, every other outcome is the same recorded 403, through FailClosedRunner; @status built; gate in test-results/security/task28-security-gate.md
 
-- [ ] Task 29: Build CreateStoredFileMigration in YYYYMMDDHHmm_create_stored_file.ts (write the test first, then the code); with this task the three `S` tests of the story become real (P0)  [ST-PLT01-004-BE-10]
+- [x] Task 29: Build CreateStoredFileMigration in YYYYMMDDHHmm_create_stored_file.ts (write the test first, then the code); with this task the three `S` tests of the story become real (P0)  [ST-PLT01-004-BE-10]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-02 (AC-SEC-PLT-49); closes TC-PLT01-004-S01 to S03
   - Tests first: TC-PLT01-004-S02; unit test YYYYMMDDHHmm_create_stored_file.spec.ts beside the migration (the real time stamp is chosen by `/dev`); the three placeholders of Task 19 are made real
   - Files: `backend/migrations/YYYYMMDDHHmm_create_stored_file.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.ts
   - Acceptance: the migration spec passes (written first; tenant isolation applied with TenantPolicyBuilder.apply of S03, ST-PLT01-001-BE-12, built), the pseudo-code @status goes to built; all security tests of the story (TC-PLT01-004-S01 to S03) are real, pass and are saved under `test-results/security/`. Security gate of `/dev` run.
+  - Completed: 2026-12-27 - CreateStoredFileMigration built in backend/migrations/YYYYMMDDHHmm_create_stored_file.ts with its spec (4 tests; reference table with unique storage key, checksum and tenant policy, no column for the bytes; red run first in jest/task29-stored-file-red.log); the 3 security tests TC-PLT01-004-S01..S03 are real and green (3 tests, security/plt01-004-S01-S03-green.log); whole backend suite green: 159 files, 1330 tests; @status built; gate in test-results/security/task29-security-gate.md
 
 
 ## Regression and close

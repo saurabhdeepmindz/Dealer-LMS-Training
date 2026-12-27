@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-004-BE-10
  * @story   US-PLT01-004
  * @contract none
@@ -16,7 +16,8 @@
  * CreateStoredFileMigration: up, down. Files: checked by content, kept safe, changes detected. In plain words: Creates the database table for stored file (up) and removes it again (down).
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { TenantPolicyBuilder } from '@libs/database';
+import type { StatementRunner } from '@libs/database';
 
 /**
  * CreateStoredFileMigration: up, down. Files: checked by content, kept safe, changes detected.
@@ -30,32 +31,26 @@
  * @dependencies TenantPolicyBuilder.apply
  */
 export class CreateStoredFileMigration {
-  /**
-   * CreateStoredFileMigration.up: up of CreateStoredFileMigration.
-   * In plain words: up of CreateStoredFileMigration.
-   *
-   * @story    US-PLT01-004
-   * @subtask  ST-PLT01-004-BE-10
-   * @contract none
-   * @ac       AC-US-PLT01-004-02
-   * @dependencies TenantPolicyBuilder.apply
-   */
-  up(): unknown {
-    // TODO: 1 Create table stored_file (owner libs/infrastructure): id, tenant_id, storage_key, kind, size, checksum, created_at. Rule: The database holds the reference, never the bytes (B17)
-    // TODO: 2 Add the tenant row-level policy with TenantPolicyBuilder.apply for stored_file when it has a tenant column.
-    // TODO: 3 Make AC-SEC-PLT-49 true: Given a stored file, when it is read, then its checksum is checked and a changed file is refused.
+  /** Creates the table that holds the reference of a stored file (never the bytes), and the tenant policy. */
+  async up(db: StatementRunner): Promise<void> {
+    await db.raw(`CREATE TABLE stored_file (
+  id uuid PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  storage_key varchar(160) NOT NULL UNIQUE,
+  kind varchar(8) NOT NULL,
+  size bigint NOT NULL CHECK (size > 0),
+  checksum char(64) NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+)`);
+    await TenantPolicyBuilder.apply(db, 'stored_file');
   }
 
-  /**
-   * CreateStoredFileMigration.down: down of CreateStoredFileMigration.
-   * In plain words: down of CreateStoredFileMigration.
-   *
-   * @story    US-PLT01-004
-   * @subtask  ST-PLT01-004-BE-10
-   * @contract none
-   * @ac       AC-US-PLT01-004-02
-   */
-  down(): unknown {
-    // TODO: 1 Drop table stored_file (the reverse of up, in the reverse order).
+  /** The reverse of up, in the reverse order. */
+  async down(db: StatementRunner): Promise<void> {
+    await TenantPolicyBuilder.remove(db, 'stored_file');
+    await db.raw('DROP TABLE IF EXISTS stored_file');
   }
 }
+
+export const up = (db: StatementRunner): Promise<void> => new CreateStoredFileMigration().up(db);
+export const down = (db: StatementRunner): Promise<void> => new CreateStoredFileMigration().down(db);
