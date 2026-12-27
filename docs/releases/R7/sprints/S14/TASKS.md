@@ -31,12 +31,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - FileChecksumException built: a 409 with the code and message of a changed stored file, the file never named, the reason kept for the log only (3 tests); red run first in jest/task2-file-checksum-exception-red.log; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build LessonLockedException in lesson-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-15]
+- [x] Task 3: Build LessonLockedException in lesson-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-15]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS03-003.
   - Files: source-code/backend/libs/learning/src/errors/lesson-locked.exception.ts; spec source-code/backend/libs/learning/src/errors/lesson-locked.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/errors/lesson-locked.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonLockedException built: a 403 with the same code and message as every refusal of access and as a locked stage, so a locked lesson looks like a missing one, the reason kept for the log only (4 tests); red run first in jest/task3-lesson-locked-exception-red.log; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build StageNotCompleteException in stage-not-complete.exception.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-08]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own)
