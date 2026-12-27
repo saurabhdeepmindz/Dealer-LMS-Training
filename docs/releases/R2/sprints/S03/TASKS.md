@@ -527,12 +527,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AuditContextBuilder built in libs/audit/src/services/audit-context-builder.service.ts with its spec (6 tests green, TC-PLT01-012-S02 unit part); who and tenant only from request.caller or from explicit platform values; @status built; gate in test-results/security/task58-security-gate.md
 
-- [ ] Task 59: Build AuditInterceptor in audit.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-03]
+- [x] Task 59: Build AuditInterceptor in audit.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-03]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)
   - Tests first: TC-PLT01-012-S02; unit test audit.interceptor.spec.ts beside the class
   - Files: backend/libs/audit/src/interceptors/audit.interceptor.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/interceptors/audit.interceptor.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AuditInterceptor built in libs/audit/src/interceptors/audit.interceptor.ts with its spec (8 tests green, TC-PLT01-012-S02 unit part); @Audited(action) decorator; entry in the route's transaction; refusal entry for 401/403, failure entry otherwise, original error kept; @status built; gate in test-results/security/task59-security-gate.md
 
 - [x] Task 60: Build AuditChainHasher in audit-chain-hasher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-04]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)
