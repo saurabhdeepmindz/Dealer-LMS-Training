@@ -104,12 +104,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.ts; all four fail with 'not built' (red); log in test-results/security/task10-placeholders-red.log. Front-end test setup added without a new package: vitest.config.mts, script test:unit (runs the vitest of the back end), tests/unit excluded from the front-end tsc. The front-end suite is red from here until the closing card of the story is built; the structure check passes.
 
-- [ ] Task 11: Build CorsAllowList in cors-allow-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-01]
+- [x] Task 11: Build CorsAllowList in cors-allow-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-01]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-03 (AC-SEC-PLT-28)
   - Tests first: TC-PLT01-003-S03; unit test cors-allow-list.service.spec.ts beside the class
   - Files: `backend/libs/security/src/services/cors-allow-list.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/cors-allow-list.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CorsAllowList built in libs/security/src/services/cors-allow-list.service.ts with its spec (20 tests green, TC-PLT01-003-S03 unit part; red run first in jest/task11-cors-allow-list-red.log); exact origins, closed when empty, CORS options from the list; @status built; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build SecurityHeadersInterceptor in security-headers.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-02]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02 (AC-SEC-PLT-27)
