@@ -12,3 +12,4 @@
  * @status  skeleton
  */
 export {};
+export { AuditWriteFailedException } from './errors/audit-write-failed.exception.js';

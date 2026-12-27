@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/errors/audit-write-failed.exception.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-012-BE-08
  * @story   US-PLT01-012
  * @contract none
@@ -16,7 +16,7 @@
  * AuditWriteFailedException: (refusal). Audit: tamper-evident entries. In plain words: Helps the platform keep this promise: Given a sign-in (success or failure), a refusal, an administrator action or a privilege change, when it happens, then an entry with who, what, when and result is written.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { BaseException } from '@libs/common';
 
 /**
  * AuditWriteFailedException: (refusal). Audit: tamper-evident entries.
@@ -30,7 +30,10 @@
  * @dependencies none (framework only)
  */
 export class AuditWriteFailedException extends BaseException {
-  // TODO: 1 Make AC-SEC-PLT-55 true: Given a sign-in (success or failure), a refusal, an administrator action or a privilege change, when it happens, then an entry with who, what, when and result is written.
-  // TODO: 2 Build the standard error body (code, message, requestId, fields) without internal detail; the status code is the one named in the LLD.
-  // Members are decided when the class is elaborated (see the LLD).
+  static readonly CODE = 'AUDIT_WRITE_FAILED';
+  static readonly MESSAGE = 'The request could not be completed.';
+
+  constructor(cause?: unknown) {
+    super(AuditWriteFailedException.CODE, AuditWriteFailedException.MESSAGE, 500, [], cause);
+  }
 }

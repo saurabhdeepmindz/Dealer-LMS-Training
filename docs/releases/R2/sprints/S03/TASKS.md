@@ -627,12 +627,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 ## Continued: US-PLT01-012
 
-- [ ] Task 70: Build AuditWriteFailedException in audit-write-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-08]
+- [x] Task 70: Build AuditWriteFailedException in audit-write-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-08]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)
   - Tests first: TC-PLT01-012-S02; unit test audit-write-failed.exception.spec.ts beside the class
   - Files: backend/libs/audit/src/errors/audit-write-failed.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/errors/audit-write-failed.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AuditWriteFailedException built in libs/audit/src/errors/audit-write-failed.exception.ts with its spec (3 tests green, TC-PLT01-012-S02 unit part); taken before AuditWriter, which throws it; @status built; gate in test-results/security/task70-security-gate.md
 
 - [ ] Task 71: Build AuditChainCheck in audit-chain-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-09]
   - Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)
