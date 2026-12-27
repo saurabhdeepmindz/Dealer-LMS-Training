@@ -15,13 +15,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S09 holds no spec; `tsc` shows errors only in the copied skeletons. Housekeeping done by `/prd` so that the structure check passes at the baseline: the `.gitkeep` of `apps/customer-api/src/guards` was deleted (G5) and one B5 entry (the progress repository folder, owner = the card that builds `database.ts` and `index.ts`) was put in `structure-allowlist.json`.
   - Completed: 2026-12-27 - npm test 281 files / 2150 tests, npm run test:e2e 1 test, front end 51 files / 568 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped, tsc 0 errors (back end and front end); equals the S08 closing run; saved in test-results/regression/2026-12-27_baseline/
 
-- [ ] Task 1: Build CustomerSessionConfig in customer-session.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-05]
+- [x] Task 1: Build CustomerSessionConfig in customer-session.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-05]
   - Story / criterion: US-CUS02-001 / AC-US-CUS02-001-04
   - Tests first: Cases TC-CUS02-001-S01. Unit test: values are read from settings, the defaults hold, a missing or bad value stops the start-up.
   - Files: source-code/backend/config/customer-session.ts; spec source-code/backend/config/customer-session.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/config/customer-session.ts
   - Security: A05 · AC-SEC-CUS-21-03 · new control (built here) · test TC-CUS02-001-S01
   - Acceptance: Every test of this card passes (TC-CUS02-001-S01). The security test TC-CUS02-001-S01 of AC-SEC-CUS-21-03 passes, and `@owasp A05 AC-SEC-CUS-21-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerSessionConfig built: idle 90, notice 20, longest 8 hours and sweep 15 minutes from typed settings, a bad value stops the start-up and names the setting (12 tests incl. S01); settings.example.env extended; @status built; red run first in jest/task1-customer-session-config-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build SessionNotFoundException in session-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-06]
   - Story / criterion: US-CUS02-001 / supporting (no criterion of its own)
