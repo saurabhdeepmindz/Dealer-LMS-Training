@@ -349,12 +349,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 2 tests pass; gate OK. Tests: 2
 
-- [ ] Task 40: Extend CustomerApiModule in module.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-10]
+- [x] Task 40: Extend CustomerApiModule in module.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-10]
   - Story / criterion: US-CUS07-002 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS07-002.
   - Files: source-code/backend/apps/customer-api/src/module.ts; spec source-code/backend/apps/customer-api/src/module.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/apps/customer-api/src/module.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 2 tests pass; gate OK. Tests: 2
+
 ## Closing
 
 - [ ] Task 41: Regression and close: re-run the baseline set plus the new tests (the 73 new test cases of the five stories: 26 `S` tests, 20 J, 22 P, 3 C and 2 E, plus the unit tests of the 40 cards), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; run the full back-end suite twice and save the log of any failure; write `test-results/summary.md`, the R6 section of `docs/releases/R6/RELEASE.md`, the module test-results index and the rendered pages (P0)  [CLOSE]
