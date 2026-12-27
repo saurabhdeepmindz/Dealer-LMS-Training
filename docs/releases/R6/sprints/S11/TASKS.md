@@ -103,12 +103,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateConfig built: serial prefix and digits, PDF address 300 s, public check 30 a minute, alert threshold, share 30 a minute, render attempts, each read from the settings with the suggested value, a bad value stops the start-up naming the setting; example settings file lists them (13 tests of the card; config and security-gate specs run together); red run first in jest/task11-certificate-config-red.log; gate in test-results/security/task11-security-gate.md
 
-- [ ] Task 12: Build CheckLinkService in check-link.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-06]
+- [x] Task 12: Build CheckLinkService in check-link.service.ts (write the test first, then the code) (P0)  [ST-CUS07-002-BE-06]
   - Story / criterion: US-CUS07-002 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS07-002.
   - Files: source-code/backend/libs/certificates/src/services/check-link.service.ts; spec source-code/backend/libs/certificates/src/services/check-link.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/services/check-link.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CheckLinkService built: one public check link from the tenant's https address and the serial, the signed code only when given, serial pattern and plain-address checks (6 tests); red run first in jest/task12-check-link-red.log; gate in test-results/security/task12-security-gate.md
 
 - [ ] Task 13: Build CreateCertificateMigration in YYYYMMDDHHmm_create_certificate.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-01]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-01, AC-US-CUS07-001-02, AC-US-CUS07-001-03, AC-US-CUS07-001-04, AC-US-CUS07-001-05, AC-US-CUS07-001-06, AC-US-CUS07-001-07, AC-US-CUS07-001-08
