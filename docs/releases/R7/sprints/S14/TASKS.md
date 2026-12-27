@@ -79,12 +79,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - FakeMediaAddress built: the stand-in for the signed file address (short life, tenants kept apart, an address not served after its time limit, failNext) (7 tests); red run first in jest/task8-media-address-fakes-red.log; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build AssessmentResultPort in assessment-result.port.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-06]
+- [x] Task 9: Build AssessmentResultPort in assessment-result.port.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-06]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give; the shape check refuses anything else. No case id of its own: it carries US-CUS03-006.
   - Files: source-code/backend/libs/learning/src/ports/assessment-result.port.ts; spec source-code/backend/libs/learning/src/ports/assessment-result.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/ports/assessment-result.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - AssessmentResultPort built: the door to the quiz result, checked by isAssessmentResult (3 tests); red run first in jest/task9-assessment-result-port-red.log; gate in test-results/security/task9-security-gate.md
 
 - [ ] Task 10: Build InMemoryAssessmentResult in assessment-result.fakes.ts (write the test first, then the code) (P0)  [ST-CUS03-006-BE-07]
   - Story / criterion: US-CUS03-006 / supporting (no criterion of its own)
