@@ -323,13 +323,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - useConsentNotice built: ConsentNoticeQuery gives loaded or failed without server text; hook with reload (19 tests green); stray duplicate class note removed from consent.service; red run first in jest/task37-use-consent-notice-red.log; gate in test-results/security/task37-security-gate.md
 
-- [ ] Task 38: Build ConsentChoices in ConsentChoices.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-03]
+- [x] Task 38: Build ConsentChoices in ConsentChoices.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-03]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)
   - Tests first: unit test consent-choices.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-009)
   - Files: source-code/frontend/src/features/auth/components/ConsentChoices/ConsentChoices.tsx; spec source-code/frontend/tests/unit/cus01/consent-choices.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/ConsentChoices/ConsentChoices.tsx
   - HF reference: HF-CUS-03-consent.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - ConsentChoices built: learning record ticked and locked, Messages and Improve the lessons toggled and kept in the draft, server texts as plain text (10 tests green); red run first in jest/task38-consent-choices-red.log; gate in test-results/security/task38-security-gate.md
 
 - [ ] Task 39: Build FullTextPanel in FullTextPanel.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-04]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)
