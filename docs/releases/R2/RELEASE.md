@@ -10,7 +10,7 @@ R2 is the next two sprints of the foundation (platform security classes that CUS
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S03 | US-PLT01-001, US-PLT01-005, US-PLT01-006, US-PLT01-008, US-PLT01-010, US-PLT01-012 | EPIC-PLT-01 | 67 | planned by `/prd` 27 Dec 2026; not built |
+| S03 | US-PLT01-001, US-PLT01-005, US-PLT01-006, US-PLT01-008, US-PLT01-010, US-PLT01-012 | EPIC-PLT-01 | 67 | built and closed 27 Dec 2026 (1007 tests pass) |
 | S04 | US-PLT01-002, US-PLT01-003, US-PLT01-004 | EPIC-PLT-01 | 26 | not planned yet (`/prd` for S04 comes after S03 closes) |
 
 ## 2. Stories, sub-tasks and sprint
@@ -33,12 +33,12 @@ R2 has no screen. The client UAT week does not apply; the release regression gat
 
 | Check | Result | Run date |
 |---|---|---|
-| Baseline of S03 (the 502 tests of R1) | blank until S03 Task 0 runs | |
-| Closing regression of S03 | blank until S03 closes | |
+| Baseline of S03 (the 502 tests of R1) | 59 files, 502 tests pass; e2e 1 pass; structure check pass (`sprints/S03/test-results/regression/2026-12-27_baseline/`) | 27 Dec 2026 |
+| Closing regression of S03 | 137 files, 1007 tests pass, 0 skipped; e2e 1 pass; structure check pass; audit 0; tsc 0 errors (`sprints/S03/test-results/regression/2026-12-27_closing/`) | 27 Dec 2026 |
 | Baseline of S04 | blank | |
 | Closing regression of S04 | blank | |
 | Release regression (all earlier releases and the sprints of R2) | blank until S04 closes | |
-| Security (`S`) tests of R2 | blank (18 planned in S03, 13 in S04) | |
+| Security (`S`) tests of R2 | 18 of 18 pass in S03 (13 more planned in S04) (`sprints/S03/test-results/summary.md`) | 27 Dec 2026 |
 | UX fidelity | not applicable (no screen) | |
 
 ## 5. Go / no-go

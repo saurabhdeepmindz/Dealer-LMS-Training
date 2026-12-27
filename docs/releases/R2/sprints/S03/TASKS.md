@@ -674,8 +674,9 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 ## Regression and close
 
-- [ ] Task 74: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the six stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
+- [x] Task 74: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the six stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
   - Tests first: none; the run is the test
   - Files: `docs/releases/R2/sprints/S03/test-results/summary.md`
   - Acceptance: every baseline test case (the 502 of S01 and S02) still passes, none newly skipped, every new test passes (a skip must name the later story that owns it); the six stories show their `S` results (5 + 3 + 2 + 2 + 4 + 2 = 18); `INDEX.md` of module PLT is updated with the figures.
+  - Completed: 2026-12-27 - Closing regression run: 137 files, 1007 tests pass, 0 skipped (502 earlier all present and passing, 505 new); e2e 1 pass; structure check pass; audit 0; tsc 0 errors; 18 of 18 S tests real and green; summary in test-results/summary.md; INDEX.md and RELEASE.md updated. HTML of the changed .md not re-rendered (render_md.py not found in this environment).
