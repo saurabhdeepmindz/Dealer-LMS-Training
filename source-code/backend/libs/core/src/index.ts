@@ -32,3 +32,5 @@ export { IdempotencyInterceptor } from './interceptors/idempotency.interceptor.j
 export type { IdempotencyOptions, ResultBodyStore } from './interceptors/idempotency.interceptor.js';
 export { AccessTokenService } from './services/access-token.service.js';
 export type { AccessClaims, AccessTokenInput, AccessTokenSettings, SigningKeyProvider } from './services/access-token.service.js';
+export { SessionEnd } from './services/session-end.service.js';
+export type { SessionEndAuditSink, SessionEndReason, SessionEndResult, SessionEndTransaction } from './services/session-end.service.js';

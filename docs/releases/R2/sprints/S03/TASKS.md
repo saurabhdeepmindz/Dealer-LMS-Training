@@ -594,7 +594,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 ## Continued: US-PLT01-010
 
-- [ ] Task 67: Build SessionEnd in session-end.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-06]
+- [x] Task 67: Build SessionEnd in session-end.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-06]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-04 (AC-SEC-PLT-47)
   - Tests first: TC-PLT01-010-S04; unit test session-end.service.spec.ts beside the class
   - Files: backend/libs/core/src/services/session-end.service.ts
@@ -602,6 +602,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A07 · AC-SEC-PLT-47 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S04
   - Depends on: ST-PLT01-010-BE-04 (SessionRepository.revokeFamily); ST-PLT01-012-BE-01 (AuditWriter.record); ST-PLT01-006-BE-01 (TransactionHelper.run)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-47), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionEnd built in libs/core/src/services/session-end.service.ts with its spec (9 tests green, TC-PLT01-010-S04 unit part); audit sink and transaction are minimal structural interfaces (AuditWriter is built later in this sprint); cookie clearing is returned as clearCookie for the sign-out handler; @status built; gate in test-results/security/task67-security-gate.md
 
 - [ ] Task 68: Build RefreshRotation in refresh-rotation.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-03]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03 (AC-SEC-PLT-46)
