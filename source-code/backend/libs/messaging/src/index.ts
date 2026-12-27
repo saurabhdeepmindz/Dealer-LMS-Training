@@ -18,3 +18,5 @@ export { CircuitBreaker } from './services/circuit-breaker.service.js';
 export type { BreakerSettings } from './services/circuit-breaker.service.js';
 export { ConcurrencyCap } from './services/concurrency-cap.service.js';
 export type { CapSettings } from './services/concurrency-cap.service.js';
+export { OutsideCallFailedException } from './errors/outside-call-failed.exception.js';
+export type { OutsideCallFailure } from './errors/outside-call-failed.exception.js';

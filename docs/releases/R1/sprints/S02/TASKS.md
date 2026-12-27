@@ -176,12 +176,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Depends on: ST-PLT01-016-BE-02 (AddressAllowList.assertAllowed); ST-PLT01-016-BE-05 (CircuitBreaker.allow); ST-PLT01-016-BE-06 (ConcurrencyCap.acquire); ST-PLT01-016-BE-04 (RetryPolicy.nextDelay); ST-PLT01-016-BE-05 (CircuitBreaker.recordFailure)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-61), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 20: Build OutsideCallFailedException in outside-call-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-07]
+- [x] Task 20: Build OutsideCallFailedException in outside-call-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-07]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-02 (AC-SEC-PLT-61)
   - Tests first: TC-PLT01-016-S02 · outside-call-failed.exception.spec.ts
   - Files: backend/libs/messaging/src/errors/outside-call-failed.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/messaging/src/errors/outside-call-failed.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutsideCallFailedException built in libs/messaging/src/errors/outside-call-failed.exception.ts with its spec (6 tests green, TC-PLT01-016-S02); done before Task 19 because OutsideCallClient throws it (decision log); @status built; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build SemgrepOutsideCallRules in outside-call-rules.yml (write the test first, then the code) (P0)  [ST-PLT01-016-IN-01]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-01 (AC-SEC-PLT-60)
