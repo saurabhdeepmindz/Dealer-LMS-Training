@@ -48,13 +48,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-001-J01, TC-CUS02-001-J02, TC-CUS02-001-J03). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CustomerSessionReader built: read gives the tenant idle and notice times (defaults 90 and 20), the phone times only on phones, the new times at the next read, name and language, no mobile number; an ended session, another customer or tenant gives SessionNotFoundException (15 tests: J01, J02, J03 and the refusals); red run first in jest/task4-customer-session-reader-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build SessionReadTransformer in session-read.transformer.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-02]
+- [x] Task 5: Build SessionReadTransformer in session-read.transformer.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-02]
   - Story / criterion: US-CUS02-001 / AC-US-CUS02-001-06
   - Tests first: Cases TC-CUS02-001-S03. Unit test: the answer holds only the fields of the contract; a secret or personal field in the input never comes out.
   - Files: source-code/backend/apps/customer-api/src/transformer/session-read.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/session-read.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/apps/customer-api/src/transformer/session-read.transformer.ts
   - Security: A02 · AC-SEC-CUS-20-04 · reuse ResponseMapper.map, NoStoreInterceptor.intercept · test TC-CUS02-001-S03
   - Acceptance: Every test of this card passes (TC-CUS02-001-S03). The security test TC-CUS02-001-S03 of AC-SEC-CUS-20-04 passes, and `@owasp A02 AC-SEC-CUS-20-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - SessionReadTransformer built: only {data:{customerId, name, language, idleSeconds, noticeSeconds, expiresAt, deviceKind}}, no mobile number in any spelling, malformed result refused (5 tests incl. S03); @owasp A02 AC-SEC-CUS-20-04 kept; red run first in jest/task5-session-read-transformer-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build IdleSessionPolicy in idle-session.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-04]
   - Story / criterion: US-CUS02-003 / supporting (no criterion of its own)
