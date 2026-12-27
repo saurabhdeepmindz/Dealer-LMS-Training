@@ -54,3 +54,4 @@ export type { KioskRegistration, KioskRegistrationPort } from './ports/kiosk-reg
 export { isSessionTimes, isTenantLook } from './ports/tenant-settings.port.js';
 export type { SessionTimes, TenantLook, TenantSettingsPort } from './ports/tenant-settings.port.js';
 export { InMemoryDealerTokenVerifier } from './ports/dealer-token.fakes.js';
+export { InMemoryKioskRegistration } from './ports/kiosk-registration.fakes.js';

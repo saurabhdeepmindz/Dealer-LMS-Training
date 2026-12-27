@@ -79,12 +79,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - InMemoryDealerTokenVerifier built (seed, failNext, verify); red run first in jest/task8-in-memory-dealer-token-verifier-red.log; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build InMemoryKioskRegistration in kiosk-registration.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-09]
+- [x] Task 9: Build InMemoryKioskRegistration in kiosk-registration.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-09]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
   - Tests first: unit test kiosk-registration.fakes.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/ports/kiosk-registration.fakes.ts; spec source-code/backend/libs/identity/src/ports/kiosk-registration.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/kiosk-registration.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - InMemoryKioskRegistration built (registerOnce, seed, count); red run first in jest/task9-in-memory-kiosk-registration-red.log; gate in test-results/security/task9-security-gate.md
 
 - [ ] Task 10: Build InMemoryTenantSettings in tenant-settings.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-11]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
