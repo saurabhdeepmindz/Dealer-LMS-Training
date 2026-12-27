@@ -99,10 +99,10 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
 - [x] Task 10: Write the placeholder of each security test of the story (TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-003-BE-02, step 0]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 to AC-US-PLT01-003-04
   - Tests first: TC-PLT01-003-S01, TC-PLT01-003-S02, TC-PLT01-003-S03, TC-PLT01-003-S04 (placeholders)
-  - Files: source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.ts (and the small test setup of the front end: `vitest.config.mts`, run with the back end's vitest, no new package)
+  - Files: source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.tsx (and the small test setup of the front end: `vitest.config.mts`, run with the back end's vitest, no new package)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
-  - Completed: 2026-12-27 - placeholders in source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.ts; all four fail with 'not built' (red); log in test-results/security/task10-placeholders-red.log. Front-end test setup added without a new package: vitest.config.mts, script test:unit (runs the vitest of the back end), tests/unit excluded from the front-end tsc. The front-end suite is red from here until the closing card of the story is built; the structure check passes.
+  - Completed: 2026-12-27 - placeholders in source-code/frontend/tests/unit/plt01-003-browser-protections.security.spec.tsx; all four fail with 'not built' (red); log in test-results/security/task10-placeholders-red.log. Front-end test setup added without a new package: vitest.config.mts, script test:unit (runs the vitest of the back end), tests/unit excluded from the front-end tsc. The front-end suite is red from here until the closing card of the story is built; the structure check passes.
 
 - [x] Task 11: Build CorsAllowList in cors-allow-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-003-BE-01]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-03 (AC-SEC-PLT-28)
@@ -164,12 +164,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-52), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SriHashes built in frontend/src/lib/security/sri-hashes.ts with its spec in frontend/tests/unit (9 tests green, TC-PLT01-003-S04 unit part; red run first in jest/task17-sri-hashes-red.log); a cross-origin file needs its written hash, the list starts empty; @status built, @owasp A08 AC-SEC-PLT-52 in the class block; gate in test-results/security/task17-security-gate.md
 
-- [ ] Task 18: Build SriCheck in check-sri.cjs (write the test first, then the code); with this task the four `S` tests of the story become real (P0)  [ST-PLT01-003-FE-06]
+- [x] Task 18: Build SriCheck in check-sri.cjs (write the test first, then the code); with this task the four `S` tests of the story become real (P0)  [ST-PLT01-003-FE-06]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-04 (AC-SEC-PLT-52); closes TC-PLT01-003-S01 to S04
   - Tests first: TC-PLT01-003-S04; a spec that runs the script on a sample page (frontend vitest); the four placeholders of Task 10 are made real
   - Files: `frontend/scripts/check-sri.cjs`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/scripts/check-sri.cjs (non-code file: written by hand from this path)
   - Acceptance: the spec passes (written first), a cross-origin script or style without a hash fails the check, a changed file fails; all security tests of the story (TC-PLT01-003-S01 to S04) are real, pass and are saved under `test-results/security/`. Security gate of `/dev` run.
+  - Completed: 2026-12-27 - check-sri.cjs written in frontend/scripts with its spec in frontend/tests/unit (13 tests green; red run first in jest/task18-check-sri-red.log); the four S tests TC-PLT01-003-S01 to S04 are real and pass (4 tests, security/plt01-003-S01-S04-green.log; whole front-end suite 7 files, 72 tests, security/plt01-003-frontend-suite-green.log); @status built, @owasp A08 AC-SEC-PLT-52 in the class block; gate in test-results/security/task18-security-gate.md
 
 
 ## US-PLT01-004 · Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature

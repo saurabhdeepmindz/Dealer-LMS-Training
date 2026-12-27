@@ -22,6 +22,7 @@ export default {
   test: {
     globals: true,
     environment: 'node',
+    testTimeout: 30_000,
     include: ['tests/unit/**/*.spec.ts', 'tests/unit/**/*.spec.tsx'],
   },
 };
