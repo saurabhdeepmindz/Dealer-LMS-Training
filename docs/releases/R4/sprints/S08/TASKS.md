@@ -417,12 +417,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
 
-- [ ] Task 48: Build AuthFeatureDoor in index.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-08]
+- [x] Task 48: Build AuthFeatureDoor in index.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-08]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test auth-feature-door.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/features/auth/index.ts; spec source-code/frontend/tests/unit/cus01/auth-feature-door.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/index.ts (the scaffold file already exists, so the copy did not overwrite it: the card extends it by hand from this path)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - AuthFeatureDoor built: the door exports the four screens, ConsentApi, ProfileApi and the answer types, and nothing from the inside (3 tests green); built before the four routes, which import through it (rule F7); red run first in jest/task48-auth-feature-door-red.log; gate in test-results/security/task48-security-gate.md
 
 ## Closing
 
