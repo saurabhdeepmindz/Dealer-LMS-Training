@@ -29,3 +29,5 @@ export type { TextMessagePort, TextMessageReceipt, TextMessageRequest } from './
 export { ConnectorNotConfiguredException } from './errors/connector-not-configured.exception.js';
 export { ProviderFailedException } from './errors/provider-failed.exception.js';
 export { InMemoryTextMessage } from './ports/text-message.fakes.js';
+export { SmsTemplate } from './services/sms-template.service.js';
+export type { SmsLanguage, SmsRenderInput } from './services/sms-template.service.js';
