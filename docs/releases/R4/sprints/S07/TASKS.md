@@ -57,8 +57,9 @@ Rules for every task: write the test first and see it fail (red run saved), buil
 
 ## Closing
 
-- [ ] Task 6: Regression and close: re-run the baseline set plus the new tests (the 3 new test cases J01, P01, C10 and the unit tests of the five cards), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; write `test-results/summary.md`, the S07 rows and figures in `docs/releases/R4/RELEASE.md` section 4, the module test-results index and the rendered pages (P0)  [CLOSE]
+- [x] Task 6: Regression and close: re-run the baseline set plus the new tests (the 3 new test cases J01, P01, C10 and the unit tests of the five cards), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; write `test-results/summary.md`, the S07 rows and figures in `docs/releases/R4/RELEASE.md` section 4, the module test-results index and the rendered pages (P0)  [CLOSE]
   - Story / criterion: US-CUS01-006
   - Tests first: none; the run is the test
   - Files: `docs/releases/R4/sprints/S07/test-results/summary.md`, `docs/releases/R4/RELEASE.md`, `docs/modules/CUS/test-results-index/INDEX.md`
   - Acceptance: every baseline test (the 2117 backend and the 72 front-end tests of S01 to S06) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the project still shows 94 `S` tests; S07 is not the closing sprint of R4, so no release gate is run. Pipeline steps are not marked done.
+  - Completed: 2026-12-27 - closing regression (281 files, 2150 tests, 0 skipped, all 2115 distinct earlier names present, 33 new tests, e2e 1, front end 72, structure pass, audit 0, tsc 0) in test-results/regression/2026-12-27_closing/; summary in test-results/summary.md; 94 S tests still pass; no release gate (S08 closes R4)

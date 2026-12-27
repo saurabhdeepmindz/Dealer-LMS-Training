@@ -1,6 +1,6 @@
 # Release R4
 
-**Version 0.1** · 27 Dec 2026 · Draft, sprint S07 in build · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 27 Dec 2026 · Draft, sprint S07 closed · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -10,18 +10,16 @@ R4 is the second part of the first customer epic, EPIC-CUS-01 (welcome, registra
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S07 | US-CUS01-006 | EPIC-CUS-01 | 5 | in build (`sprints/S07/PRD.md`, `TASKS.md`: 7 tasks) |
-| S08 | US-CUS01-007, US-CUS01-008, US-CUS01-009, US-CUS01-010 | EPIC-CUS-01 | 47 (plan) | not planned yet; its `/prd` run comes after S07 passes the owner's checks |
+| S07 | US-CUS01-006 | EPIC-CUS-01 | 5 | built and closed 27 Dec 2026 (`sprints/S07/PRD.md`, `TASKS.md`: 7 tasks, `test-results/summary.md`) |
+| S08 | the four screen stories of EPIC-CUS-01 (ids in the release plan) | EPIC-CUS-01 | 47 (plan) | not planned yet; its `/prd` run comes after S07 passes the owner's checks |
 
 ## 2. Stories, sub-tasks and sprint
 
 | Story | Sub-tasks (cards) | Sprint |
 |---|---|---|
 | US-CUS01-006 Platform saves the customer's language | 006-BE-01 to 006-BE-05 | S07 |
-| US-CUS01-007 Customer sees the welcome screen and chooses how to start | 22 front-end cards (plan) | S08 |
-| US-CUS01-008 Customer registers with name, number and agreement | 10 front-end cards (plan) | S08 |
-| US-CUS01-009 Customer reads what the programme keeps and chooses | 6 front-end cards (plan) | S08 |
-| US-CUS01-010 Customer enters the code and signs in | 9 front-end cards (plan) | S08 |
+
+The stories of S08 are named in the release plan (section for S08) and are added here when S08 is planned.
 
 ## 3. Client UAT
 
@@ -31,15 +29,15 @@ R4 has four screens (S08). The client UAT week follows S08. Date: to be set at s
 
 | Check | Result | Run date |
 |---|---|---|
-| Baseline of S07 | to be filled when Task 0 of S07 runs (`sprints/S07/test-results/regression/2026-12-27_baseline/`) | |
-| Closing regression of S07 | to be filled at the close of S07 | |
+| Baseline of S07 | 276 files, 2117 tests pass; e2e 1 pass; front end 7 files, 72 tests pass; structure check pass (both); audit 0; tsc 0 errors (`sprints/S07/test-results/regression/2026-12-27_baseline/`) | 27 Dec 2026 |
+| Closing regression of S07 | 281 files, 2150 tests pass, 0 skipped, all 2115 distinct earlier test names present (33 new tests); e2e 1 pass; front end 7 files, 72 tests pass; structure check pass (both, allow-list empty); audit 0; tsc 0 errors (`sprints/S07/test-results/regression/2026-12-27_closing/`) | 27 Dec 2026 |
 | Release regression (all earlier releases and the sprints of R4) | blank until the release closes (S08) | |
-| Security (`S`) tests of R4 | S07 adds none (story has no security criterion of its own); 94 carried forward | |
+| Security (`S`) tests of R4 | S07 adds none (the story has no security criterion of its own); 94 carried forward and passing | |
 | UX fidelity | not applicable in S07 (no screen); S08 adds the line | |
 
 ## 5. Go / no-go
 
-Not decided. R4 closes with S08.
+Not decided. R4 closes with S08. S07 result: closed and green (2150 backend, 72 front-end and 1 e2e tests pass). Not run: Semgrep, a real database, cache, key service, a browser, Docker. Open owner items are in `sprints/S07/DECISIONS-LOG.md`.
 
 ## 6. Related documents
 

@@ -53,5 +53,25 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>The permission name checked by the route (<code>customer.profile.language</code>) is a suggestion; the sign-in step that gives a customer session its permissions is not wired yet (same gap as <code>customer.consent.withdraw</code> in S06). OWNER or platform: confirm the name when the module is wired</td>
 <td>Platform wiring is out of scope</td>
 </tr>
+<tr>
+<td>5</td>
+<td>The route is <code>PATCH /api/customer/v1/auth/profile/language</code> as the contract register and <code>customer.v1.json</code> say (API-AUTH-10 is a PATCH); it carries a limit of 30 calls a minute per address, a suggestion</td>
+<td>The card named the contract, not the verb or the limit</td>
+</tr>
+<tr>
+<td>5</td>
+<td>An unusable Idempotency-Key gives the standard 400 from the repeat-protection step before the DTO check (same as S06 for the consent withdrawal); the DTO check of the key (422, field <code>idempotencyKey</code>) is tested on the DTO alone. The header is optional, as in S06 (the contract lists it as required)</td>
+<td>Platform behaviour; OWNER or platform: decide whether a missing key should be refused</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>saveLanguage</code> re-reads the profile once if the conditional update changed no row (a second change at the same moment); a second miss answers 404. The service also refuses a language other than en or hi with the standard 422 (BaseException, since identity may not import the pipe's exception)</td>
+<td>Defence in depth behind the DTO; the repository update is conditional</td>
+</tr>
+<tr>
+<td>5</td>
+<td>The language is the customer's row id from the verified token (<code>request.caller.userId</code>), as in the S06 consent withdrawal; the Hindi and English strings of the screens belong to S08</td>
+<td>Same rule as S06</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
