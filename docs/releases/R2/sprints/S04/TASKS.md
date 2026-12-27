@@ -120,13 +120,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SecurityHeadersInterceptor built in libs/security/src/interceptors/security-headers.interceptor.ts with its spec (7 tests green, TC-PLT01-003-S02 unit part; red run first in jest/task12-security-headers-red.log); headers set before the route runs, so errors carry them; @status built; gate in test-results/security/task12-security-gate.md
 
-- [ ] Task 13: Build SecurityHeaderSet in security-header-set.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-03]
+- [x] Task 13: Build SecurityHeaderSet in security-header-set.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-03]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02 (AC-SEC-PLT-27)
   - Tests first: TC-PLT01-003-S02; unit test security-header-set.spec.ts beside the class
   - Files: `frontend/src/lib/security/security-header-set.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/lib/security/security-header-set.ts
   - Security: A05 · AC-SEC-PLT-27 · new · test TC-PLT01-003-S02
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-27), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecurityHeaderSet built in frontend/src/lib/security/security-header-set.ts with its spec in frontend/tests/unit (8 tests green, TC-PLT01-003-S02 unit part; red run first in jest/task13-security-header-set-red.log); content policy with a nonce per response; @status built, @owasp A05 AC-SEC-PLT-27 in the class block; gate in test-results/security/task13-security-gate.md
 
 - [ ] Task 14: Build ShellProxy in proxy.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-04]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02, AC-US-PLT01-003-03 (AC-SEC-PLT-27, AC-SEC-PLT-28)
