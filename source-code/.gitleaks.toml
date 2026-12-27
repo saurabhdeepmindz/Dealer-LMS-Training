@@ -1,0 +1,74 @@
+# @file    .gitleaks.toml
+# @module  Platform
+# @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
+# @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
+# @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/.gitleaks.toml
+# @lld-synced   v0.1
+# @status       built
+# @subtask ST-PLT01-015-IN-02
+# @story   US-PLT01-015
+# @contract none
+# @author  Platform team
+# @version 0.1.0
+# @since   2026-12-27
+#
+# SecretScanRules: (rules). Pipeline gates. In plain words: Helps the platform keep this promise: Given the repository, the build images, the test fixtures and the logs, when they are scanned, then no secret, key, token or password is found.
+
+# class SecretScanRules
+# SecretScanRules: (rules). Pipeline gates.
+# In plain words: Helps the platform keep this promise: Given the repository, the build images, the test fixtures and the logs, when they are scanned, then no secret, key, token or password is found.
+#
+# @rtm      epic EPIC-PLT-01 | story US-PLT01-015 | workflow none | frd FR-009.3 | contract none | subtask ST-PLT01-015-IN-02
+# @story    US-PLT01-015
+# @subtask  ST-PLT01-015-IN-02
+# @contract none
+# @ac       AC-US-PLT01-015-01
+# @dependencies none (framework only)
+
+# method (settings, rules or document)
+# SecretScanRules: Helps the platform keep this promise: Given the repository, the build images, the test fixtures and the logs ...
+# In plain words: Helps the platform keep this promise: Given the repository, the build images, the test fixtures and the logs, when they are scanned, then no secret, key, token or password is found.
+#
+# @story    US-PLT01-015
+# @subtask  ST-PLT01-015-IN-02
+# @contract none
+# @ac       AC-US-PLT01-015-01
+
+# In plain words: the scanner (gitleaks) starts from its own default rules and adds three rules of this project.
+# The scan runs on the repository, on the folder an image is built from, on the test fixtures and on the logs of a
+# build (see the Jenkinsfile). The allow list names only build folders and placeholder hosts; no source folder.
+title = "dealer-lms secret scan"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "dealer-lms-address-with-password"
+description = "A database or cache address with a login and a password"
+regex = '''(?i)(postgres(ql)?|mysql|mongodb(\+srv)?|rediss?)://[^/\s:@'"]+:[^/\s@'"]{3,}@[^/\s'"]+'''
+keywords = ["://"]
+
+[[rules]]
+id = "dealer-lms-secret-assignment"
+description = "A secret, password, token or key setting that has a long value"
+regex = '''(?i)\b[a-z0-9_]*(secret|password|api_key|private_key|token)["']?\s*[=:]\s*["']?[a-z0-9/+_\-]{16,}'''
+entropy = 3.0
+keywords = ["secret", "password", "api_key", "private_key", "token"]
+
+[[rules]]
+id = "dealer-lms-private-key-block"
+description = "The start of a private key"
+regex = '''-----BEGIN [A-Z ]*PRIVATE KEY-----'''
+keywords = ["private key"]
+
+[allowlist]
+description = "Build folders and placeholder hosts only"
+paths = [
+  '''node_modules/''',
+  '''dist/''',
+  '''coverage/''',
+  '''test-results/''',
+]
+regexes = [
+  '''@(localhost|127\.0\.0\.1|[a-z0-9.-]*\.example\.(test|com))''',
+]

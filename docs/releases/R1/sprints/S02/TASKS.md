@@ -204,12 +204,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-015-pipeline-gates.security.spec.ts; all seven fail with 'not built' (red); log in test-results/security/task22-placeholders-red.log. The default suite is red from here until the 015 cards are built; the structure check passes.
 
-- [ ] Task 23: Build SecretScanRules in .gitleaks.toml (write the test first, then the code) (P0)  [ST-PLT01-015-IN-02]
+- [x] Task 23: Build SecretScanRules in .gitleaks.toml (write the test first, then the code) (P0)  [ST-PLT01-015-IN-02]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-01 (AC-SEC-PLT-09)
   - Tests first: TC-PLT01-015-S01 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: .gitleaks.toml
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/.gitleaks.toml
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SecretScanRules built in source-code/.gitleaks.toml with its spec (tests/infra/gitleaks.toml.spec.ts, 6 tests green, TC-PLT01-015-S01 rules part; the gitleaks program was NOT run, no binary); @status built; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build ImageIgnoreRules in .dockerignore (write the test first, then the code) (P0)  [ST-PLT01-015-IN-03]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-01 (AC-SEC-PLT-09)
