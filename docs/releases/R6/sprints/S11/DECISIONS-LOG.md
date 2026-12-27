@@ -1,0 +1,11 @@
+# Decisions log, Sprint S11 (made during /prd and /dev, smallest sensible choice)
+
+| Task | Choice | Why |
+|---|---|---|
+| 0 (PRD) | S11 is built as the release plan lists it: five stories (001, 002, 003, 004, 011), 40 cards (17 + 10 + 5 + 3 + 5), all back end; oversize is accepted (plan decision D2). The plan puts the public check route (005), the screens and the WhatsApp message in S28 and S29 | The plan is the source; the stories call each other's cards and cannot be split |
+| 0 (PRD) | `copy_pseudo.py` was run once per story with `--only backend/`: 15 + 8 + 4 + 3 + 5 = 35 files copied, none existed before; `module.ts` and `index.ts` of `libs/certificates` and `module.ts` of the customer API existed and were not overwritten (the cards extend them by hand). The one controller file serves three cards (current, pdf, share), so the three routes are three tasks on one file | Same method as S09 and S10 |
+| 0 (PRD) | The structure check (B5) needs `database.ts` and `index.ts` beside each `contract.ts`; `/prd` added skeleton files of both in the three repository folders so that the baseline passes | As the housekeeping of S10 |
+| 0 (PRD) | The task order is one build order across the five stories (see the head of TASKS.md); the J, P, E and S tests are written in the task of the card that owns the behaviour, so there is no placeholder task and no red suite between tasks. The test pack that story 001 gives to its first migration card (J01 to J07, P01 to P07, S01) is written in the task of CertificateIssueService (Task 21), because a migration cannot show those behaviours | The user asked for one task per card |
+| 0 (PRD) | The tasks are 42: Task 0, 40 cards and the closing task. No release gate and no UX task: S11 does not close R6 and has no screen | Skill rules |
+| 0 (PRD) | The test counts in the plan (363 carried forward) are story-level case ids; the real figures that must stay green are 2435 backend, 1 e2e and 726 front-end tests, compared by name | As in S07 to S10 |
+| 0 (PRD) | The two Playwright cases of story 011 (E01 certificate PDF content, E02 render job runs once) are not in the criteria table; they are on card 011-BE-01. They are covered by processor-level tests that carry the same ids; the Playwright run is not made (no browser). OWNER: the Playwright run of the E cases is still to do | No browser here |
