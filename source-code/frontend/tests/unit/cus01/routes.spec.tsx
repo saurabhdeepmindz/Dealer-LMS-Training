@@ -14,8 +14,10 @@ import { fileURLToPath } from 'node:url';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CustomerShell } from '@/components/layout/CustomerShell';
-import { RegisterPage, WelcomePage } from '@/features/auth';
+import { CodePage, ConsentPage, RegisterPage, WelcomePage } from '@/features/auth';
 import WelcomeRoute from '@/app/(public)/page';
+import CodeRoute from '@/app/(public)/code/page';
+import ConsentRoute from '@/app/(public)/consent/page';
 import RegisterRoute from '@/app/(public)/register/page';
 import { one } from '@/lib/search-param';
 
@@ -23,6 +25,8 @@ type Route = (props: { searchParams: Promise<Record<string, string | string[] | 
 const ROUTES: Array<[string, Route, unknown, string | undefined, string]> = [
   ['welcome', WelcomeRoute as Route, WelcomePage, undefined, '../../../src/app/(public)/page.tsx'],
   ['register', RegisterRoute as Route, RegisterPage, '/?dealerToken=tok&lang=hi', '../../../src/app/(public)/register/page.tsx'],
+  ['consent', ConsentRoute as Route, ConsentPage, '/register?dealerToken=tok&lang=hi', '../../../src/app/(public)/consent/page.tsx'],
+  ['code', CodeRoute as Route, CodePage, '/register?dealerToken=tok&lang=hi', '../../../src/app/(public)/code/page.tsx'],
 ];
 const params = (o: Record<string, string | string[] | undefined>) => ({ searchParams: Promise.resolve(o) });
 
