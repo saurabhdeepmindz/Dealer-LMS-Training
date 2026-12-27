@@ -449,12 +449,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Depends on: ST-PLT01-014-BE-01 (SecurityConfig.session)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-43), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 50: Build SessionRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-04]
+- [x] Task 50: Build SessionRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-04]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03, AC-US-PLT01-010-04 (AC-SEC-PLT-46, AC-SEC-PLT-47)
   - Tests first: TC-PLT01-010-S03, TC-PLT01-010-S04; unit test contract.spec.ts beside the class
   - Files: backend/libs/identity/src/repositories/session/contract.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/session/contract.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionRepository folder built in libs/identity/src/repositories/session (contract, database, index, in-memory fake; 18 tests green, TC-PLT01-010-S03/S04 unit part); FOR UPDATE lock on the refresh read; extra methods findById, touch, listExpired added for the cards that call it (see DECISIONS-LOG); allow-list entry removed; @status built; gate in test-results/security/task50-security-gate.md
 
 - [x] Task 51: Build Session in session.model.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-05]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)

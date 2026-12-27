@@ -18,3 +18,4 @@ export { SessionExpiredException } from './errors/session-expired.exception.js';
 export { RefreshReuseException } from './errors/refresh-reuse.exception.js';
 export { Session } from './models/session.model.js';
 export type { SessionLimits, SessionRow, SessionStatus } from './models/session.model.js';
+export { SessionRepository, DatabaseSessionRepository, InMemorySessionRepository } from './repositories/session/index.js';

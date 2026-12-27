@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/session/contract.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-010-BE-04
  * @story   US-PLT01-010
  * @contract none
@@ -16,7 +16,7 @@
  * SessionRepository: insert, lockByRefreshHash, markUsed, revokeFamily, listActive. Sessions: token, expiry, rotation, one way to end. In plain words: Helps the platform keep this promise: Given two requests that arrive at the same moment with the same refresh value, when both are handled, then only one succeeds and one new session is issued; the other is refused and treated as a reuse.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { Session } from '../../models/session.model.js';
 
 /**
  * SessionRepository: insert, lockByRefreshHash, markUsed, revokeFamily, listActive. Sessions: token, expiry, rotation, one way to end.
@@ -30,75 +30,28 @@
  * @ac       AC-US-PLT01-010-04
  * @dependencies none (framework only)
  */
-export class SessionRepository {
-  /**
-   * SessionRepository.insert: insert of SessionRepository.
-   * In plain words: insert of SessionRepository.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-010-03
-   * @ac       AC-US-PLT01-010-04
-   */
-  insert(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-46 true: Given two requests that arrive at the same moment with the same refresh value, when both are handled, then only one succeeds and one new session is issued; the other is refused and treated as a reuse.
-    // TODO: 2 Make AC-SEC-PLT-47 true: Given a session that ends for any reason (sign-out, idle or absolute time-out, reuse, account lock, role removal, administrator action), when it ends, then it is revoked, removed from the user's list of active sessions and an audit entry is written, all by ...
-  }
+export abstract class SessionRepository {
+  /** Saves a new session row (one per refresh value). A repeated id is refused with an error. */
+  abstract insert(session: Session): Promise<void>;
 
-  /**
-   * SessionRepository.lockByRefreshHash: lockByRefreshHash of SessionRepository.
-   * In plain words: lockByRefreshHash of SessionRepository.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-010-03
-   * @ac       AC-US-PLT01-010-04
-   */
-  lockByRefreshHash(): unknown {
-    // TODO: 1 Helper of SessionRepository.insert, SessionRepository.markUsed, SessionRepository.revokeFamily, SessionRepository.listActive: do the part of the work its name says, as the steps of those methods need it (LLD slice 10).
-  }
+  /** The session of this id in the tenant; undefined when none. */
+  abstract findById(tenantId: string, id: string): Promise<Session | undefined>;
 
-  /**
-   * SessionRepository.markUsed: markUsed of SessionRepository.
-   * In plain words: markUsed of SessionRepository.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-010-03
-   * @ac       AC-US-PLT01-010-04
-   */
-  markUsed(): unknown {
-    // TODO: 1 Helper of SessionRepository.insert, SessionRepository.lockByRefreshHash, SessionRepository.revokeFamily, SessionRepository.listActive: do the part of the work its name says, as the steps of those methods need it (LLD slice 10).
-  }
+  /** Reads the session that holds this refresh hash and locks the row until the open transaction ends (call inside TransactionHelper.run). */
+  abstract lockByRefreshHash(tenantId: string, refreshHash: string): Promise<Session | undefined>;
 
-  /**
-   * SessionRepository.revokeFamily: revokeFamily of SessionRepository.
-   * In plain words: revokeFamily of SessionRepository.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-010-03
-   * @ac       AC-US-PLT01-010-04
-   */
-  revokeFamily(): unknown {
-    // TODO: 1 Helper of SessionRepository.insert, SessionRepository.lockByRefreshHash, SessionRepository.markUsed, SessionRepository.listActive: do the part of the work its name says, as the steps of those methods need it (LLD slice 10).
-  }
+  /** Marks an ACTIVE session as used; true only when it changed (false: it was not active, so another request already took it). */
+  abstract markUsed(tenantId: string, id: string): Promise<boolean>;
 
-  /**
-   * SessionRepository.listActive: listActive of SessionRepository.
-   * In plain words: listActive of SessionRepository.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-010-03
-   * @ac       AC-US-PLT01-010-04
-   */
-  listActive(): unknown {
-    // TODO: 1 Helper of SessionRepository.insert, SessionRepository.lockByRefreshHash, SessionRepository.markUsed, SessionRepository.revokeFamily: do the part of the work its name says, as the steps of those methods need it (LLD slice 10).
-  }
+  /** Revokes every session of the family that is not already revoked, with the reason; returns how many changed. */
+  abstract revokeFamily(tenantId: string, familyId: string, reason: string): Promise<number>;
+
+  /** The active sessions of the owner in the tenant, oldest first. */
+  abstract listActive(tenantId: string, ownerId: string): Promise<Session[]>;
+
+  /** Sets the last seen time of an ACTIVE session. */
+  abstract touch(tenantId: string, id: string, lastSeenAt: string): Promise<void>;
+
+  /** Active sessions last seen before `idleCutoff` or past their absolute time at `now`, at most `limit`. */
+  abstract listExpired(tenantId: string, idleCutoff: string, now: string, limit: number): Promise<Session[]>;
 }
