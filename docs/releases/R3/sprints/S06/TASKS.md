@@ -138,12 +138,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-002-BE-01) is built.
   - Completed: 2026-12-27 - 6 placeholders for TC-CUS01-002-S01 to S06 in tests/api/cus01-002-consent.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 30) is built; the structure check passes; red run first in security/task15-placeholders-red.log; gate in test-results/security/task15-security-gate.md
 
-- [ ] Task 16: Build CreateConsentTablesMigration in YYYYMMDDHHmm_create_consent_tables.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-14]
+- [x] Task 16: Build CreateConsentTablesMigration in YYYYMMDDHHmm_create_consent_tables.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-14]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: review or check named on the card (no test code)
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CreateConsentTablesMigration built with 5 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task16-consent-tables-migration-red.log; gate in test-results/security/task16-security-gate.md
 
 - [ ] Task 17: Build ConsentNotice in consent-notice.model.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-09]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
