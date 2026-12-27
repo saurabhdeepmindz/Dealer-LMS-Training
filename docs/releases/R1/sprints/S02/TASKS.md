@@ -61,12 +61,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Security: A02 · AC-SEC-PLT-06 · new (built in this story; no platform class to reuse) · test TC-PLT01-014-S01
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-06), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 7: Build ConfigInvalidException in config-invalid.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-06]
+- [x] Task 7: Build ConfigInvalidException in config-invalid.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-06]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-06 (AC-SEC-PLT-33)
   - Tests first: TC-PLT01-014-S06 · config-invalid.exception.spec.ts
   - Files: backend/libs/core/src/errors/config-invalid.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/config-invalid.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ConfigInvalidException built in libs/core/src/errors/config-invalid.exception.ts with its spec (3 tests green, TC-PLT01-014-S06 unit part); done before Task 2 because SecurityConfig and EnvSchema throw it (decision log); @status built; gate in test-results/security/task7-security-gate.md (Semgrep not run, L-38)
 
 - [ ] Task 8: Build TlsBaseline in edge-tls.tf (write the test first, then the code) (P0)  [ST-PLT01-014-IN-01]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-01 (AC-SEC-PLT-06)
