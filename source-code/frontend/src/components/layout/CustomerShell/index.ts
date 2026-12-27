@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
 export { CustomerShell } from './CustomerShell';
+export type { CustomerShellProps } from './CustomerShell';

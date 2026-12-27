@@ -164,13 +164,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - CustomerHeader built: tenant logo (safe address only) and programme name through OutputEncoder, LanguageSwitch and menu button on the right, back arrow when asked (6 tests green); red run first in jest/task18-customer-header-red.log; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build CustomerShell in CustomerShell.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-15]
+- [x] Task 19: Build CustomerShell in CustomerShell.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-15]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test customer-shell.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/components/layout/CustomerShell/CustomerShell.tsx; spec source-code/frontend/tests/unit/cus01/customer-shell.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/layout/CustomerShell/CustomerShell.tsx
   - HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - CustomerShell built: cx-app frame with CustomerHeader, the body and the idle-notice slot, the tenant look applied as variables, no tenant name in code (5 tests green); red run first in jest/task19-customer-shell-red.log; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build DealerLine in DealerLine.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-03]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
