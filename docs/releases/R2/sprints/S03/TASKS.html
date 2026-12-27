@@ -1,0 +1,802 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>TASKS · Sprint S03 · Release R2 (foundation: platform security classes, part 3: access, tenancy, status, transaction, secrets, sessions, audit)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>TASKS · Sprint S03 · Release R2 (foundation: platform security classes, part 3: access, tenancy, status, transaction, secrets, sessions, audit)</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#us-plt01-001-platform-refuses-callers-without-the-right-and-keeps-every-tenants-records-apart'>US-PLT01-001 · Platform refuses callers without the right, and keeps every tenant&#x27;s records apart</a></li><li><a href='#us-plt01-005-platform-lets-an-item-change-status-only-by-an-allowed-step-once-and-keeps-a-threat-note-for-each-sensitive-flow'>US-PLT01-005 · Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow</a></li><li><a href='#us-plt01-006-platform-keeps-a-multi-step-action-all-or-nothing-and-releases-side-effects-only-after-commit'>US-PLT01-006 · Platform keeps a multi-step action all-or-nothing and releases side effects only after commit</a></li><li><a href='#us-plt01-008-platform-stores-secrets-as-salted-hashes-and-makes-every-token-from-a-secure-random-source'>US-PLT01-008 · Platform stores secrets as salted hashes and makes every token from a secure random source</a></li><li><a href='#us-plt01-010-platform-ends-sessions-on-time-rotates-refresh-values-and-ends-every-session-in-one-shared-way'>US-PLT01-010 · Platform ends sessions on time, rotates refresh values and ends every session in one shared way</a></li><li><a href='#us-plt01-012-platform-writes-a-tamper-evident-audit-entry-for-each-sign-in-refusal-administrator-action-and-privilege-change'>US-PLT01-012 · Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change</a></li><li><a href='#continued-us-plt01-001'>Continued: US-PLT01-001</a></li><li><a href='#continued-us-plt01-010'>Continued: US-PLT01-010</a></li><li><a href='#continued-us-plt01-012'>Continued: US-PLT01-012</a></li><li><a href='#regression-and-close'>Regression and close</a></li></ul></nav><div class='wrap'><h1 id="tasks-sprint-s03-release-r2-foundation-platform-security-classes-part-3-access-tenancy-status-transaction-secrets-sessions-audit">TASKS · Sprint S03 · Release R2 (foundation: platform security classes, part 3: access, tenancy, status, transaction, secrets, sessions, audit)</h1>
+<p>Made by <code>/prd</code> (skill prd-from-lld) from the sub-task documents of US-PLT01-001, 005, 006, 008, 010 and 012. These six stories need cards of each other (the owner accepted a long sprint), so the cards are in one <strong>build order across the stories</strong>, not story by story: a card comes after every card it calls, and the closing card of each story (the one that makes its <code>S</code> tests real) comes after all other cards of its story. The first task of each story writes the placeholders of its security tests and is placed just before the story's first card. Test tasks come first inside each sub-task. Dates: to be set at sprint planning. No code is written by this file.</p>
+<p>Results go to <code>docs/releases/R2/sprints/S03/test-results/</code> (<code>jest/</code> holds the Vitest unit and API results of the back end, <code>security/</code> the <code>S</code> tests and the security gate notes, <code>regression/</code> the baseline and closing runs). S03 does not close release R2 (S04 does), so there is no release gate task here.</p>
+<ul>
+<li>[ ] Task 0: Baseline: run every test of the earlier sprints (S01 and S02: 502 tests in 59 files, of which 25 are security <code>S</code> tests; <code>npm test</code> and <code>npm run test:e2e</code> in <code>source-code/backend</code>, plus <code>npm run lint:structure</code>) and save the run to <code>test-results/regression/&lt;date&gt;_baseline/</code> (P0)  [BASELINE]</li>
+<li>Story / criterion: none (regression)</li>
+<li>Tests first: none; tests carried forward: 502 of S01 and S02 (25 <code>S</code> tests: TC-PLT01-011-S01 to S04, 013-S01 to S03, 007-S01 and S02, 014-S01 to S06, 016-S01 to S03, 015-S01 to S07)</li>
+<li>Files: none</li>
+<li>Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: <code>/prd</code> copied the pseudo-code <code>tests/api/route-inventory.spec.ts</code> (card ST-PLT01-001-BE-16), which has no test suite yet and so fails as a suite; it is excluded from the baseline run by name and the exclusion is recorded in the DECISIONS-LOG.</li>
+</ul>
+<h2 id="us-plt01-001-platform-refuses-callers-without-the-right-and-keeps-every-tenants-records-apart">US-PLT01-001 · Platform refuses callers without the right, and keeps every tenant's records apart</h2>
+<p>(First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)</p>
+<ul>
+<li>[ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-001-S01, TC-PLT01-001-S02, TC-PLT01-001-S03, TC-PLT01-001-S04, TC-PLT01-001-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-001-BE-18, step 0]</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01, AC-US-PLT01-001-02, AC-US-PLT01-001-03, AC-US-PLT01-001-04, AC-US-PLT01-001-05</li>
+<li>Tests first: TC-PLT01-001-S01, TC-PLT01-001-S02, TC-PLT01-001-S03, TC-PLT01-001-S04, TC-PLT01-001-S05 (placeholders)</li>
+<li>Files: <code>source-code/backend/tests/api/plt01-001-access-and-tenancy.security.spec.ts</code></li>
+<li>Pseudo-code: none (test placeholders)</li>
+<li>
+<p>Acceptance: one placeholder per <code>S</code> test exists, runs and fails for the reason "not built"; results saved in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 2: Build PublicRouteList in public-route-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)</li>
+<li>Tests first: TC-PLT01-001-S01; unit test public-route-list.service.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/services/public-route-list.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/public-route-list.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 3: Build PublicRoutes in public-routes.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-03]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)</li>
+<li>Tests first: TC-PLT01-001-S01; unit test public-routes.spec.ts beside the class</li>
+<li>Files: backend/config/public-routes.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/config/public-routes.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 4: Build PermissionResolver in permission-resolver.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-04]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03, AC-US-PLT01-001-05 (AC-SEC-PLT-03, AC-SEC-PLT-05)</li>
+<li>Tests first: TC-PLT01-001-S03, TC-PLT01-001-S05; unit test permission-resolver.service.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/services/permission-resolver.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/permission-resolver.service.ts</li>
+<li>Security: A01 · AC-SEC-PLT-05 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S05</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-05), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 5: Build RequirePermission in require-permission.decorator.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-06]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)</li>
+<li>Tests first: TC-PLT01-001-S03; unit test require-permission.decorator.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/decorators/require-permission.decorator.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/decorators/require-permission.decorator.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 6: Build PermissionChangeRecorder in permission-change-recorder.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-07]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-05 (AC-SEC-PLT-05)</li>
+<li>Tests first: TC-PLT01-001-S05; unit test permission-change-recorder.service.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/services/permission-change-recorder.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/permission-change-recorder.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 7: Build TenantContextInterceptor in tenant-context.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-08]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)</li>
+<li>Tests first: TC-PLT01-001-S02; unit test tenant-context.interceptor.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/interceptors/tenant-context.interceptor.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/interceptors/tenant-context.interceptor.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 8: Build TenantContext in tenant-context.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-09]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)</li>
+<li>Tests first: TC-PLT01-001-S02; unit test tenant-context.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/tenant-context.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/tenant-context.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 9: Build BaseModel in base.model.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-10]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)</li>
+<li>Tests first: TC-PLT01-001-S02; unit test base.model.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/models/base.model.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/models/base.model.ts</li>
+<li>Security: A01 · AC-SEC-PLT-02 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S02</li>
+<li>Depends on: ST-PLT01-001-BE-09 (TenantContext.requireTenant)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-02), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 10: Build RlsSession in rls-session.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-11]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)</li>
+<li>Tests first: TC-PLT01-001-S02; unit test rls-session.service.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/services/rls-session.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/services/rls-session.service.ts</li>
+<li>Depends on: ST-PLT01-001-BE-09 (TenantContext.current)</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 11: Build TenantPolicyBuilder in tenant-policy.util.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-12]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)</li>
+<li>Tests first: TC-PLT01-001-S02; unit test tenant-policy.util.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/utils/tenant-policy.util.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/utils/tenant-policy.util.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 12: Build RolePermissionReaderPort in role-permission-reader.port.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-13]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)</li>
+<li>Tests first: TC-PLT01-001-S03; unit test role-permission-reader.port.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/ports/role-permission-reader.port.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/ports/role-permission-reader.port.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 13: Build InMemoryRolePermissionReader in role-permission-reader.fakes.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-14]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)</li>
+<li>Tests first: TC-PLT01-001-S03; evidence is the pipeline or configuration check named in the story test plan, saved as a report</li>
+<li>Files: backend/libs/security/src/ports/role-permission-reader.fakes.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/ports/role-permission-reader.fakes.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 14: Build AccessDeniedException in access-denied.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-15]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)</li>
+<li>Tests first: TC-PLT01-001-S01; unit test access-denied.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/errors/access-denied.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/errors/access-denied.exception.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 15: Build RouteInventory in route-inventory.spec.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-16]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)</li>
+<li>Tests first: TC-PLT01-001-S01; evidence is the pipeline or configuration check named in the story test plan, saved as a report</li>
+<li>Files: backend/tests/api/route-inventory.spec.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/tests/api/route-inventory.spec.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 16: Build RbacMatrix in rbac-matrix.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-17]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)</li>
+<li>Tests first: TC-PLT01-001-S03; unit test rbac-matrix.spec.ts beside the class</li>
+<li>Files: backend/tests/rbac/rbac-matrix.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/tests/rbac/rbac-matrix.ts</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="us-plt01-005-platform-lets-an-item-change-status-only-by-an-allowed-step-once-and-keeps-a-threat-note-for-each-sensitive-flow">US-PLT01-005 · Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow</h2>
+<p>(First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)</p>
+<ul>
+<li>[ ] Task 17: Write the placeholder of each security test of the story (TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-005-IN-02, step 0]</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01, AC-US-PLT01-005-02, AC-US-PLT01-005-03</li>
+<li>Tests first: TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03 (placeholders)</li>
+<li>Files: <code>source-code/backend/tests/api/plt01-005-status-and-repeat.security.spec.ts</code></li>
+<li>Pseudo-code: none (test placeholders)</li>
+<li>
+<p>Acceptance: one placeholder per <code>S</code> test exists, runs and fails for the reason "not built"; results saved in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 18: Build StatusTransitionPolicy in status-transition.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)</li>
+<li>Tests first: TC-PLT01-005-S01; unit test status-transition.policy.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/policies/status-transition.policy.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/policies/status-transition.policy.ts</li>
+<li>Security: A04 · AC-SEC-PLT-20 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S01</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-20), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 19: Build TransitionTable in transition-table.interface.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)</li>
+<li>Tests first: TC-PLT01-005-S01; unit test transition-table.interface.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/interfaces/transition-table.interface.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/interfaces/transition-table.interface.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 20: Build IdempotencyRecordRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-04]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)</li>
+<li>Tests first: TC-PLT01-005-S02; unit test contract.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/repositories/idempotency-record/contract.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/repositories/idempotency-record/contract.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 21: Build IdempotencyInterceptor in idempotency.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-03]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)</li>
+<li>Tests first: TC-PLT01-005-S02; unit test idempotency.interceptor.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/interceptors/idempotency.interceptor.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/interceptors/idempotency.interceptor.ts</li>
+<li>Security: A04 · AC-SEC-PLT-21 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S02</li>
+<li>Depends on: ST-PLT01-005-BE-04 (IdempotencyRecordRepository.find); ST-PLT01-005-BE-04 (IdempotencyRecordRepository.save)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-21), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 22: Build IdempotencyRecord in idempotency-record.model.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-05]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)</li>
+<li>Tests first: TC-PLT01-005-S02; unit test idempotency-record.model.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/models/idempotency-record.model.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/models/idempotency-record.model.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 23: Build IllegalTransitionException in illegal-transition.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-06]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)</li>
+<li>Tests first: TC-PLT01-005-S01; unit test illegal-transition.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/errors/illegal-transition.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/illegal-transition.exception.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 24: Build CreateIdempotencyRecordMigration in YYYYMMDDHHmm_create_idempotency_record.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-07]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)</li>
+<li>Tests first: TC-PLT01-005-S02; unit test YYYYMMDDHHmm_create_idempotency_record.spec.ts beside the class</li>
+<li>Files: backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts</li>
+<li>Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 25: Build ThreatNoteTemplate in THREAT-NOTE-TEMPLATE.md (write the test first, then the code) (P0)  [ST-PLT01-005-IN-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-03 (AC-SEC-PLT-23)</li>
+<li>Tests first: TC-PLT01-005-S03; evidence is the pipeline or configuration check named in the story test plan, saved as a report</li>
+<li>Files: docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md</li>
+<li>Security: A04 · AC-SEC-PLT-23 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-005-S03</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-23), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 26: Build ThreatNoteCheck in check-threat-notes.cjs (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-005-IN-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-005 / AC-US-PLT01-005-03 (AC-SEC-PLT-23)</li>
+<li>Tests first: TC-PLT01-005-S03; evidence is the pipeline or configuration check named in the story test plan, saved as a report; this card also writes the placeholders of all security tests of the story first</li>
+<li>Files: scripts/security-gates/check-threat-notes.cjs</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/check-threat-notes.cjs</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="us-plt01-006-platform-keeps-a-multi-step-action-all-or-nothing-and-releases-side-effects-only-after-commit">US-PLT01-006 · Platform keeps a multi-step action all-or-nothing and releases side effects only after commit</h2>
+<p>(First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)</p>
+<ul>
+<li>[ ] Task 27: Write the placeholder of each security test of the story (TC-PLT01-006-S01, TC-PLT01-006-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-006-BE-08, step 0]</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01, AC-US-PLT01-006-02</li>
+<li>Tests first: TC-PLT01-006-S01, TC-PLT01-006-S02 (placeholders)</li>
+<li>Files: <code>source-code/backend/tests/api/plt01-006-all-or-nothing.security.spec.ts</code></li>
+<li>Pseudo-code: none (test placeholders)</li>
+<li>
+<p>Acceptance: one placeholder per <code>S</code> test exists, runs and fails for the reason "not built"; results saved in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 28: Build TransactionHelper in transaction-helper.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01, AC-US-PLT01-006-02 (AC-SEC-PLT-25, AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S01, TC-PLT01-006-S02; unit test transaction-helper.service.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/services/transaction-helper.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/services/transaction-helper.service.ts</li>
+<li>Security: A04 · AC-SEC-PLT-25 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-006-S01</li>
+<li>Security: A04 · AC-SEC-PLT-26 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-006-S02</li>
+<li>Depends on: ST-PLT01-001-BE-11 (RlsSession.bind)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-25; S test of AC-SEC-PLT-26), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 29: Build OutboxWriter in outbox-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S02; unit test outbox-writer.service.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/services/outbox-writer.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/services/outbox-writer.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 30: Build OutboxEntry in outbox-entry.model.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-03]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S02; unit test outbox-entry.model.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/models/outbox-entry.model.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/models/outbox-entry.model.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 31: Build OutboxEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-04]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S02; unit test contract.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/repositories/outbox-entry/contract.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/repositories/outbox-entry/contract.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 32: Build OutboxDispatcher in outbox-dispatcher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-05]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S02; unit test outbox-dispatcher.service.spec.ts beside the class</li>
+<li>Files: backend/libs/messaging/src/services/outbox-dispatcher.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/messaging/src/services/outbox-dispatcher.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 33: Build OutboxProcessor in outbox.processor.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-06]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S02; unit test outbox.processor.spec.ts beside the class</li>
+<li>Files: backend/apps/background-worker/src/processors/outbox.processor.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/background-worker/src/processors/outbox.processor.ts</li>
+<li>Depends on: ST-PLT01-006-BE-04 (OutboxEntryRepository.claimBatch); ST-PLT01-006-BE-05 (OutboxDispatcher.dispatch); ST-PLT01-016-BE-04 (RetryPolicy.nextDelay)</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 34: Build ActionFailedException in action-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-07]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01 (AC-SEC-PLT-25)</li>
+<li>Tests first: TC-PLT01-006-S01; unit test action-failed.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/database/src/errors/action-failed.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/errors/action-failed.exception.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 35: Build CreateOutboxEntryMigration in YYYYMMDDHHmm_create_outbox_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-006-BE-08]</p>
+</li>
+<li>Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)</li>
+<li>Tests first: TC-PLT01-006-S02; unit test YYYYMMDDHHmm_create_outbox_entry.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first</li>
+<li>Files: backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts</li>
+<li>Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-006-S01, TC-PLT01-006-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="us-plt01-008-platform-stores-secrets-as-salted-hashes-and-makes-every-token-from-a-secure-random-source">US-PLT01-008 · Platform stores secrets as salted hashes and makes every token from a secure random source</h2>
+<p>(First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)</p>
+<ul>
+<li>[ ] Task 36: Write the placeholder of each security test of the story (TC-PLT01-008-S01, TC-PLT01-008-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-008-IN-01, step 0]</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01, AC-US-PLT01-008-02</li>
+<li>Tests first: TC-PLT01-008-S01, TC-PLT01-008-S02 (placeholders)</li>
+<li>Files: <code>source-code/backend/tests/api/plt01-008-secrets-and-tokens.security.spec.ts</code></li>
+<li>Pseudo-code: none (test placeholders)</li>
+<li>
+<p>Acceptance: one placeholder per <code>S</code> test exists, runs and fails for the reason "not built"; results saved in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 37: Build SecureRandom in secure-random.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-02 (AC-SEC-PLT-12)</li>
+<li>Tests first: TC-PLT01-008-S02; unit test secure-random.service.spec.ts beside the class</li>
+<li>Files: backend/libs/common/src/services/secure-random.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/secure-random.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 38: Build PasswordHasher in password-hasher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test password-hasher.service.spec.ts beside the class</li>
+<li>Files: backend/libs/common/src/services/password-hasher.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/password-hasher.service.ts</li>
+<li>Security: A02 · AC-SEC-PLT-08 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-008-S01</li>
+<li>Depends on: ST-PLT01-008-BE-01 (SecureRandom.bytes)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-08), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 39: Build KeyServicePort in key-service.port.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-04]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test key-service.port.spec.ts beside the class</li>
+<li>Files: backend/libs/infrastructure/src/ports/key-service.port.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/ports/key-service.port.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 40: Build TokenFactory in token-factory.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-03]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01, AC-US-PLT01-008-02 (AC-SEC-PLT-08, AC-SEC-PLT-12)</li>
+<li>Tests first: TC-PLT01-008-S01, TC-PLT01-008-S02; unit test token-factory.service.spec.ts beside the class</li>
+<li>Files: backend/libs/common/src/services/token-factory.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/token-factory.service.ts</li>
+<li>Security: A02 · AC-SEC-PLT-12 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-008-S02</li>
+<li>Depends on: ST-PLT01-008-BE-01 (SecureRandom.token); ST-PLT01-008-BE-04 (KeyServicePort.getKey)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-12), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 41: Build KmsKeyServiceAdapter in kms-key-service.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-05]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test kms-key-service.adapter.spec.ts beside the class</li>
+<li>Files: backend/libs/infrastructure/src/adapters/kms-key-service.adapter.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/adapters/kms-key-service.adapter.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 42: Build Credential in credential.model.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-06]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test credential.model.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/models/credential.model.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/models/credential.model.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 43: Build CredentialRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-07]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test contract.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/repositories/credential/contract.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/credential/contract.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 44: Build HashingFailedException in hashing-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-08]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test hashing-failed.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/common/src/errors/hashing-failed.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/errors/hashing-failed.exception.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 45: Build CreateCredentialMigration in YYYYMMDDHHmm_create_credential.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-09]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)</li>
+<li>Tests first: TC-PLT01-008-S01; unit test YYYYMMDDHHmm_create_credential.spec.ts beside the class</li>
+<li>Files: backend/migrations/YYYYMMDDHHmm_create_credential.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_credential.ts</li>
+<li>Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 46: Build SemgrepRandomRules in random-rules.yml (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-008-IN-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-008 / AC-US-PLT01-008-02 (AC-SEC-PLT-12)</li>
+<li>Tests first: TC-PLT01-008-S02; evidence is the pipeline or configuration check named in the story test plan, saved as a report; this card also writes the placeholders of all security tests of the story first</li>
+<li>Files: infra/semgrep/random-rules.yml</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/random-rules.yml</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-008-S01, TC-PLT01-008-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="us-plt01-010-platform-ends-sessions-on-time-rotates-refresh-values-and-ends-every-session-in-one-shared-way">US-PLT01-010 · Platform ends sessions on time, rotates refresh values and ends every session in one shared way</h2>
+<p>(First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)</p>
+<ul>
+<li>[ ] Task 47: Write the placeholder of each security test of the story (TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-010-BE-12, step 0]</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-02, AC-US-PLT01-010-03, AC-US-PLT01-010-04</li>
+<li>Tests first: TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04 (placeholders)</li>
+<li>Files: <code>source-code/backend/tests/api/plt01-010-sessions.security.spec.ts</code></li>
+<li>Pseudo-code: none (test placeholders)</li>
+<li>
+<p>Acceptance: one placeholder per <code>S</code> test exists, runs and fails for the reason "not built"; results saved in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 48: Build AccessTokenService in access-token.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)</li>
+<li>Tests first: TC-PLT01-010-S01; unit test access-token.service.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/services/access-token.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/access-token.service.ts</li>
+<li>Security: A07 · AC-SEC-PLT-41 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S01</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-41), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 49: Build SessionService in session.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-02 (AC-SEC-PLT-41, AC-SEC-PLT-43)</li>
+<li>Tests first: TC-PLT01-010-S01, TC-PLT01-010-S02; unit test session.service.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/services/session.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/session.service.ts</li>
+<li>Security: A07 · AC-SEC-PLT-43 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S02</li>
+<li>Depends on: ST-PLT01-014-BE-01 (SecurityConfig.session)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-43), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 50: Build SessionRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-04]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03, AC-US-PLT01-010-04 (AC-SEC-PLT-46, AC-SEC-PLT-47)</li>
+<li>Tests first: TC-PLT01-010-S03, TC-PLT01-010-S04; unit test contract.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/repositories/session/contract.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/repositories/session/contract.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 51: Build Session in session.model.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-05]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)</li>
+<li>Tests first: TC-PLT01-010-S01; unit test session.model.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/models/session.model.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/models/session.model.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 52: Build SessionCookieWriter in session-cookie.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-07]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-02 (AC-SEC-PLT-43)</li>
+<li>Tests first: TC-PLT01-010-S02; unit test session-cookie.service.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/services/session-cookie.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/session-cookie.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 53: Build SessionGuard in session.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-08]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)</li>
+<li>Tests first: TC-PLT01-010-S01; unit test session.guard.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/guards/session.guard.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/session.guard.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 54: Build SessionCleanup in session-cleanup.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-09]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-04 (AC-SEC-PLT-41, AC-SEC-PLT-47)</li>
+<li>Tests first: TC-PLT01-010-S01, TC-PLT01-010-S04; unit test session-cleanup.service.spec.ts beside the class</li>
+<li>Files: backend/apps/scheduler-job/src/services/session-cleanup.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/scheduler-job/src/services/session-cleanup.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 55: Build SessionExpiredException in session-expired.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-10]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)</li>
+<li>Tests first: TC-PLT01-010-S01; unit test session-expired.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/errors/session-expired.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/errors/session-expired.exception.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 56: Build RefreshReuseException in refresh-reuse.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-11]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03 (AC-SEC-PLT-46)</li>
+<li>Tests first: TC-PLT01-010-S03; unit test refresh-reuse.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/errors/refresh-reuse.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/errors/refresh-reuse.exception.ts</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="us-plt01-012-platform-writes-a-tamper-evident-audit-entry-for-each-sign-in-refusal-administrator-action-and-privilege-change">US-PLT01-012 · Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change</h2>
+<p>(First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)</p>
+<ul>
+<li>[ ] Task 57: Write the placeholder of each security test of the story (TC-PLT01-012-S01, TC-PLT01-012-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-012-BE-10, step 0]</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01, AC-US-PLT01-012-02</li>
+<li>Tests first: TC-PLT01-012-S01, TC-PLT01-012-S02 (placeholders)</li>
+<li>Files: <code>source-code/backend/tests/api/plt01-012-audit-trail.security.spec.ts</code></li>
+<li>Pseudo-code: none (test placeholders)</li>
+<li>
+<p>Acceptance: one placeholder per <code>S</code> test exists, runs and fails for the reason "not built"; results saved in <code>test-results/security/</code>.</p>
+</li>
+<li>
+<p>[ ] Task 58: Build AuditContextBuilder in audit-context-builder.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-02]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S02; unit test audit-context-builder.service.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/services/audit-context-builder.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/services/audit-context-builder.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 59: Build AuditInterceptor in audit.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-03]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S02; unit test audit.interceptor.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/interceptors/audit.interceptor.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/interceptors/audit.interceptor.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 60: Build AuditChainHasher in audit-chain-hasher.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-04]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)</li>
+<li>Tests first: TC-PLT01-012-S01; unit test audit-chain-hasher.service.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/services/audit-chain-hasher.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/services/audit-chain-hasher.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 61: Build AuditEntry in audit-entry.model.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-06]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S02; unit test audit-entry.model.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/models/audit-entry.model.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/models/audit-entry.model.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 62: Build AuditEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-07]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01, AC-US-PLT01-012-02 (AC-SEC-PLT-50, AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S01, TC-PLT01-012-S02; unit test contract.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/repositories/audit-entry/contract.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/repositories/audit-entry/contract.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 63: Build AuditWriter in audit-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-01]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S02; unit test audit-writer.service.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/services/audit-writer.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/services/audit-writer.service.ts</li>
+<li>Security: A09 · AC-SEC-PLT-55 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-012-S02</li>
+<li>Depends on: ST-PLT01-012-BE-02 (AuditContextBuilder.fromRequest); ST-PLT01-012-BE-04 (AuditChainHasher.link); ST-PLT01-012-BE-07 (AuditEntryRepository.append); ST-PLT01-011-BE-02 (LogMasker.mask)</li>
+<li>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-55), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="continued-us-plt01-001">Continued: US-PLT01-001</h2>
+<ul>
+<li>[ ] Task 64: Build RouteGuard in route.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-01]</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01, AC-US-PLT01-001-03 (AC-SEC-PLT-01, AC-SEC-PLT-03)</li>
+<li>Tests first: TC-PLT01-001-S01, TC-PLT01-001-S03; unit test route.guard.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/guards/route.guard.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/route.guard.ts</li>
+<li>Security: A01 · AC-SEC-PLT-01 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S01</li>
+<li>Security: A01 · AC-SEC-PLT-03 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S03</li>
+<li>Depends on: ST-PLT01-010-BE-01 (AccessTokenService.verify); ST-PLT01-001-BE-04 (PermissionResolver.resolve); ST-PLT01-007-BE-04 (FailClosedRunner.run); ST-PLT01-012-BE-01 (AuditWriter.recordRefusal); ST-PLT01-001-BE-02 (PublicRouteList.isPublic)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-01; S test of AC-SEC-PLT-03), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 65: Build HolderPolicy in holder.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-05]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-04 (AC-SEC-PLT-04)</li>
+<li>Tests first: TC-PLT01-001-S04; unit test holder.policy.spec.ts beside the class</li>
+<li>Files: backend/libs/security/src/policies/holder.policy.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/policies/holder.policy.ts</li>
+<li>Security: A01 · AC-SEC-PLT-04 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-001-S04</li>
+<li>Depends on: ST-PLT01-012-BE-01 (AuditWriter.recordRefusal); ST-PLT01-005-BE-01 (StatusTransitionPolicy.assertAllowed)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-04), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 66: Build TenancyProbe in tenancy-probe.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-001-BE-18]</p>
+</li>
+<li>Story / criterion: US-PLT01-001 / AC-US-PLT01-001-02 (AC-SEC-PLT-02)</li>
+<li>Tests first: TC-PLT01-001-S02; unit test tenancy-probe.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first</li>
+<li>Files: backend/tests/tenancy/tenancy-probe.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/tests/tenancy/tenancy-probe.ts</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-001-S01, TC-PLT01-001-S02, TC-PLT01-001-S03, TC-PLT01-001-S04, TC-PLT01-001-S05) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="continued-us-plt01-010">Continued: US-PLT01-010</h2>
+<ul>
+<li>[ ] Task 67: Build SessionEnd in session-end.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-06]</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-04 (AC-SEC-PLT-47)</li>
+<li>Tests first: TC-PLT01-010-S04; unit test session-end.service.spec.ts beside the class</li>
+<li>Files: backend/libs/core/src/services/session-end.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/session-end.service.ts</li>
+<li>Security: A07 · AC-SEC-PLT-47 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S04</li>
+<li>Depends on: ST-PLT01-010-BE-04 (SessionRepository.revokeFamily); ST-PLT01-012-BE-01 (AuditWriter.record); ST-PLT01-006-BE-01 (TransactionHelper.run)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-47), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 68: Build RefreshRotation in refresh-rotation.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-03]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03 (AC-SEC-PLT-46)</li>
+<li>Tests first: TC-PLT01-010-S03; unit test refresh-rotation.service.spec.ts beside the class</li>
+<li>Files: backend/libs/identity/src/services/refresh-rotation.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/refresh-rotation.service.ts</li>
+<li>Security: A07 · AC-SEC-PLT-46 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S03</li>
+<li>Depends on: ST-PLT01-010-BE-04 (SessionRepository.lockByRefreshHash); ST-PLT01-008-BE-03 (TokenFactory.create); ST-PLT01-010-BE-01 (AccessTokenService.issue); ST-PLT01-010-BE-06 (SessionEnd.end)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-46), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 69: Build CreateSessionMigration in YYYYMMDDHHmm_create_session.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-010-BE-12]</p>
+</li>
+<li>Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-03 (AC-SEC-PLT-41, AC-SEC-PLT-46)</li>
+<li>Tests first: TC-PLT01-010-S01, TC-PLT01-010-S03; unit test YYYYMMDDHHmm_create_session.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first</li>
+<li>Files: backend/migrations/YYYYMMDDHHmm_create_session.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_session.ts</li>
+<li>Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="continued-us-plt01-012">Continued: US-PLT01-012</h2>
+<ul>
+<li>[ ] Task 70: Build AuditWriteFailedException in audit-write-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-08]</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-02 (AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S02; unit test audit-write-failed.exception.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/errors/audit-write-failed.exception.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/errors/audit-write-failed.exception.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 71: Build AuditChainCheck in audit-chain-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-09]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)</li>
+<li>Tests first: TC-PLT01-012-S01; unit test audit-chain-check.service.spec.ts beside the class</li>
+<li>Files: backend/apps/scheduler-job/src/services/audit-chain-check.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/scheduler-job/src/services/audit-chain-check.service.ts</li>
+<li>
+<p>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 72: Build AuditChainVerifier in audit-chain-verifier.service.ts (write the test first, then the code) (P0)  [ST-PLT01-012-BE-05]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01 (AC-SEC-PLT-50)</li>
+<li>Tests first: TC-PLT01-012-S01; unit test audit-chain-verifier.service.spec.ts beside the class</li>
+<li>Files: backend/libs/audit/src/services/audit-chain-verifier.service.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/audit/src/services/audit-chain-verifier.service.ts</li>
+<li>Security: A08 · AC-SEC-PLT-50 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-012-S01</li>
+<li>Depends on: ST-PLT01-012-BE-07 (AuditEntryRepository.range); ST-PLT01-012-BE-04 (AuditChainHasher.link); ST-PLT01-012-BE-09 (AuditChainCheck.run)</li>
+<li>
+<p>Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-50), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</p>
+</li>
+<li>
+<p>[ ] Task 73: Build CreateAuditEntryMigration in YYYYMMDDHHmm_create_audit_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-012-BE-10]</p>
+</li>
+<li>Story / criterion: US-PLT01-012 / AC-US-PLT01-012-01, AC-US-PLT01-012-02 (AC-SEC-PLT-50, AC-SEC-PLT-55)</li>
+<li>Tests first: TC-PLT01-012-S01, TC-PLT01-012-S02; unit test YYYYMMDDHHmm_create_audit_entry.spec.ts beside the class; this card also writes the placeholders of all security tests of the story first</li>
+<li>Files: backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts</li>
+<li>Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts</li>
+<li>Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)</li>
+<li>Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-012-S01, TC-PLT01-012-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to <code>test-results/</code>; security gate of <code>/dev</code> run (security tests, control check, scan, secrets, findings).</li>
+</ul>
+<h2 id="regression-and-close">Regression and close</h2>
+<ul>
+<li>[ ] Task 74: Regression and close: re-run the baseline set plus the new tests (all <code>S</code> tests of the six stories included), save to <code>test-results/regression/&lt;date&gt;_closing/</code>, compare with the baseline, and write <code>test-results/summary.md</code> (P0)  [CLOSE]</li>
+<li>Story / criterion: all stories of the sprint</li>
+<li>Tests first: none; the run is the test</li>
+<li>Files: <code>docs/releases/R2/sprints/S03/test-results/summary.md</code></li>
+<li>Acceptance: every baseline test case (the 502 of S01 and S02) still passes, none newly skipped, every new test passes (a skip must name the later story that owns it); the six stories show their <code>S</code> results (5 + 3 + 2 + 2 + 4 + 2 = 18); <code>INDEX.md</code> of module PLT is updated with the figures.</li>
+</ul></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
