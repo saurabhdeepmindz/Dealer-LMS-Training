@@ -69,3 +69,5 @@ export { ConsentNoticeRepository, DatabaseConsentNoticeRepository, InMemoryConse
 export { ConsentRecordRepository, DatabaseConsentRecordRepository, InMemoryConsentRecordRepository } from './repositories/consent-record/index.js';
 export type { ConsentOwner } from './repositories/consent-record/index.js';
 export { NoticeTextCleaner } from './services/notice-text-cleaner.service.js';
+export { ConsentService } from './services/consent.service.js';
+export type { ConsentServiceDeps, ConsentState, NoticeView, RecordInput, WithdrawInput } from './services/consent.service.js';
