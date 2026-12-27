@@ -423,12 +423,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 (First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)
 
-- [ ] Task 47: Write the placeholder of each security test of the story (TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-010-BE-12, step 0]
+- [x] Task 47: Write the placeholder of each security test of the story (TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-010-BE-12, step 0]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-02, AC-US-PLT01-010-03, AC-US-PLT01-010-04
   - Tests first: TC-PLT01-010-S01, TC-PLT01-010-S02, TC-PLT01-010-S03, TC-PLT01-010-S04 (placeholders)
   - Files: `source-code/backend/tests/api/plt01-010-sessions.security.spec.ts`
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-010-sessions.security.spec.ts; all fail with 'not built' (red); log in test-results/security/task47-placeholders-red.log
 
 - [ ] Task 48: Build AccessTokenService in access-token.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-01]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)
