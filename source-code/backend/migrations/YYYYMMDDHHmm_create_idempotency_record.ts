@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-005-BE-07
  * @story   US-PLT01-005
  * @contract none
@@ -16,7 +16,8 @@
  * CreateIdempotencyRecordMigration: up, down. Status steps, repeated actions and threat notes. In plain words: Creates the database table for idempotency record (up) and removes it again (down).
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { TenantPolicyBuilder } from '@libs/database';
+import type { StatementRunner } from '@libs/database';
 
 /**
  * CreateIdempotencyRecordMigration: up, down. Status steps, repeated actions and threat notes.
@@ -30,32 +31,29 @@
  * @dependencies TenantPolicyBuilder.apply
  */
 export class CreateIdempotencyRecordMigration {
-  /**
-   * CreateIdempotencyRecordMigration.up: up of CreateIdempotencyRecordMigration.
-   * In plain words: up of CreateIdempotencyRecordMigration.
-   *
-   * @story    US-PLT01-005
-   * @subtask  ST-PLT01-005-BE-07
-   * @contract none
-   * @ac       AC-US-PLT01-005-02
-   * @dependencies TenantPolicyBuilder.apply
-   */
-  up(): unknown {
-    // TODO: 1 Create table idempotency_record (owner libs/core): id, tenant_id, key, route, caller_id, result_status, result_body_ref, created_at. Rule: Unique on tenant, caller, route, key; purged after 24 hours
-    // TODO: 2 Add the tenant row-level policy with TenantPolicyBuilder.apply for idempotency_record when it has a tenant column.
-    // TODO: 3 Make AC-SEC-PLT-21 true: Given an action sent twice (double click, retry, replay), when the second arrives, then it has no second effect.
+  /** Creates the table (unique on tenant, caller, route and key), the index for the purge, and the tenant row-level policy. */
+  async up(db: StatementRunner): Promise<void> {
+    await db.raw(`CREATE TABLE idempotency_record (
+  id uuid PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  "key" varchar(128) NOT NULL,
+  route varchar(512) NOT NULL,
+  caller_id uuid NOT NULL,
+  result_status smallint NOT NULL,
+  result_body_ref varchar(256) NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (tenant_id, caller_id, route, "key")
+)`);
+    await db.raw('CREATE INDEX idempotency_record_created_at ON idempotency_record (created_at)');
+    await TenantPolicyBuilder.apply(db, 'idempotency_record');
   }
 
-  /**
-   * CreateIdempotencyRecordMigration.down: down of CreateIdempotencyRecordMigration.
-   * In plain words: down of CreateIdempotencyRecordMigration.
-   *
-   * @story    US-PLT01-005
-   * @subtask  ST-PLT01-005-BE-07
-   * @contract none
-   * @ac       AC-US-PLT01-005-02
-   */
-  down(): unknown {
-    // TODO: 1 Drop table idempotency_record (the reverse of up, in the reverse order).
+  /** The reverse of up, in the reverse order. */
+  async down(db: StatementRunner): Promise<void> {
+    await TenantPolicyBuilder.remove(db, 'idempotency_record');
+    await db.raw('DROP TABLE IF EXISTS idempotency_record');
   }
 }
+
+export const up = (db: StatementRunner): Promise<void> => new CreateIdempotencyRecordMigration().up(db);
+export const down = (db: StatementRunner): Promise<void> => new CreateIdempotencyRecordMigration().down(db);

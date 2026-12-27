@@ -212,13 +212,14 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - IllegalTransitionException built in libs/core/src/errors/illegal-transition.exception.ts with its spec (3 tests green, TC-PLT01-005-S01 unit part); taken before Task 18 (the policy throws it); @status built; gate in test-results/security/task23-security-gate.md
 
-- [ ] Task 24: Build CreateIdempotencyRecordMigration in YYYYMMDDHHmm_create_idempotency_record.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-07]
+- [x] Task 24: Build CreateIdempotencyRecordMigration in YYYYMMDDHHmm_create_idempotency_record.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-07]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-02 (AC-SEC-PLT-21)
   - Tests first: TC-PLT01-005-S02; unit test YYYYMMDDHHmm_create_idempotency_record.spec.ts beside the class
   - Files: backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts
   - Depends on: ST-PLT01-001-BE-12 (TenantPolicyBuilder.apply)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CreateIdempotencyRecordMigration built in migrations/YYYYMMDDHHmm_create_idempotency_record.ts with its spec (6 tests green, TC-PLT01-005-S02 unit part); the file keeps the name the LLD gives (see DECISIONS-LOG); SQL is read as text, no database was run; @status built; gate in test-results/security/task24-security-gate.md
 
 - [ ] Task 25: Build ThreatNoteTemplate in THREAT-NOTE-TEMPLATE.md (write the test first, then the code) (P0)  [ST-PLT01-005-IN-01]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-03 (AC-SEC-PLT-23)
