@@ -49,3 +49,5 @@ export { EntryNotFoundException } from './errors/entry-not-found.exception.js';
 export { InvalidDealerTokenException } from './errors/invalid-dealer-token.exception.js';
 export { isDealerTokenAnswer } from './ports/dealer-token.port.js';
 export type { DealerTokenAnswer, DealerTokenPort } from './ports/dealer-token.port.js';
+export { isKioskRegistration } from './ports/kiosk-registration.port.js';
+export type { KioskRegistration, KioskRegistrationPort } from './ports/kiosk-registration.port.js';

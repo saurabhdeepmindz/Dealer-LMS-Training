@@ -1,30 +1,29 @@
-/**
- * @lld EPIC-CUS-01 v0.1
- * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
- * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/kiosk-registration.port.ts
- * @lld-synced v0.1
- * @status pseudo
- * @subtask ST-CUS01-001-BE-08
- * @story US-CUS01-001
- * @contract API-AUTH-09
- * @slice 1  @action new  @kind port
- */
+/** The result of registering a kiosk against a dealer. `created` is false when the kiosk was registered before. */
+export interface KioskRegistration {
+  readonly kioskId: string;
+  readonly dealerId: string;
+  readonly created: boolean;
+}
 
 /**
- * Class RTM: ST-CUS01-001-BE-08 | US-CUS01-001 | API-AUTH-09 | criteria none of its own (platform controls apply)
- * @class KioskRegistrationPort
- * In plain words: A named door to something another epic builds. This epic only calls it; the owner epic gives the real class later. Others use it: Implemented by KioskRegistration of EPIC-TEN-02.
+ * KioskRegistrationPort: registerOnce. A named door to KioskRegistration of EPIC-TEN-02, which is not built yet.
+ * In plain words: registers a kiosk against its dealer once; a repeated call for the same kiosk and dealer keeps the one record.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-001 | workflow none | frd FR-009.2 | contract API-AUTH-09 | subtask ST-CUS01-001-BE-08
+ * @story    US-CUS01-001
+ * @subtask  ST-CUS01-001-BE-08
+ * @contract API-AUTH-09
  * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export interface KioskRegistrationPort {
-
-  /**
-   * @story US-CUS01-001  @contract API-AUTH-09  @subtask ST-CUS01-001-BE-08
-   * In plain words: contract of registerOnce: input, answer and refusals as in the register of LLD section 3 (Implemented by KioskRegistration of EPIC-TEN-02.).
-   * @dependencies none
-   */
-  // TODO: Contract of registerOnce: input, answer and refusals as in the register of LLD section 3
-  //       (Implemented by KioskRegistration of EPIC-TEN-02.).
-  registerOnce(): unknown;
+  registerOnce(tenantId: string, dealerId: string, kioskId: string): Promise<KioskRegistration>;
 }
+
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+
+/** The shape the port promises; the real class and the stand-in must both pass it. */
+export const isKioskRegistration = (v: unknown): v is KioskRegistration => {
+  if (typeof v !== 'object' || v === null) return false;
+  const a = v as Record<string, unknown>;
+  return text(a.kioskId) && text(a.dealerId) && typeof a.created === 'boolean';
+};
