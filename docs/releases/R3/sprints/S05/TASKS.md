@@ -190,12 +190,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - InMemoryTenantResolver built in libs/tenants/src/ports with its spec (9 tests); seed, failNext, a host name matched whatever its case, port or trailing dot, null for anything unknown, copies out, checked with the contract functions of the port; red run first in jest/task21-in-memory-tenant-resolver-red.log; @status built; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build MinimumSetPolicy in minimum-set.policy.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-03]
+- [x] Task 22: Build MinimumSetPolicy in minimum-set.policy.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-03]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02, AC-US-PLT02-003-03 (supporting)
   - Tests first: unit test minimum-set.policy.spec.ts: each rule at its limit, one below and one above
   - Files: backend/libs/reports/src/policies/minimum-set.policy.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/reports/src/policies/minimum-set.policy.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - MinimumSetPolicy built in libs/reports/src/policies with its spec (10 tests); the five items (languages, branding, published lesson, dealer, Tenant Administrator), each count rule tested one below, at and one above its limit; limits can be given (suggested one of each, point P-6); red run first in jest/task22-minimum-set-policy-red.log; @status built; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build TenantReadiness in tenant-readiness.service.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-02]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02, AC-US-PLT02-003-04 (supporting)
