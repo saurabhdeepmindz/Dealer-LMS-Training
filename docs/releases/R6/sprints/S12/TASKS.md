@@ -289,13 +289,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - useIdleTimer built; 17 tests green (S01)
 
 
-- [ ] Task 29: Build IdleNotice in IdleNotice.tsx (write the test first, then the code) (P0)  [ST-CUS02-008-FE-02]
+- [x] Task 29: Build IdleNotice in IdleNotice.tsx (write the test first, then the code) (P0)  [ST-CUS02-008-FE-02]
   - Story / criterion: US-CUS02-008 / supporting (no criterion of its own)
   - Tests first: Component test (Vitest): each state of the screen with English and Hindi text. No case id of its own: it carries US-CUS02-008.
   - Files: source-code/frontend/src/components/layout/IdleNotice/IdleNotice.tsx; spec source-code/frontend/tests/unit/cus02/idle-notice.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/components/layout/IdleNotice/IdleNotice.tsx
   - HF reference: HF-CUS-21-are-you-still-there.html; states main, counter-in-the-last-5-seconds-red, hindi-text; blocks cb-over, cb-ghost (dimmed copy of the screen); cb-scrim, cb-dlg (dialog); cb-count-n, cdn, red; UX cases UX-CUS-21-main, UX-CUS-21-counter-in-the-last-5-seconds-red, UX-CUS-21-hindi-text; the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - IdleNotice built; 11 tests green
+
 
 - [ ] Task 30: Build CustomerLayout in layout.tsx (write the test first, then the code) (P0)  [ST-CUS02-008-FE-01]
   - Story / criterion: US-CUS02-008 / AC-US-CUS02-008-01, AC-US-CUS02-008-02, AC-US-CUS02-008-03, AC-US-CUS02-008-04, AC-US-CUS02-008-05, AC-US-CUS02-008-06, AC-US-CUS02-008-07, AC-US-CUS02-008-08, AC-US-CUS02-008-09, AC-US-CUS02-008-10, AC-US-CUS02-008-11

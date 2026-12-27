@@ -24,13 +24,15 @@ import { statesTextEn } from '@/resources/en/states';
 import { statesTextHi } from '@/resources/hi/states';
 import { menuTextEn } from '@/resources/en/menu';
 import { menuTextHi } from '@/resources/hi/menu';
+import { idleTextEn } from '@/resources/en/idle';
+import { idleTextHi } from '@/resources/hi/idle';
 import { languageStore, type Language, type LanguageStore } from '@/store/language.store';
 
 export type TextParams = Readonly<Record<string, string | number>>;
 export type TFunction = (key: string, params?: TextParams) => string;
 
 /** The tables of each language, kept as they are (not copied) so a table that changes is read as it is. */
-const SOURCES: Readonly<Record<Language, ReadonlyArray<Readonly<Record<string, string>>>>> = { en: [authTextEn, statesTextEn, menuTextEn], hi: [authTextHi, statesTextHi, menuTextHi] };
+const SOURCES: Readonly<Record<Language, ReadonlyArray<Readonly<Record<string, string>>>>> = { en: [authTextEn, statesTextEn, menuTextEn, idleTextEn], hi: [authTextHi, statesTextHi, menuTextHi, idleTextHi] };
 
 function lookup(language: Language, key: string): string | undefined {
   for (const table of SOURCES[language]) {
