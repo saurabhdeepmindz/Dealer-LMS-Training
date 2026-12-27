@@ -22,13 +22,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateStatus built: issued and revoked, the three file states, a frozen list, a name outside it is refused (4 tests); red run first in jest/task1-certificate-status-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build CertificateTransitions in certificate-transitions.policy.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-11]
+- [x] Task 2: Build CertificateTransitions in certificate-transitions.policy.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-11]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-09
   - Tests first: Cases TC-CUS07-001-S02. Unit test: each rule at its limit, one below and one above.
   - Files: source-code/backend/libs/certificates/src/policies/certificate-transitions.policy.ts; spec source-code/backend/libs/certificates/src/policies/certificate-transitions.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/policies/certificate-transitions.policy.ts
   - Security: A04 · AC-SEC-CUS-07-X-02 · reuse StatusTransitionPolicy · test TC-CUS07-001-S02
   - Acceptance: Every test of this card passes (TC-CUS07-001-S02). The security test TC-CUS07-001-S02 of AC-SEC-CUS-07-X-02 passes, and `@owasp A04 AC-SEC-CUS-07-X-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CertificateTransitions built: table none to issued, issued to revoked, revoked is the end; any other step is refused with the standard 409 error and the status stays (6 tests, S02); red run first in jest/task2-certificate-transitions-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build CertificateModel in certificate.model.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-04]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
