@@ -167,7 +167,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ConcurrencyCap built in libs/messaging/src/services/concurrency-cap.service.ts with its spec (6 tests green, TC-PLT01-016-S03 cap part); @status built, @owasp A10 AC-SEC-PLT-62; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build OutsideCallClient in outside-call-client.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-01]
+- [x] Task 19: Build OutsideCallClient in outside-call-client.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-01]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-02, AC-US-PLT01-016-03 (AC-SEC-PLT-61, AC-SEC-PLT-62)
   - Tests first: TC-PLT01-016-S02, TC-PLT01-016-S03 · outside-call-client.service.spec.ts
   - Files: backend/libs/messaging/src/services/outside-call-client.service.ts
@@ -175,6 +175,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Security: A10 · AC-SEC-PLT-61 · new (built in this story; no platform class to reuse) · test TC-PLT01-016-S02
   - Depends on: ST-PLT01-016-BE-02 (AddressAllowList.assertAllowed); ST-PLT01-016-BE-05 (CircuitBreaker.allow); ST-PLT01-016-BE-06 (ConcurrencyCap.acquire); ST-PLT01-016-BE-04 (RetryPolicy.nextDelay); ST-PLT01-016-BE-05 (CircuitBreaker.recordFailure)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-61), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutsideCallClient built in libs/messaging/src/services/outside-call-client.service.ts with its spec (15 tests green, TC-PLT01-016-S01, S02, S03 unit parts); built after Task 20; @status built, @owasp A10 AC-SEC-PLT-61 in the class block; gate in test-results/security/task19-security-gate.md
 
 - [x] Task 20: Build OutsideCallFailedException in outside-call-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-07]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-02 (AC-SEC-PLT-61)

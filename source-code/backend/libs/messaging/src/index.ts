@@ -20,3 +20,5 @@ export { ConcurrencyCap } from './services/concurrency-cap.service.js';
 export type { CapSettings } from './services/concurrency-cap.service.js';
 export { OutsideCallFailedException } from './errors/outside-call-failed.exception.js';
 export type { OutsideCallFailure } from './errors/outside-call-failed.exception.js';
+export { OutsideCallClient, fetchTransport } from './services/outside-call-client.service.js';
+export type { OutsideCallDependencies, OutsideRequest, OutsideResponse, Transport, TransportCall } from './services/outside-call-client.service.js';
