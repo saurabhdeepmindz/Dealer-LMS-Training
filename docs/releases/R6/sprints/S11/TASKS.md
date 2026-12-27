@@ -155,13 +155,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: Contract, database.ts (SQL text with bound values, tenant filter first, tested with a recording runner), in-memory stand-in and index.ts, as in S09 (ProgressRepository).
   - Completed: 2026-12-28 - CertificateRepository built: lockForCustomer, insert (duplicate refused), findOwned, findCurrent, findBySerial, findForRender, listForTenant, countByStatus, markRevoked; contract, database (SQL text with bindings, tenant first), in-memory stand-in and index (20 tests, S01 part); red run first in jest/task17-certificate-repository-red.log; gate in test-results/security/task17-security-gate.md
 
-- [ ] Task 18: Build CertificateFileRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-08]
+- [x] Task 18: Build CertificateFileRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-08]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
   - Tests first: Integration test on the test database: each method with two tenants; the other tenant's rows never appear. No case id of its own: it carries US-CUS07-001.
   - Files: source-code/backend/libs/certificates/src/repositories/certificate-file/contract.ts; with backend/libs/certificates/src/repositories/certificate-file/database.ts, backend/libs/certificates/src/repositories/certificate-file/in-memory.fakes.ts and backend/libs/certificates/src/repositories/certificate-file/index.ts (rule B5; the in-memory stand-in is the test double); spec source-code/backend/libs/certificates/src/repositories/certificate-file/contract.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/repositories/certificate-file/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: Contract, database.ts, in-memory stand-in and index.ts, as ST-CUS07-001-BE-06.
+  - Completed: 2026-12-28 - CertificateFileRepository built: find, insertPending (a second insert gives the first), markReady and markFailed by one conditional update, a ready file never changes; contract, database (SQL text with bindings, tenant first), in-memory stand-in and index (14 tests); red run first in jest/task18-certificate-file-repository-red.log; gate in test-results/security/task18-security-gate.md
 
 - [ ] Task 19: Build CertificateStoreAdapter in certificate-store.adapter.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-07]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
