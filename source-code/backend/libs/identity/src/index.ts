@@ -114,3 +114,5 @@ export { SessionSettingsProvider } from './services/session-settings-provider.se
 export type { EffectiveSessionTimes, SessionDefaults, SessionTimesSource } from './services/session-settings-provider.service.js';
 export { CustomerSessionReader } from './services/customer-session-reader.service.js';
 export type { CustomerSessionReaderDeps, SessionDeviceKinds, SessionRead, SessionReadInput, SessionTimesProvider } from './services/customer-session-reader.service.js';
+export { IdleSessionPolicy } from './policies/idle-session.policy.js';
+export type { PlatformSessionLimits } from './policies/idle-session.policy.js';
