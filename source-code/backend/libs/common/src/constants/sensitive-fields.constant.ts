@@ -16,6 +16,8 @@
  * SensitiveFieldList: (constant). Nothing sensitive in answers and logs, no failure detail. In plain words: Add a field name when an epic introduces a sensitive field.
  */
 
+import { CustomerSensitiveFields } from './sensitive-field-list.js';
+
 /**
  * SensitiveFieldList: names of fields that never appear in a response or a log line unmasked.
  * In plain words: Add a field name when an epic introduces a sensitive field.
@@ -52,4 +54,6 @@ export const SensitiveFieldList: readonly string[] = Object.freeze([
   // personal values
   'mobilenumber',
   'phone',
+  // names added by EPIC-CUS-01 (sensitive-field-list.ts)
+  ...CustomerSensitiveFields,
 ]);

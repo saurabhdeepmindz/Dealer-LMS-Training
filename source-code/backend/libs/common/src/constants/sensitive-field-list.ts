@@ -1,23 +1,18 @@
 /**
- * @lld EPIC-CUS-01 v0.1
- * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
- * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/common/src/constants/sensitive-field-list.ts
- * @lld-synced v0.1
- * @status pseudo
- * @subtask ST-CUS01-003-BE-13
- * @story US-CUS01-003
+ * CustomerSensitiveFields: the names this epic adds to the platform list of field names that must never appear in a log, an error
+ * body, an audit entry or an answer. Lower-case, letters only, so a lookup by the lower-cased name is enough.
+ * In plain words: `mobile` (the customer's number), `registrationid` and `handle` (the signed registration handle) and
+ * `dealertoken` (the signed value of the QR address). The platform constant (sensitive-fields.constant.ts) joins this list to its
+ * own, and LogMasker and ResponseMapper read the joined list. Two names the card lists are NOT added, on purpose: `name`, because
+ * the platform test TC-PLT01-011-S01 requires a plain name to stay visible in answers and masked logs (the customer name is kept
+ * out of logs, audit entries and error bodies by never being passed to them, and is stored only encrypted); and `code`, because
+ * `code` is also the key of every standard error body, which the masker would then hide. The one-time code is hidden under the
+ * names `otp` and `onetimecode`, already on the list. Both are logged in DECISIONS-LOG for the owner.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-003 | workflow none | frd FR-009.2 | contract API-AUTH-01 | subtask ST-CUS01-003-BE-13
+ * @story    US-CUS01-003
+ * @subtask  ST-CUS01-003-BE-13
  * @contract API-AUTH-01
- * @slice 3  @action extend  @kind service
+ * @dependencies LogMasker (ST-PLT01-011-BE-02); ResponseMapper (ST-PLT01-011-BE-04)
  */
-
-/**
- * Class RTM: ST-CUS01-003-BE-13 | US-CUS01-003 | API-AUTH-01 | criteria none of its own (platform controls apply)
- * @class SensitiveFieldList
- * In plain words: The platform list of field names that must never appear in a log, error body or audit entry.
- * @dependencies LogMasker (LLD-EPIC-PLT-01, ST-PLT01-011-BE-02); ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
- */
-export class SensitiveFieldList {
-  // TODO: Add the names used by this epic: name, mobile, code, registrationId handle, dealerToken
-  //       (platform LogMasker and ResponseMapper read this list).
-}
+export const CustomerSensitiveFields: readonly string[] = Object.freeze(['mobile', 'registrationid', 'handle', 'dealertoken']);
