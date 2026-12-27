@@ -1,0 +1,11 @@
+# Security gate, Task 26 (AcceptedFindings)
+
+| Check | Result |
+|---|---|
+| Unit and security tests of the card | Tests  19 passed (19) (vitest exit 0; log `jest/task26-accepted-findings.log`) |
+| Control check | valid JSON; every entry needs reason, first-seen and review day; empty today because the production audit has no finding; the audit accepts the file |
+| `npm audit --omit=dev` | found 0 vulnerabilities |
+| Type check (`tsc --noEmit`) on the card's files | no error in the card's files |
+| Structure check (`lint:structure`) | Structure check: PASS |
+| Secrets scan | no secret in the new files (test values are fake) |
+| Semgrep | NOT run: needs a vendored rule set (decision L-38). |
