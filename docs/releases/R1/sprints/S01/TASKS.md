@@ -149,12 +149,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
 
 ## US-PLT01-007 · Platform limits oversized and too frequent requests and refuses when a security check fails
 
-- [ ] Task 18: Write the placeholder of each security test of the story (TC-PLT01-007-S01, TC-PLT01-007-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-007-IN-01, step 0]
+- [x] Task 18: Write the placeholder of each security test of the story (TC-PLT01-007-S01, TC-PLT01-007-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-007-IN-01, step 0]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01, AC-US-PLT01-007-02
   - Tests first: TC-PLT01-007-S01, TC-PLT01-007-S02 (placeholders)
   - Files: the security test files named in the closer card ST-PLT01-007-IN-01 (under `source-code/backend`)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders of TC-PLT01-007-S01 and S02 written in tests/api/plt01-007-limits.security.spec.ts and run red 'not built' (2 failed); log in test-results/security/task18-placeholders-red.log
 - [ ] Task 19: Build RateLimitGuard in rate-limit.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-02]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01 · rate-limit.guard.spec.ts
