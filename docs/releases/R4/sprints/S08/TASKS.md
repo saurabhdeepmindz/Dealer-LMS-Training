@@ -71,12 +71,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - IdempotencyKey built: create (random, 16 to 64 plain characters, the same key while the action is open) and release (7 tests green); red run first in jest/task7-idempotency-key-red.log; gate in test-results/security/task7-security-gate.md
 
-- [ ] Task 8: Build ApiClient in api-client.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-12]
+- [x] Task 8: Build ApiClient in api-client.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-12]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test api-client.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/lib/api-client.ts; spec source-code/frontend/tests/unit/cus01/api-client.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/lib/api-client.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - ApiClient built: get, post, put, patch with cookies, one Idempotency-Key per action, the standard error as ApiError, one token renewal on a 401, the session-ended handler (13 tests green); red run first in jest/task8-api-client-red.log; gate in test-results/security/task8-security-gate.md
 
 - [ ] Task 9: Build AddressMap in addressMap.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-22]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
