@@ -22,6 +22,8 @@ export { SecureBootstrap } from './services/secure-bootstrap.service.js';
 export type { BootstrapApp, BootstrapOptions, BootstrapSummary, GlobalPieces } from './services/secure-bootstrap.service.js';
 export { ValidationFailedException } from './errors/validation-failed.exception.js';
 export { SortFilterWhitelist } from './services/sort-filter-whitelist.service.js';
+export { StrictValidationPipe } from './pipes/strict-validation.pipe.js';
+export type { FieldRule, PipeSchemas, Schema, StringFormat, StringRule, IntegerRule, BooleanRule, EnumRule, ArrayRule, ObjectRule } from './pipes/strict-validation.pipe.js';
 export type { SortDirection, SortFilterLists } from './services/sort-filter-whitelist.service.js';
 export { IllegalTransitionException } from './errors/illegal-transition.exception.js';
 export type { TransitionDetail } from './errors/illegal-transition.exception.js';
