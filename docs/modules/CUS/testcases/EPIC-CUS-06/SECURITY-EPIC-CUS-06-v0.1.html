@@ -107,14 +107,14 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>AC-SEC-CUS-11-01 (AC-US-CUS06-001-06): Given a request for the summary without a valid session, when API-ASM-01 is called, then it is refused with the standard error and no quiz data is returned.</td>
 <td><code>@owasp A01 AC-SEC-CUS-11-01  (A request for the summary without a valid session)</code></td>
 <td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-001-S02</td>
 <td>AC-SEC-CUS-11-02 (AC-US-CUS06-001-07): Given the introduction data, when it is returned, then it holds counts, pass mark and attempt status only, never a question or an answer key.</td>
 <td><code>@owasp A01 AC-SEC-CUS-11-02  (The introduction data)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -196,36 +196,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-002-S01</td>
 <td>AC-SEC-CUS-11-03 (AC-US-CUS06-002-06): Given a customer who taps Start the quiz twice quickly, when both calls arrive with the same Idempotency-Key, then only one attempt is created.</td>
 <td><code>@owasp A04 AC-SEC-CUS-11-03  (A customer who taps Start the quiz twice quickly)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-002-S02</td>
 <td>AC-SEC-CUS-11-04 (AC-US-CUS06-002-07): Given more start calls than the stated rate, when the limit is passed, then they are refused with the standard error.</td>
 <td><code>@owasp A04 AC-SEC-CUS-11-04  (More start calls than the stated rate)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Request every change of status that is not an allowed step, from each status.<br>2. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>409 CONFLICT, nothing changed; 413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-002-S03</td>
 <td>AC-SEC-CUS-12-01 (AC-US-CUS06-002-08): Given an attempt, when the questions are returned (API-ASM-02, API-ASM-03), then the response holds the question text, picture and options only, never the correct answer, the reason or a score, before submit.</td>
 <td><code>@owasp A01 AC-SEC-CUS-12-01  (An attempt - when the questions are returned (API-ASM-02, API-ASM-03) : the response)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-002-S04</td>
 <td>AC-SEC-CUS-15-01 (AC-US-CUS06-002-09): Given the tenant has set a limit of tries and it is reached, when the customer calls API-ASM-02 directly, then it is refused with the conflict error and no attempt is created.</td>
 <td><code>@owasp A04 AC-SEC-CUS-15-01  (The tenant has set a limit of tries and it is reached)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-002-S05</td>
 <td>AC-SEC-CUS-15-04 (AC-US-CUS06-002-10): Given repeated retry calls in a short time beyond the stated rate, when the limit is passed, then they are refused with the standard error.</td>
 <td><code>@owasp A04 AC-SEC-CUS-15-04  (Repeated retry calls in a short time beyond the stated rate)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).<br>2. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>the second call has no second effect and returns the first result; 413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -269,7 +269,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-002-S04</td>
 <td>pytest API</td>
 <td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-002-BE-02</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -355,29 +355,29 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-003-S01</td>
 <td>AC-SEC-CUS-12-01 (AC-US-CUS06-003-04): Given an attempt, when the questions are returned (API-ASM-02, API-ASM-03), then the response holds the question text, picture and options only, never the correct answer, the reason or a score, before submit.</td>
 <td><code>@owasp A01 AC-SEC-CUS-12-01  (An attempt - when the questions are returned (API-ASM-02, API-ASM-03) : the response)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-003-S02</td>
 <td>AC-SEC-CUS-12-02 (AC-US-CUS06-003-05): Given an attempt of customer A, when customer B calls API-ASM-03 or API-ASM-04 with that attemptId, then the call is refused and nothing is returned or saved.</td>
 <td><code>@owasp A01 AC-SEC-CUS-12-02  (An attempt of customer A)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-003-S03</td>
 <td>AC-SEC-CUS-12-07 (AC-US-CUS06-003-06): Given the picture of a question, when it is requested, then it is served only to a signed-in customer through an address of the platform, not through an open address.</td>
 <td><code>@owasp A01 AC-SEC-CUS-12-07  (The picture of a question)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.<br>5. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-003-S04</td>
 <td>AC-SEC-CUS-12-08 (AC-US-CUS06-003-07): Given an answer request without a valid session, when it is sent, then it is refused and the refusal is written to the security log.</td>
 <td><code>@owasp A07 AC-SEC-CUS-12-08  (An answer request without a valid session)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -483,36 +483,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-004-S01</td>
 <td>AC-SEC-CUS-12-02 (AC-US-CUS06-004-06): Given an attempt of customer A, when customer B calls API-ASM-03 or API-ASM-04 with that attemptId, then the call is refused and nothing is returned or saved.</td>
 <td><code>@owasp A01 AC-SEC-CUS-12-02  (An attempt of customer A)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code>, <code>{questionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code>, <code>{questionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-004-S02</td>
 <td>AC-SEC-CUS-12-03 (AC-US-CUS06-004-07): Given a signed-in customer, when they save an answer for a questionId that is not part of the attempt, then it is refused and nothing is saved.</td>
 <td><code>@owasp A01 AC-SEC-CUS-12-03  (A signed-in customer)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code>, <code>{questionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>5. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code>, <code>{questionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-004-S03</td>
 <td>AC-SEC-CUS-12-04 (AC-US-CUS06-004-08): Given an answer with a wrong type, an option number outside 1 to 3 or a missing field, when it is sent to API-ASM-04, then the server refuses it with the standard error naming the field.</td>
 <td><code>@owasp A03 AC-SEC-CUS-12-04  (An answer with a wrong type, an option number outside 1 to 3 or a missing field)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-004-S04</td>
 <td>AC-SEC-CUS-12-06 (AC-US-CUS06-004-09): Given an attempt that is already submitted, when an answer is saved to it, then the call is refused and the stored answers are unchanged.</td>
 <td><code>@owasp A04 AC-SEC-CUS-12-06  (An attempt that is already submitted)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code>, <code>{questionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-004-S05</td>
 <td>AC-SEC-CUS-12-08 (AC-US-CUS06-004-10): Given an answer request without a valid session, when it is sent, then it is refused and the refusal is written to the security log.</td>
 <td><code>@owasp A07 AC-SEC-CUS-12-08  (An answer request without a valid session)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -556,7 +556,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-004-S04</td>
 <td>pytest API</td>
 <td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D4 Programme content</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-007-BE-11</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -626,71 +626,71 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-005-S01</td>
 <td>AC-SEC-CUS-13-01 (AC-US-CUS06-005-09): Given a submit sent twice (double tap or replay) with the same Idempotency-Key, when the second arrives, then the attempt is scored once and the second call returns the stored result.</td>
 <td><code>@owasp A04 AC-SEC-CUS-13-01  (A submit sent twice (double tap or replay) with the same Idempotency-Key)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S02</td>
 <td>AC-SEC-CUS-13-02 (AC-US-CUS06-005-10): Given a submit sent twice at the same moment without a key, when both arrive, then the attempt row is locked and only one scoring is stored.</td>
 <td><code>@owasp A04 AC-SEC-CUS-13-02  (A submit sent twice at the same moment without a key)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S03</td>
 <td>AC-SEC-CUS-13-03 (AC-US-CUS06-005-11): Given an attempt already Submitted, when a submit with another Idempotency-Key arrives, then it is refused with the conflict error and the stored result is unchanged.</td>
 <td><code>@owasp A04 AC-SEC-CUS-13-03  (An attempt already Submitted)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S04</td>
 <td>AC-SEC-CUS-13-04 (AC-US-CUS06-005-12): Given a submit that lists a questionId not in the attempt, or an option outside 1 to 3, when it is sent, then it is refused and nothing is scored.</td>
 <td><code>@owasp A03 AC-SEC-CUS-13-04  (A submit that lists a questionId not in the attempt, or an option outside 1 to 3)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>3. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>4. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S05</td>
 <td>AC-SEC-CUS-13-05 (AC-US-CUS06-005-13): Given a submit for an attempt of another customer, when it is sent, then it is refused and the attempt is not changed.</td>
 <td><code>@owasp A01 AC-SEC-CUS-13-05  (A submit for an attempt of another customer)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S06</td>
 <td>AC-SEC-CUS-13-06 (AC-US-CUS06-005-14): Given a submit, when it is scored, then the scoring, the stored result and the audit record are written in one transaction; if a step fails, none is kept.</td>
 <td><code>@owasp A04 AC-SEC-CUS-13-06  (A submit - when it is scored : the scoring, the stored result and the audit record are)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S07</td>
 <td>AC-SEC-CUS-13-07 (AC-US-CUS06-005-15): Given a submit, when it is stored, then an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-CUS-13-07  (A submit - when it is stored : an audit entry with who, what, when and result is written)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S08</td>
 <td>AC-SEC-CUS-06-X-03 (AC-US-CUS06-005-16): Given an attempt, when the status is changed, then only the moves In progress to Submitted, and Submitted to Passed or Not passed, are accepted.</td>
 <td><code>@owasp A04 AC-SEC-CUS-06-X-03  (An attempt - when the status is changed : only the moves In progress to Submitted, and)</code></td>
-<td>1. Call it as hero-admin (staff token on a customer route) instead of a D6 customer in tenant Hero (own session); the same call must be refused although the screen hides the button.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>5. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S09</td>
 <td>AC-SEC-CUS-06-X-05 (AC-US-CUS06-005-17): Given the stored score and result, when a request tries to change them after submit, then no route allows it; only the platform's scoring writes them.</td>
 <td><code>@owasp A04 AC-SEC-CUS-06-X-05  (The stored score and result)</code></td>
-<td>1. Call it as hero-admin (staff token on a customer route) instead of a D6 customer in tenant Hero (own session); the same call must be refused although the screen hides the button.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>5. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S10</td>
 <td>AC-SEC-CUS-14-04 (AC-US-CUS06-005-18): Given the score shown on screen, when the device or the request is changed by the customer, then the stored result and the certificate do not change, because the score was worked out on the server.</td>
 <td><code>@owasp A04 AC-SEC-CUS-14-04  (The score shown on screen)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -709,16 +709,16 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-005-S01</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S02</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-007-BE-07</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -726,7 +726,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-005-S03</td>
 <td>pytest API</td>
 <td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D4 Programme content</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -749,40 +749,40 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-005-S06</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S07</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S08</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); wrong role: hero-admin (staff token on a customer route); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-007-BE-11</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S09</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); wrong role: hero-admin (staff token on a customer route); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-007-BE-07</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
 <tr>
 <td>TC-CUS06-005-S10</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -900,50 +900,50 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-006-S01</td>
 <td>AC-SEC-CUS-14-01 (AC-US-CUS06-006-10): Given a result, when API-ASM-06 is called by a customer other than the owner of the attempt, then it is refused and nothing is returned.</td>
 <td><code>@owasp A01 AC-SEC-CUS-14-01  (A result - when API-ASM-06 is called by a customer other than the owner of the attempt)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-006-S02</td>
 <td>AC-SEC-CUS-14-02 (AC-US-CUS06-006-11): Given the result response, when it is read, then it holds counts, pass mark, passed flag and lessons to revisit only, never the answer key.</td>
 <td><code>@owasp A01 AC-SEC-CUS-14-02  (The result response - when it is read : it holds counts, pass mark, passed flag and)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-006-S03</td>
 <td>AC-SEC-CUS-14-03 (AC-US-CUS06-006-12): Given a result, when it is returned, then it tells browsers and proxies not to store it.</td>
 <td><code>@owasp A02 AC-SEC-CUS-14-03  (A result - when it is returned : it tells browsers and proxies not to store it)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-CUS06-006-S04</td>
 <td>AC-SEC-CUS-15-02 (AC-US-CUS06-006-13): Given a result of another customer's attempt, when it is requested, then it is refused and nothing is returned.</td>
 <td><code>@owasp A01 AC-SEC-CUS-15-02  (A result of another customer's attempt)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-006-S05</td>
 <td>AC-SEC-CUS-15-03 (AC-US-CUS06-006-14): Given the lessons to look at again, when they are returned, then only lesson ids and titles are given, never the right answers of the questions.</td>
 <td><code>@owasp A01 AC-SEC-CUS-15-03  (The lessons to look at again)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-006-S06</td>
 <td>AC-SEC-CUS-06-X-04 (AC-US-CUS06-006-15): Given the stored answer key of the questions, when any customer-facing response, log line or error is produced, then it never contains the correct option.</td>
 <td><code>@owasp A02 AC-SEC-CUS-06-X-04  (The stored answer key of the questions)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-CUS06-006-S07</td>
 <td>AC-SEC-CUS-06-X-07 (AC-US-CUS06-006-16): Given any failure in an assessment call, when the server answers, then the body is the standard failure body without stack, query, path or library names.</td>
 <td><code>@owasp A05 AC-SEC-CUS-06-X-07  (Any failure in an assessment call)</code></td>
-<td>1. Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.</td>
-<td>the project's header set is present, an unknown origin gets no allow header, an error body is the standard body with no stack or setting; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -1010,7 +1010,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-006-S07</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
 <td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-006-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
@@ -1105,15 +1105,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-007-S01</td>
 <td>AC-SEC-CUS-06-X-01 (AC-US-CUS06-007-08): Given any assessment route, when it is called without the permission of the Customer role, then it is refused with the standard error and a security-log entry is written; no route is open unless on the written list.</td>
 <td><code>@owasp A01 AC-SEC-CUS-06-X-01  (Any assessment route)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS06-007-S02</td>
 <td>AC-SEC-CUS-06-X-02 (AC-US-CUS06-007-09): Given every read and write of attempts and answers, when it runs, then it is limited to the signed-in customer's own tenant and own records.</td>
 <td><code>@owasp A01 AC-SEC-CUS-06-X-02  (Every read and write of attempts and answers)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1195,8 +1195,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-010-S01</td>
 <td>AC-SEC-CUS-11-03 (AC-US-CUS06-010-10): Given a customer who taps Start the quiz twice quickly, when both calls arrive with the same Idempotency-Key, then only one attempt is created.</td>
 <td><code>@owasp A04 AC-SEC-CUS-11-03  (A customer who taps Start the quiz twice quickly)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1215,8 +1215,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-010-S01</td>
 <td>Vitest component</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-002-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -1262,8 +1262,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-011-S01</td>
 <td>AC-SEC-CUS-12-05 (AC-US-CUS06-011-18): Given a question text that carries markup or script, when it is shown, then it is shown as plain text and does not run.</td>
 <td><code>@owasp A03 AC-SEC-CUS-12-05  (A question text that carries markup or script)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1282,7 +1282,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-011-S01</td>
 <td>Playwright</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
 <td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-011-FE-02</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
@@ -1329,8 +1329,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-012-S01</td>
 <td>AC-SEC-CUS-13-01 (AC-US-CUS06-012-14): Given a submit sent twice (double tap or replay) with the same Idempotency-Key, when the second arrives, then the attempt is scored once and the second call returns the stored result.</td>
 <td><code>@owasp A04 AC-SEC-CUS-13-01  (A submit sent twice (double tap or replay) with the same Idempotency-Key)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1349,8 +1349,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-012-S01</td>
 <td>Vitest component</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -1396,8 +1396,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-013-S01</td>
 <td>AC-SEC-CUS-14-04 (AC-US-CUS06-013-11): Given the score shown on screen, when the device or the request is changed by the customer, then the stored result and the certificate do not change, because the score was worked out on the server.</td>
 <td><code>@owasp A04 AC-SEC-CUS-14-04  (The score shown on screen)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1416,8 +1416,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS06-013-S01</td>
 <td>Playwright</td>
-<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-005-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -1463,8 +1463,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-014-S01</td>
 <td>AC-SEC-CUS-15-01 (AC-US-CUS06-014-12): Given the tenant has set a limit of tries and it is reached, when the customer calls API-ASM-02 directly, then it is refused with the conflict error and no attempt is created; the screen shows the retry-limit message.</td>
 <td><code>@owasp A04 AC-SEC-CUS-15-01  (The tenant has set a limit of tries and it is reached)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{attemptId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).<br>2. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>the second call has no second effect and returns the first result; 413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1484,7 +1484,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS06-014-S01</td>
 <td>Playwright</td>
 <td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS06-002-BE-02</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -1531,7 +1531,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>AC-SEC-CUS-06-X-06 (AC-US-CUS06-015-02): Given the later awareness message, when it is sent, then it is sent only after consent and carries no score or personal data in the message text.</td>
 <td><code>@owasp A02 AC-SEC-CUS-06-X-06  (The later awareness message)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>

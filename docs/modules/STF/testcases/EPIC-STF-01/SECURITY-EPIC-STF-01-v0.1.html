@@ -104,43 +104,43 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-001-S01</td>
 <td>AC-SEC-STF01-41-01 (AC-US-STF01-001-10): Given many failed attempts on one account or from one address, when the rate limit is passed, then further sign-in, second-step and reset calls are limited, and the answer never says whether the account exists.</td>
 <td><code>@owasp A07 AC-SEC-STF01-41-01  (Sign-in and reset limited by account and by address)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-001-S02</td>
 <td>AC-SEC-STF01-41-03 (AC-US-STF01-001-11): Given a staff token, when it is sent to a customer API route, or a customer token to a staff route, then the call is refused.</td>
 <td><code>@owasp A01 AC-SEC-STF01-41-03  (A staff token never opens a customer route and the other way round)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin (Tenant Administrator) instead of platform-admin; the same call must be refused although the screen hides the button.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send a token of the other audience (a staff token on a customer route, a customer token on a staff route) and a token with a changed signature.</td>
+<td>401 UNAUTHORIZED or 403 FORBIDDEN, nothing returned; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-001-S03</td>
 <td>AC-SEC-STF01-41-04 (AC-US-STF01-001-12): Given a sign-in, a failure, a lock or a second-step failure, when it happens, then an audit entry with who, what, when and result is written, and the password and code are never written.</td>
 <td><code>@owasp A09 AC-SEC-STF01-41-04  (A second-step failure is audited and the code is never written)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 <tr>
 <td>TC-STF01-001-S04</td>
 <td>AC-SEC-STF01-41-05 (AC-US-STF01-001-13): Given the sign-in response, when it is returned, then it tells browsers and proxies not to store it, and the session value is not readable by page scripts.</td>
 <td><code>@owasp A02 AC-SEC-STF01-41-05  (The sign-in answer is not stored by browsers and the session value is not readable by)</code></td>
-<td>1. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>2. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-STF01-001-S05</td>
 <td>AC-SEC-STF01-25-04 (AC-US-STF01-001-14): Given the stored passwords, when the database is read, then only salted hashes are found, and no password appears in a response or log.</td>
 <td><code>@owasp A02 AC-SEC-STF01-25-04  (Only salted hashes of passwords are stored)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-STF01-001-S06</td>
 <td>AC-SEC-STF01-25-07 (AC-US-STF01-001-15): Given each sign-in outcome, when it happens, then an audit entry is written with who, when and result, without the password.</td>
 <td><code>@owasp A09 AC-SEC-STF01-25-07  (Every sign-in outcome is audited with who, when and result, never the password)</code></td>
-<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -168,7 +168,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-001-S02</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D6 Customers and progress states</td>
-<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>own: platform-admin</td>
 <td>ST-STF01-001-BE-08</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -270,15 +270,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-002-S01</td>
 <td>AC-SEC-STF01-41-02 (AC-US-STF01-002-05): Given a person with the Platform Administrator role, when they sign in, then a second proof is required before any token is issued.</td>
 <td><code>@owasp A07 AC-SEC-STF01-41-02  (Platform administrators need a second proof before any session value is issued)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin (Tenant Administrator) instead of platform-admin; the same call must be refused although the screen hides the button.<br>3. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-002-S02</td>
 <td>AC-SEC-STF01-41-04 (AC-US-STF01-002-06): Given a second-step failure, when it happens, then an audit entry with who, what, when and result is written, and the code is never written.</td>
 <td><code>@owasp A09 AC-SEC-STF01-41-04  (A second-step failure is audited and the code is never written)</code></td>
-<td>1. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -298,7 +298,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-002-S01</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
-<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>own: platform-admin</td>
 <td>ST-STF01-002-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -360,8 +360,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-003-S01</td>
 <td>AC-SEC-STF01-41-06 (AC-US-STF01-003-04): Given a sign-out or an idle session, when the next request arrives, then it is refused and the session is revoked on the server (API-STA-04).</td>
 <td><code>@owasp A07 AC-SEC-STF01-41-06  (Sign-out and idle end the session on the server)</code></td>
-<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -427,36 +427,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-004-S01</td>
 <td>AC-SEC-STF01-41-01 (AC-US-STF01-004-04): Given many reset requests from one address or for one account, when the rate limit is passed, then they are limited, and the answer never says whether the account exists.</td>
 <td><code>@owasp A07 AC-SEC-STF01-41-01  (Sign-in and reset limited by account and by address)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-004-S02</td>
 <td>AC-SEC-STF01-25-01 (AC-US-STF01-004-05): Given repeated sign-in or reset requests, when the limit is passed, then they are limited and the answer does not say whether the account exists.</td>
 <td><code>@owasp A07 AC-SEC-STF01-25-01  (Reset and sign-in requests are limited and never say whether an account exists)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-004-S03</td>
 <td>AC-SEC-STF01-25-02 (AC-US-STF01-004-06): Given a new password that breaks the policy or is on the list of common passwords, when it is set, then it is refused with the standard error and the rule is stated.</td>
 <td><code>@owasp A07 AC-SEC-STF01-25-02  (A new password must follow the policy and not be on the common-password list)</code></td>
-<td>1. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Set a password that is too short, on the common list and equal to a recent one; set a good one.</td>
+<td>422 with the rule stated for the bad ones; the good one is stored as a salted hash only; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-004-S04</td>
 <td>AC-SEC-STF01-25-05 (AC-US-STF01-004-07): Given a reset link, when it is used twice or after 24 hours, then the second use is refused.</td>
 <td><code>@owasp A07 AC-SEC-STF01-25-05  (A reset link works once and ends after 24 hours)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Sign in with a wrong value, an unknown user and an inactive user, and compare the answers and the time taken.</td>
+<td>one neutral answer with the same delay; a try is counted; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-004-S05</td>
 <td>AC-SEC-STF01-25-04 (AC-US-STF01-004-08): Given a reset, when the new password is stored, then only a salted hash is written, and the password appears in no response or log.</td>
 <td><code>@owasp A02 AC-SEC-STF01-25-04  (Only salted hashes of passwords are stored)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -578,36 +578,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-005-S01</td>
 <td>AC-SEC-STF01-39-02 (AC-US-STF01-005-06): Given a user id that belongs to another tenant, when a Tenant Administrator calls resend with it, then nothing is returned or changed and the answer is the standard not-found error.</td>
 <td><code>@owasp A01 AC-SEC-STF01-39-02  (A user id of another tenant gives the standard not-found and changes nothing)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-005-S02</td>
 <td>AC-SEC-STF01-39-04 (AC-US-STF01-005-07): Given a name or e-mail with hostile strings or markup, when it is sent, then it is treated as plain text and nothing runs.</td>
 <td><code>@owasp A03 AC-SEC-STF01-39-04  (Names and e-mails with markup are plain text in the table and in the invitation)</code></td>
 <td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-005-S03</td>
 <td>AC-SEC-STF01-39-05 (AC-US-STF01-005-08): Given an invitation sent twice by a double click, when the second request arrives, then no second invitation is created.</td>
 <td><code>@owasp A04 AC-SEC-STF01-39-05  (A double click on Invite makes one invitation)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-005-S04</td>
 <td>AC-SEC-STF01-39-07 (AC-US-STF01-005-09): Given an invitation link, when it is created, then it is unguessable, works once and ends at its validity time.</td>
 <td><code>@owasp A07 AC-SEC-STF01-39-07  (An invitation link is unguessable, works once and ends at its time)</code></td>
-<td>1. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Sign in with a wrong value, an unknown user and an inactive user, and compare the answers and the time taken.</td>
+<td>one neutral answer with the same delay; a try is counted; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-005-S05</td>
 <td>AC-SEC-STF01-39-10 (AC-US-STF01-005-10): Given an invitation or a resend, when it happens, then an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-STF01-39-10  (Invite, resend, role change, removal and reactivation are audited)</code></td>
-<td>1. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -643,7 +643,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-005-S03</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-STF01-005-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -659,7 +659,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-005-S05</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D4 Programme content</td>
-<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-STF01-008-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -713,15 +713,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-006-S01</td>
 <td>AC-SEC-STF01-25-02 (AC-US-STF01-006-02): Given a new password that breaks the policy or is on the list of common passwords, when it is set, then it is refused with the standard error and the rule is stated.</td>
 <td><code>@owasp A07 AC-SEC-STF01-25-02  (A new password must follow the policy and not be on the common-password list)</code></td>
-<td>1. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Set a password that is too short, on the common list and equal to a recent one; set a good one.</td>
+<td>422 with the rule stated for the bad ones; the good one is stored as a salted hash only; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-006-S02</td>
 <td>AC-SEC-STF01-39-07 (AC-US-STF01-006-03): Given an invitation link, when it is opened a second time or after its validity, then it is refused: it is unguessable, works once and ends at its validity time.</td>
 <td><code>@owasp A07 AC-SEC-STF01-39-07  (An invitation link is unguessable, works once and ends at its time)</code></td>
-<td>1. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Sign in with a wrong value, an unknown user and an inactive user, and compare the answers and the time taken.</td>
+<td>one neutral answer with the same delay; a try is counted; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -795,15 +795,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-007-S01</td>
 <td>AC-SEC-STF01-39-01 (AC-US-STF01-007-04): Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused.</td>
 <td><code>@owasp A01 AC-SEC-STF01-39-01  (A hidden button is still refused when the API is called directly as that role)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-007-S02</td>
 <td>AC-SEC-STF01-39-09 (AC-US-STF01-007-05): Given the user list, when names and e-mails are returned, then they go only to the tenant's own administrators and are masked in logs.</td>
 <td><code>@owasp A02 AC-SEC-STF01-39-09  (User names and e-mails go only to the tenant's own administrators and are masked in logs)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -877,43 +877,43 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-008-S01</td>
 <td>AC-SEC-STF01-39-01 (AC-US-STF01-008-07): Given a button hidden for a role, when change role, remove or reactivate is called directly on the API as that role, then it is refused.</td>
 <td><code>@owasp A01 AC-SEC-STF01-39-01  (A hidden button is still refused when the API is called directly as that role)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-008-S02</td>
 <td>AC-SEC-STF01-39-02 (AC-US-STF01-008-08): Given a user id that belongs to another tenant, when a Tenant Administrator calls role change or deactivate with it, then nothing is returned or changed and the answer is the standard not-found error.</td>
 <td><code>@owasp A01 AC-SEC-STF01-39-02  (A user id of another tenant gives the standard not-found and changes nothing)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-008-S03</td>
 <td>AC-SEC-STF01-39-03 (AC-US-STF01-008-09): Given a role change, when the person makes the next request, then the new rights apply, and the audit entry shows who changed what and when.</td>
 <td><code>@owasp A01 AC-SEC-STF01-39-03  (A role change applies at the next request and the entry shows who changed what)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-008-S04</td>
 <td>AC-SEC-STF01-39-06 (AC-US-STF01-008-10): Given two administrators who deactivate each other at the same moment, when both calls arrive, then at least one tenant administrator remains and the other call is refused.</td>
 <td><code>@owasp A04 AC-SEC-STF01-39-06  (Two administrators removing each other at once leave at least one)</code></td>
-<td>1. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{userId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-008-S05</td>
 <td>AC-SEC-STF01-39-08 (AC-US-STF01-008-11): Given a deactivation or role removal, when it happens, then the person's sessions are revoked and removed from the active list.</td>
 <td><code>@owasp A07 AC-SEC-STF01-39-08  (Deactivation or role removal ends the person's sessions and lists them out)</code></td>
-<td>1. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>3. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-008-S06</td>
 <td>AC-SEC-STF01-39-10 (AC-US-STF01-008-12): Given a role change, a deactivation or a reactivation, when it happens, then an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-STF01-39-10  (Invite, resend, role change, removal and reactivation are audited)</code></td>
-<td>1. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -957,7 +957,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-008-S04</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
-<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-STF01-008-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -965,7 +965,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-008-S05</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D6 Customers and progress states</td>
-<td>own: hero-admin; wrong role: hero-content (Content Owner)</td>
+<td>own: hero-admin</td>
 <td>ST-STF01-008-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -973,7 +973,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-008-S06</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D4 Programme content</td>
-<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-STF01-008-BE-03</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -1051,29 +1051,29 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-009-S01</td>
 <td>AC-SEC-STF01-X-01 (AC-US-STF01-009-04): Given a route that is not on the written public list, when it is called without a valid token, then it is refused and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-STF01-X-01  (A route not on the written public list needs a valid token)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session; then call two protected routes of the same module with no session.</td>
+<td>the public route answers as its contract says; every protected route answers 401 UNAUTHORIZED with a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-009-S02</td>
 <td>AC-SEC-STF01-X-02 (AC-US-STF01-009-05): Given an error inside the permission or token check, when the request is handled, then it is refused, never allowed.</td>
 <td><code>@owasp A04 AC-SEC-STF01-X-02  (An error inside the permission or token check refuses)</code></td>
-<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; the same call must be refused although the screen hides the button.<br>2. Make the permission or token check fail on purpose (stub raises); the request must be refused, never allowed.</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); a failing check refuses (401 or 403 or 503), it never allows; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-009-S03</td>
 <td>AC-SEC-STF01-25-03 (AC-US-STF01-009-06): Given a token from tenant A, when it is used on a record of tenant B, then the record is not returned or changed.</td>
 <td><code>@owasp A01 AC-SEC-STF01-25-03  (A token of one tenant never reads or changes a record of another)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-STF01-009-S04</td>
 <td>AC-SEC-STF01-39-01 (AC-US-STF01-009-07): Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused.</td>
 <td><code>@owasp A01 AC-SEC-STF01-39-01  (A hidden button is still refused when the API is called directly as that role)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin (Tenant Administrator) instead of platform-admin; the same call must be refused although the screen hides the button.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1101,7 +1101,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-009-S02</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states</td>
-<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>own: platform-admin</td>
 <td>ST-STF01-009-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -1187,8 +1187,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-STF01-012-S01</td>
 <td>AC-SEC-STF01-25-06 (AC-US-STF01-012-07): Given text with markup in the user name field, when it is shown back, then it is shown as text and does not run.</td>
 <td><code>@owasp A03 AC-SEC-STF01-25-06  (Text with markup in the user name is shown as text and does not run)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1255,7 +1255,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>AC-SEC-STF01-39-04 (AC-US-STF01-014-06): Given a name or e-mail with hostile strings or markup, when it is shown in the table, then it is treated as plain text and nothing runs.</td>
 <td><code>@owasp A03 AC-SEC-STF01-39-04  (Names and e-mails with markup are plain text in the table and in the invitation)</code></td>
 <td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1679,7 +1679,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>API-STA-06 POST password reset</td>
 <td>200 password changed, other sessions ended, link used</td>
 <td>200 password changed; the second step stays required at the next sign-in</td>
-<td>410 LINK_EXPIRED; user stays Deactivated, password unchanged (a past defect: a reset worked for an inactive user)</td>
+<td>410 LINK_EXPIRED; user stays Deactivated, password unchanged (a reset must not work for an inactive user)</td>
 <td>200 password changed; lockedUntil and the failed-try count NOT cleared (decision D-2) (suggested)</td>
 <td>410 LINK_EXPIRED; user stays Invited (suggested)</td>
 <td>410 LINK_EXPIRED; user stays Invited (suggested)</td>

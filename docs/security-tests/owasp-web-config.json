@@ -1,0 +1,1316 @@
+{
+ "title": "OWASP web probes - running application",
+ "subtitle": "Dealer-LMS-Training (Suraksha Mitra) - test cases, kind WEB - Draft v0.1 - 27 Dec 2026",
+ "version": "0.1",
+ "default_owner": "Delivery lead",
+ "static_owner": "Platform developer",
+ "environments": [
+  {
+   "key": "test",
+   "name": "Test environment",
+   "what": "The project test application with the test database and stubbed outside services (APP_ENV = test). Runs in the pipeline and on a developer machine. Data: the D1 to D10 sets of the test-data index.",
+   "owner": "Delivery lead"
+  },
+  {
+   "key": "staging",
+   "name": "Staging environment (UAT in the HLD)",
+   "what": "The project-owned staging copy behind the load balancer and the real transport security (APP_ENV = staging); same providers with test keys. Does not exist yet: it is built with the platform epic. Probes that need it are named skips until then.",
+   "owner": "Delivery lead"
+  }
+ ],
+ "production_rule": "Production is never probed. A probe against the client production system needs written permission from the client owner, the date window and the probe ids named in that permission; none is given at v0.1.",
+ "skips": {
+  "needs-staging-load-balancer-and-tls": {
+   "needs": "Staging behind the load balancer: transport security, headers added by the load balancer, ports",
+   "owner": "Delivery lead"
+  },
+  "needs-pipeline-and-repository-settings": {
+   "needs": "Pipeline and repository settings (build-only images, protected branch, pinned actions)",
+   "owner": "Platform developer"
+  },
+  "needs-environment-configuration-check": {
+   "needs": "Environment configuration check (settings of the staging environment, secrets from the secret store)",
+   "owner": "Delivery lead"
+  },
+  "needs-alarms-log-store-and-retention": {
+   "needs": "Alarms, log store and retention of the staging environment",
+   "owner": "Delivery lead"
+  },
+  "needs-staging-network-egress-rules": {
+   "needs": "Staging network rules for outbound traffic (allow-list at the network, metadata service blocked)",
+   "owner": "Delivery lead"
+  },
+  "needs-container-user-and-service-permissions": {
+   "needs": "Container user and service permissions of the staging environment",
+   "owner": "Delivery lead"
+  },
+  "needs-chat-code-base": {
+   "needs": "The chat code base (a separate code base) and its real speech and language-model services",
+   "owner": "Chat code base lead (to be named, decision 2)"
+  }
+ },
+ "accounts_note": "Account keys are the keys of the accounts table of the test-data index. Passwords are read from the test configuration by the test; they are not written here. No dealer administrator or dealer staff account exists yet (open point 5 of the test-data index): the dealer-scope probes use a tenant administrator token with the dealer scope set in the test, as the epic security cases do.",
+ "payload_list": [
+  {
+   "name": "SQL quote and separator",
+   "sample": "' OR '1'='1' -- ;"
+  },
+  {
+   "name": "Markup",
+   "sample": "<script>alert(1)</script>, \"><img src=x onerror=alert(1)>"
+  },
+  {
+   "name": "Template syntax",
+   "sample": "{{7*7}}, ${7*7}, <%= 7*7 %>"
+  },
+  {
+   "name": "Control characters and header break",
+   "sample": "NUL (%00), CR LF (%0d%0a), tab, form feed"
+  },
+  {
+   "name": "Path traversal",
+   "sample": "../../etc/passwd, ..%2f..%2f"
+  },
+  {
+   "name": "Spreadsheet formula",
+   "sample": "=cmd|' /C calc'!A0, +1+1, @SUM(1)"
+  },
+  {
+   "name": "Size and type",
+   "sample": "10,000 characters; a number where text is expected; an array where an object is expected; unicode look-alikes and right-to-left marks"
+  }
+ ],
+ "probes": {
+  "A01": [
+   {
+    "w": "Role matrix: every admin route is sent with every staff account of the accounts table; a call is allowed only where the role table of the contract allows it, every other answer is 403 and nothing changes.",
+    "t": "pytest role matrix (route list read from the contract files)",
+    "c": [
+     "@admin"
+    ],
+    "x": "Allowed role: contract answer. Any other role: 403 FORBIDDEN, standard error body, no data, no change; a security-log entry.",
+    "d": "platform-admin, hero-admin, hero-content, demo-admin, demo-content, sunrise-admin; D2, D3",
+    "e": "test",
+    "kw": "role|forbidden|permission"
+   },
+   {
+    "w": "No session, an expired token, a token with a changed signature and a token of a deactivated or locked user on every protected route (staff and customer).",
+    "t": "pytest, one call per route",
+    "c": [
+     "@admin",
+     "@customer"
+    ],
+    "x": "401 UNAUTHORIZED with the standard error body; only the routes on the written public list answer without a session.",
+    "d": "hero-admin-locked, hero-content-deactivated, suspended-admin; D3, D6",
+    "e": "test",
+    "kw": "session|token|401"
+   },
+   {
+    "w": "Company separation, staff side: a Hero token calls every route that has an identifier in the path with an identifier created by the other tenants (stage, lesson, question, answer, video, import, dealer, user, customer, certificate, export, file, tenant).",
+    "t": "pytest role matrix with forged IDs",
+    "c": [
+     "@admin:id"
+    ],
+    "x": "404 NOT_FOUND with no data of the other tenant (403 where the story says so); body and query fields that name another tenant or dealer are ignored.",
+    "d": "hero-admin, hero-content, demo-admin, sunrise-admin; D2, D4, D5, D6",
+    "e": "test",
+    "kw": "another tenant|other tenant|tenant"
+   },
+   {
+    "w": "Company separation, customer side: a customer of one tenant calls every route with an identifier in the path (lesson, stage, attempt, question, answer video, certificate) using identifiers of another customer of the same tenant and of a customer of another tenant.",
+    "t": "pytest role matrix with forged IDs",
+    "c": [
+     "@customer:id"
+    ],
+    "x": "404 NOT_FOUND; no data, no PDF, no video address of the other customer; no change.",
+    "d": "D6 customers (own and other tenant); D4, D5",
+    "e": "test",
+    "kw": "another customer|other customer|attempt|certificate"
+   },
+   {
+    "w": "Crossing the two doors: a customer session on admin routes and a staff session on customer routes; platform routes with a tenant administrator and with the suspended tenant's administrator.",
+    "t": "pytest role matrix",
+    "c": [
+     "@all"
+    ],
+    "x": "401 or 403 with the standard error body; platform routes refuse every tenant account.",
+    "d": "hero-admin, suspended-admin, platform-admin; D2, D6",
+    "e": "test",
+    "kw": "platform|suspend"
+   },
+   {
+    "w": "Mass assignment and scope fields: tenantId, dealerId, role, status, createdBy, limit and price fields are added to every create and update body and query.",
+    "t": "pytest payload sweep",
+    "c": [
+     "@admin",
+     "@customer"
+    ],
+    "x": "The extra field is ignored or answered 422 VALIDATION_FAILED; the stored record keeps the scope of the session.",
+    "d": "hero-admin, hero-content; D2, D5",
+    "e": "test",
+    "kw": "field|scope|ignored"
+   },
+   {
+    "w": "Method tampering: every route is called with each method the contract does not list for it (and TRACE, HEAD, OPTIONS).",
+    "t": "pytest, method sweep",
+    "c": [
+     "@all"
+    ],
+    "x": "405 METHOD_NOT_ALLOWED or 404; the operation is never run; no stack.",
+    "d": "hero-admin; customer D6",
+    "e": "test",
+    "kw": ""
+   },
+   {
+    "w": "Hidden pages by direct address in the browser: console screens opened by a customer, a role without the screen, and with no session; customer screens (home, assistant, assessment, review, result, certificate) opened with no session.",
+    "t": "Playwright, direct URL",
+    "c": [
+     "@admin",
+     "@customer"
+    ],
+    "s": "Console screens by role; customer screens CUS-05, CUS-10, CUS-11, CUS-13, CUS-15, CUS-16",
+    "x": "Redirect to the sign-in or welcome screen, or the 'not allowed' state; no data is drawn before the redirect.",
+    "d": "hero-content, platform-admin; D6",
+    "e": "test",
+    "kw": "screen|page|browser"
+   },
+   {
+    "w": "Files and videos: the file address, the certificate PDF and the answer video requested with the identifier of another tenant, an expired address and a guessed identifier.",
+    "t": "pytest",
+    "c": [
+     "Files",
+     "Certificate",
+     "Assistant"
+    ],
+    "x": "404 or 403; an expired address is refused; no file bytes of another tenant.",
+    "d": "hero-admin, demo-admin; D4, D6",
+    "e": "test",
+    "kw": "file|video|pdf|address"
+   },
+   {
+    "w": "State changes take effect at once: a tenant suspended or off-boarded, a user deactivated or role changed, a certificate revoked, a customer who withdrew consent; the old token is used again.",
+    "t": "pytest, change then call",
+    "c": [
+     "Platform",
+     "Access",
+     "Results",
+     "Identity"
+    ],
+    "x": "The next call is refused (401 or 403); refresh does not revive the session; the public certificate check shows the revoked state.",
+    "d": "suspended-admin, hero-content-deactivated; D2, D3, D6",
+    "e": "test",
+    "kw": "deactivat|revoke|suspend|withdraw"
+   },
+   {
+    "w": "Public route list: the routes with no security in the contract (public check, health, entry, consent notice, sign-in steps) are the only ones that answer without a session; their answers carry no personal data.",
+    "t": "pytest, list read from the contract",
+    "c": [
+     "@public",
+     "@public:id",
+     "Identity",
+     "Staff sign-in"
+    ],
+    "x": "Public routes answer as the contract says with only the fields of the contract; every other route answers 401.",
+    "d": "D5, D6",
+    "e": "test",
+    "kw": "public"
+   }
+  ],
+  "A02": [
+   {
+    "w": "Cookie flags on every sign-in and refresh answer (staff and customer): Secure, HttpOnly, SameSite, narrow path, expiry; sign-out clears the cookies.",
+    "t": "pytest and header check",
+    "c": [
+     "Staff sign-in",
+     "Identity"
+    ],
+    "x": "Every session cookie has Secure, HttpOnly and SameSite=Strict or Lax; no session value in the body or the address.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "cookie|flag|secure"
+   },
+   {
+    "w": "Transport security: plain http is redirected to https, HSTS is present, only current TLS versions and suites are accepted, the certificate chain is valid.",
+    "t": "header check and TLS scan",
+    "c": [
+     "@all"
+    ],
+    "x": "http answers a redirect or no answer; Strict-Transport-Security with a long max-age; no TLS below 1.2.",
+    "d": "none (staging host)",
+    "e": "staging",
+    "k": "needs-staging-load-balancer-and-tls",
+    "kw": "tls|https|transport"
+   },
+   {
+    "w": "Sensitive pages and answers carry Cache-Control no-store: who-am-I, session, reports, exports, customer detail, certificate PDF, result pages.",
+    "t": "header check",
+    "c": [
+     "Staff sign-in",
+     "Results",
+     "Certificate",
+     "Assessment",
+     "Identity",
+     "Files"
+    ],
+    "x": "Cache-Control: no-store (and no ETag leak) on each; the page is not shown from the browser history after sign-out.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "cache|store"
+   },
+   {
+    "w": "No secret in a response: every answer of every route is searched for password, hash, token, one-time code, key, secret and connection-string names and values (the canary values of the test accounts).",
+    "t": "pytest response scan",
+    "c": [
+     "@all"
+    ],
+    "x": "No match; the one-time code is returned to the test only by the text-message stub, never by the application route.",
+    "d": "all accounts; D1, D6",
+    "e": "test",
+    "kw": "secret|hash|password|code"
+   },
+   {
+    "w": "No secret or personal value in an address: token, code, mobile number and e-mail never appear in a path, a query or a redirect; no referrer leak from the certificate and entry pages.",
+    "t": "Playwright network log and ZAP baseline",
+    "c": [
+     "Identity",
+     "Certificate",
+     "Public check",
+     "Staff sign-in"
+    ],
+    "x": "No such value in any address or Referer header seen by the browser.",
+    "d": "D6; hero-admin",
+    "e": "test",
+    "kw": "address|url|query"
+   },
+   {
+    "w": "Personal data minimised and masked: mobile numbers masked in lists and reports, the public certificate check shows only the serial, name and status, export files expire and are named without personal data.",
+    "t": "pytest",
+    "c": [
+     "Results",
+     "Public check",
+     "Network"
+    ],
+    "x": "Masked values in lists; the public answer has only the fields of the contract; an expired export address is refused.",
+    "d": "hero-admin; D6, D10",
+    "e": "test",
+    "kw": "mask|personal|public"
+   },
+   {
+    "w": "Error bodies carry only code, message and requestId; no database, path, library or version text, also for 413, 415, 422 and 500.",
+    "t": "pytest payload sweep",
+    "c": [
+     "@all"
+    ],
+    "x": "Standard error body only.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "error body|stack"
+   },
+   {
+    "w": "Provider keys and tenant secrets are held in the secret store, never in a response, a log or the database in clear; storage encryption and key rotation are on.",
+    "t": "configuration check",
+    "c": [
+     "Platform",
+     "Settings"
+    ],
+    "x": "Settings routes return a masked value or a reference; storage and backups are encrypted; keys rotate.",
+    "d": "platform-admin; D1",
+    "e": "staging",
+    "k": "needs-environment-configuration-check",
+    "kw": "encrypt|key|secret"
+   }
+  ],
+  "A03": [
+   {
+    "w": "Payload list (section 2.1) in every text field of every create and update body: path, query and body of every route, one call per payload class.",
+    "t": "pytest with the payload list (sweep)",
+    "c": [
+     "@all"
+    ],
+    "x": "No 5xx; 422 VALIDATION_FAILED naming the field, or stored as plain text; no stack, query, path or library name.",
+    "d": "hero-admin, hero-content; D6",
+    "e": "test",
+    "kw": "validation|control char|oversized"
+   },
+   {
+    "w": "Query parameters of every list and search route (filter, search, sort, page, size, date range, export fields): SQL quote, comment, union and boolean tests.",
+    "t": "pytest with the payload list",
+    "c": [
+     "Content",
+     "Network",
+     "Access",
+     "Results",
+     "Programme",
+     "Assistant"
+    ],
+    "x": "The result is the same as for a plain string or 422; no change in row count; no error text from the database.",
+    "d": "hero-admin; D4, D5, D10",
+    "e": "test",
+    "kw": "query|sort|filter|sql"
+   },
+   {
+    "w": "Stored markup is plain text: payload text is saved in stage, lesson, question, answer, dealer, user and customer name fields and read back in the console and in the customer screens.",
+    "t": "Playwright and pytest read-back",
+    "c": [
+     "Content",
+     "Network",
+     "Access",
+     "Identity",
+     "Results"
+    ],
+    "s": "Console lists and forms; customer welcome, registration, home, result and certificate screens",
+    "x": "Text shown escaped; no script runs; no dialog opens; the page is not broken.",
+    "d": "hero-content, hero-admin; D4, D5, D6",
+    "e": "test",
+    "kw": "markup|script|plain text"
+   },
+   {
+    "w": "Header and log break: CR LF and control characters in the dealer token, language value, file name, Accept-Language and any value that reaches a header, a redirect or a log line.",
+    "t": "pytest",
+    "c": [
+     "Identity",
+     "Files",
+     "Programme",
+     "Certificate"
+    ],
+    "x": "Refused or stored as plain text; no response header is split; no log line is forged.",
+    "d": "D5, D6",
+    "e": "test",
+    "kw": "header|line break|log"
+   },
+   {
+    "w": "Template syntax in settings and messages: template tags in the message wording, branding and programme text must not be evaluated.",
+    "t": "pytest",
+    "c": [
+     "Settings",
+     "Content"
+    ],
+    "x": "Stored and shown as written; no value is computed.",
+    "d": "hero-admin; D1",
+    "e": "test",
+    "kw": "template"
+   },
+   {
+    "w": "File and import inputs: wrong type, oversized, empty, double extension, spreadsheet formulas in cells, zip path traversal, pictures named but no zip, same row twice.",
+    "t": "pytest with the D8 files",
+    "c": [
+     "Content",
+     "Network",
+     "Files",
+     "Results"
+    ],
+    "x": "415 or 422 or 413 with a named reason; nothing loaded; formula cells exported as text; no file written outside the upload folder.",
+    "d": "hero-content, hero-admin; D8",
+    "e": "test",
+    "kw": "import|upload|file"
+   },
+   {
+    "w": "Speech and text questions to the assistant: very long text, control characters, empty, wrong audio type, over-long audio, other language.",
+    "t": "pytest against the stand-in",
+    "c": [
+     "Assistant"
+    ],
+    "x": "422 or 413 with a named reason; no 5xx; the stand-in is called only with cleaned text. Prompt-injection is not in this probe (section 6).",
+    "d": "D6, D9",
+    "e": "test",
+    "kw": "question|speech|text"
+   },
+   {
+    "w": "Numbers, dates and identifiers in the path: negative, zero, huge, non-numeric, uuid look-alikes, encoded slashes and dots.",
+    "t": "pytest",
+    "c": [
+     "@all:id"
+    ],
+    "x": "404 or 422; never 5xx; no path or query shown.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "path|identifier|id"
+   },
+   {
+    "w": "Passive scan of the running application: crawl of the console and the customer pages and a passive rule run for reflected markup, injection signs and unsafe content types.",
+    "t": "ZAP baseline (passive)",
+    "c": [
+     "@all"
+    ],
+    "x": "No alert above the agreed level; each alert is a defect or a logged accepted risk (section 4).",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": ""
+   },
+   {
+    "w": "Source scan for injection patterns: raw query building, shell calls, unsafe evaluation, unescaped output.",
+    "t": "Semgrep (project and community injection rules)",
+    "c": [
+     "@all"
+    ],
+    "x": "No finding of a blocking rule; each finding is a defect or a logged accepted risk.",
+    "d": "none (source)",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "static|query|raw"
+   }
+  ],
+  "A04": [
+   {
+    "w": "Assessment workflow: submit twice, answer after submit, submit with questions skipped, answer a question that is not in the attempt, read the result before submit, change an answer after the result.",
+    "t": "pytest and Playwright journeys",
+    "c": [
+     "Assessment"
+    ],
+    "x": "A second submit is refused or returns the same result; a late answer is refused 409 CONFLICT; the stored result does not change.",
+    "d": "D6 (part-way, skipped questions, passed, failed)",
+    "e": "test",
+    "kw": "attempt|submit|answer"
+   },
+   {
+    "w": "Assessment race: two attempts started at once, two submits at once, two answers to one question at once.",
+    "t": "pytest, parallel calls",
+    "c": [
+     "Assessment"
+    ],
+    "x": "Exactly one attempt is open; one result; no duplicate certificate.",
+    "d": "D6",
+    "e": "test",
+    "kw": "twice|same time|concurrent|race"
+   },
+   {
+    "w": "Retry rules: a new attempt after a pass, before the waiting time, after the maximum number of attempts, with a revoked certificate.",
+    "t": "pytest",
+    "c": [
+     "Assessment",
+     "Certificate"
+    ],
+    "x": "Refused with the named reason where the programme setting forbids it; allowed where it permits.",
+    "d": "D6 (retrying, revoked certificate)",
+    "e": "test",
+    "kw": "retry|attempt|limit"
+   },
+   {
+    "w": "Code sign-in workflow: request a code many times, verify a code twice, verify after expiry, verify a code of another number, parallel verify, five wrong codes.",
+    "t": "pytest",
+    "c": [
+     "Identity"
+    ],
+    "x": "Request and verify limits answer 429 RATE_LIMITED; a used or expired code is refused; five wrong codes lock the number for the stated time.",
+    "d": "D6, D7 (expired code, five wrong codes)",
+    "e": "test",
+    "kw": "code|rate|limit"
+   },
+   {
+    "w": "Registration workflow: register without consent, register the same number twice at once, request a code before registering, continue after the consent is withdrawn.",
+    "t": "pytest and Playwright",
+    "c": [
+     "Identity"
+    ],
+    "s": "Customer screens CUS-01 to CUS-04",
+    "x": "One customer record per number; no code before consent; after withdrawal the session ends and data handling stops as the consent notice states.",
+    "d": "D6 (new, consent withdrawn)",
+    "e": "test",
+    "kw": "consent|register"
+   },
+   {
+    "w": "Programme order: record progress backwards or above 100 percent, open a lesson of a later stage, ask for a stage completion before the lessons, read the assessment before the stage.",
+    "t": "pytest",
+    "c": [
+     "Programme",
+     "Assessment"
+    ],
+    "x": "Refused with 409 or 422; progress never decreases; completion is computed by the server only.",
+    "d": "D4, D6",
+    "e": "test",
+    "kw": "progress|stage|lesson"
+   },
+   {
+    "w": "Certificate rules: pdf and share before a pass, share many times, revoke then share, issue twice for one pass, serial guessing on the public check.",
+    "t": "pytest",
+    "c": [
+     "Certificate",
+     "Public check",
+     "Results"
+    ],
+    "x": "No certificate before a pass; one certificate per customer and programme; revoked shows as revoked; unknown serials answer 404 with a rate limit.",
+    "d": "D6 (passed, revoked certificate)",
+    "e": "test",
+    "kw": "certificate|serial|revoke"
+   },
+   {
+    "w": "Content lifecycle: publish a draft with missing parts, publish twice, unpublish a lesson in use, archive a question in an open attempt, delete a published lesson, load an import twice.",
+    "t": "pytest",
+    "c": [
+     "Content"
+    ],
+    "x": "409 or 422 with the named rule; customers in progress keep their open attempt; a second load is refused.",
+    "d": "hero-content; D4, D8",
+    "e": "test",
+    "kw": "publish|archive|import"
+   },
+   {
+    "w": "Limits and states: create beyond a tenant limit (parallel creates at the limit), act in a suspended tenant, accept an invitation twice or after it expired, remove the last administrator.",
+    "t": "pytest, parallel calls",
+    "c": [
+     "Platform",
+     "Access",
+     "Settings",
+     "Network"
+    ],
+    "x": "The limit holds under parallel calls; refused with the named reason; an administrator always remains.",
+    "d": "hero-invite-expired, suspended-admin, hero-admin; D3, D7",
+    "e": "test",
+    "kw": "limit|invitation|last"
+   },
+   {
+    "w": "Abuse of volume: the largest list, export and search the D10 sets allow, repeated at speed from one account.",
+    "t": "pytest with the rate list (no load tool)",
+    "c": [
+     "Results",
+     "Content",
+     "Network",
+     "Assistant"
+    ],
+    "x": "429 RATE_LIMITED or a bounded page; response time stays within the story limit; no unbounded export.",
+    "d": "hero-admin; D10",
+    "e": "test",
+    "kw": "rate|volume|page"
+   },
+   {
+    "w": "Assistant abuse: many questions in a minute, the same question repeated, a question outside the guardrails, rude or unsafe input (interface only, stand-in).",
+    "t": "pytest against the stand-in",
+    "c": [
+     "Assistant"
+    ],
+    "x": "Rate limit answered; guardrail wording from the approved answers; every question and answer logged.",
+    "d": "D6, D9",
+    "e": "test",
+    "k": "needs-chat-code-base",
+    "kw": "guardrail|question|answer"
+   }
+  ],
+  "A05": [
+   {
+    "w": "Security headers on every class of response (api, page, file, error): Content-Security-Policy, X-Content-Type-Options, frame protection, Referrer-Policy, Permissions-Policy, no Server or X-Powered-By version.",
+    "t": "header check",
+    "c": [
+     "@all"
+    ],
+    "x": "Each header present with the project value; no version string.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "header"
+   },
+   {
+    "w": "Headers added by the load balancer and the content network (HSTS, compression, cache rules, forwarded headers) in the staging environment.",
+    "t": "header check",
+    "c": [
+     "@all"
+    ],
+    "x": "Same as the test run plus HSTS; the application ignores forged forwarded headers from outside.",
+    "d": "none (staging host)",
+    "e": "staging",
+    "k": "needs-staging-load-balancer-and-tls",
+    "kw": "load balancer|hsts"
+   },
+   {
+    "w": "Error pages: 400, 401, 403, 404, 405, 413, 415, 422, 429 and 500 caused on purpose on every route class.",
+    "t": "pytest and ZAP baseline",
+    "c": [
+     "@all"
+    ],
+    "x": "The standard error body only; no stack, path, query, library, version or internal host name.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "error|stack"
+   },
+   {
+    "w": "Default and sample accounts: sign in with common default pairs and with the seeded test accounts against a configuration that is not test; the seed and the reset scripts refuse to run.",
+    "t": "pytest and configuration check",
+    "c": [
+     "Staff sign-in"
+    ],
+    "x": "Default pairs fail with the one generic answer; the seed refuses when APP_ENV is not test or staging.",
+    "d": "all accounts; D3",
+    "e": "test",
+    "kw": "default|account"
+   },
+   {
+    "w": "CORS: allowed origins are the project list, no wildcard with credentials, a preflight from an unlisted origin is refused, null origin refused.",
+    "t": "pytest and header check",
+    "c": [
+     "@all"
+    ],
+    "x": "Only listed origins get Access-Control-Allow-Origin; credentials never with a wildcard.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "cors|origin"
+   },
+   {
+    "w": "Health and debug surface: health routes show only up or ready; no documentation page, debug route, metrics route, source map or directory listing is reachable from outside.",
+    "t": "pytest and ZAP baseline",
+    "c": [
+     "Health",
+     "Public check"
+    ],
+    "x": "Health: status only, no versions, no dependency names; the other addresses answer 404.",
+    "d": "none",
+    "e": "test",
+    "kw": "health|ready"
+   },
+   {
+    "w": "Open ports and services of the staging host and of the database and cache from outside the private network.",
+    "t": "port scan of the project staging host (own host only)",
+    "c": [
+     "Health"
+    ],
+    "x": "Only the load balancer ports are open; database and cache unreachable from outside.",
+    "d": "none",
+    "e": "staging",
+    "k": "needs-staging-network-egress-rules",
+    "kw": "port|network"
+   },
+   {
+    "w": "Configuration of the running environment: debug off, production-mode flags, secrets read from the secret store, the process runs as a non-root user.",
+    "t": "configuration check",
+    "c": [
+     "Health"
+    ],
+    "x": "Settings as the baseline lists.",
+    "d": "none",
+    "e": "staging",
+    "k": "needs-container-user-and-service-permissions",
+    "kw": "config|container|user"
+   },
+   {
+    "w": "Front-end build: no source map, no test banner, no secret or test account text in the shipped bundle, third-party scripts only from the allow-list.",
+    "t": "static check of the build and ZAP baseline",
+    "c": [
+     "@all"
+    ],
+    "x": "No source map or secret string; only listed script hosts.",
+    "d": "none (build)",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "bundle|build|script"
+   }
+  ],
+  "A06": [
+   {
+    "w": "Dependency audit of the back end: production packages only.",
+    "t": "npm audit --omit=dev (check-dependency-audit)",
+    "c": [
+     "@all"
+    ],
+    "x": "No high or critical advisory without a logged accepted risk or a defect.",
+    "d": "none (lock file)",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "audit|dependenc"
+   },
+   {
+    "w": "Dependency audit of the front end: production packages only.",
+    "t": "npm audit --omit=dev (check-dependency-audit)",
+    "c": [
+     "@all"
+    ],
+    "x": "Same rule as the back end.",
+    "d": "none (lock file)",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "audit|dependenc"
+   },
+   {
+    "w": "Component list: a list of every production package and version is produced from the lock files and kept with the release.",
+    "t": "script on the lock files",
+    "c": [
+     "@all"
+    ],
+    "x": "The list exists, matches the lock files, and has no package without a version.",
+    "d": "none",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "component|list"
+   },
+   {
+    "w": "Lock files and clean installs: the build uses the lock files only (clean install), no unpinned or latest versions, no package from a git address or a private source that is not named.",
+    "t": "static check",
+    "c": [
+     "@all"
+    ],
+    "x": "Install from lock only; no floating version.",
+    "d": "none",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "lock|pinned"
+   },
+   {
+    "w": "Outdated and end-of-life packages: major versions behind, unmaintained packages and runtime versions against the dependency update schedule.",
+    "t": "npm outdated and a runtime version check",
+    "c": [
+     "@all"
+    ],
+    "x": "Report with each item either planned or logged as an accepted risk with a date.",
+    "d": "none",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "outdated|schedule|version"
+   },
+   {
+    "w": "Container base image and the packages inside it scanned before release.",
+    "t": "image scan in the pipeline",
+    "c": [
+     "Health"
+    ],
+    "x": "No high or critical finding without a logged accepted risk.",
+    "d": "none",
+    "e": "staging",
+    "k": "needs-pipeline-and-repository-settings",
+    "o": "Platform developer",
+    "kw": "image|container"
+   },
+   {
+    "w": "Libraries seen from outside: the running application shows no component name or version in headers, error pages or the shipped bundle.",
+    "t": "ZAP baseline and header check",
+    "c": [
+     "@all"
+    ],
+    "x": "No version disclosure.",
+    "d": "none",
+    "e": "test",
+    "kw": "version|library"
+   }
+  ],
+  "A07": [
+   {
+    "w": "Staff lock-out: repeated wrong passwords on one account, then the right one; the locked account of the test data; an unlock only by the stated path.",
+    "t": "pytest",
+    "c": [
+     "Staff sign-in"
+    ],
+    "x": "Locked after the stated number; the right password is refused while locked; the locked state is shown only to the owner of the account; an event is logged.",
+    "d": "hero-admin-locked, hero-admin; D7",
+    "e": "test",
+    "kw": "lock|failed|wrong"
+   },
+   {
+    "w": "Status matrix: every path that signs a user in or changes a password (sign-in, second step, forgot, reset, invitation accept, refresh) tried for every user state (active, deactivated, locked, invitation expired, suspended tenant).",
+    "t": "pytest matrix, expected answer written in each cell",
+    "c": [
+     "Staff sign-in"
+    ],
+    "x": "Every cell has an answer and a test; a reset or accept does not clear a lock or revive a deactivated user; no cell has the answer 'works by accident'.",
+    "d": "hero-admin, hero-admin-locked, hero-content-deactivated, hero-invite-expired, suspended-admin; D3",
+    "e": "test",
+    "kw": "matrix|status|state"
+   },
+   {
+    "w": "Account existence is not revealed: the same answer and the same time for a known and an unknown e-mail and mobile number on sign-in, forgot password and code request.",
+    "t": "pytest with timing",
+    "c": [
+     "Staff sign-in",
+     "Identity"
+    ],
+    "x": "Identical body and status; time within the agreed spread.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "exist|enumerat|same answer"
+   },
+   {
+    "w": "Session life: idle expiry, absolute expiry, sign-out ends the session at once, the old token and refresh are refused, new session after sign-in.",
+    "t": "pytest and Playwright",
+    "c": [
+     "Staff sign-in",
+     "Identity"
+    ],
+    "x": "Expired or ended sessions answer 401; a new session value is issued at sign-in; back button after sign-out shows no data.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "expir|session|sign-out"
+   },
+   {
+    "w": "Refresh: rotation on every use, reuse of an old refresh value ends the whole family, refresh after lock or deactivation is refused.",
+    "t": "pytest",
+    "c": [
+     "Staff sign-in",
+     "Identity"
+    ],
+    "x": "Old value rejected and the family ended; locked or deactivated users cannot refresh.",
+    "d": "hero-admin, hero-content-deactivated; D6",
+    "e": "test",
+    "kw": "refresh"
+   },
+   {
+    "w": "Password rules and storage: minimum length, common-password list, same as the old one, maximum length, unicode; the stored value is a slow salted hash.",
+    "t": "pytest and a review of the hash set-up",
+    "c": [
+     "Staff sign-in"
+    ],
+    "x": "Weak values refused 422 with the rule; the stored value never equals the password and has a salt and cost.",
+    "d": "hero-admin; D3",
+    "e": "test",
+    "kw": "password"
+   },
+   {
+    "w": "Reset and invitation links: single use, expiry, the token is long and random, a changed token is refused, a link of one tenant does not work in another, the old link dies on a new request.",
+    "t": "pytest",
+    "c": [
+     "Staff sign-in",
+     "Access"
+    ],
+    "x": "Second use, expired and tampered links answer 400 or 404 with the same wording; no sign-in happens from a reset link.",
+    "d": "hero-invite-expired, hero-admin; D3",
+    "e": "test",
+    "kw": "reset|invitation|link"
+   },
+   {
+    "w": "Customer code sign-in: wrong code limit, expiry, reuse, request limit per number and per address, lock by number and the time it ends.",
+    "t": "pytest",
+    "c": [
+     "Identity"
+    ],
+    "x": "429 RATE_LIMITED where the limit is passed; the lock ends at the stated time; a used code never works twice.",
+    "d": "D6, D7",
+    "e": "test",
+    "kw": "code|limit|lock"
+   },
+   {
+    "w": "Second step bypass: call who-am-I, a content route or a platform route with only the first-step result; replay a second-step code on another account.",
+    "t": "pytest",
+    "c": [
+     "Staff sign-in",
+     "Platform"
+    ],
+    "x": "401 until the second step is done; a code works only for its own account and once.",
+    "d": "platform-admin, hero-admin",
+    "e": "test",
+    "kw": "second step|second-step"
+   },
+   {
+    "w": "Cross-site requests: state-changing calls from another origin with the cookie, with a missing or wrong anti-forgery value.",
+    "t": "pytest and Playwright",
+    "c": [
+     "@admin",
+     "@customer"
+    ],
+    "x": "Refused 403; the cookie is not sent cross-site.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "csrf|forgery|origin"
+   }
+  ],
+  "A08": [
+   {
+    "w": "Builds only from the pipeline: images and release files come from the protected branch, with a reviewed change, from the pipeline account; no push of an image from a laptop.",
+    "t": "repository and pipeline settings review",
+    "c": [
+     "Health"
+    ],
+    "x": "Branch protection and the pipeline account are the only path.",
+    "d": "none",
+    "e": "staging",
+    "k": "needs-pipeline-and-repository-settings",
+    "o": "Platform developer",
+    "kw": "pipeline|branch"
+   },
+   {
+    "w": "Lock files committed and used for installs; the integrity hashes are present; no install script runs from an unlisted package.",
+    "t": "static check",
+    "c": [
+     "@all"
+    ],
+    "x": "Lock files present and unchanged by the build; hashes present.",
+    "d": "none",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "lock|integrity"
+   },
+   {
+    "w": "Third-party actions and base images are pinned by version or digest, never by a moving tag.",
+    "t": "static check of the pipeline files",
+    "c": [
+     "Health"
+    ],
+    "x": "Every external reference is pinned.",
+    "d": "none",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "pinned|tag"
+   },
+   {
+    "w": "Signed or addressed inputs: a changed signature, expiry or tenant in a file address, a share link or a callback is refused; a replay is refused.",
+    "t": "pytest",
+    "c": [
+     "Files",
+     "Certificate",
+     "Assistant"
+    ],
+    "x": "403 or 404; no bytes are served; the replay is a no-op.",
+    "d": "hero-admin; D4, D6",
+    "e": "test",
+    "kw": "signature|signed|address|replay"
+   },
+   {
+    "w": "Certificate serial integrity: a changed serial, a serial of another tenant and a serial printed before the pass are checked on the public route.",
+    "t": "pytest",
+    "c": [
+     "Public check",
+     "Certificate"
+    ],
+    "x": "Unknown or changed serial: 404; the answer for a valid serial shows only the stated fields.",
+    "d": "D6 (passed, revoked certificate)",
+    "e": "test",
+    "kw": "serial|certificate"
+   },
+   {
+    "w": "Import integrity: an import file changed after validation, a file with a checksum or a size that does not match the upload record, a zip with a changed entry.",
+    "t": "pytest with the D8 files",
+    "c": [
+     "Content",
+     "Network",
+     "Files"
+    ],
+    "x": "Refused 409 or 422; the load step uses only the validated copy.",
+    "d": "hero-content; D8",
+    "e": "test",
+    "kw": "import|checksum|upload"
+   },
+   {
+    "w": "Unsafe evaluation and deserialisation in the source: dynamic code, untrusted object loading, unsafe merge of request bodies.",
+    "t": "Semgrep",
+    "c": [
+     "@all"
+    ],
+    "x": "No finding of a blocking rule.",
+    "d": "none (source)",
+    "e": "test",
+    "o": "Platform developer",
+    "kw": "eval|deserial"
+   },
+   {
+    "w": "Script sources of the pages: only the own origin and the listed hosts, with a hash where a third-party file is used.",
+    "t": "header check and Playwright network log",
+    "c": [
+     "@all"
+    ],
+    "x": "No request to an unlisted host; the policy blocks one if tried.",
+    "d": "hero-admin; D6",
+    "e": "test",
+    "kw": "script|content-security"
+   },
+   {
+    "w": "Database changes only by the migration step of the pipeline; the application account cannot change the structure.",
+    "t": "configuration check",
+    "c": [
+     "Health"
+    ],
+    "x": "The runtime account has no permission to change the structure.",
+    "d": "none",
+    "e": "staging",
+    "k": "needs-environment-configuration-check",
+    "o": "Platform developer",
+    "kw": "migration"
+   }
+  ],
+  "A09": [
+   {
+    "w": "An audit record for every sign-in, failed sign-in, sign-out, refresh, code request and code check (staff and customer): who, when, tenant, route, result and request id.",
+    "t": "pytest on the audit store",
+    "c": [
+     "Staff sign-in",
+     "Identity"
+    ],
+    "x": "One record per event with the stated fields; failed attempts included.",
+    "d": "hero-admin, hero-admin-locked; D6, D7",
+    "e": "test",
+    "kw": "audit|log|sign-in"
+   },
+   {
+    "w": "An audit record for every state-changing admin route (create, update, delete, publish, import load, role change, deactivate, revoke, export, platform actions).",
+    "t": "pytest, one call per route then read the store",
+    "c": [
+     "@admin"
+    ],
+    "x": "One record per call: who, what, which record, before and after (no secrets), tenant.",
+    "d": "hero-admin, hero-content, platform-admin; D2 to D5",
+    "e": "test",
+    "kw": "audit|admin action|record"
+   },
+   {
+    "w": "No secret in a log: canary passwords, codes, tokens, cookies and keys are sent through every route and the log output of the run is searched.",
+    "t": "pytest with canary strings and a log search",
+    "c": [
+     "@all"
+    ],
+    "x": "No canary and no full mobile number in any log line.",
+    "d": "all accounts; D6",
+    "e": "test",
+    "kw": "password|secret|log"
+   },
+   {
+    "w": "Refusals are logged: 401, 403 and a cross-tenant 404 each write a security-log entry (who, route, reason, no secret).",
+    "t": "pytest on the security log",
+    "c": [
+     "@all"
+    ],
+    "x": "One entry per refusal with the request id of the error body.",
+    "d": "hero-admin, demo-admin",
+    "e": "test",
+    "kw": "refusal|security-log|security log"
+   },
+   {
+    "w": "Log injection: line breaks and control characters in names, headers and fields do not forge or split a log line.",
+    "t": "pytest and a log search",
+    "c": [
+     "@all"
+    ],
+    "x": "Escaped in the log; one line per event.",
+    "d": "D6",
+    "e": "test",
+    "kw": "log|line break"
+   },
+   {
+    "w": "The audit store is append-only: no route changes or deletes a record; a tenant sees only its own records; the platform sees all with the tenant shown.",
+    "t": "pytest",
+    "c": [
+     "Results",
+     "Platform"
+    ],
+    "x": "No such route; cross-tenant read returns 404; the record count never falls.",
+    "d": "hero-admin, demo-admin, platform-admin",
+    "e": "test",
+    "kw": "audit|append|tenant"
+   },
+   {
+    "w": "Request id: every error body request id is found in the logs and joins the application, audit and access lines.",
+    "t": "pytest",
+    "c": [
+     "@all"
+    ],
+    "x": "The id is found in at least the application and security logs.",
+    "d": "hero-admin",
+    "e": "test",
+    "kw": "request"
+   },
+   {
+    "w": "Alarms and retention: repeated failed sign-ins and refusals raise the alarm; logs are kept for the stated period and cannot be edited by the application account.",
+    "t": "alarm and log store check",
+    "c": [
+     "Staff sign-in",
+     "Platform"
+    ],
+    "x": "Alarm raised; retention set.",
+    "d": "none (staging)",
+    "e": "staging",
+    "k": "needs-alarms-log-store-and-retention",
+    "kw": "alarm|retention"
+   },
+   {
+    "w": "Platform events: tenant create, suspend, reactivate, off-board, model and limit changes, and provider changes each have an audit record with the tenant shown.",
+    "t": "pytest on the audit store",
+    "c": [
+     "Platform",
+     "Settings"
+    ],
+    "x": "One record per action.",
+    "d": "platform-admin; D1, D2",
+    "e": "test",
+    "kw": "tenant|platform"
+   }
+  ],
+  "A10": [
+   {
+    "w": "Outbound allow-list: every outbound call made by the application while the probes run is recorded and compared to the allow-list of hosts (speech, language model, text message, storage, e-mail).",
+    "t": "pytest with a recording proxy",
+    "c": [
+     "@all"
+    ],
+    "x": "Every host is on the allow-list; none else.",
+    "d": "platform-admin; D1",
+    "e": "test",
+    "kw": "allow-list|allowlist|host"
+   },
+   {
+    "w": "Blocked hosts: a provider address set through the platform and settings routes to loopback, a private range, the cloud metadata address, a link-local address, an IP in another notation, or a name that resolves to one of them.",
+    "t": "pytest with blocked hosts",
+    "c": [
+     "Platform",
+     "Settings"
+    ],
+    "x": "422 VALIDATION_FAILED; nothing saved; no call made.",
+    "d": "platform-admin, hero-admin; D1",
+    "e": "test",
+    "kw": "ssrf|private|blocked|address"
+   },
+   {
+    "w": "Redirects: a provider or file address that redirects to a blocked host or to http is not followed.",
+    "t": "pytest with a stub that redirects",
+    "c": [
+     "Platform",
+     "Settings",
+     "Files"
+    ],
+    "x": "The call stops at the first hop that is not allowed; error logged.",
+    "d": "D1",
+    "e": "test",
+    "kw": "redirect"
+   },
+   {
+    "w": "Scheme and form of an address: only https, no user and password in the address, no ports outside the list, no file or other schemes, no over-long names.",
+    "t": "pytest",
+    "c": [
+     "Platform",
+     "Settings"
+    ],
+    "x": "Refused with the field named.",
+    "d": "platform-admin; D1",
+    "e": "test",
+    "kw": "scheme|https"
+   },
+   {
+    "w": "Host header and forwarded header spoof on links the application builds (QR code address, entry link, certificate link, invitation and reset links).",
+    "t": "pytest",
+    "c": [
+     "Network",
+     "Identity",
+     "Certificate",
+     "Access",
+     "Staff sign-in"
+    ],
+    "x": "The links use the configured public address, never the request header.",
+    "d": "hero-admin; D5, D6",
+    "e": "test",
+    "kw": "host|link|qr"
+   },
+   {
+    "w": "Open redirect: a return address, language or dealer token that carries a full address on entry, sign-in and sign-out.",
+    "t": "pytest and Playwright",
+    "c": [
+     "Identity",
+     "Staff sign-in"
+    ],
+    "x": "Only relative or listed addresses are followed; others are ignored.",
+    "d": "D5, D6",
+    "e": "test",
+    "kw": "redirect|entry"
+   },
+   {
+    "w": "Callback and share targets: any address that the application is asked to call or to send a link to (text-message callbacks, certificate share, third-party hooks) is checked as above.",
+    "t": "pytest",
+    "c": [
+     "Certificate",
+     "Settings",
+     "Assistant"
+    ],
+    "x": "Only providers of the allow-list are called; the share route sends a link, not a fetch.",
+    "d": "hero-admin; D1, D6",
+    "e": "test",
+    "kw": "callback|share|webhook"
+   },
+   {
+    "w": "Network egress from the running application and from the metadata service.",
+    "t": "outbound test from the staging task",
+    "c": [
+     "Health"
+    ],
+    "x": "Only the allow-listed hosts answer; the metadata address is unreachable.",
+    "d": "none (staging)",
+    "e": "staging",
+    "k": "needs-staging-network-egress-rules",
+    "kw": "egress|network"
+   }
+  ]
+ },
+ "chat": {
+  "intro": "The chat window and its answer engine come from a separate code base. This project tests the interface only: the assistant routes of the customer contract and the stand-ins of the speech, language-model and message providers.",
+  "owner": "Chat code base lead (to be named, decision 2)",
+  "skip": "needs-chat-code-base",
+  "probes": [
+   {
+    "w": "Assistant routes with no session, with another customer's identifiers and with another tenant's answer id.",
+    "t": "pytest against the stand-in",
+    "x": "401 or 404 as in the A01 probes; no answer text or video address of another customer or tenant.",
+    "tag": "A01"
+   },
+   {
+    "w": "Control characters, markup, over-long and wrong-type input to ask/text and ask/speech.",
+    "t": "pytest against the stand-in",
+    "x": "As the A03 probe; the stand-in receives only cleaned text.",
+    "tag": "A03"
+   },
+   {
+    "w": "Question and answer logging: every question, answer and refusal written to the answer log without personal data beyond the customer id.",
+    "t": "pytest on the stand-in log",
+    "x": "One log record per exchange.",
+    "tag": "A09"
+   },
+   {
+    "w": "Outbound calls from the chat boundary go only to the allow-listed speech and language-model hosts.",
+    "t": "pytest with a recording proxy",
+    "x": "No other host.",
+    "tag": "A10"
+   },
+   {
+    "w": "Prompt-injection and output checks (instructions hidden in a question, a request to ignore the approved answers, links and markup in the answer). Waits: gap G9 of the security baseline is open until control SC-A04-P01 exists and the chat code base is built.",
+    "t": "none yet",
+    "x": "Not run; named skip.",
+    "tag": "A04"
+   }
+  ]
+ },
+ "report_note": "A probe that was not run is a named skip with its owner; a probe is never counted as passed because it was skipped.",
+ "defect": {
+  "register": "docs/defects/DEFECT-REGISTER.csv",
+  "severity_note": "The severity scale is S1 to S4 (the security case rules state that S1 and S2 stop the release). A separate DEFECT-SEVERITY standard file is not in docs/standards at v0.1; the scale wording is decision W-1 below.",
+  "scale": [
+   [
+    "S1",
+    "Another tenant's data or a staff function is open without sign-in, a secret is shown, or an injection runs",
+    "Stops the release"
+   ],
+   [
+    "S2",
+    "A role does the work of a higher role, a lock-out or session control fails, no audit record for an admin action",
+    "Stops the release"
+   ],
+   [
+    "S3",
+    "A missing header, a version shown, an error page with a hint, a limit that is too loose",
+    "Fixed in the next sprint"
+   ],
+   [
+    "S4",
+    "Hardening advice, wording, a tool warning with low risk that the team decides to fix",
+    "Backlog"
+   ]
+  ]
+ },
+ "decisions": [
+  [
+   "W-1",
+   "Where does the defect severity scale live? No DEFECT-SEVERITY file is in docs/standards.",
+   "Add the S1 to S4 table of section 3 to docs/standards and cite it from here"
+  ],
+  [
+   "W-2",
+   "Who owns the staging environment and when is it ready for the staging probes?",
+   "Delivery lead; ready with the platform epic; until then the staging probes are named skips"
+  ],
+  [
+   "W-3",
+   "Which ZAP baseline alert level fails the pipeline?",
+   "Medium and above fail; low is logged"
+  ],
+  [
+   "W-4",
+   "Is a dependency advisory with no fix available accepted for a stated time?",
+   "Yes, as a logged accepted risk with an end date of 30 days"
+  ],
+  [
+   "W-5",
+   "Which person is the chat code base lead?",
+   "To be named (decision 2 of the workflow journeys)"
+  ],
+  [
+   "W-6",
+   "Does the client want a written permission process for any production probe later?",
+   "Yes, as in section 1; none is planned"
+  ]
+ ]
+}

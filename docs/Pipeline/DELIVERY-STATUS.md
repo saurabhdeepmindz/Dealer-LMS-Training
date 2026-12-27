@@ -16,8 +16,8 @@ Written for: the product owner and the delivery team, to follow what is done and
 | Sprints built so far | 0 (none yet) |
 | Stories per release so far | - |
 | Releases still to come (estimate) | not known until the first release |
-| Pipeline steps done | 22 of 50 steps in the master list |
-| Last step done | S23 on 2026-12-27 |
+| Pipeline steps done | 23 of 50 steps in the master list |
+| Last step done | S24 on 2026-12-27 |
 | Epics | 23 |
 | Stories by kind | backend 175, front end 58, integration 35 |
 | Epics with an LLD | 23 |
@@ -417,8 +417,8 @@ The estimate is stories pending divided by the pace so far. It is a guide, not a
 | S21 | D | Test cases: functional | create-test-cases-functional | Done | 2026-12-27 | Functional detail for 23 epics: 4104 cases, each once; K cases (132) in documents and dialog matrix; check_testcases passes; user confirmed |
 | S22 | D | Test cases: workflow | create-test-cases-workflow | Done | 2026-12-27 | docs/workflow-tests/WORKFLOW-JOURNEYS-v0.1: 16 journeys (W1..W16), all 268 W cases once, check_testcases passes on 23 traces; user confirmed |
 | S23 | D | Test cases: security | create-test-cases-security | Done | 2026-12-27 | Security cases documents for 23 epics: all 744 S cases present (two tables each), OWASP coverage page, check_testcases passes on 23 traces;  |
-| S24 | D | Test cases: OWASP web | create-test-cases-owasp-web | In progress |  |  |
-| S25 | D | Workflow coverage check | check-workflow-coverage | Planned |  |  |
+| S24 | D | Test cases: OWASP web | create-test-cases-owasp-web | Done | 2026-12-27 | docs/security-tests/OWASP-WEB-PROBES-v0.1: 97 probes (A01..A10 + 5 chat boundary), unique ids, all fields filled, cited S ids exist, 11 name |
+| S25 | D | Workflow coverage check | check-workflow-coverage | In progress |  |  |
 | S26 | D | Requirements traceability matrix | maintain-rtm | Planned |  |  |
 | S27 | D | Module completion plan | plan-module-completion | Planned |  |  |
 | S28 | E | Sprint PRD from the LLD | prd-from-lld | Planned |  |  |

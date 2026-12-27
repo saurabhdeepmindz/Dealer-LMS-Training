@@ -1,0 +1,2355 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>OWASP web probes - running application</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>OWASP web probes - running application</h1><p>Dealer-LMS-Training (Suraksha Mitra) - test cases, kind WEB - Draft v0.1 - 27 Dec 2026</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-scope-environment-and-rules'>1. Scope, environment and rules</a><ul><li><a href='#11-environments'>1.1 Environments</a></li><li><a href='#12-route-classes-and-the-coverage-rule'>1.2 Route classes and the coverage rule</a></li><li><a href='#13-payload-list-used-by-the-a03-probes'>1.3 Payload list used by the A03 probes</a></li><li><a href='#14-tools'>1.4 Tools</a></li></ul></li><li><a href='#2-probes-by-a-code'>2. Probes by A-code</a><ul><li><a href='#a01-broken-access-control'>A01 Broken access control</a></li><li><a href='#a02-cryptographic-failures-and-sensitive-data'>A02 Cryptographic failures and sensitive data</a></li><li><a href='#a03-injection-and-untrusted-input'>A03 Injection and untrusted input</a></li><li><a href='#a04-insecure-design'>A04 Insecure design</a></li><li><a href='#a05-security-misconfiguration'>A05 Security misconfiguration</a></li><li><a href='#a06-vulnerable-and-outdated-components'>A06 Vulnerable and outdated components</a></li><li><a href='#a07-identification-and-authentication-failures'>A07 Identification and authentication failures</a></li><li><a href='#a08-software-and-data-integrity-failures'>A08 Software and data integrity failures</a></li><li><a href='#a09-logging-and-monitoring-failures'>A09 Logging and monitoring failures</a></li><li><a href='#a10-server-side-request-forgery'>A10 Server-side request forgery</a></li></ul></li><li><a href='#3-findings-defects-and-accepted-risks'>3. Findings, defects and accepted risks</a></li><li><a href='#4-report-template'>4. Report template</a><ul><li><a href='#41-named-skips-and-owners'>4.1 Named skips and owners</a></li></ul></li><li><a href='#5-coverage-a-code-by-epic'>5. Coverage: A-code by epic</a></li><li><a href='#6-the-chat-code-base'>6. The chat code base</a></li><li><a href='#7-weak-spots-and-decisions-for-the-team'>7. Weak spots and decisions for the team</a></li></ul></nav><div class='wrap'><h1 id="owasp-web-probes-running-application-v01">OWASP web probes - running application (v0.1)</h1>
+<p>Dealer-LMS-Training (Suraksha Mitra) - test cases, kind WEB - Draft v0.1 - 27 Dec 2026</p>
+<p>Generated by <code>build_owasp_web.py</code> from the contract files, the epic security documents, the security coverage document, the test-data index and a configuration file. Do not edit by hand: change the source, then run again. This document holds plans, never results.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each probe to the epic security cases it complements. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<div class="toc">
+<ul>
+<li><a href="#1-scope-environment-and-rules">1. Scope, environment and rules</a><ul>
+<li><a href="#11-environments">1.1 Environments</a></li>
+<li><a href="#12-route-classes-and-the-coverage-rule">1.2 Route classes and the coverage rule</a></li>
+<li><a href="#13-payload-list-used-by-the-a03-probes">1.3 Payload list used by the A03 probes</a></li>
+<li><a href="#14-tools">1.4 Tools</a></li>
+</ul>
+</li>
+<li><a href="#2-probes-by-a-code">2. Probes by A-code</a><ul>
+<li><a href="#a01-broken-access-control">A01 Broken access control</a></li>
+<li><a href="#a02-cryptographic-failures-and-sensitive-data">A02 Cryptographic failures and sensitive data</a></li>
+<li><a href="#a03-injection-and-untrusted-input">A03 Injection and untrusted input</a></li>
+<li><a href="#a04-insecure-design">A04 Insecure design</a></li>
+<li><a href="#a05-security-misconfiguration">A05 Security misconfiguration</a></li>
+<li><a href="#a06-vulnerable-and-outdated-components">A06 Vulnerable and outdated components</a></li>
+<li><a href="#a07-identification-and-authentication-failures">A07 Identification and authentication failures</a></li>
+<li><a href="#a08-software-and-data-integrity-failures">A08 Software and data integrity failures</a></li>
+<li><a href="#a09-logging-and-monitoring-failures">A09 Logging and monitoring failures</a></li>
+<li><a href="#a10-server-side-request-forgery">A10 Server-side request forgery</a></li>
+</ul>
+</li>
+<li><a href="#3-findings-defects-and-accepted-risks">3. Findings, defects and accepted risks</a></li>
+<li><a href="#4-report-template">4. Report template</a><ul>
+<li><a href="#41-named-skips-and-owners">4.1 Named skips and owners</a></li>
+</ul>
+</li>
+<li><a href="#5-coverage-a-code-by-epic">5. Coverage: A-code by epic</a></li>
+<li><a href="#6-the-chat-code-base">6. The chat code base</a></li>
+<li><a href="#7-weak-spots-and-decisions-for-the-team">7. Weak spots and decisions for the team</a></li>
+</ul>
+</div>
+<h2 id="1-scope-environment-and-rules">1. Scope, environment and rules</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probes</td>
+<td>92 in 10 A-codes, plus 5 chat-boundary probes (section 6)</td>
+</tr>
+<tr>
+<td>Application</td>
+<td>15 route classes, 120 routes in 3 contract files (13 public)</td>
+</tr>
+<tr>
+<td>Epic security cases complemented</td>
+<td>744 cases in 23 epics (read from the epic security documents)</td>
+</tr>
+<tr>
+<td>Probes that run in the test environment</td>
+<td>81</td>
+</tr>
+<tr>
+<td>Named skips (staging, pipeline or chat)</td>
+<td>11 probes in 7 skip names</td>
+</tr>
+</tbody>
+</table>
+<p>Rules applied:</p>
+<ol>
+<li>The scope and the environment are named here. A probe runs only against the test or staging environment owned by the project. Production is never probed. A probe against the client production system needs written permission from the client owner, the date window and the probe ids named in that permission; none is given at v0.1.</li>
+<li>A finding is a defect: severity, evidence file and the control it breaks (section 3).</li>
+<li>A tool warning that is not a real defect is logged as an accepted risk with a reason, not deleted (section 3).</li>
+<li>The report lists, per A-code, the probes run, the findings and the skips with the owner (section 4).</li>
+<li>A probe never changes data of a real person; test accounts and data sets are those of the test-data index. Account keys are the keys of the accounts table of the test-data index. Passwords are read from the test configuration by the test; they are not written here. No dealer administrator or dealer staff account exists yet (open point 5 of the test-data index): the dealer-scope probes use a tenant administrator token with the dealer scope set in the test, as the epic security cases do.</li>
+</ol>
+<h3 id="11-environments">1.1 Environments</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Environment</th>
+<th>What it is</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>test</td>
+<td>Test environment</td>
+<td>The project test application with the test database and stubbed outside services (APP_ENV = test). Runs in the pipeline and on a developer machine. Data: the D1 to D10 sets of the test-data index.</td>
+<td>Delivery lead</td>
+</tr>
+<tr>
+<td>staging</td>
+<td>Staging environment (UAT in the HLD)</td>
+<td>The project-owned staging copy behind the load balancer and the real transport security (APP_ENV = staging); same providers with test keys. Does not exist yet: it is built with the platform epic. Probes that need it are named skips until then.</td>
+<td>Delivery lead</td>
+</tr>
+<tr>
+<td>production</td>
+<td>Client production</td>
+<td>Never probed. Production is never probed. A probe against the client production system needs written permission from the client owner, the date window and the probe ids named in that permission; none is given at v0.1.</td>
+<td>Client owner (named in the written permission)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-route-classes-and-the-coverage-rule">1.2 Route classes and the coverage rule</h3>
+<p>A route class is the tag of the operations in the contract files. <strong>Coverage rule:</strong> every route class has at least one A01 probe and at least one A03 probe, and every class that has a route with an identifier in the path has an A01 probe that forges identifiers. The build stops when the rule fails; a new route is covered by its class, and a new class is covered by adding it to a probe.</p>
+<table>
+<thead>
+<tr>
+<th>Route class</th>
+<th>Contract</th>
+<th>Routes</th>
+<th>With identifier</th>
+<th>Public</th>
+<th>A01 probes</th>
+<th>A03 probes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staff sign-in</td>
+<td>admin</td>
+<td>8</td>
+<td>0</td>
+<td>5</td>
+<td>A01-01, A01-02, A01-05, A01-06, A01-07, A01-08, A01-11</td>
+<td>A03-01, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Settings</td>
+<td>admin</td>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-05, A01-06, A01-07, A01-08</td>
+<td>A03-01, A03-05, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>admin</td>
+<td>33</td>
+<td>19</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-03, A01-05, A01-06, A01-07, A01-08</td>
+<td>A03-01, A03-02, A03-03, A03-05, A03-06, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>admin</td>
+<td>7</td>
+<td>4</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-03, A01-05, A01-06, A01-07, A01-08</td>
+<td>A03-01, A03-02, A03-03, A03-06, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Access</td>
+<td>admin</td>
+<td>7</td>
+<td>4</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-03, A01-05, A01-06, A01-07, A01-08, A01-10</td>
+<td>A03-01, A03-02, A03-03, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Results</td>
+<td>admin</td>
+<td>8</td>
+<td>3</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-03, A01-05, A01-06, A01-07, A01-08, A01-10</td>
+<td>A03-01, A03-02, A03-03, A03-06, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>admin</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-03, A01-05, A01-06, A01-07, A01-08, A01-09</td>
+<td>A03-01, A03-04, A03-06, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Platform</td>
+<td>admin</td>
+<td>11</td>
+<td>6</td>
+<td>0</td>
+<td>A01-01, A01-02, A01-03, A01-05, A01-06, A01-07, A01-08, A01-10</td>
+<td>A03-01, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>customer</td>
+<td>10</td>
+<td>0</td>
+<td>5</td>
+<td>A01-02, A01-05, A01-06, A01-07, A01-08, A01-10, A01-11</td>
+<td>A03-01, A03-03, A03-04, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Programme</td>
+<td>customer</td>
+<td>6</td>
+<td>3</td>
+<td>0</td>
+<td>A01-02, A01-04, A01-05, A01-06, A01-07, A01-08</td>
+<td>A03-01, A03-02, A03-04, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Assistant</td>
+<td>customer</td>
+<td>6</td>
+<td>1</td>
+<td>0</td>
+<td>A01-02, A01-04, A01-05, A01-06, A01-07, A01-08, A01-09</td>
+<td>A03-01, A03-02, A03-07, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Assessment</td>
+<td>customer</td>
+<td>6</td>
+<td>4</td>
+<td>0</td>
+<td>A01-02, A01-04, A01-05, A01-06, A01-07, A01-08</td>
+<td>A03-01, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Certificate</td>
+<td>customer</td>
+<td>3</td>
+<td>2</td>
+<td>0</td>
+<td>A01-02, A01-04, A01-05, A01-06, A01-07, A01-08, A01-09</td>
+<td>A03-01, A03-04, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Public check</td>
+<td>public</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>A01-05, A01-07, A01-11</td>
+<td>A03-01, A03-08, A03-09, A03-10</td>
+</tr>
+<tr>
+<td>Health</td>
+<td>public</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>A01-05, A01-07, A01-11</td>
+<td>A03-01, A03-09, A03-10</td>
+</tr>
+</tbody>
+</table>
+<p>Result: 15 of 15 classes have an A01 probe and an A03 probe; the rule holds.</p>
+<h3 id="13-payload-list-used-by-the-a03-probes">1.3 Payload list used by the A03 probes</h3>
+<table>
+<thead>
+<tr>
+<th>Payload class</th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SQL quote and separator</td>
+<td><code>' OR '1'='1' -- ;</code></td>
+</tr>
+<tr>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;, "&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>Template syntax</td>
+<td><code>{{7*7}}, ${7*7}, &lt;%= 7*7 %&gt;</code></td>
+</tr>
+<tr>
+<td>Control characters and header break</td>
+<td><code>NUL (%00), CR LF (%0d%0a), tab, form feed</code></td>
+</tr>
+<tr>
+<td>Path traversal</td>
+<td><code>../../etc/passwd, ..%2f..%2f</code></td>
+</tr>
+<tr>
+<td>Spreadsheet formula</td>
+<td><code>=cmd/' /C calc'!A0, +1+1, @SUM(1)</code></td>
+</tr>
+<tr>
+<td>Size and type</td>
+<td><code>10,000 characters; a number where text is expected; an array where an object is expected; unicode look-alikes and right-to-left marks</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-tools">1.4 Tools</h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Probes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pytest role matrix (route list read from the contract files)</td>
+<td>A01-01</td>
+</tr>
+<tr>
+<td>pytest, one call per route</td>
+<td>A01-02</td>
+</tr>
+<tr>
+<td>pytest role matrix with forged IDs</td>
+<td>A01-03, A01-04</td>
+</tr>
+<tr>
+<td>pytest role matrix</td>
+<td>A01-05</td>
+</tr>
+<tr>
+<td>pytest payload sweep</td>
+<td>A01-06, A02-07</td>
+</tr>
+<tr>
+<td>pytest, method sweep</td>
+<td>A01-07</td>
+</tr>
+<tr>
+<td>Playwright, direct URL</td>
+<td>A01-08</td>
+</tr>
+<tr>
+<td>pytest</td>
+<td>A01-09, A02-06, A03-04, A03-05, A03-08, A04-03, A04-04, A04-06, A04-07, A04-08, A07-01, A07-05, A07-07, A07-08, A07-09, A08-04, A08-05, A09-06, A09-07, A10-04, A10-05, A10-07</td>
+</tr>
+<tr>
+<td>pytest, change then call</td>
+<td>A01-10</td>
+</tr>
+<tr>
+<td>pytest, list read from the contract</td>
+<td>A01-11</td>
+</tr>
+<tr>
+<td>pytest and header check</td>
+<td>A02-01, A05-05</td>
+</tr>
+<tr>
+<td>header check and TLS scan</td>
+<td>A02-02</td>
+</tr>
+<tr>
+<td>header check</td>
+<td>A02-03, A05-01, A05-02</td>
+</tr>
+<tr>
+<td>pytest response scan</td>
+<td>A02-04</td>
+</tr>
+<tr>
+<td>Playwright network log and ZAP baseline</td>
+<td>A02-05</td>
+</tr>
+<tr>
+<td>configuration check</td>
+<td>A02-08, A05-08, A08-09</td>
+</tr>
+<tr>
+<td>pytest with the payload list (sweep)</td>
+<td>A03-01</td>
+</tr>
+<tr>
+<td>pytest with the payload list</td>
+<td>A03-02</td>
+</tr>
+<tr>
+<td>Playwright and pytest read-back</td>
+<td>A03-03</td>
+</tr>
+<tr>
+<td>pytest with the D8 files</td>
+<td>A03-06, A08-06</td>
+</tr>
+<tr>
+<td>pytest against the stand-in</td>
+<td>A03-07, A04-11</td>
+</tr>
+<tr>
+<td>ZAP baseline (passive)</td>
+<td>A03-09</td>
+</tr>
+<tr>
+<td>Semgrep (project and community injection rules)</td>
+<td>A03-10</td>
+</tr>
+<tr>
+<td>pytest and Playwright journeys</td>
+<td>A04-01</td>
+</tr>
+<tr>
+<td>pytest, parallel calls</td>
+<td>A04-02, A04-09</td>
+</tr>
+<tr>
+<td>pytest and Playwright</td>
+<td>A04-05, A07-04, A07-10, A10-06</td>
+</tr>
+<tr>
+<td>pytest with the rate list (no load tool)</td>
+<td>A04-10</td>
+</tr>
+<tr>
+<td>pytest and ZAP baseline</td>
+<td>A05-03, A05-06</td>
+</tr>
+<tr>
+<td>pytest and configuration check</td>
+<td>A05-04</td>
+</tr>
+<tr>
+<td>port scan of the project staging host (own host only)</td>
+<td>A05-07</td>
+</tr>
+<tr>
+<td>static check of the build and ZAP baseline</td>
+<td>A05-09</td>
+</tr>
+<tr>
+<td>npm audit --omit=dev (check-dependency-audit)</td>
+<td>A06-01, A06-02</td>
+</tr>
+<tr>
+<td>script on the lock files</td>
+<td>A06-03</td>
+</tr>
+<tr>
+<td>static check</td>
+<td>A06-04, A08-02</td>
+</tr>
+<tr>
+<td>npm outdated and a runtime version check</td>
+<td>A06-05</td>
+</tr>
+<tr>
+<td>image scan in the pipeline</td>
+<td>A06-06</td>
+</tr>
+<tr>
+<td>ZAP baseline and header check</td>
+<td>A06-07</td>
+</tr>
+<tr>
+<td>pytest matrix, expected answer written in each cell</td>
+<td>A07-02</td>
+</tr>
+<tr>
+<td>pytest with timing</td>
+<td>A07-03</td>
+</tr>
+<tr>
+<td>pytest and a review of the hash set-up</td>
+<td>A07-06</td>
+</tr>
+<tr>
+<td>repository and pipeline settings review</td>
+<td>A08-01</td>
+</tr>
+<tr>
+<td>static check of the pipeline files</td>
+<td>A08-03</td>
+</tr>
+<tr>
+<td>Semgrep</td>
+<td>A08-07</td>
+</tr>
+<tr>
+<td>header check and Playwright network log</td>
+<td>A08-08</td>
+</tr>
+<tr>
+<td>pytest on the audit store</td>
+<td>A09-01, A09-09</td>
+</tr>
+<tr>
+<td>pytest, one call per route then read the store</td>
+<td>A09-02</td>
+</tr>
+<tr>
+<td>pytest with canary strings and a log search</td>
+<td>A09-03</td>
+</tr>
+<tr>
+<td>pytest on the security log</td>
+<td>A09-04</td>
+</tr>
+<tr>
+<td>pytest and a log search</td>
+<td>A09-05</td>
+</tr>
+<tr>
+<td>alarm and log store check</td>
+<td>A09-08</td>
+</tr>
+<tr>
+<td>pytest with a recording proxy</td>
+<td>A10-01</td>
+</tr>
+<tr>
+<td>pytest with blocked hosts</td>
+<td>A10-02</td>
+</tr>
+<tr>
+<td>pytest with a stub that redirects</td>
+<td>A10-03</td>
+</tr>
+<tr>
+<td>outbound test from the staging task</td>
+<td>A10-08</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-probes-by-a-code">2. Probes by A-code</h2>
+<p>Columns: <strong>Runs against</strong> is read from the contract files and the screens of the epic sweeps; <strong>Complements</strong> names the epic security cases (S ids of the epic SECURITY documents) of the same A-code on the same route classes, with the number of epics and cases; the examples are chosen by keyword, not a full list (the full list is the A-code column of each epic document).</p>
+<h3 id="a01-broken-access-control">A01 Broken access control</h3>
+<p>11 probes. Epic security cases with this tag: 201.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A01-01</td>
+<td>Role matrix: every admin route is sent with every staff account of the accounts table; a call is allowed only where the role table of the contract allows it, every other answer is 403 and nothing changes.</td>
+<td>pytest role matrix (route list read from the contract files)</td>
+<td>All admin route classes (8 classes, 86 routes): Staff sign-in, Settings, Content, Network, Access, Results, Files, Platform</td>
+<td>Allowed role: contract answer. Any other role: 403 FORBIDDEN, standard error body, no data, no change; a security-log entry.</td>
+<td>platform-admin, hero-admin, hero-content, demo-admin, demo-content, sunrise-admin; D2, D3</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>10 epics, 82 cases. E.g. TC-CNT01-001-S01, TC-CNT02-001-S01, TC-CNT03-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-02</td>
+<td>No session, an expired token, a token with a changed signature and a token of a deactivated or locked user on every protected route (staff and customer).</td>
+<td>pytest, one call per route</td>
+<td>Staff sign-in (8), Settings (9), Content (33), Network (7), Access (7), Results (8), Files (3), Platform (11), Identity (10), Programme (6), Assistant (6), Assessment (6), Certificate (3)</td>
+<td>401 UNAUTHORIZED with the standard error body; only the routes on the written public list answer without a session.</td>
+<td>hero-admin-locked, hero-content-deactivated, suspended-admin; D3, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>16 epics, 132 cases. E.g. TC-CNT01-001-S01, TC-CNT02-001-S01, TC-CNT03-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-03</td>
+<td>Company separation, staff side: a Hero token calls every route that has an identifier in the path with an identifier created by the other tenants (stage, lesson, question, answer, video, import, dealer, user, customer, certificate, export, file, tenant).</td>
+<td>pytest role matrix with forged IDs</td>
+<td>6 route classes, 38 routes with an identifier in the path: Content, Network, Access, Results, Files, Platform</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); body and query fields that name another tenant or dealer are ignored.</td>
+<td>hero-admin, hero-content, demo-admin, sunrise-admin; D2, D4, D5, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>9 epics, 71 cases. E.g. TC-CNT01-001-S01, TC-CNT02-001-S01, TC-CNT03-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-04</td>
+<td>Company separation, customer side: a customer of one tenant calls every route with an identifier in the path (lesson, stage, attempt, question, answer video, certificate) using identifiers of another customer of the same tenant and of a customer of another tenant.</td>
+<td>pytest role matrix with forged IDs</td>
+<td>4 route classes, 10 routes with an identifier in the path: Programme, Assistant, Assessment, Certificate</td>
+<td>404 NOT_FOUND; no data, no PDF, no video address of the other customer; no change.</td>
+<td>D6 customers (own and other tenant); D4, D5</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>5 epics, 43 cases. E.g. TC-CUS02-004-S02, TC-CUS03-001-S02, TC-CUS06-001-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-05</td>
+<td>Crossing the two doors: a customer session on admin routes and a staff session on customer routes; platform routes with a tenant administrator and with the suspended tenant's administrator.</td>
+<td>pytest role matrix</td>
+<td>All 15 route classes (120 routes)</td>
+<td>401 or 403 with the standard error body; platform routes refuse every tenant account.</td>
+<td>hero-admin, suspended-admin, platform-admin; D2, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>23 epics, 201 cases. E.g. TC-CNT01-007-S01, TC-CNT02-001-S05, TC-CNT03-005-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-06</td>
+<td>Mass assignment and scope fields: tenantId, dealerId, role, status, createdBy, limit and price fields are added to every create and update body and query.</td>
+<td>pytest payload sweep</td>
+<td>Staff sign-in (8), Settings (9), Content (33), Network (7), Access (7), Results (8), Files (3), Platform (11), Identity (10), Programme (6), Assistant (6), Assessment (6), Certificate (3)</td>
+<td>The extra field is ignored or answered 422 VALIDATION_FAILED; the stored record keeps the scope of the session.</td>
+<td>hero-admin, hero-content; D2, D5</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>16 epics, 132 cases. E.g. TC-CNT01-001-S01, TC-CNT02-001-S02, TC-CNT03-002-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-07</td>
+<td>Method tampering: every route is called with each method the contract does not list for it (and TRACE, HEAD, OPTIONS).</td>
+<td>pytest, method sweep</td>
+<td>All 15 route classes (120 routes)</td>
+<td>405 METHOD_NOT_ALLOWED or 404; the operation is never run; no stack.</td>
+<td>hero-admin; customer D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>23 epics, 201 cases. E.g. TC-CNT01-001-S01, TC-CNT02-001-S01, TC-CNT03-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-08</td>
+<td>Hidden pages by direct address in the browser: console screens opened by a customer, a role without the screen, and with no session; customer screens (home, assistant, assessment, review, result, certificate) opened with no session.</td>
+<td>Playwright, direct URL</td>
+<td>Staff sign-in (8), Settings (9), Content (33), Network (7), Access (7), Results (8), Files (3), Platform (11), Identity (10), Programme (6), Assistant (6), Assessment (6), Certificate (3). Screens: Console screens by role; customer screens CUS-05, CUS-10, CUS-11, CUS-13, CUS-15, CUS-16</td>
+<td>Redirect to the sign-in or welcome screen, or the 'not allowed' state; no data is drawn before the redirect.</td>
+<td>hero-content, platform-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>16 epics, 132 cases. E.g. TC-CNT01-001-S01, TC-CNT02-001-S01, TC-CNT03-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-09</td>
+<td>Files and videos: the file address, the certificate PDF and the answer video requested with the identifier of another tenant, an expired address and a guessed identifier.</td>
+<td>pytest</td>
+<td>Files (3), Certificate (3), Assistant (6)</td>
+<td>404 or 403; an expired address is refused; no file bytes of another tenant.</td>
+<td>hero-admin, demo-admin; D4, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 16 cases. E.g. TC-CNT01-005-S01, TC-CUS04-001-S02, TC-CUS07-003-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-10</td>
+<td>State changes take effect at once: a tenant suspended or off-boarded, a user deactivated or role changed, a certificate revoked, a customer who withdrew consent; the old token is used again.</td>
+<td>pytest, change then call</td>
+<td>Platform (11), Access (7), Results (8), Identity (10)</td>
+<td>The next call is refused (401 or 403); refresh does not revive the session; the public certificate check shows the revoked state.</td>
+<td>suspended-admin, hero-content-deactivated; D2, D3, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>6 epics, 40 cases. E.g. TC-CUS01-002-S01, TC-STF01-008-S02, TC-TEN03-003-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A01-11</td>
+<td>Public route list: the routes with no security in the contract (public check, health, entry, consent notice, sign-in steps) are the only ones that answer without a session; their answers carry no personal data.</td>
+<td>pytest, list read from the contract</td>
+<td>Public check (1), Health (2), Identity (10), Staff sign-in (8)</td>
+<td>Public routes answer as the contract says with only the fields of the contract; every other route answers 401.</td>
+<td>D5, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>4 epics, 9 cases. E.g. TC-CUS01-001-S01, TC-CUS07-005-S01, TC-CUS01-002-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a02-cryptographic-failures-and-sensitive-data">A02 Cryptographic failures and sensitive data</h3>
+<p>8 probes. Epic security cases with this tag: 73.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A02-01</td>
+<td>Cookie flags on every sign-in and refresh answer (staff and customer): Secure, HttpOnly, SameSite, narrow path, expiry; sign-out clears the cookies.</td>
+<td>pytest and header check</td>
+<td>Staff sign-in (8), Identity (10)</td>
+<td>Every session cookie has Secure, HttpOnly and SameSite=Strict or Lax; no session value in the body or the address.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 10 cases. E.g. TC-CUS01-004-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-02</td>
+<td>Transport security: plain http is redirected to https, HSTS is present, only current TLS versions and suites are accepted, the certificate chain is valid.</td>
+<td>header check and TLS scan</td>
+<td>All 15 route classes (120 routes)</td>
+<td>http answers a redirect or no answer; Strict-Transport-Security with a long max-age; no TLS below 1.2.</td>
+<td>none (staging host)</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-staging-load-balancer-and-tls</code>: Staging behind the load balancer: transport security, headers added by the load balancer, ports. Owner: Delivery lead</td>
+<td>20 epics, 73 cases. E.g. TC-PLT01-014-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-03</td>
+<td>Sensitive pages and answers carry Cache-Control no-store: who-am-I, session, reports, exports, customer detail, certificate PDF, result pages.</td>
+<td>header check</td>
+<td>Staff sign-in (8), Results (8), Certificate (3), Assessment (6), Identity (10), Files (3)</td>
+<td>Cache-Control: no-store (and no ETag leak) on each; the page is not shown from the browser history after sign-out.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>6 epics, 18 cases. E.g. TC-CUS01-002-S04, TC-CUS02-001-S03, TC-CUS06-006-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-04</td>
+<td>No secret in a response: every answer of every route is searched for password, hash, token, one-time code, key, secret and connection-string names and values (the canary values of the test accounts).</td>
+<td>pytest response scan</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No match; the one-time code is returned to the test only by the text-message stub, never by the application route.</td>
+<td>all accounts; D1, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>20 epics, 73 cases. E.g. TC-CNT03-004-S02, TC-CUS01-002-S04, TC-CUS02-001-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-05</td>
+<td>No secret or personal value in an address: token, code, mobile number and e-mail never appear in a path, a query or a redirect; no referrer leak from the certificate and entry pages.</td>
+<td>Playwright network log and ZAP baseline</td>
+<td>Identity (10), Certificate (3), Public check (1), Staff sign-in (8)</td>
+<td>No such value in any address or Referer header seen by the browser.</td>
+<td>D6; hero-admin</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>4 epics, 13 cases. E.g. TC-CUS01-002-S04, TC-CUS02-001-S03, TC-CUS07-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-06</td>
+<td>Personal data minimised and masked: mobile numbers masked in lists and reports, the public certificate check shows only the serial, name and status, export files expire and are named without personal data.</td>
+<td>pytest</td>
+<td>Results (8), Public check (1), Network (7)</td>
+<td>Masked values in lists; the public answer has only the fields of the contract; an expired export address is refused.</td>
+<td>hero-admin; D6, D10</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 6 cases. E.g. TC-CUS07-005-S02, TC-TEN02-001-S07, TC-TEN03-001-S04</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-07</td>
+<td>Error bodies carry only code, message and requestId; no database, path, library or version text, also for 413, 415, 422 and 500.</td>
+<td>pytest payload sweep</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Standard error body only.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>20 epics, 73 cases. E.g. TC-CNT03-004-S02, TC-CUS01-002-S04, TC-CUS02-001-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A02-08</td>
+<td>Provider keys and tenant secrets are held in the secret store, never in a response, a log or the database in clear; storage encryption and key rotation are on.</td>
+<td>configuration check</td>
+<td>Platform (11), Settings (9)</td>
+<td>Settings routes return a masked value or a reference; storage and backups are encrypted; keys rotate.</td>
+<td>platform-admin; D1</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-environment-configuration-check</code>: Environment configuration check (settings of the staging environment, secrets from the secret store). Owner: Delivery lead</td>
+<td>3 epics, 3 cases. E.g. TC-TEN01-003-S05, TC-TNT02-002-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a03-injection-and-untrusted-input">A03 Injection and untrusted input</h3>
+<p>10 probes. Epic security cases with this tag: 111.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A03-01</td>
+<td>Payload list (section 2.1) in every text field of every create and update body: path, query and body of every route, one call per payload class.</td>
+<td>pytest with the payload list (sweep)</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No 5xx; 422 VALIDATION_FAILED naming the field, or stored as plain text; no stack, query, path or library name.</td>
+<td>hero-admin, hero-content; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>22 epics, 111 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-02</td>
+<td>Query parameters of every list and search route (filter, search, sort, page, size, date range, export fields): SQL quote, comment, union and boolean tests.</td>
+<td>pytest with the payload list</td>
+<td>Content (33), Network (7), Access (7), Results (8), Programme (6), Assistant (6)</td>
+<td>The result is the same as for a plain string or 422; no change in row count; no error text from the database.</td>
+<td>hero-admin; D4, D5, D10</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>11 epics, 44 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-03</td>
+<td>Stored markup is plain text: payload text is saved in stage, lesson, question, answer, dealer, user and customer name fields and read back in the console and in the customer screens.</td>
+<td>Playwright and pytest read-back</td>
+<td>Content (33), Network (7), Access (7), Identity (10), Results (8). Screens: Console lists and forms; customer welcome, registration, home, result and certificate screens</td>
+<td>Text shown escaped; no script runs; no dialog opens; the page is not broken.</td>
+<td>hero-content, hero-admin; D4, D5, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>9 epics, 40 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-04</td>
+<td>Header and log break: CR LF and control characters in the dealer token, language value, file name, Accept-Language and any value that reaches a header, a redirect or a log line.</td>
+<td>pytest</td>
+<td>Identity (10), Files (3), Programme (6), Certificate (3)</td>
+<td>Refused or stored as plain text; no response header is split; no log line is forged.</td>
+<td>D5, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>4 epics, 16 cases. E.g. TC-CUS01-001-S03, TC-CUS02-005-S03, TC-CUS03-005-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-05</td>
+<td>Template syntax in settings and messages: template tags in the message wording, branding and programme text must not be evaluated.</td>
+<td>pytest</td>
+<td>Settings (9), Content (33)</td>
+<td>Stored and shown as written; no value is computed.</td>
+<td>hero-admin; D1</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>6 epics, 25 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-06</td>
+<td>File and import inputs: wrong type, oversized, empty, double extension, spreadsheet formulas in cells, zip path traversal, pictures named but no zip, same row twice.</td>
+<td>pytest with the D8 files</td>
+<td>Content (33), Network (7), Files (3), Results (8)</td>
+<td>415 or 422 or 413 with a named reason; nothing loaded; formula cells exported as text; no file written outside the upload folder.</td>
+<td>hero-content, hero-admin; D8</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>7 epics, 30 cases. E.g. TC-CNT02-001-S03, TC-TEN03-005-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-07</td>
+<td>Speech and text questions to the assistant: very long text, control characters, empty, wrong audio type, over-long audio, other language.</td>
+<td>pytest against the stand-in</td>
+<td>Assistant (6)</td>
+<td>422 or 413 with a named reason; no 5xx; the stand-in is called only with cleaned text. Prompt-injection is not in this probe (section 6).</td>
+<td>D6, D9</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 6 cases. E.g. TC-CUS04-003-S01, TC-CUS04-004-S01, TC-CUS04-010-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-08</td>
+<td>Numbers, dates and identifiers in the path: negative, zero, huge, non-numeric, uuid look-alikes, encoded slashes and dots.</td>
+<td>pytest</td>
+<td>11 route classes, 49 routes with an identifier in the path: Content, Network, Access, Results, Files, Platform, Programme, Assistant, Assessment, Certificate, Public check</td>
+<td>404 or 422; never 5xx; no path or query shown.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>14 epics, 62 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-09</td>
+<td>Passive scan of the running application: crawl of the console and the customer pages and a passive rule run for reflected markup, injection signs and unsafe content types.</td>
+<td>ZAP baseline (passive)</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No alert above the agreed level; each alert is a defect or a logged accepted risk (section 4).</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>22 epics, 111 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A03-10</td>
+<td>Source scan for injection patterns: raw query building, shell calls, unsafe evaluation, unescaped output.</td>
+<td>Semgrep (project and community injection rules)</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No finding of a blocking rule; each finding is a defect or a logged accepted risk.</td>
+<td>none (source)</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>22 epics, 111 cases. E.g. TC-CNT01-001-S03, TC-CNT02-001-S03, TC-CNT03-002-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a04-insecure-design">A04 Insecure design</h3>
+<p>11 probes. Epic security cases with this tag: 154.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A04-01</td>
+<td>Assessment workflow: submit twice, answer after submit, submit with questions skipped, answer a question that is not in the attempt, read the result before submit, change an answer after the result.</td>
+<td>pytest and Playwright journeys</td>
+<td>Assessment (6)</td>
+<td>A second submit is refused or returns the same result; a late answer is refused 409 CONFLICT; the stored result does not change.</td>
+<td>D6 (part-way, skipped questions, passed, failed)</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 16 cases. E.g. TC-CUS06-002-S01, TC-CUS06-002-S04, TC-CUS06-004-S04</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-02</td>
+<td>Assessment race: two attempts started at once, two submits at once, two answers to one question at once.</td>
+<td>pytest, parallel calls</td>
+<td>Assessment (6)</td>
+<td>Exactly one attempt is open; one result; no duplicate certificate.</td>
+<td>D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 16 cases. E.g. TC-CUS06-002-S01, TC-CUS06-002-S05, TC-CUS06-004-S04</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-03</td>
+<td>Retry rules: a new attempt after a pass, before the waiting time, after the maximum number of attempts, with a revoked certificate.</td>
+<td>pytest</td>
+<td>Assessment (6), Certificate (3)</td>
+<td>Refused with the named reason where the programme setting forbids it; allowed where it permits.</td>
+<td>D6 (retrying, revoked certificate)</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 23 cases. E.g. TC-CUS06-002-S01, TC-CUS07-003-S05, TC-CUS06-002-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-04</td>
+<td>Code sign-in workflow: request a code many times, verify a code twice, verify after expiry, verify a code of another number, parallel verify, five wrong codes.</td>
+<td>pytest</td>
+<td>Identity (10)</td>
+<td>Request and verify limits answer 429 RATE_LIMITED; a used or expired code is refused; five wrong codes lock the number for the stated time.</td>
+<td>D6, D7 (expired code, five wrong codes)</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 9 cases. E.g. TC-CUS01-002-S05, TC-CUS02-002-S02, TC-CUS01-003-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-05</td>
+<td>Registration workflow: register without consent, register the same number twice at once, request a code before registering, continue after the consent is withdrawn.</td>
+<td>pytest and Playwright</td>
+<td>Identity (10). Screens: Customer screens CUS-01 to CUS-04</td>
+<td>One customer record per number; no code before consent; after withdrawal the session ends and data handling stops as the consent notice states.</td>
+<td>D6 (new, consent withdrawn)</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 9 cases. E.g. TC-CUS01-003-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-06</td>
+<td>Programme order: record progress backwards or above 100 percent, open a lesson of a later stage, ask for a stage completion before the lessons, read the assessment before the stage.</td>
+<td>pytest</td>
+<td>Programme (6), Assessment (6)</td>
+<td>Refused with 409 or 422; progress never decreases; completion is computed by the server only.</td>
+<td>D4, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 24 cases. E.g. TC-CUS02-005-S04, TC-CUS03-001-S03, TC-CUS06-005-S08</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-07</td>
+<td>Certificate rules: pdf and share before a pass, share many times, revoke then share, issue twice for one pass, serial guessing on the public check.</td>
+<td>pytest</td>
+<td>Certificate (3), Public check (1), Results (8)</td>
+<td>No certificate before a pass; one certificate per customer and programme; revoked shows as revoked; unknown serials answer 404 with a rate limit.</td>
+<td>D6 (passed, revoked certificate)</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 15 cases. E.g. TC-CUS07-002-S04, TC-TEN03-004-S03, TC-CUS07-003-S05</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-08</td>
+<td>Content lifecycle: publish a draft with missing parts, publish twice, unpublish a lesson in use, archive a question in an open attempt, delete a published lesson, load an import twice.</td>
+<td>pytest</td>
+<td>Content (33)</td>
+<td>409 or 422 with the named rule; customers in progress keep their open attempt; a second load is refused.</td>
+<td>hero-content; D4, D8</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>4 epics, 20 cases. E.g. TC-CNT01-004-S01, TC-CNT02-003-S01, TC-CNT03-002-S05</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-09</td>
+<td>Limits and states: create beyond a tenant limit (parallel creates at the limit), act in a suspended tenant, accept an invitation twice or after it expired, remove the last administrator.</td>
+<td>pytest, parallel calls</td>
+<td>Platform (11), Access (7), Settings (9), Network (7)</td>
+<td>The limit holds under parallel calls; refused with the named reason; an administrator always remains.</td>
+<td>hero-invite-expired, suspended-admin, hero-admin; D3, D7</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>4 epics, 19 cases. E.g. TC-STF01-005-S03, TC-TEN02-001-S06, TC-TNT01-002-S04</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-10</td>
+<td>Abuse of volume: the largest list, export and search the D10 sets allow, repeated at speed from one account.</td>
+<td>pytest with the rate list (no load tool)</td>
+<td>Results (8), Content (33), Network (7), Assistant (6)</td>
+<td>429 RATE_LIMITED or a bounded page; response time stays within the story limit; no unbounded export.</td>
+<td>hero-admin; D10</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>7 epics, 33 cases. E.g. TC-CNT01-002-S03, TC-CNT02-001-S04, TC-CNT04-001-S04</td>
+</tr>
+<tr>
+<td>TC-WEB-A04-11</td>
+<td>Assistant abuse: many questions in a minute, the same question repeated, a question outside the guardrails, rude or unsafe input (interface only, stand-in).</td>
+<td>pytest against the stand-in</td>
+<td>Assistant (6)</td>
+<td>Rate limit answered; guardrail wording from the approved answers; every question and answer logged.</td>
+<td>D6, D9</td>
+<td>Test environment. Named skip <code>needs-chat-code-base</code>: The chat code base (a separate code base) and its real speech and language-model services. Owner: Chat code base lead (to be named, decision 2)</td>
+<td>1 epics, 5 cases. E.g. TC-CUS04-003-S02, TC-CUS04-003-S03, TC-CUS04-003-S04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a05-security-misconfiguration">A05 Security misconfiguration</h3>
+<p>9 probes. Epic security cases with this tag: 28.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A05-01</td>
+<td>Security headers on every class of response (api, page, file, error): Content-Security-Policy, X-Content-Type-Options, frame protection, Referrer-Policy, Permissions-Policy, no Server or X-Powered-By version.</td>
+<td>header check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Each header present with the project value; no version string.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>11 epics, 28 cases. E.g. TC-CUS07-005-S10, TC-INT01-004-S02, TC-PLT01-003-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-02</td>
+<td>Headers added by the load balancer and the content network (HSTS, compression, cache rules, forwarded headers) in the staging environment.</td>
+<td>header check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Same as the test run plus HSTS; the application ignores forged forwarded headers from outside.</td>
+<td>none (staging host)</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-staging-load-balancer-and-tls</code>: Staging behind the load balancer: transport security, headers added by the load balancer, ports. Owner: Delivery lead</td>
+<td>11 epics, 28 cases. E.g. TC-CNT01-003-S07, TC-CUS01-004-S04, TC-CUS02-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-03</td>
+<td>Error pages: 400, 401, 403, 404, 405, 413, 415, 422, 429 and 500 caused on purpose on every route class.</td>
+<td>pytest and ZAP baseline</td>
+<td>All 15 route classes (120 routes)</td>
+<td>The standard error body only; no stack, path, query, library, version or internal host name.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>11 epics, 28 cases. E.g. TC-CNT01-003-S07, TC-CUS01-004-S04, TC-CUS02-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-04</td>
+<td>Default and sample accounts: sign in with common default pairs and with the seeded test accounts against a configuration that is not test; the seed and the reset scripts refuse to run.</td>
+<td>pytest and configuration check</td>
+<td>Staff sign-in (8)</td>
+<td>Default pairs fail with the one generic answer; the seed refuses when APP_ENV is not test or staging.</td>
+<td>all accounts; D3</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-05</td>
+<td>CORS: allowed origins are the project list, no wildcard with credentials, a preflight from an unlisted origin is refused, null origin refused.</td>
+<td>pytest and header check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Only listed origins get Access-Control-Allow-Origin; credentials never with a wildcard.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>11 epics, 28 cases. E.g. TC-INT01-004-S02, TC-PLT01-003-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-06</td>
+<td>Health and debug surface: health routes show only up or ready; no documentation page, debug route, metrics route, source map or directory listing is reachable from outside.</td>
+<td>pytest and ZAP baseline</td>
+<td>Health (2), Public check (1)</td>
+<td>Health: status only, no versions, no dependency names; the other addresses answer 404.</td>
+<td>none</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 3 cases. E.g. TC-CUS07-005-S10, TC-PLT02-001-S01, TC-CUS07-010-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-07</td>
+<td>Open ports and services of the staging host and of the database and cache from outside the private network.</td>
+<td>port scan of the project staging host (own host only)</td>
+<td>Health (2)</td>
+<td>Only the load balancer ports are open; database and cache unreachable from outside.</td>
+<td>none</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-staging-network-egress-rules</code>: Staging network rules for outbound traffic (allow-list at the network, metadata service blocked). Owner: Delivery lead</td>
+<td>1 epics, 1 cases. E.g. TC-PLT02-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-08</td>
+<td>Configuration of the running environment: debug off, production-mode flags, secrets read from the secret store, the process runs as a non-root user.</td>
+<td>configuration check</td>
+<td>Health (2)</td>
+<td>Settings as the baseline lists.</td>
+<td>none</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-container-user-and-service-permissions</code>: Container user and service permissions of the staging environment. Owner: Delivery lead</td>
+<td>1 epics, 1 cases. E.g. TC-PLT02-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A05-09</td>
+<td>Front-end build: no source map, no test banner, no secret or test account text in the shipped bundle, third-party scripts only from the allow-list.</td>
+<td>static check of the build and ZAP baseline</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No source map or secret string; only listed script hosts.</td>
+<td>none (build)</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>11 epics, 28 cases. E.g. TC-INT01-004-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a06-vulnerable-and-outdated-components">A06 Vulnerable and outdated components</h3>
+<p>7 probes. Epic security cases with this tag: 6.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A06-01</td>
+<td>Dependency audit of the back end: production packages only.</td>
+<td>npm audit --omit=dev (check-dependency-audit)</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No high or critical advisory without a logged accepted risk or a defect.</td>
+<td>none (lock file)</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>2 epics, 6 cases. E.g. TC-PLT01-015-S02, TC-PLT02-005-S02, TC-PLT01-015-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A06-02</td>
+<td>Dependency audit of the front end: production packages only.</td>
+<td>npm audit --omit=dev (check-dependency-audit)</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Same rule as the back end.</td>
+<td>none (lock file)</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>2 epics, 6 cases. E.g. TC-PLT01-015-S02, TC-PLT02-005-S02, TC-PLT01-015-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A06-03</td>
+<td>Component list: a list of every production package and version is produced from the lock files and kept with the release.</td>
+<td>script on the lock files</td>
+<td>All 15 route classes (120 routes)</td>
+<td>The list exists, matches the lock files, and has no package without a version.</td>
+<td>none</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>2 epics, 6 cases. E.g. TC-PLT01-015-S02, TC-PLT02-005-S02, TC-PLT01-015-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A06-04</td>
+<td>Lock files and clean installs: the build uses the lock files only (clean install), no unpinned or latest versions, no package from a git address or a private source that is not named.</td>
+<td>static check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Install from lock only; no floating version.</td>
+<td>none</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>2 epics, 6 cases. E.g. TC-PLT01-015-S02, TC-PLT02-005-S02, TC-PLT01-015-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A06-05</td>
+<td>Outdated and end-of-life packages: major versions behind, unmaintained packages and runtime versions against the dependency update schedule.</td>
+<td>npm outdated and a runtime version check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Report with each item either planned or logged as an accepted risk with a date.</td>
+<td>none</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>2 epics, 6 cases. E.g. TC-PLT01-015-S02, TC-PLT02-005-S02, TC-PLT01-015-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A06-06</td>
+<td>Container base image and the packages inside it scanned before release.</td>
+<td>image scan in the pipeline</td>
+<td>Health (2)</td>
+<td>No high or critical finding without a logged accepted risk.</td>
+<td>none</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-pipeline-and-repository-settings</code>: Pipeline and repository settings (build-only images, protected branch, pinned actions). Owner: Platform developer</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A06-07</td>
+<td>Libraries seen from outside: the running application shows no component name or version in headers, error pages or the shipped bundle.</td>
+<td>ZAP baseline and header check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No version disclosure.</td>
+<td>none</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 6 cases. E.g. TC-PLT01-015-S02, TC-PLT02-005-S02, TC-PLT01-015-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a07-identification-and-authentication-failures">A07 Identification and authentication failures</h3>
+<p>10 probes. Epic security cases with this tag: 47.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A07-01</td>
+<td>Staff lock-out: repeated wrong passwords on one account, then the right one; the locked account of the test data; an unlock only by the stated path.</td>
+<td>pytest</td>
+<td>Staff sign-in (8)</td>
+<td>Locked after the stated number; the right password is refused while locked; the locked state is shown only to the owner of the account; an event is logged.</td>
+<td>hero-admin-locked, hero-admin; D7</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 9 cases. E.g. TC-STF01-001-S01, TC-STF01-004-S01, TC-STF01-004-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-02</td>
+<td>Status matrix: every path that signs a user in or changes a password (sign-in, second step, forgot, reset, invitation accept, refresh) tried for every user state (active, deactivated, locked, invitation expired, suspended tenant).</td>
+<td>pytest matrix, expected answer written in each cell</td>
+<td>Staff sign-in (8)</td>
+<td>Every cell has an answer and a test; a reset or accept does not clear a lock or revive a deactivated user; no cell has the answer 'works by accident'.</td>
+<td>hero-admin, hero-admin-locked, hero-content-deactivated, hero-invite-expired, suspended-admin; D3</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 9 cases. E.g. TC-STF01-001-S01, TC-STF01-004-S01, TC-STF01-004-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-03</td>
+<td>Account existence is not revealed: the same answer and the same time for a known and an unknown e-mail and mobile number on sign-in, forgot password and code request.</td>
+<td>pytest with timing</td>
+<td>Staff sign-in (8), Identity (10)</td>
+<td>Identical body and status; time within the agreed spread.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 21 cases. E.g. TC-CUS01-004-S01, TC-CUS02-002-S01, TC-STF01-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-04</td>
+<td>Session life: idle expiry, absolute expiry, sign-out ends the session at once, the old token and refresh are refused, new session after sign-in.</td>
+<td>pytest and Playwright</td>
+<td>Staff sign-in (8), Identity (10)</td>
+<td>Expired or ended sessions answer 401; a new session value is issued at sign-in; back button after sign-out shows no data.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 21 cases. E.g. TC-CUS01-005-S01, TC-CUS02-002-S01, TC-STF01-002-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-05</td>
+<td>Refresh: rotation on every use, reuse of an old refresh value ends the whole family, refresh after lock or deactivation is refused.</td>
+<td>pytest</td>
+<td>Staff sign-in (8), Identity (10)</td>
+<td>Old value rejected and the family ended; locked or deactivated users cannot refresh.</td>
+<td>hero-admin, hero-content-deactivated; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 21 cases. E.g. TC-CUS01-005-S01, TC-CUS02-002-S01, TC-STF01-002-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-06</td>
+<td>Password rules and storage: minimum length, common-password list, same as the old one, maximum length, unicode; the stored value is a slow salted hash.</td>
+<td>pytest and a review of the hash set-up</td>
+<td>Staff sign-in (8)</td>
+<td>Weak values refused 422 with the rule; the stored value never equals the password and has a salt and cost.</td>
+<td>hero-admin; D3</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 9 cases. E.g. TC-STF01-004-S03, TC-STF01-006-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-07</td>
+<td>Reset and invitation links: single use, expiry, the token is long and random, a changed token is refused, a link of one tenant does not work in another, the old link dies on a new request.</td>
+<td>pytest</td>
+<td>Staff sign-in (8), Access (7)</td>
+<td>Second use, expired and tampered links answer 400 or 404 with the same wording; no sign-in happens from a reset link.</td>
+<td>hero-invite-expired, hero-admin; D3</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 11 cases. E.g. TC-STF01-001-S01, TC-STF01-004-S01, TC-STF01-004-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-08</td>
+<td>Customer code sign-in: wrong code limit, expiry, reuse, request limit per number and per address, lock by number and the time it ends.</td>
+<td>pytest</td>
+<td>Identity (10)</td>
+<td>429 RATE_LIMITED where the limit is passed; the lock ends at the stated time; a used code never works twice.</td>
+<td>D6, D7</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 12 cases. E.g. TC-CUS01-004-S01, TC-CUS02-002-S01, TC-CUS01-004-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-09</td>
+<td>Second step bypass: call who-am-I, a content route or a platform route with only the first-step result; replay a second-step code on another account.</td>
+<td>pytest</td>
+<td>Staff sign-in (8), Platform (11)</td>
+<td>401 until the second step is done; a code works only for its own account and once.</td>
+<td>platform-admin, hero-admin</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 13 cases. E.g. TC-STF01-001-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A07-10</td>
+<td>Cross-site requests: state-changing calls from another origin with the cookie, with a missing or wrong anti-forgery value.</td>
+<td>pytest and Playwright</td>
+<td>Staff sign-in (8), Settings (9), Content (33), Network (7), Access (7), Results (8), Files (3), Platform (11), Identity (10), Programme (6), Assistant (6), Assessment (6), Certificate (3)</td>
+<td>Refused 403; the cookie is not sent cross-site.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>6 epics, 31 cases. E.g. TC-CUS01-004-S01, TC-CUS02-002-S01, TC-CUS04-008-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a08-software-and-data-integrity-failures">A08 Software and data integrity failures</h3>
+<p>9 probes. Epic security cases with this tag: 32.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A08-01</td>
+<td>Builds only from the pipeline: images and release files come from the protected branch, with a reviewed change, from the pipeline account; no push of an image from a laptop.</td>
+<td>repository and pipeline settings review</td>
+<td>Health (2)</td>
+<td>Branch protection and the pipeline account are the only path.</td>
+<td>none</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-pipeline-and-repository-settings</code>: Pipeline and repository settings (build-only images, protected branch, pinned actions). Owner: Platform developer</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-02</td>
+<td>Lock files committed and used for installs; the integrity hashes are present; no install script runs from an unlisted package.</td>
+<td>static check</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Lock files present and unchanged by the build; hashes present.</td>
+<td>none</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>14 epics, 32 cases. E.g. TC-CNT01-005-S02, TC-CNT02-002-S06, TC-CNT03-006-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-03</td>
+<td>Third-party actions and base images are pinned by version or digest, never by a moving tag.</td>
+<td>static check of the pipeline files</td>
+<td>Health (2)</td>
+<td>Every external reference is pinned.</td>
+<td>none</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-04</td>
+<td>Signed or addressed inputs: a changed signature, expiry or tenant in a file address, a share link or a callback is refused; a replay is refused.</td>
+<td>pytest</td>
+<td>Files (3), Certificate (3), Assistant (6)</td>
+<td>403 or 404; no bytes are served; the replay is a no-op.</td>
+<td>hero-admin; D4, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 3 cases. E.g. TC-CNT01-005-S02, TC-CUS07-003-S04, TC-CNT01-005-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-05</td>
+<td>Certificate serial integrity: a changed serial, a serial of another tenant and a serial printed before the pass are checked on the public route.</td>
+<td>pytest</td>
+<td>Public check (1), Certificate (3)</td>
+<td>Unknown or changed serial: 404; the answer for a valid serial shows only the stated fields.</td>
+<td>D6 (passed, revoked certificate)</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>1 epics, 2 cases. E.g. TC-CUS07-003-S04, TC-CUS07-005-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-06</td>
+<td>Import integrity: an import file changed after validation, a file with a checksum or a size that does not match the upload record, a zip with a changed entry.</td>
+<td>pytest with the D8 files</td>
+<td>Content (33), Network (7), Files (3)</td>
+<td>Refused 409 or 422; the load step uses only the validated copy.</td>
+<td>hero-content; D8</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 7 cases. E.g. TC-CNT01-005-S02, TC-CNT02-002-S06, TC-CNT01-005-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-07</td>
+<td>Unsafe evaluation and deserialisation in the source: dynamic code, untrusted object loading, unsafe merge of request bodies.</td>
+<td>Semgrep</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No finding of a blocking rule.</td>
+<td>none (source)</td>
+<td>Test environment. Owner: Platform developer</td>
+<td>14 epics, 32 cases. E.g. TC-CNT01-005-S02, TC-CNT02-002-S06, TC-CNT03-006-S01</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-08</td>
+<td>Script sources of the pages: only the own origin and the listed hosts, with a hash where a third-party file is used.</td>
+<td>header check and Playwright network log</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No request to an unlisted host; the policy blocks one if tried.</td>
+<td>hero-admin; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>14 epics, 32 cases. E.g. TC-PLT01-003-S04</td>
+</tr>
+<tr>
+<td>TC-WEB-A08-09</td>
+<td>Database changes only by the migration step of the pipeline; the application account cannot change the structure.</td>
+<td>configuration check</td>
+<td>Health (2)</td>
+<td>The runtime account has no permission to change the structure.</td>
+<td>none</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-environment-configuration-check</code>: Environment configuration check (settings of the staging environment, secrets from the secret store). Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a09-logging-and-monitoring-failures">A09 Logging and monitoring failures</h3>
+<p>9 probes. Epic security cases with this tag: 74.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A09-01</td>
+<td>An audit record for every sign-in, failed sign-in, sign-out, refresh, code request and code check (staff and customer): who, when, tenant, route, result and request id.</td>
+<td>pytest on the audit store</td>
+<td>Staff sign-in (8), Identity (10)</td>
+<td>One record per event with the stated fields; failed attempts included.</td>
+<td>hero-admin, hero-admin-locked; D6, D7</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 8 cases. E.g. TC-CUS01-002-S03, TC-CUS02-002-S04, TC-STF01-001-S03</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-02</td>
+<td>An audit record for every state-changing admin route (create, update, delete, publish, import load, role change, deactivate, revoke, export, platform actions).</td>
+<td>pytest, one call per route then read the store</td>
+<td>All admin route classes (8 classes, 86 routes): Staff sign-in, Settings, Content, Network, Access, Results, Files, Platform</td>
+<td>One record per call: who, what, which record, before and after (no secrets), tenant.</td>
+<td>hero-admin, hero-content, platform-admin; D2 to D5</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>9 epics, 34 cases. E.g. TC-CNT01-001-S04, TC-CNT02-003-S02, TC-CNT03-002-S07</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-03</td>
+<td>No secret in a log: canary passwords, codes, tokens, cookies and keys are sent through every route and the log output of the run is searched.</td>
+<td>pytest with canary strings and a log search</td>
+<td>All 15 route classes (120 routes)</td>
+<td>No canary and no full mobile number in any log line.</td>
+<td>all accounts; D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>23 epics, 74 cases. E.g. TC-CNT01-001-S04, TC-CNT02-003-S02, TC-CNT03-002-S07</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-04</td>
+<td>Refusals are logged: 401, 403 and a cross-tenant 404 each write a security-log entry (who, route, reason, no secret).</td>
+<td>pytest on the security log</td>
+<td>All 15 route classes (120 routes)</td>
+<td>One entry per refusal with the request id of the error body.</td>
+<td>hero-admin, demo-admin</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>23 epics, 74 cases. E.g. TC-PLT01-012-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-05</td>
+<td>Log injection: line breaks and control characters in names, headers and fields do not forge or split a log line.</td>
+<td>pytest and a log search</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Escaped in the log; one line per event.</td>
+<td>D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>23 epics, 74 cases. E.g. TC-CNT01-001-S04, TC-CNT02-003-S02, TC-CNT03-002-S07</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-06</td>
+<td>The audit store is append-only: no route changes or deletes a record; a tenant sees only its own records; the platform sees all with the tenant shown.</td>
+<td>pytest</td>
+<td>Results (8), Platform (11)</td>
+<td>No such route; cross-tenant read returns 404; the record count never falls.</td>
+<td>hero-admin, demo-admin, platform-admin</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>3 epics, 11 cases. E.g. TC-TEN03-002-S06, TC-TNT01-002-S08, TC-TNT02-001-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-07</td>
+<td>Request id: every error body request id is found in the logs and joins the application, audit and access lines.</td>
+<td>pytest</td>
+<td>All 15 route classes (120 routes)</td>
+<td>The id is found in at least the application and security logs.</td>
+<td>hero-admin</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>23 epics, 74 cases. E.g. TC-TNT02-008-S05</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-08</td>
+<td>Alarms and retention: repeated failed sign-ins and refusals raise the alarm; logs are kept for the stated period and cannot be edited by the application account.</td>
+<td>alarm and log store check</td>
+<td>Staff sign-in (8), Platform (11)</td>
+<td>Alarm raised; retention set.</td>
+<td>none (staging)</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-alarms-log-store-and-retention</code>: Alarms, log store and retention of the staging environment. Owner: Delivery lead</td>
+<td>3 epics, 11 cases. E.g. TC-STF01-001-S03, TC-TNT01-002-S08, TC-TNT02-001-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A09-09</td>
+<td>Platform events: tenant create, suspend, reactivate, off-board, model and limit changes, and provider changes each have an audit record with the tenant shown.</td>
+<td>pytest on the audit store</td>
+<td>Platform (11), Settings (9)</td>
+<td>One record per action.</td>
+<td>platform-admin; D1, D2</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>2 epics, 9 cases. E.g. TC-TNT01-002-S08, TC-TNT02-001-S02, TC-TNT01-003-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a10-server-side-request-forgery">A10 Server-side request forgery</h3>
+<p>8 probes. Epic security cases with this tag: 18.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Runs against</th>
+<th>Expected result</th>
+<th>Data and account</th>
+<th>Where and owner</th>
+<th>Complements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-A10-01</td>
+<td>Outbound allow-list: every outbound call made by the application while the probes run is recorded and compared to the allow-list of hosts (speech, language model, text message, storage, e-mail).</td>
+<td>pytest with a recording proxy</td>
+<td>All 15 route classes (120 routes)</td>
+<td>Every host is on the allow-list; none else.</td>
+<td>platform-admin; D1</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>9 epics, 18 cases. E.g. TC-CUS01-011-S01, TC-CUS04-015-S02, TC-CUS05-004-S02</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-02</td>
+<td>Blocked hosts: a provider address set through the platform and settings routes to loopback, a private range, the cloud metadata address, a link-local address, an IP in another notation, or a name that resolves to one of them.</td>
+<td>pytest with blocked hosts</td>
+<td>Platform (11), Settings (9)</td>
+<td>422 VALIDATION_FAILED; nothing saved; no call made.</td>
+<td>platform-admin, hero-admin; D1</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-03</td>
+<td>Redirects: a provider or file address that redirects to a blocked host or to http is not followed.</td>
+<td>pytest with a stub that redirects</td>
+<td>Platform (11), Settings (9), Files (3)</td>
+<td>The call stops at the first hop that is not allowed; error logged.</td>
+<td>D1</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-04</td>
+<td>Scheme and form of an address: only https, no user and password in the address, no ports outside the list, no file or other schemes, no over-long names.</td>
+<td>pytest</td>
+<td>Platform (11), Settings (9)</td>
+<td>Refused with the field named.</td>
+<td>platform-admin; D1</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-05</td>
+<td>Host header and forwarded header spoof on links the application builds (QR code address, entry link, certificate link, invitation and reset links).</td>
+<td>pytest</td>
+<td>Network (7), Identity (10), Certificate (3), Access (7), Staff sign-in (8)</td>
+<td>The links use the configured public address, never the request header.</td>
+<td>hero-admin; D5, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-06</td>
+<td>Open redirect: a return address, language or dealer token that carries a full address on entry, sign-in and sign-out.</td>
+<td>pytest and Playwright</td>
+<td>Identity (10), Staff sign-in (8)</td>
+<td>Only relative or listed addresses are followed; others are ignored.</td>
+<td>D5, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-07</td>
+<td>Callback and share targets: any address that the application is asked to call or to send a link to (text-message callbacks, certificate share, third-party hooks) is checked as above.</td>
+<td>pytest</td>
+<td>Certificate (3), Settings (9), Assistant (6)</td>
+<td>Only providers of the allow-list are called; the share route sends a link, not a fetch.</td>
+<td>hero-admin; D1, D6</td>
+<td>Test environment. Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+<tr>
+<td>TC-WEB-A10-08</td>
+<td>Network egress from the running application and from the metadata service.</td>
+<td>outbound test from the staging task</td>
+<td>Health (2)</td>
+<td>Only the allow-listed hosts answer; the metadata address is unreachable.</td>
+<td>none (staging)</td>
+<td>Staging environment (UAT in the HLD). Named skip <code>needs-staging-network-egress-rules</code>: Staging network rules for outbound traffic (allow-list at the network, metadata service blocked). Owner: Delivery lead</td>
+<td>none on these classes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-findings-defects-and-accepted-risks">3. Findings, defects and accepted risks</h2>
+<p>A finding enters the defect register (<code>docs/defects/DEFECT-REGISTER.csv</code>) the same day it is seen:</p>
+<ol>
+<li>Raise one defect per finding with: the probe id (TC-WEB-...), the severity, the evidence file (request and answer, screenshot or tool report, kept in the test-results folder of the run and attached to the defect), the control it breaks (the control id of the secure-coding baseline and the epic security case that should have caught it), the environment and the account used.</li>
+<li>Severity: The severity scale is S1 to S4 (the security case rules state that S1 and S2 stop the release). A separate DEFECT-SEVERITY standard file is not in docs/standards at v0.1; the scale wording is decision W-1 below.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Meaning for a probe finding</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>Another tenant's data or a staff function is open without sign-in, a secret is shown, or an injection runs</td>
+<td>Stops the release</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>A role does the work of a higher role, a lock-out or session control fails, no audit record for an admin action</td>
+<td>Stops the release</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>A missing header, a version shown, an error page with a hint, a limit that is too loose</td>
+<td>Fixed in the next sprint</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>Hardening advice, wording, a tool warning with low risk that the team decides to fix</td>
+<td>Backlog</td>
+</tr>
+</tbody>
+</table>
+<ol start="3">
+<li>A failed probe that an epic security case also covers is a second reason to look: the defect names both ids, and the epic case is checked for why it did not fail first.</li>
+<li><strong>Accepted risk.</strong> A tool warning that is not a real defect (a false positive, a dev-only package, a header that does not apply to a file answer) is not deleted: it is logged with the probe id, the tool rule or advisory id, the reason, the person who accepted it, the date and an end date for review. A warning with no reason is a defect. The log is kept beside the run report.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Accepted-risk field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Probe id</td>
+<td>TC-WEB-...</td>
+</tr>
+<tr>
+<td>Tool and rule or advisory id</td>
+<td>for example a ZAP rule number or an advisory id</td>
+</tr>
+<tr>
+<td>Reason</td>
+<td>why it is not a defect here</td>
+</tr>
+<tr>
+<td>Accepted by</td>
+<td>name and role</td>
+</tr>
+<tr>
+<td>Date and review date</td>
+<td>dd mmm yyyy; a review date is always set</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-report-template">4. Report template</h2>
+<p>A probe that was not run is a named skip with its owner; a probe is never counted as passed because it was skipped. Fill one block per run; the planned figures are the counts of this plan.</p>
+<p>Run id: ____  Date: ____  Environment: test / staging  Build: ____  Run by: ____</p>
+<table>
+<thead>
+<tr>
+<th>A-code</th>
+<th>Probes planned</th>
+<th>Probes run</th>
+<th>Passed</th>
+<th>Findings (defect ids)</th>
+<th>Accepted risks</th>
+<th>Skips (name, owner)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01 Broken access control</td>
+<td>11</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>none planned</td>
+</tr>
+<tr>
+<td>A02 Cryptographic failures and sensitive data</td>
+<td>8</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-staging-load-balancer-and-tls (Delivery lead); needs-environment-configuration-check (Delivery lead)</td>
+</tr>
+<tr>
+<td>A03 Injection and untrusted input</td>
+<td>10</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>none planned</td>
+</tr>
+<tr>
+<td>A04 Insecure design</td>
+<td>11</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-chat-code-base (Chat code base lead (to be named, decision 2))</td>
+</tr>
+<tr>
+<td>A05 Security misconfiguration</td>
+<td>9</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-staging-load-balancer-and-tls (Delivery lead); needs-staging-network-egress-rules (Delivery lead); needs-container-user-and-service-permissions (Delivery lead)</td>
+</tr>
+<tr>
+<td>A06 Vulnerable and outdated components</td>
+<td>7</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-pipeline-and-repository-settings (Platform developer)</td>
+</tr>
+<tr>
+<td>A07 Identification and authentication failures</td>
+<td>10</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>none planned</td>
+</tr>
+<tr>
+<td>A08 Software and data integrity failures</td>
+<td>9</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-pipeline-and-repository-settings (Platform developer); needs-environment-configuration-check (Delivery lead)</td>
+</tr>
+<tr>
+<td>A09 Logging and monitoring failures</td>
+<td>9</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-alarms-log-store-and-retention (Delivery lead)</td>
+</tr>
+<tr>
+<td>A10 Server-side request forgery</td>
+<td>8</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>___</td>
+<td>needs-staging-network-egress-rules (Delivery lead)</td>
+</tr>
+</tbody>
+</table>
+<p>Sign-off line: probes run ___ of 92; S1 or S2 findings open ___ (release stops if more than 0); skips without an owner 0.</p>
+<h3 id="41-named-skips-and-owners">4.1 Named skips and owners</h3>
+<table>
+<thead>
+<tr>
+<th>Skip name</th>
+<th>Needs</th>
+<th>Owner</th>
+<th>Probes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>needs-staging-load-balancer-and-tls</code></td>
+<td>Staging behind the load balancer: transport security, headers added by the load balancer, ports</td>
+<td>Delivery lead</td>
+<td>A02-02, A05-02</td>
+</tr>
+<tr>
+<td><code>needs-pipeline-and-repository-settings</code></td>
+<td>Pipeline and repository settings (build-only images, protected branch, pinned actions)</td>
+<td>Platform developer</td>
+<td>A06-06, A08-01</td>
+</tr>
+<tr>
+<td><code>needs-environment-configuration-check</code></td>
+<td>Environment configuration check (settings of the staging environment, secrets from the secret store)</td>
+<td>Delivery lead</td>
+<td>A02-08, A08-09</td>
+</tr>
+<tr>
+<td><code>needs-alarms-log-store-and-retention</code></td>
+<td>Alarms, log store and retention of the staging environment</td>
+<td>Delivery lead</td>
+<td>A09-08</td>
+</tr>
+<tr>
+<td><code>needs-staging-network-egress-rules</code></td>
+<td>Staging network rules for outbound traffic (allow-list at the network, metadata service blocked)</td>
+<td>Delivery lead</td>
+<td>A05-07, A10-08</td>
+</tr>
+<tr>
+<td><code>needs-container-user-and-service-permissions</code></td>
+<td>Container user and service permissions of the staging environment</td>
+<td>Delivery lead</td>
+<td>A05-08</td>
+</tr>
+<tr>
+<td><code>needs-chat-code-base</code></td>
+<td>The chat code base (a separate code base) and its real speech and language-model services</td>
+<td>Chat code base lead (to be named, decision 2)</td>
+<td>A04-11, CHT-01, CHT-02, CHT-03, CHT-04, CHT-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-coverage-a-code-by-epic">5. Coverage: A-code by epic</h2>
+<p>Each cell is <strong>probes / epic cases</strong>: the number of probes of this plan that run on the route classes of the epic, and the number of the epic security cases carrying the tag (from the security coverage document). <code>N/A</code> is a code the epic marks not applicable; <code>-</code> is a code the epic does not claim. A probe that complements no case of an epic is not counted there.</p>
+<table>
+<thead>
+<tr>
+<th>Epic</th>
+<th>A01</th>
+<th>A02</th>
+<th>A03</th>
+<th>A04</th>
+<th>A05</th>
+<th>A06</th>
+<th>A07</th>
+<th>A08</th>
+<th>A09</th>
+<th>A10</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-CNT-01</td>
+<td>8 / 6</td>
+<td>N/A</td>
+<td>8 / 5</td>
+<td>2 / 6</td>
+<td>5 / 1</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>5 / 2</td>
+<td>5 / 4</td>
+<td>N/A</td>
+<td>24</td>
+</tr>
+<tr>
+<td>EPIC-CNT-02</td>
+<td>7 / 10</td>
+<td>N/A</td>
+<td>8 / 5</td>
+<td>2 / 8</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4 / 4</td>
+<td>5 / 4</td>
+<td>N/A</td>
+<td>31</td>
+</tr>
+<tr>
+<td>EPIC-CNT-03</td>
+<td>7 / 7</td>
+<td>3 / 1</td>
+<td>8 / 7</td>
+<td>2 / 4</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>3 / 1</td>
+<td>5 / 4</td>
+<td>N/A</td>
+<td>24</td>
+</tr>
+<tr>
+<td>EPIC-CNT-04</td>
+<td>7 / 7</td>
+<td>N/A</td>
+<td>8 / 4</td>
+<td>2 / 6</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>3 / 3</td>
+<td>5 / 3</td>
+<td>N/A</td>
+<td>23</td>
+</tr>
+<tr>
+<td>EPIC-CUS-01</td>
+<td>7 / 6</td>
+<td>6 / 4</td>
+<td>5 / 8</td>
+<td>2 / 7</td>
+<td>5 / 2</td>
+<td>N/A</td>
+<td>5 / 6</td>
+<td>N/A</td>
+<td>5 / 3</td>
+<td>1 / 1</td>
+<td>37</td>
+</tr>
+<tr>
+<td>EPIC-CUS-02</td>
+<td>8 / 6</td>
+<td>6 / 6</td>
+<td>6 / 1</td>
+<td>3 / 4</td>
+<td>5 / 2</td>
+<td>N/A</td>
+<td>5 / 7</td>
+<td>N/A</td>
+<td>5 / 3</td>
+<td>N/A</td>
+<td>29</td>
+</tr>
+<tr>
+<td>EPIC-CUS-03</td>
+<td>6 / 11</td>
+<td>3 / 7</td>
+<td>6 / 6</td>
+<td>1 / 10</td>
+<td>5 / 1</td>
+<td>N/A</td>
+<td>0 / 1</td>
+<td>3 / 1</td>
+<td>4 / 1</td>
+<td>N/A</td>
+<td>38</td>
+</tr>
+<tr>
+<td>EPIC-CUS-04</td>
+<td>7 / 8</td>
+<td>3 / 6</td>
+<td>6 / 6</td>
+<td>2 / 7</td>
+<td>5 / 3</td>
+<td>N/A</td>
+<td>1 / 2</td>
+<td>N/A</td>
+<td>4 / 1</td>
+<td>1 / 1</td>
+<td>34</td>
+</tr>
+<tr>
+<td>EPIC-CUS-05</td>
+<td>2 / 7</td>
+<td>3 / 4</td>
+<td>3 / 2</td>
+<td>0 / 4</td>
+<td>5 / 1</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4 / 2</td>
+<td>1 / 2</td>
+<td>22</td>
+</tr>
+<tr>
+<td>EPIC-CUS-06</td>
+<td>6 / 15</td>
+<td>4 / 3</td>
+<td>4 / 3</td>
+<td>4 / 16</td>
+<td>5 / 1</td>
+<td>N/A</td>
+<td>1 / 2</td>
+<td>N/A</td>
+<td>4 / 1</td>
+<td>N/A</td>
+<td>41</td>
+</tr>
+<tr>
+<td>EPIC-CUS-07</td>
+<td>8 / 9</td>
+<td>6 / 4</td>
+<td>5 / 5</td>
+<td>2 / 14</td>
+<td>6 / 2</td>
+<td>N/A</td>
+<td>0 / 1</td>
+<td>5 / 3</td>
+<td>4 / 4</td>
+<td>N/A</td>
+<td>42</td>
+</tr>
+<tr>
+<td>EPIC-DLR-01</td>
+<td>2 / 15</td>
+<td>3 / 2</td>
+<td>3 / 3</td>
+<td>0 / 6</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4 / 1</td>
+<td>N/A</td>
+<td>27</td>
+</tr>
+<tr>
+<td>EPIC-INT-01</td>
+<td>2 / 5</td>
+<td>3 / 4</td>
+<td>3 / 4</td>
+<td>0 / 4</td>
+<td>5 / 4</td>
+<td>N/A</td>
+<td>0 / 2</td>
+<td>3 / 3</td>
+<td>4 / 5</td>
+<td>1 / 3</td>
+<td>34</td>
+</tr>
+<tr>
+<td>EPIC-INT-02</td>
+<td>2 / 7</td>
+<td>3 / 6</td>
+<td>3 / 6</td>
+<td>0 / 12</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>0 / 1</td>
+<td>3 / 2</td>
+<td>4 / 7</td>
+<td>1 / 4</td>
+<td>45</td>
+</tr>
+<tr>
+<td>EPIC-PLT-01</td>
+<td>2 / 5</td>
+<td>3 / 7</td>
+<td>3 / 7</td>
+<td>0 / 7</td>
+<td>5 / 7</td>
+<td>6 / 5</td>
+<td>0 / 9</td>
+<td>3 / 7</td>
+<td>4 / 5</td>
+<td>1 / 3</td>
+<td>62</td>
+</tr>
+<tr>
+<td>EPIC-PLT-02</td>
+<td>2 / 2</td>
+<td>3 / 1</td>
+<td>N/A</td>
+<td>0 / 2</td>
+<td>8 / 4</td>
+<td>6 / 1</td>
+<td>N/A</td>
+<td>3 / 1</td>
+<td>4 / 3</td>
+<td>1 / 1</td>
+<td>15</td>
+</tr>
+<tr>
+<td>EPIC-RWD-01</td>
+<td>2 / 15</td>
+<td>3 / 2</td>
+<td>3 / 4</td>
+<td>0 / 7</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>0 / 1</td>
+<td>3 / 2</td>
+<td>4 / 1</td>
+<td>1 / 2</td>
+<td>34</td>
+</tr>
+<tr>
+<td>EPIC-STF-01</td>
+<td>9 / 9</td>
+<td>6 / 4</td>
+<td>6 / 3</td>
+<td>1 / 3</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>9 / 11</td>
+<td>N/A</td>
+<td>7 / 5</td>
+<td>N/A</td>
+<td>35</td>
+</tr>
+<tr>
+<td>EPIC-TEN-01</td>
+<td>6 / 8</td>
+<td>4 / 2</td>
+<td>4 / 7</td>
+<td>0 / 4</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4 / 2</td>
+<td>N/A</td>
+<td>23</td>
+</tr>
+<tr>
+<td>EPIC-TEN-02</td>
+<td>7 / 10</td>
+<td>4 / 1</td>
+<td>7 / 6</td>
+<td>2 / 4</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>4 / 1</td>
+<td>5 / 3</td>
+<td>N/A</td>
+<td>25</td>
+</tr>
+<tr>
+<td>EPIC-TEN-03</td>
+<td>8 / 12</td>
+<td>5 / 5</td>
+<td>7 / 6</td>
+<td>2 / 4</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>3 / 1</td>
+<td>6 / 3</td>
+<td>1 / 1</td>
+<td>32</td>
+</tr>
+<tr>
+<td>EPIC-TNT-01</td>
+<td>8 / 10</td>
+<td>4 / 2</td>
+<td>4 / 6</td>
+<td>1 / 9</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>2 / 4</td>
+<td>3 / 1</td>
+<td>8 / 5</td>
+<td>N/A</td>
+<td>37</td>
+</tr>
+<tr>
+<td>EPIC-TNT-02</td>
+<td>8 / 11</td>
+<td>4 / 2</td>
+<td>8 / 7</td>
+<td>1 / 6</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>N/A</td>
+<td>8 / 4</td>
+<td>N/A</td>
+<td>30</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>11 probes / 201</td>
+<td>8 probes / 73</td>
+<td>10 probes / 111</td>
+<td>11 probes / 154</td>
+<td>9 probes / 28</td>
+<td>7 probes / 6</td>
+<td>10 probes / 47</td>
+<td>9 probes / 32</td>
+<td>9 probes / 74</td>
+<td>8 probes / 18</td>
+<td>744</td>
+</tr>
+</tbody>
+</table>
+<p>Epics: EPIC-CNT-01 Stages and lessons content; EPIC-CNT-02 Quiz question bank and import; EPIC-CNT-03 Assistant knowledge: approved answers, vehicle information and review of unanswered questions; EPIC-CNT-04 Answer videos (interface epic); EPIC-CUS-01 Welcome, registration, consent and code sign-in; EPIC-CUS-02 Session, idle logout, menu and system states; EPIC-CUS-03 Learning: home, stages and lesson tips; EPIC-CUS-04 Avatar assistant: card and conversation window (interface epic); EPIC-CUS-05 Assistant engine: speech, languages, answer safety rules and fallback (interface epic); EPIC-CUS-06 Assessment: quiz, hazard check, scoring and awareness check; EPIC-CUS-07 Safety Ready certificate, sharing and public check page; EPIC-DLR-01 Dealer dashboard, redemption tracking and performance; EPIC-INT-01 Public API, API keys and webhooks; EPIC-INT-02 Connector framework and customer ID file import; EPIC-PLT-01 Security Baseline; EPIC-PLT-02 Platform foundation, rollout and monitoring; EPIC-RWD-01 Rewards, coupons and loyalty points; EPIC-STF-01 Staff sign-in, roles and permissions; EPIC-TEN-01 Branding and programme settings; EPIC-TEN-02 Dealers, QR codes and access channels; EPIC-TEN-03 Results: dashboard, customers, certificates register and summaries; EPIC-TNT-01 Tenant onboarding and lifecycle; EPIC-TNT-02 Models, avatar mapping, limits and usage metering.</p>
+<p>Epic and A-code pairs with epic cases and no probe of this plan on the same route classes: 14 (EPIC-CUS-03 A07, EPIC-CUS-05 A04, EPIC-CUS-07 A07, EPIC-DLR-01 A04, EPIC-INT-01 A04, EPIC-INT-01 A07, EPIC-INT-02 A04, EPIC-INT-02 A07, EPIC-PLT-01 A04, EPIC-PLT-01 A07, EPIC-PLT-02 A04, EPIC-RWD-01 A04, EPIC-RWD-01 A07, EPIC-TEN-01 A04).</p>
+<h2 id="6-the-chat-code-base">6. The chat code base</h2>
+<p>The chat window and its answer engine come from a separate code base. This project tests the interface only: the assistant routes of the customer contract and the stand-ins of the speech, language-model and message providers.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Probe</th>
+<th>Tool</th>
+<th>Expected result</th>
+<th>Tag</th>
+<th>Status</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-WEB-CHT-01</td>
+<td>Assistant routes with no session, with another customer's identifiers and with another tenant's answer id.</td>
+<td>pytest against the stand-in</td>
+<td>401 or 404 as in the A01 probes; no answer text or video address of another customer or tenant.</td>
+<td>A01</td>
+<td>Interface only, stand-in</td>
+<td>Chat code base lead (to be named, decision 2)</td>
+</tr>
+<tr>
+<td>TC-WEB-CHT-02</td>
+<td>Control characters, markup, over-long and wrong-type input to ask/text and ask/speech.</td>
+<td>pytest against the stand-in</td>
+<td>As the A03 probe; the stand-in receives only cleaned text.</td>
+<td>A03</td>
+<td>Interface only, stand-in</td>
+<td>Chat code base lead (to be named, decision 2)</td>
+</tr>
+<tr>
+<td>TC-WEB-CHT-03</td>
+<td>Question and answer logging: every question, answer and refusal written to the answer log without personal data beyond the customer id.</td>
+<td>pytest on the stand-in log</td>
+<td>One log record per exchange.</td>
+<td>A09</td>
+<td>Interface only, stand-in</td>
+<td>Chat code base lead (to be named, decision 2)</td>
+</tr>
+<tr>
+<td>TC-WEB-CHT-04</td>
+<td>Outbound calls from the chat boundary go only to the allow-listed speech and language-model hosts.</td>
+<td>pytest with a recording proxy</td>
+<td>No other host.</td>
+<td>A10</td>
+<td>Interface only, stand-in</td>
+<td>Chat code base lead (to be named, decision 2)</td>
+</tr>
+<tr>
+<td>TC-WEB-CHT-05</td>
+<td>Prompt-injection and output checks (instructions hidden in a question, a request to ignore the approved answers, links and markup in the answer). Waits: gap G9 of the security baseline is open until control SC-A04-P01 exists and the chat code base is built.</td>
+<td>none yet</td>
+<td>Not run; named skip.</td>
+<td>A04</td>
+<td>Interface only, stand-in</td>
+<td>Chat code base lead (to be named, decision 2)</td>
+</tr>
+</tbody>
+</table>
+<p>Prompt-injection and output checks (gap G9 of the security baseline) wait until the control exists and the chat code base is built; they are not claimed as covered.</p>
+<h2 id="7-weak-spots-and-decisions-for-the-team">7. Weak spots and decisions for the team</h2>
+<p>Weak spots found by the build:</p>
+<ul>
+<li>Example case ids are chosen by keyword. 22 probes had no keyword match and show the first case per epic: A05-02, A05-04, A05-06, A05-07, A05-08, A06-06, A07-10, A08-01, A08-02, A08-03, A08-04, A08-07, A08-09, A09-08, A10-01, A10-02, A10-03, A10-04, A10-05, A10-06, A10-07, A10-08.</li>
+<li>12 probes complement no epic security case on the same route classes (they stand alone, mostly pipeline, network and outbound-address checks the epics do not write as route cases): A05-04, A06-06, A08-01, A08-03, A08-09, A10-02, A10-03, A10-04, A10-05, A10-06, A10-07, A10-08.</li>
+<li>The staging probes (11) and the pipeline probes cannot run until the staging environment and the pipeline settings exist; they are named skips, not passes.</li>
+<li>No dealer administrator or dealer staff account exists (open point 5 of the test-data index); A01 dealer-scope probes use a tenant administrator token.</li>
+<li>The probes are a plan: no tool has been run, and no figure of this document is a result.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Decision</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W-1</td>
+<td>Where does the defect severity scale live? No DEFECT-SEVERITY file is in docs/standards.</td>
+<td>Add the S1 to S4 table of section 3 to docs/standards and cite it from here</td>
+</tr>
+<tr>
+<td>W-2</td>
+<td>Who owns the staging environment and when is it ready for the staging probes?</td>
+<td>Delivery lead; ready with the platform epic; until then the staging probes are named skips</td>
+</tr>
+<tr>
+<td>W-3</td>
+<td>Which ZAP baseline alert level fails the pipeline?</td>
+<td>Medium and above fail; low is logged</td>
+</tr>
+<tr>
+<td>W-4</td>
+<td>Is a dependency advisory with no fix available accepted for a stated time?</td>
+<td>Yes, as a logged accepted risk with an end date of 30 days</td>
+</tr>
+<tr>
+<td>W-5</td>
+<td>Which person is the chat code base lead?</td>
+<td>To be named (decision 2 of the workflow journeys)</td>
+</tr>
+<tr>
+<td>W-6</td>
+<td>Does the client want a written permission process for any production probe later?</td>
+<td>Yes, as in section 1; none is planned</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

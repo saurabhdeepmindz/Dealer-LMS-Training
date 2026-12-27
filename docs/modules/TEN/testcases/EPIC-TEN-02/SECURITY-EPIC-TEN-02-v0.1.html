@@ -100,50 +100,50 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-001-S01</td>
 <td>AC-SEC-TEN02-35-01 (AC-US-TEN02-001-06): Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-01  (Only a Tenant Administrator of the tenant may use any dealer operation)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-001-S02</td>
 <td>AC-SEC-TEN02-35-02 (AC-US-TEN02-001-07): Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-02  (A dealer id or code of another tenant is neither returned nor changed (answered as not)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-001-S03</td>
 <td>AC-SEC-TEN02-35-03 (AC-US-TEN02-001-08): Given the tenant comes from the signed token, when a request body or address carries a different tenant id, then it is ignored.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-03  (The tenant comes from the signed token)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-001-S04</td>
 <td>AC-SEC-TEN02-35-04 (AC-US-TEN02-001-09): Given a dealer name, city, code, search text or group with quote, comment or markup characters, when it is saved or searched, then it is treated as plain text, no query changes, and the page shows it as text.</td>
 <td><code>@owasp A03 AC-SEC-TEN02-35-04  (Name, city, code, search text and group with quote, comment or markup characters are)</code></td>
 <td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-001-S05</td>
 <td>AC-SEC-TEN02-35-05 (AC-US-TEN02-001-10): Given a sort or filter name that is not on the list (city, group, status), when the list is requested, then it is refused.</td>
 <td><code>@owasp A03 AC-SEC-TEN02-35-05  (A sort or filter name that is not on the list (city, group, status) is refused)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send a sort or filter name that is not on the list, and a page size over the limit.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming the field, nothing returned; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-001-S06</td>
 <td>AC-SEC-TEN02-35-06 (AC-US-TEN02-001-11): Given a request above the page size or the rate limit, when the list is asked for, then it is refused or limited with the standard error.</td>
 <td><code>@owasp A04 AC-SEC-TEN02-35-06  (A page size above the limit, or too many requests, is refused or limited with the)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-001-S07</td>
 <td>AC-SEC-TEN02-35-12 (AC-US-TEN02-001-12): Given the customer count and city shown in the list, when the response is read, then it holds no customer name or mobile number.</td>
 <td><code>@owasp A02 AC-SEC-TEN02-35-12  (The list holds a customer count and a city only: no customer name or mobile number in the)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -163,7 +163,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-001-S01</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
-<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner)</td>
 <td>ST-TEN02-001-BE-13</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -179,7 +179,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-001-S03</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes, D6 Customers and progress states</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-TEN02-001-BE-09</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -305,43 +305,43 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-002-S01</td>
 <td>AC-SEC-TEN02-35-01 (AC-US-TEN02-002-06): Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-01  (Only a Tenant Administrator of the tenant may use any dealer operation)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>3. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-002-S02</td>
 <td>AC-SEC-TEN02-35-02 (AC-US-TEN02-002-07): Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-02  (A dealer id or code of another tenant is neither returned nor changed (answered as not)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-002-S03</td>
 <td>AC-SEC-TEN02-35-03 (AC-US-TEN02-002-08): Given the tenant comes from the signed token, when a request body or address carries a different tenant id, then it is ignored.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-03  (The tenant comes from the signed token)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.<br>5. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-002-S04</td>
 <td>AC-SEC-TEN02-35-04 (AC-US-TEN02-002-09): Given a dealer name, city, code, search text or group with quote, comment or markup characters, when it is saved or searched, then it is treated as plain text, no query changes, and the page shows it as text.</td>
 <td><code>@owasp A03 AC-SEC-TEN02-35-04  (Name, city, code, search text and group with quote, comment or markup characters are)</code></td>
 <td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-002-S05</td>
 <td>AC-SEC-TEN02-35-07 (AC-US-TEN02-002-10): Given activate, deactivate or create is sent twice, when the second arrives, then it has no second effect.</td>
 <td><code>@owasp A04 AC-SEC-TEN02-35-07  (Create, activate or deactivate sent twice has no second effect)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-002-S06</td>
 <td>AC-SEC-TEN02-35-11 (AC-US-TEN02-002-11): Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-TEN02-35-11  (Create, edit, activate, deactivate and QR code read each write an audit entry with who)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -393,7 +393,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-002-S05</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-TEN02-002-BE-09</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -401,7 +401,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-002-S06</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D4 Programme content, D5 Dealers and QR codes</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-TEN02-002-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -487,29 +487,29 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-003-S01</td>
 <td>AC-SEC-TEN02-35-01 (AC-US-TEN02-003-04): Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-01  (Only a Tenant Administrator of the tenant may use any dealer operation)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>3. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-003-S02</td>
 <td>AC-SEC-TEN02-35-02 (AC-US-TEN02-003-05): Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-02  (A dealer id or code of another tenant is neither returned nor changed (answered as not)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-003-S03</td>
 <td>AC-SEC-TEN02-35-07 (AC-US-TEN02-003-06): Given activate, deactivate or create is sent twice, when the second arrives, then it has no second effect.</td>
 <td><code>@owasp A04 AC-SEC-TEN02-35-07  (Create, activate or deactivate sent twice has no second effect)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-003-S04</td>
 <td>AC-SEC-TEN02-35-11 (AC-US-TEN02-003-07): Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-TEN02-35-11  (Create, edit, activate, deactivate and QR code read each write an audit entry with who)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -545,7 +545,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-003-S03</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D5 Dealers and QR codes</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-TEN02-002-BE-09</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -553,7 +553,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-003-S04</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D4 Programme content, D5 Dealers and QR codes</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-TEN02-002-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -623,29 +623,29 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-004-S01</td>
 <td>AC-SEC-TEN02-35-01 (AC-US-TEN02-004-02): Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-01  (Only a Tenant Administrator of the tenant may use any dealer operation)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>3. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-004-S02</td>
 <td>AC-SEC-TEN02-35-02 (AC-US-TEN02-004-03): Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed.</td>
 <td><code>@owasp A01 AC-SEC-TEN02-35-02  (A dealer id or code of another tenant is neither returned nor changed (answered as not)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; replace <code>{dealerId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-004-S03</td>
 <td>AC-SEC-TEN02-35-08 (AC-US-TEN02-004-04): Given the QR address, when its token is changed by even one character, or made for another dealer, then the welcome screen refuses it and shows no dealer.</td>
 <td><code>@owasp A08 AC-SEC-TEN02-35-08  (A dealer token changed by one character, or made for another dealer, is refused by the)</code></td>
-<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.<br>2. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Change one character of the signed value or payload; send a valid one a second time.</td>
+<td>the signature check fails: 401 or 403 with the standard error; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-004-S04</td>
 <td>AC-SEC-TEN02-35-11 (AC-US-TEN02-004-05): Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-TEN02-35-11  (Create, edit, activate, deactivate and QR code read each write an audit entry with who)</code></td>
-<td>1. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -689,7 +689,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-004-S04</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D2 Tenants, D4 Programme content, D5 Dealers and QR codes</td>
-<td>own: hero-admin; other tenant: demo-admin</td>
+<td>own: hero-admin</td>
 <td>ST-TEN02-002-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -759,15 +759,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-005-S01</td>
 <td>AC-SEC-TEN02-35-09 (AC-US-TEN02-005-02): Given a bulk sheet with a wrong type, too large, damaged or a formula or macro in a cell, when it is sent, then it is refused or the row is treated as plain text, and only plain data with a schema is read.</td>
 <td><code>@owasp A03 AC-SEC-TEN02-35-09  (A bulk sheet of wrong type, too large, damaged, or with a formula or macro in a cell is)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-TEN02-005-S02</td>
 <td>AC-SEC-TEN02-35-10 (AC-US-TEN02-005-03): Given a bulk load in which one step fails, when the job ends, then no half-loaded batch remains and the standard error is given.</td>
 <td><code>@owasp A04 AC-SEC-TEN02-35-10  (A bulk load in which one step fails leaves no half-loaded batch and returns the standard)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -849,8 +849,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-009-S01</td>
 <td>AC-SEC-TEN02-35-13 (AC-US-TEN02-009-05): Given a dealer name that holds a script string, when the list or the QR panel shows it, then it is shown as text and does not run.</td>
 <td><code>@owasp A03 AC-SEC-TEN02-35-13  (A dealer name that holds a script string is shown as text on the list and the QR panel)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -916,8 +916,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-TEN02-010-S01</td>
 <td>AC-SEC-TEN02-35-13 (AC-US-TEN02-010-04): Given a dealer name that holds a script string, when the list or the QR panel shows it, then it is shown as text and does not run.</td>
 <td><code>@owasp A03 AC-SEC-TEN02-35-13  (A dealer name that holds a script string is shown as text on the list and the QR panel)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>

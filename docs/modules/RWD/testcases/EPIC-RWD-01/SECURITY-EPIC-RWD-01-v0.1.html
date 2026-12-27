@@ -105,22 +105,22 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-001-S01</td>
 <td>AC-SEC-RWD01-X-01 (AC-US-RWD01-001-08): Given a caller without the Tenant Administrator role, when they define a tier, then it is refused and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-01  (It is refused and a security-log entry is written)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{tier}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{tier}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-001-S02</td>
 <td>AC-SEC-RWD01-X-02 (AC-US-RWD01-001-09): Given a signed-in user of tenant A, when they send a tier id of tenant B, then the record is not returned or changed.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-02  (The record is not returned or changed)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{tier}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin; replace <code>{tier}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-001-S03</td>
 <td>AC-SEC-RWD01-X-12 (AC-US-RWD01-001-10): Given any field of a tier (wrong type, length, range, hostile text), when it is sent, then it is refused or stored as plain text.</td>
 <td><code>@owasp A03 AC-SEC-RWD01-X-12  (It is refused or stored as plain text)</code></td>
 <td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -218,8 +218,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-002-S01</td>
 <td>AC-SEC-RWD01-X-10 (AC-US-RWD01-002-06): Given a tier grant, coupon issue and credit request, when one step fails, then none of them is kept; a tier is never granted without its coupon or credit request.</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-10  (None of them is kept)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -285,36 +285,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-003-S01</td>
 <td>AC-SEC-RWD01-X-01 (AC-US-RWD01-003-08): Given a Dealer Administrator, when they define a tenant coupon, or the tenant does not allow it, then it is refused and a security-log entry is written; a Dealer Administrator may define only dealer coupons, and only when the tenant allows it.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-01  (It is refused and a security-log entry is written)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of hero-admin; the same call must be refused although the screen hides the button.<br>3. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-003-S02</td>
 <td>AC-SEC-RWD01-X-02 (AC-US-RWD01-003-09): Given a signed-in user of tenant A, when they send a coupon definition id of tenant B, then the record is not returned or changed.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-02  (The record is not returned or changed)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin; replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-003-S03</td>
 <td>AC-SEC-RWD01-X-03 (AC-US-RWD01-003-10): Given Dealer Staff of dealer D1, when they call a coupon definition route or ask for a record of dealer D2, then it is refused; staff can only check and redeem.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-03  (It is refused; staff can only check and redeem)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as demo-admin, then as hero-admin with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as demo-admin; replace <code>{definitionId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-003-S04</td>
 <td>AC-SEC-RWD01-X-12 (AC-US-RWD01-003-11): Given any field of a coupon (name, value, code; wrong type, length, range, hostile text), when it is sent, then it is refused or stored as plain text; a coupon name shown to customers cannot carry script.</td>
 <td><code>@owasp A03 AC-SEC-RWD01-X-12  (It is refused or stored as plain text)</code></td>
 <td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-003-S05</td>
 <td>AC-SEC-RWD01-X-13 (AC-US-RWD01-003-12): Given a list with a sort or filter name that is not on the allowed list, when it is sent, then it is refused.</td>
 <td><code>@owasp A03 AC-SEC-RWD01-X-13  (It is refused)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send a sort or filter name that is not on the list, and a page size over the limit.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming the field, nothing returned; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -420,8 +420,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-004-S01</td>
 <td>AC-SEC-RWD01-X-05 (AC-US-RWD01-004-08): Given a coupon code, when it is built, then it cannot be guessed or forged: a code with a changed character, a changed value or another tenant's signature fails the signature check.</td>
 <td><code>@owasp A08 AC-SEC-RWD01-X-05  (It cannot be guessed or forged: a code with a changed character, a changed value or)</code></td>
-<td>1. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Change one character of the signed value or payload; send a valid one a second time.</td>
+<td>the signature check fails: 401 or 403 with the standard error; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -487,22 +487,22 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-005-S01</td>
 <td>AC-SEC-RWD01-X-04 (AC-US-RWD01-005-04): Given a customer, when they change the customer id or coupon id in a request, then they cannot read or present another customer's coupon.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-04  (They cannot read or present another customer's coupon)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-005-S02</td>
 <td>AC-SEC-RWD01-X-11 (AC-US-RWD01-005-05): Given a coupon in any state, when a change that is not an allowed move (Valid to Redeemed or Expired) is requested, then it is refused.</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-11  (It is refused)</code></td>
-<td>1. Request every status change that is not an allowed step from each status (every pair of the transition table).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); a change that is not an allowed step: 409 CONFLICT, nothing changed; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-005-S03</td>
 <td>AC-SEC-RWD01-X-13 (AC-US-RWD01-005-06): Given a list of coupons with a sort or filter name that is not on the allowed list, when it is sent, then it is refused.</td>
 <td><code>@owasp A03 AC-SEC-RWD01-X-13  (It is refused)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send a sort or filter name that is not on the list, and a page size over the limit.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming the field, nothing returned; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -592,36 +592,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-006-S01</td>
 <td>AC-SEC-RWD01-X-03 (AC-US-RWD01-006-10): Given Dealer Staff of dealer D1, when they ask for a coupon or redemption record of dealer D2, then it is refused; staff can only check and redeem.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-03  (It is refused; staff can only check and redeem)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-006-S02</td>
 <td>AC-SEC-RWD01-X-06 (AC-US-RWD01-006-11): Given the signature check is slow or fails inside the platform, when a code is presented, then the coupon is refused and not treated as valid (safe on error).</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-06  (The coupon is refused and not treated as valid (safe on error))</code></td>
-<td>1. Make the permission or token check fail on purpose (stub raises); the request must be refused, never allowed.<br>2. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); a failing check refuses (401 or 403 or 503), it never allows; a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-006-S03</td>
 <td>AC-SEC-RWD01-X-07 (AC-US-RWD01-006-12): Given repeated wrong codes from one staff session or one address, when the limit of 20 failed checks in 10 minutes is passed, then further checks are limited with a clear message and a security-log entry is written.</td>
 <td><code>@owasp A07 AC-SEC-RWD01-X-07  (Further checks are limited with a clear message and a security-log entry is written)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>3. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.<br>4. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>5. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; the second call has no second effect and returns the first result (or 409 where the story says so); an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; 401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-006-S04</td>
 <td>AC-SEC-RWD01-X-17 (AC-US-RWD01-006-13): Given a response or log line for a coupon, redemption or credit, when it is produced, then it carries no phone number, loyalty identifier or full code beyond what the actor needs; a code in a log is masked.</td>
 <td><code>@owasp A02 AC-SEC-RWD01-X-17  (It carries no phone number, loyalty identifier or full code beyond what the actor needs)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-RWD01-006-S05</td>
 <td>AC-SEC-RWD01-X-20 (AC-US-RWD01-006-14): Given a suspended or offboarded tenant, when a coupon is presented or defined, then the call is refused with the standard message and nothing is changed.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-20  (The call is refused with the standard message and nothing is changed)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -640,8 +640,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-RWD01-006-S01</td>
 <td>pytest API</td>
-<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes, D2 Tenants</td>
-<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
 <td>ST-RWD01-003-BE-06</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -673,7 +673,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-006-S05</td>
 <td>pytest API</td>
 <td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D5 Dealers and QR codes</td>
-<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test</td>
 <td>ST-RWD01-006-BE-04</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -743,22 +743,22 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-007-S01</td>
 <td>AC-SEC-RWD01-X-08 (AC-US-RWD01-007-05): Given a coupon, when two redemptions arrive at the same moment, then the coupon is locked so that only one succeeds; the loser is refused as already used.</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-08  (The coupon is locked so that only one succeeds)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-007-S02</td>
 <td>AC-SEC-RWD01-X-11 (AC-US-RWD01-007-06): Given a coupon in any state, when a change that is not an allowed move (Valid to Redeemed or Expired) is requested, then it is refused.</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-11  (It is refused)</code></td>
-<td>1. Request every status change that is not an allowed step from each status (every pair of the transition table).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); a change that is not an allowed step: 409 CONFLICT, nothing changed; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-007-S03</td>
 <td>AC-SEC-RWD01-X-19 (AC-US-RWD01-007-07): Given a role or dealer assignment change for a staff member, when they make their next request, then the new rights apply and a deactivated staff member cannot redeem.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-19  (The new rights apply and a deactivated staff member cannot redeem)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; the same call must be refused although the screen hides the button.<br>3. Call it as a dealer of tenant Demo Motors (D5), then as no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test with a body or query field naming another tenant or dealer: the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-content (Content Owner) instead of no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -793,8 +793,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-RWD01-007-S03</td>
 <td>pytest API</td>
-<td>D3 Staff accounts, D5 Dealers and QR codes, D2 Tenants</td>
-<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner); other tenant: a dealer of tenant Demo Motors (D5)</td>
+<td>D3 Staff accounts, D5 Dealers and QR codes</td>
+<td>own: no dealer account in D3 yet (open point 5 of the test-data index): a Tenant Administrator token with the dealer scope set in the test; wrong role: hero-content (Content Owner)</td>
 <td>ST-RWD01-007-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -848,15 +848,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-008-S01</td>
 <td>AC-SEC-RWD01-X-10 (AC-US-RWD01-008-05): Given a tier grant, coupon issue and credit request, when one step fails, then none of them is kept; a tier is never granted without its coupon or credit request.</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-10  (None of them is kept)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-008-S02</td>
 <td>AC-SEC-RWD01-X-17 (AC-US-RWD01-008-06): Given a response or log line for a credit, when it is produced, then it carries no phone number or loyalty identifier beyond what the actor needs.</td>
 <td><code>@owasp A02 AC-SEC-RWD01-X-17  (It carries no phone number, loyalty identifier or full code beyond what the actor needs)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -930,15 +930,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-009-S01</td>
 <td>AC-SEC-RWD01-X-09 (AC-US-RWD01-009-03): Given a points credit sent twice (retry, replay, queue repeat), when the second is handled, then no second credit is applied; the stored credit key makes the repeat harmless.</td>
 <td><code>@owasp A04 AC-SEC-RWD01-X-09  (No second credit is applied)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-009-S02</td>
 <td>AC-SEC-RWD01-X-14 (AC-US-RWD01-009-04): Given a call to the loyalty system, when it is slow or down, then it times out, retries wait longer each time, and the platform stays available.</td>
 <td><code>@owasp A10 AC-SEC-RWD01-X-14  (It times out, retries wait longer each time, and the platform stays available)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.<br>2. Stub a slow and a failing outside system and call repeatedly.</td>
+<td>422 VALIDATION_FAILED, no outgoing call is made; the call times out in the stated time with a clear error; the breaker opens; no hang; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1020,15 +1020,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-010-S01</td>
 <td>AC-SEC-RWD01-X-15 (AC-US-RWD01-010-04): Given the loyalty connector address and keys, when the platform calls out, then only the address the Tenant Administrator or the platform provider configured is used and a user-typed address is never fetched; the keys are held outside the code and never appear in responses or logs.</td>
 <td><code>@owasp A10 AC-SEC-RWD01-X-15  (Only the address the Tenant Administrator or the platform provider configured is used and)</code></td>
-<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.</td>
-<td>an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.</td>
+<td>422 VALIDATION_FAILED, no outgoing call is made; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-010-S02</td>
 <td>AC-SEC-RWD01-X-16 (AC-US-RWD01-010-05): Given the loyalty system calls back to confirm a credit, when the call arrives without a valid signature or repeats an old one, then it is refused.</td>
 <td><code>@owasp A08 AC-SEC-RWD01-X-16  (It is refused)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).<br>2. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Change one character of the signed value or payload; send a valid one a second time.</td>
+<td>the signature check fails: 401 or 403 with the standard error; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1110,8 +1110,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-011-S01</td>
 <td>AC-SEC-RWD01-X-18 (AC-US-RWD01-011-02): Given a tier, coupon, redemption or credit event, when it happens, then the audit log records it; a past entry cannot be changed or removed unnoticed.</td>
 <td><code>@owasp A09 AC-SEC-RWD01-X-18  (The audit log records it)</code></td>
-<td>1. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -1177,43 +1177,43 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-RWD01-012-S01</td>
 <td>AC-SEC-RWD01-X-01 (AC-US-RWD01-012-01): Given a caller without the Tenant Administrator role, when they define a tier or tenant coupon, then it is refused and a security-log entry is written; a Dealer Administrator may define only dealer coupons, and only when the tenant allows it.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-01  (It is refused and a security-log entry is written)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin instead of pipeline or tool run (no user session); the same call must be refused although the screen hides the button.<br>3. Send a body or query field that names another tenant or dealer; the field must be ignored.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-admin instead of pipeline or tool run (no user session); call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-012-S02</td>
 <td>AC-SEC-RWD01-X-02 (AC-US-RWD01-012-02): Given a signed-in user of tenant A, when they send an id of tenant B (tier, coupon definition, coupon, redemption), then the record is not returned or changed.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-02  (The record is not returned or changed)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.<br>3. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-012-S03</td>
 <td>AC-SEC-RWD01-X-03 (AC-US-RWD01-012-03): Given Dealer Staff of dealer D1, when they ask for a coupon or redemption record of dealer D2 or call a coupon definition route, then it is refused; staff can only check and redeem.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-03  (It is refused; staff can only check and redeem)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-012-S04</td>
 <td>AC-SEC-RWD01-X-04 (AC-US-RWD01-012-04): Given a customer, when they change the customer id or coupon id in a request, then they cannot read or present another customer's coupon.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-04  (They cannot read or present another customer's coupon)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-012-S05</td>
 <td>AC-SEC-RWD01-X-19 (AC-US-RWD01-012-05): Given a role or dealer assignment change for a staff member, when they make their next request, then the new rights apply and a deactivated staff member cannot redeem.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-19  (The new rights apply and a deactivated staff member cannot redeem)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin instead of pipeline or tool run (no user session); the same call must be refused although the screen hides the button.<br>3. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-admin instead of pipeline or tool run (no user session); call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-RWD01-012-S06</td>
 <td>AC-SEC-RWD01-X-20 (AC-US-RWD01-012-06): Given a suspended or offboarded tenant, when a coupon is presented or defined, then the call is refused with the standard message and nothing is changed.</td>
 <td><code>@owasp A01 AC-SEC-RWD01-X-20  (The call is refused with the standard message and nothing is changed)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Send a body or query field that names another tenant or dealer; the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>

@@ -259,98 +259,123 @@ def real_env(text, cfg):
 
 # ------------------------------------------------------------------ steps and answers
 
-def abuse_steps(case, cfg, acfg):
-    f = case["facets"]
+def abuse_pairs(case, acfg):
+    """List of (abuse step, expected clause) chosen from the wording of the criterion (and the LLD control when the criterion is short)."""
     code = case["codes"][0]
-    steps = []
+    fa = set(facets_of(case["ac_text"]))
+    fc = set(facets_of(case["ac_text"] + " " + case["control"]))
     ids = case["path_ids"]
     own, wrong, other = acfg["own"], acfg["wrong_role"], acfg["other_tenant"]
-    if code in ("A01",) or {"nosession"} & set(f) and code in ("A01", "A07"):
-        steps.append("Call the route with no session, then with an expired access value, then with a token whose signature was changed.")
-    if "wrongrole" in f and code in ("A01", "A07", "A04", "A09"):
-        steps.append(f"Call it as {wrong} instead of {own}; the same call must be refused although the screen hides the button.")
-    if ("tenant" in f or ids) and code in ("A01", "A02", "A09", "A04"):
-        if other:
-            steps.append(f"Call it as {other}, then as {own} with a body or query field naming another tenant or dealer: the field must be ignored.")
-        else:
-            steps.append("Send a body or query field that names another tenant or dealer; the field must be ignored.")
-    if ids and code in ("A01", "A02", "A04"):
-        steps.append("Replace " + ", ".join("`{%s}`" % i for i in ids) + " in the path with an id of another tenant (D2 or D5) and with a made-up id.")
-    if "rate" in f or code in ("A07",) and "rate" in f:
-        steps.append("Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.")
-    if code == "A03" or "input" in f and code in ("A03", "A04"):
-        steps.append("Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.")
-    if "markup" in f or code == "A03":
-        steps.append("Send markup and template text (`<script>`, `{{7*7}}`) and read it back through the API and the screen.")
-    if "ctrl" in f or code == "A03":
-        steps.append("Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.")
-    if code == "A02" or "secret" in f and code in ("A02", "A09"):
-        steps.append("Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.")
-    if "twice" in f or code == "A04" and not ({"transition", "timeout", "failclosed"} & set(f)):
-        steps.append("Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).")
-    if "transition" in f:
-        steps.append("Request every status change that is not an allowed step from each status (every pair of the transition table).")
-    if "failclosed" in f or code == "A04" and "failclosed" in f:
-        steps.append("Make the permission or token check fail on purpose (stub raises); the request must be refused, never allowed.")
-    if "file" in f and code in ("A03", "A08"):
-        steps.append("Send a file with a wrong type (by content, not name), over the size limit, with an unsafe name, and a damaged file; then change one byte of a stored file.")
-    if "url" in f or code == "A10":
-        steps.append("Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address; stub a slow and a failing outside system.")
-    if "sig" in f or code == "A08":
-        steps.append("Change one character of the signed value or payload; replay a valid one a second time.")
-    if "session" in f and code == "A07":
-        steps.append("Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.")
-    if code == "A07" and not any("session" in s or "limit" in s for s in steps):
-        steps.append("Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.")
-    if "headers" in f or code == "A05":
-        steps.append("Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.")
-    if code == "A06":
-        steps.append("Run the dependency audit, the lock-file and component-list checks on a build with a planted known-vulnerable version.")
-    if code == "A09" or "audit" in f:
-        steps.append("After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.")
-    steps = uniq(steps)
-    if not steps:
-        steps.append("Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.")
-    return steps[:6]
+    low = (case["ac_text"] + " " + case["control"]).lower()
+    P = []
+    flags = case["flags"]
+
+    def add(s, e):
+        P.append((s, e))
+
+    if code == "A01":
+        if "public" in case["ac_text"].lower() and "wrongrole" not in fa:
+            add("Call the route with no session; then call two protected routes of the same module with no session.", "the public route answers as its contract says; every protected route answers 401 UNAUTHORIZED with a security-log entry")
+        elif re.search(r"audience|staff token|customer token", low):
+            add("Send a token of the other audience (a staff token on a customer route, a customer token on a staff route) and a token with a changed signature.", "401 UNAUTHORIZED or 403 FORBIDDEN, nothing returned")
+        elif "nosession" in fa or not ({"wrongrole", "tenant"} & fa or ids):
+            add("Call the route with no session, then with an expired access value, then with a token whose signature was changed.", "401 UNAUTHORIZED and a security-log entry")
+        if "wrongrole" in fa and not re.search(r"audience|staff token|customer token", low):
+            flags.add("wrong")
+            add(f"Call it as {wrong} instead of {own}; call the action directly although the screen hides the button.", "403 FORBIDDEN and a security-log entry")
+        if re.search(r"changed by hand|altered|signature|forged|tamper", low):
+            add("Change one character of the signed value (token or id); send a valid one for another tenant.", "no tenant or dealer data is returned; the standard error (404 or 403) and a security-log entry")
+        if re.search(r"another (tenant|dealer|customer|company|user|record)|other (tenant|customer|dealer|company)|own (tenant|dealer|record|company)|cross|separation|other level|inside their|scope", case["ac_text"].lower()) or ids:
+            flags.add("other")
+            add((f"Call it as {other}; " if other else "") + ("replace " + ", ".join("`{%s}`" % i for i in ids) + " in the path with an id of another tenant (D2 or D5) and with a made-up id; " if ids else "") + "send a body or query field that names another tenant or dealer.", "404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed")
+        if "transition" in fa or "workflow" in low:
+            add("Act as the wrong holder of the item, and on an item in the wrong status.", "403 FORBIDDEN or 409 CONFLICT, logged, nothing changed")
+    elif code == "A02":
+        add("Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.", "the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing")
+        if re.search(r"random|digits|length", low):
+            add("Create 1,000 values; check their length and characters and that none repeats.", "values come from the secure random source, with the stated length")
+        if re.search(r"header|no-store|cache", low):
+            add("Read the headers of the answer that carries the sensitive value.", "the answer tells browsers and proxies not to store it")
+        if "tenant" in fa or ids:
+            flags.add("other")
+            add("Read the same record as a caller of another tenant.", "404 NOT_FOUND, no data of the other tenant")
+    elif code == "A03":
+        if re.search(r"\bsort\b|\bfilter\b|allowed list|not on the list", low):
+            add("Send a sort or filter name that is not on the list, and a page size over the limit.", "422 VALIDATION_FAILED naming the field, nothing returned")
+        if re.search(r"file|upload|zip|picture|video|checksum|spreadsheet|import", low):
+            add("Send a file with a wrong type (by content, not name), over the size limit, with an unsafe name, and a damaged file.", "422 VALIDATION_FAILED (413 over the size limit), nothing stored")
+        if not P or re.search(r"wrong type|length|range|format|validation|oversize|too (long|large)|empty|boundary", low):
+            add("Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.", "422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved")
+        if re.search(r"markup|script|plain text|shown as|encod|template|hostile|screen", low) or case["stype"] == "FE":
+            add("Send markup and template text (`<script>`, `{{7*7}}`) and read it back through the API and the screen.", "stored and shown as plain text; nothing runs; no template is evaluated")
+        if re.search(r"line break|header|control|injected|quote|separator|hostile|sql|query|log line", low) or len(P) < 2:
+            add("Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.", "refused or stored as plain text; no header or log line is split; no query changes")
+    elif code == "A04":
+        did = False
+        if re.search(r"twice|double|replay|repeat|idempoten|same key|retry", low):
+            add("Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).", "the second call has no second effect and returns the first result")
+            did = True
+        if "transition" in fa or re.search(r"allowed|status|state", low) and not did:
+            add("Request every change of status that is not an allowed step, from each status.", "409 CONFLICT, nothing changed")
+            did = True
+        if re.search(r"limit|size|rate|page size|too many|beyond", low):
+            flags.add("rate")
+            add("Send a request over the stated size, page size or rate, then one just inside it.", "413 or 422 or 429 RATE_LIMITED for the first; the second is served")
+            did = True
+        if re.search(r"fail|rollback|transaction|several writes|multi", low):
+            add("Force a failure in the second step of the action (stub raises) and in the permission check.", "the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit")
+            did = True
+        if not did:
+            add("Send the action twice and out of order; make one step fail on purpose.", "no second effect; the failure leaves the data as it was")
+    elif code == "A05":
+        if re.search(r"origin|cors|cross", low):
+            add("Send a request from an origin that is not on the allow-list, and a pre-flight call.", "no allow header for the unknown origin; the call is refused")
+        if re.search(r"error|stack|default|debug|docs|setting|config|production", low):
+            add("Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.", "the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment")
+        if not P or re.search(r"header|no-store|hsts|cache|content security|cookie", low):
+            add("Read the response headers of a good call and of an error on a sample of routes.", "the project's header set is present on every answer; sensitive answers carry no-store")
+    elif code == "A06":
+        add("Run the dependency audit, the lock-file check and the component-list step on a build with a planted known-vulnerable version.", "the build fails on a critical or high finding; the lock file and the component list are complete")
+    elif code == "A07":
+        if re.search(r"password|policy|common|breached|history", low):
+            add("Set a password that is too short, on the common list and equal to a recent one; set a good one.", "422 with the rule stated for the bad ones; the good one is stored as a salted hash only")
+        if re.search(r"limit|rate|lock|attempt|tries|five|wait|resend", low):
+            flags.add("rate")
+            add("Fail the step the stated number of times, then use the right value; repeat the request past the limit.", "423 or 429 with the wait left (`lockedUntil`), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself")
+        if re.search(r"session|idle|expire|refresh|cookie|revok|sign-out|sign out|time-out", low):
+            add("Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.", "401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site")
+        if not P:
+            add("Sign in with a wrong value, an unknown user and an inactive user, and compare the answers and the time taken.", "one neutral answer with the same delay; a try is counted")
+    elif code == "A08":
+        if re.search(r"audit", low):
+            add("Change and remove a past audit entry directly in the store, then run the chain check.", "the change is detected and reported")
+        if re.search(r"file|checksum|stored", low):
+            add("Change one byte of a stored file and read it.", "the checksum check fails and the file is refused")
+        if re.search(r"callback|webhook|inbound|outside system", low):
+            add("Send a call with a bad signature, an old time stamp and a replayed one.", "401 or 403 refused, logged; the replay is refused")
+        if not P:
+            add("Change one character of the signed value or payload; send a valid one a second time.", "the signature check fails: 401 or 403 with the standard error")
+    elif code == "A09":
+        add("After the action (and after a refused call), read the audit log for the entry.", "one record with who, what, when, tenant and reason; no secret or unmasked personal value")
+        if re.search(r"alert|alarm|threshold|monitor", low):
+            add("Repeat failures past the threshold.", "an alarm reaches the named channel")
+        if re.search(r"secret|mask|log line|scan", low):
+            add("Scan the logs of the test run for secrets and unmasked personal values.", "none found")
+    elif code == "A10":
+        add("Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.", "422 VALIDATION_FAILED, no outgoing call is made")
+        if re.search(r"slow|time|fail|breaker|retry", low):
+            add("Stub a slow and a failing outside system and call repeatedly.", "the call times out in the stated time with a clear error; the breaker opens; no hang")
+    if not P:
+        add("Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.", "refused with the standard error and a security-log entry")
+    return P[:4]
 
 
-def expected(case, steps_codes):
-    f, code = case["facets"], case["codes"][0]
-    hint = case["status_hints"]
-    out = []
-    if code == "A01" or "nosession" in f and code in ("A01",):
-        out.append("No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so)")
-    if "rate" in f:
-        out.append("past the limit: 429 RATE_LIMITED (423 with `lockedUntil` for a lock), no statement about any account")
-    if code == "A03" or "input" in f and code != "A02":
-        out.append("bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs")
-    if code == "A02" or "secret" in f and code == "A09":
-        out.append("the plain value is found in no response, error body, log line or stored field; a masked or hashed form only")
-    if "twice" in f or code == "A04" and not out:
-        out.append("the second call has no second effect and returns the first result (or 409 where the story says so)")
-    if "transition" in f:
-        out.append("a change that is not an allowed step: 409 CONFLICT, nothing changed")
-    if "failclosed" in f:
-        out.append("a failing check refuses (401 or 403 or 503), it never allows")
-    if "file" in f and code in ("A03", "A08"):
-        out.append("a bad file: 422 VALIDATION_FAILED or 415/413 as the contract says, nothing stored; a changed stored file is detected and refused")
-    if "url" in f or code == "A10":
-        out.append("an address not on the allow-list: 422 VALIDATION_FAILED, no outgoing call; a slow outside system: timeout inside the stated time, a clear error, no hang")
-    if "sig" in f or code == "A08":
-        out.append("a changed or replayed value fails the signature check: 401 or 403 with the standard error")
-    if code == "A07":
-        out.append("sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows `lockedUntil`, a used refresh value ends the session family")
-    if code == "A05":
-        out.append("the project's header set is present, an unknown origin gets no allow header, an error body is the standard body with no stack or setting")
-    if code == "A06":
-        out.append("the build fails on a known critical or high finding; lock file and component list are complete")
+def tail_of(code):
     if code == "A09":
-        out.append("one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value")
-    out = uniq(out) or ["the call is refused or handled as the criterion says, with the standard error body"]
-    if hint:
-        out.append("status codes the story names: " + ", ".join(f"{h} {STATUS_NAME.get(h, '')}".strip() for h in hint))
-    out.append("body is " + STD_ERROR + "; nothing changed in the data; audit record: " + ("the event of the control (who, what, when, tenant)" if code == "A09" else "a security-log entry for every refusal (who, route, reason, no secret)"))
-    return "; ".join(out[:5]) + "."
+        return "audit record: the event of the control (who, what, when, tenant)"
+    if code in ("A02", "A05", "A06"):
+        return "evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log"
+    return "every refusal uses " + STD_ERROR + "; audit record: a security-log entry (who, route, reason, no secret)"
 
 
 def data_sets(case, cfg, names, acfg):
@@ -366,9 +391,9 @@ def data_sets(case, cfg, names, acfg):
             for x in l:
                 if x not in out:
                     out.append(x)
-    if ("tenant" in case["facets"] or case["path_ids"]) and "D2" not in out:
+    if "other" in case["flags"] and "D2" not in out:
         out.append("D2")
-    if "rate" in case["facets"] and "D7" not in out:
+    if "rate" in case["flags"] and "D7" not in out:
         out.append("D7")
     out = [x for x in out if x in names][:4]
     return ", ".join(f"{x} {names[x]}" for x in out)
@@ -376,10 +401,9 @@ def data_sets(case, cfg, names, acfg):
 
 def account_text(case, acfg, accounts):
     parts = [f"own: {acfg['own']}"]
-    f = case["facets"]
-    if "wrongrole" in f and case["codes"][0] in ("A01", "A07", "A04", "A09"):
+    if "wrong" in case["flags"]:
         parts.append(f"wrong role: {acfg['wrong_role']}")
-    if ("tenant" in f or case["path_ids"]) and acfg["other_tenant"] and case["codes"][0] in ("A01", "A02", "A04", "A09"):
+    if "other" in case["flags"] and acfg["other_tenant"]:
         parts.append(f"other tenant: {acfg['other_tenant']}")
     return "; ".join(parts)
 
@@ -432,8 +456,10 @@ def build_cases(E, cfg, names, accounts, base_by_ac, allc, oa):
         if case["kind"] == "pipeline" and not rule:
             rule = {"label": "Pipeline and repository settings", "owner": "pipeline"}
         case["env"] = rule if (rule and case["kind"] != "review") else None
-        case["steps"] = abuse_steps(case, cfg, acfg)
-        case["expect"] = expected(case, None)
+        case["flags"] = set()
+        pairs = abuse_pairs(case, acfg)
+        case["steps"] = [x[0] for x in pairs]
+        case["expect"] = "; ".join(x[1] for x in pairs) + "; " + tail_of(case["codes"][0]) + "."
         case["data"] = data_sets(case, cfg, names, acfg)
         case["acct"] = account_text(case, acfg, accounts)
         cases.append(case)
@@ -595,7 +621,7 @@ def md_epic(E, cases, stats, cfg, names, accounts, allc, oa, base_rows):
     P("")
     owned, used = E["sweep"]
     rts = owned if owned else used
-    P(f"Routes of the epic: {len([c for c in owned if is_http(c)])} HTTP routes owned" + (f", {len([c for c in owned if not is_http(c)])} internal (job or event, no HTTP route)" if [c for c in owned if not is_http(c)] else "") + (f". The epic owns no route; {len(used)} route(s) used from other epics are listed for the scope manifest and are swept in their own epic." if not owned else "") + "\n")
+    P(f"Routes of the epic: {len([c for c in owned if is_http(c)])} HTTP routes owned" + (f", {len([c for c in owned if not is_http(c)])} internal (job or event, no HTTP route)" if [c for c in owned if not is_http(c)] else "") + ((f". The epic owns no route; {len(used)} route(s) used from other epics are listed for the scope manifest and are swept in their own epic." if used else ". The epic owns and uses no HTTP route (its stories are internal, run through an adapter or are checks of the build); the platform route inventory test (every route has a guard or is on the public list) covers new routes.") if not owned else "") + "\n")
     P("| Route | Method and path | Public | In the path | In the query | In the body | Header | Hostile strings sent |\n|---|---|---|---|---|---|---|---|")
     n_http = 0
     for c in rts:

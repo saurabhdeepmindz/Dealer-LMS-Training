@@ -104,22 +104,22 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-001-S01</td>
 <td>AC-SEC-CUS-21-03 (AC-US-CUS02-001-04): Given the idle time and notice time, when code needs them, then they are read from typed central configuration per tenant and not from a number written in the code or sent by the browser.</td>
 <td><code>@owasp A05 AC-SEC-CUS-21-03  (Idle and notice times come from typed central configuration per tenant, not a number in)</code></td>
-<td>1. Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.</td>
-<td>the project's header set is present, an unknown origin gets no allow header, an error body is the standard body with no stack or setting; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-CUS02-001-S02</td>
 <td>AC-SEC-CUS-02-X-01 (AC-US-CUS02-001-05): Given the session is read without a valid session, when the request is made, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-CUS-02-X-01  (A session read without a valid session is refused with the standard error and a)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-001-S03</td>
 <td>AC-SEC-CUS-20-04 (AC-US-CUS02-001-06): Given the session answer, when it is returned, then it carries the name but no mobile number, and it is marked as not to be stored by browsers or proxies.</td>
 <td><code>@owasp A02 AC-SEC-CUS-20-04  (The session answer carries the name but no mobile number and is not to be stored by)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -217,29 +217,29 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-002-S01</td>
 <td>AC-SEC-CUS-20-01 (AC-US-CUS02-002-06): Given a customer who ends the session from the menu, when the same access token or refresh value is used afterwards, then the server refuses it with the standard error and an audit entry for the session end exists.</td>
 <td><code>@owasp A07 AC-SEC-CUS-20-01  (After exit the same access or refresh value is refused and an audit entry for the end)</code></td>
-<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-002-S02</td>
 <td>AC-SEC-CUS-20-03 (AC-US-CUS02-002-07): Given Exit session is sent twice (double tap or retry with the same idempotency key), when the second request arrives, then it has no second effect and the customer still sees the session-ended result.</td>
 <td><code>@owasp A04 AC-SEC-CUS-20-03  (Exit sent twice has no second effect and the customer still sees the ended result)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-002-S03</td>
 <td>AC-SEC-CUS-22-02 (AC-US-CUS02-002-08): Given a session that has ended on one device, when the revoked token is used from another device, then it is refused; signing in again issues a new session value.</td>
 <td><code>@owasp A07 AC-SEC-CUS-22-02  (A revoked token used from another device is refused)</code></td>
-<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-002-S04</td>
 <td>AC-SEC-CUS-22-03 (AC-US-CUS02-002-09): Given the end of a session is logged, when the log of the test run is scanned, then no mobile number or name appears in clear text.</td>
 <td><code>@owasp A09 AC-SEC-CUS-22-03  (The log of the end-of-session test run has no mobile number or name in the clear)</code></td>
-<td>1. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.<br>2. Scan the logs of the test run for secrets and unmasked personal values.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; none found; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -353,22 +353,22 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-003-S01</td>
 <td>AC-SEC-CUS-21-01 (AC-US-CUS02-003-02): Given a session that has been idle longer than the limit, when any request arrives with its token (even if the kiosk timer did not run), then the server refuses it with the standard error; the limit does not depend on the browser timer.</td>
 <td><code>@owasp A07 AC-SEC-CUS-21-01  (A session idle past the limit is refused on any request even if the kiosk timer did not)</code></td>
-<td>1. Repeat the call past the stated limit (numbers of the baseline section 7), then once more; wait out the window and call again.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
-<td>past the limit: 429 RATE_LIMITED (423 with <code>lockedUntil</code> for a lock), no statement about any account; sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; 401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-003-S02</td>
 <td>AC-SEC-CUS-21-02 (AC-US-CUS02-003-03): Given a session that ends by idle time-out, when it ends, then it is revoked, removed from the customer's active sessions and an audit entry with who, what, when and result is written.</td>
 <td><code>@owasp A07 AC-SEC-CUS-21-02  (An idle time-out revokes the session, removes it from the active list and writes an audit)</code></td>
-<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.<br>3. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-003-S03</td>
 <td>AC-SEC-CUS-21-04 (AC-US-CUS02-003-04): Given the session service fails when the idle check is made, when the request is handled, then it is refused with the standard error and never allowed.</td>
 <td><code>@owasp A04 AC-SEC-CUS-21-04  (If the session service fails during the idle check the request is refused, never allowed)</code></td>
-<td>1. Make the permission or token check fail on purpose (stub raises); the request must be refused, never allowed.</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); a failing check refuses (401 or 403 or 503), it never allows; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Request every change of status that is not an allowed step, from each status.<br>2. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>409 CONFLICT, nothing changed; the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -466,29 +466,29 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-004-S01</td>
 <td>AC-SEC-CUS-02-X-01 (AC-US-CUS02-004-04): Given a request to read or save progress without a valid session, when it is made, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-CUS-02-X-01  (Progress read without a valid session is refused and logged)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-004-S02</td>
 <td>AC-SEC-CUS-02-X-02 (AC-US-CUS02-004-05): Given a progress request with a customer identifier of another customer, when it is sent, then the other customer's record is neither returned nor changed.</td>
 <td><code>@owasp A01 AC-SEC-CUS-02-X-02  (A progress read with another customer's identifier returns nothing of that customer (held)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-004-S03</td>
 <td>AC-SEC-CUS-20-02 (AC-US-CUS02-004-06): Given a customer who changes the customer or tenant identifier in a progress or session request, when the request is sent, then only the signed-in customer's own record is returned or changed.</td>
 <td><code>@owasp A01 AC-SEC-CUS-20-02  (Changing the customer or tenant identifier in a request returns only the signed-in)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as hero-admin (staff token on a customer route) instead of a D6 customer in tenant Hero (own session); the same call must be refused although the screen hides the button.<br>3. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>4. Change one character of the signed value or payload; replay a valid one a second time.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); a changed or replayed value fails the signature check: 401 or 403 with the standard error; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as hero-admin (staff token on a customer route) instead of a D6 customer in tenant Hero (own session); call the action directly although the screen hides the button.<br>2. Call it as the D6 customer of another tenant; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-004-S04</td>
 <td>AC-SEC-CUS-02-X-05 (AC-US-CUS02-004-07): Given progress is read, when the data is stored and returned, then it is encrypted at rest and the read response marks it as not to be stored by browsers.</td>
 <td><code>@owasp A02 AC-SEC-CUS-02-X-05  (A progress read response is marked not to be stored by browsers)</code></td>
 <td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -602,36 +602,36 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-005-S01</td>
 <td>AC-SEC-CUS-02-X-01 (AC-US-CUS02-005-05): Given a request to read or save progress without a valid session, when it is made, then it is refused with the standard error and a security-log entry is written.</td>
 <td><code>@owasp A01 AC-SEC-CUS-02-X-01  (Progress save without a valid session is refused and logged)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>4. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant; replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-005-S02</td>
 <td>AC-SEC-CUS-02-X-02 (AC-US-CUS02-005-06): Given a progress request with a customer identifier of another customer, when it is sent, then the other customer's record is neither returned nor changed.</td>
 <td><code>@owasp A01 AC-SEC-CUS-02-X-02  (A progress save with another customer's identifier changes nothing of that customer)</code></td>
-<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.<br>2. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>3. Replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.</td>
-<td>No session: 401 UNAUTHORIZED; wrong role: 403 FORBIDDEN; another tenant or a forged id: 404 NOT_FOUND with no data of the other tenant (403 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Call it as the D6 customer of another tenant; replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-005-S03</td>
 <td>AC-SEC-CUS-02-X-03 (AC-US-CUS02-005-07): Given a progress save with a wrong type, length or value (for example a state other than seen, skipped or done), when it is sent, then it is refused naming the field and nothing is saved.</td>
 <td><code>@owasp A03 AC-SEC-CUS-02-X-03  (A save with a wrong type, length or value is refused naming the field and nothing is saved)</code></td>
-<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
-<td>bad value: 422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 for a body over the size limit); markup, template and control text are stored and shown as plain text and nothing runs; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-005-S04</td>
 <td>AC-SEC-CUS-02-X-04 (AC-US-CUS02-005-08): Given a progress save sent twice, when the second arrives with the same idempotency key, then it has no second effect.</td>
 <td><code>@owasp A04 AC-SEC-CUS-02-X-04  (A progress save sent twice with the same key has no second effect)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-005-S05</td>
 <td>AC-SEC-CUS-02-X-05 (AC-US-CUS02-005-09): Given progress is saved by the customer, when the data is stored, then it is encrypted at rest and a read response marks it as not to be stored by browsers.</td>
 <td><code>@owasp A02 AC-SEC-CUS-02-X-05  (Progress is encrypted at rest when saved)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -666,7 +666,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS02-005-S03</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content, D2 Tenants</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
 <td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS02-005-BE-02</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
@@ -674,8 +674,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>TC-CUS02-005-S04</td>
 <td>pytest API</td>
-<td>D6 Customers and progress states, D4 Programme content, D2 Tenants</td>
-<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>D6 Customers and progress states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
 <td>ST-CUS02-005-BE-01</td>
 <td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
 </tr>
@@ -761,8 +761,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-006-S01</td>
 <td>AC-SEC-CUS-02-X-06 (AC-US-CUS02-006-03): Given retention removal of progress, when it runs, then an audit entry with what, when and result is written.</td>
 <td><code>@owasp A09 AC-SEC-CUS-02-X-06  (Retention removal writes an audit entry with what, when and result)</code></td>
-<td>1. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -828,22 +828,22 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-007-S01</td>
 <td>AC-SEC-CUS-20-01 (AC-US-CUS02-007-10): Given the customer ended the session from the menu, when the browser Back button or a stale screen asks for data, then the server's refusal is handled by showing the session-ended screen and no earlier detail.</td>
 <td><code>@owasp A07 AC-SEC-CUS-20-01  (A stale screen or the Back button after exit shows Session ended and no earlier detail)</code></td>
-<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-007-S02</td>
 <td>AC-SEC-CUS-20-03 (AC-US-CUS02-007-11): Given the customer double taps Exit session, when the second tap arrives, then only one end call is sent and the customer sees the session-ended result.</td>
 <td><code>@owasp A04 AC-SEC-CUS-20-03  (A double tap on Exit session sends one end call)</code></td>
-<td>1. Send the same action twice with the same Idempotency-Key and once with a new key (double click, retry, replay).</td>
-<td>the second call has no second effect and returns the first result (or 409 where the story says so); body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 <tr>
 <td>TC-CUS02-007-S03</td>
 <td>AC-SEC-CUS-20-04 (AC-US-CUS02-007-12): Given the menu shows the customer's name, when it is displayed, then the mobile number is not shown at all and the name is shown as text.</td>
 <td><code>@owasp A02 AC-SEC-CUS-20-04  (The menu shows the name as text and never the mobile number)</code></td>
-<td>1. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>2. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>
@@ -941,8 +941,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-008-S01</td>
 <td>AC-SEC-CUS-21-01 (AC-US-CUS02-008-12): Given the server has ended the session although the timer did not run, when the kiosk's next call is refused, then the screen shows no personal details and opens Session ended.</td>
 <td><code>@owasp A07 AC-SEC-CUS-21-01  (When the server ended the session the screen shows no personal details and opens Session)</code></td>
-<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.<br>2. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1008,15 +1008,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-009-S01</td>
 <td>AC-SEC-CUS-22-01 (AC-US-CUS02-009-07): Given a session that has ended, when the screen is shown, then personal details (name, mobile number, scores) are removed from the screen, from browser storage and from the cache, and the page is marked as not to be stored.</td>
 <td><code>@owasp A02 AC-SEC-CUS-22-01  (After a session end name, number and scores are removed from the screen, browser storage)</code></td>
-<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the headers of the answer that carries the sensitive value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; the answer tells browsers and proxies not to store it; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-CUS02-009-S02</td>
 <td>AC-SEC-CUS-22-03 (AC-US-CUS02-009-08): Given the Session ended screen, when the log of the test run is scanned, then no mobile number or name appears in clear text.</td>
 <td><code>@owasp A09 AC-SEC-CUS-22-03  (The log of the session-ended screen test has no mobile number or name in the clear)</code></td>
-<td>1. After the abuse call, read the audit log for the entry (who, what, when, tenant, reason) and check it holds no secret or personal value.</td>
-<td>one audit or security-log record per event: who, what, when, tenant, reason; no secret or unmasked personal value; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: the event of the control (who, what, when, tenant).</td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.<br>2. Scan the logs of the test run for secrets and unmasked personal values.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; none found; audit record: the event of the control (who, what, when, tenant).</td>
 </tr>
 </tbody>
 </table>
@@ -1098,15 +1098,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-010-S01</td>
 <td>AC-SEC-CUS-23-01 (AC-US-CUS02-010-09): Given any failure answered by the server, when the card shows, then the message contains no stack, query, path or library name, and the server body is the standard failure body.</td>
 <td><code>@owasp A05 AC-SEC-CUS-23-01  (A failure card holds no stack, query, path or library name)</code></td>
-<td>1. Read the response headers and the error body of a good call and of a forced error (a thrown error, an unknown route, a wrong method); send an origin that is not on the allow-list.</td>
-<td>the project's header set is present, an unknown origin gets no allow header, an error body is the standard body with no stack or setting; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 <tr>
 <td>TC-CUS02-010-S02</td>
 <td>AC-SEC-CUS-23-02 (AC-US-CUS02-010-10): Given the code could not be sent, when the card shows, then the wording is the same whether or not the number is registered and does not say if an account exists.</td>
 <td><code>@owasp A07 AC-SEC-CUS-23-02  (The wording for a text message that could not be sent is the same for a registered and an)</code></td>
-<td>1. Fail the sign-in step the stated number of times, then use the right value; check the lock, the answer wording and the delay.</td>
-<td>sign-in and session rules hold: wrong or old values give one neutral answer, a lock shows <code>lockedUntil</code>, a used refresh value ends the session family; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Sign in with a wrong value, an unknown user and an inactive user, and compare the answers and the time taken.</td>
+<td>one neutral answer with the same delay; a try is counted; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
 </tr>
 </tbody>
 </table>
@@ -1188,8 +1188,8 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>TC-CUS02-011-S01</td>
 <td>AC-SEC-CUS-23-03 (AC-US-CUS02-011-04): Given answers are kept while offline, when the session ends, then no personal detail stays in the device store after sign-out other than what the exit rule in open point P-8 allows.</td>
 <td><code>@owasp A02 AC-SEC-CUS-23-03  (After sign-out no personal detail stays in the device store other than what the exit rule)</code></td>
-<td>1. Call it as the D6 customer of another tenant, then as a D6 customer in tenant Hero (own session) with a body or query field naming another tenant or dealer: the field must be ignored.<br>2. Replace <code>{lessonId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id.<br>3. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
-<td>the plain value is found in no response, error body, log line or stored field; a masked or hashed form only; body is the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; nothing changed in the data; audit record: a security-log entry for every refusal (who, route, reason, no secret).</td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
 </tr>
 </tbody>
 </table>

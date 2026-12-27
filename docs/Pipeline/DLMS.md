@@ -2,7 +2,7 @@
 
 Updated 2026-12-27 · skills root `D:\Saurabh Verma\NewPresales\Skills\Project-Skills` · plan not yet agreed
 
-Status counts: Done 22, Deferred 11, Waiting on others 4, In progress 1, Not started 12
+Status counts: Done 23, Deferred 11, Waiting on others 4, In progress 1, Not started 11
 
 | # | Step | Skill | Status | Ran | Latest | Version check | Location of skill file |
 |---|---|---|---|---|---|---|---|
@@ -36,9 +36,9 @@ Status counts: Done 22, Deferred 11, Waiting on others 4, In progress 1, Not sta
 | S21 | Test cases: functional | create-test-cases-functional | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-functional\SKILL.md` |
 | S22 | Test cases: workflow | create-test-cases-workflow | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-workflow\SKILL.md` |
 | S23 | Test cases: security | create-test-cases-security | Done | 1.0 | 1.0 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-security\SKILL.md` |
-| S24 | Test cases: OWASP web | create-test-cases-owasp-web | In progress | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-owasp-web\SKILL.md` |
+| S24 | Test cases: OWASP web | create-test-cases-owasp-web | Done | 1.0 | 1.0 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-owasp-web\SKILL.md` |
 | S43 | Test cases: performance, load and accuracy benchmark (placeholder skill, content to be defined) | create-test-cases-performance | Deferred | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-performance\SKILL.md` |
-| S25 | Workflow coverage check | check-workflow-coverage | Not started | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\check-workflow-coverage\SKILL.md` |
+| S25 | Workflow coverage check | check-workflow-coverage | In progress | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\check-workflow-coverage\SKILL.md` |
 | S26 | Requirements traceability matrix | maintain-rtm | Not started | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\maintain-rtm\SKILL.md` |
 | S27 | Module completion plan | plan-module-completion | Not started | - | 1.3 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\plan-module-completion\SKILL.md` |
 | S28 | Sprint PRD from the LLD | prd-from-lld | Not started | - | 1.6 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\prd-from-lld\SKILL.md` |
