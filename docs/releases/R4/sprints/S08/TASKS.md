@@ -15,12 +15,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S08 holds no spec; the front-end `tsc` shows errors only in the copied skeletons (27 files).
   - Completed: 2026-12-27 - npm test 281 files / 2150 tests, npm run test:e2e 1 test, front end 7 files / 72 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped, back-end tsc 0 errors (front-end tsc 27 errors, all in the copied skeletons); equals the S07 closing run; saved in test-results/regression/2026-12-27_baseline/
 
-- [ ] Task 1: Port the HF customer stylesheet into the front end (write the test first, then the file) (P0)  [UX base, no card]
+- [x] Task 1: Port the HF customer stylesheet into the front end (write the test first, then the file) (P0)  [UX base, no card]
   - Story / criterion: US-CUS01-007 to 010 / supporting (the module had no ported HF stylesheet yet)
   - Tests first: a spec (`frontend/tests/unit/cus01/hf-stylesheet.spec.ts`) that checks every `cx-*` class the four HF pages use is defined in the ported file and that the colours come from tokens
   - Files: source-code/frontend/src/styles/customer.css (the tokens, `customer.css` and `customer-b.css` of the HF page set, joined); source-code/frontend/src/app/globals.css (one import line)
   - Pseudo-code: none (non-code file written by hand from `docs/HF-Mockups/HighFidelity/05-Customer/assets/`)
   - Acceptance: the spec passes; no tenant name or colour is written in the sheet except through the token variables (the tenant look sets them, F19).
+  - Completed: 2026-12-27 - HF customer stylesheet ported into src/styles/customer.css (tokens and the cx-* rules, no colour written into a rule) and loaded by globals.css, with its spec (4 tests green: every cx-* class of the four HF pages is defined); red run first in jest/task1-hf-stylesheet-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build AuthTypes in auth.types.ts (write the test first, then the code) (P0)  [ST-CUS01-007-FE-07]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
