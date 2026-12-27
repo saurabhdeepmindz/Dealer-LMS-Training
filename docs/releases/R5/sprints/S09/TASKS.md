@@ -134,12 +134,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-002-S04). The security test TC-CUS02-002-S04 of AC-SEC-CUS-22-03 passes, and `@owasp A09 AC-SEC-CUS-22-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - journey of the three ends with log scan
 
-- [ ] Task 15: Build CreateProgressMigration in YYYYMMDDHHmm_create_progress_table.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-12]
+- [x] Task 15: Build CreateProgressMigration in YYYYMMDDHHmm_create_progress_table.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-12]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
   - Tests first: Migration test on an empty database: up makes the tables with tenant_id and the policy; down removes them. No case id of its own: it carries US-CUS02-004.
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.ts (the name the LLD gives, as in S03 to S06); its spec beside it
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - progress table with tenant policy
 
 - [ ] Task 16: Build Progress in progress.model.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-04]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
