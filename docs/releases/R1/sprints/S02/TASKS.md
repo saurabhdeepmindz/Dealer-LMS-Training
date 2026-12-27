@@ -100,12 +100,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-32), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - LeastPrivilegeRoles built in source-code/infra/terraform/task-roles.tf with its spec (7 tests green, TC-PLT01-014-S05 cloud-rights part; terraform validate/plan NOT run); @status built, @owasp A05 AC-SEC-PLT-32; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build ContainerBaseline in Dockerfile.base (write the test first, then the code) (P0)  [ST-PLT01-014-IN-04]
+- [x] Task 11: Build ContainerBaseline in Dockerfile.base (write the test first, then the code) (P0)  [ST-PLT01-014-IN-04]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-05 (AC-SEC-PLT-32)
   - Tests first: TC-PLT01-014-S05 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: docker/Dockerfile.base
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docker/Dockerfile.base
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ContainerBaseline built in source-code/docker/Dockerfile.base with its spec (tests/infra/dockerfile-base.spec.ts, 6 tests green, TC-PLT01-014-S05 container part; Docker NOT run, no binary); @status built; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build EnvironmentChecklist in check-environment.cjs (write the test first, then the code) (P0)  [ST-PLT01-014-IN-05]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-03, AC-US-PLT01-014-04 (AC-SEC-PLT-29, AC-SEC-PLT-31)

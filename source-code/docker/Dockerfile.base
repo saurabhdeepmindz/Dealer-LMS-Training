@@ -1,0 +1,49 @@
+# @file    Dockerfile.base
+# @module  Docker
+# @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
+# @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
+# @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docker/Dockerfile.base
+# @lld-synced   v0.1
+# @status       built
+# @subtask ST-PLT01-014-IN-04
+# @story   US-PLT01-014
+# @contract none
+# @author  Platform team
+# @version 0.1.0
+# @since   2026-12-27
+#
+# ContainerBaseline: (non-root user). Secure settings, transport, encryption, least rights. In plain words: Helps the platform keep this promise: Given a running service or container, when its settings are read, then it does not run as the administrator user and holds only the cloud permissions it needs (no wildcard permissions).
+
+# class ContainerBaseline
+# ContainerBaseline: (non-root user). Secure settings, transport, encryption, least rights.
+# In plain words: Helps the platform keep this promise: Given a running service or container, when its settings are read, then it does not run as the administrator user and holds only the cloud permissions it needs (no wildcard permissions).
+#
+# @rtm      epic EPIC-PLT-01 | story US-PLT01-014 | workflow none | frd FR-009.3 | contract none | subtask ST-PLT01-014-IN-04
+# @story    US-PLT01-014
+# @subtask  ST-PLT01-014-IN-04
+# @contract none
+# @ac       AC-US-PLT01-014-05
+# @dependencies none (framework only)
+
+# method (settings, rules or document)
+# ContainerBaseline: Helps the platform keep this promise: Given a running service or container, when its settings are read, then ...
+# In plain words: Helps the platform keep this promise: Given a running service or container, when its settings are read, then it does not run as the administrator user and holds only the cloud permissions it needs ...
+#
+# @story    US-PLT01-014
+# @subtask  ST-PLT01-014-IN-04
+# @contract none
+# @ac       AC-US-PLT01-014-05
+
+# In plain words: the base of every service image. The container runs as a plain user (number 10001), never as the
+# administrator; the working folder belongs to that user. Services start FROM this image and add their own files.
+ARG NODE_VERSION=24
+FROM node:${NODE_VERSION}-alpine
+
+ENV NODE_ENV=production
+
+RUN addgroup -S -g 10001 app && adduser -S -G app -u 10001 app \
+    && mkdir -p /app && chown 10001:10001 /app
+
+WORKDIR /app
+
+USER 10001:10001
