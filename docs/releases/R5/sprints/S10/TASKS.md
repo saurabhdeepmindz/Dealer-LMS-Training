@@ -23,12 +23,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LessonReaderPort built: find gives the lesson of the tenant (id, stage, tip count) or nothing, isLessonView refuses a shape the contract does not name (3 tests); red run first in jest/task1-lesson-reader-port-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build InMemoryLessonReader in lesson-reader.fakes.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-07]
+- [x] Task 2: Build InMemoryLessonReader in lesson-reader.fakes.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-07]
   - Story / criterion: US-CUS02-005 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in answers as the port says and can be told what to return (seed, failNext). No case id of its own: it carries US-CUS02-005.
   - Files: source-code/backend/libs/learning/src/ports/lesson-reader.fakes.ts; spec source-code/backend/libs/learning/src/ports/lesson-reader.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/ports/lesson-reader.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - InMemoryLessonReader built: answers the seeded lessons of one tenant as the port says, nothing across tenants, a copy each time, failNext fails once (6 tests); red run first in jest/task2-lesson-reader-fakes-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build LaterWinsPolicy in later-wins.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-05]
   - Story / criterion: US-CUS02-005 / supporting (no criterion of its own)
