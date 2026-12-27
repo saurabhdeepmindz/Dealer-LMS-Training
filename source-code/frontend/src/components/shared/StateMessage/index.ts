@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  pseudo
+ * @status  built
  */
-export { StateMessage } from './StateMessage';
+export { StateMessage, StateCards, STATE_KINDS, stateFor } from './StateMessage';
+export type { StateKind, StateMessageProps } from './StateMessage';
