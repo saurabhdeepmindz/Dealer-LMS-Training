@@ -76,12 +76,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SearchTerm built in libs/database/src/utils/search-term.util.ts with its spec (9 tests green, TC-PLT01-002-S02 unit part; red run first in jest/task7-search-term-red.log); LIKE pattern for a bound value, pattern characters escaped; @status built; gate in test-results/security/task7-security-gate.md
 
-- [ ] Task 8: Build SafeCommand in safe-command.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-06]
+- [x] Task 8: Build SafeCommand in safe-command.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-06]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-05 (AC-SEC-PLT-19)
   - Tests first: TC-PLT01-002-S05; unit test safe-command.service.spec.ts beside the class
   - Files: `backend/libs/common/src/services/safe-command.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/safe-command.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SafeCommand built in libs/common/src/services/safe-command.service.ts with its spec (16 tests green, TC-PLT01-002-S05 unit part; red run first in jest/task8-safe-command-red.log); execFile with no shell, fixed list, checked values; @status built; gate in test-results/security/task8-security-gate.md
 
 - [ ] Task 9: Build SemgrepInputRules in input-rules.yml (write the test first, then the code); with this task the six `S` tests of the story become real (P0)  [ST-PLT01-002-IN-01]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-02, AC-US-PLT01-002-05 (AC-SEC-PLT-14, AC-SEC-PLT-19); closes TC-PLT01-002-S01 to S06
