@@ -40,12 +40,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Security: A03 · AC-SEC-PLT-18 · new · test TC-PLT01-002-S04
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-18), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 4: Build ValidationFailedException in validation-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-07]
+- [x] Task 4: Build ValidationFailedException in validation-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-07]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-01 (AC-SEC-PLT-13)
   - Tests first: TC-PLT01-002-S01; unit test validation-failed.exception.spec.ts beside the class
   - Files: `backend/libs/core/src/errors/validation-failed.exception.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/validation-failed.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ValidationFailedException built in libs/core/src/errors/validation-failed.exception.ts with its spec (6 tests green, TC-PLT01-002-S01 unit part; red run first in jest/task4-validation-failed-red.log); 422, fixed text, hostile field names replaced, 50 fields at most; @status built; taken before Task 2 (see DECISIONS-LOG); gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build StrictValidationPipe in strict-validation.pipe.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-01]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-01 (AC-SEC-PLT-13)
