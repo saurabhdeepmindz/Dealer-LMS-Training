@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
-export { OtpBoxes } from './OtpBoxes';
+export { OtpBoxes, typeDigit, goBack, pasteCode } from './OtpBoxes';
+export type { OtpBoxesProps, OtpChange } from './OtpBoxes';

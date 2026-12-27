@@ -289,13 +289,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - useCountdown built: Countdown starts from the seconds given, counts by the clock (a slow timer is not late), stops at zero, cleans up its timer; exact at the limit; hook with restart (9 tests green); red run first in jest/task33-use-countdown-red.log; gate in test-results/security/task33-security-gate.md
 
-- [ ] Task 34: Build OtpBoxes in OtpBoxes.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-03]
+- [x] Task 34: Build OtpBoxes in OtpBoxes.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-03]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
   - Tests first: unit test otp-boxes.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-010)
   - Files: source-code/frontend/src/features/auth/components/OtpBoxes/OtpBoxes.tsx; spec source-code/frontend/tests/unit/cus01/otp-boxes.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/components/OtpBoxes/OtpBoxes.tsx
   - HF reference: HF-CUS-04-enter-the-code.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - OtpBoxes built: six numeric boxes as in HF-CUS-04 (main, expired, too many wrong); typing moves on, backspace goes back, paste keeps digits and fills; Hindi labels (21 tests green); red run first in jest/task34-otp-boxes-red.log; gate in test-results/security/task34-security-gate.md
 
 - [ ] Task 35: Build ResendLink in ResendLink.tsx (write the test first, then the code) (P0)  [ST-CUS01-010-FE-04]
   - Story / criterion: US-CUS01-010 / supporting (no criterion of its own)
