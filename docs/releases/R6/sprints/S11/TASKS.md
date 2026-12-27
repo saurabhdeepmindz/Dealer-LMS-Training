@@ -120,12 +120,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: The pseudo-code names two tables (certificate_model and certificate_file_model); the data section of the LLD and the next card make the file table in its own migration, so this migration makes the certificate table only (see the DECISIONS-LOG).
   - Completed: 2026-12-28 - CreateCertificateMigration built: the certificate table with tenant_id, unique index for each customer and for each tenant serial, a trigger that freezes the serial and the signed code, the tenant policy added after the table; down in reverse order (6 tests, recording runner); red run first in jest/task13-certificate-migration-red.log; gate in test-results/security/task13-security-gate.md
 
-- [ ] Task 14: Build CreateCertificateFileMigration in YYYYMMDDHHmm_create_certificate_file.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-02]
+- [x] Task 14: Build CreateCertificateFileMigration in YYYYMMDDHHmm_create_certificate_file.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-02]
   - Story / criterion: US-CUS07-001 / supporting (no criterion of its own)
   - Tests first: Migration test on an empty database: up makes the tables with tenant_id and the policy; down removes them. No case id of its own: it carries US-CUS07-001.
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - CreateCertificateFileMigration built: the certificate file table with tenant_id, a unique index for each certificate and kind, a ready file must have its reference and checksum, the tenant policy after the table; down in reverse order (5 tests, recording runner); red run first in jest/task14-certificate-file-migration-red.log; gate in test-results/security/task14-security-gate.md
 
 - [ ] Task 15: Build CreateSerialCounterMigration in YYYYMMDDHHmm_create_certificate_serial_counter.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-03]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
