@@ -1,17 +1,21 @@
 /**
  * @file    public-routes.spec.ts
  * @module  Config
- * @story   US-PLT01-001
- * @subtask ST-PLT01-001-BE-03
- * @tc      TC-PLT01-001-S01
+ * @story   US-PLT01-001, US-CUS01-001
+ * @subtask ST-PLT01-001-BE-03, ST-CUS01-001-BE-14
+ * @tc      TC-PLT01-001-S01, TC-CUS01-001-S01
  * @status  built
  * @since   2026-12-27
  *
- * In plain words: the written public list is frozen and every line of it is a well-formed route with a reason.
+ * In plain words: the written public list is frozen and every line of it is a well-formed route with a reason. The five public
+ * customer routes of the welcome, consent, registration and code steps are the only lines on it; every other customer route stays
+ * closed without a valid token.
  */
 import { describe, expect, it } from 'vitest';
 import { PublicRouteList } from '../libs/security/src/services/public-route-list.service.js';
 import { PublicRoutes } from './public-routes.js';
+
+const BASE = '/api/customer/v1/auth';
 
 describe('PublicRoutes', () => {
   it('is a frozen list', () => {
@@ -30,6 +34,33 @@ describe('PublicRoutes', () => {
   });
 
   it('is empty until a story adds a route (no story of the foundation names a public route)', () => {
-    expect(PublicRoutes).toHaveLength(0);
+    // The foundation stories add no line; the only lines are the five public customer routes of EPIC-CUS-01 (ST-CUS01-001-BE-14).
+    expect(PublicRoutes.filter((r) => !r.path.startsWith(`${BASE}/`))).toHaveLength(0);
+    expect(PublicRoutes).toHaveLength(5);
+  });
+
+  it('TC-CUS01-001-S01: lists the entry and the consent notice as GET, and the register, code request and code check as POST', () => {
+    const keys = PublicRoutes.map((r) => `${r.method} ${r.path}`).sort();
+    expect(keys).toEqual([`GET ${BASE}/consent-notice`, `GET ${BASE}/entry`, `POST ${BASE}/code/request`, `POST ${BASE}/code/verify`, `POST ${BASE}/register`]);
+  });
+
+  it('names where each public route takes its tenant from: the dealer token for the entry, the notice and the register, the registration handle for the two code routes', () => {
+    const from = Object.fromEntries(PublicRoutes.map((r) => [`${r.method} ${r.path.replace(BASE, '')}`, r.tenantFrom]));
+    expect(from).toEqual({
+      'GET /entry': 'dealerToken', 'GET /consent-notice': 'dealerToken', 'POST /register': 'dealerToken',
+      'POST /code/request': 'registration', 'POST /code/verify': 'registration',
+    });
+  });
+
+  it('TC-CUS01-001-S01: PublicRouteList opens the five routes without a session and keeps every other customer route closed', () => {
+    const list = new PublicRouteList(PublicRoutes);
+    expect(list.isPublic('GET', `${BASE}/entry`)).toBe(true);
+    expect(list.isPublic('GET', `${BASE}/consent-notice?language=en`)).toBe(true);
+    expect(list.isPublic('POST', `${BASE}/register`)).toBe(true);
+    expect(list.isPublic('POST', `${BASE}/code/request`)).toBe(true);
+    expect(list.isPublic('POST', `${BASE}/code/verify`)).toBe(true);
+    for (const [m, p] of [['POST', `${BASE}/consent/withdraw`], ['GET', `${BASE}/session`], ['POST', `${BASE}/session/end`], ['POST', `${BASE}/token/refresh`], ['PATCH', `${BASE}/profile/language`], ['DELETE', `${BASE}/entry`], ['GET', `${BASE}/register`]] as const) {
+      expect(list.isPublic(m, p)).toBe(false);
+    }
   });
 });
