@@ -44,8 +44,8 @@ export function loadFullText(api: Pick<ConsentApi, 'notice'>, language: Language
 
 export interface FullTextPanelProps {
   readonly language: Language;
-  /** Address of the registration screen (the Back to registration button of the failed state). */
-  readonly backHref: string;
+  /** Address of the registration screen; when given, the failed state also offers Back to registration (the consent screen has its own button). */
+  readonly backHref?: string;
   readonly api?: Pick<ConsentApi, 'notice'>;
   /** The state to start in (used by the tests and by a screen that already has the text). */
   readonly initial?: PanelState;
@@ -63,10 +63,10 @@ export function FullTextPanel({ language, backHref, api, initial = { status: 'cl
   const t = makeText({ current: () => shown });
   const [state, setState] = useState<PanelState>(initial);
   const [client] = useState(() => api ?? new ConsentApi());
-  const open = state.status === 'open';
+  const open = state.status === 'open' || state.status === 'failed';
   const tap = (): void => {
     if (state.status === 'loading') return;
-    if (open) return setState({ status: 'closed' });
+    if (state.status === 'open') return setState({ status: 'closed' });
     setState({ status: 'loading' });
     void loadFullText(client, language).then(setState);
   };
@@ -83,12 +83,12 @@ export function FullTextPanel({ language, backHref, api, initial = { status: 'cl
           actions={
             <>
               <button type="button" className="cx-btn sec" onClick={tap}>{t('auth.consent.tryAgain')}</button>
-              <a className="cx-btn" href={backHref}>{t('auth.consent.back')}</a>
+              {backHref ? <a className="cx-btn" href={backHref}>{t('auth.consent.back')}</a> : null}
             </>
           }
         />
       ) : null}
-      {open ? (
+      {state.status === 'open' ? (
         <div className="cx-card" style={{ maxHeight: 300, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {state.text.split(/\n{2,}/).map((part, i) => (
             <p key={i} className="cx-note" style={{ font: '400 14px/1.55 var(--font-body)' }}>

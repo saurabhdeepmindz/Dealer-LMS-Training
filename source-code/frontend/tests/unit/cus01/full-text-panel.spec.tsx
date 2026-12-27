@@ -50,8 +50,16 @@ describe('FullTextPanel markup', () => {
     expect(out).toContain('The full text did not load.');
     expect(out).toContain('Check your signal and try again. The short version above still applies.');
     expect(out).toContain('Try again');
+    expect(out).toContain('Hide the full text');
+    expect(out).toContain('aria-expanded="true"');
     expect(out).toContain('href="/register?dealerToken=t"');
     expect(out).toContain('Back to registration');
+  });
+
+  it('offers only Try again when no back address is given (the consent screen has its own button)', () => {
+    const out = html({ initial: { status: 'failed' }, backHref: undefined });
+    expect(out).toContain('Try again');
+    expect(out).not.toContain('Back to registration');
   });
 
   it('shows a loading state as the link disabled', () => {

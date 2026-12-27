@@ -71,7 +71,7 @@ export const authTextHi: Readonly<Record<string, string>> = {
   'auth.consent.hideFull': 'पूरा पाठ छिपाएँ',
   'auth.consent.fullFailedTitle': 'पूरा पाठ लोड नहीं हुआ।',
   'auth.consent.fullFailedBody': 'अपना सिग्नल जाँचें और फिर कोशिश करें। ऊपर का छोटा सार अब भी लागू है।',
-  'auth.consent.changeLater': 'आप ये चुनाव बाद में मेनू से बदल सकते हैं। एक ज़रूरी चुनाव और दो वैकल्पिक, हर एक का अपना टिक बॉक्स।',
+  'auth.consent.changeLater': 'आप ये विकल्प बाद में मेनू से बदल सकते हैं। एक ज़रूरी चुनाव और दो वैकल्पिक, हर एक का अपना टिक बॉक्स।',
   'auth.consent.back': 'पंजीकरण पर वापस',
   'auth.consent.tryAgain': 'फिर से कोशिश करें',
   'auth.consent.loadFailed': 'हम यह स्क्रीन लोड नहीं कर पाए। कृपया फिर कोशिश करें।',

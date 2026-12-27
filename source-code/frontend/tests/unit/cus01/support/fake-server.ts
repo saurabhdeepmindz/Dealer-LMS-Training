@@ -34,14 +34,26 @@ const LOOK = { programmeName: 'Road Mitra', logo: '', assistantName: 'Mitra', as
 const NOTICE = {
   noticeVersion: 'v1',
   language: 'en',
-  summary: 'Here is what we keep.',
+  summary: 'Here is what we keep and why, in a few lines. You can read the full text below.',
   choices: [
-    { key: 'learningRecord', required: true, label: 'My learning record', text: 'Keep my name, mobile number, progress and scores.' },
+    { key: 'learningRecord', required: true, label: 'My learning record', text: 'Keep my name, mobile number, progress and scores so I can finish the programme and get my certificate.' },
     { key: 'messages', required: false, label: 'Messages', text: 'Send me messages about my progress and certificate.' },
     { key: 'improveLessons', required: false, label: 'Improve the lessons', text: 'Use my answers, without my name, to improve the lessons.' },
   ],
   neverKept: 'We keep nothing about children, no Aadhaar number, and no face or voice recordings.',
   fullText: 'What we keep\n\nWhy we keep it\n\nChanging your mind',
+};
+const NOTICE_HI = {
+  noticeVersion: 'v1',
+  language: 'hi',
+  summary: 'यहाँ कुछ पंक्तियों में बताया गया है कि हम क्या रखते हैं और क्यों। पूरा पाठ नीचे पढ़ सकते हैं।',
+  choices: [
+    { key: 'learningRecord', required: true, label: 'मेरा सीखने का रिकॉर्ड', text: 'कार्यक्रम पूरा करने और प्रमाणपत्र पाने के लिए मेरा नाम, मोबाइल नंबर, प्रगति और अंक रखें।' },
+    { key: 'messages', required: false, label: 'संदेश', text: 'मेरी प्रगति और प्रमाणपत्र के बारे में मुझे संदेश भेजें।' },
+    { key: 'improveLessons', required: false, label: 'पाठों को बेहतर बनाएँ', text: 'मेरा नाम हटाकर, मेरे उत्तरों का उपयोग पाठों को बेहतर बनाने में करें।' },
+  ],
+  neverKept: 'हम बच्चों के बारे में कुछ नहीं रखते, कोई आधार नंबर नहीं, और कोई चेहरे या आवाज़ की रिकॉर्डिंग नहीं।',
+  fullText: 'हम क्या रखते हैं\n\nहम इसे क्यों रखते हैं',
 };
 
 function reply(status: number, json: unknown, headers: Record<string, string> = {}): FetchResponse {
@@ -102,7 +114,7 @@ export class FakeServer {
       case 'POST /register': return this.register(body ?? {});
       case 'POST /code/request': return this.requestCode(body ?? {});
       case 'POST /code/verify': return this.verify(body ?? {});
-      case 'GET /consent-notice': return this.fullTextWorks ? ok({ ...NOTICE, language: query.language ?? 'en' }) : fail(503, 'SERVICE_UNAVAILABLE', 'internal detail');
+      case 'GET /consent-notice': return this.fullTextWorks ? ok(query.language === 'hi' ? NOTICE_HI : NOTICE) : fail(503, 'SERVICE_UNAVAILABLE', 'internal detail');
       case 'PATCH /profile/language': this.profile.language = String(body?.language); return ok({ language: body?.language });
       case 'POST /consent/withdraw': return ok({});
       default: return fail(404, 'NOT_FOUND', 'No such address.');
