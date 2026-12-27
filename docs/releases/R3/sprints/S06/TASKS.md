@@ -144,7 +144,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - CreateConsentTablesMigration built with 5 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task16-consent-tables-migration-red.log; gate in test-results/security/task16-security-gate.md
+  - Completed: 2026-12-27 - CreateConsentTablesMigration built with 7 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task16-consent-tables-migration-red.log; gate in test-results/security/task16-security-gate.md
 
 - [x] Task 17: Build ConsentNotice in consent-notice.model.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-09]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
@@ -333,7 +333,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/infrastructure/src/services/field-cipher.service.ts
   - Security: A02 · AC-SEC-CUS-02-03 · new class of this story · test TC-CUS01-003-S02
   - Acceptance: Every test of this card passes (TC-CUS01-003-S02). The security test TC-CUS01-003-S02 of AC-SEC-CUS-02-03 passes, and `@owasp A02 AC-SEC-CUS-02-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - FieldCipher built with 10 tests (TC-CUS01-003-S02 unit part); red run first in jest/task39-field-cipher-red.log; gate in test-results/security/task39-security-gate.md
+  - Completed: 2026-12-27 - FieldCipher built with 9 tests (TC-CUS01-003-S02 unit part); red run first in jest/task39-field-cipher-red.log; gate in test-results/security/task39-security-gate.md
 
 - [x] Task 40: Build Registration in registration.model.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-09]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
@@ -349,7 +349,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/libs/identity/src/repositories/registration/contract.ts; spec source-code/database.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/registration/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - RegistrationRepository folder built (contract, database, in-memory, index) with 11 tests; the allowlist entry is removed; findOpenByMobileHash added to the card's three methods (see DECISIONS-LOG); red run first in jest/task41-registration-repository-red.log; gate in test-results/security/task41-security-gate.md
+  - Completed: 2026-12-27 - RegistrationRepository folder built (contract, database, in-memory, index) with 10 tests; the allowlist entry is removed; findOpenByMobileHash added to the card's three methods (see DECISIONS-LOG); red run first in jest/task41-registration-repository-red.log; gate in test-results/security/task41-security-gate.md
 
 - [x] Task 42: Build RegistrationService in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-04]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-01, AC-US-CUS01-003-02, AC-US-CUS01-003-03, AC-US-CUS01-003-04, AC-US-CUS01-003-05, AC-US-CUS01-003-06, AC-US-CUS01-003-07, AC-US-CUS01-003-08, AC-US-CUS01-003-12, AC-US-CUS01-003-13
@@ -358,7 +358,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/registration.service.ts
   - Security: A01, A09 · AC-SEC-CUS-02-05; AC-SEC-CUS-02-07 · reuse AuditWriter.record, AuditWriter.recordRefusal · test TC-CUS01-003-S04, TC-CUS01-003-S05
   - Acceptance: Every test of this card passes (TC-CUS01-003-J01, TC-CUS01-003-J02, TC-CUS01-003-J03, TC-CUS01-003-J04, TC-CUS01-003-J05, TC-CUS01-003-J06, TC-CUS01-003-J07, TC-CUS01-003-J08, TC-CUS01-003-S04, TC-CUS01-003-S05). The security test TC-CUS01-003-S04 of AC-SEC-CUS-02-05 passes, and `@owasp A01 AC-SEC-CUS-02-05` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-003-S05 of AC-SEC-CUS-02-07 passes, and `@owasp A09 AC-SEC-CUS-02-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - RegistrationService built with 21 tests (TC-CUS01-003-J01 to J08, S04, S05 unit parts); red run first in jest/task42-registration-service-red.log; gate in test-results/security/task42-security-gate.md
+  - Completed: 2026-12-27 - RegistrationService built with 19 tests (TC-CUS01-003-J01 to J08, S04, S05 unit parts); red run first in jest/task42-registration-service-red.log; gate in test-results/security/task42-security-gate.md
 
 - [x] Task 43: Extend SensitiveFieldList in sensitive-field-list.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-13]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
@@ -366,7 +366,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/libs/common/src/constants/sensitive-field-list.ts; spec source-code/backend/libs/common/src/constants/sensitive-field-list.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/common/src/constants/sensitive-field-list.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - SensitiveFieldList extended (CustomerSensitiveFields joined to the platform list) with 4 tests; red run first in jest/task43-sensitive-field-list-red.log; gate in test-results/security/task43-security-gate.md
+  - Completed: 2026-12-27 - SensitiveFieldList extended (CustomerSensitiveFields joined to the platform list) with 5 tests; red run first in jest/task43-sensitive-field-list-red.log; gate in test-results/security/task43-security-gate.md
 
 - [x] Task 44: Build RegisterDto in register.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-02]
   - Story / criterion: US-CUS01-003 / AC-US-CUS01-003-09
@@ -375,7 +375,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/register.dto.ts
   - Security: A03 · AC-SEC-CUS-02-01 · reuse StrictValidationPipe.transform · test TC-CUS01-003-S01
   - Acceptance: Every test of this card passes (TC-CUS01-003-S01). The security test TC-CUS01-003-S01 of AC-SEC-CUS-02-01 passes, and `@owasp A03 AC-SEC-CUS-02-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - RegisterDto built with 12 tests (TC-CUS01-003-S01 unit part); red run first in jest/task44-register-dto-red.log; gate in test-results/security/task44-security-gate.md
+  - Completed: 2026-12-27 - RegisterDto built with 11 tests (TC-CUS01-003-S01 unit part); red run first in jest/task44-register-dto-red.log; gate in test-results/security/task44-security-gate.md
 
 - [x] Task 45: Build RegistrationTransformer in registration.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-03]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
@@ -417,7 +417,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/config/one-time-code.ts
   - Security: A05 · AC-SEC-CUS-01-X-02 · new class of this story · test TC-CUS01-004-S04
   - Acceptance: Every test of this card passes (TC-CUS01-004-S04). The security test TC-CUS01-004-S04 of AC-SEC-CUS-01-X-02 passes, and `@owasp A05 AC-SEC-CUS-01-X-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - OneTimeCodeConfig built with 11 tests (TC-CUS01-004-S04); example settings file extended; red run first in jest/task49-one-time-code-config-red.log; gate in test-results/security/task49-security-gate.md
+  - Completed: 2026-12-27 - OneTimeCodeConfig built with 12 tests (TC-CUS01-004-S04); example settings file extended; red run first in jest/task49-one-time-code-config-red.log; gate in test-results/security/task49-security-gate.md
 
 - [x] Task 50: Build CreateOneTimeCodeMigration in YYYYMMDDHHmm_create_one_time_code_table.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-12]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
@@ -449,7 +449,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/libs/identity/src/repositories/one-time-code/contract.ts; spec source-code/database.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/repositories/one-time-code/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - OneTimeCodeRepository folder built (contract, database, in-memory, index) with 15 tests; the allowlist entry is removed; the customer tables probe now walks all five tables; red run first in jest/task53-one-time-code-repository-red.log; gate in test-results/security/task53-security-gate.md
+  - Completed: 2026-12-27 - OneTimeCodeRepository folder built (contract, database, in-memory, index) with 14 tests (and 9 in the customer tables probe spec); the allowlist entry is removed; the customer tables probe now walks all five tables; red run first in jest/task53-one-time-code-repository-red.log; gate in test-results/security/task53-security-gate.md
 
 - [x] Task 54: Build CodeAttemptsPolicy in code-attempts.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-06]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-07
@@ -483,7 +483,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/apps/customer-api/src/dtos/identity/code-request.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/identity/code-request.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/code-request.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - CodeRequestDto built with 8 tests; red run first in jest/task57-code-request-dto-red.log; gate in test-results/security/task57-security-gate.md
+  - Completed: 2026-12-27 - CodeRequestDto built with 6 tests; red run first in jest/task57-code-request-dto-red.log; gate in test-results/security/task57-security-gate.md
 
 - [x] Task 58: Build CodeRequestTransformer in code-request.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-03]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
@@ -516,7 +516,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Files: source-code/backend/libs/identity/src/errors/code-wrong.exception.ts; spec source-code/backend/libs/identity/src/errors/code-wrong.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/code-wrong.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - CodeWrongException built with 3 tests; red run first in jest/task61-code-wrong-red.log; gate in test-results/security/task61-security-gate.md
+  - Completed: 2026-12-27 - CodeWrongException built with 4 tests; red run first in jest/task61-code-wrong-red.log; gate in test-results/security/task61-security-gate.md
 
 - [x] Task 62: Build CodeExpiredException in code-expired.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-09]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
@@ -592,7 +592,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/controllers/identity/sign-in.controller.ts
   - Security: A02 · AC-SEC-CUS-04-07 · reuse NoStoreInterceptor.intercept · test TC-CUS01-005-S05
   - Acceptance: Every test of this card passes (TC-CUS01-005-C03, TC-CUS01-005-P01, TC-CUS01-005-P02, TC-CUS01-005-P03, TC-CUS01-005-P04, TC-CUS01-005-P05, TC-CUS01-005-P06, TC-CUS01-005-P07, TC-CUS01-005-P08, TC-CUS01-005-P09, TC-CUS01-005-S05). The security test TC-CUS01-005-S05 of AC-SEC-CUS-04-07 passes, and `@owasp A02 AC-SEC-CUS-04-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - SignInController built with its test pack; the nine S tests of US-CUS01-005 are real (controller spec 15 tests, security spec 9 tests); red run first in jest/task70-sign-in-controller-red.log; gate in test-results/security/task70-security-gate.md
+  - Completed: 2026-12-27 - SignInController built with its test pack; the nine S tests of US-CUS01-005 are real (controller spec 13 tests, security spec 9 tests); red run first in jest/task70-sign-in-controller-red.log; gate in test-results/security/task70-security-gate.md
 
 - [x] Task 71: Write the placeholder of each security test of the story (TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-011-BE-01, step 0]
   - Story / criterion: US-CUS01-011 / AC-US-CUS01-011-04, AC-US-CUS01-011-05, AC-US-CUS01-011-06
@@ -633,7 +633,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/services/one-time-code.service.ts
   - Security: A07 · AC-SEC-CUS-02-02 · reuse NeutralAnswerPolicy.respond · test TC-CUS01-004-S01
   - Acceptance: Every test of this card passes (TC-CUS01-004-J01, TC-CUS01-004-J02, TC-CUS01-004-J03, TC-CUS01-004-J04, TC-CUS01-004-S01). The security test TC-CUS01-004-S01 of AC-SEC-CUS-02-02 passes, and `@owasp A07 AC-SEC-CUS-02-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
-  - Completed: 2026-12-27 - OneTimeCodeService built with 11 tests (TC-CUS01-004-J01..J04, S01 unit part); red run first in jest/task75-one-time-code-service-red.log; gate in test-results/security/task75-security-gate.md
+  - Completed: 2026-12-27 - OneTimeCodeService built with 10 tests (TC-CUS01-004-J01..J04, S01 unit part); red run first in jest/task75-one-time-code-service-red.log; gate in test-results/security/task75-security-gate.md
 
 - [x] Task 76: Build OneTimeCodeController in one-time-code.controller.ts; with this task the J, P, C and S tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-004-BE-01]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-01, AC-US-CUS01-004-02, AC-US-CUS01-004-03, AC-US-CUS01-004-04
@@ -686,8 +686,9 @@ Rules for every task: write the test first and see it fail (red run saved), buil
 
 ## Closing
 
-- [ ] Task 82: Regression, release gate of R3 and close: re-run the baseline set plus the new tests (all 101 new test cases included: the 31 `S` tests of the six stories and the J, P, C and E tests), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; then run the release gate of R3 (all earlier releases and the sprints of R3: S01 to S06) and save it to `docs/releases/R3/test-results/regression/<date>_release/`; write `test-results/summary.md`, the sprint rows and figures in `docs/releases/R3/RELEASE.md` sections 4 and 5 (result written as "proposed: go, owner decides"), the module test-results index and the rendered pages (P0)  [CLOSE]
+- [x] Task 82: Regression, release gate of R3 and close: re-run the baseline set plus the new tests (all 101 new test cases included: the 31 `S` tests of the six stories and the J, P, C and E tests), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; then run the release gate of R3 (all earlier releases and the sprints of R3: S01 to S06) and save it to `docs/releases/R3/test-results/regression/<date>_release/`; write `test-results/summary.md`, the sprint rows and figures in `docs/releases/R3/RELEASE.md` sections 4 and 5 (result written as "proposed: go, owner decides"), the module test-results index and the rendered pages (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
   - Tests first: none; the run is the test
   - Files: `docs/releases/R3/sprints/S06/test-results/summary.md`, `docs/releases/R3/RELEASE.md`, `docs/releases/R3/test-results/regression/<date>_release/summary.md`
   - Acceptance: every baseline test (the 1569 backend and the 72 front-end tests of S01 to S05) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the six stories show their results (31 `S` tests: 3 + 6 + 5 + 5 + 9 + 3); the project shows 63 + 31 = 94 `S` tests; the release gate figures of R3 and the proposed go are written; the owner decides go or no-go. Pipeline steps are not marked done.
+  - Completed: 2026-12-27 - closing regression (276 files, 2117 tests, 0 skipped, all earlier names present, e2e 1, front end 72, structure pass, audit 0, tsc 0) in test-results/regression/2026-12-27_closing/; release gate of R3 in docs/releases/R3/test-results/regression/2026-12-27_release/; 31 S tests pass (94 in all); proposed: go, owner decides

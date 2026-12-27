@@ -12,4 +12,6 @@ Map only: the results live with the sprint (`docs/releases/R<n>/sprints/S<nn>/te
 
 Release gate of R1 (27 Dec 2026): `docs/releases/R1/test-results/regression/2026-12-27_release/`; 502 tests green, 0 skipped, S tests 25 of 25; proposed: go, owner decides; UAT week to be set.
 
+Release gate of R3 (27 Dec 2026): `docs/releases/R3/test-results/regression/2026-12-27_release/`; 2117 tests green, 0 skipped, S tests 94 of 94 (S06 results are in `docs/modules/CUS/test-results-index/INDEX.md`); proposed: go, owner decides; UAT week to be set.
+
 Foundation: not built before S01 (no `foundation-<date>` results exist).
