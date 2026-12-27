@@ -1,0 +1,1566 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security test cases EPIC-INT-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security test cases EPIC-INT-01</h1><p>Security cases per story, sweep and status matrix</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-security-cases-by-story'>2. Security cases by story</a><ul><li><a href='#us-int01-001-every-screen-function-is-a-contract-operation-with-one-envelope-and-error-body-and-the-public-path-stays-closed-phase-1'>US-INT01-001 Every screen function is a contract operation with one envelope and error body, and the public path stays closed (Phase 1)</a></li><li><a href='#us-int01-002-the-tenant-of-every-call-comes-from-the-token-or-key-never-from-the-request-phase-1'>US-INT01-002 The tenant of every call comes from the token or key, never from the request (Phase 1)</a></li><li><a href='#us-int01-003-breaking-changes-only-in-a-new-version-with-a-support-time-and-a-notice-phase-1'>US-INT01-003 Breaking changes only in a new version, with a support time and a notice (Phase 1)</a></li><li><a href='#us-int01-004-contract-file-and-reference-page-are-built-from-the-code-and-are-not-served-by-production-phase-1'>US-INT01-004 Contract file and reference page are built from the code and are not served by production (Phase 1)</a></li><li><a href='#us-int01-005-tenant-administrator-creates-and-lists-api-keys-later-phase'>US-INT01-005 Tenant Administrator creates and lists API keys (Later phase)</a></li><li><a href='#us-int01-006-tenant-administrator-revokes-a-key-and-changes-its-allowed-actions-later-phase'>US-INT01-006 Tenant Administrator revokes a key and changes its allowed actions (Later phase)</a></li><li><a href='#us-int01-007-keys-and-webhook-secrets-are-random-stored-as-hash-or-in-the-secrets-store-and-shown-once-later-phase'>US-INT01-007 Keys and webhook secrets are random, stored as hash or in the secrets store, and shown once (Later phase)</a></li><li><a href='#us-int01-008-a-call-with-a-key-is-checked-for-tenant-allowed-action-and-call-rate-and-is-counted-later-phase'>US-INT01-008 A call with a key is checked for tenant, allowed action and call rate, and is counted (Later phase)</a></li><li><a href='#us-int01-009-tenant-administrator-reads-the-use-of-a-key-and-sets-its-call-rate-later-phase'>US-INT01-009 Tenant Administrator reads the use of a key and sets its call rate (Later phase)</a></li><li><a href='#us-int01-010-tenant-administrator-registers-web-addresses-and-chooses-events-later-phase'>US-INT01-010 Tenant Administrator registers web addresses and chooses events (Later phase)</a></li><li><a href='#us-int01-011-platform-sends-signed-event-messages-from-a-queue-and-retries-them-later-phase'>US-INT01-011 Platform sends signed event messages from a queue and retries them (Later phase)</a></li><li><a href='#us-int01-012-tenant-administrator-reads-the-log-of-the-event-messages-sent-later-phase'>US-INT01-012 Tenant Administrator reads the log of the event messages sent (Later phase)</a></li></ul></li><li><a href='#3-controls-with-no-case-na'>3. Controls with no case (N/A)</a></li><li><a href='#4-sweep-hostile-strings-over-every-route'>4. Sweep: hostile strings over every route</a></li><li><a href='#5-authentication-status-matrix'>5. Authentication status matrix</a></li><li><a href='#6-real-environment-skips'>6. Real-environment skips</a></li><li><a href='#7-sources-and-checks'>7. Sources and checks</a></li></ul></nav><div class='wrap'><h1 id="security-test-cases-epic-int-01-public-api-api-keys-and-webhooks-v01">Security test cases - EPIC-INT-01 Public API, API keys and webhooks (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the team to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-security-cases-by-story">2. Security cases by story</a><ul>
+<li><a href="#us-int01-001-every-screen-function-is-a-contract-operation-with-one-envelope-and-error-body-and-the-public-path-stays-closed-phase-1">US-INT01-001 Every screen function is a contract operation with one envelope and error body, and the public path stays closed (Phase 1)</a></li>
+<li><a href="#us-int01-002-the-tenant-of-every-call-comes-from-the-token-or-key-never-from-the-request-phase-1">US-INT01-002 The tenant of every call comes from the token or key, never from the request (Phase 1)</a></li>
+<li><a href="#us-int01-003-breaking-changes-only-in-a-new-version-with-a-support-time-and-a-notice-phase-1">US-INT01-003 Breaking changes only in a new version, with a support time and a notice (Phase 1)</a></li>
+<li><a href="#us-int01-004-contract-file-and-reference-page-are-built-from-the-code-and-are-not-served-by-production-phase-1">US-INT01-004 Contract file and reference page are built from the code and are not served by production (Phase 1)</a></li>
+<li><a href="#us-int01-005-tenant-administrator-creates-and-lists-api-keys-later-phase">US-INT01-005 Tenant Administrator creates and lists API keys (Later phase)</a></li>
+<li><a href="#us-int01-006-tenant-administrator-revokes-a-key-and-changes-its-allowed-actions-later-phase">US-INT01-006 Tenant Administrator revokes a key and changes its allowed actions (Later phase)</a></li>
+<li><a href="#us-int01-007-keys-and-webhook-secrets-are-random-stored-as-hash-or-in-the-secrets-store-and-shown-once-later-phase">US-INT01-007 Keys and webhook secrets are random, stored as hash or in the secrets store, and shown once (Later phase)</a></li>
+<li><a href="#us-int01-008-a-call-with-a-key-is-checked-for-tenant-allowed-action-and-call-rate-and-is-counted-later-phase">US-INT01-008 A call with a key is checked for tenant, allowed action and call rate, and is counted (Later phase)</a></li>
+<li><a href="#us-int01-009-tenant-administrator-reads-the-use-of-a-key-and-sets-its-call-rate-later-phase">US-INT01-009 Tenant Administrator reads the use of a key and sets its call rate (Later phase)</a></li>
+<li><a href="#us-int01-010-tenant-administrator-registers-web-addresses-and-chooses-events-later-phase">US-INT01-010 Tenant Administrator registers web addresses and chooses events (Later phase)</a></li>
+<li><a href="#us-int01-011-platform-sends-signed-event-messages-from-a-queue-and-retries-them-later-phase">US-INT01-011 Platform sends signed event messages from a queue and retries them (Later phase)</a></li>
+<li><a href="#us-int01-012-tenant-administrator-reads-the-log-of-the-event-messages-sent-later-phase">US-INT01-012 Tenant Administrator reads the log of the event messages sent (Later phase)</a></li>
+</ul>
+</li>
+<li><a href="#3-controls-with-no-case-na">3. Controls with no case (N/A)</a></li>
+<li><a href="#4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</a></li>
+<li><a href="#5-authentication-status-matrix">5. Authentication status matrix</a></li>
+<li><a href="#6-real-environment-skips">6. Real-environment skips</a></li>
+<li><a href="#7-sources-and-checks">7. Sources and checks</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every security case (letter S) of the epic, the criterion <code>AC-SEC</code>, the control the low-level design names, the internal OWASP tag, the abuse steps, the expected answer, the test layer, the data set and account, the sub-task card and where the case must run. The case ids are exactly the ids of the trace file of the epic; no id is added. It is generated from the stories file, the trace, the LLD control table, the test-data index, the baseline and the contracts; do not edit it by hand.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each control to its test. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-INT-01 Public API, API keys and webhooks</td>
+</tr>
+<tr>
+<td>Security cases (S)</td>
+<td>34 in 12 stories</td>
+</tr>
+<tr>
+<td>Cases by OWASP tag</td>
+<td>A01 5, A02 4, A03 4, A04 4, A05 4, A07 2, A08 3, A09 5, A10 3</td>
+</tr>
+<tr>
+<td>Cases by layer</td>
+<td>Jest unit 3, pytest API 31</td>
+</tr>
+<tr>
+<td>Cases that need the real environment or the pipeline</td>
+<td>1 (named skips with owners in section 6)</td>
+</tr>
+<tr>
+<td>Controls with no case (N/A in the LLD or the baseline)</td>
+<td>1 (reasons in section 3)</td>
+</tr>
+<tr>
+<td>Routes in the sweep</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Authentication status matrix</td>
+<td>not needed: the epic has no sign-in, session renewal or password path</td>
+</tr>
+</tbody>
+</table>
+<p>Layers. pytest API: a call to the route of the test application. Jest unit: a unit test of a back-end class (hash, mask, signature, allow-list). Playwright and Vitest component: a screen test in a real browser, or a component test, for a front-end story. Pipeline scan, Configuration check and Review record: controls of the baseline that are proved by a build step, a setting or a written record.</p>
+<p>Tag. Every automated test carries <code>// @owasp &lt;A-code&gt; &lt;AC-SEC id&gt;  (&lt;control&gt;)</code> so the OWASP check can trace it; the tag is shown in the third column.</p>
+<h2 id="2-security-cases-by-story">2. Security cases by story</h2>
+<h3 id="us-int01-001-every-screen-function-is-a-contract-operation-with-one-envelope-and-error-body-and-the-public-path-stays-closed-phase-1">US-INT01-001 Every screen function is a contract operation with one envelope and error body, and the public path stays closed (Phase 1)</h3>
+<p>Type BE | actor Developer of an outside system | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-001-S01</td>
+<td>AC-SEC-INT01-X-15 (AC-US-INT01-001-08): Given any failure, when the answer is sent, then it has the standard failure body without stack, query or library names.</td>
+<td><code>@owasp A05 AC-SEC-INT01-X-15  (Any failure gives the standard body without stack, query or library names)</code></td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-001-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-001-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-001 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A05</td>
+<td>Any failure gives the standard body without stack, query or library names</td>
+<td>ErrorBodyContract.assertNoInternalDetail</td>
+<td>ST-INT01-001-BE-02</td>
+<td>AC-SEC-INT01-X-15</td>
+<td>TC-INT01-001-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-002-the-tenant-of-every-call-comes-from-the-token-or-key-never-from-the-request-phase-1">US-INT01-002 The tenant of every call comes from the token or key, never from the request (Phase 1)</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-002-S01</td>
+<td>AC-SEC-INT01-X-01 (AC-US-INT01-002-04): Given a caller without a valid token or key, when they call a protected operation, then the call is refused with the standard error and a security entry is written.</td>
+<td><code>@owasp A01 AC-SEC-INT01-X-01  (Call without a valid token or key is refused with the standard error and a security entry)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-002-S02</td>
+<td>AC-SEC-INT01-X-02 (AC-US-INT01-002-05): Given a signed-in user or key of tenant A, when they change an id in the request to a record of tenant B, then nothing is returned or changed.</td>
+<td><code>@owasp A01 AC-SEC-INT01-X-02  (A tenant id in the request is ignored or refused)</code></td>
+<td>1. Call the route with no session, then with an expired access value, then with a token whose signature was changed.</td>
+<td>401 UNAUTHORIZED and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-002-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-002-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-002-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-002 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Call without a valid token or key is refused with the standard error and a security entry</td>
+<td>TenantFromCredential.fix</td>
+<td>ST-INT01-002-BE-01</td>
+<td>AC-SEC-INT01-X-01</td>
+<td>TC-INT01-002-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A tenant id in the request is ignored or refused; another tenant's record is never returned or changed</td>
+<td>IntegrationsTenancyProbe.crossTenantRead</td>
+<td>ST-INT01-002-BE-02</td>
+<td>AC-SEC-INT01-X-02</td>
+<td>TC-INT01-002-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-003-breaking-changes-only-in-a-new-version-with-a-support-time-and-a-notice-phase-1">US-INT01-003 Breaking changes only in a new version, with a support time and a notice (Phase 1)</h3>
+<p>Type BE | actor Developer of an outside system | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-003-S01</td>
+<td>AC-SEC-INT01-X-20 (AC-US-INT01-003-06): Given the build, when the contract check runs, then a change that removes or renames a field in a published version stops the build.</td>
+<td><code>@owasp A08 AC-SEC-INT01-X-20  (A change that removes or renames a field of a published version stops the build)</code></td>
+<td>1. Change one character of the signed value or payload; send a valid one a second time.</td>
+<td>the signature check fails: 401 or 403 with the standard error; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-003-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-003-IN-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-003 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A08</td>
+<td>A change that removes or renames a field of a published version stops the build</td>
+<td>BreakingChangeCheck.run</td>
+<td>ST-INT01-003-IN-01</td>
+<td>AC-SEC-INT01-X-20</td>
+<td>TC-INT01-003-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-004-contract-file-and-reference-page-are-built-from-the-code-and-are-not-served-by-production-phase-1">US-INT01-004 Contract file and reference page are built from the code and are not served by production (Phase 1)</h3>
+<p>Type BE | actor Developer of an outside system | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-004-S01</td>
+<td>AC-SEC-INT01-X-13 (AC-US-INT01-004-04): Given production, when it is inspected, then it serves no interactive reference page or debug endpoint, and the contract file is the only description given.</td>
+<td><code>@owasp A05 AC-SEC-INT01-X-13  (Production serves no reference page or debug endpoint)</code></td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-INT01-004-S02</td>
+<td>AC-SEC-INT01-X-14 (AC-US-INT01-004-05): Given an origin that is not on the allow-list, when it calls the API from a browser, then the call is refused.</td>
+<td><code>@owasp A05 AC-SEC-INT01-X-14  (A browser call from an origin not on the allow-list is refused)</code></td>
+<td>1. Send a request from an origin that is not on the allow-list, and a pre-flight call.</td>
+<td>no allow header for the unknown origin; the call is refused; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-INT01-004-S03</td>
+<td>AC-SEC-INT01-X-15 (AC-US-INT01-004-06): Given any failure, when the answer is sent, then it has the standard failure body without stack, query or library names.</td>
+<td><code>@owasp A05 AC-SEC-INT01-X-15  (Any failure gives the standard body without stack, query or library names)</code></td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-004-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-004-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-004-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-004-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-004-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D4 Programme content</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-001-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-004 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A05</td>
+<td>Production serves no reference page or debug endpoint; the contract file is the only description</td>
+<td>NoReferenceInProduction.assertNoPage</td>
+<td>ST-INT01-004-BE-01</td>
+<td>AC-SEC-INT01-X-13</td>
+<td>TC-INT01-004-S01</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A browser call from an origin not on the allow-list is refused</td>
+<td>OriginRefusedSpec.assertRefused</td>
+<td>ST-INT01-004-BE-02</td>
+<td>AC-SEC-INT01-X-14</td>
+<td>TC-INT01-004-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-005-tenant-administrator-creates-and-lists-api-keys-later-phase">US-INT01-005 Tenant Administrator creates and lists API keys (Later phase)</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-INT01-C01 POST /api/admin/v1/api-keys, TBD-INT01-C02 GET /api/admin/v1/api-keys</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-005-S01</td>
+<td>AC-SEC-INT01-X-03 (AC-US-INT01-005-05): Given a role that is not Tenant Administrator, when it calls key or webhook operations directly (even if a button is hidden), then the call is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-INT01-X-03  (Only a Tenant Administrator may call key or webhook operations)</code></td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S02</td>
+<td>AC-SEC-INT01-X-08 (AC-US-INT01-005-06): Given a key name, an address, an event name or any field, when it has a wrong type, length or format or hostile text, then it is refused with the standard error and treated as plain text.</td>
+<td><code>@owasp A03 AC-SEC-INT01-X-08  (Wrong type, length, format or hostile text in a name, address, event or field is refused)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S03</td>
+<td>AC-SEC-INT01-X-09 (AC-US-INT01-005-07): Given a sort or filter name on the key list or the event log that is not on the list, when it is sent, then it is refused.</td>
+<td><code>@owasp A03 AC-SEC-INT01-X-09  (A sort or filter name not on the list is refused)</code></td>
+<td>1. Send a sort or filter name that is not on the list, and a page size over the limit.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming the field, nothing returned; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S04</td>
+<td>AC-SEC-INT01-X-10 (AC-US-INT01-005-08): Given a key creation or revoke sent twice (double click, retry), when the second arrives, then it has no second effect and no second key is made.</td>
+<td><code>@owasp A04 AC-SEC-INT01-X-10  (A key creation or revoke sent twice has no second effect)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S05</td>
+<td>AC-SEC-INT01-X-21 (AC-US-INT01-005-09): Given key creation, key revoke, a change of allowed actions, and a webhook registration or removal, when they happen, then an entry with who, what, when and from where is written and cannot be changed afterwards.</td>
+<td><code>@owasp A09 AC-SEC-INT01-X-21  (Key create, revoke, change and webhook register or remove write an entry that cannot be)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-005-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner)</td>
+<td>ST-INT01-005-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-09</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-07</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-005-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-07</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-005 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Tenant Administrator may call key or webhook operations; refusal logged even when a button is hidden</td>
+<td>ApiKeyController.create</td>
+<td>ST-INT01-005-BE-08</td>
+<td>AC-SEC-INT01-X-03</td>
+<td>TC-INT01-005-S01</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Wrong type, length, format or hostile text in a name, address, event or field is refused</td>
+<td>CreateApiKeyDto.schema</td>
+<td>ST-INT01-005-BE-09</td>
+<td>AC-SEC-INT01-X-08</td>
+<td>TC-INT01-005-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A sort or filter name not on the list is refused</td>
+<td>ApiKeyListFields.names</td>
+<td>ST-INT01-005-BE-06</td>
+<td>AC-SEC-INT01-X-09</td>
+<td>TC-INT01-005-S03</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A key creation or revoke sent twice has no second effect</td>
+<td>ApiKeyService.create</td>
+<td>ST-INT01-005-BE-07</td>
+<td>AC-SEC-INT01-X-10</td>
+<td>TC-INT01-005-S04</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Key create, revoke, change and webhook register or remove write an entry that cannot be changed afterwards</td>
+<td>ApiKeyService.create</td>
+<td>ST-INT01-005-BE-07</td>
+<td>AC-SEC-INT01-X-21</td>
+<td>TC-INT01-005-S05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-006-tenant-administrator-revokes-a-key-and-changes-its-allowed-actions-later-phase">US-INT01-006 Tenant Administrator revokes a key and changes its allowed actions (Later phase)</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-INT01-C03 POST /api/admin/v1/api-keys/{keyId}/revoke, TBD-INT01-C04 PATCH /api/admin/v1/api-keys/{keyId}</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-006-S01</td>
+<td>AC-SEC-INT01-X-04 (AC-US-INT01-006-02): Given a key, when its actions are changed or it is revoked, then the new rights apply from the next call and the change is in the audit log with who and when.</td>
+<td><code>@owasp A01 AC-SEC-INT01-X-04  (Changed or revoked key rights apply from the next call)</code></td>
+<td>1. Call it as demo-admin; replace <code>{keyId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-006-S02</td>
+<td>AC-SEC-INT01-X-12 (AC-US-INT01-006-03): Given a key that is revoked or a version that is retired, when it is used, then it is refused and its status does not change back by a later request.</td>
+<td><code>@owasp A04 AC-SEC-INT01-X-12  (A revoked key or a retired version is refused and its status never goes back)</code></td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-006-S03</td>
+<td>AC-SEC-INT01-X-21 (AC-US-INT01-006-04): Given key creation, key revoke, a change of allowed actions, and a webhook registration or removal, when they happen, then an entry with who, what, when and from where is written and cannot be changed afterwards.</td>
+<td><code>@owasp A09 AC-SEC-INT01-X-21  (Key create, revoke, change and webhook register or remove write an entry that cannot be)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-006-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-INT01-006-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-006-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-006-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-006-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-07</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-006 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Changed or revoked key rights apply from the next call; change in the audit log with who and when</td>
+<td>ApiKeyLifecycleService.changeRights</td>
+<td>ST-INT01-006-BE-02</td>
+<td>AC-SEC-INT01-X-04</td>
+<td>TC-INT01-006-S01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A revoked key or a retired version is refused and its status never goes back</td>
+<td>KeyStatusPolicy.assertChangeAllowed</td>
+<td>ST-INT01-006-BE-01</td>
+<td>AC-SEC-INT01-X-12</td>
+<td>TC-INT01-006-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-007-keys-and-webhook-secrets-are-random-stored-as-hash-or-in-the-secrets-store-and-shown-once-later-phase">US-INT01-007 Keys and webhook secrets are random, stored as hash or in the secrets store, and shown once (Later phase)</h3>
+<p>Type BE | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-007-S01</td>
+<td>AC-SEC-INT01-X-05 (AC-US-INT01-007-03): Given a key or a webhook secret, when it is created, then it comes from the platform's secure random source, is long enough not to be guessed, and is not written to logs, responses after creation or test data.</td>
+<td><code>@owasp A02 AC-SEC-INT01-X-05  (Key and secret come from the secure random source and are long enough)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Create 1,000 values; check their length and characters and that none repeats.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; values come from the secure random source, with the stated length; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-INT01-007-S02</td>
+<td>AC-SEC-INT01-X-06 (AC-US-INT01-007-04): Given the stored form of a key, when it is read, then it is a one-way hash; the signing secret of a webhook is held in the secrets store and shown once only.</td>
+<td><code>@owasp A02 AC-SEC-INT01-X-06  (Key stored as a one-way hash)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-INT01-007-S03</td>
+<td>AC-SEC-INT01-X-07 (AC-US-INT01-007-05): Given a response that carries a new key or secret, when it is returned, then it tells browsers and proxies not to store it.</td>
+<td><code>@owasp A02 AC-SEC-INT01-X-07  (Answer that carries a new key or secret tells browsers and proxies not to store it)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-INT01-007-S04</td>
+<td>AC-SEC-INT01-X-22 (AC-US-INT01-007-06): Given the logs and the event log, when they are scanned, then no key, secret or personal value is present.</td>
+<td><code>@owasp A09 AC-SEC-INT01-X-22  (No key, secret or personal value in the logs or the event log)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.<br>2. Scan the logs of the test run for secrets and unmasked personal values.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; none found; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-007-S01</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-007-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-007-S02</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-007-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-007-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-007-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-007-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-012-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-007 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A02</td>
+<td>Key and secret come from the secure random source and are long enough</td>
+<td>KeySecretMaker.makeKey</td>
+<td>ST-INT01-007-BE-01</td>
+<td>AC-SEC-INT01-X-05</td>
+<td>TC-INT01-007-S01</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Key stored as a one-way hash; webhook signing secret in the secrets store, shown once</td>
+<td>WebhookSecretService.create</td>
+<td>ST-INT01-007-BE-02</td>
+<td>AC-SEC-INT01-X-06</td>
+<td>TC-INT01-007-S02</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Answer that carries a new key or secret tells browsers and proxies not to store it</td>
+<td>ShownOnceSpec.assertNoStoreHeader</td>
+<td>ST-INT01-007-BE-03</td>
+<td>AC-SEC-INT01-X-07</td>
+<td>TC-INT01-007-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-008-a-call-with-a-key-is-checked-for-tenant-allowed-action-and-call-rate-and-is-counted-later-phase">US-INT01-008 A call with a key is checked for tenant, allowed action and call rate, and is counted (Later phase)</h3>
+<p>Type BE | actor Developer of an outside system | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-008-S01</td>
+<td>AC-SEC-INT01-X-11 (AC-US-INT01-008-04): Given calls above the rate limit of a key, a page size above the maximum, or a request above the size limit, when they are sent, then they are refused or limited with the standard error.</td>
+<td><code>@owasp A04 AC-SEC-INT01-X-11  (Calls above the key's rate, page size above the maximum or a request above the size limit)</code></td>
+<td>1. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-008-S02</td>
+<td>AC-SEC-INT01-X-16 (AC-US-INT01-008-05): Given an outside call with an expired, revoked or unknown key, when it is made, then the answer does not say which of the three it is.</td>
+<td><code>@owasp A07 AC-SEC-INT01-X-16  (An expired, revoked or unknown key gets one answer that does not say which)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-008-S03</td>
+<td>AC-SEC-INT01-X-17 (AC-US-INT01-008-06): Given many failed calls with wrong keys from one source, when the limit is passed, then further calls from it are limited and an alert is raised.</td>
+<td><code>@owasp A07 AC-SEC-INT01-X-17  (Many failed keys from one source are limited and raise an alert)</code></td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-008-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-008-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-008-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-008-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-008-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: an API key of tenant Hero created in the test (no staff session)</td>
+<td>ST-INT01-008-BE-05</td>
+<td>Real environment (test or staging) only. Outside it: named skip <code>needs-alarms-log-store-and-retention</code>, owner Delivery lead</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-008 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>Calls above the key's rate, page size above the maximum or a request above the size limit are refused or limited</td>
+<td>KeyRateLimiter.hit</td>
+<td>ST-INT01-008-BE-03</td>
+<td>AC-SEC-INT01-X-11</td>
+<td>TC-INT01-008-S01</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>An expired, revoked or unknown key gets one answer that does not say which</td>
+<td>ApiKeyAuthService.authenticate</td>
+<td>ST-INT01-008-BE-02</td>
+<td>AC-SEC-INT01-X-16</td>
+<td>TC-INT01-008-S02</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Many failed keys from one source are limited and raise an alert</td>
+<td>FailedKeyWatch.recordFailure</td>
+<td>ST-INT01-008-BE-05</td>
+<td>AC-SEC-INT01-X-17</td>
+<td>TC-INT01-008-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-009-tenant-administrator-reads-the-use-of-a-key-and-sets-its-call-rate-later-phase">US-INT01-009 Tenant Administrator reads the use of a key and sets its call rate (Later phase)</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-INT01-C05 GET /api/admin/v1/api-keys/{keyId}/usage</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-009-S01</td>
+<td>AC-SEC-INT01-X-11 (AC-US-INT01-009-03): Given calls above the rate limit of a key, a page size above the maximum, or a request above the size limit, when they are sent, then they are refused or limited with the standard error.</td>
+<td><code>@owasp A04 AC-SEC-INT01-X-11  (Calls above the key's rate, page size above the maximum or a request above the size limit)</code></td>
+<td>1. Send a request over the stated size, page size or rate, then one just inside it.</td>
+<td>413 or 422 or 429 RATE_LIMITED for the first; the second is served; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-009-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states, D2 Tenants</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-008-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-009 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-010-tenant-administrator-registers-web-addresses-and-chooses-events-later-phase">US-INT01-010 Tenant Administrator registers web addresses and chooses events (Later phase)</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-INT01-C06 POST /api/admin/v1/webhooks, TBD-INT01-C07 GET /api/admin/v1/webhooks, TBD-INT01-C08 DELETE /api/admin/v1/webhooks/{webhookId}</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-010-S01</td>
+<td>AC-SEC-INT01-X-03 (AC-US-INT01-010-04): Given a role that is not Tenant Administrator, when it calls key or webhook operations directly (even if a button is hidden), then the call is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-INT01-X-03  (Only a Tenant Administrator may call key or webhook operations)</code></td>
+<td>1. Call it as hero-content (Content Owner) instead of hero-admin; call the action directly although the screen hides the button.<br>2. Call it as demo-admin; replace <code>{webhookId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S02</td>
+<td>AC-SEC-INT01-X-06 (AC-US-INT01-010-05): Given the stored form of a key, when it is read, then it is a one-way hash; the signing secret of a webhook is held in the secrets store and shown once only.</td>
+<td><code>@owasp A02 AC-SEC-INT01-X-06  (Key stored as a one-way hash)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S03</td>
+<td>AC-SEC-INT01-X-08 (AC-US-INT01-010-06): Given a key name, an address, an event name or any field, when it has a wrong type, length or format or hostile text, then it is refused with the standard error and treated as plain text.</td>
+<td><code>@owasp A03 AC-SEC-INT01-X-08  (Wrong type, length, format or hostile text in a name, address, event or field is refused)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S04</td>
+<td>AC-SEC-INT01-X-21 (AC-US-INT01-010-07): Given key creation, key revoke, a change of allowed actions, and a webhook registration or removal, when they happen, then an entry with who, what, when and from where is written and cannot be changed afterwards.</td>
+<td><code>@owasp A09 AC-SEC-INT01-X-21  (Key create, revoke, change and webhook register or remove write an entry that cannot be)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S05</td>
+<td>AC-SEC-INT01-X-23 (AC-US-INT01-010-08): Given a web address supplied by a Tenant Administrator, when the server would send a message to it, then it is refused unless it is a secure public address; internal and private network addresses are refused at registration and at sending, and the platform follows no redirect to such an address.</td>
+<td><code>@owasp A10 AC-SEC-INT01-X-23  (A tenant-given address is refused unless it is a secure public address, at registration)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.</td>
+<td>422 VALIDATION_FAILED, no outgoing call is made; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-010-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin; wrong role: hero-content (Content Owner); other tenant: demo-admin</td>
+<td>ST-INT01-005-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S02</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D6 Customers and progress states</td>
+<td>own: hero-admin; other tenant: demo-admin</td>
+<td>ST-INT01-007-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-09</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-07</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-010-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-010-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-010 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A10</td>
+<td>A tenant-given address is refused unless it is a secure public address, at registration and at sending</td>
+<td>TenantAddressPolicy.assertPublicHttps</td>
+<td>ST-INT01-010-BE-05</td>
+<td>AC-SEC-INT01-X-23</td>
+<td>TC-INT01-010-S05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-011-platform-sends-signed-event-messages-from-a-queue-and-retries-them-later-phase">US-INT01-011 Platform sends signed event messages from a queue and retries them (Later phase)</h3>
+<p>Type INT | actor Tenant Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-011-S01</td>
+<td>AC-SEC-INT01-X-18 (AC-US-INT01-011-07): Given an event message, when it is made, then it is signed with a time stamp, and the platform's own check of incoming signed calls (for example from a provider) refuses a wrong, changed or old signature.</td>
+<td><code>@owasp A08 AC-SEC-INT01-X-18  (Event messages signed with a time stamp)</code></td>
+<td>1. Send a call with a bad signature, an old time stamp and a replayed one.</td>
+<td>401 or 403 refused, logged; the replay is refused; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-011-S02</td>
+<td>AC-SEC-INT01-X-19 (AC-US-INT01-011-08): Given a queue message for a webhook, when it is read by the worker, then only plain data is accepted and the message of one tenant is never sent to an address of another tenant.</td>
+<td><code>@owasp A08 AC-SEC-INT01-X-19  (Only plain data is read from the queue)</code></td>
+<td>1. Send a call with a bad signature, an old time stamp and a replayed one.</td>
+<td>401 or 403 refused, logged; the replay is refused; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-011-S03</td>
+<td>AC-SEC-INT01-X-23 (AC-US-INT01-011-09): Given a web address supplied by a Tenant Administrator, when the server would send a message to it, then it is refused unless it is a secure public address; internal and private network addresses are refused at registration and at sending, and the platform follows no redirect to such an address.</td>
+<td><code>@owasp A10 AC-SEC-INT01-X-23  (A tenant-given address is refused unless it is a secure public address, at registration)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.</td>
+<td>422 VALIDATION_FAILED, no outgoing call is made; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-011-S04</td>
+<td>AC-SEC-INT01-X-24 (AC-US-INT01-011-10): Given a slow or failing receiver, when the platform calls it, then the call times out, retries wait longer each time and stop after a stated number, and no internal detail is put in the log shown to the tenant.</td>
+<td><code>@owasp A10 AC-SEC-INT01-X-24  (Slow or failing receiver: time limit, longer waits, stop after a stated number, no)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.<br>2. Stub a slow and a failing outside system and call repeatedly.</td>
+<td>422 VALIDATION_FAILED, no outgoing call is made; the call times out in the stated time with a clear error; the breaker opens; no hang; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-011-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-011-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-011-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-011-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-011-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-010-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-011-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-011-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-011 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A08</td>
+<td>Event messages signed with a time stamp; inbound signed calls with a wrong, changed or old signature are refused</td>
+<td>WebhookSigner.sign</td>
+<td>ST-INT01-011-BE-05</td>
+<td>AC-SEC-INT01-X-18</td>
+<td>TC-INT01-011-S01</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Only plain data is read from the queue; a message of one tenant never goes to an address of another</td>
+<td>WebhookSendProcessor.handle</td>
+<td>ST-INT01-011-BE-03</td>
+<td>AC-SEC-INT01-X-19</td>
+<td>TC-INT01-011-S02</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Slow or failing receiver: time limit, longer waits, stop after a stated number, no internal detail in the tenant's log</td>
+<td>WebhookDispatcher.send</td>
+<td>ST-INT01-011-BE-04</td>
+<td>AC-SEC-INT01-X-24</td>
+<td>TC-INT01-011-S04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-int01-012-tenant-administrator-reads-the-log-of-the-event-messages-sent-later-phase">US-INT01-012 Tenant Administrator reads the log of the event messages sent (Later phase)</h3>
+<p>Type BE | actor Tenant Administrator | routes: TBD-INT01-C09 GET /api/admin/v1/webhooks/deliveries</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-012-S01</td>
+<td>AC-SEC-INT01-X-09 (AC-US-INT01-012-04): Given a sort or filter name on the key list or the event log that is not on the list, when it is sent, then it is refused.</td>
+<td><code>@owasp A03 AC-SEC-INT01-X-09  (A sort or filter name not on the list is refused)</code></td>
+<td>1. Send a sort or filter name that is not on the list, and a page size over the limit.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming the field, nothing returned; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-INT01-012-S02</td>
+<td>AC-SEC-INT01-X-22 (AC-US-INT01-012-05): Given the logs and the event log, when they are scanned, then no key, secret or personal value is present.</td>
+<td><code>@owasp A09 AC-SEC-INT01-X-22  (No key, secret or personal value in the logs or the event log)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.<br>2. Scan the logs of the test run for secrets and unmasked personal values.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; none found; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-INT01-012-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-005-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-INT01-012-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: hero-admin</td>
+<td>ST-INT01-012-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-INT01-012 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A09</td>
+<td>No key, secret or personal value in the logs or the event log</td>
+<td>SafeErrorText.clean</td>
+<td>ST-INT01-012-BE-05</td>
+<td>AC-SEC-INT01-X-22</td>
+<td>TC-INT01-012-S02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-controls-with-no-case-na">3. Controls with no case (N/A)</h2>
+<p>A control marked N/A in the baseline or in the LLD gets no case; the reason is kept so a reviewer can disagree.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Where marked</th>
+<th>Control</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A06</td>
+<td>LLD EPIC-INT-01</td>
+<td>Libraries and versions</td>
+<td>this epic has no criterion of its own for libraries; the dependency audit, the locked versions and the component list are the platform gates of LLD-EPIC-PLT-01 (slice 15). The only new tools are the contract scripts, which use libraries already under the same gates.</td>
+</tr>
+</tbody>
+</table>
+<p>OWASP codes claimed with a case: A01, A02, A03, A04, A05, A07, A08, A09, A10. Codes marked N/A: A06.</p>
+<h2 id="4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</h2>
+<p>One test reads the route list of the contract files and sends the same hostile strings in the <strong>path</strong>, the <strong>query</strong> and the <strong>body</strong> of every route. No route may answer 5xx or show a stack, a query, a path or a library name; a value that is not valid plain text is refused with 400, 404, 413 or 422 and the standard error body, and a header never carries a line break from input. A new route is covered by adding it to the list.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Hostile string</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>NUL and control characters</td>
+<td><code>%00</code>, <code>\x00</code>, <code>\x07\x1b</code>, a tab and a form feed</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Header break</td>
+<td><code>x\r\nX-Injected: 1</code>, <code>x%0d%0aSet-Cookie: a=b</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, <code>"&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SQL quote</td>
+<td><code>' OR '1'='1' --</code>, <code>'; DROP TABLE t; --</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Very long</td>
+<td>10,000 characters in a field or segment, 1,000,000 bytes in a body</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Template syntax</td>
+<td><code>{{7*7}}</code>, <code>${7*7}</code>, <code>&lt;%= 7*7 %&gt;</code>, <code>#{7*7}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Routes of the epic: 9 HTTP routes owned</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method and path</th>
+<th>Public</th>
+<th>In the path</th>
+<th>In the query</th>
+<th>In the body</th>
+<th>Header</th>
+<th>Hostile strings sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-INT01-C01</td>
+<td>POST /api/admin/v1/api-keys</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>name, allowedActions, ratePerMinute</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C02</td>
+<td>GET /api/admin/v1/api-keys</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>page, pageSize, sort, status</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C03</td>
+<td>POST /api/admin/v1/api-keys/{keyId}/revoke</td>
+<td>no</td>
+<td>keyId</td>
+<td>a made-up parameter</td>
+<td>a made-up field</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C04</td>
+<td>PATCH /api/admin/v1/api-keys/{keyId}</td>
+<td>no</td>
+<td>keyId</td>
+<td>a made-up parameter</td>
+<td>allowedActions, ratePerMinute</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C05</td>
+<td>GET /api/admin/v1/api-keys/{keyId}/usage</td>
+<td>no</td>
+<td>keyId</td>
+<td>from, to</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C06</td>
+<td>POST /api/admin/v1/webhooks</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>address, events</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C07</td>
+<td>GET /api/admin/v1/webhooks</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C08</td>
+<td>DELETE /api/admin/v1/webhooks/{webhookId}</td>
+<td>no</td>
+<td>webhookId</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>TBD-INT01-C09</td>
+<td>GET /api/admin/v1/webhooks/deliveries</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>state, from, to, sort, page, pageSize</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+</tbody>
+</table>
+<p>Company and tenant scope manifest: every route with an identifier in the path, the scope rule, and the case that proves the limit.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Identifier in the path</th>
+<th>Scope rule</th>
+<th>Proving case or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-INT01-C03 POST /api/admin/v1/api-keys/{keyId}/revoke</td>
+<td>keyId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>TC-INT01-006-S01</td>
+</tr>
+<tr>
+<td>TBD-INT01-C04 PATCH /api/admin/v1/api-keys/{keyId}</td>
+<td>keyId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>TC-INT01-006-S01</td>
+</tr>
+<tr>
+<td>TBD-INT01-C05 GET /api/admin/v1/api-keys/{keyId}/usage</td>
+<td>keyId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>no case names this route: reason to be given by the owner (listed in the weak spots of the project coverage page)</td>
+</tr>
+<tr>
+<td>TBD-INT01-C08 DELETE /api/admin/v1/webhooks/{webhookId}</td>
+<td>webhookId</td>
+<td>Tenant filter from the token (row-level security); an id of another tenant answers as not found</td>
+<td>TC-INT01-010-S01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-authentication-status-matrix">5. Authentication status matrix</h2>
+<p>Not needed: the epic has no path that signs a user in, renews a session or sets a password. The authentication matrices are in the epics that have such paths (EPIC-STF-01, EPIC-CUS-01, EPIC-CUS-02).</p>
+<h2 id="6-real-environment-skips">6. Real-environment skips</h2>
+<p>A control that needs the real environment (headers behind the load balancer, certificates, container user, alarms, stored-data settings) runs there; outside it the test is skipped by name and the owner answers for it. Controls proved only by a build step run in the pipeline and are skipped by name outside it.</p>
+<table>
+<thead>
+<tr>
+<th>Skip name</th>
+<th>Needs</th>
+<th>Owner</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>needs-alarms-log-store-and-retention</code></td>
+<td>Alarms, log store and retention</td>
+<td>Delivery lead</td>
+<td>TC-INT01-008-S03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-sources-and-checks">7. Sources and checks</h2>
+<p>Sources: the stories file of the epic (criteria, OWASP map, contracts), the trace file, the OWASP control table of the LLD, the secure-coding baseline, the test-data index, the contract files, the SUBTASKS documents. The functional document and the trace are not changed.</p>
+<p>Checks run by the build: every S id of the trace appears once and no other id appears; every control row of the LLD for a story with a case is carried by a case; every OWASP code the LLD claims has a case or an N/A reason. Cases whose LLD row was matched by criterion only (not by story): 10; cases with no card in the LLD: 0.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

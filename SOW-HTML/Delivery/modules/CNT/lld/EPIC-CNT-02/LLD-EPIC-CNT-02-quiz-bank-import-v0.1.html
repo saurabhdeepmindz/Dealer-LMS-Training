@@ -1,0 +1,2708 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-CNT-02</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-CNT-02</h1><p>Epic low-level design, pass 1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-classes-of-this-epic-that-other-epics-use-reuse-register'>3.4 Classes of this epic that other epics use (reuse register)</a></li><li><a href='#35-platform-classes-this-epic-reuses-from-lld-epic-plt-01'>3.5 Platform classes this epic reuses (from LLD-EPIC-PLT-01)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-classes-and-layers'>4.1 Back-end classes and layers</a></li><li><a href='#42-status-life'>4.2 Status life</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-question-bank-list-counts-combined-filters-late-reviews-us-cnt02-001'>Slice 1: Question bank list: counts, combined filters, late reviews (US-CNT02-001)</a></li><li><a href='#slice-2-question-add-open-and-save-with-options-correct-answer-and-picture-us-cnt02-002'>Slice 2: Question: add, open and save with options, correct answer and picture (US-CNT02-002)</a></li><li><a href='#slice-3-question-send-for-review-publish-and-archive-with-the-named-approver-us-cnt02-003'>Slice 3: Question: send for review, publish and archive with the named approver (US-CNT02-003)</a></li><li><a href='#slice-4-import-template-download-and-check-of-a-spreadsheet-and-an-optional-zip-us-cnt02-004'>Slice 4: Import: template download and check of a spreadsheet and an optional zip (US-CNT02-004)</a></li><li><a href='#slice-5-import-load-a-checked-file-as-drafts-all-or-nothing-us-cnt02-005'>Slice 5: Import: load a checked file as drafts, all or nothing (US-CNT02-005)</a></li><li><a href='#slice-6-question-bank-screen-cnt-29-phase-2-us-cnt02-006'>Slice 6: Question bank screen (CNT-29) (phase 2) (US-CNT02-006)</a></li><li><a href='#slice-7-question-editor-screen-cnt-30-phase-2-us-cnt02-007'>Slice 7: Question editor screen (CNT-30) (phase 2) (US-CNT02-007)</a></li><li><a href='#slice-8-import-screen-cnt-40-phase-2-us-cnt02-008'>Slice 8: Import screen (CNT-40) (phase 2) (US-CNT02-008)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-classes-cited-from-other-llds'>8.2 Classes cited from other LLDs</a></li><li><a href='#83-what-other-epics-need-from-this-one'>8.3 What other epics need from this one</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-cnt-02-quiz-question-bank-and-import">LLD · EPIC-CNT-02 Quiz question bank and import</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-classes-of-this-epic-that-other-epics-use-reuse-register">3.4 Classes of this epic that other epics use (reuse register)</a></li>
+<li><a href="#35-platform-classes-this-epic-reuses-from-lld-epic-plt-01">3.5 Platform classes this epic reuses (from LLD-EPIC-PLT-01)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-classes-and-layers">4.1 Back-end classes and layers</a></li>
+<li><a href="#42-status-life">4.2 Status life</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-question-bank-list-counts-combined-filters-late-reviews-us-cnt02-001">Slice 1: Question bank list: counts, combined filters, late reviews (US-CNT02-001)</a></li>
+<li><a href="#slice-2-question-add-open-and-save-with-options-correct-answer-and-picture-us-cnt02-002">Slice 2: Question: add, open and save with options, correct answer and picture (US-CNT02-002)</a></li>
+<li><a href="#slice-3-question-send-for-review-publish-and-archive-with-the-named-approver-us-cnt02-003">Slice 3: Question: send for review, publish and archive with the named approver (US-CNT02-003)</a></li>
+<li><a href="#slice-4-import-template-download-and-check-of-a-spreadsheet-and-an-optional-zip-us-cnt02-004">Slice 4: Import: template download and check of a spreadsheet and an optional zip (US-CNT02-004)</a></li>
+<li><a href="#slice-5-import-load-a-checked-file-as-drafts-all-or-nothing-us-cnt02-005">Slice 5: Import: load a checked file as drafts, all or nothing (US-CNT02-005)</a></li>
+<li><a href="#slice-6-question-bank-screen-cnt-29-phase-2-us-cnt02-006">Slice 6: Question bank screen (CNT-29) (phase 2) (US-CNT02-006)</a></li>
+<li><a href="#slice-7-question-editor-screen-cnt-30-phase-2-us-cnt02-007">Slice 7: Question editor screen (CNT-30) (phase 2) (US-CNT02-007)</a></li>
+<li><a href="#slice-8-import-screen-cnt-40-phase-2-us-cnt02-008">Slice 8: Import screen (CNT-40) (phase 2) (US-CNT02-008)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-classes-cited-from-other-llds">8.2 Classes cited from other LLDs</a></li>
+<li><a href="#83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</a></li>
+<li><a href="#84-risks">8.4 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-CNT-02</strong>, the quiz question bank and its import. It designs the question list with counts and combined filters, adding, opening and saving a question with its options and correct answer, the review, publish and archive steps with the named approver, the question-bank <strong>template</strong>, the <strong>check</strong> of a spreadsheet (and an optional zip of pictures) before anything is saved, and the <strong>load</strong> of a checked file as drafts. The question reader that the customer quiz needs (published questions and their right options) is a read service written here. The back end is phase 1; the three screens (CNT-29 question bank, CNT-30 question editor, CNT-40 import) are phase 2.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>8 (5 back-end stories of phase 1, 3 screen stories of phase 2): US-CNT02-001 to US-CNT02-008</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>28 (AC-SEC-CNT02-nn), all placed in section 7a and in a slice; codes with no control are N/A with a reason</td>
+</tr>
+<tr>
+<td>Contracts owned</td>
+<td>API-CNT-12 to 17 (questions) and API-CNT-30 to 33 (import check, report, load, template); uses API-FIL-01 to 03 of EPIC-CNT-01</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>CNT-29 Quiz question bank, CNT-30 Question editor, CNT-40 Import a question bank</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic, its stories and contracts; the high-fidelity pages named in the stories; the LLD of EPIC-PLT-01 (platform security classes); the project structure v0.6; the back-end and front-end scaffold; the HLD and the API rules</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the data this epic needs is listed in section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>, <code>docs/</code> is at the repository root. The security controls are reused from the platform security classes (LLD-EPIC-PLT-01, the table in its section 3 named <em>Platform security classes (reuse register)</em>); this LLD never redesigns them.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Security controls come from the platform register (LLD-EPIC-PLT-01); the shared content rules (versions, Hindi rule, publish right, file links, template loader, language counter) come from LLD-EPIC-CNT-01. This LLD writes only what is specific to questions and imports.</li>
+<li><strong>One library.</strong> All classes sit in <code>libs/content</code> with the other content epics. The slow work (check and load of a file) is a <strong>job</strong> (rule B16) run through the queue and job-status classes of LLD-EPIC-PLT-02, not an own outbox processor.</li>
+<li><strong>Thin controllers, small classes.</strong> A controller has a route, a permission, a DTO and one service call. A class stays within 250 lines and a method within 30. Only repositories touch the database (B5).</li>
+<li><strong>Versions are never overwritten (T5).</strong> Saving a question writes a new version row with its options; publishing marks one version as published. Archive retires the question and keeps every version.</li>
+<li><strong>Nothing half-loaded.</strong> The check writes only a report. The load writes every question as Draft in one transaction (<code>TransactionHelper.run</code>); one failed write undoes all of them.</li>
+<li><strong>The server decides.</strong> The right option of a question is returned to the editor only; the customer-side reader (<code>PublishedQuestionReader.keysFor</code>) is called by the scoring service alone (LLD-EPIC-CUS-06).</li>
+<li><strong>Ports of other epics are implemented, not redefined.</strong> The adapter that gives <code>QuestionReaderPort</code> of the assessment library belongs in the assessment library (rule B3, point P-4); this epic gives the read service it calls.</li>
+<li><strong>Assume, never block.</strong> The Hindi-required setting, the restore of an archived question, the Hindi-missing filter and the picture-and-zip intake are reached through ports or fields with stand-ins (TBD-CNT02-01 to 04).</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/content</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code>; LLD-EPIC-CNT-01 adds stage, lesson, file and rule classes</td>
+<td>Extend</td>
+<td>Models, repositories, services, policies, ports, errors of questions and imports</td>
+</tr>
+<tr>
+<td>backend/apps/admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code>, folders <code>controllers dtos guards interceptors services transformer</code></td>
+<td>Extend</td>
+<td><code>controllers/content/</code> for question and import controllers (B15)</td>
+</tr>
+<tr>
+<td>backend/apps/background-worker</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code>; LLD-EPIC-PLT-02 adds <code>processors/</code> and <code>JobConsumer</code></td>
+<td>Extend</td>
+<td>Two handlers registered by message type: import check and import load</td>
+</tr>
+<tr>
+<td>backend/migrations/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Five migrations (question, question_version, question_option, review_step, question_import, missing_question)</td>
+</tr>
+<tr>
+<td>backend/tests/api</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Scenarios of questions and imports added to the content cross-check of EPIC-CNT-01</td>
+</tr>
+<tr>
+<td>frontend/src/features/content</td>
+<td><code>components hooks schemas services types</code> and <code>index.ts</code>; EPIC-CNT-01 adds the lesson screens</td>
+<td>Extend</td>
+<td>Components, hooks and services of CNT-29, CNT-30, CNT-40 (the stories name <code>features/admin-content</code>, point P-2)</td>
+</tr>
+<tr>
+<td>frontend/src/components/shared</td>
+<td>Empty; <code>PictureField</code> is added by EPIC-CNT-01</td>
+<td>Use</td>
+<td><code>PictureField</code> (CNT-01) for the question picture; shared set <code>ConsoleShell</code>, <code>ConfirmDialog</code>, <code>StateMessage</code>, <code>Pill</code> cited, not designed here</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p>Everything in this epic is <strong>domain</strong> (content library). No platform security class is changed. One platform class is missing: a <strong>safe archive reader</strong> (limits on entry count, size, nesting and paths of a zip file), needed by the picture zip; it is written here as <code>PictureZipReader</code> and named in point P-3 for the platform owner to adopt.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes and libraries in their hints. Where this LLD uses another name or folder, the table says why (the structure v0.6 has no library named in the hint).</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class or place in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionService (stories: owns create, open, save, publish, archive)</td>
+<td>QuestionService (create, open, save) and QuestionLifecycleService (send for review, publish, archive)</td>
+<td>Keeps each class under 250 lines; <code>ReviewStepRecorder</code> keeps its story name</td>
+</tr>
+<tr>
+<td>QuestionFilterQuery (story)</td>
+<td>QuestionFilterQuery in <code>libs/content/src/services/</code></td>
+<td>Same name, plus <code>QuestionListPolicy</code> for the allowed names and the page size</td>
+</tr>
+<tr>
+<td>Question reader for the customer quiz (EPIC-CUS-06 says content implements <code>QuestionReaderPort</code>)</td>
+<td><code>PublishedQuestionReader</code> (count, drawable, byVersions, keysFor) in <code>libs/content</code>; adapter written in the assessment library</td>
+<td>Rule B3: content cannot import the assessment library (point P-4)</td>
+</tr>
+<tr>
+<td>Spreadsheet and zip limits (stories: platform)</td>
+<td><code>PlainDataReader</code> (platform) for the spreadsheet; <code>PictureZipReader</code> (new, point P-3) for the zip</td>
+<td>No platform class exists for archives</td>
+</tr>
+<tr>
+<td>Outbox and worker (stories)</td>
+<td>Queue, message envelope and job status of LLD-EPIC-PLT-02, with handlers <code>QuestionImportCheckHandler</code> and <code>QuestionImportLoadHandler</code></td>
+<td>PLT-02 owns the queue; this epic registers two handlers</td>
+</tr>
+<tr>
+<td>QuestionBankPage, QuestionEditorPage, ImportPage (frontend features/admin-content)</td>
+<td>Same page names in <code>features/content</code></td>
+<td>Feature name follows the FRD module (F17)</td>
+</tr>
+<tr>
+<td>Question, option and review records</td>
+<td><code>question</code>, <code>question_version</code>, <code>question_option</code>, <code>review_step</code>, <code>question_import</code>, <code>missing_question</code> tables</td>
+<td>Options are rows of their own so that the options of every version are kept (T5)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-classes-of-this-epic-that-other-epics-use-reuse-register">3.4 Classes of this epic that other epics use (reuse register)</h3>
+<p>Names, folders and methods in this table are stable once the LLD is accepted; a later epic never renames them. Columns: class, folder, methods, how another epic uses it, sub-task.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionRepository</td>
+<td><code>backend/libs/content/src/repositories/question/</code></td>
+<td>listPage, countByFilter, findForTenant, insert, update, setStatus, nextNumber</td>
+<td>Not called by another epic; use PublishedQuestionReader.</td>
+<td>ST-CNT02-001-BE-04</td>
+</tr>
+<tr>
+<td>QuestionFilterQuery</td>
+<td><code>backend/libs/content/src/services/</code></td>
+<td>list, tiles</td>
+<td>Not called by another epic.</td>
+<td>ST-CNT02-001-BE-08</td>
+</tr>
+<tr>
+<td>QuestionOptionRules</td>
+<td><code>backend/libs/content/src/policies/</code></td>
+<td>assertOptions, assertCorrect, assertVehicleType</td>
+<td>Not called by another epic.</td>
+<td>ST-CNT02-002-BE-02</td>
+</tr>
+<tr>
+<td>VehicleTypeListPort</td>
+<td><code>backend/libs/content/src/ports/</code></td>
+<td>allowed</td>
+<td>Implemented over <code>VehicleModelService.types</code> of LLD-EPIC-CNT-03 (ST-CNT03-007-BE-05); only <code>QuestionOptionRules</code> calls it.</td>
+<td>ST-CNT02-002-BE-04</td>
+</tr>
+<tr>
+<td>QuestionTransitions</td>
+<td><code>backend/libs/content/src/policies/</code></td>
+<td>table</td>
+<td>Table of allowed steps for questions; the restore row is switched off (TBD-CNT02-02).</td>
+<td>ST-CNT02-003-BE-02</td>
+</tr>
+<tr>
+<td>PublishedQuestionReader</td>
+<td><code>backend/libs/content/src/services/</code></td>
+<td>count, drawable, byVersions, keysFor</td>
+<td>The assessment library binds its <code>QuestionReaderPort</code> and <code>AwarenessQuestionReaderPort</code> to this class in its own adapter (LLD-EPIC-CUS-06); only the scoring service reads <code>keysFor</code> (the right option).</td>
+<td>ST-CNT02-003-BE-06</td>
+</tr>
+<tr>
+<td>QuestionLanguageCountSource</td>
+<td><code>backend/libs/content/src/services/</code></td>
+<td>countMissing</td>
+<td>Registered with <code>PublishedContentCounter</code> (CNT-01): published questions with no Hindi text.</td>
+<td>ST-CNT02-003-BE-07</td>
+</tr>
+<tr>
+<td>QuestionReadinessSource</td>
+<td><code>backend/libs/content/src/services/</code></td>
+<td>countPublished</td>
+<td>EPIC-TEN-01 readiness reads counts through it (point P-8).</td>
+<td>ST-CNT02-003-BE-08</td>
+</tr>
+<tr>
+<td>QuestionTemplatePartLoader</td>
+<td><code>backend/libs/content/src/services/</code></td>
+<td>part, load</td>
+<td>Registered with <code>ContentImportLoader</code> (CNT-01); the starting-content load of a tenant writes its questions through it.</td>
+<td>ST-CNT02-005-BE-06</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-platform-classes-this-epic-reuses-from-lld-epic-plt-01">3.5 Platform classes this epic reuses (from LLD-EPIC-PLT-01)</h3>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Folder</th>
+<th>Used in slices</th>
+<th>Criteria served here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RouteGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>1, 2, 4, 5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>HolderPolicy</td>
+<td><code>backend/libs/security/src/policies/</code></td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td><code>backend/libs/security/src/decorators/</code></td>
+<td>1, 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td><code>backend/libs/database/src/</code></td>
+<td>3, 4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td><code>backend/libs/database/src/models/</code></td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>AccessDeniedException</td>
+<td><code>backend/libs/security/src/errors/</code></td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td><code>backend/tests/tenancy/</code></td>
+<td>-</td>
+<td>1</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td><code>backend/libs/core/src/pipes/</code></td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>SortFilterWhitelist</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>SearchTerm</td>
+<td><code>backend/libs/database/src/utils/</code></td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td><code>frontend/src/components/shared/OutputEncoder/</code></td>
+<td>6, 7</td>
+<td>3</td>
+</tr>
+<tr>
+<td>FileChecker</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>-</td>
+<td>2</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>ChecksumGuard</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>4</td>
+<td>1</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy</td>
+<td><code>backend/libs/core/src/policies/</code></td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td><code>backend/libs/core/src/interceptors/</code></td>
+<td>2, 3, 5</td>
+<td>2</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td><code>backend/libs/database/src/services/</code></td>
+<td>2, 3, 4, 5</td>
+<td>2</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>1, 4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td><code>backend/libs/security/src/policies/</code></td>
+<td>1, 4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td><code>backend/libs/core/src/filters/</code></td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>2, 3, 4, 5</td>
+<td>4</td>
+</tr>
+<tr>
+<td>AuditChainVerifier</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-classes-and-layers">4.1 Back-end classes and layers</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps&quot;]
+    ADM[&quot;admin-api: QuestionController, QuestionWriteController, QuestionStatusController, QuestionImportController, QuestionImportLoadController&quot;]
+    WRK[&quot;background-worker: QuestionImportCheckHandler, QuestionImportLoadHandler&quot;]
+  end
+  subgraph DOM[&quot;domain: libs/content&quot;]
+    QS[&quot;QuestionFilterQuery, QuestionService, QuestionLifecycleService, PublishedQuestionReader&quot;]
+    RL[&quot;QuestionOptionRules, QuestionNumberService, QuestionTransitions, ReviewStepRecorder, QuestionListPolicy&quot;]
+    IM[&quot;QuestionImportService, QuestionImportChecker, ImportRowReader, PictureZipReader, ImportReportBuilder, ImportTemplateService, QuestionImportLoader, RepeatChoicePolicy, MissingQuestionWriter&quot;]
+    CNT1[&quot;from EPIC-CNT-01: ContentVersionService, HindiRulePolicy, PublishPolicy, StoredFileLinkChecker, ContentFileService, TemplatePartLoader, PublishedContentCounter&quot;]
+    RP[&quot;repositories: question, question-version, question-option, review-step, question-import, missing-question, topic&quot;]
+  end
+  subgraph TECH[&quot;technical (PLT-01, PLT-02)&quot;]
+    PL[&quot;PlainDataReader, FileStore, ChecksumGuard, TransactionHelper, AuditWriter&quot;]
+    JB[&quot;QueuePort, JobStatusService, JobConsumer&quot;]
+  end
+  ADM --&gt; QS
+  ADM --&gt; IM
+  WRK --&gt; IM
+  QS --&gt; RL
+  QS --&gt; CNT1
+  IM --&gt; CNT1
+  QS --&gt; RP
+  IM --&gt; RP
+  IM --&gt; PL
+  IM --&gt; JB
+  QS --&gt; PL
+</pre>
+<p>An arrow means "calls". The platform guards, pipe, filter and interceptors are applied globally (LLD-EPIC-PLT-01) and <code>TenantOpenGuard</code> refuses a suspended tenant before any controller (LLD-EPIC-PLT-02); neither is shown again. <code>PublishedQuestionReader</code> has no caller inside content: the assessment library calls it through its own adapter (point P-4).</p>
+<h3 id="42-status-life">4.2 Status life</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Draft: QuestionService.create or import load
+  Draft --&gt; Draft: QuestionService.save (new version)
+  Draft --&gt; InReview: ReviewStepRecorder.send (approver named)
+  InReview --&gt; Draft: returned for changes
+  InReview --&gt; Published: QuestionLifecycleService.publish (named approver)
+  Published --&gt; Draft: save of a published question (new version, published one stays)
+  Published --&gt; Archived: QuestionLifecycleService.archive
+  Draft --&gt; Archived: archive
+  Archived --&gt; [*]
+</pre>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Received: QuestionImportService.startCheck
+  Received --&gt; Checking: QuestionImportCheckHandler
+  Checking --&gt; Checked: report written (no error)
+  Checking --&gt; Failed: error rows or unreadable file
+  Checked --&gt; Loading: QuestionImportLoader.load
+  Loading --&gt; Loaded: all rows written
+  Loading --&gt; Failed: one write failed, all undone
+  Loaded --&gt; [*]
+  Failed --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>Only the <code>content</code> feature is touched. <code>frontend/src/features/content/</code> gets <code>components/</code> (<code>QuestionBankPage</code>, <code>QuestionCountTiles</code>, <code>QuestionFilterBar</code>, <code>QuestionTable</code>, <code>ArchiveQuestionDialog</code>, <code>QuestionEditorRoute</code>, <code>QuestionEditorPage</code>, <code>QuestionTextCard</code>, <code>AnswerOptionsCard</code>, <code>ImportPage</code>, <code>ImportFileStep</code>, <code>ImportReportStep</code>, <code>RepeatChoiceCard</code>, <code>ImportLoadStep</code>), <code>hooks/</code>, <code>services/</code>, <code>schemas/</code>, <code>types/</code> and the <code>index.ts</code> door (F6, F7). <code>PictureField</code>, <code>useFileUpload</code>, <code>FileUploadService</code>, <code>useIdempotentAction</code> come from EPIC-CNT-01; the shared console set (<code>ConsoleShell</code>, <code>ConfirmDialog</code>, <code>StateMessage</code>, <code>Pill</code>) is cited. Pages in <code>src/app/(console)/content/questions/</code> are thin wrappers (F1); addresses are written once in <code>src/constants/addressMap.ts</code> (F18): <code>/content/questions</code>, <code>/content/questions/new</code>, <code>/content/questions/[questionId]</code>, <code>/content/import</code>. Question text is data, not interface text.</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet. <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> and a row-level policy added by <code>TenantPolicyBuilder.apply</code> (LLD-EPIC-PLT-01) in the migration that creates it.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>question</td>
+<td>libs/content</td>
+<td>id, tenant_id, number, status (draft, inReview, published, archived), current_version, published_version, approver_id, source (typed, imported), created_at</td>
+<td>Unique on tenant and number; archived keeps every version</td>
+<td>30-03, 30-08</td>
+</tr>
+<tr>
+<td>question_version</td>
+<td>libs/content</td>
+<td>id, tenant_id, question_id, version, text_en, text_hi, topic, vehicle_type, picture_file_id, reason_en, reason_hi, reading_note, correct_option, saved_by, saved_at</td>
+<td>Append only (T5); correct_option is 1 to 3</td>
+<td>30-04, 30-05</td>
+</tr>
+<tr>
+<td>question_option</td>
+<td>libs/content</td>
+<td>id, tenant_id, question_version_id, position, text_en, text_hi</td>
+<td>Three options per version; unique on version and position</td>
+<td>30-04</td>
+</tr>
+<tr>
+<td>review_step</td>
+<td>libs/content</td>
+<td>id, tenant_id, question_id, step (sent, returned, approved, published, archived), actor_id, at</td>
+<td>Append only; the late mark reads it (48 hours in review)</td>
+<td>29-06, 30-02</td>
+</tr>
+<tr>
+<td>question_import</td>
+<td>libs/content</td>
+<td>id, tenant_id, spreadsheet_file_id, zip_file_id, state (received, checking, checked, loading, loaded, failed), report, counts, repeat_choice, created_by</td>
+<td>One row per import; state changes by <code>JobStatusService</code></td>
+<td>40-02, 40-09</td>
+</tr>
+<tr>
+<td>missing_question</td>
+<td>libs/content</td>
+<td>id, tenant_id, number, import_id</td>
+<td>A number kept free by the file so the numbers stay as sent (story 5)</td>
+<td>40-08</td>
+</tr>
+<tr>
+<td>stored_file / audit_entry</td>
+<td>libs/infrastructure, libs/audit (PLT-01)</td>
+<td>see LLD-EPIC-PLT-01 section 5</td>
+<td>Files read through <code>FileStore</code>; every step written by <code>AuditWriter.record</code></td>
+<td>30-06, 30-09</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>question, question_version, question_option, review_step</td>
+<td>none</td>
+</tr>
+<tr>
+<td>002</td>
+<td>question, question_version, question_option, stored_file</td>
+<td>question, question_version, question_option, audit_entry</td>
+</tr>
+<tr>
+<td>003</td>
+<td>question, question_version, review_step</td>
+<td>question, review_step, audit_entry</td>
+</tr>
+<tr>
+<td>004</td>
+<td>question_import, stored_file</td>
+<td>question_import, audit_entry</td>
+</tr>
+<tr>
+<td>005</td>
+<td>question_import</td>
+<td>question, question_version, question_option, missing_question, question_import, audit_entry</td>
+</tr>
+<tr>
+<td>006, 007, 008</td>
+<td>none (screens use the contracts only)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>A <strong>slice</strong> is one story with its classes (back end) or one screen with its states (front end, phase 2). 8 slices, 92 files (sub-tasks), 92 classes. Sub-task kinds: <strong>BE</strong> back-end code (63), <strong>FE</strong> front-end code (29), <strong>IN</strong> infrastructure, rule and document items (0). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines. Admin screens are phase 2; the back-end slices are phase 1.</p>
+<h3 id="slice-1-question-bank-list-counts-combined-filters-late-reviews-us-cnt02-001">Slice 1: Question bank list: counts, combined filters, late reviews (US-CNT02-001)</h3>
+<p>Story: Platform lists the quiz questions with counts and combined filters. Size: High. phase 1. Criteria served: 29-01, 29-02, 29-03, 29-04, 29-07, 30-03, 30-04, 30-05 (AC-SEC-CNT02-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-001-BE-01</td>
+<td><code>backend/libs/content/src/models/question.model.ts</code></td>
+<td>QuestionModel: tableName, relationMappings</td>
+<td>29-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-02</td>
+<td><code>backend/libs/content/src/models/question-version.model.ts</code></td>
+<td>QuestionVersionModel: tableName, relationMappings</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-03</td>
+<td><code>backend/libs/content/src/models/question-option.model.ts</code></td>
+<td>QuestionOptionModel: tableName, relationMappings</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-04</td>
+<td><code>backend/libs/content/src/repositories/question/{contract,database,index}.ts</code></td>
+<td>QuestionRepository: listPage, countByFilter, findForTenant, insert, update, setStatus, nextNumber</td>
+<td>29-02, 30-03</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-05</td>
+<td><code>backend/libs/content/src/repositories/question-version/{contract,database,index}.ts</code></td>
+<td>QuestionVersionRepository: insert, listFor, find, markPublished, countMissingHindi</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-06</td>
+<td><code>backend/libs/content/src/repositories/question-option/{contract,database,index}.ts</code></td>
+<td>QuestionOptionRepository: insertAll, listFor</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-07</td>
+<td><code>backend/libs/content/src/repositories/topic/{contract,database,index}.ts</code></td>
+<td>TopicRepository: listForTenant</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-08</td>
+<td><code>backend/libs/content/src/services/question-filter.query.ts</code></td>
+<td>QuestionFilterQuery: list, tiles</td>
+<td>29-03</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-09</td>
+<td><code>backend/libs/content/src/policies/question-list.policy.ts</code></td>
+<td>QuestionListPolicy: assertSort, assertFilter, assertPage</td>
+<td>29-03, 29-07</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-10</td>
+<td><code>backend/apps/admin-api/src/controllers/content/question.controller.ts</code></td>
+<td>QuestionController: list</td>
+<td>29-01</td>
+<td>API-CNT-12</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-11</td>
+<td><code>backend/apps/admin-api/src/dtos/content/list-questions-query.dto.ts</code></td>
+<td>ListQuestionsQueryDto: (limit, cursor, search, status, topic, picture, vehicleType, language, sort)</td>
+<td>29-03, 29-07</td>
+<td>API-CNT-12</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-12</td>
+<td><code>backend/apps/admin-api/src/transformer/question.transformer.ts</code></td>
+<td>QuestionTransformer: toListItem, toDetail, toTiles</td>
+<td>29-04, 30-05</td>
+<td>API-CNT-12</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-13</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_question.ts</code></td>
+<td>CreateQuestionMigration: up, down</td>
+<td>29-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-14</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_question_version.ts</code></td>
+<td>CreateQuestionVersionMigration: up, down</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-001-BE-15</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_question_option.ts</code></td>
+<td>CreateQuestionOptionMigration: up, down</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionController.list</td>
+<td>1 Route carries <code>RequirePermission.forRoute('content.manage')</code>; <code>RouteGuard.canActivate</code> refuses any other role and logs the refusal (<strong>role check</strong>); <code>TenantOpenGuard</code> has refused a suspended tenant. 2 <code>RateLimitGuard</code> limits requests. 3 QuestionListPolicy checks the query. 4 QuestionFilterQuery.list. 5 Answer with QuestionTransformer.toListItem.</td>
+<td>RouteGuard.canActivate, RateLimitGuard.canActivate, QuestionListPolicy.assertPage, QuestionFilterQuery.list, ResponseMapper.map</td>
+</tr>
+<tr>
+<td>QuestionListPolicy.assertSort / assertFilter</td>
+<td>SortFilterWhitelist checks the names: sort number, status, updatedAt; filter status, topic, picture, vehicleType, language, late (<strong>list of allowed names</strong>). RequestLimitsPolicy.assertWithin refuses a page size over 100 (<strong>limit</strong>). <span class="blue">The filter <code>language=hindiMissing</code> is on the list (TBD-CNT02-03).</span></td>
+<td>SortFilterWhitelist.assertSort, SortFilterWhitelist.assertFilter, RequestLimitsPolicy.assertWithin</td>
+</tr>
+<tr>
+<td>QuestionFilterQuery.list</td>
+<td>1 SearchTerm.toLikePattern for the search words (<strong>plain text</strong>). 2 QuestionRepository.listPage builds one query with bound values and the tenant condition (<strong>no built query</strong>). 3 QuestionFilterQuery.tiles counts the totals (all, published, drafts, in review, archived, missing Hindi, late) from the same filter base. 4 A question in review for more than 48 hours (from the review_step time, slice 3) is marked late. 5 Return one page and the cursor.</td>
+<td>SearchTerm.toLikePattern, QuestionRepository.listPage, QuestionRepository.countByFilter</td>
+</tr>
+<tr>
+<td>QuestionRepository.listPage</td>
+<td>Every query starts from BaseModel.forTenant and the row-level security of the session (<strong>no data of another tenant</strong>).</td>
+<td>BaseModel.forTenant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-question-add-open-and-save-with-options-correct-answer-and-picture-us-cnt02-002">Slice 2: Question: add, open and save with options, correct answer and picture (US-CNT02-002)</h3>
+<p>Story: Platform adds, opens and saves a question with its options. Size: High. phase 1. Criteria served: 30-01, 30-04, 30-06, 30-08, X-02 (AC-SEC-CNT02-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-002-BE-01</td>
+<td><code>backend/libs/content/src/services/question.service.ts</code></td>
+<td>QuestionService: create, open, save</td>
+<td>30-06, 30-08, X-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-02</td>
+<td><code>backend/libs/content/src/policies/question-option-rules.policy.ts</code></td>
+<td>QuestionOptionRules: assertOptions, assertCorrect, assertVehicleType</td>
+<td>30-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-03</td>
+<td><code>backend/libs/content/src/services/question-number.service.ts</code></td>
+<td>QuestionNumberService: assignNext, assertFree</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-04</td>
+<td><code>backend/libs/content/src/ports/vehicle-type-list.port.ts</code></td>
+<td>VehicleTypeListPort: allowed</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-05</td>
+<td><code>backend/libs/content/src/ports/vehicle-type-list.fakes.ts</code></td>
+<td>DefaultVehicleTypeList: allowed</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-06</td>
+<td><code>backend/libs/content/src/errors/duplicate-question-number.exception.ts</code></td>
+<td>DuplicateQuestionNumberException: (409)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-07</td>
+<td><code>backend/libs/content/src/errors/answer-out-of-range.exception.ts</code></td>
+<td>AnswerOutOfRangeException: (422, names the field)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-08</td>
+<td><code>backend/libs/content/src/errors/duplicate-option.exception.ts</code></td>
+<td>DuplicateOptionException: (422, names the language)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-09</td>
+<td><code>backend/apps/admin-api/src/controllers/content/question-write.controller.ts</code></td>
+<td>QuestionWriteController: create, open, save</td>
+<td>30-01</td>
+<td>API-CNT-13, API-CNT-14, API-CNT-15</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-10</td>
+<td><code>backend/apps/admin-api/src/dtos/content/create-question.dto.ts</code></td>
+<td>CreateQuestionDto: (text, options, correctOption, topic, vehicleType, picture, reason, note)</td>
+<td>30-04</td>
+<td>API-CNT-13, API-CNT-14, API-CNT-15</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-002-BE-11</td>
+<td><code>backend/apps/admin-api/src/dtos/content/update-question.dto.ts</code></td>
+<td>UpdateQuestionDto: (baseVersion, fields, status, approverId)</td>
+<td>30-04</td>
+<td>API-CNT-13, API-CNT-14, API-CNT-15</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionWriteController.create / save</td>
+<td>1 Role check (<strong>role check</strong>). 2 StrictValidationPipe refuses a text too long, an option out of 1 to 3 for the correct one, a vehicle type not on the list (<strong>field named in the answer</strong>). 3 Idempotency-Key required. 4 Errors go to StandardErrorFilter (<strong>no stack, path or library name</strong>).</td>
+<td>RouteGuard.canActivate, StrictValidationPipe.transform, IdempotencyInterceptor.intercept, StandardErrorFilter.catch</td>
+</tr>
+<tr>
+<td>QuestionService.create</td>
+<td>1 QuestionOptionRules.assertOptions: no option empty, no two options equal in one language, the correct option 1 to 3. 2 QuestionNumberService.assignNext (or assertFree for a number the owner types). 3 StoredFileLinkChecker.assertOwnedAccepted for the picture (CNT-01). 4 In TransactionHelper.run: QuestionRepository.insert (Draft), QuestionVersionRepository.insert, QuestionOptionRepository.insertAll, AuditWriter.record.</td>
+<td>QuestionOptionRules.assertOptions, QuestionNumberService.assignNext, StoredFileLinkChecker.assertOwnedAccepted, TransactionHelper.run, AuditWriter.record</td>
+</tr>
+<tr>
+<td>QuestionService.save</td>
+<td>1 QuestionRepository.findForTenant (<strong>tenant filter</strong>). 2 ContentVersionService.assertBase refuses an older base version (409). 3 Same option rules as create. 4 When the status goes to inReview, ReviewStepRecorder.send (slice 3); when it goes to published, QuestionLifecycleService. 5 In one TransactionHelper.run write the question, a new version with its options and the audit entry (<strong>all or nothing</strong>). A save of a Published question writes a new Draft version and leaves the published one in place.</td>
+<td>QuestionRepository.findForTenant, ContentVersionService.assertBase, QuestionOptionRules.assertOptions, StoredFileLinkChecker.assertOwnedAccepted, TransactionHelper.run, AuditWriter.record</td>
+</tr>
+<tr>
+<td>QuestionService.open</td>
+<td>1 Find the question of the tenant (ContentNotFoundException for another tenant's id). 2 Read the current version, its options, the version list and the review steps. 3 AuditChainVerifier.verifyOnRead checks the history of the question (<strong>a changed past entry is detected</strong>). 4 The editor answer includes the correct option; the customer side never does.</td>
+<td>QuestionRepository.findForTenant, QuestionVersionRepository.listFor, AuditChainVerifier.verifyOnRead</td>
+</tr>
+<tr>
+<td>QuestionOptionRules.assertVehicleType</td>
+<td>VehicleTypeListPort.allowed(tenant) gives the list of vehicle types; any other value is refused. <span class="blue">Option count is one setting (three), point P-1.</span></td>
+<td>VehicleTypeListPort.allowed</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant FE as Question editor (CNT-30)
+  participant C as QuestionWriteController
+  participant S as QuestionService
+  participant O as QuestionOptionRules
+  participant V as ContentVersionService
+  participant T as TransactionHelper
+  participant R as Repositories
+  participant A as AuditWriter
+  FE-&gt;&gt;C: PATCH question with baseVersion and Idempotency-Key
+  C-&gt;&gt;S: save(questionId, changes)
+  S-&gt;&gt;R: findForTenant
+  S-&gt;&gt;V: assertBase
+  S-&gt;&gt;O: assertOptions
+  S-&gt;&gt;T: run(write question, new version, options, audit entry)
+  T-&gt;&gt;R: update and insert
+  T-&gt;&gt;A: record
+  T--&gt;&gt;S: commit
+  S--&gt;&gt;C: question with new version
+  C--&gt;&gt;FE: 200 standard envelope
+</pre>
+<h3 id="slice-3-question-send-for-review-publish-and-archive-with-the-named-approver-us-cnt02-003">Slice 3: Question: send for review, publish and archive with the named approver (US-CNT02-003)</h3>
+<p>Story: Platform reviews, publishes and archives a question. Size: High. phase 1. Criteria served: 29-05, 29-06, 30-02, 30-07, 30-09 (AC-SEC-CNT02-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-003-BE-01</td>
+<td><code>backend/libs/content/src/services/question-lifecycle.service.ts</code></td>
+<td>QuestionLifecycleService: publish, archive</td>
+<td>29-06, 30-09</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-02</td>
+<td><code>backend/libs/content/src/policies/question-transitions.policy.ts</code></td>
+<td>QuestionTransitions: table</td>
+<td>29-05</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-03</td>
+<td><code>backend/libs/content/src/services/review-step-recorder.service.ts</code></td>
+<td>ReviewStepRecorder: send, record, assertNamedApprover, assertReviewed, lateSince</td>
+<td>30-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-04</td>
+<td><code>backend/libs/content/src/models/review-step.model.ts</code></td>
+<td>ReviewStepModel: tableName</td>
+<td>29-06</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-05</td>
+<td><code>backend/libs/content/src/repositories/review-step/{contract,database,index}.ts</code></td>
+<td>ReviewStepRepository: insert, listFor, latestFor, sentBefore</td>
+<td>29-06</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-06</td>
+<td><code>backend/libs/content/src/services/published-question-reader.service.ts</code></td>
+<td>PublishedQuestionReader: count, drawable, byVersions, keysFor</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-07</td>
+<td><code>backend/libs/content/src/services/question-language-count.service.ts</code></td>
+<td>QuestionLanguageCountSource: countMissing</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-08</td>
+<td><code>backend/libs/content/src/services/question-readiness.service.ts</code></td>
+<td>QuestionReadinessSource: countPublished</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-09</td>
+<td><code>backend/libs/content/src/errors/not-named-approver.exception.ts</code></td>
+<td>NotNamedApproverException: (403)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-10</td>
+<td><code>backend/libs/content/src/errors/review-missing.exception.ts</code></td>
+<td>ReviewMissingException: (422)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-11</td>
+<td><code>backend/apps/admin-api/src/controllers/content/question-status.controller.ts</code></td>
+<td>QuestionStatusController: publish, archive</td>
+<td>30-07</td>
+<td>API-CNT-16, API-CNT-17</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-12</td>
+<td><code>backend/apps/admin-api/src/dtos/content/publish-question.dto.ts</code></td>
+<td>PublishQuestionDto: (baseVersion)</td>
+<td>-</td>
+<td>API-CNT-16, API-CNT-17</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-003-BE-13</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_review_step.ts</code></td>
+<td>CreateReviewStepMigration: up, down</td>
+<td>29-06</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionStatusController.publish / archive</td>
+<td>1 Role check (<strong>role check</strong>). 2 IdempotencyInterceptor (<strong>a repeat has no second effect</strong>). 3 Call QuestionLifecycleService.</td>
+<td>RequirePermission.forRoute, IdempotencyInterceptor.intercept, QuestionLifecycleService.publish</td>
+</tr>
+<tr>
+<td>QuestionLifecycleService.publish</td>
+<td>1 Read the question (QuestionRepository.findForTenant). 2 PublishPolicy.assertMayPublish (CNT-01). 3 ReviewStepRecorder.assertNamedApprover (<strong>only the named approver</strong>). 4 StatusTransitionPolicy.assertAllowed(QuestionTransitions.table). 5 HindiRulePolicy.assertReadyToPublish; for an imported question ReviewStepRecorder.assertReviewed (point P-9). 6 In TransactionHelper.run: set Published, QuestionVersionRepository.markPublished, ReviewStepRecorder.record, AuditWriter.record.</td>
+<td>PublishPolicy.assertMayPublish, ReviewStepRecorder.assertNamedApprover, StatusTransitionPolicy.assertAllowed, HindiRulePolicy.assertReadyToPublish, TransactionHelper.run, AuditWriter.record</td>
+</tr>
+<tr>
+<td>QuestionLifecycleService.archive</td>
+<td>StatusTransitionPolicy.assertAllowed (archive of an archived question is refused); set Archived, keep every version, write the review step and the audit entry in one transaction. Restore: <span class="blue">no operation (TBD-CNT02-02)</span>.</td>
+<td>StatusTransitionPolicy.assertAllowed, TransactionHelper.run, AuditWriter.record</td>
+</tr>
+<tr>
+<td>ReviewStepRecorder.assertNamedApprover</td>
+<td>Compare the caller with <code>approver_id</code> of the question using HolderPolicy.assertHolder; on refusal AuditWriter.recordRefusal and AccessDeniedException.</td>
+<td>HolderPolicy.assertHolder, AuditWriter.recordRefusal, AccessDeniedException</td>
+</tr>
+<tr>
+<td>ReviewStepRecorder.lateSince</td>
+<td>Read the time of the last <code>sent</code> step; QuestionFilterQuery marks late when it is older than 48 hours (set in <code>StorageConfig</code>-style setting, not in code).</td>
+<td>ReviewStepRepository.sentBefore</td>
+</tr>
+<tr>
+<td>PublishedQuestionReader.drawable</td>
+<td>Return the ids of published questions of the tenant for the allowed vehicle types (never the right option); <code>keysFor(versions)</code> returns the right option of each version for the scoring service only; <code>byVersions</code> returns text and options without the key; <code>count</code> counts the drawable ones.</td>
+<td>QuestionRepository.listPage, QuestionVersionRepository.find, TenantContext.requireTenant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-import-template-download-and-check-of-a-spreadsheet-and-an-optional-zip-us-cnt02-004">Slice 4: Import: template download and check of a spreadsheet and an optional zip (US-CNT02-004)</h3>
+<p>Story: Platform gives the import template and checks a question file. Size: High. phase 1. Criteria served: 40-01, 40-02, 40-03, 40-04, 40-05, 40-06, 40-10 (AC-SEC-CNT02-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-004-BE-01</td>
+<td><code>backend/libs/content/src/services/question-import.service.ts</code></td>
+<td>QuestionImportService: startCheck, report</td>
+<td>40-03, 40-10</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-02</td>
+<td><code>backend/libs/content/src/services/question-import-checker.service.ts</code></td>
+<td>QuestionImportChecker: check</td>
+<td>40-06</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-03</td>
+<td><code>backend/libs/content/src/services/import-row-reader.service.ts</code></td>
+<td>ImportRowReader: rows</td>
+<td>40-04</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-04</td>
+<td><code>backend/libs/content/src/services/picture-zip-reader.service.ts</code></td>
+<td>PictureZipReader: open, assertSafe, readEntry</td>
+<td>40-05</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-05</td>
+<td><code>backend/libs/content/src/services/import-report.builder.ts</code></td>
+<td>ImportReportBuilder: add, build</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-06</td>
+<td><code>backend/libs/content/src/services/import-template.service.ts</code></td>
+<td>ImportTemplateService: build, columns</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-07</td>
+<td><code>backend/libs/content/src/models/question-import.model.ts</code></td>
+<td>QuestionImportModel: tableName</td>
+<td>40-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-08</td>
+<td><code>backend/libs/content/src/repositories/question-import/{contract,database,index}.ts</code></td>
+<td>QuestionImportRepository: insert, findForTenant, save, setState</td>
+<td>40-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-09</td>
+<td><code>backend/apps/background-worker/src/processors/question-import-check.handler.ts</code></td>
+<td>QuestionImportCheckHandler: handle</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-10</td>
+<td><code>backend/apps/admin-api/src/controllers/content/question-import.controller.ts</code></td>
+<td>QuestionImportController: startCheck, report, template</td>
+<td>40-01</td>
+<td>API-CNT-30, API-CNT-31, API-CNT-33</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-11</td>
+<td><code>backend/apps/admin-api/src/dtos/content/start-import.dto.ts</code></td>
+<td>StartImportDto: (fileId, zipFileId)</td>
+<td>40-03</td>
+<td>API-CNT-30, API-CNT-31, API-CNT-33</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-12</td>
+<td><code>backend/apps/admin-api/src/transformer/import-report.transformer.ts</code></td>
+<td>ImportReportTransformer: toReport</td>
+<td>-</td>
+<td>API-CNT-30, API-CNT-31, API-CNT-33</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-004-BE-13</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_question_import.ts</code></td>
+<td>CreateQuestionImportMigration: up, down</td>
+<td>40-02</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionImportController.startCheck</td>
+<td>1 Role check (<strong>role check</strong>; the same for report and template). 2 RateLimitGuard and RequestLimitsPolicy (<strong>limit</strong>). 3 QuestionImportService.startCheck. 4 Answer 202 with the import id.</td>
+<td>RouteGuard.canActivate, RateLimitGuard.canActivate, QuestionImportService.startCheck</td>
+</tr>
+<tr>
+<td>QuestionImportService.startCheck</td>
+<td>1 StoredFileLinkChecker.assertOwnedAccepted for the spreadsheet (purpose spreadsheet) and the optional zip (purpose picture zip): a file of another tenant gives ContentNotFoundException; type, size and damage were checked by <code>ContentFileService.completeUpload</code> (<strong>refused before anything is saved</strong>). 2 RequestLimitsPolicy.assertWithin on the file size. 3 QuestionImportRepository.insert (Received). 4 In TransactionHelper.run: AuditWriter.record the start and QueuePort send of a MessageEnvelope.wrap message <code>question-import.check</code>; JobStatusService.start. 5 A second send with the same Idempotency-Key returns the first import.</td>
+<td>StoredFileLinkChecker.assertOwnedAccepted, RequestLimitsPolicy.assertWithin, QuestionImportRepository.insert, TransactionHelper.run, AuditWriter.record, QueuePort.send, JobStatusService.start</td>
+</tr>
+<tr>
+<td>QuestionImportCheckHandler.handle</td>
+<td>Registered with JobConsumer by message type <code>question-import.check</code>; MessageDedupe.claim drops a repeat; set state Checking; call QuestionImportChecker.check inside TenantContext.run(tenant of the message); on an unreadable file set Failed with the reason.</td>
+<td>MessageDedupe.claim, TenantContext.run, QuestionImportChecker.check, QuestionImportRepository.setState</td>
+</tr>
+<tr>
+<td>QuestionImportChecker.check</td>
+<td>1 FileStore.get for the spreadsheet and the zip; ChecksumGuard.verify refuses a changed file (<strong>checksum</strong>). 2 PictureZipReader.open and assertSafe when a zip exists. 3 ImportRowReader.rows reads each row with every cell as text. 4 For each row: QuestionOptionRules.assertOptions, number free (QuestionNumberService.assertFree) and a picture name found in the zip; each finding goes to ImportReportBuilder.add as error or warning (<span class="blue">point P-7</span>). 5 Save the report and set Checked (no error) or Failed (any error).</td>
+<td>FileStore.get, ChecksumGuard.verify, PictureZipReader.assertSafe, ImportRowReader.rows, QuestionOptionRules.assertOptions, ImportReportBuilder.add</td>
+</tr>
+<tr>
+<td>ImportRowReader.rows</td>
+<td>PlainDataReader.parse reads the spreadsheet; a cell that starts with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code> is kept as plain text, never evaluated; rows are read in batches of 200.</td>
+<td>PlainDataReader.parse</td>
+</tr>
+<tr>
+<td>PictureZipReader.assertSafe</td>
+<td><span class="blue">New class (point P-3).</span> Before reading any entry: refuse a path with <code>..</code> or an absolute path (outside the intake area), more entries than the limit, an entry larger than the limit or a total above the limit, and any entry that is itself a zip. Limits come from <code>StorageConfig</code> (CNT-01). Nothing is written to disk by the reader.</td>
+<td>none</td>
+</tr>
+<tr>
+<td>ImportTemplateService.build</td>
+<td>Build the template with the column titles, a sample row and the notes, as a spreadsheet file kept as a plain stored file; served through API-CNT-33 with <code>Cache-Control: no-store</code>.</td>
+<td>FileStore.get</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant FE as Import page (CNT-40)
+  participant C as QuestionImportController
+  participant S as QuestionImportService
+  participant Q as QueuePort and JobStatusService
+  participant H as QuestionImportCheckHandler
+  participant K as QuestionImportChecker
+  FE-&gt;&gt;C: POST imports with fileId and zipFileId
+  C-&gt;&gt;S: startCheck
+  S-&gt;&gt;Q: send question-import.check, start job
+  S--&gt;&gt;FE: 202 importId
+  Q-&gt;&gt;H: message
+  H-&gt;&gt;K: check
+  K--&gt;&gt;H: report (errors and warnings)
+  FE-&gt;&gt;C: GET imports/{id}
+  C--&gt;&gt;FE: state and report
+</pre>
+<h3 id="slice-5-import-load-a-checked-file-as-drafts-all-or-nothing-us-cnt02-005">Slice 5: Import: load a checked file as drafts, all or nothing (US-CNT02-005)</h3>
+<p>Story: Platform loads a checked question file as drafts. Size: High. phase 1. Criteria served: 40-07, 40-08, 40-09, X-01 (AC-SEC-CNT02-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-005-BE-01</td>
+<td><code>backend/libs/content/src/services/question-import-loader.service.ts</code></td>
+<td>QuestionImportLoader: load, writeAll, finish</td>
+<td>40-08, 40-09</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-02</td>
+<td><code>backend/libs/content/src/policies/repeat-choice.policy.ts</code></td>
+<td>RepeatChoicePolicy: apply</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-03</td>
+<td><code>backend/libs/content/src/services/missing-question.writer.ts</code></td>
+<td>MissingQuestionWriter: write</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-04</td>
+<td><code>backend/libs/content/src/models/missing-question.model.ts</code></td>
+<td>MissingQuestionModel: tableName</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-05</td>
+<td><code>backend/libs/content/src/repositories/missing-question/{contract,database,index}.ts</code></td>
+<td>MissingQuestionRepository: insertAll, listFor</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-06</td>
+<td><code>backend/libs/content/src/services/question-template-part-loader.service.ts</code></td>
+<td>QuestionTemplatePartLoader: part, load</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-07</td>
+<td><code>backend/apps/background-worker/src/processors/question-import-load.handler.ts</code></td>
+<td>QuestionImportLoadHandler: handle</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-08</td>
+<td><code>backend/apps/admin-api/src/controllers/content/question-import-load.controller.ts</code></td>
+<td>QuestionImportLoadController: load</td>
+<td>40-07</td>
+<td>API-CNT-32</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-09</td>
+<td><code>backend/apps/admin-api/src/dtos/content/load-import.dto.ts</code></td>
+<td>LoadImportDto: (repeatChoice)</td>
+<td>-</td>
+<td>API-CNT-32</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-10</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_missing_question.ts</code></td>
+<td>CreateMissingQuestionMigration: up, down</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-005-BE-11</td>
+<td><code>backend/tests/api/question-cross-check.spec.ts</code></td>
+<td>QuestionCrossCheckScenarios: register</td>
+<td>X-01</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionImportLoadController.load</td>
+<td>1 Role check (<strong>role check</strong>). 2 IdempotencyInterceptor (<strong>a load sent twice has no second effect</strong>). 3 QuestionImportLoader.load starts the job and answers 202.</td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, QuestionImportLoader.load</td>
+</tr>
+<tr>
+<td>QuestionImportLoader.load</td>
+<td>1 QuestionImportRepository.findForTenant (<strong>other tenant: not found</strong>). 2 State must be Checked with no error, else refuse (409). 3 Set Loading and send <code>question-import.load</code> through QueuePort; the handler calls writeAll.</td>
+<td>QuestionImportRepository.findForTenant, QueuePort.send, JobStatusService.start</td>
+</tr>
+<tr>
+<td>QuestionImportLoader.writeAll</td>
+<td>1 In one TransactionHelper.run: for each row QuestionRepository.insert as Draft with the number kept (source imported), a version and its options; MissingQuestionWriter.write the numbers that the file leaves free; RepeatChoicePolicy.apply handles a number sent twice (keep the first, skip, or replace as the owner chose). 2 Any failed write undoes <strong>every</strong> earlier write and the import is set Failed.</td>
+<td>TransactionHelper.run, QuestionRepository.insert, QuestionVersionRepository.insert, QuestionOptionRepository.insertAll, MissingQuestionWriter.write, RepeatChoicePolicy.apply</td>
+</tr>
+<tr>
+<td>QuestionImportLoader.finish</td>
+<td>Write the audit entry with who, when, file name, counts and result (loaded or refused) with AuditWriter.record, and set the final state with JobStatusService.</td>
+<td>AuditWriter.record, JobStatusService.read</td>
+</tr>
+<tr>
+<td>QuestionTemplatePartLoader.load</td>
+<td>Implements <code>TemplatePartLoader</code> of CNT-01: reads the question rows of the starting content and calls QuestionImportLoader.writeAll inside the caller's transaction.</td>
+<td>QuestionImportLoader.writeAll</td>
+</tr>
+<tr>
+<td>QuestionCrossCheckScenarios.register</td>
+<td>Registers the question and import operations (API-CNT-12 to 17, 30 to 33) with <code>ContentCrossCheck.forEachOwnerOperation</code>: suspended tenant refused by <code>TenantOpenGuard</code>, another tenant's id gives nothing, a second save writes a version.</td>
+<td>TenantOpenGuard.canActivate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-question-bank-screen-cnt-29-phase-2-us-cnt02-006">Slice 6: Question bank screen (CNT-29) (phase 2) (US-CNT02-006)</h3>
+<p>Story: Content Owner browses and filters the question bank. Size: Medium. phase 2. Criteria served: none (no security criterion on the story) (AC-SEC-CNT02-nn).</p>
+<p>Screens and states: CNT-29 main; CNT-29 no questions yet; CNT-29 no match for the filters; CNT-29 archived questions.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-006-FE-01</td>
+<td><code>frontend/src/app/(console)/content/questions/page.tsx</code></td>
+<td>route /content/questions: (renders QuestionBankPage)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-02</td>
+<td><code>frontend/src/features/content/components/QuestionBankPage/QuestionBankPage.tsx</code></td>
+<td>QuestionBankPage: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-03</td>
+<td><code>frontend/src/features/content/components/QuestionCountTiles/QuestionCountTiles.tsx</code></td>
+<td>QuestionCountTiles: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-04</td>
+<td><code>frontend/src/features/content/components/QuestionFilterBar/QuestionFilterBar.tsx</code></td>
+<td>QuestionFilterBar: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-05</td>
+<td><code>frontend/src/features/content/components/QuestionTable/QuestionTable.tsx</code></td>
+<td>QuestionTable: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-06</td>
+<td><code>frontend/src/features/content/components/ArchiveQuestionDialog/ArchiveQuestionDialog.tsx</code></td>
+<td>ArchiveQuestionDialog: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-07</td>
+<td><code>frontend/src/features/content/hooks/useQuestionList.ts</code></td>
+<td>useQuestionList: (hook)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-08</td>
+<td><code>frontend/src/features/content/hooks/useQuestionActions.ts</code></td>
+<td>useQuestionActions: (hook)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-09</td>
+<td><code>frontend/src/features/content/services/question.service.ts</code></td>
+<td>QuestionApi: list, open, create, save, publish, archive</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-10</td>
+<td><code>frontend/src/features/content/schemas/questionFilterSchema.ts</code></td>
+<td>QuestionFilterSchema: parse</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-11</td>
+<td><code>frontend/src/features/content/types/question.types.ts</code></td>
+<td>QuestionTypes: (types)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-006-FE-12</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>AddressMap (questions): (ROUTES: questions, question editor, import)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity blocks and the component that draws each (skill v1.1; the ported stylesheet and the console frame come from the foundation, section 8):</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>States</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head and Add question, Import actions</td>
+<td>QuestionBankPage inside ConsoleShell (shared set)</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Info alert</td>
+<td>StateMessage (shared set)</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Tile grid</td>
+<td>QuestionCountTiles</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Toolbar: search, status, topic, picture, vehicle type, language</td>
+<td>QuestionFilterBar</td>
+<td>main, no match</td>
+</tr>
+<tr>
+<td>Card Questions with table and <code>cnt-pager</code></td>
+<td>QuestionTable</td>
+<td>main</td>
+</tr>
+<tr>
+<td>Card Archived questions</td>
+<td>QuestionTable (archived tab)</td>
+<td>archived</td>
+</tr>
+<tr>
+<td>Empty block <code>cnt-empty</code></td>
+<td>StateMessage</td>
+<td>no questions yet, no match</td>
+</tr>
+<tr>
+<td>Modal Archive this question?</td>
+<td>ArchiveQuestionDialog over ConfirmDialog (shared set)</td>
+<td>main</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionBankPage.render</td>
+<td>1 useQuestionList reads API-CNT-12 with the filter (server side, B19). 2 QuestionCountTiles shows the totals. 3 QuestionTable lists number, text, topic, vehicle type, picture mark, status Pill, review time; late reviews carry a warning Pill. 4 Empty state (no questions yet), no-match state (Clear filters), archived tab. 5 Every text goes through OutputEncoder.render (<strong>shown as text</strong>).</td>
+<td>useQuestionList, QuestionCountTiles, QuestionTable, StateMessage, OutputEncoder.render</td>
+</tr>
+<tr>
+<td>QuestionTable.render</td>
+<td>Row actions depend on the status: Edit, Publish (confirmation), Archive (ArchiveQuestionDialog). Each state-changing call uses useIdempotentAction (CNT-01). <span class="blue">Restore is not shown (TBD-CNT02-02).</span></td>
+<td>ArchiveQuestionDialog, useQuestionActions, useIdempotentAction, Pill</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-question-editor-screen-cnt-30-phase-2-us-cnt02-007">Slice 7: Question editor screen (CNT-30) (phase 2) (US-CNT02-007)</h3>
+<p>Story: Content Owner edits one question and its options. Size: High. phase 2. Criteria served: none (no security criterion on the story) (AC-SEC-CNT02-nn).</p>
+<p>Screens and states: CNT-30 main; CNT-30 new question; CNT-30 no correct answer chosen; CNT-30 duplicate options.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-007-FE-01</td>
+<td><code>frontend/src/app/(console)/content/questions/[questionId]/page.tsx</code></td>
+<td>route /content/questions/[questionId]: (renders QuestionEditorRoute)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-02</td>
+<td><code>frontend/src/app/(console)/content/questions/new/page.tsx</code></td>
+<td>route /content/questions/new: (renders QuestionEditorPage empty)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-03</td>
+<td><code>frontend/src/features/content/components/QuestionEditorRoute/QuestionEditorRoute.tsx</code></td>
+<td>QuestionEditorRoute: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-04</td>
+<td><code>frontend/src/features/content/components/QuestionEditorPage/QuestionEditorPage.tsx</code></td>
+<td>QuestionEditorPage: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-05</td>
+<td><code>frontend/src/features/content/components/QuestionTextCard/QuestionTextCard.tsx</code></td>
+<td>QuestionTextCard: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-06</td>
+<td><code>frontend/src/features/content/components/AnswerOptionsCard/AnswerOptionsCard.tsx</code></td>
+<td>AnswerOptionsCard: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-07</td>
+<td><code>frontend/src/features/content/hooks/useQuestionEditor.ts</code></td>
+<td>useQuestionEditor: (hook)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-007-FE-08</td>
+<td><code>frontend/src/features/content/schemas/questionSchema.ts</code></td>
+<td>QuestionSchema: parse</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity blocks and the component that draws each (skill v1.1; the ported stylesheet and the console frame come from the foundation, section 8):</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>States</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head: title, Save, Publish</td>
+<td>QuestionEditorPage inside ConsoleShell</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Card Question</td>
+<td>QuestionTextCard</td>
+<td>main, new</td>
+</tr>
+<tr>
+<td>Card Answer options (<code>cnt-opt</code>)</td>
+<td>AnswerOptionsCard</td>
+<td>main, new, no correct, duplicate</td>
+</tr>
+<tr>
+<td>Card Picture (optional) (<code>cnt-pic</code>)</td>
+<td>PictureField (CNT-01)</td>
+<td>main, new</td>
+</tr>
+<tr>
+<td>Alert danger</td>
+<td>StateMessage (shared set)</td>
+<td>no correct, duplicate</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QuestionEditorPage.render</td>
+<td>1 New: empty form, Draft. Existing: useQuestionEditor reads API-CNT-14. 2 QuestionTextCard (English and Hindi text, topic, vehicle type, reason), AnswerOptionsCard (options and the correct one), PictureField and useFileUpload from CNT-01. 3 Save calls QuestionApi.create or save with the base version; 409 shows a reload message; 422 shows each field message. 4 No correct answer chosen and duplicate options show the danger StateMessage before the call (QuestionSchema) and again from the server answer. 5 Publish and Send for review buttons by status; the approver field appears when sending for review (<span class="blue">P-6</span>).</td>
+<td>useQuestionEditor, QuestionTextCard, AnswerOptionsCard, PictureField, useFileUpload, QuestionApi.save, StateMessage, OutputEncoder.render</td>
+</tr>
+<tr>
+<td>AnswerOptionsCard.render</td>
+<td>One <code>cnt-opt</code> row per option (three, one setting, point P-1) with a radio for the correct one; equal options in one language are marked.</td>
+<td>QuestionSchema.parse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-import-screen-cnt-40-phase-2-us-cnt02-008">Slice 8: Import screen (CNT-40) (phase 2) (US-CNT02-008)</h3>
+<p>Story: Content Owner imports a question bank from a spreadsheet. Size: High. phase 2. Criteria served: none (no security criterion on the story) (AC-SEC-CNT02-nn).</p>
+<p>Screens and states: CNT-40 main; CNT-40 file with errors; CNT-40 same question twice; CNT-40 pictures in a separate zip.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CNT02-008-FE-01</td>
+<td><code>frontend/src/app/(console)/content/import/page.tsx</code></td>
+<td>route /content/import: (renders ImportPage)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-02</td>
+<td><code>frontend/src/features/content/components/ImportPage/ImportPage.tsx</code></td>
+<td>ImportPage: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-03</td>
+<td><code>frontend/src/features/content/components/ImportFileStep/ImportFileStep.tsx</code></td>
+<td>ImportFileStep: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-04</td>
+<td><code>frontend/src/features/content/components/ImportReportStep/ImportReportStep.tsx</code></td>
+<td>ImportReportStep: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-05</td>
+<td><code>frontend/src/features/content/components/RepeatChoiceCard/RepeatChoiceCard.tsx</code></td>
+<td>RepeatChoiceCard: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-06</td>
+<td><code>frontend/src/features/content/components/ImportLoadStep/ImportLoadStep.tsx</code></td>
+<td>ImportLoadStep: render</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-07</td>
+<td><code>frontend/src/features/content/hooks/useImportRun.ts</code></td>
+<td>useImportRun: (hook)</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-08</td>
+<td><code>frontend/src/features/content/services/import.service.ts</code></td>
+<td>ImportApi: template, startCheck, report, load</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CNT02-008-FE-09</td>
+<td><code>frontend/src/features/content/schemas/importSchema.ts</code></td>
+<td>ImportSchema: parse</td>
+<td>-</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity blocks and the component that draws each (skill v1.1; the ported stylesheet and the console frame come from the foundation, section 8):</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>States</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Card 1. Choose the file</td>
+<td>ImportFileStep</td>
+<td>main, errors, twice, zip</td>
+</tr>
+<tr>
+<td>Card 2. Pictures (optional)</td>
+<td>ImportFileStep (zip part)</td>
+<td>zip</td>
+</tr>
+<tr>
+<td>Card 3. What the check found (<code>cnt-rep</code>, tile grid)</td>
+<td>ImportReportStep</td>
+<td>errors, twice, zip</td>
+</tr>
+<tr>
+<td>Card What to do with the repeat</td>
+<td>RepeatChoiceCard</td>
+<td>twice</td>
+</tr>
+<tr>
+<td>Card 4. Load</td>
+<td>ImportLoadStep</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Alert info and danger</td>
+<td>StateMessage (shared set)</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Modal Load confirmation</td>
+<td>ConfirmDialog (shared set)</td>
+<td>main</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImportPage.render</td>
+<td>Four steps in cards: 1 Choose the file (ImportFileStep: template link, spreadsheet upload through FileUploadService); 2 Pictures (optional zip); 3 What the check found (ImportReportStep: tiles, errors and warnings in a table, shown as text); repeat choice (RepeatChoiceCard) when a number is sent twice; 4 Load (ImportLoadStep), enabled only when the report has no error.</td>
+<td>ImportFileStep, ImportReportStep, RepeatChoiceCard, ImportLoadStep, FileUploadService</td>
+</tr>
+<tr>
+<td>useImportRun</td>
+<td>After ImportApi.startCheck, polls ImportApi.report until the state is Checked or Failed; the load calls ImportApi.load inside useIdempotentAction and polls until Loaded or Failed; a failed load shows that nothing was saved.</td>
+<td>ImportApi.startCheck, ImportApi.report, ImportApi.load, useIdempotentAction</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Operation</th>
+<th>Owner story</th>
+<th>Built by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-CNT-12</td>
+<td>GET <code>/api/admin/v1/content/questions</code></td>
+<td>US-CNT02-001</td>
+<td>QuestionController.list &gt; QuestionFilterQuery.list</td>
+</tr>
+<tr>
+<td>API-CNT-13</td>
+<td>POST <code>/api/admin/v1/content/questions</code></td>
+<td>US-CNT02-002</td>
+<td>QuestionWriteController.create &gt; QuestionService.create</td>
+</tr>
+<tr>
+<td>API-CNT-14</td>
+<td>GET <code>/api/admin/v1/content/questions/{questionId}</code></td>
+<td>US-CNT02-002</td>
+<td>QuestionWriteController.open &gt; QuestionService.open</td>
+</tr>
+<tr>
+<td>API-CNT-15</td>
+<td>PATCH <code>/api/admin/v1/content/questions/{questionId}</code></td>
+<td>US-CNT02-002</td>
+<td>QuestionWriteController.save &gt; QuestionService.save</td>
+</tr>
+<tr>
+<td>API-CNT-16</td>
+<td>POST <code>/api/admin/v1/content/questions/{questionId}/publish</code></td>
+<td>US-CNT02-003</td>
+<td>QuestionStatusController.publish &gt; QuestionLifecycleService.publish</td>
+</tr>
+<tr>
+<td>API-CNT-17</td>
+<td>POST <code>/api/admin/v1/content/questions/{questionId}/archive</code></td>
+<td>US-CNT02-003</td>
+<td>QuestionStatusController.archive &gt; QuestionLifecycleService.archive</td>
+</tr>
+<tr>
+<td>API-CNT-30</td>
+<td>POST <code>/api/admin/v1/content/imports</code></td>
+<td>US-CNT02-004</td>
+<td>QuestionImportController.startCheck &gt; QuestionImportService.startCheck</td>
+</tr>
+<tr>
+<td>API-CNT-31</td>
+<td>GET <code>/api/admin/v1/content/imports/{importId}</code></td>
+<td>US-CNT02-004</td>
+<td>QuestionImportController.report &gt; QuestionImportService.report</td>
+</tr>
+<tr>
+<td>API-CNT-32</td>
+<td>POST <code>/api/admin/v1/content/imports/{importId}/load</code></td>
+<td>US-CNT02-005</td>
+<td>QuestionImportLoadController.load &gt; QuestionImportLoader.load</td>
+</tr>
+<tr>
+<td>API-CNT-33</td>
+<td>GET <code>/api/admin/v1/content/import-template</code></td>
+<td>US-CNT02-004</td>
+<td>QuestionImportController.template &gt; ImportTemplateService.build</td>
+</tr>
+</tbody>
+</table>
+<p>Used from EPIC-CNT-01: API-FIL-01 to 03 (the spreadsheet, the picture zip and the question picture are files uploaded and checked there). Contract tables are not repeated.
+Used from other epics: the staff session and role (EPIC-STF-01), the tenant status (<code>TenantOpenGuard</code>, LLD-EPIC-PLT-02), the job status and queue (LLD-EPIC-PLT-02).
+<span class="blue">HF CNT-30 draws four answer options; the contract and the criteria say the correct option is 1 to 3 (three options). Built for three; point P-1 asks the owner.</span></p>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 28 criteria of the epic are here. Each control is built by a platform class of LLD-EPIC-PLT-01 (last column says <code>Reuse</code>) and applied by the class of this epic named in the Class.method column; <code>New</code> marks a control the platform does not give. A code with no criterion is N/A with its reason.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Callers who are not Content Owner or Tenant Administrator are refused on every question operation; refusal logged</td>
+<td>US-CNT02-001</td>
+<td>QuestionController.list</td>
+<td>ST-CNT02-001-BE-10</td>
+<td>AC-SEC-CNT02-29-01</td>
+<td>Reuse RouteGuard.canActivate with RequirePermission.forRoute (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A question id of another tenant returns and changes nothing</td>
+<td>US-CNT02-001</td>
+<td>QuestionRepository.listPage</td>
+<td>ST-CNT02-001-BE-04</td>
+<td>AC-SEC-CNT02-29-02</td>
+<td>Reuse BaseModel.forTenant, TenancyProbe.crossTenantRead (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Open, save, publish and archive are refused for a caller without the content role; refusal logged</td>
+<td>US-CNT02-002, US-CNT02-003</td>
+<td>QuestionWriteController.create</td>
+<td>ST-CNT02-002-BE-09</td>
+<td>AC-SEC-CNT02-30-01</td>
+<td>Reuse RouteGuard.canActivate with RequirePermission.forRoute (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Approval by a person who is not the named approver is refused and logged</td>
+<td>US-CNT02-003</td>
+<td>ReviewStepRecorder.assertNamedApprover</td>
+<td>ST-CNT02-003-BE-03</td>
+<td>AC-SEC-CNT02-30-02</td>
+<td>Reuse HolderPolicy.assertHolder, AuditWriter.recordRefusal (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A question of another tenant is never opened or saved</td>
+<td>US-CNT02-002</td>
+<td>QuestionRepository.findForTenant</td>
+<td>ST-CNT02-001-BE-04</td>
+<td>AC-SEC-CNT02-30-03</td>
+<td>Reuse BaseModel.forTenant (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Start, read, load and template are refused for a caller without the content role; refusal logged</td>
+<td>US-CNT02-004, US-CNT02-005</td>
+<td>QuestionImportController.startCheck</td>
+<td>ST-CNT02-004-BE-10</td>
+<td>AC-SEC-CNT02-40-01</td>
+<td>Reuse RouteGuard.canActivate with RequirePermission.forRoute (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An import of another tenant is never read or loaded</td>
+<td>US-CNT02-004</td>
+<td>QuestionImportRepository.findForTenant</td>
+<td>ST-CNT02-004-BE-08</td>
+<td>AC-SEC-CNT02-40-02</td>
+<td>Reuse BaseModel.forTenant (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A suspended or offboarded tenant's staff are refused on every question and import operation</td>
+<td>US-CNT02-001</td>
+<td>QuestionCrossCheckScenarios.register</td>
+<td>ST-CNT02-005-BE-11</td>
+<td>AC-SEC-CNT02-X-01</td>
+<td>Reuse TenantOpenGuard.canActivate (LLD-EPIC-PLT-02) and ContentCrossCheck.forEachOwnerOperation (LLD-EPIC-CNT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Protection of sensitive data and secrets</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: questions, options and imports hold no personal data, password or key; encryption and the key service are platform settings (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A sort or filter name not on the list is refused; search words are plain text</td>
+<td>US-CNT02-001</td>
+<td>QuestionListPolicy.assertSort</td>
+<td>ST-CNT02-001-BE-09</td>
+<td>AC-SEC-CNT02-29-03</td>
+<td>Reuse SortFilterWhitelist.assertSort, SearchTerm.toLikePattern (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Question text with markup or script is shown as text in the list and the quiz</td>
+<td>US-CNT02-002</td>
+<td>QuestionTransformer.toListItem</td>
+<td>ST-CNT02-001-BE-12</td>
+<td>AC-SEC-CNT02-29-04</td>
+<td>Reuse ResponseMapper.map, OutputEncoder.render (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A wrong type, too long or out of range field (correct option outside 1 to 3, vehicle type not on the list) is refused naming the field</td>
+<td>US-CNT02-002</td>
+<td>QuestionOptionRules.assertOptions</td>
+<td>ST-CNT02-002-BE-02</td>
+<td>AC-SEC-CNT02-30-04</td>
+<td>Reuse StrictValidationPipe.transform (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Question and option text with script or markup shows as text in the editor and the quiz</td>
+<td>US-CNT02-002</td>
+<td>QuestionTransformer.toDetail</td>
+<td>ST-CNT02-001-BE-12</td>
+<td>AC-SEC-CNT02-30-05</td>
+<td>Reuse ResponseMapper.map, OutputEncoder.render (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A cell that starts with a formula sign or holds script is kept as plain text; nothing runs when exported or shown</td>
+<td>US-CNT02-004</td>
+<td>ImportRowReader.rows</td>
+<td>ST-CNT02-004-BE-03</td>
+<td>AC-SEC-CNT02-40-04</td>
+<td>Reuse PlainDataReader.parse, OutputEncoder.render (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A status step that is not allowed (archive of archived, publish of archived) is refused</td>
+<td>US-CNT02-003</td>
+<td>QuestionTransitions.table</td>
+<td>ST-CNT02-003-BE-02</td>
+<td>AC-SEC-CNT02-29-05</td>
+<td>Reuse StatusTransitionPolicy.assertAllowed (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A list request over the page size or the rate limit is limited with the standard error</td>
+<td>US-CNT02-001</td>
+<td>QuestionListPolicy.assertPage</td>
+<td>ST-CNT02-001-BE-09</td>
+<td>AC-SEC-CNT02-29-07</td>
+<td>Reuse RequestLimitsPolicy.assertWithin, RateLimitGuard.canActivate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A publish or save sent twice has no second effect; a step not allowed is refused</td>
+<td>US-CNT02-003</td>
+<td>QuestionStatusController.publish</td>
+<td>ST-CNT02-003-BE-11</td>
+<td>AC-SEC-CNT02-30-07</td>
+<td>Reuse IdempotencyInterceptor.intercept, StatusTransitionPolicy.assertAllowed (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A save of question, version and audit entry is all-or-nothing</td>
+<td>US-CNT02-002</td>
+<td>QuestionService.save</td>
+<td>ST-CNT02-002-BE-01</td>
+<td>AC-SEC-CNT02-30-08</td>
+<td>Reuse TransactionHelper.run (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A check or load sent twice has no second effect</td>
+<td>US-CNT02-004, US-CNT02-005</td>
+<td>QuestionImportLoadController.load</td>
+<td>ST-CNT02-005-BE-08</td>
+<td>AC-SEC-CNT02-40-07</td>
+<td>Reuse IdempotencyInterceptor.intercept (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>When one write of a load fails, every earlier write of that load is undone</td>
+<td>US-CNT02-005</td>
+<td>QuestionImportLoader.load</td>
+<td>ST-CNT02-005-BE-01</td>
+<td>AC-SEC-CNT02-40-08</td>
+<td>Reuse TransactionHelper.run (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A file over the limit or many files sent quickly are limited with the standard error</td>
+<td>US-CNT02-004</td>
+<td>QuestionImportService.startCheck</td>
+<td>ST-CNT02-004-BE-01</td>
+<td>AC-SEC-CNT02-40-10</td>
+<td>Reuse RequestLimitsPolicy.assertWithin, RateLimitGuard.canActivate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Secure configuration</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: this epic adds no setting of its own; file kinds, sizes and the zip limits are read from the storage settings of EPIC-CNT-01 (<code>StorageConfig</code>)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no library of its own is added; the spreadsheet reader is the platform <code>PlainDataReader</code>; dependency audit is a build gate of LLD-EPIC-PLT-01</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in, session, passwords</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no sign-in, session or password code; the epic receives the signed-in staff session (EPIC-STF-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A picture with the wrong type by content, too large, unsafe name or damaged is refused</td>
+<td>US-CNT02-002</td>
+<td>QuestionService.save</td>
+<td>ST-CNT02-002-BE-01</td>
+<td>AC-SEC-CNT02-30-06</td>
+<td>Reuse FileChecker.check (LLD-EPIC-PLT-01) through StoredFileLinkChecker.assertOwnedAccepted (LLD-EPIC-CNT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A file that is not a spreadsheet by content, too large, unsafe name or damaged is refused and nothing is saved</td>
+<td>US-CNT02-004</td>
+<td>QuestionImportService.startCheck</td>
+<td>ST-CNT02-004-BE-01</td>
+<td>AC-SEC-CNT02-40-03</td>
+<td>Reuse FileChecker.check (LLD-EPIC-PLT-01) through StoredFileLinkChecker.assertOwnedAccepted (LLD-EPIC-CNT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A zip entry with a path outside the intake area, too many or too large files and nested zips are refused</td>
+<td>US-CNT02-004</td>
+<td>PictureZipReader.assertSafe</td>
+<td>ST-CNT02-004-BE-04</td>
+<td>AC-SEC-CNT02-40-05</td>
+<td>New: no platform class reads archives (point P-3); limits come from storage settings of EPIC-CNT-01</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>The stored spreadsheet and pictures are checked against their checksum when read again; a changed file is refused</td>
+<td>US-CNT02-004</td>
+<td>QuestionImportChecker.check</td>
+<td>ST-CNT02-004-BE-02</td>
+<td>AC-SEC-CNT02-40-06</td>
+<td>Reuse ChecksumGuard.verify, FileStore.get (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Archive, publish and retire write an audit entry that cannot be changed afterwards</td>
+<td>US-CNT02-003</td>
+<td>QuestionLifecycleService.archive</td>
+<td>ST-CNT02-003-BE-01</td>
+<td>AC-SEC-CNT02-29-06</td>
+<td>Reuse AuditWriter.record (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Create, save, send for review, approve, publish, retire and archive write an audit entry with the question number</td>
+<td>US-CNT02-003</td>
+<td>QuestionLifecycleService.publish</td>
+<td>ST-CNT02-003-BE-01</td>
+<td>AC-SEC-CNT02-30-09</td>
+<td>Reuse AuditWriter.record (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>An import started, loaded or refused writes an audit entry with who, when, file name, counts and result</td>
+<td>US-CNT02-005</td>
+<td>QuestionImportLoader.finish</td>
+<td>ST-CNT02-005-BE-01</td>
+<td>AC-SEC-CNT02-40-09</td>
+<td>Reuse AuditWriter.record (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A past audit entry of a question that is changed or removed is detected</td>
+<td>US-CNT02-003</td>
+<td>QuestionService.open</td>
+<td>ST-CNT02-002-BE-01</td>
+<td>AC-SEC-CNT02-X-02</td>
+<td>Reuse AuditChainVerifier.verifyOnRead (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses made on a user's behalf</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no operation fetches an address given by a user; the spreadsheet and the zip come from the file store by file id</td>
+</tr>
+</tbody>
+</table>
+<p>Every criterion is built by a platform class (<code>Reuse</code>) and applied in a class of this epic; one control is new (the zip reader, point P-3). The <code>@owasp</code> tags go into the pseudo-code of the class named in the row (pass 2).</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Staff session, role and permissions (<code>content.manage</code>, <code>content.publish</code>)</td>
+<td>Confirmed, EPIC-STF-01 (LLD written)</td>
+<td>Every controller</td>
+<td><code>RouteGuard</code> with the role catalogue</td>
+<td><code>InMemoryRolePermissionReader</code> seeded in tests</td>
+</tr>
+<tr>
+<td>Suspended or offboarded tenant refused</td>
+<td>Confirmed, <code>TenantOpenGuard</code> of LLD-EPIC-PLT-02</td>
+<td>Every route</td>
+<td>Global guard; nothing written here</td>
+<td>Test sets the tenant state</td>
+</tr>
+<tr>
+<td>Queue, job status and handler registration</td>
+<td>Confirmed, LLD-EPIC-PLT-02 (<code>QueuePort</code>, <code>JobStatusService</code>, <code>JobConsumer</code>)</td>
+<td>Slices 4 and 5</td>
+<td>Same classes</td>
+<td><code>InMemoryQueue</code> of PLT-02</td>
+</tr>
+<tr>
+<td>File upload, check and address</td>
+<td>Confirmed, EPIC-CNT-01 (API-FIL-01 to 03)</td>
+<td>Slices 2, 4, 7, 8</td>
+<td><code>ContentFileService</code>, <code>StoredFileLinkChecker</code>, <code>FileUploadService</code></td>
+<td>Local file store</td>
+</tr>
+<tr>
+<td>Tenant setting Hindi required before publish</td>
+<td>TBD-Future, TBD-CNT02-01</td>
+<td>Slices 2, 3</td>
+<td><code>ContentSettingsReaderPort</code> of EPIC-CNT-01</td>
+<td><code>DefaultContentSettingsReader</code> (Hindi required: yes)</td>
+</tr>
+<tr>
+<td>Restore of an archived question</td>
+<td>TBD-Future, TBD-CNT02-02 (no operation in the contract)</td>
+<td>Slice 6</td>
+<td>Status step Archived to Draft behind <code>QuestionTransitions</code> (table row switched off)</td>
+<td>Button hidden; transition table has the row disabled</td>
+</tr>
+<tr>
+<td>Hindi-missing filter and review queue screen</td>
+<td>TBD-Future, TBD-CNT02-03</td>
+<td>Slice 1</td>
+<td>Filter name <code>language=hindiMissing</code> of API-CNT-12 (suggested)</td>
+<td>Filter is on the allowed list; the review queue screen does not exist</td>
+</tr>
+<tr>
+<td>Picture and zip intake with a one-file operation</td>
+<td>TBD-Future, TBD-CNT02-04</td>
+<td>Slice 4</td>
+<td><code>zipFileId</code> next to <code>fileId</code> in API-CNT-30 (suggested)</td>
+<td>Zip is optional; the check runs without it</td>
+</tr>
+<tr>
+<td>List of vehicle types</td>
+<td>Written, LLD-EPIC-CNT-03 (<code>VehicleModelService.types</code>, ST-CNT03-007-BE-05)</td>
+<td>Slice 2: <code>QuestionOptionRules</code></td>
+<td>Port <code>VehicleTypeListPort</code></td>
+<td><code>DefaultVehicleTypeList</code> (a fixed list in tests)</td>
+</tr>
+<tr>
+<td>Spreadsheet reader and file store</td>
+<td>Confirmed, LLD-EPIC-PLT-01 (<code>PlainDataReader</code>, <code>FileStore</code>)</td>
+<td>Slice 4</td>
+<td>Same classes</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-classes-cited-from-other-llds">8.2 Classes cited from other LLDs</h3>
+<p>A class that another epic owns is cited, never written again here. Every owner LLD in this table is written; a stand-in is a test double only.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner LLD</th>
+<th>How it is used here</th>
+<th>Slice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ContentVersionService, StoredFileLinkChecker, HindiRulePolicy</td>
+<td>LLD-EPIC-CNT-01</td>
+<td>Version check, picture link check and the Hindi rule</td>
+<td>2</td>
+</tr>
+<tr>
+<td>TransactionHelper, AuditWriter, StrictValidationPipe</td>
+<td>LLD-EPIC-PLT-01</td>
+<td>As named in the steps</td>
+<td>2</td>
+</tr>
+<tr>
+<td>PublishPolicy, HindiRulePolicy, PublishedContentCounter</td>
+<td>LLD-EPIC-CNT-01</td>
+<td>Publish right, Hindi rule, language counter</td>
+<td>3</td>
+</tr>
+<tr>
+<td>AuditChainVerifier, HolderPolicy, StatusTransitionPolicy</td>
+<td>LLD-EPIC-PLT-01</td>
+<td>As named in the steps</td>
+<td>3</td>
+</tr>
+<tr>
+<td>QuestionReaderPort (interface, ST-CUS06-005-BE-06)</td>
+<td>LLD-EPIC-CUS-06</td>
+<td>Implemented by <code>PublishedQuestionAdapter</code> (ST-CUS06-005-BE-07) in the assessment library over PublishedQuestionReader</td>
+<td>3</td>
+</tr>
+<tr>
+<td>StoredFileLinkChecker, ContentFileService</td>
+<td>LLD-EPIC-CNT-01</td>
+<td>File link check; the upload itself is API-FIL-01 to 03</td>
+<td>4</td>
+</tr>
+<tr>
+<td>QueuePort, MessageEnvelope, MessageDedupe, JobStatusService, JobConsumer</td>
+<td>LLD-EPIC-PLT-02</td>
+<td>Slow check as a job</td>
+<td>4</td>
+</tr>
+<tr>
+<td>PlainDataReader, FileStore, ChecksumGuard</td>
+<td>LLD-EPIC-PLT-01</td>
+<td>Read the file safely</td>
+<td>4</td>
+</tr>
+<tr>
+<td>ContentImportLoader, TemplatePartLoader, ContentCrossCheck</td>
+<td>LLD-EPIC-CNT-01</td>
+<td>Starting-content load and cross-check</td>
+<td>5</td>
+</tr>
+<tr>
+<td>TenantOpenGuard, QueuePort, JobStatusService</td>
+<td>LLD-EPIC-PLT-02</td>
+<td>Tenant refusal and the load job</td>
+<td>5</td>
+</tr>
+</tbody>
+</table>
+<h3 id="83-what-other-epics-need-from-this-one">8.3 What other epics need from this one</h3>
+<p>EPIC-CUS-06 (assessment) needs <code>PublishedQuestionReader</code> (count, drawable, byVersions, keysFor) to bind its <code>QuestionReaderPort</code> and <code>AwarenessQuestionReaderPort</code>; the adapter sits in the assessment library (point P-4). EPIC-TEN-01 reads question counts through <code>QuestionReadinessSource</code>. The starting-content load of EPIC-CNT-01 calls <code>QuestionTemplatePartLoader</code> for the question part. EPIC-PLT-02 reads <code>PublishedContentCounter.missingByLanguage</code>, which includes <code>QuestionLanguageCountSource</code>.</p>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A spreadsheet with thousands of rows and pictures</td>
+<td>Slow check; memory</td>
+<td>Check and load are jobs; rows are read in batches of 200; the file size limit is in <code>StorageConfig</code></td>
+</tr>
+<tr>
+<td>The right option leaks to the customer side</td>
+<td>The quiz can be gamed</td>
+<td><code>PublishedQuestionReader.keysFor</code> is the only reader of <code>correct_option</code>; list and detail responses of the customer side never include it (checked by a test)</td>
+</tr>
+<tr>
+<td>A zip bomb or a path out of the intake area</td>
+<td>Disk fill or file overwrite</td>
+<td><code>PictureZipReader</code> refuses before it writes; limits from settings; point P-3</td>
+</tr>
+<tr>
+<td>HF shows four options, the contract three</td>
+<td>Rework of the editor</td>
+<td>Decision requested (P-1); the option count is one setting in <code>QuestionOptionRules</code></td>
+</tr>
+<tr>
+<td>Question numbers set by the file clash with typed ones</td>
+<td>Duplicate numbers</td>
+<td>Unique on tenant and number; the report shows the clash before the load</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Models, migrations and repositories of question, version, option, review step</td>
+<td>1, 2, 3</td>
+<td>EPIC-CNT-01 steps 1 to 3 (<code>ContentVersionService</code>, <code>BaseModel</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Option rules, number service, vehicle-type port, transitions, question list policy</td>
+<td>1, 2, 3</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Filter query, question service, question controllers and transformer</td>
+<td>1, 2</td>
+<td>steps 1 and 2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Review step recorder, lifecycle service, status controller, published question reader, language count source</td>
+<td>3</td>
+<td>step 3; <code>PublishPolicy</code> of CNT-01</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Import repository, row reader, zip reader, report builder, template service, check service, check handler, controller</td>
+<td>4</td>
+<td>EPIC-CNT-01 file operations; PLT-02 queue</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Repeat-choice policy, missing-question writer, loader, load handler, load controller, template part loader</td>
+<td>5</td>
+<td>step 5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Front-end screens CNT-29, CNT-30, CNT-40 (phase 2)</td>
+<td>6, 7, 8</td>
+<td>steps 3 to 6; <code>PictureField</code> and <code>useFileUpload</code> of CNT-01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 8 stories, 97 acceptance criteria, of which 28 are security criteria (AC-SEC). The security tests (S) come one per criterion from section 7a. The unit tests are one file per class with logic (71 files).</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class; Vitest and Testing Library for components</td>
+<td>71 files</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>10 operations (one suite each: allowed, refused, wrong input, repeat)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test of the API rules against <code>docs/openapi</code></td>
+<td>10</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code></td>
+<td>28 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>frontend/tests/e2e</code></td>
+<td>3 (question journey from add to publish, import check and load, archive and filter) journeys</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>frontend/tests/ux</code>: one case per screen and state</td>
+<td>12</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-)</td>
+<td>owning journeys that use this epic</td>
+<td>WF-29, WF-30 and WF-40 steps (question bank, question editor, import); the customer quiz reads published questions from EPIC-CUS-06</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">O (OWASP suite): the criteria of section 7a; N (negative cases): one per refusal row of the steps tables; F (performance): the list endpoints at the stated sizes. These suites are named here and written once their skills exist.</span></p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>HF CNT-30 draws four answer options; contract and criteria say the correct option is 1 to 3</td>
+<td>Built for three options in one setting of <code>QuestionOptionRules</code>; the owner confirms whether the screen or the contract is right</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>The stories name <code>features/admin-content</code>; the structure has <code>features/content</code></td>
+<td>Use <code>features/content</code> (F17)</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>No platform class reads zip archives safely (entry count, size, nesting, path)</td>
+<td><span class="blue">Suggested: add an <code>ArchiveReader</code> to the platform register; until then <code>PictureZipReader</code> is written here</span></td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>EPIC-CUS-06 says the question bank epic implements <code>QuestionReaderPort</code>, which is defined in <code>libs/assessment</code>; rule B3 forbids content importing assessment</td>
+<td>Content gives <code>PublishedQuestionReader</code>; the adapter that implements the port sits in the assessment library or an app. The assessment owner confirms</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Restore of an archived question has no operation (TBD-CNT02-02) though CNT-29 shows it</td>
+<td>Transition row Archived to Draft is in the table but switched off; the button is hidden</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>How the approver is named is not in the contract (30-02 says 'the named approver')</td>
+<td><span class="blue">Suggested: <code>approverId</code> in API-CNT-15 when the status becomes inReview; only that person may publish</span></td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Error or warning for each finding of the import check is an open point of the story</td>
+<td><span class="blue">Suggested: error for a wrong answer, empty option or duplicate number; warning for a missing Hindi text or missing picture</span></td>
+</tr>
+<tr>
+<td>P-8</td>
+<td><code>ContentReadinessPort</code> (EPIC-TEN-01) needs counts of lessons, questions, answers and videos</td>
+<td>Each content epic gives one source; this epic gives <code>QuestionReadinessSource</code>; the class that merges them is named by the TEN-01 owner</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>A loaded question needs a recorded review before publishing (story 3 algorithm)</td>
+<td>Built: <code>ReviewStepRecorder.assertReviewed</code> refuses publish of an imported question with no <code>sent</code> and <code>approved</code> step</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

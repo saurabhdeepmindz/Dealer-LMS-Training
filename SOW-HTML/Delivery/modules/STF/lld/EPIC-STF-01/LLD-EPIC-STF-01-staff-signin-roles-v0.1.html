@@ -1,0 +1,3113 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-STF-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-STF-01</h1><p>Epic low-level design, pass 1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01'>3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</a></li><li><a href='#epic-classes-other-epics-may-call-register-of-this-epic'>Epic classes other epics may call (register of this epic)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-staff-user-life-the-one-lifecycle-of-this-epic'>4.2 Staff user life (the one lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-sign-in-with-user-name-and-password-us-stf01-001'>Slice 1: Sign in with user name and password (US-STF01-001)</a></li><li><a href='#slice-2-second-sign-in-step-for-administrators-us-stf01-002'>Slice 2: Second sign-in step for administrators (US-STF01-002)</a></li><li><a href='#slice-3-session-upkeep-renew-sign-out-who-am-i-us-stf01-003'>Slice 3: Session upkeep: renew, sign out, who am I (US-STF01-003)</a></li><li><a href='#slice-4-password-reset-us-stf01-004'>Slice 4: Password reset (US-STF01-004)</a></li><li><a href='#slice-5-invite-a-user-and-send-the-invitation-again-us-stf01-005'>Slice 5: Invite a user and send the invitation again (US-STF01-005)</a></li><li><a href='#slice-6-accept-the-invitation-and-choose-a-password-us-stf01-006'>Slice 6: Accept the invitation and choose a password (US-STF01-006)</a></li><li><a href='#slice-7-read-the-user-list-and-the-roles-us-stf01-007'>Slice 7: Read the user list and the roles (US-STF01-007)</a></li><li><a href='#slice-8-change-a-role-remove-and-reactivate-a-user-us-stf01-008'>Slice 8: Change a role, remove and reactivate a user (US-STF01-008)</a></li><li><a href='#slice-9-platform-checks-role-level-and-tenant-on-every-request-us-stf01-009'>Slice 9: Platform checks role, level and tenant on every request (US-STF01-009)</a></li><li><a href='#slice-10-invitation-and-reset-e-mails-are-handed-to-the-e-mail-service-us-stf01-010'>Slice 10: Invitation and reset e-mails are handed to the e-mail service (US-STF01-010)</a></li><li><a href='#slice-11-platform-administrator-sign-in-page-phase-2-us-stf01-011'>Slice 11: Platform administrator sign-in page (phase 2) (US-STF01-011)</a></li><li><a href='#slice-12-tenant-staff-sign-in-page-phase-2-us-stf01-012'>Slice 12: Tenant staff sign-in page (phase 2) (US-STF01-012)</a></li><li><a href='#slice-13-expired-password-page-phase-2-us-stf01-013'>Slice 13: Expired password page (phase 2) (US-STF01-013)</a></li><li><a href='#slice-14-users-and-roles-list-phase-2-us-stf01-014'>Slice 14: Users and roles list (phase 2) (US-STF01-014)</a></li><li><a href='#slice-15-invite-resend-change-role-and-remove-phase-2-us-stf01-015'>Slice 15: Invite, resend, change role and remove (phase 2) (US-STF01-015)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-classes-cited-from-other-epics'>8.3 Classes cited from other epics</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-stf-01-staff-sign-in-roles-and-permissions">LLD · EPIC-STF-01 Staff sign-in, roles and permissions</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01">3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</a></li>
+<li><a href="#epic-classes-other-epics-may-call-register-of-this-epic">Epic classes other epics may call (register of this epic)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-staff-user-life-the-one-lifecycle-of-this-epic">4.2 Staff user life (the one lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-sign-in-with-user-name-and-password-us-stf01-001">Slice 1: Sign in with user name and password (US-STF01-001)</a></li>
+<li><a href="#slice-2-second-sign-in-step-for-administrators-us-stf01-002">Slice 2: Second sign-in step for administrators (US-STF01-002)</a></li>
+<li><a href="#slice-3-session-upkeep-renew-sign-out-who-am-i-us-stf01-003">Slice 3: Session upkeep: renew, sign out, who am I (US-STF01-003)</a></li>
+<li><a href="#slice-4-password-reset-us-stf01-004">Slice 4: Password reset (US-STF01-004)</a></li>
+<li><a href="#slice-5-invite-a-user-and-send-the-invitation-again-us-stf01-005">Slice 5: Invite a user and send the invitation again (US-STF01-005)</a></li>
+<li><a href="#slice-6-accept-the-invitation-and-choose-a-password-us-stf01-006">Slice 6: Accept the invitation and choose a password (US-STF01-006)</a></li>
+<li><a href="#slice-7-read-the-user-list-and-the-roles-us-stf01-007">Slice 7: Read the user list and the roles (US-STF01-007)</a></li>
+<li><a href="#slice-8-change-a-role-remove-and-reactivate-a-user-us-stf01-008">Slice 8: Change a role, remove and reactivate a user (US-STF01-008)</a></li>
+<li><a href="#slice-9-platform-checks-role-level-and-tenant-on-every-request-us-stf01-009">Slice 9: Platform checks role, level and tenant on every request (US-STF01-009)</a></li>
+<li><a href="#slice-10-invitation-and-reset-e-mails-are-handed-to-the-e-mail-service-us-stf01-010">Slice 10: Invitation and reset e-mails are handed to the e-mail service (US-STF01-010)</a></li>
+<li><a href="#slice-11-platform-administrator-sign-in-page-phase-2-us-stf01-011">Slice 11: Platform administrator sign-in page (phase 2) (US-STF01-011)</a></li>
+<li><a href="#slice-12-tenant-staff-sign-in-page-phase-2-us-stf01-012">Slice 12: Tenant staff sign-in page (phase 2) (US-STF01-012)</a></li>
+<li><a href="#slice-13-expired-password-page-phase-2-us-stf01-013">Slice 13: Expired password page (phase 2) (US-STF01-013)</a></li>
+<li><a href="#slice-14-users-and-roles-list-phase-2-us-stf01-014">Slice 14: Users and roles list (phase 2) (US-STF01-014)</a></li>
+<li><a href="#slice-15-invite-resend-change-role-and-remove-phase-2-us-stf01-015">Slice 15: Invite, resend, change role and remove (phase 2) (US-STF01-015)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-classes-cited-from-other-epics">8.3 Classes cited from other epics</a></li>
+<li><a href="#84-risks">8.4 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-STF-01</strong>. It designs how <strong>staff</strong> (the platform administrator, tenant administrators, content owners and, later, dealer roles) sign in to the staff API (<code>admin-api</code>), keep and end a session, reset a password, accept an invitation, and how a tenant administrator lists, invites, re-roles and removes users. It also holds the <strong>role table</strong> and the staff side of the platform guard. The security controls themselves (guards, session, lock-out, password policy, audit, validation) are <strong>reused</strong> from LLD-EPIC-PLT-01.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>15 (US-STF01-001 to 015): 10 back end or integration (phase 1), 5 front end (phase 2)</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>25 (AC-SEC-STF01-nn), all placed in section 7a</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>15 owned: API-STA-01 to API-STA-08 (staff sign-in and session) and API-ACC-01 to API-ACC-07 (users and roles); none used from other epics</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>PLT-41 (platform sign-in), TEN-25 (tenant staff sign-in, expired password), TEN-39 (users and roles); 11 screen states; screens are phase 2</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the platform security LLD (LLD-EPIC-PLT-01, the reuse register); the project structure v0.6; the back-end and front-end scaffold; the HLD; the contract files under <code>docs/openapi</code>; the high-fidelity pages named in the stories</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are those of the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the tables of section 5 are <span class="blue">Suggested - to confirm</span> and move into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>. A file-table row is one file, or one small folder unit named in the row (a repository folder holds <code>contract.ts</code>, <code>database.ts</code> and <code>index.ts</code>; a DTO row holds the request and the result class of one operation): one reserved ID per row, and the sub-task step may split it without changing the ID <span class="blue">(point P-1)</span>.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every security control is taken from the platform security classes of LLD-EPIC-PLT-01 (section 3, "Platform security classes (reuse register)"); this LLD never redesigns them. It writes only what is specific to its own operations and screens.</li>
+<li><strong>Thin controllers, small classes.</strong> A controller has a route, a permission, a DTO and one service call (B4). One class, one file; 250 lines and 30 lines per method at most. Repositories are the only code that touches the database (B5).</li>
+<li><strong>One owner per contract.</strong> The story that owns a contract owns its controller and service; other epics call the service, never copy it.</li>
+<li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in and marked TBD-Future (section 8).</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+<li><strong>Staff code lives in <code>libs/staff</code></strong> (users, roles, invitations, the sign-in use cases); the sign-in tables of the platform (lock-out, history, reset link, second-step secret, session) stay in <code>libs/identity</code> and are only called. <code>libs/staff</code> imports <code>identity</code> and <code>tenants</code>, never the other way (B3).</li>
+<li><strong>Two kinds of staff account.</strong> Tenant staff are tenant data (<code>tenant_id</code>, T1). The platform administrator belongs to the platform, has no tenant, and is kept in its own table so that the tenant filter never needs a null case.</li>
+<li><strong>Role table is data.</strong> The five roles and their permissions are rows read once and cached; the platform guards ask <code>RoleCatalogue</code> through the existing port, so a role change needs no code change.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/staff</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty)</td>
+<td>Keep, extend</td>
+<td>Home of staff users, roles, invitations and the sign-in use cases</td>
+</tr>
+<tr>
+<td>backend/libs/security</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty); PLT-01 fills guards and ports</td>
+<td>Extend</td>
+<td>Adds <code>RoleCatalogue</code> and <code>StaffRolePermissionReader</code> (implements the PLT-01 port)</td>
+</tr>
+<tr>
+<td>backend/libs/identity, libs/core, libs/audit, libs/database, libs/infrastructure, libs/messaging</td>
+<td>Empty modules; filled by LLD-EPIC-PLT-01</td>
+<td>Reuse</td>
+<td>Called only; nothing is added except the requests of section 11</td>
+</tr>
+<tr>
+<td>backend/libs/tenants</td>
+<td>Empty module; filled by LLD-EPIC-TNT-01</td>
+<td>Reuse</td>
+<td><code>TenantStateReader</code> is read at sign-in (suspended tenant)</td>
+</tr>
+<tr>
+<td>backend/apps/admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code>, folders <code>controllers dtos guards interceptors services transformer</code> with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Eight controllers in <code>controllers/staff/</code>, DTOs in <code>dtos/staff/</code>, transformers; registers the global PLT-01 pieces</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code>; PLT-01 adds <code>security.ts</code>, <code>public-routes.ts</code>, <code>outside-addresses.ts</code></td>
+<td>Extend</td>
+<td>New <code>staff-auth.ts</code> (invitation days, proof seconds, password age, second-step roles); lines added to <code>public-routes.ts</code> and <code>outside-addresses.ts</code></td>
+</tr>
+<tr>
+<td>backend/migrations/, seeds/, resources/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Five migrations, one seed (the five roles), two message templates</td>
+</tr>
+<tr>
+<td>backend/tests/rbac, tenancy, api</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Staff entries in the role matrix and the tenancy probe; API tests of the 15 operations</td>
+</tr>
+<tr>
+<td>frontend/src/features/auth, features/staff</td>
+<td>Empty feature folders (<code>.gitkeep</code>)</td>
+<td>Keep, extend</td>
+<td>Staff sign-in pages in <code>auth</code> (the structure puts staff sign-in there); users and roles in <code>staff</code></td>
+</tr>
+<tr>
+<td>frontend/src/app/(console)</td>
+<td>Not in the scaffold yet</td>
+<td>New</td>
+<td><code>(console)/signin/page.tsx</code> and <code>(console)/access/users/page.tsx</code> (structure 2.2); <code>(platform)/signin/page.tsx</code> is new (point P-2)</td>
+</tr>
+<tr>
+<td>frontend/src/constants, lib, components/shared</td>
+<td>Empty folders; <code>proxy.ts</code> stub (PLT-01 extends it)</td>
+<td>Extend</td>
+<td><code>ROUTES</code> entries; <code>lib/api-client.ts</code> is used, not changed; <code>OutputEncoder</code> and <code>ConfirmDialog</code> are reused</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p>Everything here is <strong>domain</strong> (staff and the access rules of a tenant) except <code>RoleCatalogue</code> and its reader, which sit in the application core because the guards need them. No rule of the customer, content or dealer modules is written. The platform classes it calls are in section 3.4.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes and libraries in their hints. Where this LLD uses another name, folder or library, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>In this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StaffAuthService (libs/identity)</td>
+<td>StaffSignInService, StaffCredentialChecker, StaffSessionIssuer, FirstStepProofService, StaffSessionService (libs/staff)</td>
+<td>Layer rule B3 and the structure: staff users belong to <code>staff</code>; <code>identity</code> keeps the platform sign-in tables and does not know staff. The one class is split to stay under 250 lines</td>
+</tr>
+<tr>
+<td>SecondStepService, PasswordResetService, InvitationService (libs/identity)</td>
+<td>Same names in libs/staff</td>
+<td>Same reason; they call the PLT-01 classes in <code>identity</code></td>
+</tr>
+<tr>
+<td>UserAdminService (libs/identity)</td>
+<td>UserAdminService (change, remove, reactivate) and UserListService (list, roles), libs/staff</td>
+<td>Read and write kept apart; both well under 250 lines</td>
+</tr>
+<tr>
+<td>RoleCatalogue (libs/security)</td>
+<td>RoleCatalogue and StaffRolePermissionReader (libs/security); table and repository in libs/staff</td>
+<td>The guards in <code>security</code> need the role data; <code>security</code> may import <code>staff</code>, not the other way</td>
+</tr>
+<tr>
+<td>E-mail connector (US-STF01-010)</td>
+<td>StaffMailSender, StaffMailEffectHandler (libs/staff), OutsideCallClient (PLT-01)</td>
+<td>No new client: the outbox effect and the outside-call client are the platform way</td>
+</tr>
+<tr>
+<td>StaffSignInPage (frontend features/auth-staff)</td>
+<td>StaffSignInForm, PlatformSignInPage, TenantSignInPage (features/auth)</td>
+<td>The structure puts staff sign-in in <code>features/auth</code>; the two HF pages differ (code field), so two thin pages share one form</td>
+</tr>
+<tr>
+<td>UsersRolesPage, InviteUserPanel, RowMenu (features/users-roles)</td>
+<td>Same classes in features/staff</td>
+<td>Structure 2.2: users and roles are <code>features/staff</code> (F17: named by FRD module)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01">3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</h3>
+<p>Names, folders and methods are those of the register in section 3 of LLD-EPIC-PLT-01. Nothing is added to the platform except what the open points ask for. The second column says where this epic calls or configures the class.</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Slices that call or configure it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AccessTokenService</td>
+<td>1</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>1, 2, 4, 5, 6, 8</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>1, 5, 8</td>
+</tr>
+<tr>
+<td>CachePort</td>
+<td>2</td>
+</tr>
+<tr>
+<td>ConfirmDialog</td>
+<td>15</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td>9</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td>1, 5, 8</td>
+</tr>
+<tr>
+<td>InMemoryRolePermissionReader</td>
+<td>9</td>
+</tr>
+<tr>
+<td>LockoutPolicy</td>
+<td>1, 2</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td>7</td>
+</tr>
+<tr>
+<td>NeutralAnswerPolicy</td>
+<td>1, 4</td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td>1, 3</td>
+</tr>
+<tr>
+<td>OutboxDispatcher</td>
+<td>10</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td>4, 5, 10</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td>11, 12, 13, 14</td>
+</tr>
+<tr>
+<td>OutsideAddresses</td>
+<td>10</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>10</td>
+</tr>
+<tr>
+<td>PasswordHasher</td>
+<td>1, 4</td>
+</tr>
+<tr>
+<td>PasswordPolicy</td>
+<td>4, 6, 13</td>
+</tr>
+<tr>
+<td>PermissionChangeRecorder</td>
+<td>8</td>
+</tr>
+<tr>
+<td>PermissionResolver</td>
+<td>8, 9</td>
+</tr>
+<tr>
+<td>PublicRouteList</td>
+<td>9</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td>1, 2, 4, 6</td>
+</tr>
+<tr>
+<td>RateLimiter</td>
+<td>4</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td>9</td>
+</tr>
+<tr>
+<td>RefreshRotation</td>
+<td>3</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td>7</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>5, 7, 8</td>
+</tr>
+<tr>
+<td>ResetLinkService</td>
+<td>4</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td>7</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td>10</td>
+</tr>
+<tr>
+<td>RolePermissionReaderPort</td>
+<td>9</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>5, 7, 8, 9</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td>9</td>
+</tr>
+<tr>
+<td>SafeHeaderValue</td>
+<td>10</td>
+</tr>
+<tr>
+<td>SearchTerm</td>
+<td>7</td>
+</tr>
+<tr>
+<td>SecondStepCheck</td>
+<td>1, 2</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>1, 9</td>
+</tr>
+<tr>
+<td>SessionCookieWriter</td>
+<td>1, 2, 3</td>
+</tr>
+<tr>
+<td>SessionEnd</td>
+<td>3, 4, 8</td>
+</tr>
+<tr>
+<td>SessionGuard</td>
+<td>3</td>
+</tr>
+<tr>
+<td>SessionService</td>
+<td>1</td>
+</tr>
+<tr>
+<td>SortFilterWhitelist</td>
+<td>7</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>1, 2, 4, 5, 6, 8</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>9</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>1, 7, 9</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td>1, 5</td>
+</tr>
+<tr>
+<td>TokenFactory</td>
+<td>2, 5, 6</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>4, 5, 6, 8</td>
+</tr>
+</tbody>
+</table>
+<h3 id="epic-classes-other-epics-may-call-register-of-this-epic">Epic classes other epics may call (register of this epic)</h3>
+<p>Names and methods are stable once this LLD is accepted.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StaffSignInService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>signIn, recordOutcome</td>
+<td>Called by the sign-in controller only; the second-step and expired-password flows reuse its outcome type.</td>
+<td>ST-STF01-001-BE-04</td>
+</tr>
+<tr>
+<td>SignInScopeResolver</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>resolve</td>
+<td>Used by sign-in, forgot-password and accept: decides platform console or tenant console and the tenant.</td>
+<td>ST-STF01-001-BE-05</td>
+</tr>
+<tr>
+<td>StaffSessionIssuer</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>issue</td>
+<td>Every staff session is started through it (sign-in, second step, invitation accept).</td>
+<td>ST-STF01-001-BE-08</td>
+</tr>
+<tr>
+<td>StaffAuthConfig</td>
+<td><code>backend/config/</code></td>
+<td>values</td>
+<td>Suggested numbers: invitation days, proof seconds, password age, roles that need the second step.</td>
+<td>ST-STF01-001-BE-10</td>
+</tr>
+<tr>
+<td>StaffUserRepository</td>
+<td><code>backend/libs/staff/src/repositories/staff-user/</code></td>
+<td>findByEmail, findById, insert, setPassword, setRole, setStatus, listPage, lockAdministrators</td>
+<td>One repository folder (contract, database, index); other epics read a staff user only through it.</td>
+<td>ST-STF01-001-BE-11</td>
+</tr>
+<tr>
+<td>SecondStepService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>verify</td>
+<td>Called by the second-step controller only.</td>
+<td>ST-STF01-002-BE-03</td>
+</tr>
+<tr>
+<td>SecondStepEnrolmentPort</td>
+<td><code>backend/libs/staff/src/ports/</code></td>
+<td>enrol</td>
+<td>TBD-STF01-05 (enrolment of the authenticator app): port with a stand-in; no screen or operation yet.</td>
+<td>ST-STF01-002-BE-04</td>
+</tr>
+<tr>
+<td>InMemorySecondStepEnrolment</td>
+<td><code>backend/libs/staff/src/ports/</code></td>
+<td>enrol, seed</td>
+<td>Stand-in for tests: seeds a known secret.</td>
+<td>ST-STF01-002-BE-05</td>
+</tr>
+<tr>
+<td>StaffSessionService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>renew, signOut, whoAmI</td>
+<td>Called by the session controller only; other epics use SessionEnd directly.</td>
+<td>ST-STF01-003-BE-04</td>
+</tr>
+<tr>
+<td>PasswordResetService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>requestReset, reset</td>
+<td>Called by the password controller; the expired-password page uses StaffPasswordWriter instead.</td>
+<td>ST-STF01-004-BE-04</td>
+</tr>
+<tr>
+<td>StaffPasswordWriter</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>store</td>
+<td>The one place a staff password is set: reset, invitation accept, expired-password change.</td>
+<td>ST-STF01-004-BE-05</td>
+</tr>
+<tr>
+<td>InvitationService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>invite, resend, inviteFirstAdministrator</td>
+<td>inviteFirstAdministrator(tenantId, name, email) is called by the tenant creation use case of EPIC-TNT-01.</td>
+<td>ST-STF01-005-BE-03</td>
+</tr>
+<tr>
+<td>RoleLevelPolicy</td>
+<td><code>backend/libs/staff/src/policies/</code></td>
+<td>assertMayGrant</td>
+<td>Used by invite, change role and the guard: a user may act only at their own level or below.</td>
+<td>ST-STF01-005-BE-04</td>
+</tr>
+<tr>
+<td>InvitationTicket</td>
+<td><code>backend/libs/staff/src/interfaces/</code></td>
+<td>(interface: user id, link value in memory only)</td>
+<td>Returned by inviteFirstAdministrator; passed to StaffMailSender.sendInvitation after the commit.</td>
+<td>ST-STF01-005-BE-09</td>
+</tr>
+<tr>
+<td>InvitationAcceptService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>accept</td>
+<td>Called by the accept controller only.</td>
+<td>ST-STF01-006-BE-03</td>
+</tr>
+<tr>
+<td>UserListService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>list, roles</td>
+<td>Read side of users and roles; the dashboard of EPIC-TEN-01 may call list for a count.</td>
+<td>ST-STF01-007-BE-04</td>
+</tr>
+<tr>
+<td>UserAdminService</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>changeRole, deactivate, reactivate</td>
+<td>The one place a staff role or status is changed.</td>
+<td>ST-STF01-008-BE-03</td>
+</tr>
+<tr>
+<td>RoleCatalogue</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>load, permissionsOf, menuFor, assignableBy, refresh</td>
+<td>Role table reader: permissions, menu items and assignable roles of a role code.</td>
+<td>ST-STF01-009-BE-01</td>
+</tr>
+<tr>
+<td>StaffRolePermissionReader</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>read</td>
+<td>Implements the PLT-01 port RolePermissionReaderPort; bound once in admin-api.</td>
+<td>ST-STF01-009-BE-02</td>
+</tr>
+<tr>
+<td>StaffMailSender</td>
+<td><code>backend/libs/staff/src/services/</code></td>
+<td>sendInvitation, sendReset</td>
+<td>Called through the outbox effect <code>staff-mail</code>; EPIC-TNT-01 calls sendInvitation(ticket) directly after the tenant commit and shows the result.</td>
+<td>ST-STF01-010-BE-01</td>
+</tr>
+<tr>
+<td>StaffSignInForm</td>
+<td><code>frontend/src/features/auth/components/StaffSignInForm/</code></td>
+<td>render, submit</td>
+<td>Shared by the two sign-in pages; the code field is shown only for the platform variant.</td>
+<td>ST-STF01-011-FE-02</td>
+</tr>
+<tr>
+<td>passwordSchema</td>
+<td><code>frontend/src/features/auth/schemas/</code></td>
+<td>parse</td>
+<td>Mirrors PasswordPolicy (length, common words); the server is the judge.</td>
+<td>ST-STF01-013-FE-03</td>
+</tr>
+<tr>
+<td>ChangeRoleDialog</td>
+<td><code>frontend/src/features/staff/components/ChangeRoleDialog/</code></td>
+<td>render, submit</td>
+<td>TBD-STF01-06: not drawn; a small panel with the two roles.</td>
+<td>ST-STF01-015-FE-03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps/admin-api: controllers/staff, dtos/staff, transformer&quot;]
+    C1[&quot;StaffSignInController, StaffSecondStepController, StaffSessionController, StaffPasswordController, InvitationAcceptController&quot;]
+    C2[&quot;UserInvitationController, UserListController, UserChangeController&quot;]
+  end
+  subgraph CORE[&quot;application core: libs/security (PLT-01 guards cited)&quot;]
+    RC[&quot;RoleCatalogue, StaffRolePermissionReader&quot;]
+  end
+  subgraph STAFF[&quot;domain: libs/staff&quot;]
+    SV[&quot;StaffSignInService, SecondStepService, StaffSessionService, PasswordResetService, InvitationService, InvitationAcceptService, UserListService, UserAdminService, StaffMailSender&quot;]
+    PO[&quot;SignInScopeResolver, FirstStepProofService, StaffSessionIssuer, StaffPasswordWriter, RoleLevelPolicy, AdministratorFloorPolicy, PasswordAgePolicy&quot;]
+    RP[&quot;StaffUserRepository, PlatformStaffRepository, StaffRoleRepository, InvitationRepository, StaffMailRecordRepository&quot;]
+  end
+  subgraph IDN[&quot;domain: libs/identity and libs/tenants (cited)&quot;]
+    ID[&quot;SessionService, RefreshRotation, LockoutPolicy, PasswordPolicy, ResetLinkService, SecondStepCheck, TenantStateReader&quot;]
+  end
+  subgraph TECH[&quot;technical: database, audit, infrastructure, messaging, observability (cited)&quot;]
+    TE[&quot;TransactionHelper, OutboxWriter, AuditWriter, CachePort, OutsideCallClient&quot;]
+  end
+  subgraph BASE[&quot;base: libs/common (cited)&quot;]
+    BA[&quot;PasswordHasher, TokenFactory, SecureRandom, LogMasker&quot;]
+  end
+  APPS --&gt; STAFF
+  CORE --&gt; STAFF
+  STAFF --&gt; IDN
+  STAFF --&gt; TECH
+  IDN --&gt; TECH
+  TECH --&gt; BASE
+</pre>
+<p>An arrow means "may import". <code>libs/staff</code> does not import <code>libs/security</code>: the guards ask for roles through the PLT-01 port <code>RolePermissionReaderPort</code>, implemented by <code>StaffRolePermissionReader</code> in <code>libs/security</code>. The first administrator of a new tenant is invited by the use case <code>CreateTenantService</code> of EPIC-TNT-01 (in <code>apps/admin-api/services</code>), which calls <code>InvitationService.inviteFirstAdministrator</code>.</p>
+<h3 id="42-staff-user-life-the-one-lifecycle-of-this-epic">4.2 Staff user life (the one lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Invited: InvitationService.invite
+  Invited --&gt; Invited: InvitationService.resend (new link, old link ends)
+  Invited --&gt; Active: InvitationAcceptService.accept (password chosen)
+  Active --&gt; Deactivated: UserAdminService.deactivate (sessions ended)
+  Deactivated --&gt; Active: UserAdminService.reactivate
+  Invited --&gt; Deactivated: UserAdminService.deactivate
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p><code>frontend/src/features/auth/</code> (staff sign-in: <code>components/StaffSignInForm</code>, <code>PlatformSignInPage</code>, <code>TenantSignInPage</code>, <code>SignInAlert</code>, <code>ExpiredPasswordPage</code>; <code>hooks/useStaffSignIn.ts</code>, <code>usePasswordChange.ts</code>; <code>services/staff-auth.service.ts</code>; <code>schemas/signInSchema.ts</code>, <code>passwordSchema.ts</code>; <code>types/</code>; <code>index.ts</code>), <code>frontend/src/features/staff/</code> (<code>components/UsersRolesPage</code>, <code>UserTable</code>, <code>RoleHelpCard</code>, <code>InviteUserPanel</code>, <code>RowMenu</code>, <code>ChangeRoleDialog</code>, <code>RemoveUserDialog</code>; <code>hooks/useUsers.ts</code>, <code>useInviteUser.ts</code>, <code>useChangeRole.ts</code>, <code>useRemoveUser.ts</code>; <code>services/users.service.ts</code>; <code>schemas/inviteUserSchema.ts</code>), and routes <code>src/app/(console)/signin/page.tsx</code>, <code>src/app/(console)/access/users/page.tsx</code>, <code>src/app/(platform)/signin/page.tsx</code> (thin, F1). Each component has its own folder with <code>Name.tsx</code> and <code>index.ts</code> (F2). Addresses are written once in <code>src/constants/addressMap.ts</code> (F18). Server data uses TanStack Query through hooks; no component imports the HTTP client (F8).</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> (T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code>; tables of the platform have none.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>staff_user</td>
+<td>libs/staff (tenant-owned)</td>
+<td>id, tenant_id, name, email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated), password_hash, password_changed_at, version, created_by</td>
+<td>T1; the hash comes from PasswordHasher; one e-mail once per tenant</td>
+<td>25-04, 39-02, 39-04, 39-09</td>
+</tr>
+<tr>
+<td>platform_staff</td>
+<td>libs/staff (platform-owned)</td>
+<td>id, name, email, password_hash, password_changed_at, status</td>
+<td>No tenant_id (T1); only platform administrators</td>
+<td>41-02</td>
+</tr>
+<tr>
+<td>staff_role</td>
+<td>libs/staff (platform-owned)</td>
+<td>code, scope (platform, tenant, dealer), level, permissions, menu_items, assignable_by_level, description</td>
+<td>Five seeded rows; read once and cached; changed only by a migration or a platform action</td>
+<td>X-01, X-02</td>
+</tr>
+<tr>
+<td>staff_invitation</td>
+<td>libs/staff (tenant-owned)</td>
+<td>id, tenant_id, user_id, value_hash, expires_at, used_at, invalidated_at, sent_by</td>
+<td>Hash only (TokenFactory.hashForStore); one open invitation per user</td>
+<td>39-07</td>
+</tr>
+<tr>
+<td>staff_mail_record</td>
+<td>libs/staff (tenant-owned)</td>
+<td>id, tenant_id, user_id, type, sent_at, result</td>
+<td>No link and no body kept</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Tables of other epics (read or call only)</td>
+<td>libs/identity (PLT-01)</td>
+<td>sign_in_attempt_state, password_history, reset_link, second_step_secret, session; libs/tenants: tenant (state); libs/audit: audit_entry</td>
+<td>Written only through the PLT-01 classes</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>staff_user or platform_staff, staff_role, tenant (state), sign_in_attempt_state, second_step_secret</td>
+<td>sign_in_attempt_state, session, audit_entry</td>
+</tr>
+<tr>
+<td>002</td>
+<td>platform_staff or staff_user, second_step_secret, cache (first-step proof)</td>
+<td>cache (proof used), session, audit_entry</td>
+</tr>
+<tr>
+<td>003</td>
+<td>session, staff_user, staff_role</td>
+<td>session</td>
+</tr>
+<tr>
+<td>004</td>
+<td>staff_user or platform_staff, reset_link, password_history</td>
+<td>reset_link, staff_user or platform_staff, password_history, session (ended), audit_entry, outbox_entry</td>
+</tr>
+<tr>
+<td>005</td>
+<td>staff_user, staff_invitation, staff_role</td>
+<td>staff_user, staff_invitation, audit_entry, outbox_entry</td>
+</tr>
+<tr>
+<td>006</td>
+<td>staff_invitation, staff_user</td>
+<td>staff_user, staff_invitation, password_history, audit_entry</td>
+</tr>
+<tr>
+<td>007</td>
+<td>staff_user, staff_role</td>
+<td>none</td>
+</tr>
+<tr>
+<td>008</td>
+<td>staff_user, staff_role</td>
+<td>staff_user, session (ended), audit_entry</td>
+</tr>
+<tr>
+<td>009</td>
+<td>staff_role</td>
+<td>security-log entry (through SecurityEventEmitter)</td>
+</tr>
+<tr>
+<td>010</td>
+<td>none</td>
+<td>staff_mail_record</td>
+</tr>
+<tr>
+<td>011 to 015</td>
+<td>none (screens read and write only through the operations above)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>A <strong>slice is one story</strong> (back-end slices are phase 1; front-end slices carry <strong>(phase 2)</strong> and list their screens, states and components). 15 slices, 101 files (sub-tasks), 101 classes. Sub-task kinds: <strong>BE</strong> back-end code (72), <strong>FE</strong> front-end code (27), <strong>IN</strong> infrastructure, pipeline and document items (2). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines.</p>
+<h3 id="slice-1-sign-in-with-user-name-and-password-us-stf01-001">Slice 1: Sign in with user name and password (US-STF01-001)</h3>
+<p>Story: Staff sign in with user name and password (phase 1). Size: High. Contracts owned: API-STA-01. Criteria served: 25-04, 25-07, 39-02, 41-01, 41-02, 41-03, 41-04, 41-05 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RateLimitGuard, IdempotencyInterceptor, StrictValidationPipe, NoStoreInterceptor, NeutralAnswerPolicy, LockoutPolicy, PasswordHasher, SecondStepCheck, SessionService, SessionCookieWriter, AccessTokenService, AuditWriter, SecurityEventEmitter, BaseModel, TenantPolicyBuilder, TenantContext.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-001-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/staff-sign-in.controller.ts</code></td>
+<td>StaffSignInController: signIn</td>
+<td>41-01, 41-05</td>
+<td>API-STA-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/sign-in.dto.ts</code></td>
+<td>SignInRequestDto: (request and result classes SignInRequestDto, SignInResultDto)</td>
+<td>41-01</td>
+<td>API-STA-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/staff-sign-in-result.transformer.ts</code></td>
+<td>SignInResultTransformer: toResult</td>
+<td>41-05</td>
+<td>API-STA-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-04</td>
+<td><code>backend/libs/staff/src/services/staff-sign-in.service.ts</code></td>
+<td>StaffSignInService: signIn, recordOutcome</td>
+<td>25-07, 41-01, 41-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-05</td>
+<td><code>backend/libs/staff/src/services/sign-in-scope-resolver.service.ts</code></td>
+<td>SignInScopeResolver: resolve</td>
+<td>41-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-06</td>
+<td><code>backend/libs/staff/src/services/staff-credential-checker.service.ts</code></td>
+<td>StaffCredentialChecker: check</td>
+<td>25-04, 41-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-07</td>
+<td><code>backend/libs/staff/src/services/first-step-proof.service.ts</code></td>
+<td>FirstStepProofService: issue, consume</td>
+<td>41-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-08</td>
+<td><code>backend/libs/staff/src/services/staff-session-issuer.service.ts</code></td>
+<td>StaffSessionIssuer: issue</td>
+<td>41-03, 41-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-09</td>
+<td><code>backend/libs/staff/src/policies/password-age.policy.ts</code></td>
+<td>PasswordAgePolicy: isExpired</td>
+<td>25-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-10</td>
+<td><code>backend/config/staff-auth.ts</code></td>
+<td>StaffAuthConfig: values</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-11</td>
+<td><code>backend/libs/staff/src/repositories/staff-user/contract.ts</code></td>
+<td>StaffUserRepository: findByEmail, findById, insert, setPassword, setRole, setStatus, listPage, lockAdministrators</td>
+<td>39-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-12</td>
+<td><code>backend/libs/staff/src/repositories/platform-staff/contract.ts</code></td>
+<td>PlatformStaffRepository: findByEmail, findById, setPassword</td>
+<td>41-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-13</td>
+<td><code>backend/libs/staff/src/models/staff-user.model.ts</code></td>
+<td>StaffUser: (model, extends BaseModel)</td>
+<td>39-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-14</td>
+<td><code>backend/libs/staff/src/models/platform-staff.model.ts</code></td>
+<td>PlatformStaff: (model, no tenant)</td>
+<td>41-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-15</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_staff_user.ts</code></td>
+<td>CreateStaffUserMigration: up, down</td>
+<td>39-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-16</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_platform_staff.ts</code></td>
+<td>CreatePlatformStaffMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-17</td>
+<td><code>backend/libs/staff/src/errors/credentials-invalid.exception.ts</code></td>
+<td>CredentialsInvalidException: (401 CREDENTIALS_INVALID)</td>
+<td>41-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-001-BE-18</td>
+<td><code>backend/libs/staff/src/errors/tenant-suspended.exception.ts</code></td>
+<td>TenantSuspendedException: (403 TENANT_SUSPENDED)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StaffSignInController.signIn</td>
+<td>1 Route is public (listed in config/public-routes.ts, slice 9). 2 <strong>Rate limit and idempotency come from the global guard and interceptor</strong>; the controller only sets the rule name. 3 <strong>Mark the answer no-store</strong>. 4 One call to StaffSignInService.signIn; the transformer shapes the result.</td>
+<td>RateLimitGuard.canActivate, IdempotencyInterceptor.intercept, NoStoreInterceptor.intercept, StaffSignInService.signIn</td>
+</tr>
+<tr>
+<td>StaffSignInService.signIn</td>
+<td>1 SignInScopeResolver.resolve (platform or tenant, and the tenant). 2 <strong>LockoutPolicy.isLocked first: a locked account answers 423 whatever the password.</strong> 3 StaffCredentialChecker.check. 4 On a miss or a deactivated user: <strong>NeutralAnswerPolicy.respond (same answer, same delay)</strong>, LockoutPolicy.recordFailure, recordOutcome. 5 After a right password: <strong>refuse a suspended or offboarded tenant (403)</strong>. 6 PasswordAgePolicy.isExpired: set passwordExpired and issue no session. 7 SecondStepCheck.isRequired(role): FirstStepProofService.issue, else StaffSessionIssuer.issue. 8 LockoutPolicy.unlock (clears the count) and recordOutcome.</td>
+<td>SignInScopeResolver.resolve, LockoutPolicy.isLocked, LockoutPolicy.recordFailure, LockoutPolicy.unlock, NeutralAnswerPolicy.respond, TenantStateReader.stateOf, SecondStepCheck.isRequired, StaffSessionIssuer.issue</td>
+</tr>
+<tr>
+<td>StaffCredentialChecker.check</td>
+<td>1 Lower-case the e-mail and read the user from StaffUserRepository or PlatformStaffRepository. 2 <strong>When there is none, PasswordHasher.verifyDummy so the time is equal.</strong> 3 PasswordHasher.verify; PasswordHasher.needsRehash then rehash on success. 4 The password never reaches a log (MaskedLogger) or an audit entry.</td>
+<td>PasswordHasher.verify, PasswordHasher.verifyDummy, PasswordHasher.needsRehash</td>
+</tr>
+<tr>
+<td>StaffSessionIssuer.issue</td>
+<td>1 <strong>SessionService.issue with the staff audience, the role and the tenant read from the stored user (never from the request)</strong>. 2 SessionCookieWriter.write (secure, http-only, same-site from SecurityConfig).</td>
+<td>SessionService.issue, SessionCookieWriter.write, AccessTokenService.issue</td>
+</tr>
+<tr>
+<td>StaffSignInService.recordOutcome</td>
+<td>Write one audit entry per outcome (success, failed, locked, expired, suspended) with who, when and result, <strong>never the password</strong>; failures also go to SecurityEventEmitter.emit.</td>
+<td>AuditWriter.record, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant B as Browser
+  participant C as StaffSignInController
+  participant SV as StaffSignInService
+  participant LP as LockoutPolicy
+  participant CC as StaffCredentialChecker
+  participant TS as TenantStateReader
+  participant SC as SecondStepCheck
+  participant SI as StaffSessionIssuer
+  participant AU as AuditWriter
+  B-&gt;&gt;C: POST sign-in (rate limit, idempotency, validation done by global pieces)
+  C-&gt;&gt;SV: signIn(email, password)
+  SV-&gt;&gt;LP: isLocked(account)
+  alt locked
+    SV--&gt;&gt;B: 423 ACCOUNT_LOCKED (same for a right password)
+  else not locked
+    SV-&gt;&gt;CC: check(email, password)
+    CC--&gt;&gt;SV: user or miss (dummy hash run on a miss)
+    alt miss or deactivated
+      SV-&gt;&gt;LP: recordFailure
+      SV-&gt;&gt;AU: record(failed)
+      SV--&gt;&gt;B: 401 CREDENTIALS_INVALID
+    else right password
+      SV-&gt;&gt;TS: stateOf(tenant)
+      SV-&gt;&gt;SC: isRequired(role)
+      alt second step needed
+        SV--&gt;&gt;B: 200 secondStepRequired, proof cookie only
+      else
+        SV-&gt;&gt;SI: issue(user)
+        SV-&gt;&gt;AU: record(success)
+        SV--&gt;&gt;B: 200 with cookies, no-store
+      end
+    end
+  end
+</pre>
+<h3 id="slice-2-second-sign-in-step-for-administrators-us-stf01-002">Slice 2: Second sign-in step for administrators (US-STF01-002)</h3>
+<p>Story: Platform and tenant administrators pass a second sign-in step (phase 1). Size: Medium. Contracts owned: API-STA-02. Criteria served: 41-02, 41-04 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RateLimitGuard, StrictValidationPipe, SecondStepCheck, SessionCookieWriter, TokenFactory, CachePort, LockoutPolicy, AuditWriter.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-002-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/staff-second-step.controller.ts</code></td>
+<td>StaffSecondStepController: verify</td>
+<td>41-02</td>
+<td>API-STA-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-002-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/second-step.dto.ts</code></td>
+<td>SecondStepRequestDto: (request class; result is SignInResultDto)</td>
+<td>41-02</td>
+<td>API-STA-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-002-BE-03</td>
+<td><code>backend/libs/staff/src/services/second-step.service.ts</code></td>
+<td>SecondStepService: verify</td>
+<td>41-02, 41-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-002-BE-04</td>
+<td><code>backend/libs/staff/src/ports/second-step-enrolment.port.ts</code></td>
+<td>SecondStepEnrolmentPort: enrol</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-002-BE-05</td>
+<td><code>backend/libs/staff/src/ports/second-step-enrolment.fakes.ts</code></td>
+<td>InMemorySecondStepEnrolment: enrol, seed</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SecondStepService.verify</td>
+<td>1 FirstStepProofService.consume (single use, <strong>refuse when absent, used or older than the proof seconds</strong>). 2 SecondStepCheck.verify(account, code) for the time window and <strong>the used-code check</strong>. 3 On a miss: LockoutPolicy.recordFailure, audit entry <strong>without the code</strong>. 4 On success StaffSessionIssuer.issue and an audit entry.</td>
+<td>FirstStepProofService.consume, SecondStepCheck.verify, LockoutPolicy.recordFailure, StaffSessionIssuer.issue, AuditWriter.record</td>
+</tr>
+<tr>
+<td>FirstStepProofService.issue</td>
+<td>1 TokenFactory.create; store only TokenFactory.hashForStore in the cache with the proof seconds. 2 Write the proof as a short-lived cookie (platform request R-2: named cookie).</td>
+<td>TokenFactory.create, TokenFactory.hashForStore, CachePort.setIfAbsent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-session-upkeep-renew-sign-out-who-am-i-us-stf01-003">Slice 3: Session upkeep: renew, sign out, who am I (US-STF01-003)</h3>
+<p>Story: Session upkeep: renew, sign out and who am I (phase 1). Size: Medium. Contracts owned: API-STA-03, API-STA-04, API-STA-08. Criteria served: 41-06 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RefreshRotation, SessionEnd, SessionCookieWriter, SessionGuard, NoStoreInterceptor.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-003-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/staff-session.controller.ts</code></td>
+<td>StaffSessionController: refresh, signOut, me</td>
+<td>41-06</td>
+<td>API-STA-03, API-STA-04, API-STA-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-003-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/me.dto.ts</code></td>
+<td>MeResultDto: (result class: user, role, menu items)</td>
+<td></td>
+<td>API-STA-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-003-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/me.transformer.ts</code></td>
+<td>MeTransformer: toResult</td>
+<td></td>
+<td>API-STA-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-003-BE-04</td>
+<td><code>backend/libs/staff/src/services/staff-session.service.ts</code></td>
+<td>StaffSessionService: renew, signOut, whoAmI</td>
+<td>41-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StaffSessionService.renew</td>
+<td>1 RefreshRotation.rotate (row lock, <strong>a used value ends the whole family</strong>). 2 SessionCookieWriter.write for the new pair. 3 A staff token that fails the audience is refused by SessionGuard before this point.</td>
+<td>RefreshRotation.rotate, SessionCookieWriter.write</td>
+</tr>
+<tr>
+<td>StaffSessionService.signOut</td>
+<td>1 <strong>SessionEnd.end(target, 'sign-out')</strong>: revoke on the server, remove from the active list, audit. 2 SessionCookieWriter.clear. 3 A repeat gives the same answer. <strong>The idle limit is checked by SessionGuard on every request (SecurityConfig.session) and ends the session with the same function.</strong></td>
+<td>SessionEnd.end, SessionCookieWriter.clear, SessionGuard.canActivate</td>
+</tr>
+<tr>
+<td>StaffSessionService.whoAmI</td>
+<td>1 Read the user from the token subject (StaffUserRepository.findById or PlatformStaffRepository.findById). 2 RoleCatalogue.menuFor(role). 3 MeTransformer.toResult. The menu is a convenience; <strong>every route is checked again on the server</strong>.</td>
+<td>RoleCatalogue.menuFor</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-password-reset-us-stf01-004">Slice 4: Password reset (US-STF01-004)</h3>
+<p>Story: Staff ask for a password reset and set a new password (phase 1). Size: Medium. Contracts owned: API-STA-05, API-STA-06. Criteria served: 25-01, 25-02, 25-04, 25-05, 41-01 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RateLimitGuard, RateLimiter, NeutralAnswerPolicy, ResetLinkService, PasswordPolicy, PasswordHasher, TransactionHelper, OutboxWriter, SessionEnd, AuditWriter, StrictValidationPipe.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-004-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/staff-password.controller.ts</code></td>
+<td>StaffPasswordController: forgot, reset</td>
+<td>41-01, 25-01</td>
+<td>API-STA-05, API-STA-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-004-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/forgot-password.dto.ts</code></td>
+<td>ForgotPasswordRequestDto: (request class)</td>
+<td>25-01</td>
+<td>API-STA-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-004-BE-03</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/reset-password.dto.ts</code></td>
+<td>ResetPasswordRequestDto: (request class)</td>
+<td>25-02</td>
+<td>API-STA-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-004-BE-04</td>
+<td><code>backend/libs/staff/src/services/password-reset.service.ts</code></td>
+<td>PasswordResetService: requestReset, reset</td>
+<td>25-05, 25-01, 41-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-004-BE-05</td>
+<td><code>backend/libs/staff/src/services/staff-password-writer.service.ts</code></td>
+<td>StaffPasswordWriter: store</td>
+<td>25-02, 25-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PasswordResetService.requestReset</td>
+<td>1 <strong>Limit by address and by account (global guard plus RateLimiter.hit on the account key).</strong> 2 SignInScopeResolver.resolve; read the user. 3 When found: ResetLinkService.create (hash only, expiry from SecurityConfig) and hand the mail to StaffMailSender through OutboxWriter.add. 4 <strong>Always answer 202 after the same pause (NeutralAnswerPolicy.respond).</strong></td>
+<td>RateLimiter.hit, ResetLinkService.create, NeutralAnswerPolicy.respond, OutboxWriter.add</td>
+</tr>
+<tr>
+<td>PasswordResetService.reset</td>
+<td>1 In one transaction (TransactionHelper.run): <strong>ResetLinkService.redeem (single use, 24 hours)</strong>, StaffPasswordWriter.store. 2 SessionEnd.end for the account's other sessions. 3 Audit entry. A used or old link gives one standard error.</td>
+<td>TransactionHelper.run, ResetLinkService.redeem, StaffPasswordWriter.store, SessionEnd.end, AuditWriter.record</td>
+</tr>
+<tr>
+<td>StaffPasswordWriter.store</td>
+<td>1 <strong>PasswordPolicy.check (length, common-password list, history).</strong> 2 <strong>PasswordHasher.hash (salted)</strong>; only the hash is stored. 3 Set password_changed_at; PasswordHistoryRepository.add through the policy. 4 Never log the password (LogMasker).</td>
+<td>PasswordPolicy.check, PasswordHasher.hash, StaffUserRepository.setPassword, PlatformStaffRepository.setPassword</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-invite-a-user-and-send-the-invitation-again-us-stf01-005">Slice 5: Invite a user and send the invitation again (US-STF01-005)</h3>
+<p>Story: Tenant administrator invites a user and sends an invitation again (phase 1). Size: High. Contracts owned: API-ACC-02, API-ACC-03. Criteria served: 39-02, 39-04, 39-05, 39-07, 39-10 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, BaseModel, TokenFactory, TransactionHelper, OutboxWriter, AuditWriter, TenantPolicyBuilder.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-005-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/user-invitation.controller.ts</code></td>
+<td>UserInvitationController: invite, resend</td>
+<td>39-05, 39-04</td>
+<td>API-ACC-02, API-ACC-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/invite-user.dto.ts</code></td>
+<td>InviteUserRequestDto: (request and result classes)</td>
+<td>39-04</td>
+<td>API-ACC-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-03</td>
+<td><code>backend/libs/staff/src/services/invitation.service.ts</code></td>
+<td>InvitationService: invite, resend, inviteFirstAdministrator</td>
+<td>39-07, 39-10, 39-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-04</td>
+<td><code>backend/libs/staff/src/policies/role-level.policy.ts</code></td>
+<td>RoleLevelPolicy: assertMayGrant</td>
+<td>39-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-05</td>
+<td><code>backend/libs/staff/src/repositories/invitation/contract.ts</code></td>
+<td>InvitationRepository: save, findByHash, invalidateFor, markUsed</td>
+<td>39-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-06</td>
+<td><code>backend/libs/staff/src/models/staff-invitation.model.ts</code></td>
+<td>StaffInvitation: (model, extends BaseModel)</td>
+<td>39-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-07</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_staff_invitation.ts</code></td>
+<td>CreateStaffInvitationMigration: up, down</td>
+<td>39-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-08</td>
+<td><code>backend/libs/staff/src/errors/email-already-used.exception.ts</code></td>
+<td>EmailAlreadyUsedException: (409 EMAIL_TAKEN)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-005-BE-09</td>
+<td><code>backend/libs/staff/src/interfaces/invitation-ticket.interface.ts</code></td>
+<td>InvitationTicket: (interface: user id, link value in memory only)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>InvitationService.invite</td>
+<td>1 <strong>RoleLevelPolicy.assertMayGrant(callerRole, roleAsked).</strong> 2 Lower-case the e-mail; refuse a used e-mail. 3 In one transaction (TransactionHelper.run): StaffUserRepository.insert (Invited), <strong>TokenFactory.create and store only the hash</strong> with the expiry from StaffAuthConfig, AuditWriter.record, OutboxWriter.add (mail effect). 4 <strong>IdempotencyInterceptor returns the first answer for a repeat</strong>, so a double click makes one invitation.</td>
+<td>RoleLevelPolicy.assertMayGrant, TransactionHelper.run, TokenFactory.create, OutboxWriter.add, AuditWriter.record</td>
+</tr>
+<tr>
+<td>InvitationService.resend</td>
+<td>1 <strong>Find the Invited user through the tenant-filtered repository; another tenant's id gives the standard not-found.</strong> 2 InvitationRepository.invalidateFor(user). 3 Create and send as in invite. 4 Audit entry.</td>
+<td>StaffUserRepository.findById, InvitationRepository.invalidateFor</td>
+</tr>
+<tr>
+<td>InvitationService.inviteFirstAdministrator</td>
+<td>Same steps as invite for the role Tenant Administrator, without the level check and with the tenant given by the caller (platform use case). It runs inside the caller's open transaction (TransactionHelper.run joins it) so that the tenant and its first administrator are undone together. It returns an InvitationTicket (user id, link value held in memory only) and does <strong>not</strong> send: the tenant-creation use case of EPIC-TNT-01 calls StaffMailSender.sendInvitation(ticket) after the commit, so that it can show sent or failed.</td>
+<td>InvitationService.invite, TransactionHelper.run</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-accept-the-invitation-and-choose-a-password-us-stf01-006">Slice 6: Accept the invitation and choose a password (US-STF01-006)</h3>
+<p>Story: Invited staff member opens the link and chooses a password (phase 1). Size: Medium. Contracts owned: API-STA-07. Criteria served: 25-02, 39-07 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RateLimitGuard, StrictValidationPipe, TokenFactory, PasswordPolicy, TransactionHelper, AuditWriter.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-006-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/invitation-accept.controller.ts</code></td>
+<td>InvitationAcceptController: accept</td>
+<td>25-02</td>
+<td>API-STA-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-006-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/accept-invitation.dto.ts</code></td>
+<td>AcceptInvitationRequestDto: (request class)</td>
+<td>25-02</td>
+<td>API-STA-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-006-BE-03</td>
+<td><code>backend/libs/staff/src/services/invitation-accept.service.ts</code></td>
+<td>InvitationAcceptService: accept</td>
+<td>39-07, 25-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-006-BE-04</td>
+<td><code>backend/libs/staff/src/errors/invitation-invalid.exception.ts</code></td>
+<td>InvitationInvalidException: (410 INVITATION_INVALID)</td>
+<td>39-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>InvitationAcceptService.accept</td>
+<td>1 Rate limit by address (global guard). 2 TokenFactory.hashForStore the presented value; InvitationRepository.findByHash. 3 <strong>Refuse when used, old, invalidated or its user is deactivated: one error for all four.</strong> 4 In one transaction: StaffPasswordWriter.store (policy, hash), set Active, InvitationRepository.markUsed. 5 Audit entry. The user then signs in; no session is issued here.</td>
+<td>TokenFactory.hashForStore, InvitationRepository.findByHash, TransactionHelper.run, StaffPasswordWriter.store, InvitationRepository.markUsed, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-read-the-user-list-and-the-roles-us-stf01-007">Slice 7: Read the user list and the roles (US-STF01-007)</h3>
+<p>Story: Tenant administrator reads the user list and the roles (phase 1). Size: Medium. Contracts owned: API-ACC-01, API-ACC-07. Criteria served: 39-01, 39-09 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, SortFilterWhitelist, RequestLimitsPolicy, SearchTerm, TenantContext, ResponseMapper, LogMasker.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-007-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/user-list.controller.ts</code></td>
+<td>UserListController: list, roles</td>
+<td>39-01</td>
+<td>API-ACC-01, API-ACC-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-007-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/list-users.dto.ts</code></td>
+<td>ListUsersQueryDto: (query class with page, sort, filter; result class)</td>
+<td>39-01</td>
+<td>API-ACC-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-007-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/user-list.transformer.ts</code></td>
+<td>UserListTransformer: toPage, toRoles</td>
+<td>39-09</td>
+<td>API-ACC-01, API-ACC-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-007-BE-04</td>
+<td><code>backend/libs/staff/src/services/user-list.service.ts</code></td>
+<td>UserListService: list, roles</td>
+<td>39-09</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UserListService.list</td>
+<td>1 Read the tenant from TenantContext.requireTenant (never from the request). 2 <strong>SortFilterWhitelist.assertSort and assertFilter, RequestLimitsPolicy.assertWithin(pageSize)</strong>; search text through SearchTerm.toLikePattern. 3 StaffUserRepository.listPage (cursor, total). 4 Mark the caller's row and expired invitations (InvitationRepository). 5 Return through UserListTransformer.</td>
+<td>TenantContext.requireTenant, SortFilterWhitelist.assertSort, RequestLimitsPolicy.assertWithin, SearchTerm.toLikePattern, StaffUserRepository.listPage</td>
+</tr>
+<tr>
+<td>UserListTransformer.toPage</td>
+<td>Shape only the fields of the contract (<strong>no password hash, no secret</strong>); e-mail and name go only to the tenant's own administrators (route permission) and are masked in logs (LogMasker).</td>
+<td>ResponseMapper.map, LogMasker.mask</td>
+</tr>
+<tr>
+<td>UserListService.roles</td>
+<td>RoleCatalogue.assignableBy(callerRole) marks the roles the caller may give; the answer holds code, plain description and the flag.</td>
+<td>RoleCatalogue.assignableBy</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-change-a-role-remove-and-reactivate-a-user-us-stf01-008">Slice 8: Change a role, remove and reactivate a user (US-STF01-008)</h3>
+<p>Story: Tenant administrator changes a role, removes and reactivates a user (phase 1). Size: High. Contracts owned: API-ACC-04, API-ACC-05, API-ACC-06. Criteria served: 39-01, 39-02, 39-03, 39-06, 39-08, 39-10 (AC-SEC-STF01-nn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, BaseModel, TransactionHelper, PermissionChangeRecorder, PermissionResolver, SessionEnd, AuditWriter.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-008-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/staff/user-change.controller.ts</code></td>
+<td>UserChangeController: changeRole, deactivate, reactivate</td>
+<td>39-01</td>
+<td>API-ACC-04, API-ACC-05, API-ACC-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-008-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/staff/change-role.dto.ts</code></td>
+<td>ChangeRoleRequestDto: (request class; deactivate and reactivate take the path only)</td>
+<td></td>
+<td>API-ACC-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-008-BE-03</td>
+<td><code>backend/libs/staff/src/services/user-admin.service.ts</code></td>
+<td>UserAdminService: changeRole, deactivate, reactivate</td>
+<td>39-02, 39-03, 39-08, 39-10</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-008-BE-04</td>
+<td><code>backend/libs/staff/src/policies/administrator-floor.policy.ts</code></td>
+<td>AdministratorFloorPolicy: assertNotLast, assertNotSelf</td>
+<td>39-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-008-BE-05</td>
+<td><code>backend/libs/staff/src/errors/last-administrator.exception.ts</code></td>
+<td>LastAdministratorException: (409 LAST_ADMINISTRATOR)</td>
+<td>39-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-008-BE-06</td>
+<td><code>backend/libs/staff/src/errors/self-removal.exception.ts</code></td>
+<td>SelfRemovalException: (409 SELF_REMOVAL)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UserAdminService.changeRole</td>
+<td>1 <strong>Find the target through the tenant-filtered repository (another tenant's id: standard not-found).</strong> 2 RoleLevelPolicy.assertMayGrant. 3 In one transaction (TransactionHelper.run): AdministratorFloorPolicy.assertNotLast and assertNotSelf (<strong>locks the tenant's administrator rows</strong>), StaffUserRepository.setRole, <strong>PermissionChangeRecorder.record(old, new)</strong>, AuditWriter.record. 4 The new rights apply at the next request because PermissionResolver reads the role every request. 5 A role removal ends the sessions (as in deactivate).</td>
+<td>StaffUserRepository.findById, RoleLevelPolicy.assertMayGrant, AdministratorFloorPolicy.assertNotLast, StaffUserRepository.setRole, PermissionChangeRecorder.record, AuditWriter.record</td>
+</tr>
+<tr>
+<td>UserAdminService.deactivate</td>
+<td>1 Same lookup and floor checks as changeRole. 2 In one transaction: StaffUserRepository.setStatus(Deactivated), AuditWriter.record. 3 <strong>SessionEnd.end(user, 'deactivated') ends every session of the person and removes them from the active list.</strong> 4 A repeat with the same Idempotency-Key returns the first answer.</td>
+<td>AdministratorFloorPolicy.assertNotLast, StaffUserRepository.setStatus, SessionEnd.end, AuditWriter.record</td>
+</tr>
+<tr>
+<td>UserAdminService.reactivate</td>
+<td>Find the Deactivated user of the tenant; set Active; audit entry. The person signs in again; no session is created.</td>
+<td>StaffUserRepository.setStatus, AuditWriter.record</td>
+</tr>
+<tr>
+<td>AdministratorFloorPolicy.assertNotLast</td>
+<td>Inside the transaction, <strong>StaffUserRepository.lockAdministrators(tenant)</strong> takes a row lock; count the active Tenant Administrators; <strong>refuse when the target is the last one</strong>, so two administrators removing each other at once leave one (the second waits on the lock).</td>
+<td>StaffUserRepository.lockAdministrators, TransactionHelper.run</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-platform-checks-role-level-and-tenant-on-every-request-us-stf01-009">Slice 9: Platform checks role, level and tenant on every request (US-STF01-009)</h3>
+<p>Story: Platform checks role, level and tenant on every request (phase 1). Size: Medium. Contracts owned: none. Criteria served: 25-03, 39-01, X-01, X-02 (AC-SEC-STF01-nn).</p>
+<p>The guards, resolver and public-route list are built by LLD-EPIC-PLT-01. This slice supplies the role data they read.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, PublicRouteList, PermissionResolver, RolePermissionReaderPort, InMemoryRolePermissionReader, FailClosedRunner, SecurityEventEmitter, TenancyProbe, RbacMatrix, RouteInventory, TenantContext.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-009-BE-01</td>
+<td><code>backend/libs/security/src/services/role-catalogue.service.ts</code></td>
+<td>RoleCatalogue: load, permissionsOf, menuFor, assignableBy, refresh</td>
+<td>X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-02</td>
+<td><code>backend/libs/security/src/services/staff-role-permission-reader.service.ts</code></td>
+<td>StaffRolePermissionReader: read</td>
+<td>25-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-03</td>
+<td><code>backend/libs/staff/src/models/staff-role.model.ts</code></td>
+<td>StaffRole: (model, platform-owned)</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-04</td>
+<td><code>backend/libs/staff/src/repositories/staff-role/contract.ts</code></td>
+<td>StaffRoleRepository: all, byCode</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-05</td>
+<td><code>backend/libs/staff/src/enums/staff-role-code.enum.ts</code></td>
+<td>StaffRoleCode: (enum of the five roles)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-06</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_staff_role.ts</code></td>
+<td>CreateStaffRoleMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-07</td>
+<td><code>backend/seeds/staff-roles.ts</code></td>
+<td>StaffRolesSeed: run</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-08</td>
+<td><code>backend/config/public-routes.ts</code></td>
+<td>PublicRoutes: list</td>
+<td>X-01</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-09</td>
+<td><code>backend/tests/rbac/staff-rbac.ts</code></td>
+<td>StaffRbacMatrix: register</td>
+<td>39-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-009-BE-10</td>
+<td><code>backend/tests/tenancy/staff-tenancy-probe.ts</code></td>
+<td>StaffTenancyProbe: register</td>
+<td>25-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RoleCatalogue.load and refresh</td>
+<td>Read all rows of StaffRoleRepository once and cache them; refresh when a role row changes (the migration or platform action calls refresh). The five roles: Platform Administrator, Tenant Administrator, Content Owner, Dealer Administrator, Dealer Staff; the two dealer roles exist as rows but their sign-in comes in a later phase.</td>
+<td>StaffRoleRepository.all</td>
+</tr>
+<tr>
+<td>StaffRolePermissionReader.read</td>
+<td>Map the caller (role code, tenant) to the permission set from RoleCatalogue.permissionsOf; PermissionResolver (PLT-01) calls it on every request. <strong>Role and tenant come from the verified token, never from a body, path or query.</strong></td>
+<td>RoleCatalogue.permissionsOf</td>
+</tr>
+<tr>
+<td>RoleCatalogue.permissionsOf</td>
+<td><strong>The call runs inside FailClosedRunner.run: any error (table missing, unknown role) means refuse and a security-log entry.</strong></td>
+<td>FailClosedRunner.run, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>PublicRoutes.list</td>
+<td>Add the public staff routes with the reason: sign-in, second step, forgot, reset, accept. Refresh, sign-out and me are not public. <strong>Any route not on the list needs a valid token; the route inventory test fails the build otherwise.</strong></td>
+<td>PublicRouteList.isPublic, RouteInventory.assertGuardedOrPublic</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-invitation-and-reset-e-mails-are-handed-to-the-e-mail-service-us-stf01-010">Slice 10: Invitation and reset e-mails are handed to the e-mail service (US-STF01-010)</h3>
+<p>Story: Invitation and reset e-mails are handed to the e-mail service (phase 1). Size: Low. Contracts owned: none. Criteria served: none (AC-SEC-STF01-nn).</p>
+<p>TBD-STF01-01: the e-mail provider is chosen in the HLD; this slice sends through the target name <code>email</code> and works with any provider behind the platform client.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutboxDispatcher, OutboxWriter, OutsideCallClient, OutsideAddresses, RetryPolicy, SafeHeaderValue.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-010-BE-01</td>
+<td><code>backend/libs/staff/src/services/staff-mail-sender.service.ts</code></td>
+<td>StaffMailSender: sendInvitation, sendReset</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-BE-02</td>
+<td><code>backend/libs/staff/src/services/staff-mail-effect.handler.ts</code></td>
+<td>StaffMailEffectHandler: handle</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-BE-03</td>
+<td><code>backend/libs/staff/src/services/mail-template-renderer.service.ts</code></td>
+<td>MailTemplateRenderer: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-BE-04</td>
+<td><code>backend/libs/staff/src/repositories/staff-mail-record/contract.ts</code></td>
+<td>StaffMailRecordRepository: save</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-BE-05</td>
+<td><code>backend/libs/staff/src/models/staff-mail-record.model.ts</code></td>
+<td>StaffMailRecord: (model, extends BaseModel)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-BE-06</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_staff_mail_record.ts</code></td>
+<td>CreateStaffMailRecordMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-BE-07</td>
+<td><code>backend/config/outside-addresses.ts</code></td>
+<td>OutsideAddresses: list</td>
+<td></td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-STF01-010-IN-01</td>
+<td><code>backend/resources/email/staff-invitation.txt</code></td>
+<td>StaffInvitationTemplate: (text: who invited, programme, link, 7 days, what to do if expired)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-010-IN-02</td>
+<td><code>backend/resources/email/staff-reset.txt</code></td>
+<td>StaffResetTemplate: (text: link, 24 hours, ignore if not asked)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StaffMailEffectHandler.handle</td>
+<td>1 Called once per outbox entry by OutboxDispatcher. 2 MailTemplateRenderer.render (all inserted values pass SafeHeaderValue.clean). 3 OutsideCallClient.call('email', request) with time-out, retry and breaker (platform). 4 StaffMailRecordRepository.save(type, user, result); no link and no body kept. 5 On failure the user stays Invited so that a resend works.</td>
+<td>MailTemplateRenderer.render, SafeHeaderValue.clean, OutsideCallClient.call, StaffMailRecordRepository.save</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-platform-administrator-sign-in-page-phase-2-us-stf01-011">Slice 11: Platform administrator sign-in page (phase 2) (US-STF01-011)</h3>
+<p>Story: Platform administrator signs in with password and one-time code (phase 2). Size: Medium. Contracts owned: none. Criteria served: none (AC-SEC-STF01-nn).</p>
+<p>Back-end contract used: API-STA-01 and API-STA-02. The forgot-password link opens the reset page of TBD-STF01-03 (not drawn).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
+<p>High-fidelity screens: <strong>HF-PLT-41 sign in (platform administrator)</strong>. States: main; wrong password or code; locked account. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frame with the platform title, 'Platform administrator'</td>
+<td>PlatformSignInPage</td>
+<td>Own frame; no side menu</td>
+</tr>
+<tr>
+<td>Form: user name, password, one-time code, Sign in, Forgot password</td>
+<td>StaffSignInForm</td>
+<td>react-hook-form with signInSchema (F10)</td>
+</tr>
+<tr>
+<td>Alert danger (wrong password or code, tries left; locked)</td>
+<td>SignInAlert</td>
+<td>Text comes from the error code, never from raw server text</td>
+</tr>
+<tr>
+<td>Note under the form</td>
+<td>PlatformSignInPage</td>
+<td>Static text</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-011-FE-01</td>
+<td><code>frontend/src/features/auth/components/PlatformSignInPage/PlatformSignInPage.tsx</code></td>
+<td>PlatformSignInPage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-02</td>
+<td><code>frontend/src/features/auth/components/StaffSignInForm/StaffSignInForm.tsx</code></td>
+<td>StaffSignInForm: render, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-03</td>
+<td><code>frontend/src/features/auth/components/SignInAlert/SignInAlert.tsx</code></td>
+<td>SignInAlert: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-04</td>
+<td><code>frontend/src/features/auth/hooks/useStaffSignIn.ts</code></td>
+<td>useStaffSignIn: signIn</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-05</td>
+<td><code>frontend/src/features/auth/services/staff-auth.service.ts</code></td>
+<td>StaffAuthApi: signIn, secondStep, forgot, reset, me, refresh, signOut</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-06</td>
+<td><code>frontend/src/features/auth/schemas/signInSchema.ts</code></td>
+<td>signInSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-07</td>
+<td><code>frontend/src/app/(platform)/signin/page.tsx</code></td>
+<td>PlatformSignInRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-011-FE-08</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>ROUTES: (entries signin, platform signin, access users)</td>
+<td></td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>useStaffSignIn.signIn</td>
+<td>1 StaffAuthApi.signIn (e-mail, password, a new Idempotency-Key). 2 When the answer says secondStepRequired, call StaffAuthApi.secondStep with the code of the same form. 3 On success go to the Tenants list (ROUTES). 4 On 401, 423 or 403 map the standard error code to SignInAlert text; show 'tries left' only as the server gives it.</td>
+<td>StaffAuthApi.signIn, StaffAuthApi.secondStep</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-tenant-staff-sign-in-page-phase-2-us-stf01-012">Slice 12: Tenant staff sign-in page (phase 2) (US-STF01-012)</h3>
+<p>Story: Tenant staff sign in with user name and password (phase 2). Size: Medium. Contracts owned: none. Criteria served: 25-06 (AC-SEC-STF01-nn).</p>
+<p>Back-end contract used: API-STA-01. TBD-STF01-07 (change of password limit text) and TBD-STF01-08 (tenant look before sign-in) are stand-ins: the page shows a default look until they exist.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
+<p>High-fidelity screens: <strong>HF-TEN-25 sign in (tenant administrator)</strong>. States: main; wrong password; locked account; password expired. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Brand block (logo, programme name, line under it)</td>
+<td>TenantSignInPage</td>
+<td>Logo and name from TenantProvider; no tenant name in code</td>
+</tr>
+<tr>
+<td>Form: user name, password, Sign in, Forgot password</td>
+<td>StaffSignInForm</td>
+<td>Shared with slice 11</td>
+</tr>
+<tr>
+<td>Alert danger and warning (wrong, locked)</td>
+<td>SignInAlert</td>
+<td>Shared with slice 11</td>
+</tr>
+<tr>
+<td>Footer note</td>
+<td>TenantSignInPage</td>
+<td>Static text</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-012-FE-01</td>
+<td><code>frontend/src/features/auth/components/TenantSignInPage/TenantSignInPage.tsx</code></td>
+<td>TenantSignInPage: render</td>
+<td>25-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-012-FE-02</td>
+<td><code>frontend/src/app/(console)/signin/page.tsx</code></td>
+<td>TenantSignInRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantSignInPage.render</td>
+<td>1 Read the programme name and logo from TenantProvider (the tenant look, F19; before sign-in the tenant comes from the address, TBD-STF01-08). 2 StaffSignInForm without the code field. 3 <strong>Every text that comes back from the server (user name, messages) is shown through OutputEncoder.</strong> 4 The locked state shows the minutes left from <code>lockedUntil</code>.</td>
+<td>StaffSignInForm.render, SignInAlert.render, OutputEncoder.render</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-13-expired-password-page-phase-2-us-stf01-013">Slice 13: Expired password page (phase 2) (US-STF01-013)</h3>
+<p>Story: Staff set a new password when theirs has expired (phase 2). Size: Low. Contracts owned: none. Criteria served: none (AC-SEC-STF01-nn).</p>
+<p>Back-end contract used: the <code>passwordExpired</code> flag of API-STA-01; the change operation is TBD-Future (TBD-STF01-02).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder, PasswordPolicy.</p>
+<p>High-fidelity screens: <strong>HF-TEN-25 sign in, state 'password expired'</strong>. States: password expired. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title 'Set a new password' and the line with the user name</td>
+<td>ExpiredPasswordPage</td>
+<td>User name through OutputEncoder</td>
+</tr>
+<tr>
+<td>Form: new password, repeat, Save</td>
+<td>ExpiredPasswordPage</td>
+<td>react-hook-form with passwordSchema</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-013-FE-01</td>
+<td><code>frontend/src/features/auth/components/ExpiredPasswordPage/ExpiredPasswordPage.tsx</code></td>
+<td>ExpiredPasswordPage: render, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-013-FE-02</td>
+<td><code>frontend/src/features/auth/hooks/usePasswordChange.ts</code></td>
+<td>usePasswordChange: change</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-013-FE-03</td>
+<td><code>frontend/src/features/auth/schemas/passwordSchema.ts</code></td>
+<td>passwordSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>usePasswordChange.change</td>
+<td>TBD-STF01-02: the operation that sets a new password for a user whose password has expired is not in the contract. Until it exists the hook calls the reset operation with a link sent on demand (stand-in); the shape of the call is fixed here: new password and a repeat, both through passwordSchema.</td>
+<td>StaffAuthApi.reset</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-14-users-and-roles-list-phase-2-us-stf01-014">Slice 14: Users and roles list (phase 2) (US-STF01-014)</h3>
+<p>Story: Tenant administrator sees the staff of the tenant and what each role can do (phase 2). Size: Medium. Contracts owned: none. Criteria served: 39-04 (AC-SEC-STF01-nn).</p>
+<p>Back-end contracts used: API-ACC-01, API-ACC-07, API-STA-08. TBD-STF01-06: the Deactivated badge and the Reactivate action are not drawn; the list returns the status and the table shows it as text.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
+<p>High-fidelity screens: <strong>HF-TEN-39 users and roles</strong>. States: main; invitation expired; only one administrator left; invite user. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head with title, line and Invite user button</td>
+<td>UsersRolesPage</td>
+<td>Opens the panel of slice 15</td>
+</tr>
+<tr>
+<td>Users table with badges and row actions</td>
+<td>UserTable</td>
+<td>Badges from the ported stylesheet</td>
+</tr>
+<tr>
+<td>Alert warning 'An invitation has expired'</td>
+<td>UsersRolesPage</td>
+<td>Shown when a row is expired</td>
+</tr>
+<tr>
+<td>Card 'What each role can do'</td>
+<td>RoleHelpCard</td>
+<td>Text from the role list (API-ACC-07)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-014-FE-01</td>
+<td><code>frontend/src/features/staff/components/UsersRolesPage/UsersRolesPage.tsx</code></td>
+<td>UsersRolesPage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-014-FE-02</td>
+<td><code>frontend/src/features/staff/components/UserTable/UserTable.tsx</code></td>
+<td>UserTable: render</td>
+<td>39-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-014-FE-03</td>
+<td><code>frontend/src/features/staff/components/RoleHelpCard/RoleHelpCard.tsx</code></td>
+<td>RoleHelpCard: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-014-FE-04</td>
+<td><code>frontend/src/features/staff/hooks/useUsers.ts</code></td>
+<td>useUsers: list, roles</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-014-FE-05</td>
+<td><code>frontend/src/features/staff/services/users.service.ts</code></td>
+<td>UsersApi: list, roles, invite, resend, changeRole, deactivate, reactivate</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-014-FE-06</td>
+<td><code>frontend/src/app/(console)/access/users/page.tsx</code></td>
+<td>UsersRolesRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UserTable.render</td>
+<td>1 Rows come from useUsers (server paged, B19, F22). 2 <strong>Name and e-mail are shown through OutputEncoder.</strong> 3 Mark '(you)' from API-STA-08; show Active, Invited, Invitation expired from the status and expiry. 4 Row actions follow the role and the status; the server refuses anything not allowed.</td>
+<td>OutputEncoder.render, useUsers.list</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-15-invite-resend-change-role-and-remove-phase-2-us-stf01-015">Slice 15: Invite, resend, change role and remove (phase 2) (US-STF01-015)</h3>
+<p>Story: Tenant administrator invites, resends, changes a role and removes a user (phase 2). Size: Medium. Contracts owned: none. Criteria served: none (AC-SEC-STF01-nn).</p>
+<p>Back-end contracts used: API-ACC-02, API-ACC-03, API-ACC-04, API-ACC-05.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): ConfirmDialog.</p>
+<p>High-fidelity screens: <strong>HF-TEN-39 users and roles (invite, resend, change role, remove)</strong>. States: invite user; invitation expired; only one administrator left. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drawer 'Invite user' with name, e-mail, role and the role description</td>
+<td>InviteUserPanel</td>
+<td>Role list from API-ACC-07</td>
+</tr>
+<tr>
+<td>Row actions: Change role, Remove, Resend invitation</td>
+<td>RowMenu</td>
+<td>Buttons shown by status; the server decides</td>
+</tr>
+<tr>
+<td>Modal: remove and 'only one administrator left'</td>
+<td>RemoveUserDialog</td>
+<td>Uses the shared ConfirmDialog</td>
+</tr>
+<tr>
+<td>Change role panel</td>
+<td>ChangeRoleDialog</td>
+<td>Not drawn (TBD-STF01-06)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-STF01-015-FE-01</td>
+<td><code>frontend/src/features/staff/components/InviteUserPanel/InviteUserPanel.tsx</code></td>
+<td>InviteUserPanel: render, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-02</td>
+<td><code>frontend/src/features/staff/components/RowMenu/RowMenu.tsx</code></td>
+<td>RowMenu: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-03</td>
+<td><code>frontend/src/features/staff/components/ChangeRoleDialog/ChangeRoleDialog.tsx</code></td>
+<td>ChangeRoleDialog: render, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-04</td>
+<td><code>frontend/src/features/staff/components/RemoveUserDialog/RemoveUserDialog.tsx</code></td>
+<td>RemoveUserDialog: render, confirm</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-05</td>
+<td><code>frontend/src/features/staff/hooks/useInviteUser.ts</code></td>
+<td>useInviteUser: invite, resend</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-06</td>
+<td><code>frontend/src/features/staff/hooks/useChangeRole.ts</code></td>
+<td>useChangeRole: change</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-07</td>
+<td><code>frontend/src/features/staff/hooks/useRemoveUser.ts</code></td>
+<td>useRemoveUser: remove</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-STF01-015-FE-08</td>
+<td><code>frontend/src/features/staff/schemas/inviteUserSchema.ts</code></td>
+<td>inviteUserSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>InviteUserPanel.submit</td>
+<td>1 inviteUserSchema (name, e-mail, role from the assignable list). 2 useInviteUser.invite with a new Idempotency-Key; the button is disabled while the call runs (stops a double click). 3 On 409 show the field error; on success refresh the list. Hostile text is never evaluated: the panel only sends it.</td>
+<td>useInviteUser.invite</td>
+</tr>
+<tr>
+<td>RemoveUserDialog.confirm</td>
+<td>Asks for a second confirmation; on LAST_ADMINISTRATOR or SELF_REMOVAL shows the matching message from the error code ('only one administrator left').</td>
+<td>useRemoveUser.remove, ConfirmDialog.render</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-STA-01 sign-in</td>
+<td>US-STF01-001</td>
+<td>StaffSignInController, StaffSignInService (slice 1)</td>
+</tr>
+<tr>
+<td>API-STA-02 second step</td>
+<td>US-STF01-002</td>
+<td>StaffSecondStepController, SecondStepService (slice 2)</td>
+</tr>
+<tr>
+<td>API-STA-03 refresh, API-STA-04 sign-out, API-STA-08 me</td>
+<td>US-STF01-003</td>
+<td>StaffSessionController, StaffSessionService (slice 3)</td>
+</tr>
+<tr>
+<td>API-STA-05 forgot, API-STA-06 reset</td>
+<td>US-STF01-004</td>
+<td>StaffPasswordController, PasswordResetService (slice 4)</td>
+</tr>
+<tr>
+<td>API-STA-07 accept invitation</td>
+<td>US-STF01-006</td>
+<td>InvitationAcceptController, InvitationAcceptService (slice 6)</td>
+</tr>
+<tr>
+<td>API-ACC-02 invite, API-ACC-03 resend</td>
+<td>US-STF01-005</td>
+<td>UserInvitationController, InvitationService (slice 5)</td>
+</tr>
+<tr>
+<td>API-ACC-01 list, API-ACC-07 roles</td>
+<td>US-STF01-007</td>
+<td>UserListController, UserListService (slice 7)</td>
+</tr>
+<tr>
+<td>API-ACC-04 role, API-ACC-05 deactivate, API-ACC-06 reactivate</td>
+<td>US-STF01-008</td>
+<td>UserChangeController, UserAdminService (slice 8)</td>
+</tr>
+<tr>
+<td>Standard error body (Error schema, <code>docs/openapi/admin.v1.json</code>)</td>
+<td>Contract files</td>
+<td>Produced by StandardErrorFilter (PLT-01); contract test per operation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 25 criteria of the epic are here; a code with no criterion in this epic is shown as N/A with its reason. Class.method and the sub-task are those of this epic's own slice that calls or configures the class; the last column names the platform class that does the work (LLD-EPIC-PLT-01) or says New.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A token of one tenant never reads or changes a record of another</td>
+<td>US-STF01-009</td>
+<td>StaffRolePermissionReader.read</td>
+<td>ST-STF01-009-BE-02</td>
+<td>AC-SEC-STF01-25-03</td>
+<td>Reuse TenantContext, TenancyProbe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A hidden button is still refused when the API is called directly as that role</td>
+<td>US-STF01-009</td>
+<td>StaffRbacMatrix.register</td>
+<td>ST-STF01-009-BE-09</td>
+<td>AC-SEC-STF01-39-01</td>
+<td>Reuse RbacMatrix, RouteGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A user id of another tenant gives the standard not-found and changes nothing</td>
+<td>US-STF01-008</td>
+<td>UserAdminService.changeRole</td>
+<td>ST-STF01-008-BE-03</td>
+<td>AC-SEC-STF01-39-02</td>
+<td>Reuse BaseModel.forTenant (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A role change applies at the next request and the entry shows who changed what</td>
+<td>US-STF01-008</td>
+<td>UserAdminService.changeRole</td>
+<td>ST-STF01-008-BE-03</td>
+<td>AC-SEC-STF01-39-03</td>
+<td>Reuse PermissionChangeRecorder, PermissionResolver (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A staff token never opens a customer route and the other way round</td>
+<td>US-STF01-001</td>
+<td>StaffSessionIssuer.issue</td>
+<td>ST-STF01-001-BE-08</td>
+<td>AC-SEC-STF01-41-03</td>
+<td>Reuse SessionService, AccessTokenService (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A route not on the written public list needs a valid token; a refusal writes a security-log entry</td>
+<td>US-STF01-009</td>
+<td>PublicRoutes.list</td>
+<td>ST-STF01-009-BE-08</td>
+<td>AC-SEC-STF01-X-01</td>
+<td>Reuse RouteGuard, PublicRouteList (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Only salted hashes of passwords are stored; none appears in a response or log</td>
+<td>US-STF01-004</td>
+<td>StaffPasswordWriter.store</td>
+<td>ST-STF01-004-BE-05</td>
+<td>AC-SEC-STF01-25-04</td>
+<td>Reuse PasswordHasher (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>User names and e-mails go only to the tenant's own administrators and are masked in logs</td>
+<td>US-STF01-007</td>
+<td>UserListTransformer.toPage</td>
+<td>ST-STF01-007-BE-03</td>
+<td>AC-SEC-STF01-39-09</td>
+<td>Reuse ResponseMapper, LogMasker (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The sign-in answer is not stored by browsers and the session value is not readable by scripts</td>
+<td>US-STF01-001</td>
+<td>StaffSignInController.signIn</td>
+<td>ST-STF01-001-BE-01</td>
+<td>AC-SEC-STF01-41-05</td>
+<td>Reuse NoStoreInterceptor, SessionCookieWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Text with markup in the user name is shown as text and does not run</td>
+<td>US-STF01-012</td>
+<td>TenantSignInPage.render</td>
+<td>ST-STF01-012-FE-01</td>
+<td>AC-SEC-STF01-25-06</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Names and e-mails with markup are plain text in the table and in the invitation</td>
+<td>US-STF01-014</td>
+<td>UserTable.render</td>
+<td>ST-STF01-014-FE-02</td>
+<td>AC-SEC-STF01-39-04</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A double click on Invite makes one invitation</td>
+<td>US-STF01-005</td>
+<td>UserInvitationController.invite</td>
+<td>ST-STF01-005-BE-01</td>
+<td>AC-SEC-STF01-39-05</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Two administrators removing each other at once leave at least one</td>
+<td>US-STF01-008</td>
+<td>AdministratorFloorPolicy.assertNotLast</td>
+<td>ST-STF01-008-BE-04</td>
+<td>AC-SEC-STF01-39-06</td>
+<td>Reuse TransactionHelper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An error inside the permission or token check refuses; it never allows</td>
+<td>US-STF01-009</td>
+<td>RoleCatalogue.permissionsOf</td>
+<td>ST-STF01-009-BE-01</td>
+<td>AC-SEC-STF01-X-02</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Settings, headers and error detail</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: headers, cookie flags and error bodies are the platform defaults (SecurityHeadersInterceptor, SecurityConfig, StandardErrorFilter); this epic adds only the numbers of StaffAuthConfig, which carry no secret</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: no new library; the dependency review of LLD-EPIC-PLT-01 covers the build (the authenticator-code library is chosen there, point P-8 of that LLD)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Reset and sign-in requests are limited and never say whether an account exists</td>
+<td>US-STF01-004</td>
+<td>StaffPasswordController.forgot</td>
+<td>ST-STF01-004-BE-01</td>
+<td>AC-SEC-STF01-25-01</td>
+<td>Reuse RateLimitGuard, NeutralAnswerPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A new password must follow the policy and not be on the common-password list</td>
+<td>US-STF01-004</td>
+<td>StaffPasswordWriter.store</td>
+<td>ST-STF01-004-BE-05</td>
+<td>AC-SEC-STF01-25-02</td>
+<td>Reuse PasswordPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A reset link works once and ends after 24 hours</td>
+<td>US-STF01-004</td>
+<td>PasswordResetService.reset</td>
+<td>ST-STF01-004-BE-04</td>
+<td>AC-SEC-STF01-25-05</td>
+<td>Reuse ResetLinkService (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>An invitation link is unguessable, works once and ends at its time</td>
+<td>US-STF01-005</td>
+<td>InvitationService.invite</td>
+<td>ST-STF01-005-BE-03</td>
+<td>AC-SEC-STF01-39-07</td>
+<td>Reuse TokenFactory (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Deactivation or role removal ends the person's sessions and lists them out</td>
+<td>US-STF01-008</td>
+<td>UserAdminService.deactivate</td>
+<td>ST-STF01-008-BE-03</td>
+<td>AC-SEC-STF01-39-08</td>
+<td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in and reset limited by account and by address; one answer for a known and an unknown account</td>
+<td>US-STF01-001</td>
+<td>StaffSignInController.signIn</td>
+<td>ST-STF01-001-BE-01</td>
+<td>AC-SEC-STF01-41-01</td>
+<td>Reuse RateLimitGuard, NeutralAnswerPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Platform administrators need a second proof before any session value is issued</td>
+<td>US-STF01-002</td>
+<td>SecondStepService.verify</td>
+<td>ST-STF01-002-BE-03</td>
+<td>AC-SEC-STF01-41-02</td>
+<td>Reuse SecondStepCheck (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-out and idle end the session on the server</td>
+<td>US-STF01-003</td>
+<td>StaffSessionService.signOut</td>
+<td>ST-STF01-003-BE-04</td>
+<td>AC-SEC-STF01-41-06</td>
+<td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Integrity of files, updates and data in transit</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: the epic stores no file and runs no update; tokens and cookies are signed by the platform classes</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every sign-in outcome is audited with who, when and result, never the password</td>
+<td>US-STF01-001</td>
+<td>StaffSignInService.recordOutcome</td>
+<td>ST-STF01-001-BE-04</td>
+<td>AC-SEC-STF01-25-07</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Invite, resend, role change, removal and reactivation are audited</td>
+<td>US-STF01-008</td>
+<td>UserAdminService.changeRole</td>
+<td>ST-STF01-008-BE-03</td>
+<td>AC-SEC-STF01-39-10</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A second-step failure is audited and the code is never written</td>
+<td>US-STF01-002</td>
+<td>SecondStepService.verify</td>
+<td>ST-STF01-002-BE-03</td>
+<td>AC-SEC-STF01-41-04</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses on a user's behalf</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: the only outside call is the e-mail send to the fixed target name <code>email</code> (OutsideAddresses); no address is taken from a user</td>
+</tr>
+</tbody>
+</table>
+<p>Every criterion has one primary row above; a criterion used by several stories (for example 39-01, 39-02, 25-04) is also listed on the rows of those stories' slices. A05, A06, A08 and A10 carry no criterion in the stories of this epic and are N/A with a reason; if the owner wants a control there, it is added to the stories first.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sign-in tables and classes (lock-out, session, password policy, reset link, second step)</td>
+<td>Confirmed: EPIC-PLT-01 (LLD accepted before this one)</td>
+<td>Slices 1 to 8</td>
+<td>Direct calls of the register classes</td>
+<td>InMemory stand-ins listed in LLD-EPIC-PLT-01</td>
+</tr>
+<tr>
+<td>Tenant state (Active, Suspended, Offboarded)</td>
+<td>Confirmed: LLD-EPIC-TNT-01 (written; <code>TenantStateReader</code>, ST-TNT01-004-BE-05)</td>
+<td>Slice 1: TenantStateReader.stateOf</td>
+<td>Import from libs/tenants</td>
+<td>Test sets the state directly</td>
+</tr>
+<tr>
+<td>Tenant on a public route (before sign-in)</td>
+<td>Confirmed: EPIC-PLT-02, <code>TenantResolverPort.resolveFromHost</code> (LLD written)</td>
+<td>Slice 1: SignInScopeResolver</td>
+<td>Port of that LLD</td>
+<td>InMemoryTenantResolver of that LLD</td>
+</tr>
+<tr>
+<td>E-mail service</td>
+<td>TBD-Future, TBD-STF01-01</td>
+<td>Slices 4, 5, 10</td>
+<td>OutsideCallClient target <code>email</code></td>
+<td>Log-only sender in development</td>
+</tr>
+<tr>
+<td>Password change after expiry</td>
+<td>TBD-Future, TBD-STF01-02</td>
+<td>Slice 13</td>
+<td>Operation not yet in the contract</td>
+<td>Reset flow (see slice 13)</td>
+</tr>
+<tr>
+<td>Reset pages and invitation page</td>
+<td>TBD-Future, TBD-STF01-03 and TBD-STF01-04</td>
+<td>Slices 11, 12</td>
+<td>Pages not drawn</td>
+<td>None; the API is complete without them</td>
+</tr>
+<tr>
+<td>Authenticator app enrolment</td>
+<td>TBD-Future, TBD-STF01-05</td>
+<td>Slice 2</td>
+<td><code>SecondStepEnrolmentPort</code></td>
+<td>InMemorySecondStepEnrolment seeds a secret</td>
+</tr>
+<tr>
+<td>Deactivated-user view and change-role panel</td>
+<td>TBD-Future, TBD-STF01-06</td>
+<td>Slices 14, 15</td>
+<td>Not drawn</td>
+<td>List shows status as text</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>EPIC-TNT-01 calls <code>InvitationService.inviteFirstAdministrator</code> (inside its transaction) and <code>StaffMailSender.sendInvitation</code> (after the commit) for the first administrator of a tenant. Every other administration epic depends on <code>RoleCatalogue</code> (permissions per route) and on the five role rows. The tenant console shell reads <code>API-STA-08</code> (who am I) for the menu. The dealer epic reuses the two dealer role rows when it adds dealer sign-in.</p>
+<h3 id="83-classes-cited-from-other-epics">8.3 Classes cited from other epics</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner epic and LLD</th>
+<th>Status</th>
+<th>Used in slice</th>
+<th>Stand-in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantStateReader</td>
+<td>LLD-EPIC-TNT-01, ST-TNT01-004-BE-05</td>
+<td>Written</td>
+<td>1</td>
+<td>Test sets the state</td>
+</tr>
+<tr>
+<td>TenantResolverPort (resolveFromHost)</td>
+<td>EPIC-PLT-02, LLD-EPIC-PLT-02</td>
+<td>LLD written</td>
+<td>1, 4, 6</td>
+<td>InMemoryTenantResolver</td>
+</tr>
+<tr>
+<td>TenantProvider (front end: setLook, look)</td>
+<td>LLD-EPIC-CUS-01, ST-CUS01-007-FE-14 (the look it carries is read from <code>TenantSettingsReader.branding</code> of LLD-EPIC-TEN-01, ST-TEN01-001-BE-07)</td>
+<td>Written</td>
+<td>12</td>
+<td>Default look</td>
+</tr>
+<tr>
+<td>ConfirmDialog (front end)</td>
+<td>LLD-EPIC-CUS-02, ST-CUS02-007-FE-04 (<code>components/shared</code>)</td>
+<td>Written</td>
+<td>15</td>
+<td>Local confirm modal</td>
+</tr>
+<tr>
+<td>ConsoleShell, platform shell (front end)</td>
+<td>No epic LLD owns them (point P-2 of this LLD)</td>
+<td>TBD-Future (no owner LLD)</td>
+<td>10 to 15</td>
+<td>Local frame</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform administrator table separate from staff_user</td>
+<td>Two lookups at sign-in</td>
+<td>Intended: keeps T1 clean; SignInScopeResolver picks the table from the console, so only one lookup runs</td>
+</tr>
+<tr>
+<td>Sign-in cannot tell which tenant the person means</td>
+<td>A wrong tenant means a miss</td>
+<td>Tenant comes from the address of the console (proxy, F19) and <code>TenantResolverPort.resolveFromHost</code>; point P-3</td>
+</tr>
+<tr>
+<td>Lock on the administrator rows in one tenant</td>
+<td>Two removals are serial</td>
+<td>Intended; rare action</td>
+</tr>
+<tr>
+<td>Contract file says minLength 12 on sign-in, HF says 8 characters</td>
+<td>Old passwords refused or policy shown to a stranger</td>
+<td>Sign-in checks only 1 to 128; the policy lives in PasswordPolicy (see P-6)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Role table, models, repositories, migrations, role seed</td>
+<td>9 (data part), 1 (tables)</td>
+<td>PLT-01 base classes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Password writer, invitation, accept, mail effect</td>
+<td>5, 6, 10</td>
+<td>step 1; PLT-01 identity and outbox</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sign-in, proof, session issuer, second step, session upkeep</td>
+<td>1, 2, 3</td>
+<td>step 1; PLT-01 session classes</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Password reset</td>
+<td>4</td>
+<td>steps 2 and 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Role catalogue, reader, public routes, role matrix and tenancy probe</td>
+<td>9</td>
+<td>steps 1 and 3</td>
+</tr>
+<tr>
+<td>6</td>
+<td>User list and user changes</td>
+<td>7, 8</td>
+<td>steps 1, 2, 5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sign-in pages</td>
+<td>11, 12, 13 (phase 2)</td>
+<td>steps 3, 4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Users and roles screens</td>
+<td>14, 15 (phase 2)</td>
+<td>steps 6, 7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 15 stories, 95 acceptance criteria (25 are security criteria). The security tests (S) come one per criterion from section 7a.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>71 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>15 operations (success, each error code of the contract, refusal for each other role)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against <code>docs/openapi</code></td>
+<td>15 (one per operation)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>tests/rbac</code>, <code>tests/tenancy</code></td>
+<td>25 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>tests/e2e</code></td>
+<td>4 journeys in phase 2 (platform sign-in, tenant sign-in with lock, invite then accept then sign in, change role then refused)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>tests/ux</code></td>
+<td>15 (one <code>UX-*</code> case per screen and state of the front-end slices)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>WF sign-in and IT e-mail hand-off; TNT-01 create-tenant journey takes part (first administrator invitation)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the 25 criteria; N: one per refusal row of the steps tables; F: sign-in at the rate limit</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>One reserved ID covers a small folder unit (a repository folder, a DTO pair)</td>
+<td>Accept for all epic LLDs; the sub-task step may split without changing the ID</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>Platform console shell: <code>(platform)</code> route group of rule F16 is 'later'; PLT-41 needs it (phase 2)</td>
+<td>Add <code>(platform)</code> with its own frame now; same app, same tokens</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>How the sign-in knows the console and the tenant</td>
+<td>Platform console address means platform table; otherwise the tenant of the address through <code>TenantResolverPort.resolveFromHost</code> (LLD-EPIC-PLT-02)</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Staff sign-in classes sit in <code>libs/staff</code>, not <code>libs/identity</code> as the story hints say</td>
+<td>Accept (layer rule B3, structure puts staff users in <code>staff</code>)</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td><code>RoleCatalogue</code> and its reader in <code>libs/security</code> while the role table is in <code>libs/staff</code></td>
+<td>Accept: <code>security</code> is above <code>staff</code></td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Password length: contract says 12, HF says 8; sign-in checks 1 to 128</td>
+<td>Policy value from <code>PasswordPolicy</code> (12 suggested); the HF hint text follows the policy; owner to confirm</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td><code>passwordExpired</code> as a flag of the 200 answer (the epic said an error)</td>
+<td>Flag, as in the contract</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Last-administrator rule applies to role change as well as to deactivate</td>
+<td>Both (as the HF and the story say); contract wording to be aligned</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Does a Tenant Administrator need the second step (stories: 'if the owner confirms')</td>
+<td>Roles that need it come from <code>StaffAuthConfig.secondStepRoles</code>; Platform Administrator only for now</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>Platform class requests: R-1 <code>SecondStepCheck.verify</code> must refuse a code of a window already used; R-2 <code>SessionCookieWriter.writeNamed(name, value, seconds)</code> for the first-step proof cookie; R-3 <code>SecondStepSecretRepository.save</code> for enrolment (TBD-STF01-05); R-4 <code>TransactionHelper.run</code> joins an open transaction when called inside one (tenant creation needs it)</td>
+<td>Owner of LLD-EPIC-PLT-01 decides once whether the register grows</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>Invitation (7 days) and reset (24 hours) validity and password age are in <code>StaffAuthConfig</code>, not <code>SecurityConfig</code></td>
+<td>Keep staff numbers in <code>config/staff-auth.ts</code>; move to SecurityConfig if other epics need them</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1) of the epic LLD step</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

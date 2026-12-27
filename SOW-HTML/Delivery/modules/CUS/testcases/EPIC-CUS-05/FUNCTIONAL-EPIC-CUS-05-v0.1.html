@@ -1,0 +1,1582 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Functional detail - EPIC-CUS-05</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Functional detail - EPIC-CUS-05</h1><p>Suraksha Mitra (Dealer-LMS-Training) · Customer journey, Phase 1 · Draft v0.1 · 28 Dec 2026 · HTML first</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-us-cus05-001-platform-gives-the-chat-the-tenants-assistant-settings-and-wording'>2. US-CUS05-001 Platform gives the chat the tenant&#x27;s assistant settings and wording</a><ul><li><a href='#criterion-cases-j-p-e'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v'>Validation cases (V)</a></li></ul></li><li><a href='#3-us-cus05-002-platform-decides-whether-the-fallback-answer-may-be-used-and-counts-its-use-per-tenant'>3. US-CUS05-002 Platform decides whether the fallback answer may be used and counts its use per tenant</a><ul><li><a href='#criterion-cases-j-p-e_1'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_1'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_1'>Validation cases (V)</a></li></ul></li><li><a href='#4-us-cus05-003-platform-turns-a-customers-speech-into-text-and-discards-the-clip'>4. US-CUS05-003 Platform turns a customer&#x27;s speech into text and discards the clip</a><ul><li><a href='#criterion-cases-j-p-e_2'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_2'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_2'>Validation cases (V)</a></li></ul></li><li><a href='#5-us-cus05-004-tenants-own-speech-service-delivers-speech-to-text-and-text-to-speech'>5. US-CUS05-004 Tenant&#x27;s own speech service delivers speech to text and text to speech</a><ul><li><a href='#criterion-cases-j-p-e_3'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_3'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_3'>Validation cases (V)</a></li></ul></li><li><a href='#6-us-cus05-005-platform-hands-the-question-to-the-chat-component-and-takes-back-the-answer'>6. US-CUS05-005 Platform hands the question to the chat component and takes back the answer</a><ul><li><a href='#criterion-cases-j-p-e_4'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_4'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_4'>Validation cases (V)</a></li></ul></li><li><a href='#7-us-cus05-006-platform-records-a-question-with-no-approved-answer-without-personal-details'>7. US-CUS05-006 Platform records a question with no approved answer, without personal details</a><ul><li><a href='#criterion-cases-j-p-e_5'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_5'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_5'>Validation cases (V)</a></li></ul></li><li><a href='#8-us-cus05-007-platform-logs-every-answer-with-its-source-for-audit'>8. US-CUS05-007 Platform logs every answer with its source for audit</a><ul><li><a href='#criterion-cases-j-p-e_6'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_6'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_6'>Validation cases (V)</a></li></ul></li><li><a href='#9-us-cus05-008-safety-team-reviews-fallback-answers-and-marks-them-unsafe-or-approves-them'>9. US-CUS05-008 Safety team reviews fallback answers and marks them unsafe or approves them</a><ul><li><a href='#criterion-cases-j-p-e_7'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_7'>Alternative flow and error cases (N)</a></li><li><a href='#validation-cases-v_7'>Validation cases (V)</a></li></ul></li><li><a href='#10-us-cus05-009-content-owner-and-safety-team-audit-the-answers-before-launch'>10. US-CUS05-009 Content owner and safety team audit the answers before launch</a><ul><li><a href='#criterion-cases-j-p-e_8'>Criterion cases (J, P, E)</a></li><li><a href='#alternative-flow-and-error-cases-n_8'>Alternative flow and error cases (N)</a></li></ul></li></ul></nav><div class='wrap'><h1 id="functional-detail-epic-cus-05-v01">Functional detail - EPIC-CUS-05 (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the client to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-us-cus05-001-platform-gives-the-chat-the-tenants-assistant-settings-and-wording">2. US-CUS05-001 Platform gives the chat the tenant's assistant settings and wording</a><ul>
+<li><a href="#criterion-cases-j-p-e">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#3-us-cus05-002-platform-decides-whether-the-fallback-answer-may-be-used-and-counts-its-use-per-tenant">3. US-CUS05-002 Platform decides whether the fallback answer may be used and counts its use per tenant</a><ul>
+<li><a href="#criterion-cases-j-p-e_1">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_1">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_1">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#4-us-cus05-003-platform-turns-a-customers-speech-into-text-and-discards-the-clip">4. US-CUS05-003 Platform turns a customer's speech into text and discards the clip</a><ul>
+<li><a href="#criterion-cases-j-p-e_2">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_2">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_2">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#5-us-cus05-004-tenants-own-speech-service-delivers-speech-to-text-and-text-to-speech">5. US-CUS05-004 Tenant's own speech service delivers speech to text and text to speech</a><ul>
+<li><a href="#criterion-cases-j-p-e_3">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_3">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_3">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#6-us-cus05-005-platform-hands-the-question-to-the-chat-component-and-takes-back-the-answer">6. US-CUS05-005 Platform hands the question to the chat component and takes back the answer</a><ul>
+<li><a href="#criterion-cases-j-p-e_4">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_4">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_4">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#7-us-cus05-006-platform-records-a-question-with-no-approved-answer-without-personal-details">7. US-CUS05-006 Platform records a question with no approved answer, without personal details</a><ul>
+<li><a href="#criterion-cases-j-p-e_5">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_5">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_5">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#8-us-cus05-007-platform-logs-every-answer-with-its-source-for-audit">8. US-CUS05-007 Platform logs every answer with its source for audit</a><ul>
+<li><a href="#criterion-cases-j-p-e_6">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_6">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_6">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#9-us-cus05-008-safety-team-reviews-fallback-answers-and-marks-them-unsafe-or-approves-them">9. US-CUS05-008 Safety team reviews fallback answers and marks them unsafe or approves them</a><ul>
+<li><a href="#criterion-cases-j-p-e_7">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_7">Alternative flow and error cases (N)</a></li>
+<li><a href="#validation-cases-v_7">Validation cases (V)</a></li>
+</ul>
+</li>
+<li><a href="#10-us-cus05-009-content-owner-and-safety-team-audit-the-answers-before-launch">10. US-CUS05-009 Content owner and safety team audit the answers before launch</a><ul>
+<li><a href="#criterion-cases-j-p-e_8">Criterion cases (J, P, E)</a></li>
+<li><a href="#alternative-flow-and-error-cases-n_8">Alternative flow and error cases (N)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every functional test case of the epic, the detail a tester needs before the test is written: the layer, the Given / When / Then in plain words taken from the story, the expected status code or screen state, the audit record, the test-data set and the sub-task card that carries the test. The case ids are exactly the ids of the trace file of the epic. It is generated from <code>stories.json</code>, the trace csv, the SUBTASKS documents, the high-fidelity pages and the test-data index; do not edit it by hand.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-CUS-05 Assistant engine: speech, languages, answer safety rules and fallback (interface epic)</td>
+</tr>
+<tr>
+<td>Stories</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Letters</td>
+<td>J unit, P pytest API, E Playwright, N alternative flow or error, V field rule, C contract, K keyboard (new)</td>
+</tr>
+<tr>
+<td>Not repeated here</td>
+<td>S security cases and W workflow cases of the trace (own documents)</td>
+</tr>
+<tr>
+<td>Layers</td>
+<td>BE story: J Jest, P pytest. FE story: J Vitest, E Playwright. INT story: P pytest, E Playwright. N and V: pytest (BE, INT) or Vitest (FE). C: pytest if the story owns the contract, else Playwright</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>J</td>
+<td>14</td>
+</tr>
+<tr>
+<td>P</td>
+<td>19</td>
+</tr>
+<tr>
+<td>E</td>
+<td>5</td>
+</tr>
+<tr>
+<td>N</td>
+<td>31</td>
+</tr>
+<tr>
+<td>V</td>
+<td>13</td>
+</tr>
+<tr>
+<td>C</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Total of the trace kinds above</td>
+<td>82</td>
+</tr>
+<tr>
+<td>K (new keyboard cases, 0 dialogs x 4 rules)</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-us-cus05-001-platform-gives-the-chat-the-tenants-assistant-settings-and-wording">2. US-CUS05-001 Platform gives the chat the tenant's assistant settings and wording</h2>
+<p>Type BE | actor Tenant administrator | screens - | test pack card ST-CUS05-001-BE-01 (test pack) | data sets (story level) D3, D9, D2, D4, D6</p>
+<h3 id="criterion-cases-j-p-e">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-001-J01</td>
+<td>Jest unit</td>
+<td>a tenant's language list</td>
+<td>a language is added later</td>
+<td>the assistant offers it for that tenant after its wording and speech mapping are set, with no change for other tenants</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: Every change of the switch, the limit or the label writes an audit entry.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-P01</td>
+<td>pytest API</td>
+<td>a tenant's language list</td>
+<td>a language is added later</td>
+<td>the assistant offers it for that tenant after its wording and speech mapping are set, with no change for other tenants</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: Every change of the switch, the limit or the label writes an audit entry.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-J02</td>
+<td>Jest unit</td>
+<td>the tenant's voice conversation length (5 minutes by default)</td>
+<td>the customer has used the microphone for that time</td>
+<td>the platform stops accepting speech and typing still works; the length is a tenant setting</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-P02</td>
+<td>pytest API</td>
+<td>the tenant's voice conversation length (5 minutes by default)</td>
+<td>the customer has used the microphone for that time</td>
+<td>the platform stops accepting speech and typing still works; the length is a tenant setting</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-J03</td>
+<td>Jest unit</td>
+<td>a fallback answer is shown</td>
+<td>the customer reads it</td>
+<td>it carries the tenant's label (Agent response by default, tenant can change it) and the assistant itself stays labelled AI assistant by default</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: Every change of the switch, the limit or the label writes an audit entry.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-P03</td>
+<td>pytest API</td>
+<td>a fallback answer is shown</td>
+<td>the customer reads it</td>
+<td>it carries the tenant's label (Agent response by default, tenant can change it) and the assistant itself stays labelled AI assistant by default</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: Every change of the switch, the limit or the label writes an audit entry.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-J04</td>
+<td>Jest unit</td>
+<td>the first tenant has not recorded that it accepts the fallback with its guardrails (OI-009, Q-024)</td>
+<td>the tenant is set up</td>
+<td>the fallback stays off for that tenant</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: Every change of the switch, the limit or the label writes an audit entry.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-P04</td>
+<td>pytest API</td>
+<td>the first tenant has not recorded that it accepts the fallback with its guardrails (OI-009, Q-024)</td>
+<td>the tenant is set up</td>
+<td>the fallback stays off for that tenant</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: Every change of the switch, the limit or the label writes an audit entry.</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-001-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component asks the platform for the settings of the tenant of the signed-in customer, or the tenant administrator changes a setting.)</td>
+<td>No settings are found for the tenant: the fallback is treated as off and the assistant answers from approved answers only.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SettingsNotFoundException - No settings row for the tenant -&gt; Fallback treated as off; assistant answers from approved answers only</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component asks the platform for the settings of the tenant of the signed-in customer, or the tenant administrator changes a setting.)</td>
+<td>A setting value is out of range (for example a negative voice length): the change is refused with the standard error and the old value stays.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>422</td>
+<td>SettingInvalidException - A value is out of range -&gt; 422 standard error, old value kept</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component asks the platform for the settings of the tenant of the signed-in customer, or the tenant administrator changes a setting.)</td>
+<td>The label is empty: the default Agent response is used. (suggested)</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-001-V01</td>
+<td>pytest API</td>
+<td>fallback limit</td>
+<td>whole number, 0 or more</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>0 characters (below the minimum): refused<br>0 characters (the minimum): accepted<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (letters in a numeric field): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-V02</td>
+<td>pytest API</td>
+<td>voice length (seconds)</td>
+<td>whole number from 30 to 1800 (suggested range) (suggested)</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>29 characters (below the limit): refused<br>30 characters (lower limit): accepted<br>1800 characters (upper limit): accepted<br>1801 characters (limit + 1): refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (letters in a numeric field): refused<br>too long (18000 characters, ten times the limit): refused, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-001-V03</td>
+<td>pytest API</td>
+<td>label</td>
+<td>plain text, up to 40 characters (suggested) (suggested)</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>40 characters (the limit): accepted<br>41 characters (limit + 1): refused<br>empty (field missing or blank): refused<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (400 characters, ten times the limit): refused, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-001-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-us-cus05-002-platform-decides-whether-the-fallback-answer-may-be-used-and-counts-its-use-per-tenant">3. US-CUS05-002 Platform decides whether the fallback answer may be used and counts its use per tenant</h2>
+<p>Type BE | actor Tenant administrator | screens - | test pack card ST-CUS05-002-BE-01 (test pack) | data sets (story level) D3, D7, D2, D1, D4</p>
+<h3 id="criterion-cases-j-p-e_1">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-002-J01</td>
+<td>Jest unit</td>
+<td>the tenant has switched the fallback off</td>
+<td>no approved answer fits</td>
+<td>no question goes to the language model and the customer is answered only from approved answers</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-P01</td>
+<td>pytest API</td>
+<td>the tenant has switched the fallback off</td>
+<td>no approved answer fits</td>
+<td>no question goes to the language model and the customer is answered only from approved answers</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-J02</td>
+<td>Jest unit</td>
+<td>the tenant's fallback usage limit (FR-006) is reached</td>
+<td>the next question has no approved answer</td>
+<td>no question goes to the language model; the usage count is per tenant and not shared with other tenants</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-P02</td>
+<td>pytest API</td>
+<td>the tenant's fallback usage limit (FR-006) is reached</td>
+<td>the next question has no approved answer</td>
+<td>no question goes to the language model; the usage count is per tenant and not shared with other tenants</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_1">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-002-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A question has no approved answer and the chat component asks whether the fallback may be used.)</td>
+<td>The settings or the count cannot be read (an error): the answer is not allowed, the tenant's refusal message is shown and no unchecked answer is given.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>FallbackNotAllowedException - Switch off, limit reached or lookup failed -&gt; The chat is told not allowed; approved answers only, or the tenant's refusal message</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A question has no approved answer and the chat component asks whether the fallback may be used.)</td>
+<td>Two questions arrive at the same moment at the last unit of the limit: only one is allowed.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>FallbackNotAllowedException - Switch off, limit reached or lookup failed -&gt; The chat is told not allowed; approved answers only, or the tenant's refusal message</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-002-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A question has no approved answer and the chat component asks whether the fallback may be used.)</td>
+<td>The limit is reached during a session: the next question is answered only from approved answers and the session carries on. (suggested)</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>FallbackNotAllowedException - Switch off, limit reached or lookup failed -&gt; The chat is told not allowed; approved answers only, or the tenant's refusal message</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_1">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-002-V01</td>
+<td>pytest API</td>
+<td>tenant</td>
+<td>from the session only</td>
+<td>refuse the call</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>ST-CUS05-002-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-us-cus05-003-platform-turns-a-customers-speech-into-text-and-discards-the-clip">4. US-CUS05-003 Platform turns a customer's speech into text and discards the clip</h2>
+<p>Type BE | actor Customer | screens - | test pack card ST-CUS05-003-BE-01 (test pack) | data sets (story level) D6, D9, D4</p>
+<h3 id="criterion-cases-j-p-e_2">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-003-J01</td>
+<td>Jest unit</td>
+<td>the platform receives a speech clip in English, Hindi or Hinglish</td>
+<td>it is processed (API-AST-04 (US-CUS04-004))</td>
+<td>the platform returns the text and the answer is given back as text and speech in the customer's language (Hinglish handling: open point P-2)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-P01</td>
+<td>pytest API</td>
+<td>the platform receives a speech clip in English, Hindi or Hinglish</td>
+<td>it is processed (API-AST-04 (US-CUS04-004))</td>
+<td>the platform returns the text and the answer is given back as text and speech in the customer's language (Hinglish handling: open point P-2)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-J02</td>
+<td>Jest unit</td>
+<td>a speech clip has been turned into text or the call has failed</td>
+<td>processing ends</td>
+<td>no voice recording is stored anywhere</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-P02</td>
+<td>pytest API</td>
+<td>a speech clip has been turned into text or the call has failed</td>
+<td>processing ends</td>
+<td>no voice recording is stored anywhere</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-J03</td>
+<td>Jest unit</td>
+<td>speech is not available (no keys, service down, or no microphone)</td>
+<td>the customer opens the assistant</td>
+<td>text input works and the customer loses no progress</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-P03</td>
+<td>pytest API</td>
+<td>speech is not available (no keys, service down, or no microphone)</td>
+<td>the customer opens the assistant</td>
+<td>text input works and the customer loses no progress</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-J04</td>
+<td>Jest unit</td>
+<td>the tenant's voice conversation length (5 minutes by default)</td>
+<td>the customer has used the microphone for that time</td>
+<td>the platform stops accepting speech and typing still works; the length is a tenant setting</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-P04</td>
+<td>pytest API</td>
+<td>the tenant's voice conversation length (5 minutes by default)</td>
+<td>the customer has used the microphone for that time</td>
+<td>the platform stops accepting speech and typing still works; the length is a tenant setting</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_2">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-003-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The customer sends a speech clip as a question (API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend story).)</td>
+<td>The clip is empty or longer than the limit: nothing is sent as a question and the standard error is returned.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>422, 413</td>
+<td>ClipRefusedException - Wrong type, empty, too long or too large -&gt; 422 or 413 standard error, clip removed</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content, D7 Limits and sign-in states</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The customer sends a speech clip as a question (API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend story).)</td>
+<td>The clip is of the wrong type or too large: it is refused with the standard error and nothing is kept.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>422, 413</td>
+<td>ClipRefusedException - Wrong type, empty, too long or too large -&gt; 422 or 413 standard error, clip removed</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The customer sends a speech clip as a question (API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend story).)</td>
+<td>The speech service is slow or fails: the call times out and the customer is offered typing.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SpeechUnavailableException - No keys, service down or time-out -&gt; State speech-not-available; typing offered</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The customer sends a speech clip as a question (API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend story).)</td>
+<td>A Hinglish clip: it is sent to the speech service as Hindi or English according to the tenant's mapping; the answer language follows the screen language (open point P-2). (suggested)</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SpeechUnavailableException - No keys, service down or time-out -&gt; State speech-not-available; typing offered</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_2">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-003-V01</td>
+<td>pytest API</td>
+<td>clip type</td>
+<td>audio types the speech service accepts (suggested: the types the window records) (suggested)</td>
+<td>422 VALIDATION_FAILED, nothing kept</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-V02</td>
+<td>pytest API</td>
+<td>clip length</td>
+<td>not longer than the tenant's spoken question length (30 s default)</td>
+<td>422 VALIDATION_FAILED, nothing kept</td>
+<td>422 VALIDATION_FAILED</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-003-V03</td>
+<td>pytest API</td>
+<td>clip size</td>
+<td>within the size limit of the route (suggested limit to be set with the speech provider) (suggested)</td>
+<td>413 standard error, nothing kept</td>
+<td>413</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content, D7 Limits and sign-in states</td>
+<td>ST-CUS05-003-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-us-cus05-004-tenants-own-speech-service-delivers-speech-to-text-and-text-to-speech">5. US-CUS05-004 Tenant's own speech service delivers speech to text and text to speech</h2>
+<p>Type INT | actor Tenant administrator | screens - | test pack card ST-CUS05-004-BE-01 (test pack) | data sets (story level) D3, D9, D2, D4</p>
+<h3 id="criterion-cases-j-p-e_3">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-004-P01</td>
+<td>pytest API</td>
+<td>the tenant has its own speech keys</td>
+<td>speech is used</td>
+<td>the platform uses that tenant's keys and its own speech mapping, and another tenant's keys are never used</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-004-E01</td>
+<td>Playwright</td>
+<td>the tenant has its own speech keys</td>
+<td>speech is used</td>
+<td>the platform uses that tenant's keys and its own speech mapping, and another tenant's keys are never used</td>
+<td>screen state: as in the Then column</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_3">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-004-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A speech clip or an answer text has to be converted (stories 003 and 005).)</td>
+<td>The tenant has no speech keys: the adapter answers speech-not-available and no call is made.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SpeechNotConfiguredException - No keys for the tenant -&gt; Speech-not-available state, typing works</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-004-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A speech clip or an answer text has to be converted (stories 003 and 005).)</td>
+<td>The tenant switches to another speech service: calls go through it with no change to any screen.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SpeechNotConfiguredException - No keys for the tenant -&gt; Speech-not-available state, typing works</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-004-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A speech clip or an answer text has to be converted (stories 003 and 005).)</td>
+<td>The service is slow: the call times out and the customer is offered typing.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>SpeechProviderFailedException - Provider error or time-out -&gt; Retry, then breaker; typing offered</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-004-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A speech clip or an answer text has to be converted (stories 003 and 005).)</td>
+<td>A language is added for a tenant: only that tenant's mapping changes.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated by the story</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_3">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-004-V01</td>
+<td>pytest API</td>
+<td>tenant keys</td>
+<td>present for the tenant</td>
+<td>answer speech-not-available, no call made</td>
+<td>refusal as the outcome says</td>
+<td>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-004-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-us-cus05-005-platform-hands-the-question-to-the-chat-component-and-takes-back-the-answer">6. US-CUS05-005 Platform hands the question to the chat component and takes back the answer</h2>
+<p>Type INT | actor Customer | screens - | test pack card ST-CUS05-005-BE-01 (test pack) | data sets (story level) D6, D9, D4</p>
+<h3 id="criterion-cases-j-p-e_4">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-005-P01</td>
+<td>pytest API</td>
+<td>an approved answer exists for the question</td>
+<td>the chat component answers</td>
+<td>it returns the approved answer and its video id and never a model answer</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-E01</td>
+<td>Playwright</td>
+<td>an approved answer exists for the question</td>
+<td>the chat component answers</td>
+<td>it returns the approved answer and its video id and never a model answer</td>
+<td>screen state: answered (approved</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-P02</td>
+<td>pytest API</td>
+<td>no approved answer exists and the tenant has switched the fallback on</td>
+<td>the chat component answers</td>
+<td>a language model may answer; it never guesses or invents safety advice, and when it cannot answer it says plainly that it cannot help</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-E02</td>
+<td>Playwright</td>
+<td>no approved answer exists and the tenant has switched the fallback on</td>
+<td>the chat component answers</td>
+<td>a language model may answer; it never guesses or invents safety advice, and when it cannot answer it says plainly that it cannot help</td>
+<td>screen state: answered (approved</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-P03</td>
+<td>pytest API</td>
+<td>the chat component answers by language model</td>
+<td>the question is outside road safety and the vehicle</td>
+<td>the chat component returns a refusal and the platform shows the tenant's polite message; the model's answer uses only the tenant's approved content as its source, not its general knowledge</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-E03</td>
+<td>Playwright</td>
+<td>the chat component answers by language model</td>
+<td>the question is outside road safety and the vehicle</td>
+<td>the chat component returns a refusal and the platform shows the tenant's polite message; the model's answer uses only the tenant's approved content as its source, not its general knowledge</td>
+<td>screen state: answered (approved</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_4">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-005-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A typed question or the text of a spoken question reaches the platform (API-AST-03 (US-CUS04-003) or API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend stories).)</td>
+<td>The chat component is slow or fails: the call times out, a breaker holds further calls and the customer sees the tenant's refusal message, never an unchecked answer.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>ChatUnavailableException - Time-out, breaker open or unreadable answer -&gt; The tenant's refusal message; nothing unchecked is shown</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A typed question or the text of a spoken question reaches the platform (API-AST-03 (US-CUS04-003) or API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend stories).)</td>
+<td>The chat returns something the platform cannot read: it is treated as an error, not shown.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A typed question or the text of a spoken question reaches the platform (API-AST-03 (US-CUS04-003) or API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend stories).)</td>
+<td>The caller has no signed-in session: the operation is refused with the standard error and a security-log entry.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A typed question or the text of a spoken question reaches the platform (API-AST-03 (US-CUS04-003) or API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend stories).)</td>
+<td>Two sends of the same question with the same Idempotency-Key: one answer log entry and one count increase.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_4">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-005-V01</td>
+<td>pytest API</td>
+<td>question text</td>
+<td>plain text, up to 300 characters (as API-AST-03 (US-CUS04-003))</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>3 characters (below the limit): refused<br>4 characters (lower limit): accepted<br>3 characters (upper limit): accepted<br>4 characters (limit + 1): refused<br>empty (field missing or blank): refused<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (30 characters, ten times the limit): refused, nothing saved</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-005-V02</td>
+<td>pytest API</td>
+<td>language</td>
+<td>en or hi</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>'en': accepted<br>'hi': accepted<br>any other value: refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>ST-CUS05-005-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-us-cus05-006-platform-records-a-question-with-no-approved-answer-without-personal-details">7. US-CUS05-006 Platform records a question with no approved answer, without personal details</h2>
+<p>Type BE | actor Content owner | screens - | test pack card ST-CUS05-006-BE-01 (test pack) | data sets (story level) D3, D9, D4, D5</p>
+<h3 id="criterion-cases-j-p-e_5">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-006-J01</td>
+<td>Jest unit</td>
+<td>a question has no approved answer</td>
+<td>the answer is given (or refused)</td>
+<td>the platform stores one record with the question text, the dealer and the date and no personal details, and the content owner sees it with its count and the action Create approved answer (FR-046); the dealer console follows later (FR-040)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: audit_log — write — record made or counted</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-P01</td>
+<td>pytest API</td>
+<td>a question has no approved answer</td>
+<td>the answer is given (or refused)</td>
+<td>the platform stores one record with the question text, the dealer and the date and no personal details, and the content owner sees it with its count and the action Create approved answer (FR-046); the dealer console follows later (FR-040)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>as the story says: audit_log — write — record made or counted</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-J02</td>
+<td>Jest unit</td>
+<td>the same question text is asked again</td>
+<td>the record is stored</td>
+<td>the count of that record increases and no second record is made. (How questions are grouped: open point P-5.)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-P02</td>
+<td>pytest API</td>
+<td>the same question text is asked again</td>
+<td>the record is stored</td>
+<td>the count of that record increases and no second record is made. (How questions are grouped: open point P-5.)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_5">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-006-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component returns that no approved answer fitted, or a refusal.)</td>
+<td>The question holds a name or a mobile number: the stored record has none.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component returns that no approved answer fitted, or a refusal.)</td>
+<td>The same question is asked many times: the one record counts it; no second record.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component returns that no approved answer fitted, or a refusal.)</td>
+<td>The question text carries markup or hostile strings: it is stored as plain text and nothing runs when it is shown.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>MaskingFailedException - Masking could not run -&gt; Nothing stored; the failure is logged without the text</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-006-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The chat component returns that no approved answer fitted, or a refusal.)</td>
+<td>The caller has no session: the read is refused and a security-log entry is written.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_5">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-006-V01</td>
+<td>pytest API</td>
+<td>question text</td>
+<td>plain text, up to 300 characters</td>
+<td>422 VALIDATION_FAILED, nothing stored</td>
+<td>422 VALIDATION_FAILED</td>
+<td>300 characters (the limit): accepted<br>301 characters (limit + 1): refused<br>empty (field missing or blank): refused<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (3000 characters, ten times the limit): refused, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>ST-CUS05-006-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-us-cus05-007-platform-logs-every-answer-with-its-source-for-audit">8. US-CUS05-007 Platform logs every answer with its source for audit</h2>
+<p>Type BE | actor Safety reviewer | screens - | test pack card ST-CUS05-007-BE-01 (test pack) | data sets (story level) D3, D9, D1, D4, D6</p>
+<h3 id="criterion-cases-j-p-e_6">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-007-J01</td>
+<td>Jest unit</td>
+<td>any answer is given</td>
+<td>it is shown</td>
+<td>the answer log holds the question, the version of the approved answer or the model used, and the time</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-CUS05-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-P01</td>
+<td>pytest API</td>
+<td>any answer is given</td>
+<td>it is shown</td>
+<td>the answer log holds the question, the version of the approved answer or the model used, and the time</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-CUS05-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_6">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-007-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (An answer is given to a customer.)</td>
+<td>The log cannot be written: the failure is raised for the operators; the customer still gets the answer (suggested) and the gap is logged. (suggested)</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>AnswerLogWriteException - The entry cannot be written -&gt; Raised for the operators; the answer is still given</td>
+<td>yes: The safety reviewer reads the entries of the tenant for the answer audit (story 009) and the review queue (story 008).</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-CUS05-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (An answer is given to a customer.)</td>
+<td>The question holds personal details: they are masked in the entry.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-CUS05-007-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-007-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (An answer is given to a customer.)</td>
+<td>A repeat of the same question and key: one entry only.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-CUS05-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_6">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-007-V01</td>
+<td>pytest API</td>
+<td>answer kind</td>
+<td>approved, fallback or refusal</td>
+<td>entry refused, failure logged</td>
+<td>refusal as the outcome says</td>
+<td>'fallback': accepted<br>'refusal': accepted<br>any other value: refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D9 Assistant questions and guardrail phrases, D1 Platform masters, D4 Programme content</td>
+<td>ST-CUS05-007-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-us-cus05-008-safety-team-reviews-fallback-answers-and-marks-them-unsafe-or-approves-them">9. US-CUS05-008 Safety team reviews fallback answers and marks them unsafe or approves them</h2>
+<p>Type BE | actor Safety reviewer | screens - | test pack card ST-CUS05-008-BE-01 (test pack) | data sets (story level) D3, D4, D6</p>
+<h3 id="criterion-cases-j-p-e_7">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-008-J01</td>
+<td>Jest unit</td>
+<td>a fallback answer has been shown</td>
+<td>the safety team looks</td>
+<td>it is flagged for review with its question; a reviewed answer can be marked unsafe or made an approved answer (admin screens: phase 2)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-008-P01</td>
+<td>pytest API</td>
+<td>a fallback answer has been shown</td>
+<td>the safety team looks</td>
+<td>it is flagged for review with its question; a reviewed answer can be marked unsafe or made an approved answer (admin screens: phase 2)</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_7">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-008-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A fallback answer has been shown to a customer, or the reviewer acts on a flagged answer.)</td>
+<td>A person without the role tries to mark an answer: it is refused and logged.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>yes: Every review writes an audit entry.</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-008-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A fallback answer has been shown to a customer, or the reviewer acts on a flagged answer.)</td>
+<td>A person who is not the named reviewer tries to act on it: it is refused and logged.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>403</td>
+<td>ReviewForbiddenException - Wrong role or not the named reviewer -&gt; 403 standard error and a security-log entry</td>
+<td>yes: Every review writes an audit entry.</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-008-N03</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A fallback answer has been shown to a customer, or the reviewer acts on a flagged answer.)</td>
+<td>The answer was already reviewed: a second decision with another key is refused with the conflict error.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>409</td>
+<td>ReviewClosedException - Already reviewed -&gt; 409 standard error</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-008-N04</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (A fallback answer has been shown to a customer, or the reviewer acts on a flagged answer.)</td>
+<td>A question that has no named reviewer yet: it waits in the queue as unassigned. (suggested)</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>403</td>
+<td>ReviewForbiddenException - Wrong role or not the named reviewer -&gt; 403 standard error and a security-log entry</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="validation-cases-v_7">Validation cases (V)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Field</th>
+<th>Rule</th>
+<th>Expected</th>
+<th>Status code or screen state</th>
+<th>Boundary values to try</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-008-V01</td>
+<td>pytest API</td>
+<td>decision</td>
+<td>unsafe or approved-answer</td>
+<td>422 VALIDATION_FAILED with the field</td>
+<td>422 VALIDATION_FAILED</td>
+<td>'unsafe': accepted<br>'approved-answer': accepted<br>any other value: refused<br>empty: as the rule says (accepted when the field is optional)<br>wrong type (a number or an object where text is expected, and the reverse): refused<br>too long (10,000 characters): refused or cut as the rule says, nothing saved</td>
+<td>D3 Staff accounts, D4 Programme content, D6 Customers and progress states</td>
+<td>ST-CUS05-008-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-us-cus05-009-content-owner-and-safety-team-audit-the-answers-before-launch">10. US-CUS05-009 Content owner and safety team audit the answers before launch</h2>
+<p>Type INT | actor Content owner | screens - | test pack card ST-CUS05-009-BE-01 (test pack) | data sets (story level) D3, D2, D4</p>
+<h3 id="criterion-cases-j-p-e_8">Criterion cases (J, P, E)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When</th>
+<th>Then</th>
+<th>Code or screen state</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-009-P01</td>
+<td>pytest API</td>
+<td>the answer audit before launch</td>
+<td>answers are sampled, including fallback answers</td>
+<td>at least 98 percent are correct and none is unsafe; the sample and the result are kept</td>
+<td>response as in the Then column (shape per the contract case)</td>
+<td>yes: The audit is run again when the content or the fallback changes materially.</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-009-E01</td>
+<td>Playwright</td>
+<td>the answer audit before launch</td>
+<td>answers are sampled, including fallback answers</td>
+<td>at least 98 percent are correct and none is unsafe; the sample and the result are kept</td>
+<td>screen state: as in the Then column</td>
+<td>yes: The audit is run again when the content or the fallback changes materially.</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-009-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alternative-flow-and-error-cases-n_8">Alternative flow and error cases (N)</h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Given</th>
+<th>When (alternative flow or error)</th>
+<th>Then</th>
+<th>Status code or screen state</th>
+<th>Error row</th>
+<th>Audit record</th>
+<th>Test data</th>
+<th>Card</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS05-009-N01</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The tenant prepares to go live.)</td>
+<td>Not enough answers exist in the log yet: the audit uses test questions through the stand-in chat.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>yes: The audit is run again when the content or the fallback changes materially.</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-009-BE-01 (test pack)</td>
+</tr>
+<tr>
+<td>TC-CUS05-009-N02</td>
+<td>pytest API</td>
+<td>the normal flow of the story has started (The tenant prepares to go live.)</td>
+<td>A sampled answer holds personal details: it is masked before the sheet is made.</td>
+<td>the result written in the flow; nothing outside it changes</td>
+<td>refusal or alternative result as the flow says; standard error body, nothing changed</td>
+<td>-</td>
+<td>none stated for this case</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>ST-CUS05-009-BE-01 (test pack)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,2832 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-TNT-02</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-TNT-02</h1><p>Epic low-level design, pass 1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01'>3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</a></li><li><a href='#epic-classes-other-epics-may-call-register-of-this-epic'>Epic classes other epics may call (register of this epic)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-use-of-one-capability-in-one-month-the-one-lifecycle-of-this-epic'>4.2 Use of one capability in one month (the one lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-catalogue-and-platform-default-set-us-tnt02-001'>Slice 1: Catalogue and platform default set (US-TNT02-001)</a></li><li><a href='#slice-2-map-a-tenant-to-the-default-set-or-its-own-set-us-tnt02-002'>Slice 2: Map a tenant to the default set or its own set (US-TNT02-002)</a></li><li><a href='#slice-3-limits-switches-and-voice-length-for-a-tenant-us-tnt02-003'>Slice 3: Limits, switches and voice length for a tenant (US-TNT02-003)</a></li><li><a href='#slice-4-count-every-use-per-tenant-and-month-us-tnt02-004'>Slice 4: Count every use per tenant and month (US-TNT02-004)</a></li><li><a href='#slice-5-warn-at-80-percent-and-stop-at-the-limit-us-tnt02-005'>Slice 5: Warn at 80 percent and stop at the limit (US-TNT02-005)</a></li><li><a href='#slice-6-usage-against-limits-for-all-tenants-us-tnt02-006'>Slice 6: Usage against limits for all tenants (US-TNT02-006)</a></li><li><a href='#slice-7-a-tenant-reads-its-own-usage-us-tnt02-007'>Slice 7: A tenant reads its own usage (US-TNT02-007)</a></li><li><a href='#slice-8-ask-the-platform-owner-to-change-a-limit-us-tnt02-008'>Slice 8: Ask the platform owner to change a limit (US-TNT02-008)</a></li><li><a href='#slice-9-platform-gives-the-chat-the-set-limits-and-switches-and-receives-each-use-us-tnt02-009'>Slice 9: Platform gives the chat the set, limits and switches and receives each use (US-TNT02-009)</a></li><li><a href='#slice-10-the-80-percent-warning-reaches-the-administrators-us-tnt02-010'>Slice 10: The 80 percent warning reaches the administrators (US-TNT02-010)</a></li><li><a href='#slice-11-models-and-avatar-platform-administrator-phase-2-us-tnt02-011'>Slice 11: Models and avatar (platform administrator) (phase 2) (US-TNT02-011)</a></li><li><a href='#slice-12-limits-and-usage-for-all-tenants-platform-administrator-phase-2-us-tnt02-012'>Slice 12: Limits and usage for all tenants (platform administrator) (phase 2) (US-TNT02-012)</a></li><li><a href='#slice-13-usage-and-limits-for-the-tenant-administrator-phase-2-us-tnt02-013'>Slice 13: Usage and limits for the tenant administrator (phase 2) (US-TNT02-013)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-classes-cited-from-other-epics'>8.3 Classes cited from other epics</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-tnt-02-models-limits-and-metering">LLD · EPIC-TNT-02 Models, limits and metering</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01">3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</a></li>
+<li><a href="#epic-classes-other-epics-may-call-register-of-this-epic">Epic classes other epics may call (register of this epic)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-use-of-one-capability-in-one-month-the-one-lifecycle-of-this-epic">4.2 Use of one capability in one month (the one lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-catalogue-and-platform-default-set-us-tnt02-001">Slice 1: Catalogue and platform default set (US-TNT02-001)</a></li>
+<li><a href="#slice-2-map-a-tenant-to-the-default-set-or-its-own-set-us-tnt02-002">Slice 2: Map a tenant to the default set or its own set (US-TNT02-002)</a></li>
+<li><a href="#slice-3-limits-switches-and-voice-length-for-a-tenant-us-tnt02-003">Slice 3: Limits, switches and voice length for a tenant (US-TNT02-003)</a></li>
+<li><a href="#slice-4-count-every-use-per-tenant-and-month-us-tnt02-004">Slice 4: Count every use per tenant and month (US-TNT02-004)</a></li>
+<li><a href="#slice-5-warn-at-80-percent-and-stop-at-the-limit-us-tnt02-005">Slice 5: Warn at 80 percent and stop at the limit (US-TNT02-005)</a></li>
+<li><a href="#slice-6-usage-against-limits-for-all-tenants-us-tnt02-006">Slice 6: Usage against limits for all tenants (US-TNT02-006)</a></li>
+<li><a href="#slice-7-a-tenant-reads-its-own-usage-us-tnt02-007">Slice 7: A tenant reads its own usage (US-TNT02-007)</a></li>
+<li><a href="#slice-8-ask-the-platform-owner-to-change-a-limit-us-tnt02-008">Slice 8: Ask the platform owner to change a limit (US-TNT02-008)</a></li>
+<li><a href="#slice-9-platform-gives-the-chat-the-set-limits-and-switches-and-receives-each-use-us-tnt02-009">Slice 9: Platform gives the chat the set, limits and switches and receives each use (US-TNT02-009)</a></li>
+<li><a href="#slice-10-the-80-percent-warning-reaches-the-administrators-us-tnt02-010">Slice 10: The 80 percent warning reaches the administrators (US-TNT02-010)</a></li>
+<li><a href="#slice-11-models-and-avatar-platform-administrator-phase-2-us-tnt02-011">Slice 11: Models and avatar (platform administrator) (phase 2) (US-TNT02-011)</a></li>
+<li><a href="#slice-12-limits-and-usage-for-all-tenants-platform-administrator-phase-2-us-tnt02-012">Slice 12: Limits and usage for all tenants (platform administrator) (phase 2) (US-TNT02-012)</a></li>
+<li><a href="#slice-13-usage-and-limits-for-the-tenant-administrator-phase-2-us-tnt02-013">Slice 13: Usage and limits for the tenant administrator (phase 2) (US-TNT02-013)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-classes-cited-from-other-epics">8.3 Classes cited from other epics</a></li>
+<li><a href="#84-risks">8.4 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-TNT-02</strong>. It designs the <strong>catalogue of answer engines, speech services and avatars</strong>, the platform default set and each tenant's mapping to it, the <strong>monthly limits and switches</strong> per tenant, the <strong>metering</strong> of every use, the check that stops a capability at its limit (and warns at 80 percent), and the platform-side adapter the separate conversation chat calls. Back-end slices are phase 1; the three screens (PLT-45, PLT-46, TEN-38) are phase 2. Security controls are <strong>reused</strong> from LLD-EPIC-PLT-01.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>13 (US-TNT02-001 to 013): 10 back end or integration (phase 1), 3 front end (phase 2)</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>22 (AC-SEC-TNT02-nn), all placed in section 7a</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>7 owned: API-PLT-07 to API-PLT-11, API-RES-06, API-SET-09; used from other epics: none (the usage export operations API-RES-07 and API-RES-08 belong to EPIC-TEN-03)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>PLT-45 (models and avatar), PLT-46 (limits and usage, all tenants), TEN-38 (usage and limits); 13 screen states; screens are phase 2</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the platform security LLD (LLD-EPIC-PLT-01, the reuse register); the project structure v0.6; the back-end and front-end scaffold; the HLD; the contract files under <code>docs/openapi</code>; the high-fidelity pages named in the stories</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are those of the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the tables of section 5 are <span class="blue">Suggested - to confirm</span> and move into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>. A file-table row is one file, or one small folder unit named in the row (a repository folder holds <code>contract.ts</code>, <code>database.ts</code> and <code>index.ts</code>; a DTO row holds the request and the result class of one operation): one reserved ID per row, and the sub-task step may split it without changing the ID <span class="blue">(point P-1)</span>.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every security control is taken from the platform security classes of LLD-EPIC-PLT-01 (section 3, "Platform security classes (reuse register)"); this LLD never redesigns them. It writes only what is specific to its own operations and screens.</li>
+<li><strong>Thin controllers, small classes.</strong> A controller has a route, a permission, a DTO and one service call (B4). One class, one file; 250 lines and 30 lines per method at most. Repositories are the only code that touches the database (B5).</li>
+<li><strong>One owner per contract.</strong> The story that owns a contract owns its controller and service; other epics call the service, never copy it.</li>
+<li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in and marked TBD-Future (section 8).</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+<li><strong>Counting is separate from checking.</strong> <code>UsageMeter</code> records a use once per use id; <code>UsageRollupJob</code> makes the monthly counts (repeatable); <code>LimitChecker</code> answers 'may this tenant use this capability now' from a fast live counter. A failure in the check means <strong>not allowed</strong> for the paid capabilities (fail closed); approved answers always work.</li>
+<li><strong>The conversation chat is a separate code base</strong> (B18). This epic gives it platform-side classes only: <code>ChatPolicyService</code> (the set, length and switches of a tenant, the 'may use' answer, the use report); the transport is TBD-Future.</li>
+<li><strong>Platform tables.</strong> The catalogue, the default, the mappings, the limits, the counts and the warnings are managed by the platform administrator across tenants; they are platform-owned tables that carry <code>tenant_id</code> as a key, not as the isolation filter (point P-2).</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/tenants</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty); LLD-EPIC-TNT-01 adds the tenant record</td>
+<td>Keep, extend</td>
+<td>Home of the catalogue, mapping, limits, usage and the chat-policy service (structure: tenants hold limits and usage counts)</td>
+</tr>
+<tr>
+<td>backend/libs/infrastructure</td>
+<td>Empty module; PLT-01 adds CachePort and KeyServicePort</td>
+<td>Extend</td>
+<td>Adds <code>SecretsStorePort</code> for provider keys (point P-3)</td>
+</tr>
+<tr>
+<td>backend/libs/security, core, audit, database, observability, messaging</td>
+<td>Empty modules; filled by LLD-EPIC-PLT-01</td>
+<td>Reuse</td>
+<td>Called only</td>
+</tr>
+<tr>
+<td>backend/apps/admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code>, empty folders with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Controllers in <code>controllers/tenants/</code>, <code>controllers/reports/</code>, <code>controllers/settings/</code>; DTOs; transformers</td>
+</tr>
+<tr>
+<td>backend/apps/scheduler-job</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td><code>UsageRollupJob</code> (hourly) and its warning step</td>
+</tr>
+<tr>
+<td>backend/apps/voice-gateway</td>
+<td><code>main.ts</code>, <code>module.ts</code>, empty folders</td>
+<td>Keep, extend</td>
+<td>Route of the chat-policy adapter (TBD-TNT02-02, transport not fixed)</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code>; PLT-01 adds <code>security.ts</code></td>
+<td>Extend</td>
+<td>New <code>limits.ts</code> (warning percent, default limits, voice length range 30 to 1800, default 300)</td>
+</tr>
+<tr>
+<td>backend/migrations/, seeds/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Nine migrations and one seed (sample catalogue, TBD-TNT02-06)</td>
+</tr>
+<tr>
+<td>backend/services/conversation-service</td>
+<td>Another code base (B18); not part of our structure</td>
+<td>Keep outside</td>
+<td>Only the contract of what it asks from the platform is read; no code imported</td>
+</tr>
+<tr>
+<td>frontend/src/features/tenant-settings</td>
+<td>Empty feature folder</td>
+<td>Keep, extend</td>
+<td><code>TenantUsagePage</code> (TEN-38)</td>
+</tr>
+<tr>
+<td>frontend/src/features/platform</td>
+<td>Not in the scaffold; the structure names <code>platform</code> as a later feature</td>
+<td>New</td>
+<td>PLT-45 and PLT-46 (and the screens of EPIC-TNT-01)</td>
+</tr>
+<tr>
+<td>frontend/src/app/(platform)</td>
+<td>Not in the scaffold; rule F16 says later</td>
+<td>New</td>
+<td>Routes <code>platform/models</code> and <code>platform/limits</code> (point P-4); the console route <code>results/usage</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p><strong>Domain</strong> (the tenant's models, limits and counts) except the secrets port, which is <strong>platform</strong> and is added to the platform register with the action "add to platform" (section 3, epic classes). No customer, content or certificate rule is written. Platform classes called are in section 3.4.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes and libraries in their hints. Where this LLD uses another name, folder or library, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>In this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libs/tenancy</td>
+<td>libs/tenants</td>
+<td>Structure v0.6 has <code>libs/tenants</code> (tenants, settings, limits, usage counts); there is no <code>tenancy</code> lib</td>
+</tr>
+<tr>
+<td>libs/policy and libs/metering</td>
+<td>libs/tenants (services <code>LimitChecker</code>, <code>UsageMeter</code>)</td>
+<td>Structure v0.6 puts limits and usage counts in <code>tenants</code>; B14 (a new FRD module gets its own lib) is weighed in point P-1</td>
+</tr>
+<tr>
+<td>TenantLimitService (libs/policy, check and set)</td>
+<td>TenantLimitService (set, read) and LimitChecker, WarningRaiser (check, warn)</td>
+<td>Set and check are different jobs; each stays under 250 lines</td>
+</tr>
+<tr>
+<td>UsageMeter and UsageRollupJob (libs/metering, apps/scheduler-job)</td>
+<td>UsageMeter, LiveCounter (libs/tenants); UsageRollupJob (apps/scheduler-job)</td>
+<td>The job runs on a clock (B11) and calls the services</td>
+</tr>
+<tr>
+<td>TenantModelMappingService and TenantProviderKeyStore (libs/tenancy)</td>
+<td>Same names in libs/tenants</td>
+<td>Library name only</td>
+</tr>
+<tr>
+<td>Chat adapter of the platform (libs/policy, libs/tenancy)</td>
+<td>ChatPolicyService (libs/tenants) and ChatPolicyController (apps/voice-gateway)</td>
+<td>The other code base is reached from outside; only platform-side classes are written</td>
+</tr>
+<tr>
+<td>ModelsAvatarPage, LimitsUsagePage (features/platform), TenantUsagePage (features/tenant-admin)</td>
+<td>Same names; TenantUsagePage in features/tenant-settings</td>
+<td>Structure 2.2: no <code>tenant-admin</code> feature; the usage page belongs to the tenant settings area</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01">3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</h3>
+<p>Names, folders and methods are those of the register in section 3 of LLD-EPIC-PLT-01. Nothing is added to the platform except what the open points ask for. The second column says where this epic calls or configures the class.</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Slices that call or configure it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AccessDeniedException</td>
+<td>6</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>1, 2, 3, 8</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>8</td>
+</tr>
+<tr>
+<td>CachePort</td>
+<td>3, 4, 5</td>
+</tr>
+<tr>
+<td>DownloadPermissionGuard</td>
+<td>6</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td>5, 9</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td>6</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td>1, 2, 3, 8</td>
+</tr>
+<tr>
+<td>KeyServicePort</td>
+<td>2</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td>4</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td>10</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td>11, 12, 13</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>10</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td>1, 6, 7</td>
+</tr>
+<tr>
+<td>ReplayGuard</td>
+<td>9</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td>6</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>1, 2, 3, 6, 7, 8</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td>10</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>1, 2, 3, 6, 7, 8</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>5</td>
+</tr>
+<tr>
+<td>SensitiveFieldList</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>SignatureGuard</td>
+<td>9</td>
+</tr>
+<tr>
+<td>SignatureVerifier</td>
+<td>9</td>
+</tr>
+<tr>
+<td>SortFilterWhitelist</td>
+<td>6</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>1, 2, 3, 8</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>7</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>7, 8</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td>8</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>1, 2, 3, 4, 8</td>
+</tr>
+<tr>
+<td>ValidationFailedException</td>
+<td>1, 2, 3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="epic-classes-other-epics-may-call-register-of-this-epic">Epic classes other epics may call (register of this epic)</h3>
+<p>Names and methods are stable once this LLD is accepted.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ModelCatalogueService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>readCatalogue, readDefault, saveDefault</td>
+<td>Read side: the active catalogue and default; the tenant mapping and the chat adapter use readDefault.</td>
+<td>ST-TNT02-001-BE-04</td>
+</tr>
+<tr>
+<td>ModelSetPolicy</td>
+<td><code>backend/libs/tenants/src/policies/</code></td>
+<td>assertValid</td>
+<td>Checks that all four parts exist in the catalogue and the length is a whole number of seconds from 30 to 1800.</td>
+<td>ST-TNT02-001-BE-05</td>
+</tr>
+<tr>
+<td>CatalogueItemRepository</td>
+<td><code>backend/libs/tenants/src/repositories/catalogue-item/</code></td>
+<td>listActive, byIds</td>
+<td>One repository folder.</td>
+<td>ST-TNT02-001-BE-06</td>
+</tr>
+<tr>
+<td>VersionConflictException</td>
+<td><code>backend/libs/tenants/src/errors/</code></td>
+<td>(409 CONFLICT)</td>
+<td>Thrown when a save carries an old version (used by defaults, mappings and limits).</td>
+<td>ST-TNT02-001-BE-10</td>
+</tr>
+<tr>
+<td>TenantModelMappingService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>map, read</td>
+<td><code>read(tenantId)</code> returns the active set of a tenant; the chat adapter and the tenant page use it.</td>
+<td>ST-TNT02-002-BE-03</td>
+</tr>
+<tr>
+<td>SecretsStorePort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>put, has, remove</td>
+<td>Epic-specific, add to platform: stores a provider key by tenant path; the key is never read back by an epic.</td>
+<td>ST-TNT02-002-BE-10</td>
+</tr>
+<tr>
+<td>InMemorySecretsStore</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>put, has, remove</td>
+<td>Stand-in for tests and development.</td>
+<td>ST-TNT02-002-BE-11</td>
+</tr>
+<tr>
+<td>TenantLimitService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>set, read</td>
+<td><code>read(tenantId)</code> returns limits, switches and length; the limit checker, the chat adapter and the usage pages use it.</td>
+<td>ST-TNT02-003-BE-03</td>
+</tr>
+<tr>
+<td>LimitsConfig</td>
+<td><code>backend/config/</code></td>
+<td>values</td>
+<td>Warning percent, default limits for a new tenant, voice length range and default.</td>
+<td>ST-TNT02-003-BE-08</td>
+</tr>
+<tr>
+<td>UsageMeter</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>record, liveCount</td>
+<td>The only way a use is counted; the chat adapter calls <code>record(useId, tenant, capability, engine, amount)</code>.</td>
+<td>ST-TNT02-004-BE-01</td>
+</tr>
+<tr>
+<td>LimitChecker</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>mayUse</td>
+<td>Answers 'allowed' or 'not allowed' (capability, reset date) for one tenant and capability.</td>
+<td>ST-TNT02-005-BE-01</td>
+</tr>
+<tr>
+<td>UsageReportService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>listAll, forTenant</td>
+<td><code>forTenant(tenantId, period)</code> returns counts and limits of one tenant; the model mapping and the tenant details page use it.</td>
+<td>ST-TNT02-006-BE-04</td>
+</tr>
+<tr>
+<td>UsageStateCalculator</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>stateOf, percent</td>
+<td>Percent, left and state (within, over 80, reached) for a count and a limit.</td>
+<td>ST-TNT02-006-BE-05</td>
+</tr>
+<tr>
+<td>UsageExportPort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>start</td>
+<td>TBD-TNT02-01: starts the export job and returns a short-lived address; stand-in until the export story exists.</td>
+<td>ST-TNT02-006-BE-06</td>
+</tr>
+<tr>
+<td>LimitChangeRequestService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>send</td>
+<td>Platform-side list and answer (TBD-TNT02-03) will read the stored requests.</td>
+<td>ST-TNT02-008-BE-03</td>
+</tr>
+<tr>
+<td>ChatPolicyService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>session, mayUse, reportUse</td>
+<td>Platform-side surface for the conversation chat: the active set, length and switches of a tenant; the 'may use' answer; the use report.</td>
+<td>ST-TNT02-009-BE-01</td>
+</tr>
+<tr>
+<td>ChatPolicyController</td>
+<td><code>backend/apps/voice-gateway/src/controllers/</code></td>
+<td>session, mayUse, reportUse</td>
+<td>TBD-Future transport (TBD-TNT02-02): route of the chat's calls, signed (SignatureGuard); no contract id yet.</td>
+<td>ST-TNT02-009-BE-02</td>
+</tr>
+<tr>
+<td>WarningNoticePort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>send</td>
+<td>Implemented by the notification service (e-mail and in-app bell); one notice per tenant and capability.</td>
+<td>ST-TNT02-010-BE-02</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps: admin-api, scheduler-job, voice-gateway&quot;]
+    A1[&quot;ModelCatalogueController, ModelMappingController, TenantLimitController, PlatformLimitsController, TenantUsageController, LimitChangeRequestController&quot;]
+    A2[&quot;UsageRollupJob&quot;]
+    A3[&quot;ChatPolicyController (TBD-Future transport)&quot;]
+  end
+  subgraph TEN[&quot;domain: libs/tenants&quot;]
+    S1[&quot;ModelCatalogueService, TenantModelMappingService, TenantProviderKeyStore, ProviderKeyMask, TenantLimitService, LimitChangeRequestService&quot;]
+    S2[&quot;UsageMeter, LiveCounter, LimitChecker, WarningRaiser, UsageWarningNotifier, UsageReportService, ChatPolicyService&quot;]
+    S3[&quot;ModelSetPolicy, LimitValuePolicy, UsagePeriodPolicy, UsageStateCalculator, LimitSnapshotCache&quot;]
+    S4[&quot;Repositories: catalogue-item, platform-default, tenant-model-mapping, tenant-provider-key-ref, tenant-limit, usage-record, monthly-count, usage-warning, limit-change-request&quot;]
+  end
+  subgraph TECH[&quot;technical (cited)&quot;]
+    T1[&quot;CachePort, SecretsStorePort (new), TransactionHelper, AuditWriter, OutboxWriter&quot;]
+  end
+  subgraph EXT[&quot;other epics and code bases&quot;]
+    X1[&quot;TenantStateReader (TNT-01)&quot;]
+    X2[&quot;Notification service (port WarningNoticePort)&quot;]
+    X3[&quot;Conversation chat (separate code base)&quot;]
+  end
+  APPS --&gt; TEN
+  TEN --&gt; TECH
+  TEN --&gt; X1
+  S2 --&gt; X2
+  X3 -. &quot;asks and reports&quot; .-&gt; A3
+</pre>
+<p>An arrow means "may import" (B3); the dotted arrow is a call from another code base through the platform route. <code>libs/tenants</code> imports no higher layer: sessions and guards are handled by the app and the platform classes.</p>
+<h3 id="42-use-of-one-capability-in-one-month-the-one-lifecycle-of-this-epic">4.2 Use of one capability in one month (the one lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Within: month starts, counter at zero
+  Within --&gt; Warned: roll-up finds 80 percent or more (one warning per month)
+  Warned --&gt; Reached: counter reaches 100 percent (LimitChecker.mayUse says not allowed)
+  Within --&gt; Reached: counter jumps over 80 percent
+  Reached --&gt; Within: new month, or the platform raises the limit
+  Warned --&gt; Within: new month, or the platform raises the limit
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p><code>frontend/src/features/platform/</code> (<code>components/ModelsAvatarPage</code>, <code>DefaultSetCard</code>, <code>TenantMappingTable</code>, <code>MappingDrawer</code>, <code>LimitsUsagePage</code>, <code>UsageTable</code>, <code>LimitsDrawer</code>; <code>hooks/useModels.ts</code>, <code>useSaveDefault.ts</code>, <code>useMapTenant.ts</code>, <code>useLimits.ts</code>, <code>useSaveLimits.ts</code>; <code>services/models.service.ts</code>, <code>limits.service.ts</code>; <code>schemas/defaultSetSchema.ts</code>, <code>mappingSchema.ts</code>, <code>limitsSchema.ts</code>; <code>index.ts</code>), <code>frontend/src/features/tenant-settings/</code> (<code>components/TenantUsagePage</code>, <code>UsageCard</code>, <code>RequestChangeDialog</code>; <code>hooks/useTenantUsage.ts</code>, <code>useRequestChange.ts</code>; <code>services/usage.service.ts</code>; <code>schemas/changeRequestSchema.ts</code>), and thin routes <code>src/app/(platform)/platform/models/page.tsx</code>, <code>src/app/(platform)/platform/limits/page.tsx</code>, <code>src/app/(console)/results/usage/page.tsx</code> (F1). Component folders hold <code>Name.tsx</code> and <code>index.ts</code> (F2); addresses live in <code>src/constants/addressMap.ts</code> (F18); server data through TanStack Query hooks (F8).</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Platform-owned tables have no tenant filter (T1); tables that carry <code>tenant_id</code> as a key are read only through the services of this epic (point P-2).</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>catalogue_item</td>
+<td>libs/tenants (platform-owned)</td>
+<td>id, kind (answer engine, speech to text, text to speech, avatar), name, quality_tier, cost_tier, status</td>
+<td>Seeded and edited by the platform; names shown as text</td>
+<td>45-04, 45-06</td>
+</tr>
+<tr>
+<td>platform_default</td>
+<td>libs/tenants (platform-owned)</td>
+<td>id, answer_engine_id, stt_id, tts_id, avatar_id, fallback_model_id, voice_length_seconds, version</td>
+<td>One row; version for conflicts</td>
+<td>45-02, 45-05</td>
+</tr>
+<tr>
+<td>tenant_model_mapping</td>
+<td>libs/tenants (platform-owned, key tenant_id)</td>
+<td>tenant_id, mode (default, own), parts, fallback_mode, version</td>
+<td>Own parts cleared when mode is default</td>
+<td>45-01, 45-02, 45-05</td>
+</tr>
+<tr>
+<td>tenant_provider_key_ref</td>
+<td>libs/tenants (platform-owned, key tenant_id)</td>
+<td>tenant_id, provider, secret_path, last_four, set_at</td>
+<td>The key itself is in the secrets store; only the path and the last four characters are kept</td>
+<td>45-03</td>
+</tr>
+<tr>
+<td>tenant_limit</td>
+<td>libs/tenants (platform-owned, key tenant_id)</td>
+<td>tenant_id, assistant_questions, model_calls, speech_minutes (each may be empty), model_fallback_on, whatsapp_on, voice_length_seconds, version</td>
+<td>Empty means no limit; version for conflicts</td>
+<td>46-03, 46-04, 46-05</td>
+</tr>
+<tr>
+<td>usage_record</td>
+<td>libs/tenants (platform-owned, key tenant_id)</td>
+<td>use_id (unique), tenant_id, capability, engine, amount, used_at</td>
+<td>No customer name, number or key (criterion X-02)</td>
+<td>X-02</td>
+</tr>
+<tr>
+<td>monthly_count</td>
+<td>libs/tenants (platform-owned, key tenant_id)</td>
+<td>tenant_id, month, capability, amount, updated_at</td>
+<td>Rebuilt by the roll-up; running twice gives the same numbers</td>
+<td>X-02</td>
+</tr>
+<tr>
+<td>usage_warning</td>
+<td>libs/tenants (platform-owned, key tenant_id)</td>
+<td>tenant_id, capability, month, raised_at, sent_at</td>
+<td>One per tenant, capability and month</td>
+<td>X-01</td>
+</tr>
+<tr>
+<td>limit_change_request</td>
+<td>libs/tenants (tenant-owned)</td>
+<td>id, tenant_id, requested_by, capability, requested_amount, reason (limited length), created_at</td>
+<td>T1 and row-level policy; reason shown as text</td>
+<td>38-03, 38-04, 38-05</td>
+</tr>
+<tr>
+<td>Tables of other epics (read or call only)</td>
+<td>tenants (TNT-01), audit (PLT-01)</td>
+<td>tenant (state), audit_entry</td>
+<td>Read through TenantStateReader; written through AuditWriter</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>catalogue_item, platform_default</td>
+<td>platform_default, audit_entry</td>
+</tr>
+<tr>
+<td>002</td>
+<td>tenant (exists, Active), catalogue_item, tenant_model_mapping, monthly_count</td>
+<td>tenant_model_mapping, tenant_provider_key_ref, secrets store, audit_entry</td>
+</tr>
+<tr>
+<td>003</td>
+<td>tenant_limit</td>
+<td>tenant_limit, audit_entry, cache (snapshot cleared)</td>
+</tr>
+<tr>
+<td>004</td>
+<td>usage_record, monthly_count</td>
+<td>usage_record, cache (live counter), monthly_count</td>
+</tr>
+<tr>
+<td>005</td>
+<td>tenant_limit, cache (live counter), usage_warning</td>
+<td>usage_warning</td>
+</tr>
+<tr>
+<td>006</td>
+<td>tenant, tenant_limit, monthly_count</td>
+<td>none</td>
+</tr>
+<tr>
+<td>007</td>
+<td>tenant_limit, monthly_count</td>
+<td>none</td>
+</tr>
+<tr>
+<td>008</td>
+<td>none</td>
+<td>limit_change_request, audit_entry</td>
+</tr>
+<tr>
+<td>009</td>
+<td>tenant_model_mapping, tenant_limit, cache</td>
+<td>usage_record (through the meter)</td>
+</tr>
+<tr>
+<td>010</td>
+<td>usage_warning</td>
+<td>usage_warning (sent), outbox_entry</td>
+</tr>
+<tr>
+<td>011 to 013</td>
+<td>none (screens use the operations above)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>A <strong>slice is one story</strong> (back-end slices are phase 1; front-end slices carry <strong>(phase 2)</strong> and list their screens, states and components). 13 slices, 98 files (sub-tasks), 98 classes. Sub-task kinds: <strong>BE</strong> back-end code (72), <strong>FE</strong> front-end code (26), <strong>IN</strong> infrastructure, pipeline and document items (0). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines.</p>
+<h3 id="slice-1-catalogue-and-platform-default-set-us-tnt02-001">Slice 1: Catalogue and platform default set (US-TNT02-001)</h3>
+<p>Story: Platform administrator keeps the catalogue and the platform default set (phase 1). Size: High. Contracts owned: API-PLT-07, API-PLT-08. Criteria served: 45-01, 45-02, 45-04, 45-05, 46-05 (AC-SEC-TNT02-nn).</p>
+<p>TBD-TNT02-06: the catalogue content (open item OI-002) is not decided; the seed holds sample entries that the platform replaces.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, ValidationFailedException, TransactionHelper, AuditWriter, RbacMatrix.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-001-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/model-catalogue.controller.ts</code></td>
+<td>ModelCatalogueController: read, saveDefault</td>
+<td>45-01, 45-05</td>
+<td>API-PLT-07, API-PLT-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/model-default.dto.ts</code></td>
+<td>ModelDefaultDto: (request and result classes)</td>
+<td>45-04</td>
+<td>API-PLT-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/model-catalogue.transformer.ts</code></td>
+<td>ModelCatalogueTransformer: toCatalogue</td>
+<td></td>
+<td>API-PLT-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-04</td>
+<td><code>backend/libs/tenants/src/services/model-catalogue.service.ts</code></td>
+<td>ModelCatalogueService: readCatalogue, readDefault, saveDefault</td>
+<td>45-02, 45-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-05</td>
+<td><code>backend/libs/tenants/src/policies/model-set.policy.ts</code></td>
+<td>ModelSetPolicy: assertValid</td>
+<td>45-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-06</td>
+<td><code>backend/libs/tenants/src/repositories/catalogue-item/contract.ts</code></td>
+<td>CatalogueItemRepository: listActive, byIds</td>
+<td>45-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-07</td>
+<td><code>backend/libs/tenants/src/repositories/platform-default/contract.ts</code></td>
+<td>PlatformDefaultRepository: find, saveIfVersion</td>
+<td>45-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-08</td>
+<td><code>backend/libs/tenants/src/models/catalogue-item.model.ts</code></td>
+<td>CatalogueItem: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-09</td>
+<td><code>backend/libs/tenants/src/models/platform-default.model.ts</code></td>
+<td>PlatformDefault: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-10</td>
+<td><code>backend/libs/tenants/src/errors/version-conflict.exception.ts</code></td>
+<td>VersionConflictException: (409 CONFLICT)</td>
+<td>46-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-11</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_catalogue_item.ts</code></td>
+<td>CreateCatalogueItemMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-12</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_platform_default.ts</code></td>
+<td>CreatePlatformDefaultMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-001-BE-13</td>
+<td><code>backend/seeds/model-catalogue.ts</code></td>
+<td>ModelCatalogueSeed: run</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ModelCatalogueService.saveDefault</td>
+<td>1 <strong>ModelSetPolicy.assertValid: all four parts present and in the catalogue, length a whole number 30 to 1800 (ValidationFailedException with the field names).</strong> 2 In one transaction (TransactionHelper.run): PlatformDefaultRepository.saveIfVersion (<strong>version compared, a stale save is refused</strong>), AuditWriter.record with old and new values. 3 Answer with the saved set. <strong>A repeat with the same Idempotency-Key returns the first answer</strong> (IdempotencyInterceptor), so one real change writes one audit entry.</td>
+<td>ModelSetPolicy.assertValid, PlatformDefaultRepository.saveIfVersion, TransactionHelper.run, AuditWriter.record</td>
+</tr>
+<tr>
+<td>ModelCatalogueController.read</td>
+<td>Permission <code>platform.models.read</code> (<strong>RouteGuard</strong>); one call to readCatalogue and readDefault; the transformer shapes names and tiers (text only).</td>
+<td>ModelCatalogueService.readCatalogue, ModelCatalogueService.readDefault</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-map-a-tenant-to-the-default-set-or-its-own-set-us-tnt02-002">Slice 2: Map a tenant to the default set or its own set (US-TNT02-002)</h3>
+<p>Story: Platform administrator maps a tenant to the default set or its own set (phase 1). Size: High. Contracts owned: API-PLT-09. Criteria served: 45-01, 45-02, 45-03, 45-04, 45-05 (AC-SEC-TNT02-nn).</p>
+<p>TBD-TNT02-04: the picker for 'own set' and the key entry are not drawn on PLT-45; the operation accepts the shape; the screen shows the key-present flag only.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, ValidationFailedException, TransactionHelper, AuditWriter, LogMasker, SensitiveFieldList, KeyServicePort.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-002-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/model-mapping.controller.ts</code></td>
+<td>ModelMappingController: map</td>
+<td>45-01, 45-05</td>
+<td>API-PLT-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/tenant-models.dto.ts</code></td>
+<td>TenantModelsDto: (request and result classes)</td>
+<td>45-04</td>
+<td>API-PLT-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-03</td>
+<td><code>backend/libs/tenants/src/services/tenant-model-mapping.service.ts</code></td>
+<td>TenantModelMappingService: map, read</td>
+<td>45-02, 45-04, 45-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-04</td>
+<td><code>backend/libs/tenants/src/services/tenant-provider-key-store.service.ts</code></td>
+<td>TenantProviderKeyStore: put, flags</td>
+<td>45-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-05</td>
+<td><code>backend/libs/tenants/src/services/provider-key-mask.service.ts</code></td>
+<td>ProviderKeyMask: show</td>
+<td>45-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-06</td>
+<td><code>backend/libs/tenants/src/repositories/tenant-model-mapping/contract.ts</code></td>
+<td>TenantModelMappingRepository: find, saveIfVersion</td>
+<td>45-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-07</td>
+<td><code>backend/libs/tenants/src/repositories/tenant-provider-key-ref/contract.ts</code></td>
+<td>TenantProviderKeyRefRepository: find, save</td>
+<td>45-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-08</td>
+<td><code>backend/libs/tenants/src/models/tenant-model-mapping.model.ts</code></td>
+<td>TenantModelMapping: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-09</td>
+<td><code>backend/libs/tenants/src/models/tenant-provider-key-ref.model.ts</code></td>
+<td>TenantProviderKeyRef: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-10</td>
+<td><code>backend/libs/infrastructure/src/ports/secrets-store.port.ts</code></td>
+<td>SecretsStorePort: put, has, remove</td>
+<td>45-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-11</td>
+<td><code>backend/libs/infrastructure/src/ports/secrets-store.fakes.ts</code></td>
+<td>InMemorySecretsStore: put, has, remove</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-12</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_model_mapping.ts</code></td>
+<td>CreateTenantModelMappingMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-002-BE-13</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_provider_key_ref.ts</code></td>
+<td>CreateTenantProviderKeyRefMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantModelMappingService.map</td>
+<td>1 <strong>Load the tenant through TenantStateReader.stateOf (must exist and be Active); refuse otherwise.</strong> 2 <strong>For 'own set' check every part against the catalogue (ModelSetPolicy.assertValid); for 'platform default' clear the own parts.</strong> 3 In one transaction: TenantModelMappingRepository.saveIfVersion, TenantProviderKeyStore.put for each supplied key (<strong>secrets store by tenant path; keep only path and last four</strong>), AuditWriter.record with tenant, old set and new set. 4 Read this month's use per engine from UsageReportService.forTenant and return it with the mapping and the key-present flags.</td>
+<td>TenantStateReader.stateOf, ModelSetPolicy.assertValid, TenantModelMappingRepository.saveIfVersion, TenantProviderKeyStore.put, AuditWriter.record, UsageReportService.forTenant</td>
+</tr>
+<tr>
+<td>ProviderKeyMask.show</td>
+<td>Return at most the last four characters of a stored key; <strong>never the whole key in a response, a log line or a screen</strong> (logs also pass LogMasker and the field is on SensitiveFieldList).</td>
+<td>LogMasker.mask, SensitiveFieldList</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-limits-switches-and-voice-length-for-a-tenant-us-tnt02-003">Slice 3: Limits, switches and voice length for a tenant (US-TNT02-003)</h3>
+<p>Story: Platform administrator sets limits, switches and voice length for a tenant (phase 1). Size: High. Contracts owned: API-PLT-11. Criteria served: 46-01, 46-02, 46-03, 46-04, 46-05 (AC-SEC-TNT02-nn).</p>
+<p>The tenant's own voice length and fallback setting (programme settings, EPIC-TEN-01) are read, not written, here; <code>TenantSettingsReader</code> is cited from the settings epic (LLD-EPIC-TEN-01, ST-TEN01-001-BE-07; methods <code>programme</code> and <code>assistant</code>).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, ValidationFailedException, TransactionHelper, AuditWriter, CachePort.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-003-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/tenant-limit.controller.ts</code></td>
+<td>TenantLimitController: set</td>
+<td>46-01, 46-02, 46-04</td>
+<td>API-PLT-11</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/tenant-limits.dto.ts</code></td>
+<td>TenantLimitsDto: (request and result classes)</td>
+<td>46-04</td>
+<td>API-PLT-11</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-03</td>
+<td><code>backend/libs/tenants/src/services/tenant-limit.service.ts</code></td>
+<td>TenantLimitService: set, read</td>
+<td>46-03, 46-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-04</td>
+<td><code>backend/libs/tenants/src/policies/limit-value.policy.ts</code></td>
+<td>LimitValuePolicy: assertValid</td>
+<td>46-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-05</td>
+<td><code>backend/libs/tenants/src/services/limit-snapshot-cache.service.ts</code></td>
+<td>LimitSnapshotCache: get, invalidate</td>
+<td>46-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-06</td>
+<td><code>backend/libs/tenants/src/repositories/tenant-limit/contract.ts</code></td>
+<td>TenantLimitRepository: find, listForTenants, saveIfVersion</td>
+<td>46-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-07</td>
+<td><code>backend/libs/tenants/src/models/tenant-limit.model.ts</code></td>
+<td>TenantLimit: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-08</td>
+<td><code>backend/config/limits.ts</code></td>
+<td>LimitsConfig: values</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-003-BE-09</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_limit.ts</code></td>
+<td>CreateTenantLimitMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantLimitService.set</td>
+<td>1 Load the tenant (TenantStateReader.exists); read the stored version. 2 <strong>LimitValuePolicy.assertValid: each present field a whole number in range, null clears a limit, the voice length 30 to 1800 (field error list).</strong> 3 In one transaction: TenantLimitRepository.saveIfVersion (<strong>a stale version is refused as a conflict and nothing is overwritten</strong>), AuditWriter.record with fields, old and new values. 4 LimitSnapshotCache.invalidate(tenant) so that the checker uses the new values at once.</td>
+<td>TenantStateReader.exists, LimitValuePolicy.assertValid, TenantLimitRepository.saveIfVersion, AuditWriter.record, LimitSnapshotCache.invalidate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-count-every-use-per-tenant-and-month-us-tnt02-004">Slice 4: Count every use per tenant and month (US-TNT02-004)</h3>
+<p>Story: Platform counts every use per tenant and month (phase 1). Size: High. Contracts owned: none. Criteria served: X-02 (AC-SEC-TNT02-nn).</p>
+<p>TBD-TNT02-02: the chat reports each use through the adapter of slice 9; until then the unit and API tests call <code>UsageMeter.record</code> directly.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): TransactionHelper, CachePort, LogMasker, MaskedLogger, SensitiveFieldList.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-004-BE-01</td>
+<td><code>backend/libs/tenants/src/services/usage-meter.service.ts</code></td>
+<td>UsageMeter: record, liveCount</td>
+<td>X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-02</td>
+<td><code>backend/libs/tenants/src/services/live-counter.service.ts</code></td>
+<td>LiveCounter: increment, read, rebuild</td>
+<td>X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-03</td>
+<td><code>backend/libs/tenants/src/enums/capability.enum.ts</code></td>
+<td>Capability: (enum: assistant questions, model calls, speech minutes)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-04</td>
+<td><code>backend/libs/tenants/src/repositories/usage-record/contract.ts</code></td>
+<td>UsageRecordRepository: insertOnce, sumByMonth</td>
+<td>X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-05</td>
+<td><code>backend/libs/tenants/src/repositories/monthly-count/contract.ts</code></td>
+<td>MonthlyCountRepository: upsert, forTenant, listForMonth</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-06</td>
+<td><code>backend/libs/tenants/src/models/usage-record.model.ts</code></td>
+<td>UsageRecord: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-07</td>
+<td><code>backend/libs/tenants/src/models/monthly-count.model.ts</code></td>
+<td>MonthlyCount: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-08</td>
+<td><code>backend/apps/scheduler-job/src/services/usage-rollup.service.ts</code></td>
+<td>UsageRollupJob: run</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-09</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_usage_record.ts</code></td>
+<td>CreateUsageRecordMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-004-BE-10</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_monthly_count.ts</code></td>
+<td>CreateMonthlyCountMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UsageMeter.record</td>
+<td>1 <strong>UsageRecordRepository.insertOnce(useId): a use id already seen is ignored.</strong> 2 In TransactionHelper.run write the record; register LiveCounter.increment with TransactionHelper.afterCommit so a rollback never raises the counter. 3 The record holds tenant, capability, engine, amount and time only: <strong>no customer name, number or provider key reaches a record, a log line (MaskedLogger) or a report.</strong></td>
+<td>UsageRecordRepository.insertOnce, TransactionHelper.run, TransactionHelper.afterCommit, LiveCounter.increment, MaskedLogger.log</td>
+</tr>
+<tr>
+<td>UsageRollupJob.run</td>
+<td>1 Hourly, for each tenant and capability sum the records of the month (UsageRecordRepository.sumByMonth) and MonthlyCountRepository.upsert; <strong>running again gives the same numbers.</strong> 2 At the first moment of a new month the live counters start at zero (LiveCounter.rebuild from the new month's records). 3 Call WarningRaiser.raiseDue (slice 5) and UsageWarningNotifier.deliver (slice 10).</td>
+<td>UsageRecordRepository.sumByMonth, MonthlyCountRepository.upsert, LiveCounter.rebuild, WarningRaiser.raiseDue, UsageWarningNotifier.deliver</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
+  participant CH as Conversation chat
+  participant CP as ChatPolicyService
+  participant LC as LimitChecker
+  participant FC as FailClosedRunner
+  participant UM as UsageMeter
+  participant LV as LiveCounter
+  participant RJ as UsageRollupJob
+  participant WR as WarningRaiser
+  CH-&gt;&gt;CP: mayUse(tenant, capability)
+  CP-&gt;&gt;FC: run(check)
+  FC-&gt;&gt;LC: mayUse
+  LC-&gt;&gt;LV: read counter, LimitSnapshotCache.get
+  alt switch off, or counter at or over limit, or any error
+    LC--&gt;&gt;CH: not allowed (capability, reset date)
+  else allowed
+    LC--&gt;&gt;CH: allowed
+    CH-&gt;&gt;CP: reportUse(useId, tenant, capability, engine, amount)
+    CP-&gt;&gt;UM: record (once per use id)
+    UM-&gt;&gt;LV: increment after commit
+  end
+  RJ-&gt;&gt;RJ: hourly: sum records per tenant, capability and month
+  RJ-&gt;&gt;WR: raiseDue (80 percent or more, none this month)
+</pre>
+<h3 id="slice-5-warn-at-80-percent-and-stop-at-the-limit-us-tnt02-005">Slice 5: Warn at 80 percent and stop at the limit (US-TNT02-005)</h3>
+<p>Story: Platform warns at 80 percent and stops a capability at its limit (phase 1). Size: High. Contracts owned: none. Criteria served: X-01 (AC-SEC-TNT02-nn).</p>
+<p>The meter and the roll-up are in slice 4; the delivery of the notice is slice 10.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): FailClosedRunner, SecurityEventEmitter, CachePort.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-005-BE-01</td>
+<td><code>backend/libs/tenants/src/services/limit-checker.service.ts</code></td>
+<td>LimitChecker: mayUse</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-005-BE-02</td>
+<td><code>backend/libs/tenants/src/services/warning-raiser.service.ts</code></td>
+<td>WarningRaiser: raiseDue</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-005-BE-03</td>
+<td><code>backend/libs/tenants/src/repositories/usage-warning/contract.ts</code></td>
+<td>UsageWarningRepository: existsFor, insert, listUnsent, markSent</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-005-BE-04</td>
+<td><code>backend/libs/tenants/src/models/usage-warning.model.ts</code></td>
+<td>UsageWarning: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-005-BE-05</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_usage_warning.ts</code></td>
+<td>CreateUsageWarningMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LimitChecker.mayUse</td>
+<td>1 <strong>Run inside FailClosedRunner.run: any error means 'not allowed' for the paid capabilities (the assistant keeps answering from approved content only).</strong> 2 Read the tenant's snapshot (LimitSnapshotCache.get): a switch that is off refuses. 3 No limit set: allow and count. 4 Compare LiveCounter.read with the limit: at or above 100 percent refuse with the capability and the reset date; otherwise allow.</td>
+<td>FailClosedRunner.run, LimitSnapshotCache.get, LiveCounter.read, UsageStateCalculator.stateOf</td>
+</tr>
+<tr>
+<td>WarningRaiser.raiseDue</td>
+<td>For each tenant and capability at 80 percent or more with no warning this month: UsageWarningRepository.insert (one row per tenant, capability and month). Called by the roll-up.</td>
+<td>UsageWarningRepository.existsFor, UsageWarningRepository.insert, UsageStateCalculator.stateOf</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-usage-against-limits-for-all-tenants-us-tnt02-006">Slice 6: Usage against limits for all tenants (US-TNT02-006)</h3>
+<p>Story: Platform administrator reads usage against limits for all tenants (phase 1). Size: Medium. Contracts owned: API-PLT-10. Criteria served: 46-01, 46-02, 46-06, 46-07 (AC-SEC-TNT02-nn).</p>
+<p>TBD-TNT02-01: the export of platform usage is not an operation yet; the port and its stand-in keep the screen's Export button honest.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, SortFilterWhitelist, RequestLimitsPolicy, AccessDeniedException, RbacMatrix, FileStore, DownloadPermissionGuard.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-006-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/platform-limits.controller.ts</code></td>
+<td>PlatformLimitsController: list</td>
+<td>46-01, 46-02</td>
+<td>API-PLT-10</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-006-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/limits-query.dto.ts</code></td>
+<td>LimitsQueryDto: (query class: page, sort, filter, month; result class)</td>
+<td>46-06</td>
+<td>API-PLT-10</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-006-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/usage-limits.transformer.ts</code></td>
+<td>UsageLimitsTransformer: toPage</td>
+<td></td>
+<td>API-PLT-10</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-006-BE-04</td>
+<td><code>backend/libs/tenants/src/services/usage-report.service.ts</code></td>
+<td>UsageReportService: listAll, forTenant</td>
+<td>46-06, 46-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-006-BE-05</td>
+<td><code>backend/libs/tenants/src/services/usage-state-calculator.service.ts</code></td>
+<td>UsageStateCalculator: stateOf, percent</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-006-BE-06</td>
+<td><code>backend/libs/tenants/src/ports/usage-export.port.ts</code></td>
+<td>UsageExportPort: start</td>
+<td>46-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-006-BE-07</td>
+<td><code>backend/libs/tenants/src/ports/usage-export.fakes.ts</code></td>
+<td>InMemoryUsageExport: start</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UsageReportService.listAll</td>
+<td>1 <strong>SortFilterWhitelist.assertSort and assertFilter; RequestLimitsPolicy.assertWithin(pageSize): an unknown sort or a page above the maximum is refused.</strong> 2 Read the tenants of the page (TenantStateReader.listPage) with their counts and limits. 3 UsageStateCalculator gives percent, over-80, over-100 and 'no limit set'; count the tenants over 80 percent. 4 Return the page with the cursor.</td>
+<td>SortFilterWhitelist.assertSort, RequestLimitsPolicy.assertWithin, TenantStateReader.listPage, MonthlyCountRepository.listForMonth, TenantLimitRepository.listForTenants, UsageStateCalculator.percent</td>
+</tr>
+<tr>
+<td>PlatformLimitsController.list</td>
+<td>Permission <code>platform.limits.read</code>: <strong>a Tenant Administrator gets the refusal (403 and a security-log entry), never their own row; their figures come only from API-RES-06.</strong></td>
+<td>RouteGuard.canActivate, AccessDeniedException</td>
+</tr>
+<tr>
+<td>UsageExportPort.start</td>
+<td>TBD-Future: starts the export as a background job (B16) and returns a short-lived address for the requesting Platform Administrator only (FileStore and DownloadPermissionGuard of the platform).</td>
+<td>FileStore.put, DownloadPermissionGuard.canActivate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-a-tenant-reads-its-own-usage-us-tnt02-007">Slice 7: A tenant reads its own usage (US-TNT02-007)</h3>
+<p>Story: Tenant administrator reads the tenant's own usage against its limits (phase 1). Size: Medium. Contracts owned: API-RES-06. Criteria served: 38-01, 38-02 (AC-SEC-TNT02-nn).</p>
+<p>The export of the tenant's own usage (API-RES-07 and API-RES-08) belongs to EPIC-TEN-03 and is not designed here.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, TenantContext, RbacMatrix, TenancyProbe.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-007-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/reports/tenant-usage.controller.ts</code></td>
+<td>TenantUsageController: read</td>
+<td>38-01, 38-02</td>
+<td>API-RES-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-007-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/reports/usage-report.dto.ts</code></td>
+<td>UsageReportQueryDto: (query class: period; result class)</td>
+<td>38-01</td>
+<td>API-RES-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-007-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/tenant-usage.transformer.ts</code></td>
+<td>TenantUsageTransformer: toItems</td>
+<td></td>
+<td>API-RES-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-007-BE-04</td>
+<td><code>backend/libs/tenants/src/policies/usage-period.policy.ts</code></td>
+<td>UsagePeriodPolicy: resolve, resetDate</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantUsageController.read</td>
+<td>1 <strong>Permission <code>reports.usage.read</code> (RouteGuard): any other role gets the standard refusal and a security-log entry.</strong> 2 <strong>The tenant is read from the session (TenantContext.requireTenant), never from the request</strong>, so a changed tenant id has no effect. 3 UsagePeriodPolicy.resolve (this month or last month). 4 UsageReportService.forTenant (slice 6), then the transformer adds percent, left, state and the reset date.</td>
+<td>RouteGuard.canActivate, TenantContext.requireTenant, UsagePeriodPolicy.resolve, UsageReportService.forTenant, UsageStateCalculator.stateOf</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-ask-the-platform-owner-to-change-a-limit-us-tnt02-008">Slice 8: Ask the platform owner to change a limit (US-TNT02-008)</h3>
+<p>Story: Tenant administrator asks the platform owner to change a limit (phase 1). Size: Medium. Contracts owned: API-SET-09. Criteria served: 38-01, 38-02, 38-03, 38-04, 38-05 (AC-SEC-TNT02-nn).</p>
+<p>TBD-TNT02-03: the platform-side list of requests and the answer are not designed; the stored rows are the hand-off.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, TenantContext, IdempotencyInterceptor, StrictValidationPipe, TransactionHelper, AuditWriter, BaseModel, TenantPolicyBuilder.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-008-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/settings/limit-change-request.controller.ts</code></td>
+<td>LimitChangeRequestController: send</td>
+<td>38-04, 38-03</td>
+<td>API-SET-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-008-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/limit-change-request.dto.ts</code></td>
+<td>LimitChangeRequestDto: (request and result classes; reason up to a set length)</td>
+<td>38-03</td>
+<td>API-SET-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-008-BE-03</td>
+<td><code>backend/libs/tenants/src/services/limit-change-request.service.ts</code></td>
+<td>LimitChangeRequestService: send</td>
+<td>38-05, 38-01, 38-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-008-BE-04</td>
+<td><code>backend/libs/tenants/src/repositories/limit-change-request/contract.ts</code></td>
+<td>LimitChangeRequestRepository: save</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-008-BE-05</td>
+<td><code>backend/libs/tenants/src/models/limit-change-request.model.ts</code></td>
+<td>LimitChangeRequest: (model, extends BaseModel)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-008-BE-06</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_limit_change_request.ts</code></td>
+<td>CreateLimitChangeRequestMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LimitChangeRequestService.send</td>
+<td>1 <strong>Tenant from TenantContext.requireTenant; role check by the route (Tenant Administrator or Platform Administrator).</strong> 2 Fields checked by the DTO: capability from the list, a whole number, <strong>reason limited in length and stored as plain text</strong>. 3 In one transaction: LimitChangeRequestRepository.save and AuditWriter.record (who, which limit, new number, when). 4 <strong>A repeat with the same Idempotency-Key returns the first answer, so one request is stored.</strong> 5 Answer 201.</td>
+<td>TenantContext.requireTenant, TransactionHelper.run, LimitChangeRequestRepository.save, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-platform-gives-the-chat-the-set-limits-and-switches-and-receives-each-use-us-tnt02-009">Slice 9: Platform gives the chat the set, limits and switches and receives each use (US-TNT02-009)</h3>
+<p>Story: Platform gives the conversation chat the set, limits and switches and receives each use (phase 1). Size: Medium. Contracts owned: none. Criteria served: none (AC-SEC-TNT02-nn).</p>
+<p>The chat is a separate code base (B18); only these platform-side classes are written. The call shapes <code>getSession</code>, <code>mayUse</code>, <code>reportUse</code> are suggested and fixed with the chat team (TBD-TNT02-02).</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): SignatureGuard, SignatureVerifier, ReplayGuard, FailClosedRunner.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-009-BE-01</td>
+<td><code>backend/libs/tenants/src/services/chat-policy.service.ts</code></td>
+<td>ChatPolicyService: session, mayUse, reportUse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-009-BE-02</td>
+<td><code>backend/apps/voice-gateway/src/controllers/chat-policy.controller.ts</code></td>
+<td>ChatPolicyController: session, mayUse, reportUse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ChatPolicyService.session</td>
+<td>Read the tenant from the chat's session; return the active set (TenantModelMappingService.read or the default), the voice length and the switches (TenantLimitService.read). No provider key is ever returned.</td>
+<td>TenantModelMappingService.read, ModelCatalogueService.readDefault, TenantLimitService.read</td>
+</tr>
+<tr>
+<td>ChatPolicyService.mayUse</td>
+<td>Call LimitChecker.mayUse; <strong>on any failure return 'not allowed' for the paid capabilities.</strong></td>
+<td>LimitChecker.mayUse, FailClosedRunner.run</td>
+</tr>
+<tr>
+<td>ChatPolicyService.reportUse</td>
+<td>Pass the use to UsageMeter.record once per use id.</td>
+<td>UsageMeter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-the-80-percent-warning-reaches-the-administrators-us-tnt02-010">Slice 10: The 80 percent warning reaches the administrators (US-TNT02-010)</h3>
+<p>Story: Warning at 80 percent reaches the administrators (phase 1). Size: Low. Contracts owned: none. Criteria served: none (AC-SEC-TNT02-nn).</p>
+<p>The notification service is confirmed but no epic LLD owns it: <code>WarningNoticePort</code> is the stand-in boundary.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutboxWriter, RetryPolicy, OutsideCallClient.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-010-BE-01</td>
+<td><code>backend/libs/tenants/src/services/usage-warning-notifier.service.ts</code></td>
+<td>UsageWarningNotifier: deliver</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-010-BE-02</td>
+<td><code>backend/libs/tenants/src/ports/warning-notice.port.ts</code></td>
+<td>WarningNoticePort: send</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-010-BE-03</td>
+<td><code>backend/libs/tenants/src/ports/warning-notice.fakes.ts</code></td>
+<td>InMemoryWarningNotice: send</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UsageWarningNotifier.deliver</td>
+<td>1 UsageWarningRepository.listUnsent. 2 Build one notice per tenant and capability (no personal data in the body). 3 WarningNoticePort.send with a time-out (OutsideCallClient rules when the notice leaves the platform); retry later on failure. 4 UsageWarningRepository.markSent on success.</td>
+<td>UsageWarningRepository.listUnsent, WarningNoticePort.send, UsageWarningRepository.markSent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-models-and-avatar-platform-administrator-phase-2-us-tnt02-011">Slice 11: Models and avatar (platform administrator) (phase 2) (US-TNT02-011)</h3>
+<p>Story: Platform administrator sets the default models and maps tenants (phase 2). Size: Medium. Contracts owned: none. Criteria served: 45-06 (AC-SEC-TNT02-nn).</p>
+<p>Back-end contracts used: API-PLT-07, API-PLT-08, API-PLT-09.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
+<p>High-fidelity screens: <strong>HF-PLT-45 models and avatar</strong>. States: main; unsaved changes; voice length out of range; mapping drawer. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Card 'Platform default set' with four pickers and voice length</td>
+<td>DefaultSetCard</td>
+<td>Pickers fed by the catalogue</td>
+</tr>
+<tr>
+<td>Unsaved-changes bar with Discard and Save defaults</td>
+<td>ModelsAvatarPage</td>
+<td>Local form state only (F9)</td>
+</tr>
+<tr>
+<td>Table of tenants and mapping</td>
+<td>TenantMappingTable</td>
+<td>Names as text</td>
+</tr>
+<tr>
+<td>Drawer 'change mapping'</td>
+<td>MappingDrawer</td>
+<td>Own pick list and key entry not drawn (TBD-TNT02-04)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-011-FE-01</td>
+<td><code>frontend/src/features/platform/components/ModelsAvatarPage/ModelsAvatarPage.tsx</code></td>
+<td>ModelsAvatarPage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-02</td>
+<td><code>frontend/src/features/platform/components/DefaultSetCard/DefaultSetCard.tsx</code></td>
+<td>DefaultSetCard: render, save</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-03</td>
+<td><code>frontend/src/features/platform/components/TenantMappingTable/TenantMappingTable.tsx</code></td>
+<td>TenantMappingTable: render</td>
+<td>45-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-04</td>
+<td><code>frontend/src/features/platform/components/MappingDrawer/MappingDrawer.tsx</code></td>
+<td>MappingDrawer: render, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-05</td>
+<td><code>frontend/src/features/platform/hooks/useModels.ts</code></td>
+<td>useModels: load</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-06</td>
+<td><code>frontend/src/features/platform/hooks/useSaveDefault.ts</code></td>
+<td>useSaveDefault: save</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-07</td>
+<td><code>frontend/src/features/platform/hooks/useMapTenant.ts</code></td>
+<td>useMapTenant: map</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-08</td>
+<td><code>frontend/src/features/platform/services/models.service.ts</code></td>
+<td>ModelsApi: catalogue, saveDefault, mapTenant</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-09</td>
+<td><code>frontend/src/features/platform/schemas/defaultSetSchema.ts</code></td>
+<td>defaultSetSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-011-FE-10</td>
+<td><code>frontend/src/app/(platform)/platform/models/page.tsx</code></td>
+<td>ModelsAvatarRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DefaultSetCard.save</td>
+<td>1 defaultSetSchema (four parts chosen, length a whole number 30 to 1800: shows 'voice length out of range'). 2 useSaveDefault with a new Idempotency-Key and the version read earlier. 3 A leaving-page warning while there are unsaved changes (the 'unsaved changes' state). 4 On 409 reload and tell the person.</td>
+<td>useSaveDefault.save</td>
+</tr>
+<tr>
+<td>TenantMappingTable.render</td>
+<td>Rows from API-PLT-07 (tenants and their mode). <strong>Tenant and catalogue names are shown through OutputEncoder.</strong> 'Change' opens MappingDrawer.</td>
+<td>OutputEncoder.render, useModels.load</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-limits-and-usage-for-all-tenants-platform-administrator-phase-2-us-tnt02-012">Slice 12: Limits and usage for all tenants (platform administrator) (phase 2) (US-TNT02-012)</h3>
+<p>Story: Platform administrator sees usage against limits and sets limits (phase 2). Size: Medium. Contracts owned: none. Criteria served: 46-08 (AC-SEC-TNT02-nn).</p>
+<p>Back-end contracts used: API-PLT-10, API-PLT-11.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
+<p>High-fidelity screens: <strong>HF-PLT-46 limits and usage (all tenants)</strong>. States: main; over 100 percent; no limit set; loading; set limits drawer. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alert 'passed 80 percent' or 'over a limit'</td>
+<td>LimitsUsagePage</td>
+<td>From the response flags</td>
+</tr>
+<tr>
+<td>Toolbar: search, month, Export</td>
+<td>LimitsUsagePage</td>
+<td>Export is TBD-TNT02-01</td>
+</tr>
+<tr>
+<td>Table with usage bars and Set limits</td>
+<td>UsageTable</td>
+<td>Skeleton rows for the loading state</td>
+</tr>
+<tr>
+<td>Drawer 'set limits' with switches</td>
+<td>LimitsDrawer</td>
+<td>Fields as API-PLT-11</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-012-FE-01</td>
+<td><code>frontend/src/features/platform/components/LimitsUsagePage/LimitsUsagePage.tsx</code></td>
+<td>LimitsUsagePage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-02</td>
+<td><code>frontend/src/features/platform/components/UsageTable/UsageTable.tsx</code></td>
+<td>UsageTable: render</td>
+<td>46-08</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-03</td>
+<td><code>frontend/src/features/platform/components/LimitsDrawer/LimitsDrawer.tsx</code></td>
+<td>LimitsDrawer: render, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-04</td>
+<td><code>frontend/src/features/platform/hooks/useLimits.ts</code></td>
+<td>useLimits: load</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-05</td>
+<td><code>frontend/src/features/platform/hooks/useSaveLimits.ts</code></td>
+<td>useSaveLimits: save</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-06</td>
+<td><code>frontend/src/features/platform/services/limits.service.ts</code></td>
+<td>LimitsApi: list, setLimits</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-07</td>
+<td><code>frontend/src/features/platform/schemas/limitsSchema.ts</code></td>
+<td>limitsSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-012-FE-08</td>
+<td><code>frontend/src/app/(platform)/platform/limits/page.tsx</code></td>
+<td>LimitsUsageRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UsageTable.render</td>
+<td>1 Rows come from useLimits (server paged, B19, F22; search and month filter sent to the server). 2 Bars: normal, warning at 80 percent, over at 100 percent; the 'no limit set' row says so. 3 <strong>Tenant names through OutputEncoder.</strong> 4 'Set limits' opens LimitsDrawer.</td>
+<td>OutputEncoder.render, useLimits.load</td>
+</tr>
+<tr>
+<td>LimitsDrawer.submit</td>
+<td>limitsSchema (whole numbers, empty clears a limit, length 30 to 1800); useSaveLimits with a new Idempotency-Key and the version; on 409 reload.</td>
+<td>useSaveLimits.save</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-13-usage-and-limits-for-the-tenant-administrator-phase-2-us-tnt02-013">Slice 13: Usage and limits for the tenant administrator (phase 2) (US-TNT02-013)</h3>
+<p>Story: Tenant administrator sees usage against limits and asks for a change (phase 2). Size: Medium. Contracts owned: none. Criteria served: 38-06 (AC-SEC-TNT02-nn).</p>
+<p>Back-end contracts used: API-RES-06, API-SET-09.</p>
+<p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
+<p>High-fidelity screens: <strong>HF-TEN-38 usage and limits</strong>. States: main; limit reached; no usage yet; request a change dialog. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Period selector and Request a change button</td>
+<td>TenantUsagePage</td>
+<td>Opens the dialog</td>
+</tr>
+<tr>
+<td>Alert over 80 percent or limit reached</td>
+<td>TenantUsagePage</td>
+<td>Reset date from the server</td>
+</tr>
+<tr>
+<td>Card per capability with bar</td>
+<td>UsageCard</td>
+<td>Ported bar styles</td>
+</tr>
+<tr>
+<td>Dialog 'Request a change'</td>
+<td>RequestChangeDialog</td>
+<td>Platform contact name is TBD-TNT02-03</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT02-013-FE-01</td>
+<td><code>frontend/src/features/tenant-settings/components/TenantUsagePage/TenantUsagePage.tsx</code></td>
+<td>TenantUsagePage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-02</td>
+<td><code>frontend/src/features/tenant-settings/components/UsageCard/UsageCard.tsx</code></td>
+<td>UsageCard: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-03</td>
+<td><code>frontend/src/features/tenant-settings/components/RequestChangeDialog/RequestChangeDialog.tsx</code></td>
+<td>RequestChangeDialog: render, submit</td>
+<td>38-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-04</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useTenantUsage.ts</code></td>
+<td>useTenantUsage: load</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-05</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useRequestChange.ts</code></td>
+<td>useRequestChange: send</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-06</td>
+<td><code>frontend/src/features/tenant-settings/services/usage.service.ts</code></td>
+<td>UsageApi: read, requestChange</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-07</td>
+<td><code>frontend/src/features/tenant-settings/schemas/changeRequestSchema.ts</code></td>
+<td>changeRequestSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT02-013-FE-08</td>
+<td><code>frontend/src/app/(console)/results/usage/page.tsx</code></td>
+<td>TenantUsageRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RequestChangeDialog.submit</td>
+<td>changeRequestSchema (capability, whole number, reason up to the server limit); useRequestChange with a new Idempotency-Key; the button is disabled while sending. <strong>The reason is only sent and shown back as text (OutputEncoder); the platform-side display is TBD-TNT02-03.</strong></td>
+<td>useRequestChange.send, OutputEncoder.render</td>
+</tr>
+<tr>
+<td>TenantUsagePage.render</td>
+<td>Period switch (this month, last month); one UsageCard per capability with the bar, percent, left and 'Ask for more'; the alert for over 80 percent or a reached limit with the reset date; the 'no usage yet' state.</td>
+<td>useTenantUsage.load</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-PLT-07 read catalogue, API-PLT-08 save default</td>
+<td>US-TNT02-001</td>
+<td>ModelCatalogueController, ModelCatalogueService (slice 1)</td>
+</tr>
+<tr>
+<td>API-PLT-09 map a tenant</td>
+<td>US-TNT02-002</td>
+<td>ModelMappingController, TenantModelMappingService (slice 2)</td>
+</tr>
+<tr>
+<td>API-PLT-11 set limits</td>
+<td>US-TNT02-003</td>
+<td>TenantLimitController, TenantLimitService (slice 3)</td>
+</tr>
+<tr>
+<td>API-PLT-10 usage against limits (all tenants)</td>
+<td>US-TNT02-006</td>
+<td>PlatformLimitsController, UsageReportService (slice 6)</td>
+</tr>
+<tr>
+<td>API-RES-06 own usage</td>
+<td>US-TNT02-007</td>
+<td>TenantUsageController (slice 7)</td>
+</tr>
+<tr>
+<td>API-SET-09 change request</td>
+<td>US-TNT02-008</td>
+<td>LimitChangeRequestController, LimitChangeRequestService (slice 8)</td>
+</tr>
+<tr>
+<td>Chat calls (session, may use, report use)</td>
+<td>US-TNT02-009, TBD-TNT02-02</td>
+<td>ChatPolicyService, ChatPolicyController (slice 9); no contract id until the chat team fixes it</td>
+</tr>
+<tr>
+<td>API-RES-07 and API-RES-08 (usage export)</td>
+<td>US-TEN03-005 (EPIC-TEN-03)</td>
+<td>Not used here; <code>UsageExportPort</code> is the stand-in for the platform export (TBD-TNT02-01)</td>
+</tr>
+<tr>
+<td>Standard error body (Error schema in <code>docs/openapi/admin.v1.json</code>)</td>
+<td>Contract files</td>
+<td>Produced by StandardErrorFilter (PLT-01)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 22 criteria of the epic are here; a code with no criterion in this epic is shown as N/A with its reason. Class.method and the sub-task are those of this epic's own slice that calls or configures the class; the last column names the platform class that does the work (LLD-EPIC-PLT-01) or says New.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A changed tenant id in the request has no effect: only the caller's tenant is read or changed</td>
+<td>US-TNT02-007</td>
+<td>TenantUsageController.read</td>
+<td>ST-TNT02-007-BE-01</td>
+<td>AC-SEC-TNT02-38-01</td>
+<td>Reuse TenantContext (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A caller who is not a Tenant Administrator or Platform Administrator is refused and logged</td>
+<td>US-TNT02-007</td>
+<td>TenantUsageController.read</td>
+<td>ST-TNT02-007-BE-01</td>
+<td>AC-SEC-TNT02-38-02</td>
+<td>Reuse RouteGuard, RbacMatrix (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may map a tenant or save the default set; others get the standard refusal and a security-log entry</td>
+<td>US-TNT02-002</td>
+<td>ModelMappingController.map</td>
+<td>ST-TNT02-002-BE-01</td>
+<td>AC-SEC-TNT02-45-01</td>
+<td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may read all tenants' usage or set limits</td>
+<td>US-TNT02-003</td>
+<td>TenantLimitController.set</td>
+<td>ST-TNT02-003-BE-01</td>
+<td>AC-SEC-TNT02-46-01</td>
+<td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A Tenant Administrator calling the all-tenants usage gets the refusal; own figures only from API-RES-06</td>
+<td>US-TNT02-006</td>
+<td>PlatformLimitsController.list</td>
+<td>ST-TNT02-006-BE-01</td>
+<td>AC-SEC-TNT02-46-02</td>
+<td>Reuse RouteGuard, RbacMatrix (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The exported file is reached only through a short-lived address for the requesting Platform Administrator</td>
+<td>US-TNT02-006</td>
+<td>UsageExportPort.start</td>
+<td>ST-TNT02-006-BE-06</td>
+<td>AC-SEC-TNT02-46-07</td>
+<td>Reuse DownloadPermissionGuard, FileStore (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>A provider key is never shown in full: at most its last four characters</td>
+<td>US-TNT02-002</td>
+<td>ProviderKeyMask.show</td>
+<td>ST-TNT02-002-BE-05</td>
+<td>AC-SEC-TNT02-45-03</td>
+<td>New: epic-specific mask; logs also use LogMasker (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No customer name, mobile number or provider key is in a count, log or report</td>
+<td>US-TNT02-004</td>
+<td>UsageMeter.record</td>
+<td>ST-TNT02-004-BE-01</td>
+<td>AC-SEC-TNT02-X-02</td>
+<td>Reuse LogMasker, SensitiveFieldList, MaskedLogger (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The reason of a change request is limited in length and stored as plain text</td>
+<td>US-TNT02-008</td>
+<td>LimitChangeRequestController.send</td>
+<td>ST-TNT02-008-BE-01</td>
+<td>AC-SEC-TNT02-38-03</td>
+<td>Reuse StrictValidationPipe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The reason is shown as plain text wherever it is displayed</td>
+<td>US-TNT02-013</td>
+<td>RequestChangeDialog.submit</td>
+<td>ST-TNT02-013-FE-03</td>
+<td>AC-SEC-TNT02-38-06</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A wrong type or an unknown catalogue id is refused with a field error and nothing is stored</td>
+<td>US-TNT02-001</td>
+<td>ModelSetPolicy.assertValid</td>
+<td>ST-TNT02-001-BE-05</td>
+<td>AC-SEC-TNT02-45-04</td>
+<td>Reuse StrictValidationPipe, ValidationFailedException (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Catalogue and tenant names with markup are shown as plain text</td>
+<td>US-TNT02-011</td>
+<td>TenantMappingTable.render</td>
+<td>ST-TNT02-011-FE-03</td>
+<td>AC-SEC-TNT02-45-06</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A limit that is out of range, not a whole number or a text is refused with a field error</td>
+<td>US-TNT02-003</td>
+<td>LimitValuePolicy.assertValid</td>
+<td>ST-TNT02-003-BE-04</td>
+<td>AC-SEC-TNT02-46-04</td>
+<td>Reuse StrictValidationPipe, ValidationFailedException (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A tenant name with markup is shown as plain text in the table</td>
+<td>US-TNT02-012</td>
+<td>UsageTable.render</td>
+<td>ST-TNT02-012-FE-02</td>
+<td>AC-SEC-TNT02-46-08</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A double click on Send makes one request</td>
+<td>US-TNT02-008</td>
+<td>LimitChangeRequestController.send</td>
+<td>ST-TNT02-008-BE-01</td>
+<td>AC-SEC-TNT02-38-04</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The same save sent twice gives the same result and one audit entry per real change</td>
+<td>US-TNT02-001</td>
+<td>ModelCatalogueController.saveDefault</td>
+<td>ST-TNT02-001-BE-01</td>
+<td>AC-SEC-TNT02-45-05</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Two saves at the same moment: the one with an old version is refused as a conflict</td>
+<td>US-TNT02-003</td>
+<td>TenantLimitRepository.saveIfVersion</td>
+<td>ST-TNT02-003-BE-06</td>
+<td>AC-SEC-TNT02-46-05</td>
+<td>New: version column compared on save, VersionConflictException (409); epic-specific</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A page size above the maximum or an unknown sort name is refused</td>
+<td>US-TNT02-006</td>
+<td>UsageReportService.listAll</td>
+<td>ST-TNT02-006-BE-04</td>
+<td>AC-SEC-TNT02-46-06</td>
+<td>Reuse SortFilterWhitelist, RequestLimitsPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>If the check or the roll-up fails, paid capabilities are 'not allowed' (fail closed); the assistant keeps answering from approved content</td>
+<td>US-TNT02-005</td>
+<td>LimitChecker.mayUse</td>
+<td>ST-TNT02-005-BE-01</td>
+<td>AC-SEC-TNT02-X-01</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Settings, headers and error detail</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: headers, cookies and error bodies are the platform defaults; the numbers of LimitsConfig carry no secret and come from config/ (B12)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: no new library is introduced; the dependency review of LLD-EPIC-PLT-01 covers the build</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in, session and passwords</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: this epic has no sign-in or session of its own; the staff session and its rules belong to EPIC-STF-01 and the platform session classes</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Integrity of files, updates and data in transit</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: no file is read or stored by this epic; the signed route of the chat adapter (SignatureGuard) is TBD-Future and carries no criterion in the stories</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A change request is audited with who, which limit, new number and when</td>
+<td>US-TNT02-008</td>
+<td>LimitChangeRequestService.send</td>
+<td>ST-TNT02-008-BE-03</td>
+<td>AC-SEC-TNT02-38-05</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every default or mapping save is audited with who, tenant, old set, new set and when</td>
+<td>US-TNT02-002</td>
+<td>TenantModelMappingService.map</td>
+<td>ST-TNT02-002-BE-03</td>
+<td>AC-SEC-TNT02-45-02</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Saving limits, switches or length is audited with fields, old and new values</td>
+<td>US-TNT02-003</td>
+<td>TenantLimitService.set</td>
+<td>ST-TNT02-003-BE-03</td>
+<td>AC-SEC-TNT02-46-03</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses on a user's behalf</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: no address comes from a user; the warning notice leaves through the notification port and the platform outside-call client with a fixed target</td>
+</tr>
+</tbody>
+</table>
+<p>Two controls are <code>New</code> and are epic-specific: the key mask (<code>ProviderKeyMask</code>) and the version check on save (<code>TenantLimitRepository.saveIfVersion</code> with <code>VersionConflictException</code>); both are in the register of section 3. <code>SecretsStorePort</code> is added to the platform with the action "add to platform" (request R-1 in section 11). Criteria used by two stories (for example 45-01, 38-01) are also on the rows of both slices.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tenant record: exists, state, page of tenants</td>
+<td>Confirmed: LLD-EPIC-TNT-01 (written; ST-TNT01-004-BE-05)</td>
+<td>Slices 2, 3, 6</td>
+<td><code>TenantStateReader</code> (exists, stateOf, listPage)</td>
+<td>Test sets tenants directly</td>
+</tr>
+<tr>
+<td>Platform classes (guards, audit, idempotency, outbox, cache, fail-closed)</td>
+<td>Confirmed: EPIC-PLT-01</td>
+<td>All back-end slices</td>
+<td>Register classes</td>
+<td>InMemory stand-ins of that LLD</td>
+</tr>
+<tr>
+<td>Secrets store for provider keys</td>
+<td>TBD-Future (not in the platform register)</td>
+<td>Slice 2</td>
+<td><code>SecretsStorePort</code></td>
+<td>InMemorySecretsStore</td>
+</tr>
+<tr>
+<td>Conversation chat (separate code base)</td>
+<td>TBD-Future, TBD-TNT02-02</td>
+<td>Slices 4, 5, 9</td>
+<td><code>ChatPolicyService</code>, <code>ChatPolicyController</code> (signed route)</td>
+<td>Tests call the service directly</td>
+</tr>
+<tr>
+<td>Notification service (e-mail and in-app bell)</td>
+<td>Confirmed; no epic LLD owns it (not among the 23 epics), so the adapter of <code>WarningNoticePort</code> is TBD-Future</td>
+<td>Slice 10</td>
+<td><code>WarningNoticePort</code></td>
+<td>InMemoryWarningNotice</td>
+</tr>
+<tr>
+<td>Usage export</td>
+<td>TBD-Future, TBD-TNT02-01</td>
+<td>Slice 6</td>
+<td><code>UsageExportPort</code></td>
+<td>InMemoryUsageExport</td>
+</tr>
+<tr>
+<td>Platform-side list and answer of change requests</td>
+<td>TBD-Future, TBD-TNT02-03</td>
+<td>Slice 8</td>
+<td>Stored rows</td>
+<td>None needed</td>
+</tr>
+<tr>
+<td>Own pick list and key entry on PLT-45</td>
+<td>TBD-Future, TBD-TNT02-04</td>
+<td>Slices 2, 11</td>
+<td>Not drawn</td>
+<td>Screen shows flags only</td>
+</tr>
+<tr>
+<td>Catalogue content (OI-002)</td>
+<td>TBD-Future, TBD-TNT02-06</td>
+<td>Slice 1</td>
+<td>Seed</td>
+<td>Sample entries</td>
+</tr>
+<tr>
+<td>Tenant's own voice length and fallback switch (programme settings)</td>
+<td>Confirmed: LLD-EPIC-TEN-01 (written; <code>TenantSettingsReader</code>, ST-TEN01-001-BE-07)</td>
+<td>Slice 3, 9</td>
+<td><code>TenantSettingsReader</code></td>
+<td>Read from tenant_limit only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>EPIC-TNT-01 reads the model summary and the usage summary of one tenant (<code>TenantModelMappingService.read</code>, <code>UsageReportService.forTenant</code>). The conversation and assessment epics ask <code>ChatPolicyService</code> (through the chat) before a paid capability. EPIC-TEN-03 export stories read <code>UsageReportService</code>. The platform shell menu links to PLT-45 and PLT-46.</p>
+<h3 id="83-classes-cited-from-other-epics">8.3 Classes cited from other epics</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner epic and LLD</th>
+<th>Status</th>
+<th>Used in slice</th>
+<th>Stand-in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantStateReader</td>
+<td>LLD-EPIC-TNT-01, ST-TNT01-004-BE-05</td>
+<td>Written</td>
+<td>2, 3, 6</td>
+<td>Test sets tenants</td>
+</tr>
+<tr>
+<td>TenantSettingsReader</td>
+<td>LLD-EPIC-TEN-01, ST-TEN01-001-BE-07 (methods <code>programme</code>, <code>assistant</code>)</td>
+<td>Written</td>
+<td>3, 9</td>
+<td>Own table only</td>
+</tr>
+<tr>
+<td>WarningNoticePort implementation (notification service)</td>
+<td>No epic LLD owns the notification service</td>
+<td>TBD-Future (no owner LLD)</td>
+<td>10</td>
+<td>InMemoryWarningNotice</td>
+</tr>
+<tr>
+<td>Export operations API-RES-07 and API-RES-08</td>
+<td>LLD-EPIC-TEN-03, <code>ExportService</code> ST-TEN03-005-BE-08 and <code>ExportController</code> ST-TEN03-005-BE-12</td>
+<td>Written; not called from this epic (usage export is the tenant's own, <code>UsageExportPort</code> is the platform one, TBD-TNT02-01)</td>
+<td>7</td>
+<td>None</td>
+</tr>
+<tr>
+<td>ConsoleShell and platform shell (front end)</td>
+<td>No epic LLD owns them (open point P-2 of LLD-EPIC-STF-01)</td>
+<td>TBD-Future (no owner LLD)</td>
+<td>11, 12, 13</td>
+<td>Frame stubs in tests</td>
+</tr>
+<tr>
+<td>ConfirmDialog, StateMessage (front end)</td>
+<td>LLD-EPIC-CUS-02, ST-CUS02-007-FE-04 and ST-CUS02-010-FE-02 (<code>components/shared</code>)</td>
+<td>Written</td>
+<td>11, 12, 13</td>
+<td>Frame stubs in tests</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The live counter is lost (cache restart)</td>
+<td>A tenant could go over its limit for up to an hour</td>
+<td><code>LiveCounter.rebuild</code> reads the month's records; the roll-up repairs the counter every hour</td>
+</tr>
+<tr>
+<td>A very busy tenant writes many usage rows</td>
+<td>Table growth</td>
+<td><span class="blue">Suggested: one row per use now; if volume needs it, group per minute with the same use-id rule</span></td>
+</tr>
+<tr>
+<td>Platform tables carry <code>tenant_id</code> as a key without the tenant filter</td>
+<td>A mistake could expose another tenant's count</td>
+<td>Only the services of this epic read them; the tenancy probe covers API-RES-06; point P-2</td>
+</tr>
+<tr>
+<td>The chat's transport is not fixed</td>
+<td>Adapter shape may change</td>
+<td>Service methods stay; only the controller changes (TBD-TNT02-02)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Config, enum, catalogue, default, mapping and limit tables, models, repositories</td>
+<td>1, 2 (data), 3 (data)</td>
+<td>PLT-01 base classes, EPIC-TNT-01 tenant record</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Secrets port, key store, mask, mapping service</td>
+<td>2</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Limit set, snapshot cache, value policy</td>
+<td>3</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Usage meter, live counter, roll-up</td>
+<td>4</td>
+<td>steps 1 and 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Limit checker, warning raiser, notifier</td>
+<td>5, 10</td>
+<td>steps 3 and 4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Platform and tenant usage reads, change request</td>
+<td>6, 7, 8</td>
+<td>steps 3 and 4</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Chat adapter</td>
+<td>9</td>
+<td>steps 2 to 5</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Screens PLT-45, PLT-46, TEN-38 (phase 2)</td>
+<td>11, 12, 13</td>
+<td>steps 2, 3, 6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 13 stories, 96 acceptance criteria (22 are security criteria). The security tests (S) come one per criterion from section 7a.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>72 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>7 operations (success, each error code of the contract, refusal for each other role)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against <code>docs/openapi</code></td>
+<td>7 (one per operation)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>tests/rbac</code>, <code>tests/tenancy</code></td>
+<td>22 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>tests/e2e</code></td>
+<td>3 journeys in phase 2 (set the default and map a tenant; set limits and see the bar change; ask for a limit change)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>tests/ux</code></td>
+<td>13 (one <code>UX-*</code> case per screen and state of the front-end slices)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>IT chat adapter journey (use, warn, stop) and WF tenant limit change</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the 22 criteria; N: one per refusal row; F: meter ingest rate and limit-check latency</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Limits and usage live in <code>libs/tenants</code> (as structure v0.6 says), not in new libs <code>policy</code> and <code>metering</code> (as the story hints say; B14 weighs the other way)</td>
+<td>Accept <code>tenants</code>; split a <code>metering</code> lib later if it grows past a few thousand lines</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>Platform administrators read and write rows of every tenant, but T2 says the tenant comes from the caller</td>
+<td>Platform-owned tables with <code>tenant_id</code> as a key, reached only through the services of this epic after a platform permission check; platform class request R-2 asks LLD-EPIC-PLT-01 to confirm a platform scope for <code>TenantContext</code></td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Request R-1 to the platform register: <code>SecretsStorePort</code> (put, has, remove) and its adapter</td>
+<td>Add to platform in <code>libs/infrastructure</code>; this epic only calls it</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Route group <code>(platform)</code> for PLT-45 and PLT-46 (structure rule F16 says later)</td>
+<td>Add now, same decision as point P-2 of LLD-EPIC-STF-01</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Optimistic version check on save is written here (<code>New</code>)</td>
+<td>If another epic needs it, move <code>saveIfVersion</code> and <code>VersionConflictException</code> to the platform</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Idempotency-Key on the limit and mapping saves plus the version: both are used</td>
+<td>Keep both: the key stops a double click, the version stops two people overwriting each other</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Chat transport (HTTP route or message) and its signing</td>
+<td>Signed HTTP route in <code>apps/voice-gateway</code> using <code>SignatureGuard</code>; fixed with the chat team</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Warning percent is 80 and the default limits for a new tenant</td>
+<td>Suggested in <code>LimitsConfig</code>; values from the platform owner</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Counting 'speech minutes' (rounding)</td>
+<td>Whole seconds stored, minutes shown rounded up; owner to confirm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1) of the epic LLD step</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,1671 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security test cases EPIC-CUS-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security test cases EPIC-CUS-01</h1><p>Security cases per story, sweep and status matrix</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-security-cases-by-story'>2. Security cases by story</a><ul><li><a href='#us-cus01-001-platform-opens-the-welcome-entry-from-a-dealer-qr-code'>US-CUS01-001 Platform opens the welcome entry from a dealer QR code</a></li><li><a href='#us-cus01-002-platform-serves-the-consent-notice-and-keeps-the-withdrawal-of-a-choice'>US-CUS01-002 Platform serves the consent notice and keeps the withdrawal of a choice</a></li><li><a href='#us-cus01-003-platform-registers-a-customer-with-name-number-and-consent'>US-CUS01-003 Platform registers a customer with name, number and consent</a></li><li><a href='#us-cus01-004-platform-sends-a-one-time-code-to-a-registered-number'>US-CUS01-004 Platform sends a one-time code to a registered number</a></li><li><a href='#us-cus01-005-platform-checks-the-code-and-starts-the-customer-session'>US-CUS01-005 Platform checks the code and starts the customer session</a></li><li><a href='#us-cus01-007-customer-sees-the-welcome-screen-and-chooses-how-to-start'>US-CUS01-007 Customer sees the welcome screen and chooses how to start</a></li><li><a href='#us-cus01-008-customer-registers-with-name-number-and-agreement'>US-CUS01-008 Customer registers with name, number and agreement</a></li><li><a href='#us-cus01-009-customer-reads-what-the-programme-keeps-and-chooses'>US-CUS01-009 Customer reads what the programme keeps and chooses</a></li><li><a href='#us-cus01-010-customer-enters-the-code-and-signs-in'>US-CUS01-010 Customer enters the code and signs in</a></li><li><a href='#us-cus01-011-text-message-provider-delivers-the-one-time-code'>US-CUS01-011 Text message provider delivers the one-time code</a></li></ul></li><li><a href='#3-controls-with-no-case-na'>3. Controls with no case (N/A)</a></li><li><a href='#4-sweep-hostile-strings-over-every-route'>4. Sweep: hostile strings over every route</a></li><li><a href='#5-authentication-status-matrix'>5. Authentication status matrix</a></li><li><a href='#6-real-environment-skips'>6. Real-environment skips</a></li><li><a href='#7-sources-and-checks'>7. Sources and checks</a></li></ul></nav><div class='wrap'><h1 id="security-test-cases-epic-cus-01-welcome-registration-consent-and-code-sign-in-v01">Security test cases - EPIC-CUS-01 Welcome, registration, consent and code sign-in (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the team to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-security-cases-by-story">2. Security cases by story</a><ul>
+<li><a href="#us-cus01-001-platform-opens-the-welcome-entry-from-a-dealer-qr-code">US-CUS01-001 Platform opens the welcome entry from a dealer QR code</a></li>
+<li><a href="#us-cus01-002-platform-serves-the-consent-notice-and-keeps-the-withdrawal-of-a-choice">US-CUS01-002 Platform serves the consent notice and keeps the withdrawal of a choice</a></li>
+<li><a href="#us-cus01-003-platform-registers-a-customer-with-name-number-and-consent">US-CUS01-003 Platform registers a customer with name, number and consent</a></li>
+<li><a href="#us-cus01-004-platform-sends-a-one-time-code-to-a-registered-number">US-CUS01-004 Platform sends a one-time code to a registered number</a></li>
+<li><a href="#us-cus01-005-platform-checks-the-code-and-starts-the-customer-session">US-CUS01-005 Platform checks the code and starts the customer session</a></li>
+<li><a href="#us-cus01-007-customer-sees-the-welcome-screen-and-chooses-how-to-start">US-CUS01-007 Customer sees the welcome screen and chooses how to start</a></li>
+<li><a href="#us-cus01-008-customer-registers-with-name-number-and-agreement">US-CUS01-008 Customer registers with name, number and agreement</a></li>
+<li><a href="#us-cus01-009-customer-reads-what-the-programme-keeps-and-chooses">US-CUS01-009 Customer reads what the programme keeps and chooses</a></li>
+<li><a href="#us-cus01-010-customer-enters-the-code-and-signs-in">US-CUS01-010 Customer enters the code and signs in</a></li>
+<li><a href="#us-cus01-011-text-message-provider-delivers-the-one-time-code">US-CUS01-011 Text message provider delivers the one-time code</a></li>
+</ul>
+</li>
+<li><a href="#3-controls-with-no-case-na">3. Controls with no case (N/A)</a></li>
+<li><a href="#4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</a></li>
+<li><a href="#5-authentication-status-matrix">5. Authentication status matrix</a></li>
+<li><a href="#6-real-environment-skips">6. Real-environment skips</a></li>
+<li><a href="#7-sources-and-checks">7. Sources and checks</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every security case (letter S) of the epic, the criterion <code>AC-SEC</code>, the control the low-level design names, the internal OWASP tag, the abuse steps, the expected answer, the test layer, the data set and account, the sub-task card and where the case must run. The case ids are exactly the ids of the trace file of the epic; no id is added. It is generated from the stories file, the trace, the LLD control table, the test-data index, the baseline and the contracts; do not edit it by hand.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each control to its test. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-CUS-01 Welcome, registration, consent and code sign-in</td>
+</tr>
+<tr>
+<td>Security cases (S)</td>
+<td>37 in 10 stories</td>
+</tr>
+<tr>
+<td>Cases by OWASP tag</td>
+<td>A01 6, A02 4, A03 8, A04 7, A05 2, A07 6, A09 3, A10 1</td>
+</tr>
+<tr>
+<td>Cases by layer</td>
+<td>Jest unit 3, Playwright 6, pytest API 28</td>
+</tr>
+<tr>
+<td>Cases that need the real environment or the pipeline</td>
+<td>0 (named skips with owners in section 6)</td>
+</tr>
+<tr>
+<td>Controls with no case (N/A in the LLD or the baseline)</td>
+<td>3 (reasons in section 3)</td>
+</tr>
+<tr>
+<td>Routes in the sweep</td>
+<td>7</td>
+</tr>
+<tr>
+<td>Authentication status matrix</td>
+<td>yes (section 5)</td>
+</tr>
+</tbody>
+</table>
+<p>Layers. pytest API: a call to the route of the test application. Jest unit: a unit test of a back-end class (hash, mask, signature, allow-list). Playwright and Vitest component: a screen test in a real browser, or a component test, for a front-end story. Pipeline scan, Configuration check and Review record: controls of the baseline that are proved by a build step, a setting or a written record.</p>
+<p>Tag. Every automated test carries <code>// @owasp &lt;A-code&gt; &lt;AC-SEC id&gt;  (&lt;control&gt;)</code> so the OWASP check can trace it; the tag is shown in the third column.</p>
+<h2 id="2-security-cases-by-story">2. Security cases by story</h2>
+<h3 id="us-cus01-001-platform-opens-the-welcome-entry-from-a-dealer-qr-code">US-CUS01-001 Platform opens the welcome entry from a dealer QR code</h3>
+<p>Type BE | actor Customer | routes: API-AUTH-09 GET /api/customer/v1/auth/entry</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-001-S01</td>
+<td>AC-SEC-CUS-01-01 (AC-US-CUS01-001-04): Given the entry is requested without any session, when API-AUTH-09 is called, then it is served because it is on the written public-route list, and no other customer route opens without a valid token.</td>
+<td><code>@owasp A01 AC-SEC-CUS-01-01  (The welcome entry is served without a session because it is on the written public-route)</code></td>
+<td>1. Call the route with no session; then call two protected routes of the same module with no session.<br>2. Call it as the D6 customer of another tenant; send a body or query field that names another tenant or dealer.</td>
+<td>the public route answers as its contract says; every protected route answers 401 UNAUTHORIZED with a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-001-S02</td>
+<td>AC-SEC-CUS-01-02 (AC-US-CUS01-001-05): Given a dealer token that was changed by hand, when the entry is requested, then no tenant or dealer data is returned and the answer is the standard error.</td>
+<td><code>@owasp A01 AC-SEC-CUS-01-02  (A dealer token changed by hand gives no tenant or dealer data and the standard error)</code></td>
+<td>1. Change one character of the signed value (token or id); send a valid one for another tenant.</td>
+<td>no tenant or dealer data is returned; the standard error (404 or 403) and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-001-S03</td>
+<td>AC-SEC-CUS-01-03 (AC-US-CUS01-001-06): Given a dealer token or language value with script text or line breaks, when the entry is requested, then it is treated as plain text and nothing runs or is added to a header.</td>
+<td><code>@owasp A03 AC-SEC-CUS-01-03  (Script text or line breaks in the dealer token or language are plain text and never reach)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-001-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D4 Programme content, D5 Dealers and QR codes, D2 Tenants</td>
+<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>ST-CUS01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-001-S02</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D2 Tenants, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-001-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-001-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-001-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-001 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The welcome entry is served without a session because it is on the written public-route list; no other customer route opens without a valid token</td>
+<td>EntryController.resolve</td>
+<td>ST-CUS01-001-BE-01</td>
+<td>AC-SEC-CUS-01-01</td>
+<td>TC-CUS01-001-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A dealer token changed by hand gives no tenant or dealer data and the standard error</td>
+<td>EntryResolver.resolve</td>
+<td>ST-CUS01-001-BE-04</td>
+<td>AC-SEC-CUS-01-02</td>
+<td>TC-CUS01-001-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Script text or line breaks in the dealer token or language are plain text and never reach a header</td>
+<td>EntryQueryDto.fields</td>
+<td>ST-CUS01-001-BE-02</td>
+<td>AC-SEC-CUS-01-03</td>
+<td>TC-CUS01-001-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-002-platform-serves-the-consent-notice-and-keeps-the-withdrawal-of-a-choice">US-CUS01-002 Platform serves the consent notice and keeps the withdrawal of a choice</h3>
+<p>Type BE | actor Customer | routes: API-AUTH-08 GET /api/customer/v1/auth/consent-notice, API-AUTH-07 POST /api/customer/v1/auth/consent/withdraw</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-002-S01</td>
+<td>AC-SEC-CUS-03-01 (AC-US-CUS01-002-06): Given the consent text is requested before any sign-in, when API-AUTH-08 is called, then it is served because it is on the public-route list; a withdrawal (API-AUTH-07) without a valid session is refused.</td>
+<td><code>@owasp A01 AC-SEC-CUS-03-01  (The consent text is public)</code></td>
+<td>1. Call the route with no session; then call two protected routes of the same module with no session.</td>
+<td>the public route answers as its contract says; every protected route answers 401 UNAUTHORIZED with a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S02</td>
+<td>AC-SEC-CUS-03-02 (AC-US-CUS01-002-07): Given a withdrawal sent for another customer's record, when it is called, then it is refused and no record changes.</td>
+<td><code>@owasp A01 AC-SEC-CUS-03-02  (A withdrawal for another customer's record is refused and nothing changes (customer taken)</code></td>
+<td>1. Call it as the D6 customer of another tenant; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S03</td>
+<td>AC-SEC-CUS-03-03 (AC-US-CUS01-002-08): Given a consent choice or its withdrawal, when it is made, then an audit entry records who, what, when and result and the entry cannot be changed afterwards.</td>
+<td><code>@owasp A09 AC-SEC-CUS-03-03  (Every consent choice and withdrawal writes an audit entry that cannot be changed)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S04</td>
+<td>AC-SEC-CUS-03-04 (AC-US-CUS01-002-09): Given consent records, when a response or log line is produced, then the consent record is masked or left out unless the owner of the record asks for it.</td>
+<td><code>@owasp A02 AC-SEC-CUS-03-04  (Consent records are masked or left out of responses and logs unless the owner asks)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S05</td>
+<td>AC-SEC-CUS-03-05 (AC-US-CUS01-002-10): Given the withdrawal is sent twice, when the second call arrives, then it has no second effect and no error is shown to the customer.</td>
+<td><code>@owasp A04 AC-SEC-CUS-03-05  (A withdrawal sent twice has no second effect and shows no error)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S06</td>
+<td>AC-SEC-CUS-03-06 (AC-US-CUS01-002-11): Given consent text from the tenant that contains markup or script, when it is returned, then it is plain text.</td>
+<td><code>@owasp A03 AC-SEC-CUS-03-06  (Tenant consent text with markup or script is returned as plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-002-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S02</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content, D2 Tenants</td>
+<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>ST-CUS01-002-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-002-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S04</td>
+<td>Jest unit</td>
+<td>D6 Customers and progress states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-002-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S05</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-002-S06</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D2 Tenants, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-002-BE-07</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-002 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The consent text is public; a withdrawal without a valid session is refused</td>
+<td>ConsentController.withdraw</td>
+<td>ST-CUS01-002-BE-01</td>
+<td>AC-SEC-CUS-03-01</td>
+<td>TC-CUS01-002-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A withdrawal for another customer's record is refused and nothing changes (customer taken from the token only)</td>
+<td>ConsentService.withdraw</td>
+<td>ST-CUS01-002-BE-06</td>
+<td>AC-SEC-CUS-03-02</td>
+<td>TC-CUS01-002-S02</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Consent records are masked or left out of responses and logs unless the owner asks</td>
+<td>ConsentChoicesTransformer.toResponse</td>
+<td>ST-CUS01-002-BE-05</td>
+<td>AC-SEC-CUS-03-04</td>
+<td>TC-CUS01-002-S04</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Tenant consent text with markup or script is returned as plain text</td>
+<td>NoticeTextCleaner.clean</td>
+<td>ST-CUS01-002-BE-07</td>
+<td>AC-SEC-CUS-03-06</td>
+<td>TC-CUS01-002-S06</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A withdrawal sent twice has no second effect and shows no error</td>
+<td>ConsentController.withdraw</td>
+<td>ST-CUS01-002-BE-01</td>
+<td>AC-SEC-CUS-03-05</td>
+<td>TC-CUS01-002-S05</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every consent choice and withdrawal writes an audit entry that cannot be changed</td>
+<td>ConsentService.withdraw</td>
+<td>ST-CUS01-002-BE-06</td>
+<td>AC-SEC-CUS-03-03</td>
+<td>TC-CUS01-002-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-003-platform-registers-a-customer-with-name-number-and-consent">US-CUS01-003 Platform registers a customer with name, number and consent</h3>
+<p>Type BE | actor Customer | routes: API-AUTH-01 POST /api/customer/v1/auth/register</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-003-S01</td>
+<td>AC-SEC-CUS-02-01 (AC-US-CUS01-003-09): Given a name or number with hostile strings, when it is called, then the value is refused or treated as plain text, nothing is stored as code and no query changes.</td>
+<td><code>@owasp A03 AC-SEC-CUS-02-01  (Name or number with hostile strings is refused or stored as plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S02</td>
+<td>AC-SEC-CUS-02-03 (AC-US-CUS01-003-10): Given a registration stored, when the data store is read, then name and mobile number are encrypted with a keyed hash for lookup, and they do not appear in logs or error bodies.</td>
+<td><code>@owasp A02 AC-SEC-CUS-02-03  (Name and mobile number are encrypted with a keyed hash for lookup and are not in logs or)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S03</td>
+<td>AC-SEC-CUS-02-04 (AC-US-CUS01-003-11): Given the register call is sent twice (double tap, retry), when the second arrives, then no second registration is made.</td>
+<td><code>@owasp A04 AC-SEC-CUS-02-04  (A register call sent twice makes no second registration)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S04</td>
+<td>AC-SEC-CUS-02-05 (AC-US-CUS01-003-12): Given valid fields, when it is sent without the signed dealer token or with a token of another tenant, then it is refused and the refusal is written to the security log.</td>
+<td><code>@owasp A01 AC-SEC-CUS-02-05  (A register call without the signed dealer token, or with one of another tenant, is)</code></td>
+<td>1. Call it as the D6 customer of another tenant; send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S05</td>
+<td>AC-SEC-CUS-02-07 (AC-US-CUS01-003-13): Given a registration, when it is made, then an audit entry records who (masked number), what (registration, consent choices), when and result.</td>
+<td><code>@owasp A09 AC-SEC-CUS-02-07  (A registration writes an audit entry with the masked number, choices, time and result)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.<br>2. Scan the logs of the test run for secrets and unmasked personal values.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; none found; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-003-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-003-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S02</td>
+<td>Jest unit</td>
+<td>D6 Customers and progress states, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-003-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-003-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S04</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D2 Tenants, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session); other tenant: the D6 customer of another tenant</td>
+<td>ST-CUS01-003-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-003-S05</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-003-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-003 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A register call without the signed dealer token, or with one of another tenant, is refused and written to the security log</td>
+<td>RegistrationService.register</td>
+<td>ST-CUS01-003-BE-04</td>
+<td>AC-SEC-CUS-02-05</td>
+<td>TC-CUS01-003-S04</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Name and mobile number are encrypted with a keyed hash for lookup and are not in logs or error bodies</td>
+<td>FieldCipher.encrypt</td>
+<td>ST-CUS01-003-BE-08</td>
+<td>AC-SEC-CUS-02-03</td>
+<td>TC-CUS01-003-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Name or number with hostile strings is refused or stored as plain text; no query changes</td>
+<td>RegisterDto.fields</td>
+<td>ST-CUS01-003-BE-02</td>
+<td>AC-SEC-CUS-02-01</td>
+<td>TC-CUS01-003-S01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A register call sent twice makes no second registration</td>
+<td>RegistrationController.register</td>
+<td>ST-CUS01-003-BE-01</td>
+<td>AC-SEC-CUS-02-04</td>
+<td>TC-CUS01-003-S03</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A registration writes an audit entry with the masked number, choices, time and result</td>
+<td>RegistrationService.register</td>
+<td>ST-CUS01-003-BE-04</td>
+<td>AC-SEC-CUS-02-07</td>
+<td>TC-CUS01-003-S05</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-004-platform-sends-a-one-time-code-to-a-registered-number">US-CUS01-004 Platform sends a one-time code to a registered number</h3>
+<p>Type BE | actor Customer | routes: API-AUTH-02 POST /api/customer/v1/auth/code/request</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-004-S01</td>
+<td>AC-SEC-CUS-02-02 (AC-US-CUS01-004-05): Given a number of any state, when a code is requested, then the answer to a third party does not reveal more than the screen's own states and repeated requests are limited.</td>
+<td><code>@owasp A07 AC-SEC-CUS-02-02  (A code request reveals no more than the screen's own states and repeated requests are)</code></td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S02</td>
+<td>AC-SEC-CUS-04-01 (AC-US-CUS01-004-06): Given a one-time code, when it is stored, then only a keyed hash is in the data store; it is made from the secure random source and is never in a response, a log line or an error body.</td>
+<td><code>@owasp A02 AC-SEC-CUS-04-01  (The code is made from the secure random source, stored only as a keyed hash and never in)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Create 1,000 values; check their length and characters and that none repeats.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; values come from the secure random source, with the stated length; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S03</td>
+<td>AC-SEC-CUS-04-02 (AC-US-CUS01-004-07): Given repeated code requests over the limit, when another arrives, then it is limited with the standard error and the answer does not say whether the number has an account.</td>
+<td><code>@owasp A07 AC-SEC-CUS-04-02  (Code requests over the limit are refused with the standard error that does not say)</code></td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S04</td>
+<td>AC-SEC-CUS-01-X-02 (AC-US-CUS01-004-08): Given the code numbers (life, tries, wait, requests per hour), when code needs them, then they are read from typed central configuration and not written in the code.</td>
+<td><code>@owasp A05 AC-SEC-CUS-01-X-02  (Code life, tries, wait and requests per hour come from typed central configuration)</code></td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S05</td>
+<td>AC-SEC-CUS-01-X-03 (AC-US-CUS01-004-09): Given the sign-in flow, when the design is reviewed, then a short threat note exists with abuse cases (code guessing, number harvesting, text message pumping) and the controls that answer them.</td>
+<td><code>@owasp A04 AC-SEC-CUS-01-X-03  (A threat note lists code guessing, number harvesting and text message pumping with the)</code></td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-004-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-004-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S02</td>
+<td>Jest unit</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-004-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-004-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S04</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-004-BE-11</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-004-S05</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-004-IN-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-004 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A02</td>
+<td>The code is made from the secure random source, stored only as a keyed hash and never in a response, log line or error body</td>
+<td>OneTimeCodeHasher.hash</td>
+<td>ST-CUS01-004-BE-05</td>
+<td>AC-SEC-CUS-04-01</td>
+<td>TC-CUS01-004-S02</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A threat note lists code guessing, number harvesting and text message pumping with the control for each</td>
+<td>CustomerSignInThreatNote.walkThrough</td>
+<td>ST-CUS01-004-IN-01</td>
+<td>AC-SEC-CUS-01-X-03</td>
+<td>TC-CUS01-004-S05</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Code life, tries, wait and requests per hour come from typed central configuration</td>
+<td>OneTimeCodeConfig.values</td>
+<td>ST-CUS01-004-BE-11</td>
+<td>AC-SEC-CUS-01-X-02</td>
+<td>TC-CUS01-004-S04</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A code request reveals no more than the screen's own states and repeated requests are limited</td>
+<td>OneTimeCodeService.request</td>
+<td>ST-CUS01-004-BE-04</td>
+<td>AC-SEC-CUS-02-02</td>
+<td>TC-CUS01-004-S01</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Code requests over the limit are refused with the standard error that does not say whether the number has an account</td>
+<td>CodeAttemptsPolicy.assertCanRequest</td>
+<td>ST-CUS01-004-BE-06</td>
+<td>AC-SEC-CUS-04-02</td>
+<td>TC-CUS01-004-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-005-platform-checks-the-code-and-starts-the-customer-session">US-CUS01-005 Platform checks the code and starts the customer session</h3>
+<p>Type BE | actor Customer | routes: API-AUTH-03 POST /api/customer/v1/auth/code/verify</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-005-S01</td>
+<td>AC-SEC-CUS-04-03 (AC-US-CUS01-005-10): Given a code that is wrong, expired, used or locked, when the customer is told, then the text does not reveal the correct code or the account state beyond the screen's own states.</td>
+<td><code>@owasp A07 AC-SEC-CUS-04-03  (A wrong, expired, used or locked code message reveals neither the correct code nor the)</code></td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; 401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S02</td>
+<td>AC-SEC-CUS-04-04 (AC-US-CUS01-005-11): Given a successful verify, when the cookies are set, then the access and refresh values are http-only, secure and not sent on cross-site requests, and a new session value is issued; an old session value no longer works.</td>
+<td><code>@owasp A07 AC-SEC-CUS-04-04  (Cookies are http-only, secure and same-site and a new session value is issued)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S03</td>
+<td>AC-SEC-CUS-04-05 (AC-US-CUS01-005-12): Given two verify calls with the same code arrive at the same moment, when both are handled, then only one succeeds and one session is issued.</td>
+<td><code>@owasp A04 AC-SEC-CUS-04-05  (Two verify calls with the same code at the same moment: only one succeeds and one session)</code></td>
+<td>1. Send the action twice and out of order; make one step fail on purpose.</td>
+<td>no second effect; the failure leaves the data as it was; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S04</td>
+<td>AC-SEC-CUS-04-06 (AC-US-CUS01-005-13): Given the customer session ends (idle, longest time, exit), when it ends, then it is revoked, removed from the list of active sessions and an audit entry is written.</td>
+<td><code>@owasp A07 AC-SEC-CUS-04-06  (An ended session (idle, longest time, exit) is revoked, removed from the active list and)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S05</td>
+<td>AC-SEC-CUS-04-07 (AC-US-CUS01-005-14): Given the verify response, when it is returned, then it tells browsers and proxies not to store it.</td>
+<td><code>@owasp A02 AC-SEC-CUS-04-07  (The verify response tells browsers and proxies not to store it)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S06</td>
+<td>AC-SEC-CUS-04-08 (AC-US-CUS01-005-15): Given a code that is not six digits, when it is sent, then the server refuses it naming the field and nothing is checked.</td>
+<td><code>@owasp A03 AC-SEC-CUS-04-08  (A code that is not six digits is refused naming the field and nothing is checked)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S07</td>
+<td>AC-SEC-CUS-04-09 (AC-US-CUS01-005-16): Given any sign-in success, failure or lock-out, when it happens, then an audit entry with who (masked number), what, when and result is written; repeated failures past the threshold raise an alert.</td>
+<td><code>@owasp A09 AC-SEC-CUS-04-09  (Every sign-in success, failure and lock-out is audited with the masked number)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.<br>2. Repeat failures past the threshold.<br>3. Scan the logs of the test run for secrets and unmasked personal values.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; an alarm reaches the named channel; none found; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S08</td>
+<td>AC-SEC-CUS-04-10 (AC-US-CUS01-005-17): Given the permission or token check fails inside the server, when a request is handled, then it is refused, never allowed.</td>
+<td><code>@owasp A04 AC-SEC-CUS-04-10  (If the permission or token check fails inside the server the request is refused, never)</code></td>
+<td>1. Request every change of status that is not an allowed step, from each status.<br>2. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>409 CONFLICT, nothing changed; the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S09</td>
+<td>AC-SEC-CUS-04-11 (AC-US-CUS01-005-18): Given a staff access token, when it is sent to a customer route, then it is refused because the customer and staff tokens have different audiences.</td>
+<td><code>@owasp A01 AC-SEC-CUS-04-11  (A staff access token sent to a customer route is refused because the audiences differ)</code></td>
+<td>1. Send a token of the other audience (a staff token on a customer route, a customer token on a staff route) and a token with a changed signature.</td>
+<td>401 UNAUTHORIZED or 403 FORBIDDEN, nothing returned; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-005-S01</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S02</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S03</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S04</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S05</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S06</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S07</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S08</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-005-S09</td>
+<td>pytest API</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases, D3 Staff accounts</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-005-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-005 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A staff access token sent to a customer route is refused because the audiences differ</td>
+<td>CustomerSessionService.start</td>
+<td>ST-CUS01-005-BE-05</td>
+<td>AC-SEC-CUS-04-11</td>
+<td>TC-CUS01-005-S09</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The verify response tells browsers and proxies not to store it</td>
+<td>SignInController.verify</td>
+<td>ST-CUS01-005-BE-01</td>
+<td>AC-SEC-CUS-04-07</td>
+<td>TC-CUS01-005-S05</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A code that is not six digits is refused naming the field and nothing is checked</td>
+<td>CodeVerifyDto.fields</td>
+<td>ST-CUS01-005-BE-02</td>
+<td>AC-SEC-CUS-04-08</td>
+<td>TC-CUS01-005-S06</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Two verify calls with the same code at the same moment: only one succeeds and one session is issued</td>
+<td>CodeVerificationService.verify</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>AC-SEC-CUS-04-05</td>
+<td>TC-CUS01-005-S03</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>If the permission or token check fails inside the server the request is refused, never allowed</td>
+<td>CodeVerificationService.verify</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>AC-SEC-CUS-04-10</td>
+<td>TC-CUS01-005-S08</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A wrong, expired, used or locked code message reveals neither the correct code nor the account state</td>
+<td>CodeVerificationService.verify</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>AC-SEC-CUS-04-03</td>
+<td>TC-CUS01-005-S01</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Cookies are http-only, secure and same-site and a new session value is issued; an old one no longer works</td>
+<td>CustomerSessionService.start</td>
+<td>ST-CUS01-005-BE-05</td>
+<td>AC-SEC-CUS-04-04</td>
+<td>TC-CUS01-005-S02</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>An ended session (idle, longest time, exit) is revoked, removed from the active list and audited</td>
+<td>CustomerSessionService.end</td>
+<td>ST-CUS01-005-BE-05</td>
+<td>AC-SEC-CUS-04-06</td>
+<td>TC-CUS01-005-S04</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every sign-in success, failure and lock-out is audited with the masked number; repeated failures raise an alert</td>
+<td>CodeVerificationService.verify</td>
+<td>ST-CUS01-005-BE-04</td>
+<td>AC-SEC-CUS-04-09</td>
+<td>TC-CUS01-005-S07</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-007-customer-sees-the-welcome-screen-and-chooses-how-to-start">US-CUS01-007 Customer sees the welcome screen and chooses how to start</h3>
+<p>Type FE | actor Customer | routes: API-AUTH-09 GET /api/customer/v1/auth/entry, API-AUTH-10 PATCH /api/customer/v1/auth/profile/language</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-007-S01</td>
+<td>AC-SEC-CUS-01-03 (AC-US-CUS01-007-07): Given a dealer token or language value with script text, when the welcome screen shows them, then they are shown as plain text and nothing runs.</td>
+<td><code>@owasp A03 AC-SEC-CUS-01-03  (Dealer token and language shown on the welcome screen are plain text and nothing runs)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-007-S01</td>
+<td>Playwright</td>
+<td>D6 Customers and progress states, D5 Dealers and QR codes</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-007-FE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-007 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>Dealer token and language shown on the welcome screen are plain text and nothing runs</td>
+<td>WelcomePage.render</td>
+<td>ST-CUS01-007-FE-02</td>
+<td>AC-SEC-CUS-01-03</td>
+<td>TC-CUS01-007-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-008-customer-registers-with-name-number-and-agreement">US-CUS01-008 Customer registers with name, number and agreement</h3>
+<p>Type FE | actor Customer | routes: API-AUTH-01 POST /api/customer/v1/auth/register, API-AUTH-02 POST /api/customer/v1/auth/code/request</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-008-S01</td>
+<td>AC-SEC-CUS-02-01 (AC-US-CUS01-008-13): Given a name or number with hostile strings, when it is shown back or sent, then it is plain text and nothing runs.</td>
+<td><code>@owasp A03 AC-SEC-CUS-02-01  (Name and number shown back are plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-008-S02</td>
+<td>AC-SEC-CUS-02-04 (AC-US-CUS01-008-14): Given a double tap on Send code, when the second tap comes, then no second registration or second text message is made.</td>
+<td><code>@owasp A04 AC-SEC-CUS-02-04  (A double tap on Send code makes no second registration or text message)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-008-S01</td>
+<td>Playwright</td>
+<td>D6 Customers and progress states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-008-FE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-008-S02</td>
+<td>Playwright</td>
+<td>D6 Customers and progress states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-008-FE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-008 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>Name and number shown back are plain text</td>
+<td>RegisterPage.render</td>
+<td>ST-CUS01-008-FE-02</td>
+<td>AC-SEC-CUS-02-01</td>
+<td>TC-CUS01-008-S01</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A double tap on Send code makes no second registration or text message</td>
+<td>RegisterPage.submit</td>
+<td>ST-CUS01-008-FE-02</td>
+<td>AC-SEC-CUS-02-04</td>
+<td>TC-CUS01-008-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-009-customer-reads-what-the-programme-keeps-and-chooses">US-CUS01-009 Customer reads what the programme keeps and chooses</h3>
+<p>Type FE | actor Customer | routes: API-AUTH-08 GET /api/customer/v1/auth/consent-notice</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-009-S01</td>
+<td>AC-SEC-CUS-03-06 (AC-US-CUS01-009-09): Given consent text that contains markup or script, when it is shown, then it is shown as plain text.</td>
+<td><code>@owasp A03 AC-SEC-CUS-03-06  (Consent text shown on the screen is plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-009-S01</td>
+<td>Playwright</td>
+<td>D6 Customers and progress states, D4 Programme content</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-009-FE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-009 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>Consent text shown on the screen is plain text</td>
+<td>ConsentPage.render</td>
+<td>ST-CUS01-009-FE-02</td>
+<td>AC-SEC-CUS-03-06</td>
+<td>TC-CUS01-009-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-010-customer-enters-the-code-and-signs-in">US-CUS01-010 Customer enters the code and signs in</h3>
+<p>Type FE | actor Customer | routes: API-AUTH-02 POST /api/customer/v1/auth/code/request, API-AUTH-03 POST /api/customer/v1/auth/code/verify</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-010-S01</td>
+<td>AC-SEC-CUS-04-03 (AC-US-CUS01-010-10): Given a code that is wrong, expired, used or locked, when the customer is told, then the text does not reveal the correct code or the account state beyond the screen's own states.</td>
+<td><code>@owasp A07 AC-SEC-CUS-04-03  (The screen shows only the fixed text of each code state)</code></td>
+<td>1. Fail the step the stated number of times, then use the right value; repeat the request past the limit.<br>2. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>423 or 429 with the wait left (<code>lockedUntil</code>), even for the right value; one neutral answer that does not say whether the account exists; the lock ends by itself; 401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-010-S02</td>
+<td>AC-SEC-CUS-04-08 (AC-US-CUS01-010-11): Given anything but digits is typed or pasted, when the code is sent, then only six digits are sent and a server refusal names the field.</td>
+<td><code>@owasp A03 AC-SEC-CUS-04-08  (Anything but digits is dropped and only six digits are sent)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-010-S01</td>
+<td>Playwright</td>
+<td>D6 Customers and progress states, D7 Limits and sign-in states</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-010-FE-02</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-010-S02</td>
+<td>Playwright</td>
+<td>D6 Customers and progress states, D9 Assistant questions and guardrail phrases</td>
+<td>own: a D6 customer in tenant Hero (own session)</td>
+<td>ST-CUS01-010-FE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-010 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A03</td>
+<td>Anything but digits is dropped and only six digits are sent</td>
+<td>CodeSchema.parse</td>
+<td>ST-CUS01-010-FE-08</td>
+<td>AC-SEC-CUS-04-08</td>
+<td>TC-CUS01-010-S02</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>The screen shows only the fixed text of each code state</td>
+<td>CodePage.submit</td>
+<td>ST-CUS01-010-FE-02</td>
+<td>AC-SEC-CUS-04-03</td>
+<td>TC-CUS01-010-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-cus01-011-text-message-provider-delivers-the-one-time-code">US-CUS01-011 Text message provider delivers the one-time code</h3>
+<p>Type INT | actor Tenant administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-011-S01</td>
+<td>AC-SEC-CUS-02-06 (AC-US-CUS01-011-04): Given the text message provider is called, when it is slow or fails, then the call times out, is retried within the stated limit and the failure does not expose provider details to the customer.</td>
+<td><code>@owasp A10 AC-SEC-CUS-02-06  (The provider call times out, is retried within the limit and shows no provider detail to)</code></td>
+<td>1. Give an internal address, a link-local address and a redirecting address wherever the server would fetch a user-supplied address.<br>2. Stub a slow and a failing outside system and call repeatedly.</td>
+<td>422 VALIDATION_FAILED, no outgoing call is made; the call times out in the stated time with a clear error; the breaker opens; no hang; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-CUS01-011-S02</td>
+<td>AC-SEC-CUS-01-X-01 (AC-US-CUS01-011-05): Given the connector settings and keys, when they are read, then they are held in the secret service and never appear in the repository, logs or responses.</td>
+<td><code>@owasp A05 AC-SEC-CUS-01-X-01  (Connector settings and keys are held in the secret service and never in the repository)</code></td>
+<td>1. Force an error (a thrown error, an unknown route, a wrong method) and read the body; ask for the documentation page.</td>
+<td>the standard error body only; no stack, setting or library name; the documentation page answers 404 outside the test environment; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-CUS01-011-S03</td>
+<td>AC-SEC-CUS-01-X-04 (AC-US-CUS01-011-06): Given the send job, when a step fails after the code record was written, then the writes are undone or the job is retried so that no code exists that was never sent.</td>
+<td><code>@owasp A04 AC-SEC-CUS-01-X-04  (If a step fails after the code record is written, the writes are undone or the job is)</code></td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-CUS01-011-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin</td>
+<td>ST-CUS01-011-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-011-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin</td>
+<td>ST-CUS01-011-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-CUS01-011-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D7 Limits and sign-in states, D2 Tenants, D1 Platform masters</td>
+<td>own: hero-admin</td>
+<td>ST-CUS01-011-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-CUS01-011 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>If a step fails after the code record is written, the writes are undone or the job is retried so that no code exists that was never sent</td>
+<td>SmsSendJob.onDeadLetter</td>
+<td>ST-CUS01-011-BE-01</td>
+<td>AC-SEC-CUS-01-X-04</td>
+<td>TC-CUS01-011-S03</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Connector settings and keys are held in the secret service and never in the repository, logs or responses</td>
+<td>SmsSendJob.handle</td>
+<td>ST-CUS01-011-BE-01</td>
+<td>AC-SEC-CUS-01-X-01</td>
+<td>TC-CUS01-011-S02</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>The provider call times out, is retried within the limit and shows no provider detail to the customer</td>
+<td>SmsSendJob.handle</td>
+<td>ST-CUS01-011-BE-01</td>
+<td>AC-SEC-CUS-02-06</td>
+<td>TC-CUS01-011-S01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-controls-with-no-case-na">3. Controls with no case (N/A)</h2>
+<p>A control marked N/A in the baseline or in the LLD gets no case; the reason is kept so a reviewer can disagree.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Where marked</th>
+<th>Control</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A06</td>
+<td>LLD EPIC-CUS-01</td>
+<td>Libraries and their versions</td>
+<td>no library is chosen here; the dependency gates of LLD-EPIC-PLT-01 (PipelineGates, RegistryPolicy) apply to every epic</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>LLD EPIC-CUS-01</td>
+<td>Integrity of files, updates and data in transit between parts</td>
+<td>no file upload, no signed document and no inbound call; the signed dealer token is checked as a control under A01</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Baseline SC-A07-05</td>
+<td>Given a valid single sign-on identity with no application account (or the identity service down), when sign-in is tried,</td>
+<td>no single sign-on in the design: customers use mobile number and code, staff use user name and password (HQ-05; revisit if Hero asks)</td>
+</tr>
+</tbody>
+</table>
+<p>OWASP codes claimed with a case: A01, A02, A03, A04, A05, A07, A09, A10. Codes marked N/A: A06, A07, A08.</p>
+<h2 id="4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</h2>
+<p>One test reads the route list of the contract files and sends the same hostile strings in the <strong>path</strong>, the <strong>query</strong> and the <strong>body</strong> of every route. No route may answer 5xx or show a stack, a query, a path or a library name; a value that is not valid plain text is refused with 400, 404, 413 or 422 and the standard error body, and a header never carries a line break from input. A new route is covered by adding it to the list.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Hostile string</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>NUL and control characters</td>
+<td><code>%00</code>, <code>\x00</code>, <code>\x07\x1b</code>, a tab and a form feed</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Header break</td>
+<td><code>x\r\nX-Injected: 1</code>, <code>x%0d%0aSet-Cookie: a=b</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, <code>"&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SQL quote</td>
+<td><code>' OR '1'='1' --</code>, <code>'; DROP TABLE t; --</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Very long</td>
+<td>10,000 characters in a field or segment, 1,000,000 bytes in a body</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Template syntax</td>
+<td><code>{{7*7}}</code>, <code>${7*7}</code>, <code>&lt;%= 7*7 %&gt;</code>, <code>#{7*7}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Routes of the epic: 7 HTTP routes owned</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method and path</th>
+<th>Public</th>
+<th>In the path</th>
+<th>In the query</th>
+<th>In the body</th>
+<th>Header</th>
+<th>Hostile strings sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-AUTH-01</td>
+<td>POST /api/customer/v1/auth/register</td>
+<td>yes</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>name, mobile, dealerToken, language, consent</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-AUTH-02</td>
+<td>POST /api/customer/v1/auth/code/request</td>
+<td>yes</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>registrationId</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-AUTH-03</td>
+<td>POST /api/customer/v1/auth/code/verify</td>
+<td>yes</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>registrationId, code</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-AUTH-07</td>
+<td>POST /api/customer/v1/auth/consent/withdraw</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>messages, improveLessons</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-AUTH-08</td>
+<td>GET /api/customer/v1/auth/consent-notice</td>
+<td>yes</td>
+<td>an extra segment</td>
+<td>language</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-AUTH-09</td>
+<td>GET /api/customer/v1/auth/entry</td>
+<td>yes</td>
+<td>an extra segment</td>
+<td>dealerToken</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-AUTH-10</td>
+<td>PATCH /api/customer/v1/auth/profile/language</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>language</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+</tbody>
+</table>
+<p>Company and tenant scope manifest: every route with an identifier in the path, the scope rule, and the case that proves the limit.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Identifier in the path</th>
+<th>Scope rule</th>
+<th>Proving case or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(none)</td>
+<td>-</td>
+<td>no route of the epic has an identifier in the path</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-authentication-status-matrix">5. Authentication status matrix</h2>
+<p>Customer registration, one-time code and consent paths. User states from the stories of EPIC-CUS-01 and data set D6 / D7. A customer signs in with a mobile number and a one-time code; there is no password.</p>
+<p>Rule: one case for each user state of each path. Each cell below is one run of the parametrised test that is carried by the case named in the last column (no id is added to the trace).</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>S1 Not registered</th>
+<th>S2 Registered, code not yet verified</th>
+<th>S3 Active customer</th>
+<th>S4 Optional consent withdrawn</th>
+<th>S5 Number locked (5 wrong codes)</th>
+<th>S6 Customer of another tenant</th>
+<th>S7 Dealer of the QR deactivated</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-AUTH-09 GET entry (public)</td>
+<td>200 look and dealer name</td>
+<td>200 look and dealer name</td>
+<td>200 look and dealer name</td>
+<td>200 look and dealer name</td>
+<td>200 look and dealer name; nothing about the number</td>
+<td>200 for the tenant of the token only</td>
+<td>200 state DEALER_INACTIVE, no registration can start</td>
+<td>TC-CUS01-001-S01, TC-CUS01-001-S02, TC-CUS01-001-S03</td>
+</tr>
+<tr>
+<td>API-AUTH-08 GET consent notice (public)</td>
+<td>200 plain text</td>
+<td>200 plain text</td>
+<td>200 plain text</td>
+<td>200 plain text</td>
+<td>200 plain text</td>
+<td>200 notice of the token's tenant only</td>
+<td>200 plain text (suggested)</td>
+<td>TC-CUS01-002-S01, TC-CUS01-002-S02, TC-CUS01-002-S03</td>
+</tr>
+<tr>
+<td>API-AUTH-01 POST register (public)</td>
+<td>201 alreadyRegistered false, nothing is a customer until the code is checked</td>
+<td>201 same registrationId, no second record</td>
+<td>201 alreadyRegistered true, neutral and limited</td>
+<td>201 alreadyRegistered true; choices unchanged (suggested)</td>
+<td>201 alreadyRegistered true (suggested)</td>
+<td>treated as a new number for the tenant of the token (decision D-3) (suggested)</td>
+<td>403 FORBIDDEN, security-log entry</td>
+<td>TC-CUS01-003-S01, TC-CUS01-003-S02, TC-CUS01-003-S03</td>
+</tr>
+<tr>
+<td>API-AUTH-02 POST code request (public)</td>
+<td>same neutral answer as a registered number; no number-existence statement (suggested)</td>
+<td>200 code sent; repeat inside 30 seconds refused with the wait left</td>
+<td>200 code sent, same answer as a new number</td>
+<td>200 code sent (suggested)</td>
+<td>429 CODE_RATE_LIMITED or 423 with the wait left (suggested)</td>
+<td>tenant of the token only; no code for the other tenant (suggested)</td>
+<td>403 FORBIDDEN, security-log entry (suggested)</td>
+<td>TC-CUS01-004-S01, TC-CUS01-004-S03</td>
+</tr>
+<tr>
+<td>API-AUTH-03 POST code verify (public)</td>
+<td>401 CODE_WRONG, same as a wrong code, no account statement</td>
+<td>200 customer created on the first good code, session started</td>
+<td>200 same Customer ID and progress, a new session value; the old one stops working</td>
+<td>200 session started</td>
+<td>423 CODE_LOCKED with lockedUntil, even for the right code</td>
+<td>401 CODE_WRONG for a code of the other tenant (suggested)</td>
+<td>403 FORBIDDEN (suggested)</td>
+<td>TC-CUS01-005-S01, TC-CUS01-005-S02, TC-CUS01-005-S04</td>
+</tr>
+<tr>
+<td>API-AUTH-07 POST consent withdraw (signed in)</td>
+<td>401 UNAUTHORIZED (no session)</td>
+<td>401 UNAUTHORIZED (no session)</td>
+<td>200 optional choice withdrawn; the learning record cannot be withdrawn (422)</td>
+<td>200 no second effect on a repeat</td>
+<td>401 UNAUTHORIZED unless a session exists; existing session works (decision D-4) (suggested)</td>
+<td>403 FORBIDDEN for a record of another customer, nothing changes, security-log entry</td>
+<td>403 FORBIDDEN (suggested)</td>
+<td>TC-CUS01-002-S01, TC-CUS01-002-S02, TC-CUS01-002-S03</td>
+</tr>
+<tr>
+<td>API-AUTH-10 PATCH language (signed in)</td>
+<td>401 UNAUTHORIZED</td>
+<td>401 UNAUTHORIZED</td>
+<td>200 en or hi saved; a repeat has no second effect</td>
+<td>200 saved</td>
+<td>401 UNAUTHORIZED unless a session exists (decision D-4) (suggested)</td>
+<td>200 on the customer's own profile only; the id is never taken from the request</td>
+<td>200 on an existing session (suggested)</td>
+<td>(no S case on the owner story: decision for the team)</td>
+</tr>
+</tbody>
+</table>
+<p>Test accounts by state: S1 a number outside D6; S2 a number registered in the test; S3 a D6 customer (active); S4 the D6 customer with consent withdrawn; S5 the D7 number with five wrong codes; S6 the D6 customer of another tenant; S7 a D6 customer behind the inactive dealer of D5.</p>
+<p>Cells marked (suggested) are not stated in a story; the decisions D-1 to D-4 are listed in the project coverage page.</p>
+<h2 id="6-real-environment-skips">6. Real-environment skips</h2>
+<p>A control that needs the real environment (headers behind the load balancer, certificates, container user, alarms, stored-data settings) runs there; outside it the test is skipped by name and the owner answers for it. Controls proved only by a build step run in the pipeline and are skipped by name outside it.</p>
+<p>None: every case of the epic runs in the unit or integration run.</p>
+<h2 id="7-sources-and-checks">7. Sources and checks</h2>
+<p>Sources: the stories file of the epic (criteria, OWASP map, contracts), the trace file, the OWASP control table of the LLD, the secure-coding baseline, the test-data index, the contract files, the SUBTASKS documents. The functional document and the trace are not changed.</p>
+<p>Checks run by the build: every S id of the trace appears once and no other id appears; every control row of the LLD for a story with a case is carried by a case; every OWASP code the LLD claims has a case or an N/A reason. Cases whose LLD row was matched by criterion only (not by story): 0; cases with no card in the LLD: 0.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

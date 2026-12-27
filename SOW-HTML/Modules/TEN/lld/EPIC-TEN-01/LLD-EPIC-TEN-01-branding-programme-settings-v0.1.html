@@ -1,0 +1,2654 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-TEN-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-TEN-01</h1><p>Epic low-level design, pass 1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-platform-classes-this-epic-reuses-not-redesigned'>3.4 Platform classes this epic reuses (not redesigned)</a></li><li><a href='#35-classes-of-this-epic-that-other-epics-call-epic-register'>3.5 Classes of this epic that other epics call (epic register)</a></li><li><a href='#36-classes-this-epic-cites-from-other-epics'>3.6 Classes this epic cites from other epics</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-life-of-a-setting-versions-not-a-status'>4.2 Life of a setting (versions, not a status)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-one-audited-versioned-save-for-every-settings-area-us-ten01-001-phase-1'>Slice 1: One audited, versioned save for every settings area (US-TEN01-001) (phase 1)</a></li><li><a href='#slice-2-branding-of-a-tenant-us-ten01-002-phase-1'>Slice 2: Branding of a tenant (US-TEN01-002) (phase 1)</a></li><li><a href='#slice-3-programme-settings-of-a-tenant-us-ten01-003-phase-1'>Slice 3: Programme settings of a tenant (US-TEN01-003) (phase 1)</a></li><li><a href='#slice-4-the-fourteen-avatar-messages-us-ten01-004-phase-1'>Slice 4: The fourteen avatar messages (US-TEN01-004) (phase 1)</a></li><li><a href='#slice-5-load-settings-branding-and-messages-from-the-template-us-ten01-005-phase-1'>Slice 5: Load settings, branding and messages from the template (US-TEN01-005) (phase 1)</a></li><li><a href='#slice-6-assistant-settings-and-stage-rules-api-set-05-and-api-set-06-us-ten01-006-phase-1'>Slice 6: Assistant settings and stage rules (API-SET-05 and API-SET-06) (US-TEN01-006) (phase 1)</a></li><li><a href='#slice-7-branding-page-with-live-preview-us-ten01-007-phase-2'>Slice 7: Branding page with live preview (US-TEN01-007) (phase 2)</a></li><li><a href='#slice-8-programme-settings-page-us-ten01-008-phase-2'>Slice 8: Programme settings page (US-TEN01-008) (phase 2)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-ten-01-branding-and-programme-settings">LLD · EPIC-TEN-01 Branding and programme settings</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-platform-classes-this-epic-reuses-not-redesigned">3.4 Platform classes this epic reuses (not redesigned)</a></li>
+<li><a href="#35-classes-of-this-epic-that-other-epics-call-epic-register">3.5 Classes of this epic that other epics call (epic register)</a></li>
+<li><a href="#36-classes-this-epic-cites-from-other-epics">3.6 Classes this epic cites from other epics</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-life-of-a-setting-versions-not-a-status">4.2 Life of a setting (versions, not a status)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-one-audited-versioned-save-for-every-settings-area-us-ten01-001-phase-1">Slice 1: One audited, versioned save for every settings area (US-TEN01-001) (phase 1)</a></li>
+<li><a href="#slice-2-branding-of-a-tenant-us-ten01-002-phase-1">Slice 2: Branding of a tenant (US-TEN01-002) (phase 1)</a></li>
+<li><a href="#slice-3-programme-settings-of-a-tenant-us-ten01-003-phase-1">Slice 3: Programme settings of a tenant (US-TEN01-003) (phase 1)</a></li>
+<li><a href="#slice-4-the-fourteen-avatar-messages-us-ten01-004-phase-1">Slice 4: The fourteen avatar messages (US-TEN01-004) (phase 1)</a></li>
+<li><a href="#slice-5-load-settings-branding-and-messages-from-the-template-us-ten01-005-phase-1">Slice 5: Load settings, branding and messages from the template (US-TEN01-005) (phase 1)</a></li>
+<li><a href="#slice-6-assistant-settings-and-stage-rules-api-set-05-and-api-set-06-us-ten01-006-phase-1">Slice 6: Assistant settings and stage rules (API-SET-05 and API-SET-06) (US-TEN01-006) (phase 1)</a></li>
+<li><a href="#slice-7-branding-page-with-live-preview-us-ten01-007-phase-2">Slice 7: Branding page with live preview (US-TEN01-007) (phase 2)</a></li>
+<li><a href="#slice-8-programme-settings-page-us-ten01-008-phase-2">Slice 8: Programme settings page (US-TEN01-008) (phase 2)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-TEN-01</strong>. It designs the <strong>shared, versioned and audited save of a tenant's settings</strong>, the <strong>branding</strong>, the <strong>programme settings</strong>, the <strong>fourteen avatar messages</strong>, the <strong>template load</strong>, and the <strong>assistant settings</strong> operations (phase 1, back end), and the <strong>two console pages TEN-33 and TEN-34</strong> (phase 2, front end). The platform security classes are <strong>reused</strong> from LLD-EPIC-PLT-01 and are not designed again; section 3.4 lists the ones this epic calls.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>8 (TEN-01 stories 001 to 008): 6 back end or integration (phase 1), 2 front end (phase 2)</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>20 (security acceptance criteria AC-SEC-TEN01-...), all placed in section 7a and in a slice</td>
+</tr>
+<tr>
+<td>Contracts owned</td>
+<td>8 (API-SET-01 to API-SET-08; API-SET-05 and API-SET-06, the assistant settings, through US-TEN01-006 by the decision of 28 Dec 2026)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>2 pages (TEN-33 branding, four states; TEN-34 programme settings, four states), phase 2. The assistant settings page TEN-31 belongs to EPIC-CNT-03</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the platform security LLD (EPIC-PLT-01, the reuse register); the project structure v0.6; the back-end and front-end scaffold; the HLD; the contract file; the high-fidelity pages named in the stories</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) trace tags and class blocks follow the skill; (3) the data this epic needs is listed in section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>; <code>docs/</code> is at the repository root. In the tables the first part is left out only where the column says so.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Guards, validation, audit, idempotency, transaction, file checks and output encoding come from the platform register (LLD-EPIC-PLT-01). This epic writes only what a setting needs.</li>
+<li><strong>One save path for every area.</strong> Branding, programme settings and messages are saved by one class, <code>SettingsSaveService</code>, that checks the version, writes the version row and the audit entry and switches the active values in one transaction. The area services only validate and hand over the values (story 001).</li>
+<li><strong>One reader for the tenant look and values.</strong> <code>TenantSettingsReader</code> is the only reader of settings (rule T4: cached, one reader). The customer and conversation epics read through it. A save drops the cached copy after commit.</li>
+<li><strong>Earlier values are kept.</strong> The version table is append only: the repository has no update or delete method.</li>
+<li><strong>Settings live in <code>libs/tenants</code>.</strong> The structure v0.6 places per-tenant settings and branding there (the stories said <code>tenant-settings</code>, <code>policy</code> and <code>audit</code>); see section 3.3.</li>
+<li><strong>Assume, never block.</strong> Counts of question types, the approved answers with a video, the tenant limit and the logo file are reached through ports with stand-ins (section 8). The template load and the history view have no operation yet (TBD-Future).</li>
+<li><strong>Admin screens are phase 2.</strong> Front-end slices carry the mark (phase 2); back-end slices are phase 1.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/tenants</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty)</td>
+<td>Keep, extend</td>
+<td>Home of the settings models, repositories, services, policies and ports of this epic</td>
+</tr>
+<tr>
+<td>backend/apps/admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code> empty; folders with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>New <code>controllers/settings/</code>, files in <code>dtos/settings/</code> and <code>transformer/</code></td>
+</tr>
+<tr>
+<td>backend/apps/control-panel</td>
+<td><code>main.ts</code>, <code>module.ts</code>; <code>LoadContentCommand</code> comes from LLD-EPIC-CNT-01</td>
+<td>Keep, extend</td>
+<td>One new class <code>services/settings-template-part.service.ts</code> that plugs into the content loader of CNT-01 (no second command)</td>
+</tr>
+<tr>
+<td>backend/config</td>
+<td>Only <code>.gitkeep</code> (the platform epic adds files)</td>
+<td>Extend</td>
+<td>New <code>programme-defaults.ts</code> (platform defaults of the programme settings, rule B12)</td>
+</tr>
+<tr>
+<td>backend/resources</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td><code>avatar-standard-messages.json</code> (the fourteen standard wordings, English and Hindi)</td>
+</tr>
+<tr>
+<td>backend/migrations</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Five migrations (section 5)</td>
+</tr>
+<tr>
+<td>backend/tests/api, rbac, tenancy, e2e</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Entries for this epic's routes and tables; one rule journey</td>
+</tr>
+<tr>
+<td>frontend/src/features/tenant-settings</td>
+<td><code>components</code> folder only (empty)</td>
+<td>Keep, extend</td>
+<td>Both console pages; add <code>hooks services schemas types constants</code> and <code>index.ts</code> (the anatomy of rule F6)</td>
+</tr>
+<tr>
+<td>frontend/src/constants/addressMap.ts</td>
+<td>Exists</td>
+<td>Extend</td>
+<td>Two lines: <code>/settings/branding</code>, <code>/settings/programme</code> (rule F18)</td>
+</tr>
+<tr>
+<td>frontend/src/app</td>
+<td>Only the generator root page and layout</td>
+<td>Extend</td>
+<td>Two route files under <code>(console)/settings/</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p><strong>Domain</strong> (this epic): the setting values, their rules (colour contrast, certificate placeholders, programme limits, message wording), the version store and the template load. <strong>Platform</strong> (reused): guards, tenant filter, validation, audit, idempotency, transaction, file checks, output encoding. <code>SettingsSaveService</code> and <code>TenantSettingsReader</code> are domain classes written once here and used by the other epics; they are listed in section 3.5.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes and libraries in their hints. Where this LLD uses another name or folder, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class or folder in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libs/tenant-settings (BrandingService, ProgrammeSettingsService, AvatarMessageService)</td>
+<td>libs/tenants</td>
+<td>The structure v0.6 has no <code>tenant-settings</code> library; per-tenant settings and branding belong to <code>tenants</code> (the front-end feature is <code>tenant-settings</code>)</td>
+</tr>
+<tr>
+<td>SettingsVersionStore (libs/audit)</td>
+<td>SettingsVersionRepository and SettingsSaveService in libs/tenants</td>
+<td><code>audit</code> is a technical library below <code>tenants</code>; the version table is a domain table of settings. The audit entry itself is written by the platform <code>AuditWriter</code></td>
+</tr>
+<tr>
+<td>ContrastPolicy (libs/policy)</td>
+<td>ContrastPolicy in <code>libs/tenants/src/policies/</code></td>
+<td>There is no <code>policy</code> library</td>
+</tr>
+<tr>
+<td>AssistantSettingsService (libs/settings, stories of EPIC-CNT-03)</td>
+<td>AssistantSettingsService in <code>libs/tenants</code></td>
+<td>The contract API-SET-05 and 06 is owned here (decision 28 Dec 2026); the class is written once, here (point P-3)</td>
+</tr>
+<tr>
+<td>US-TEN01-006 'no new class'</td>
+<td>Assistant-settings classes of slice 6 and the rule journey</td>
+<td>A contract owner also owns its controller and service</td>
+</tr>
+<tr>
+<td>BrandingPage, ProgrammeSettingsPage (features/tenant-admin)</td>
+<td>Same names in <code>features/tenant-settings</code></td>
+<td>The structure names the feature <code>tenant-settings</code></td>
+</tr>
+<tr>
+<td>SettingsTemplateLoader (libs/tenant-settings)</td>
+<td>SettingsTemplatePartLoader in <code>apps/control-panel/src/services/</code> (a TemplatePartLoader of LLD-EPIC-CNT-01) and SettingsTemplateRowPolicy in <code>libs/tenants</code></td>
+<td>One load for settings, branding and content: the content loader of CNT-01 runs every part in one transaction. A lib cannot import the content interface (layer rule B3), so the part sits in the app</td>
+</tr>
+<tr>
+<td>Template load operation (assumed)</td>
+<td>The command <code>LoadContentCommand</code> of LLD-EPIC-CNT-01</td>
+<td>No operation exists in the contract (TBD-TEN01-04); the control panel is the structure's tool for loads</td>
+</tr>
+<tr>
+<td>TenantSettingsPort (customer epic port, LLD-EPIC-CUS-01)</td>
+<td>TenantSettingsReader implements <code>lookFor</code>, <code>sessionTimes</code>, <code>retentionDays</code></td>
+<td>The customer epic wrote the port; this epic gives the implementation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-platform-classes-this-epic-reuses-not-redesigned">3.4 Platform classes this epic reuses (not redesigned)</h3>
+<p>All of these are built by EPIC-PLT-01 (LLD-EPIC-PLT-01, section 3 register). Names and methods are those of the register.</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Method used</th>
+<th>Used by (this LLD)</th>
+<th>Purpose here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RouteGuard</td>
+<td>canActivate</td>
+<td>BrandingController, ProgrammeSettingsController, AvatarMessageController, AssistantSettingsController</td>
+<td>Role check on every settings operation</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>forRoute</td>
+<td>The four controllers</td>
+<td>Permission name on each route</td>
+</tr>
+<tr>
+<td>PermissionResolver</td>
+<td>resolve</td>
+<td>ProgrammeSettingsService.save</td>
+<td>Current role read on every save; a role changed to one that cannot edit is refused on the next save</td>
+</tr>
+<tr>
+<td>PermissionResolver</td>
+<td>has</td>
+<td>AvatarMessageService.save</td>
+<td>The Content Owner may edit wording only</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>requireTenant</td>
+<td>BrandingService, ProgrammeSettingsService, AvatarMessageService, AssistantSettingsService, SettingsSaveService, TenantSettingsReader</td>
+<td>Tenant always from the signed token</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>forTenant</td>
+<td>All repositories of this epic</td>
+<td>Tenant filter on every read</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td>apply</td>
+<td>The six migrations</td>
+<td>Row-level policy on each new table</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>transform</td>
+<td>BrandingDto, ProgrammeSettingsDto, AvatarMessagesDto, AssistantSettingsDto</td>
+<td>Types, lengths, formats and ranges; unknown fields refused</td>
+</tr>
+<tr>
+<td>ValidationFailedException</td>
+<td>(422</td>
+<td>ProgrammeSettingsPolicy, ContrastPolicy, AvatarMessagePolicy</td>
+<td>422 with every wrong field named; nothing saved</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td>map</td>
+<td>BrandingTransformer, ProgrammeSettingsTransformer, AvatarMessageTransformer, AssistantSettingsTransformer</td>
+<td>Only the contract fields leave the server</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td>intercept</td>
+<td>The four controllers (every save route)</td>
+<td>A repeated key returns the first answer</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>run</td>
+<td>SettingsSaveService.save, SettingsTemplatePartLoader.load (joins the one transaction opened by ContentImportLoader.load)</td>
+<td>Version row, audit entry and active values in one transaction</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>afterCommit</td>
+<td>SettingsSaveService.save</td>
+<td>Drops the cached copy of the settings after commit</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>record</td>
+<td>SettingsSaveService.save</td>
+<td>Who, which fields, old and new values, when</td>
+</tr>
+<tr>
+<td>CachePort</td>
+<td>get</td>
+<td>TenantSettingsReader</td>
+<td>Cached read of the active values</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td>mask</td>
+<td>SettingsChangeDiff.diff</td>
+<td>No customer personal data or secret in an audit entry or log</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td>log</td>
+<td>SettingsSaveService, SettingsTemplatePartLoader</td>
+<td>The only logger used</td>
+</tr>
+<tr>
+<td>FileChecker</td>
+<td>check</td>
+<td>LogoFileGuard.assertOwnChecked</td>
+<td>Type by content, size and name of the logo (checked again at save)</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td>parse</td>
+<td>SettingsTemplateRowPolicy.checkRows (rows are read as plain data by ContentTemplatePort.read of LLD-EPIC-CNT-01)</td>
+<td>No code or object type comes from the template</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td>get</td>
+<td>LogoFileGuard</td>
+<td>Reads the stored logo for the check</td>
+</tr>
+<tr>
+<td>DownloadPermissionGuard</td>
+<td>canActivate</td>
+<td>BrandingPreview (through the logo address of API-FIL-03)</td>
+<td>Short-lived file address of the own tenant only</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td>render</td>
+<td>BrandingPreview, MessagesSection, BrandingForm</td>
+<td>Names, wording and messages shown as text</td>
+</tr>
+<tr>
+<td>AccessDeniedException</td>
+<td>(403 standard error)</td>
+<td>SettingsSaveService (record outside the tenant)</td>
+<td>Record-level refusal answered as not found</td>
+</tr>
+<tr>
+<td>ActionFailedException</td>
+<td>(standard error)</td>
+<td>SettingsSaveService.save</td>
+<td>Standard error after rollback; no field changed</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td>catch</td>
+<td>VersionConflictException (409) in all four controllers</td>
+<td>Standard error body</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>emit</td>
+<td>SettingsSaveService.save</td>
+<td>Counts a refused version conflict or cross-tenant attempt</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td>assertGuardedOrPublic</td>
+<td>SettingsRouteEntries</td>
+<td>Every settings route is on the guarded list</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td>forEachRestrictedAction</td>
+<td>SettingsRbacEntries</td>
+<td>Direct call of each action by every other role</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>crossTenantRead</td>
+<td>SettingsProbeEntries</td>
+<td>Tenant A reads and saves the settings of tenant B: nothing happens</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-classes-of-this-epic-that-other-epics-call-epic-register">3.5 Classes of this epic that other epics call (epic register)</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Action</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SettingsSaveService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>save</td>
+<td>Area services call save(area, values, expectedVersion, apply): checks the version, writes the version row and the audit entry, switches the active values, all in one transaction.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-001-BE-06</td>
+</tr>
+<tr>
+<td>TenantSettingsReader</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>read, branding, programme, messages, assistant, hasSaved, lookFor, sessionTimes, retentionDays</td>
+<td>The one reader of tenant settings (rule T4). Implements <code>TenantSettingsPort</code> of LLD-EPIC-CUS-01 (<code>lookFor</code>, <code>sessionTimes</code>, <code>retentionDays</code>); <code>read(area)</code> is used by the assessment settings reader (LLD-EPIC-CUS-06) and by the limits epic; the conversation adapter and the readiness check use <code>assistant</code> and <code>hasSaved</code>. Cached, never from a request. <span class="blue"><code>retentionDays</code> has no field in the contract: it returns the platform default until a setting exists (point P-10).</span></td>
+<td>epic-specific</td>
+<td>ST-TEN01-001-BE-07</td>
+</tr>
+<tr>
+<td>LogoFilePort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>assertOwnedAccepted, shortAddress</td>
+<td>Bound in the admin-api module to <code>StoredFileLinkChecker.assertOwnedAccepted</code> and <code>FileAddressService.forStaff</code> of LLD-EPIC-CNT-01: the logo must belong to the tenant, be accepted and have the purpose tenant-logo; the address is short-lived and bound to the tenant.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-002-BE-04</td>
+</tr>
+<tr>
+<td>ContrastPolicy</td>
+<td><code>backend/libs/tenants/src/policies/</code></td>
+<td>ratio, assertReadable</td>
+<td>The programme and certificate pages call ratio(colour) to show the measured contrast.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-002-BE-06</td>
+</tr>
+<tr>
+<td>CertificateWordingPolicy</td>
+<td><code>backend/libs/tenants/src/policies/</code></td>
+<td>assertPlaceholders</td>
+<td>The certificate maker (EPIC-CUS-07) takes the wording and fills only {name}, {programme} and {tenant}; text is output-encoded.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-002-BE-07</td>
+</tr>
+<tr>
+<td>ContentReadinessPort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>countsPerType, translationStatus</td>
+<td>Implemented by the content library: question counts per quiz type and the translation status per language.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-003-BE-05</td>
+</tr>
+<tr>
+<td>StandardAvatarMessages</td>
+<td><code>backend/resources/</code></td>
+<td>standardFor, keys</td>
+<td>The standard wording of the fourteen messages in English and Hindi; the conversation adapter reads a tenant message through TenantSettingsReader.messages, which falls back to it.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-004-BE-01</td>
+</tr>
+<tr>
+<td>SettingsTemplatePartLoader</td>
+<td><code>backend/apps/control-panel/src/services/</code></td>
+<td>part, load</td>
+<td>Registered with <code>ContentImportLoader</code> (LLD-EPIC-CNT-01) by the control-panel module, so one load covers settings, branding, messages and content.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-005-BE-02</td>
+</tr>
+<tr>
+<td>ApprovedAnswerReaderPort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>withVideo</td>
+<td>Implemented by the assistant knowledge library: which of these answer ids are approved and have a video.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-006-BE-04</td>
+</tr>
+<tr>
+<td>AssistantSettingsService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>read, save</td>
+<td>The assistant settings page of EPIC-CNT-03 (TEN-31) calls API-SET-05 and 06 through this class; the conversation adapter reads the switch through TenantSettingsReader.assistant.</td>
+<td>epic-specific</td>
+<td>ST-TEN01-006-BE-06</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-classes-this-epic-cites-from-other-epics">3.6 Classes this epic cites from other epics</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner epic LLD</th>
+<th>Status</th>
+<th>Stand-in until it exists</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StoredFileLinkChecker.assertOwnedAccepted and FileAddressService.forStaff (implement LogoFilePort); LLD-EPIC-CNT-01 names the binding <code>LogoFileAdapter</code> (readOwn, shortAddress; ST-CNT01-005-BE-07), whose method <code>readOwn</code> differs from <code>assertOwnedAccepted</code> (conflict listed in the alignment report)</td>
+<td>LLD-EPIC-CNT-01 (written)</td>
+<td>Built there; purpose <code>tenant-logo</code> must be added to FilePurposePolicy (point P-11)</td>
+<td>InMemoryLogoFile</td>
+<td>LogoFileGuard, BrandingService</td>
+</tr>
+<tr>
+<td>StageService (list, create, move, remove), StageNotEmptyException</td>
+<td>LLD-EPIC-CNT-01 (written)</td>
+<td>Built</td>
+<td>Tests call it directly</td>
+<td>TenantSettingsRulesJourney</td>
+</tr>
+<tr>
+<td>ContentImportLoader.load, TemplatePartLoader (interface), ContentTemplatePort.read, ContentTemplateChecker.check, LoadContentCommand</td>
+<td>LLD-EPIC-CNT-01 (written)</td>
+<td>Built</td>
+<td>Test calls the part loader directly</td>
+<td>SettingsTemplatePartLoader</td>
+</tr>
+<tr>
+<td>TenantSettingsPort (lookFor, sessionTimes, retentionDays), TenantProvider, CustomerShell</td>
+<td>LLD-EPIC-CUS-01 (written)</td>
+<td>Port and provider written there; this epic implements the port</td>
+<td>InMemoryTenantSettings (CUS-01)</td>
+<td>TenantSettingsReader</td>
+</tr>
+<tr>
+<td>TenantLimitService.read (limits, switches, voice length)</td>
+<td>LLD-EPIC-TNT-02 (written)</td>
+<td>Built (same library <code>tenants</code>)</td>
+<td>Test seeds the limit</td>
+<td>AssistantSettingsService</td>
+</tr>
+<tr>
+<td>ContentReadinessPort (defined here; implemented by the question bank of EPIC-CNT-02)</td>
+<td>LLD-EPIC-CNT-02 (written): <code>QuestionReadinessSource.countPublished</code>, ST-CNT02-003-BE-08, gives the question counts; the class that merges the sources and implements this port is not named there (point P-8 of that LLD; conflict listed in the alignment report)</td>
+<td>Confirmed (question counts per type); translation status not given by CNT-02</td>
+<td>InMemoryContentReadiness</td>
+<td>ProgrammeSettingsService</td>
+</tr>
+<tr>
+<td>ApprovedAnswerReaderPort (defined here; implemented by EPIC-CNT-03)</td>
+<td>LLD-EPIC-CNT-03 (written): <code>ApprovedAnswerReaderAdapter.withVideo</code>, ST-CNT03-002-BE-03</td>
+<td>Confirmed (answers that have a video)</td>
+<td>InMemoryApprovedAnswerReader</td>
+<td>AssistantSettingsService</td>
+</tr>
+<tr>
+<td>TenantResolverPort, TenantMinimumSetReaderPort</td>
+<td>LLD-EPIC-PLT-02 (written)</td>
+<td>Built</td>
+<td>-</td>
+<td>TenantSettingsReader.hasSaved is the read side the implementation of TenantMinimumSetReaderPort uses</td>
+</tr>
+<tr>
+<td>ConsoleShell, SideMenu, TopBar</td>
+<td>No epic LLD owns them (open point P-2 of LLD-EPIC-STF-01)</td>
+<td>TBD-Future (no owner LLD); planned in structure v0.6</td>
+<td>Local minimal versions until an owner is named</td>
+<td>Both pages</td>
+</tr>
+<tr>
+<td>ConfirmDialog, StateMessage</td>
+<td>LLD-EPIC-CUS-02, ST-CUS02-007-FE-04 and ST-CUS02-010-FE-02 (<code>components/shared</code>)</td>
+<td>Written</td>
+<td>Local minimal versions in tests</td>
+<td>Both pages</td>
+</tr>
+<tr>
+<td>Upload calls for the logo (API-FIL-01 and 02): the front-end file service</td>
+<td>LLD-EPIC-CNT-01 (written; front-end class to confirm)</td>
+<td>Confirmed</td>
+<td>none (logo field disabled in tests)</td>
+<td>LogoUploader</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps&quot;]
+    ADM[&quot;admin-api: BrandingController, ProgrammeSettingsController, AvatarMessageController, AssistantSettingsController, DTOs, transformers&quot;]
+    CP[&quot;control-panel: SettingsTemplatePartLoader (a part of the content load of CNT-01)&quot;]
+  end
+  subgraph CORE[&quot;core and security (platform, reused)&quot;]
+    GRD[&quot;RouteGuard, StrictValidationPipe, IdempotencyInterceptor, StandardErrorFilter&quot;]
+  end
+  subgraph DOM[&quot;domain: libs/tenants&quot;]
+    SAVE[&quot;SettingsSaveService, SettingsChangeDiff, TenantSettingsReader&quot;]
+    AREA[&quot;BrandingService, ProgrammeSettingsService, AvatarMessageService, AssistantSettingsService&quot;]
+    POL[&quot;ContrastPolicy, CertificateWordingPolicy, ProgrammeSettingsPolicy, AvatarMessagePolicy, SettingsTemplateRowPolicy, LogoFileGuard&quot;]
+    REP[&quot;SettingsVersionRepository, BrandingRepository, ProgrammeSettingsRepository, AvatarMessageRepository, AssistantSettingsRepository&quot;]
+    PRT[&quot;LogoFilePort, ContentReadinessPort, ApprovedAnswerReaderPort&quot;]
+  end
+  subgraph TECH[&quot;technical (platform, reused)&quot;]
+    TCH[&quot;database: TenantContext, BaseModel, TransactionHelper; audit: AuditWriter; infrastructure: CachePort, FileChecker, FileStore&quot;]
+  end
+  subgraph BASE[&quot;base: libs/common&quot;]
+    CMN[&quot;LogMasker, BaseException&quot;]
+  end
+  APPS --&gt; CORE --&gt; DOM --&gt; TECH --&gt; BASE
+  CP --&gt; DOM
+  DOM --&gt; BASE
+</pre>
+<p>An arrow means "may import". <code>tenants</code> imports no other domain library except <code>TenantLimitService</code> of its own library; content, answers and files are reached through ports.</p>
+<h3 id="42-life-of-a-setting-versions-not-a-status">4.2 Life of a setting (versions, not a status)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; V1: first load or first save
+  V1 --&gt; V2: SettingsSaveService.save with version 1
+  V2 --&gt; V3: save with version 2
+  V2 --&gt; V2: save with an older version is refused (VersionConflictException)
+</pre>
+<p>Each save makes a new row in <code>settings_version</code>; the active values point to the latest. Rows are never changed or removed. A history view is TBD-TEN01-01.</p>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p><code>frontend/src/app/(console)/settings/branding/page.tsx</code> and <code>.../programme/page.tsx</code> (routes only), <code>frontend/src/features/tenant-settings/</code> (<code>components/</code> one folder per component, <code>hooks/</code>, <code>services/</code>, <code>schemas/</code>, <code>types/</code>, <code>utils/</code>, <code>constants/</code>, <code>index.ts</code>), <code>frontend/src/constants/addressMap.ts</code> (two lines). Server values are kept by TanStack Query only; the page keeps the draft in the form, not in the global store (rules F8, F9).</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every table has <code>tenant_id</code> (rule T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code>.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>settings_version</td>
+<td>tenants</td>
+<td>id, tenant_id, area (branding, programme, messages, assistant), version number, values (JSON), changed fields, saved by, saved at</td>
+<td>Append only: no update, no delete; unique (tenant_id, area, version number)</td>
+<td>33-06, 33-07, 34-05 to 34-08, X-02</td>
+</tr>
+<tr>
+<td>branding</td>
+<td>tenants</td>
+<td>tenant_id (unique), tenant name, programme name, logo file id, primary colour, certificate title and wording (English; Hindi {blue}TBD-TEN01-02</span>), welcome text (en, hi), language first, customers may switch, version</td>
+<td>Active values; plain text only</td>
+<td>33-01 to 33-05</td>
+</tr>
+<tr>
+<td>programme_settings</td>
+<td>tenants</td>
+<td>tenant_id (unique), pass mark, quiz length, show right answer, idle and notice seconds, languages, modules, unlock order, certificate on, quiz types and counts, suggested shown, voice seconds, input limits, version</td>
+<td>Defaults from <code>config/programme-defaults.ts</code>; ranges checked by <code>ProgrammeSettingsPolicy</code></td>
+<td>34-01 to 34-03, 34-09</td>
+</tr>
+<tr>
+<td>avatar_message</td>
+<td>tenants</td>
+<td>id, tenant_id, key (14), language, text, standard flag, version</td>
+<td>Unique (tenant_id, key, language); never sent to the language model</td>
+<td>34-04</td>
+</tr>
+<tr>
+<td>assistant_settings</td>
+<td>tenants</td>
+<td>tenant_id (unique), name, picture file id, label approved, label model, fallback on, monthly limit, suggested questions (answer id, order), version</td>
+<td>Monthly limit not above the limit of <code>tenant_limit</code> (TNT-02)</td>
+<td>none of its own</td>
+</tr>
+</tbody>
+</table>
+<p>{/blue}</p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>settings_version (current); active values of the area</td>
+<td>settings_version, active values of the area, audit entry</td>
+</tr>
+<tr>
+<td>002</td>
+<td>branding; logo file reference (through LogoFilePort)</td>
+<td>branding (through slice 1), settings_version, audit entry</td>
+</tr>
+<tr>
+<td>003</td>
+<td>programme_settings; question counts and translation status (through ContentReadinessPort)</td>
+<td>programme_settings (through slice 1), settings_version, audit entry</td>
+</tr>
+<tr>
+<td>004</td>
+<td>avatar_message; standard wording (resource file)</td>
+<td>avatar_message (through slice 1), settings_version, audit entry</td>
+</tr>
+<tr>
+<td>005</td>
+<td>template rows read by the content loader of CNT-01</td>
+<td>branding, programme_settings, avatar_message (through SettingsSaveService), settings_version, audit entry; content rows by the other parts of the load</td>
+</tr>
+<tr>
+<td>006</td>
+<td>assistant_settings; approved answers with a video; tenant limit; stages (test only)</td>
+<td>assistant_settings (through slice 1), settings_version, audit entry</td>
+</tr>
+<tr>
+<td>007, 008</td>
+<td>none (front end; reads and writes only through API-SET-01 to API-SET-04, API-SET-07, API-SET-08 and API-FIL-01 to 03)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>8 slices: 6 back-end or integration slices (phase 1) and 2 front-end slices <strong>(phase 2)</strong>. 84 files (sub-tasks), 84 classes. Sub-task kinds: <strong>BE</strong> back-end code (52), <strong>FE</strong> front-end code (28), <strong>IN</strong> integration, test, pipeline and document items (4). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. A repository is one folder (<code>contract.ts</code>, <code>database.ts</code>, <code>index.ts</code>) with one ID. Each class is planned within 250 lines and each method within 30 lines. Platform classes named in the steps tables belong to LLD-EPIC-PLT-01.</p>
+<h3 id="slice-1-one-audited-versioned-save-for-every-settings-area-us-ten01-001-phase-1">Slice 1: One audited, versioned save for every settings area (US-TEN01-001) (phase 1)</h3>
+<p>Story: Platform keeps every settings save for one tenant, audited and versioned (phase 1). Size: Medium. Criteria served: 33-06, 33-07, 34-05, 34-06, 34-07, 34-08, X-02 (AC-SEC-TEN01-nn).</p>
+<p>This story owns no contract: <code>SettingsSaveService</code> is used by API-SET-02, 04, 06 and 08, which are owned by stories 002, 003, 006 and 004. The version field is a suggestion: the draft contract has none (point P-1).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-001-BE-01</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_settings_version.ts</code></td>
+<td>CreateSettingsVersionMigration: up, down</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-BE-02</td>
+<td><code>backend/libs/tenants/src/models/settings-version.model.ts</code></td>
+<td>SettingsVersionModel: (table model)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-BE-03</td>
+<td><code>backend/libs/tenants/src/enums/settings-area.enum.ts</code></td>
+<td>SettingsArea: (enum: branding, programme, messages, assistant)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-BE-04</td>
+<td><code>backend/libs/tenants/src/repositories/settings-version/</code></td>
+<td>SettingsVersionRepository: current, append, history</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-BE-05</td>
+<td><code>backend/libs/tenants/src/services/settings-change-diff.service.ts</code></td>
+<td>SettingsChangeDiff: diff</td>
+<td>X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-BE-06</td>
+<td><code>backend/libs/tenants/src/services/settings-save.service.ts</code></td>
+<td>SettingsSaveService: save</td>
+<td>33-06, 33-07, 34-05, 34-06, 34-07, 34-08</td>
+<td>API-SET-02, 04, 06, 08 (shared)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-BE-07</td>
+<td><code>backend/libs/tenants/src/services/tenant-settings-reader.service.ts</code></td>
+<td>TenantSettingsReader: read, branding, programme, messages, assistant, hasSaved, lookFor, sessionTimes, retentionDays</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-IN-01</td>
+<td><code>backend/tests/rbac/settings-rbac-entries.ts</code></td>
+<td>SettingsRbacEntries: register</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-IN-02</td>
+<td><code>backend/tests/tenancy/settings-probe-entries.ts</code></td>
+<td>SettingsProbeEntries: register</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-001-IN-03</td>
+<td><code>backend/tests/api/settings-route-entries.ts</code></td>
+<td>SettingsRouteEntries: register</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SettingsSaveService.save</td>
+<td>1 Read the tenant (<code>TenantContext.requireTenant</code>) and the user from the token. 2 Open one transaction (<code>TransactionHelper.run</code>). 3 Read the current version of the area with a row lock (<code>SettingsVersionRepository.current</code>). 4 <strong>If the version sent is older than the current one, refuse with <code>VersionConflictException</code> (409) and write nothing; count it (<code>SecurityEventEmitter.emit</code>).</strong> 5 If the values equal the current ones, return the current answer and <strong>write no audit entry</strong> (a repeated save changes nothing). 6 Compute the changed fields with old and new values (<code>SettingsChangeDiff.diff</code>). 7 Append the version row (<code>SettingsVersionRepository.append</code>), run the area's <code>apply</code> callback to switch the active values, <strong>write one audit entry with who, which fields, old and new values, when</strong> (<code>AuditWriter.record</code>). 8 <strong>On any failure undo every step and return the standard error</strong> (<code>ActionFailedException</code>; no field is changed). 9 After commit drop the cached copy (<code>TransactionHelper.afterCommit</code>, <code>TenantSettingsReader</code>). 10 Return the saved values, the new version and the time</td>
+<td>TenantContext.requireTenant, TransactionHelper.run, SettingsVersionRepository.current, SettingsChangeDiff.diff, AuditWriter.record, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>SettingsChangeDiff.diff</td>
+<td>Compare old and new values field by field; <strong>a field on the sensitive list is masked and no customer personal data or secret is placed in the entry</strong> (<code>LogMasker.mask</code>, <code>SensitiveFieldList</code>)</td>
+<td>LogMasker.mask</td>
+</tr>
+<tr>
+<td>SettingsVersionRepository</td>
+<td>Insert only: there is no update and no delete method, so <strong>earlier values are kept and cannot be edited</strong>; <code>history</code> is the read side for the later history view (TBD-TEN01-01)</td>
+<td>BaseModel.forTenant</td>
+</tr>
+<tr>
+<td>Controllers of slices 2, 3, 4 and 6</td>
+<td>Every save route carries <code>IdempotencyInterceptor</code> so that <strong>the same save sent twice gives the same result</strong> (one audit entry per real change)</td>
+<td>IdempotencyInterceptor.intercept</td>
+</tr>
+<tr>
+<td>TenantSettingsReader.branding / programme / messages / assistant</td>
+<td>Read the tenant from the context; read the cached copy (<code>CachePort.get</code>), on a miss read the active row through the area repository and cache it; a new value is read at the next session or screen load</td>
+<td>CachePort.get, TenantContext.requireTenant</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of a settings save:</p>
+<pre class="mermaid">sequenceDiagram
+  participant A as Administrator page
+  participant C as Area controller
+  participant I as IdempotencyInterceptor
+  participant V as Area service
+  participant S as SettingsSaveService
+  participant T as TransactionHelper
+  participant R as SettingsVersionRepository
+  participant U as AuditWriter
+  A-&gt;&gt;C: PUT settings with Idempotency-Key and version
+  C-&gt;&gt;I: first time for this key
+  I-&gt;&gt;V: save(values, version)
+  V-&gt;&gt;V: validate every field (nothing saved if one is wrong)
+  V-&gt;&gt;S: save(area, values, version, apply)
+  S-&gt;&gt;T: run(fn)
+  T-&gt;&gt;R: current (row lock)
+  alt version is older
+    R--&gt;&gt;S: VersionConflictException
+    S--&gt;&gt;A: 409 conflict
+  else same version
+    T-&gt;&gt;R: append version row
+    T-&gt;&gt;V: apply (switch active values)
+    T-&gt;&gt;U: record (same transaction)
+    T--&gt;&gt;S: commit, then drop cached copy
+    S--&gt;&gt;A: 200 saved values, new version
+  end
+</pre>
+<h3 id="slice-2-branding-of-a-tenant-us-ten01-002-phase-1">Slice 2: Branding of a tenant (US-TEN01-002) (phase 1)</h3>
+<p>Story: Platform reads and saves the branding of a tenant (phase 1). Size: High. Criteria served: 33-01, 33-02, 33-03, 33-04, 33-05 (AC-SEC-TEN01-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-002-BE-01</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_branding.ts</code></td>
+<td>CreateBrandingMigration: up, down</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-02</td>
+<td><code>backend/libs/tenants/src/models/branding.model.ts</code></td>
+<td>BrandingModel: (table model)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-03</td>
+<td><code>backend/libs/tenants/src/repositories/branding/</code></td>
+<td>BrandingRepository: read, replace</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-04</td>
+<td><code>backend/libs/tenants/src/ports/logo-file.port.ts</code></td>
+<td>LogoFilePort: assertOwnedAccepted, shortAddress</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-05</td>
+<td><code>backend/libs/tenants/src/ports/in-memory-logo-file.fakes.ts</code></td>
+<td>InMemoryLogoFile: assertOwnedAccepted, shortAddress, seed</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-06</td>
+<td><code>backend/libs/tenants/src/policies/contrast.policy.ts</code></td>
+<td>ContrastPolicy: ratio, assertReadable</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-07</td>
+<td><code>backend/libs/tenants/src/policies/certificate-wording.policy.ts</code></td>
+<td>CertificateWordingPolicy: assertPlaceholders</td>
+<td>33-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-08</td>
+<td><code>backend/libs/tenants/src/policies/logo-file.guard.ts</code></td>
+<td>LogoFileGuard: assertOwnChecked</td>
+<td>33-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-09</td>
+<td><code>backend/libs/tenants/src/services/branding.service.ts</code></td>
+<td>BrandingService: read, save</td>
+<td>33-02</td>
+<td>API-SET-01, API-SET-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-10</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/branding.dto.ts</code></td>
+<td>BrandingDto: schema</td>
+<td>33-03</td>
+<td>API-SET-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-11</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/branding-response.dto.ts</code></td>
+<td>BrandingResponseDto: (response shape)</td>
+<td>-</td>
+<td>API-SET-01, API-SET-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-12</td>
+<td><code>backend/apps/admin-api/src/transformer/branding.transformer.ts</code></td>
+<td>BrandingTransformer: toBranding</td>
+<td>-</td>
+<td>API-SET-01, API-SET-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-002-BE-13</td>
+<td><code>backend/apps/admin-api/src/controllers/settings/branding.controller.ts</code></td>
+<td>BrandingController: read, save</td>
+<td>33-01</td>
+<td>API-SET-01, API-SET-02</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BrandingController.save</td>
+<td><strong>Role check</strong> (Tenant Administrator, or the role allowed to edit branding) by <code>RouteGuard</code>; tenant from the token (<strong>a tenant id sent is ignored</strong>); validate the body (<code>StrictValidationPipe</code>); one call to <code>BrandingService.save</code></td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, StrictValidationPipe.transform, BrandingService.save</td>
+</tr>
+<tr>
+<td>BrandingService.read</td>
+<td>Read the tenant from the context; read the branding row (tenant filter); add the logo's short address (<code>LogoFilePort.shortAddress</code>) and the contrast ratio (<code>ContrastPolicy.ratio</code>); return with the version</td>
+<td>TenantContext.requireTenant, BrandingRepository.read, LogoFilePort.shortAddress, ContrastPolicy.ratio</td>
+</tr>
+<tr>
+<td>BrandingService.save</td>
+<td>1 Validate every field (<strong>names and wording are plain text within their limits; a wrong type, length or format is refused with a field error</strong>). 2 <strong>Refuse a colour whose contrast with white text is below 4.5 to 1</strong> (<code>ContrastPolicy.assertReadable</code>; two steps: format, then contrast). 3 Check the placeholders of the certificate wording (<code>CertificateWordingPolicy.assertPlaceholders</code>). 4 If a logo id is sent, <strong>check it belongs to the tenant and passed the file checks</strong> (<code>LogoFileGuard.assertOwnChecked</code>; null removes the logo). 5 Hand the values to <code>SettingsSaveService.save</code> with <code>BrandingRepository.replace</code> as the apply step. 6 Return the saved values</td>
+<td>ContrastPolicy.assertReadable, CertificateWordingPolicy.assertPlaceholders, LogoFileGuard.assertOwnChecked, SettingsSaveService.save</td>
+</tr>
+<tr>
+<td>LogoFileGuard.assertOwnChecked</td>
+<td>Call <code>LogoFilePort.assertOwnedAccepted</code> (the file belongs to the tenant, is accepted and has the purpose tenant-logo); <strong>check the type by content, the size and the name again</strong> (<code>FileChecker.check</code>, <code>FileStore.get</code>); a logo of another tenant, a wrong type, too large, an unsafe name or a damaged file is refused and not linked</td>
+<td>LogoFilePort.assertOwnedAccepted, FileChecker.check, FileStore.get</td>
+</tr>
+<tr>
+<td>CertificateWordingPolicy.assertPlaceholders</td>
+<td>Allow only the placeholders <code>{name}</code>, <code>{programme}</code>, <code>{tenant}</code>; <strong>markup or script is stored as plain text and shown as text</strong> by the customer pages, the preview and the certificate (<code>OutputEncoder.render</code> on every screen)</td>
+<td>OutputEncoder.render</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-programme-settings-of-a-tenant-us-ten01-003-phase-1">Slice 3: Programme settings of a tenant (US-TEN01-003) (phase 1)</h3>
+<p>Story: Platform reads and saves the programme settings of a tenant (phase 1). Size: High. Criteria served: 34-01, 34-02, 34-03, 34-09 (AC-SEC-TEN01-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-003-BE-01</td>
+<td><code>backend/config/programme-defaults.ts</code></td>
+<td>ProgrammeDefaults: values</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-02</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_programme_settings.ts</code></td>
+<td>CreateProgrammeSettingsMigration: up, down</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-03</td>
+<td><code>backend/libs/tenants/src/models/programme-settings.model.ts</code></td>
+<td>ProgrammeSettingsModel: (table model)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-04</td>
+<td><code>backend/libs/tenants/src/repositories/programme-settings/</code></td>
+<td>ProgrammeSettingsRepository: read, replace</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-05</td>
+<td><code>backend/libs/tenants/src/ports/content-readiness.port.ts</code></td>
+<td>ContentReadinessPort: countsPerType, translationStatus</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-06</td>
+<td><code>backend/libs/tenants/src/ports/in-memory-content-readiness.fakes.ts</code></td>
+<td>InMemoryContentReadiness: countsPerType, translationStatus, seed</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-07</td>
+<td><code>backend/libs/tenants/src/policies/programme-settings.policy.ts</code></td>
+<td>ProgrammeSettingsPolicy: assertValid</td>
+<td>34-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-08</td>
+<td><code>backend/libs/tenants/src/services/programme-settings.service.ts</code></td>
+<td>ProgrammeSettingsService: read, save</td>
+<td>34-02, 34-09</td>
+<td>API-SET-03, API-SET-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-09</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/programme-settings.dto.ts</code></td>
+<td>ProgrammeSettingsDto: schema</td>
+<td>34-03</td>
+<td>API-SET-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-10</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/programme-settings-response.dto.ts</code></td>
+<td>ProgrammeSettingsResponseDto: (response shape)</td>
+<td>-</td>
+<td>API-SET-03, API-SET-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-11</td>
+<td><code>backend/apps/admin-api/src/transformer/programme-settings.transformer.ts</code></td>
+<td>ProgrammeSettingsTransformer: toSettings</td>
+<td>-</td>
+<td>API-SET-03, API-SET-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-003-BE-12</td>
+<td><code>backend/apps/admin-api/src/controllers/settings/programme-settings.controller.ts</code></td>
+<td>ProgrammeSettingsController: read, save</td>
+<td>34-01</td>
+<td>API-SET-03, API-SET-04</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProgrammeSettingsController.save</td>
+<td><strong>Role check</strong> (Tenant Administrator or the role allowed to edit settings); tenant from the token (<strong>a tenant id sent is ignored</strong>); validate; <strong>repeat key gives the first answer</strong>; one call to the service</td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, StrictValidationPipe.transform, ProgrammeSettingsService.save</td>
+</tr>
+<tr>
+<td>ProgrammeSettingsService.read</td>
+<td>Read the row or, when the tenant has none, <code>ProgrammeDefaults.values</code>; add the question counts per type and the translation status (<code>ContentReadinessPort</code>); return with the version. <strong>No customer personal data and no secret is in the answer or the log</strong></td>
+<td>ProgrammeSettingsRepository.read, ProgrammeDefaults.values, ContentReadinessPort.countsPerType, ContentReadinessPort.translationStatus</td>
+</tr>
+<tr>
+<td>ProgrammeSettingsService.save</td>
+<td>1 <strong>Read the current role on this call</strong> (<code>PermissionResolver.resolve</code>): a user whose role was changed to one that cannot edit is refused on the very next save. 2 Validate every field and <strong>collect every wrong field</strong>; if any, refuse with the list and save nothing (<code>ProgrammeSettingsPolicy.assertValid</code>). 3 Check the question count of each chosen type and the translation status of each chosen language (<code>ContentReadinessPort</code>). 4 Hand the values to <code>SettingsSaveService.save</code> with <code>ProgrammeSettingsRepository.replace</code> as the apply step (all values are saved together or none). 5 Return the saved values and the time</td>
+<td>PermissionResolver.resolve, ProgrammeSettingsPolicy.assertValid, ContentReadinessPort.countsPerType, SettingsSaveService.save</td>
+</tr>
+<tr>
+<td>ProgrammeSettingsPolicy.assertValid</td>
+<td><strong>Type, length, format and range of each value</strong> (pass mark 1 to 10, idle and notice seconds in the range of the HF page, limits in their ranges, unlock order a permutation of the three stages); skipping counts as not correct (a fixed rule, not a setting); <span class="blue">the nine module toggles and Hinglish are saved when sent (point P-7)</span></td>
+<td>ValidationFailedException</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-the-fourteen-avatar-messages-us-ten01-004-phase-1">Slice 4: The fourteen avatar messages (US-TEN01-004) (phase 1)</h3>
+<p>Story: Platform keeps the fourteen avatar messages and restores the standard wording (phase 1). Size: Medium. Criteria served: 34-01, 34-02, 34-04 (AC-SEC-TEN01-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-004-BE-01</td>
+<td><code>backend/resources/avatar-standard-messages.json</code></td>
+<td>StandardAvatarMessages: standardFor, keys</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-02</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_avatar_message.ts</code></td>
+<td>CreateAvatarMessageMigration: up, down</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-03</td>
+<td><code>backend/libs/tenants/src/models/avatar-message.model.ts</code></td>
+<td>AvatarMessageModel: (table model)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-04</td>
+<td><code>backend/libs/tenants/src/repositories/avatar-message/</code></td>
+<td>AvatarMessageRepository: list, replace</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-05</td>
+<td><code>backend/libs/tenants/src/policies/avatar-message.policy.ts</code></td>
+<td>AvatarMessagePolicy: assertMessage</td>
+<td>34-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-06</td>
+<td><code>backend/libs/tenants/src/services/avatar-message.service.ts</code></td>
+<td>AvatarMessageService: read, save, restore</td>
+<td>-</td>
+<td>API-SET-07, API-SET-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-07</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/avatar-messages.dto.ts</code></td>
+<td>AvatarMessagesDto: schema</td>
+<td>-</td>
+<td>API-SET-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-08</td>
+<td><code>backend/apps/admin-api/src/transformer/avatar-message.transformer.ts</code></td>
+<td>AvatarMessageTransformer: toMessages</td>
+<td>-</td>
+<td>API-SET-07, API-SET-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-004-BE-09</td>
+<td><code>backend/apps/admin-api/src/controllers/settings/avatar-message.controller.ts</code></td>
+<td>AvatarMessageController: read, save</td>
+<td>34-01, 34-02</td>
+<td>API-SET-07, API-SET-08</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AvatarMessageController.read / save</td>
+<td><strong>Role check</strong> (Tenant Administrator, or the Content Owner for the wording only: <code>PermissionResolver.has</code>); tenant from the token; <strong>repeat key gives the first answer</strong></td>
+<td>RouteGuard.canActivate, PermissionResolver.has, IdempotencyInterceptor.intercept</td>
+</tr>
+<tr>
+<td>AvatarMessageService.read</td>
+<td>Return all fourteen messages with their standard wording and a changed flag; a key with no tenant row shows the standard wording</td>
+<td>AvatarMessageRepository.list, StandardAvatarMessages.standardFor</td>
+</tr>
+<tr>
+<td>AvatarMessageService.save</td>
+<td>Validate each text (<code>AvatarMessagePolicy.assertMessage</code>); apply a restore by copying the standard wording for the key and language (<code>restore</code>); hand the values to <code>SettingsSaveService.save</code> with <code>AvatarMessageRepository.replace</code>; return the messages</td>
+<td>AvatarMessagePolicy.assertMessage, StandardAvatarMessages.standardFor, SettingsSaveService.save</td>
+</tr>
+<tr>
+<td>AvatarMessagePolicy.assertMessage</td>
+<td><strong>Plain text, not empty, one or two short sentences; markup or script is stored as text and shown as text</strong> (<code>OutputEncoder.render</code> on the page); a rude word is never repeated; <strong>the message is not an approved answer and is never sent to the language model</strong></td>
+<td>OutputEncoder.render, ValidationFailedException</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-load-settings-branding-and-messages-from-the-template-us-ten01-005-phase-1">Slice 5: Load settings, branding and messages from the template (US-TEN01-005) (phase 1)</h3>
+<p>Story: Platform administrator loads settings, branding and content from a template (phase 1). Size: Medium. Criteria served: X-01 (AC-SEC-TEN01-nn).</p>
+<p><span class="blue">No contract operation exists for the template load (TBD-TEN01-04, point P-4): the load is the command <code>LoadContentCommand</code> of LLD-EPIC-CNT-01 with this epic's part added, and no operation id is invented.</span></p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-005-BE-01</td>
+<td><code>backend/libs/tenants/src/policies/settings-template-row.policy.ts</code></td>
+<td>SettingsTemplateRowPolicy: checkRows</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-005-BE-02</td>
+<td><code>backend/apps/control-panel/src/services/settings-template-part.service.ts</code></td>
+<td>SettingsTemplatePartLoader: part, load</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SettingsTemplatePartLoader.part</td>
+<td>Returns the part name <code>settings</code>; the content loader of CNT-01 calls <code>load</code> for every part inside its one transaction</td>
+<td>ContentImportLoader.load (LLD-EPIC-CNT-01)</td>
+</tr>
+<tr>
+<td>SettingsTemplateRowPolicy.checkRows</td>
+<td><strong>A row of the wrong type, size or content is refused or reported</strong>: apply the same field rules as the screens to every row (<code>ContrastPolicy.assertReadable</code>, <code>CertificateWordingPolicy.assertPlaceholders</code>, <code>ProgrammeSettingsPolicy.assertValid</code>, <code>AvatarMessagePolicy.assertMessage</code>); the rows arrive as plain data with a schema (<code>ContentTemplatePort.read</code> uses <code>PlainDataReader.parse</code>; the file checks and size limits are in the content loader); collect every wrong row and stop before any write</td>
+<td>ContrastPolicy.assertReadable, CertificateWordingPolicy.assertPlaceholders, ProgrammeSettingsPolicy.assertValid, AvatarMessagePolicy.assertMessage, PlainDataReader.parse</td>
+</tr>
+<tr>
+<td>SettingsTemplatePartLoader.load</td>
+<td>1 <strong>Check the role</strong> of the operator (<code>PermissionResolver.resolve</code>: platform administrator only, run by the command of CNT-01). 2 Check all settings rows (<code>SettingsTemplateRowPolicy.checkRows</code>). 3 Write the good rows as first versions of branding, programme settings and messages through <code>SettingsSaveService.save</code> (first version has no earlier version to conflict with) <strong>inside the one transaction opened by <code>ContentImportLoader.load</code>; if any step of any part fails, everything is undone and no partial load is saved</strong> (<code>TransactionHelper.run</code> joins the open transaction, point P-12). 4 Return counts and the refused rows; the audit entry is the one the content loader writes, plus one per area from <code>SettingsSaveService</code></td>
+<td>PermissionResolver.resolve, SettingsTemplateRowPolicy.checkRows, SettingsSaveService.save, TransactionHelper.run, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-assistant-settings-and-stage-rules-api-set-05-and-api-set-06-us-ten01-006-phase-1">Slice 6: Assistant settings and stage rules (API-SET-05 and API-SET-06) (US-TEN01-006) (phase 1)</h3>
+<p>Story: Tenant settings that live on the assistant and content operations work for the tenant (phase 1). Size: Medium. Criteria served: none of its own (AC-SEC-TEN01-nn).</p>
+<p><span class="blue">Decision of 28 Dec 2026: this epic owns API-SET-05 and API-SET-06; EPIC-CNT-03 uses them. The class is written once, here. The story text says 'no new class' and EPIC-CNT-03's stories name an <code>AssistantSettingsService</code> of their own: the owner should confirm that this is the only one (point P-3). The contract table of the stories lists the message fields under API-SET-06 by mistake; the fields of slice 6 are those of API-SET-05 (point P-2).</span></p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-006-BE-01</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_assistant_settings.ts</code></td>
+<td>CreateAssistantSettingsMigration: up, down</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-02</td>
+<td><code>backend/libs/tenants/src/models/assistant-settings.model.ts</code></td>
+<td>AssistantSettingsModel: (table model)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-03</td>
+<td><code>backend/libs/tenants/src/repositories/assistant-settings/</code></td>
+<td>AssistantSettingsRepository: read, replace</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-04</td>
+<td><code>backend/libs/tenants/src/ports/approved-answer-reader.port.ts</code></td>
+<td>ApprovedAnswerReaderPort: withVideo</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-05</td>
+<td><code>backend/libs/tenants/src/ports/in-memory-approved-answer-reader.fakes.ts</code></td>
+<td>InMemoryApprovedAnswerReader: withVideo, seed</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-06</td>
+<td><code>backend/libs/tenants/src/services/assistant-settings.service.ts</code></td>
+<td>AssistantSettingsService: read, save</td>
+<td>-</td>
+<td>API-SET-05, API-SET-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-07</td>
+<td><code>backend/apps/admin-api/src/dtos/settings/assistant-settings.dto.ts</code></td>
+<td>AssistantSettingsDto: schema</td>
+<td>-</td>
+<td>API-SET-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-08</td>
+<td><code>backend/apps/admin-api/src/transformer/assistant-settings.transformer.ts</code></td>
+<td>AssistantSettingsTransformer: toSettings</td>
+<td>-</td>
+<td>API-SET-05, API-SET-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-BE-09</td>
+<td><code>backend/apps/admin-api/src/controllers/settings/assistant-settings.controller.ts</code></td>
+<td>AssistantSettingsController: read, save</td>
+<td>-</td>
+<td>API-SET-05, API-SET-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-006-IN-01</td>
+<td><code>backend/tests/e2e/tenant-settings-rules.journey.ts</code></td>
+<td>TenantSettingsRulesJourney: run</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssistantSettingsController.read / save</td>
+<td><strong>Role check</strong>; tenant from the token; <strong>repeat key gives the first answer</strong>; one call to the service</td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, AssistantSettingsService</td>
+</tr>
+<tr>
+<td>AssistantSettingsService.save</td>
+<td>Validate name, labels, picture id, switch and monthly limit; <strong>the monthly limit may not pass the tenant's limit and the switch may be on only when the platform switch allows it</strong> (<code>TenantLimitService.read</code> of LLD-EPIC-TNT-02, same library); <strong>only approved answers that have a video may be suggested questions</strong> (<code>ApprovedAnswerReaderPort.withVideo</code>); hand the values to <code>SettingsSaveService.save</code> with <code>AssistantSettingsRepository.replace</code>; defaults are read when none is set</td>
+<td>TenantLimitService.read, ApprovedAnswerReaderPort.withVideo, SettingsSaveService.save</td>
+</tr>
+<tr>
+<td>TenantSettingsRulesJourney.run</td>
+<td>Save assistant settings with the switch on and off and read them back; save suggested questions with an answer that has a video and one that has none; save the picture and labels and read the defaults when none is set; add, rename and reorder a stage, try to remove a stage that has lessons and check the refusal; check that another tenant sees none of it</td>
+<td>AssistantSettingsService.save, StageService (EPIC-CNT-01)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-branding-page-with-live-preview-us-ten01-007-phase-2">Slice 7: Branding page with live preview (US-TEN01-007) (phase 2)</h3>
+<p>Story: Tenant administrator edits the branding with a live preview (phase 2). Size: High. Criteria served: 33-08 (AC-SEC-TEN01-nn).</p>
+<p><strong>High-fidelity screens and states</strong> (page: <code>HF-TEN-33-branding.html</code>, in the tenant administrator set)</p>
+<table>
+<thead>
+<tr>
+<th>Screen id</th>
+<th>Screen</th>
+<th>States to build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN-33</td>
+<td>Branding (main)</td>
+<td>main, saving, saved</td>
+</tr>
+<tr>
+<td>TEN-33-invalid</td>
+<td>Branding, a field is not valid</td>
+<td>field errors from the server shown</td>
+</tr>
+<tr>
+<td>TEN-33-contrast</td>
+<td>Branding, colour too light for white text</td>
+<td>contrast warning and refusal</td>
+</tr>
+<tr>
+<td>TEN-33-nologo</td>
+<td>Branding, no logo</td>
+<td>no logo chosen</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Component per block of the page</strong> (skill v1.1; stylesheet ported once in the foundation list, point P-1)</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Existing or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Side menu and top bar</td>
+<td>ConsoleShell, SideMenu, TopBar</td>
+<td>Existing plan (shared set); not designed here</td>
+</tr>
+<tr>
+<td>Names and logo (tenant name, programme name, replace and remove logo)</td>
+<td>BrandingForm, LogoUploader</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Primary colour (pick, colour code)</td>
+<td>ColourPicker, ContrastMeter</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Certificate wording (title, wording with placeholders)</td>
+<td>BrandingForm (wording fields)</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Language (shown first, customers can switch)</td>
+<td>BrandingForm (language fields)</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Live preview (customer app and certificate)</td>
+<td>BrandingPreview</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Discard changes? dialog</td>
+<td>DiscardChangesDialog (uses shared ConfirmDialog when it exists)</td>
+<td>New</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-007-FE-01</td>
+<td><code>frontend/src/app/(console)/settings/branding/page.tsx</code></td>
+<td>BrandingRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-02</td>
+<td><code>frontend/src/features/tenant-settings/components/BrandingPage/</code></td>
+<td>BrandingPage: render</td>
+<td>-</td>
+<td>API-SET-01, API-SET-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-03</td>
+<td><code>frontend/src/features/tenant-settings/components/BrandingForm/</code></td>
+<td>BrandingForm: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-04</td>
+<td><code>frontend/src/features/tenant-settings/components/LogoUploader/</code></td>
+<td>LogoUploader: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-05</td>
+<td><code>frontend/src/features/tenant-settings/components/ColourPicker/</code></td>
+<td>ColourPicker: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-06</td>
+<td><code>frontend/src/features/tenant-settings/components/BrandingPreview/</code></td>
+<td>BrandingPreview: render</td>
+<td>33-08</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-07</td>
+<td><code>frontend/src/features/tenant-settings/components/DiscardChangesDialog/</code></td>
+<td>DiscardChangesDialog: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-08</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useBranding.ts</code></td>
+<td>useBranding: query</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-09</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useSaveBranding.ts</code></td>
+<td>useSaveBranding: mutate</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-10</td>
+<td><code>frontend/src/features/tenant-settings/services/tenant-settings.service.ts</code></td>
+<td>TenantSettingsService: branding, saveBranding, programme, saveProgramme, messages, saveMessages</td>
+<td>-</td>
+<td>API-SET-01 to 04, 07, 08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-11</td>
+<td><code>frontend/src/features/tenant-settings/schemas/brandingSchema.ts</code></td>
+<td>brandingSchema: parse</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-12</td>
+<td><code>frontend/src/features/tenant-settings/utils/contrast.util.ts</code></td>
+<td>ContrastMeter: ratio</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-007-FE-13</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>AddressMap: settingsBranding, settingsProgramme</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BrandingPage.render</td>
+<td>Read the branding (<code>useBranding</code>), keep the draft in the form (react-hook-form with <code>brandingSchema</code>); show the form and the live preview; Save calls <code>useSaveBranding</code> with the version read; <strong>a conflict or any server error is shown and nothing is marked saved</strong>; Discard asks first (<code>DiscardChangesDialog</code>)</td>
+<td>useBranding, useSaveBranding, BrandingForm, BrandingPreview</td>
+</tr>
+<tr>
+<td>BrandingPreview.render</td>
+<td>Show the customer header, welcome and certificate as they will look; <strong>the logo is fetched only through the short-lived file address of the own tenant</strong> (the address of API-FIL-03, guarded by <code>DownloadPermissionGuard</code>; the page never builds a file address); names and wording go through <code>OutputEncoder.render</code></td>
+<td>DownloadPermissionGuard.canActivate, OutputEncoder.render, LogoUploader</td>
+</tr>
+<tr>
+<td>ColourPicker.render / ContrastMeter.ratio</td>
+<td>Measure the contrast on the page for comfort; the server measures again and refuses below 4.5 to 1</td>
+<td>ContrastMeter.ratio</td>
+</tr>
+<tr>
+<td>LogoUploader.render</td>
+<td>Choose, replace or remove the logo through the file operations of the files epic (API-FIL-01 and 02); the page keeps only the file id</td>
+<td>FileUploadService (EPIC-CNT-01)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-programme-settings-page-us-ten01-008-phase-2">Slice 8: Programme settings page (US-TEN01-008) (phase 2)</h3>
+<p>Story: Tenant administrator sets how the programme runs (phase 2). Size: High. Criteria served: 34-10 (AC-SEC-TEN01-nn).</p>
+<p><strong>High-fidelity screens and states</strong> (page: <code>HF-TEN-34-programme-settings.html</code>, in the tenant administrator set)</p>
+<table>
+<thead>
+<tr>
+<th>Screen id</th>
+<th>Screen</th>
+<th>States to build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TEN-34</td>
+<td>Programme settings (main)</td>
+<td>main, saving</td>
+</tr>
+<tr>
+<td>TEN-34-unsaved</td>
+<td>Programme settings, unsaved changes</td>
+<td>unsaved bar shown</td>
+</tr>
+<tr>
+<td>TEN-34-error</td>
+<td>Programme settings, wrong values</td>
+<td>every wrong field shown, nothing marked saved</td>
+</tr>
+<tr>
+<td>TEN-34-saved</td>
+<td>Programme settings, saved</td>
+<td>saved notice</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Component per block of the page</strong> (skill v1.1; stylesheet ported once in the foundation list, point P-1)</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Existing or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Side menu and top bar</td>
+<td>ConsoleShell, SideMenu, TopBar</td>
+<td>Existing plan (shared set); not designed here</td>
+</tr>
+<tr>
+<td>Assessment (pass mark, skip, quiz types)</td>
+<td>AssessmentSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Avatar window (suggested questions shown, voice length)</td>
+<td>AvatarWindowSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Questions the window accepts (four limits)</td>
+<td>AcceptedQuestionsSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Messages (fourteen, English and Hindi, Restore)</td>
+<td>MessagesSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Idle session</td>
+<td>IdleSessionSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Languages</td>
+<td>LanguagesSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Order and certificate</td>
+<td>OrderCertificateSection</td>
+<td>New</td>
+</tr>
+<tr>
+<td>Discard changes and Save settings bar</td>
+<td>SaveBar</td>
+<td>New</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TEN01-008-FE-01</td>
+<td><code>frontend/src/app/(console)/settings/programme/page.tsx</code></td>
+<td>ProgrammeSettingsRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-02</td>
+<td><code>frontend/src/features/tenant-settings/components/ProgrammeSettingsPage/</code></td>
+<td>ProgrammeSettingsPage: render</td>
+<td>-</td>
+<td>API-SET-03, 04, 07, 08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-03</td>
+<td><code>frontend/src/features/tenant-settings/components/AssessmentSection/</code></td>
+<td>AssessmentSection: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-04</td>
+<td><code>frontend/src/features/tenant-settings/components/AvatarWindowSection/</code></td>
+<td>AvatarWindowSection: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-05</td>
+<td><code>frontend/src/features/tenant-settings/components/AcceptedQuestionsSection/</code></td>
+<td>AcceptedQuestionsSection: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-06</td>
+<td><code>frontend/src/features/tenant-settings/components/MessagesSection/</code></td>
+<td>MessagesSection: render</td>
+<td>34-10</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-07</td>
+<td><code>frontend/src/features/tenant-settings/components/IdleSessionSection/</code></td>
+<td>IdleSessionSection: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-08</td>
+<td><code>frontend/src/features/tenant-settings/components/LanguagesSection/</code></td>
+<td>LanguagesSection: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-09</td>
+<td><code>frontend/src/features/tenant-settings/components/OrderCertificateSection/</code></td>
+<td>OrderCertificateSection: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-10</td>
+<td><code>frontend/src/features/tenant-settings/components/SaveBar/</code></td>
+<td>SaveBar: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-11</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useProgrammeSettings.ts</code></td>
+<td>useProgrammeSettings: query</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-12</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useSaveProgrammeSettings.ts</code></td>
+<td>useSaveProgrammeSettings: mutate</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-13</td>
+<td><code>frontend/src/features/tenant-settings/hooks/useAvatarMessages.ts</code></td>
+<td>useAvatarMessages: query, mutate</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-14</td>
+<td><code>frontend/src/features/tenant-settings/schemas/programmeSettingsSchema.ts</code></td>
+<td>programmeSettingsSchema: parse</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TEN01-008-FE-15</td>
+<td><code>frontend/src/features/tenant-settings/constants/programme-settings.constants.ts</code></td>
+<td>ProgrammeSettingsConstants: (constants)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProgrammeSettingsPage.render</td>
+<td>Read both resources (<code>useProgrammeSettings</code>, <code>useAvatarMessages</code>); keep the draft in the form; on Save send API-SET-04 and then API-SET-08 with the versions read; <strong>if either refuses, show every wrong field and mark nothing as saved</strong>; show the saved notice only when both succeeded (<span class="blue">point P-6: the two calls are not one transaction</span>)</td>
+<td>useProgrammeSettings, useSaveProgrammeSettings, useAvatarMessages, SaveBar</td>
+</tr>
+<tr>
+<td>MessagesSection.render</td>
+<td>Show the fourteen messages in English and Hindi with Restore for each; <strong>a message that holds markup or script is shown as plain text</strong> (<code>OutputEncoder.render</code>)</td>
+<td>OutputEncoder.render</td>
+</tr>
+<tr>
+<td>AssessmentSection.render</td>
+<td>Pass mark, question types and their counts read from the server at run time (never fixed numbers on the page), skip rule shown as fixed</td>
+<td>useProgrammeSettings</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-SET-01 Read branding, API-SET-02 Save branding</td>
+<td>US-TEN01-002</td>
+<td>BrandingController, BrandingService</td>
+</tr>
+<tr>
+<td>API-SET-03 Read programme settings, API-SET-04 Save programme settings</td>
+<td>US-TEN01-003</td>
+<td>ProgrammeSettingsController, ProgrammeSettingsService</td>
+</tr>
+<tr>
+<td>API-SET-07 Read avatar messages, API-SET-08 Save or restore avatar messages</td>
+<td>US-TEN01-004</td>
+<td>AvatarMessageController, AvatarMessageService</td>
+</tr>
+<tr>
+<td>API-SET-05 Read assistant settings, API-SET-06 Save assistant settings</td>
+<td>US-TEN01-006 <span class="blue">(decided 28 Dec 2026; used by EPIC-CNT-03)</span></td>
+<td>AssistantSettingsController, AssistantSettingsService; the page TEN-31 of EPIC-CNT-03 calls them</td>
+</tr>
+<tr>
+<td>Shared save, version and audit of every save (no contract of its own)</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService (used by API-SET-02, 04, 06, 08)</td>
+</tr>
+<tr>
+<td>API-FIL-01 to 03 File operations (used, not owned)</td>
+<td>US-CNT01-005 (EPIC-CNT-01)</td>
+<td><code>LogoFilePort</code>, <code>LogoUploader</code>, <code>BrandingPreview</code></td>
+</tr>
+<tr>
+<td>API-CNT-01 to 04 Stages (used, not owned)</td>
+<td>US-CNT01-001 (EPIC-CNT-01)</td>
+<td>Rules proved in <code>TenantSettingsRulesJourney</code></td>
+</tr>
+<tr>
+<td>Template load, settings history (no operation yet)</td>
+<td>none <span class="blue">(TBD-TEN01-04, TBD-TEN01-01)</span></td>
+<td>Classes wait behind the control-panel command and the repository <code>history</code> method; no route is invented</td>
+</tr>
+<tr>
+<td>Standard error body</td>
+<td>Contract files (API rules v1)</td>
+<td>Produced by the platform <code>StandardErrorFilter</code>; <code>VersionConflictException</code> (409) is written in LLD-EPIC-TNT-02 (<code>libs/tenants</code>) and cited here</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 20 criteria of the epic are here; a code with no criterion shows N/A with its reason. Controls the platform already gives are written <code>Reuse &lt;platform class&gt; (LLD-EPIC-PLT-01)</code>; the Class.method and sub-task are those of this epic's slice that calls or configures the platform class.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only the Tenant Administrator (or the role allowed to edit branding) of this tenant may save branding; any other caller is refused</td>
+<td>US-TEN01-002</td>
+<td>BrandingController.save</td>
+<td>ST-TEN01-002-BE-13</td>
+<td>AC-SEC-TEN01-33-01</td>
+<td>Reuse RouteGuard.canActivate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only the signed-in tenant's branding is read or saved; a tenant id changed in the request is ignored</td>
+<td>US-TEN01-002</td>
+<td>BrandingService.read</td>
+<td>ST-TEN01-002-BE-09</td>
+<td>AC-SEC-TEN01-33-02</td>
+<td>Reuse TenantContext.requireTenant (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The preview shows the logo only through a short-lived file address of the own tenant</td>
+<td>US-TEN01-007</td>
+<td>BrandingPreview.render</td>
+<td>ST-TEN01-007-FE-06</td>
+<td>AC-SEC-TEN01-33-08</td>
+<td>Reuse DownloadPermissionGuard.canActivate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only the Tenant Administrator (or the role allowed to edit settings) of this tenant may save settings or messages</td>
+<td>US-TEN01-003/US-TEN01-004</td>
+<td>ProgrammeSettingsController.save</td>
+<td>ST-TEN01-003-BE-12</td>
+<td>AC-SEC-TEN01-34-01</td>
+<td>Reuse RouteGuard.canActivate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only the signed-in tenant's values are read or saved; a tenant id changed in the request is ignored</td>
+<td>US-TEN01-003/US-TEN01-004</td>
+<td>ProgrammeSettingsService.read</td>
+<td>ST-TEN01-003-BE-08</td>
+<td>AC-SEC-TEN01-34-02</td>
+<td>Reuse TenantContext.requireTenant (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A user whose role was changed to one that cannot edit settings is refused on the next save</td>
+<td>US-TEN01-003</td>
+<td>ProgrammeSettingsService.save</td>
+<td>ST-TEN01-003-BE-08</td>
+<td>AC-SEC-TEN01-34-09</td>
+<td>Reuse PermissionResolver.resolve (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No settings response, audit entry or log holds customer personal data or a secret</td>
+<td>US-TEN01-001/US-TEN01-003</td>
+<td>SettingsChangeDiff.diff</td>
+<td>ST-TEN01-001-BE-05</td>
+<td>AC-SEC-TEN01-X-02</td>
+<td>Reuse LogMasker.mask (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A name, wording or colour of the wrong type, length or format is refused with a field error</td>
+<td>US-TEN01-002</td>
+<td>BrandingDto.schema</td>
+<td>ST-TEN01-002-BE-10</td>
+<td>AC-SEC-TEN01-33-03</td>
+<td>Reuse StrictValidationPipe.transform (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A name or certificate wording with markup or script is stored and shown as plain text on every customer screen, the preview and the certificate</td>
+<td>US-TEN01-002</td>
+<td>CertificateWordingPolicy.assertPlaceholders</td>
+<td>ST-TEN01-002-BE-07</td>
+<td>AC-SEC-TEN01-33-04</td>
+<td>Reuse OutputEncoder.render (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A logo of the wrong type (by content), too large, with an unsafe name or damaged is refused and not stored</td>
+<td>US-TEN01-002</td>
+<td>LogoFileGuard.assertOwnChecked</td>
+<td>ST-TEN01-002-BE-08</td>
+<td>AC-SEC-TEN01-33-05</td>
+<td>Reuse FileChecker.check (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A value of the wrong type, length, format or range is refused with a field error and nothing is saved</td>
+<td>US-TEN01-003</td>
+<td>ProgrammeSettingsPolicy.assertValid</td>
+<td>ST-TEN01-003-BE-07</td>
+<td>AC-SEC-TEN01-34-03</td>
+<td>Reuse StrictValidationPipe.transform (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A message with markup or script is shown or spoken as plain text and is never sent to the language model</td>
+<td>US-TEN01-004</td>
+<td>AvatarMessagePolicy.assertMessage</td>
+<td>ST-TEN01-004-BE-05</td>
+<td>AC-SEC-TEN01-34-04</td>
+<td>Reuse OutputEncoder.render (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A message shown on the page is shown as plain text even if it holds markup or script</td>
+<td>US-TEN01-008</td>
+<td>MessagesSection.render</td>
+<td>ST-TEN01-008-FE-06</td>
+<td>AC-SEC-TEN01-34-10</td>
+<td>Reuse OutputEncoder.render (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A template row of the wrong type, size or content is refused or reported and no partial load is saved (the file checks and the single transaction are those of the content load)</td>
+<td>US-TEN01-005</td>
+<td>SettingsTemplateRowPolicy.checkRows</td>
+<td>ST-TEN01-005-BE-01</td>
+<td>AC-SEC-TEN01-X-01</td>
+<td>Reuse PlainDataReader.parse (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A save with an old version is refused as a conflict when two saves arrive together</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService.save</td>
+<td>ST-TEN01-001-BE-06</td>
+<td>AC-SEC-TEN01-33-07</td>
+<td>New - optimistic version check in SettingsSaveService (the platform has no version class); epic-specific, owner to confirm (point P-1)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The same save sent twice gives the same result and one audit entry per real change</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService.save</td>
+<td>ST-TEN01-001-BE-06</td>
+<td>AC-SEC-TEN01-34-06</td>
+<td>Reuse IdempotencyInterceptor.intercept (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A save with an old version is refused as a conflict</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService.save</td>
+<td>ST-TEN01-001-BE-06</td>
+<td>AC-SEC-TEN01-34-07</td>
+<td>New - same check as 33-07, same class</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failure while saving several fields leaves every field unchanged</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService.save</td>
+<td>ST-TEN01-001-BE-06</td>
+<td>AC-SEC-TEN01-34-08</td>
+<td>Reuse TransactionHelper.run (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Settings and defaults: no security setting is added by this epic</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: the programme defaults are product values, not security settings; headers and error detail are the platform defaults (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and versions: no criterion in this epic</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no epic criterion and no library is added by this epic; the platform dependency gates cover the rest</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in, session and passwords: not in this epic</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: sign-in and sessions belong to the staff sign-in epic; this epic reads the verified token only</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Integrity of files, updates and data in transit: no criterion in this epic</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no epic criterion; the logo and template file checks are placed under A03, and the version rows are append only (A09)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A branding save shows in the audit log who, which fields, old and new values and when</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService.save</td>
+<td>ST-TEN01-001-BE-06</td>
+<td>AC-SEC-TEN01-33-06</td>
+<td>Reuse AuditWriter.record (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every save shows in the audit log who, which fields, old and new values and when; earlier values are kept and cannot be edited</td>
+<td>US-TEN01-001</td>
+<td>SettingsSaveService.save</td>
+<td>ST-TEN01-001-BE-06</td>
+<td>AC-SEC-TEN01-34-05</td>
+<td>Reuse AuditWriter.record (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses on a user's behalf: none</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: this epic makes no call to an address typed by a user; the logo is read through the platform file store</td>
+</tr>
+</tbody>
+</table>
+<p>The classes of the Reuse rows belong to LLD-EPIC-PLT-01 (section 3 register); the Class.method and sub-task are those of this epic's slice that calls the class. The two rows marked New (33-07, 34-07) are one class, <code>SettingsSaveService</code>, because the platform has no version-check class; it is in the epic register (section 3.5).</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role and permission tables</td>
+<td>TBD-Future in PLT-01 (staff and access epic, now LLD-EPIC-STF-01)</td>
+<td>All controllers</td>
+<td><code>RolePermissionReaderPort</code> (platform)</td>
+<td><code>InMemoryRolePermissionReader</code></td>
+</tr>
+<tr>
+<td>Logo file operations (API-FIL-01 to 03)</td>
+<td>Written in LLD-EPIC-CNT-01</td>
+<td>Slices 2 and 7</td>
+<td><code>LogoFilePort</code> bound to <code>StoredFileLinkChecker</code> and <code>FileAddressService</code>; the page uses the upload calls</td>
+<td><code>InMemoryLogoFile</code></td>
+</tr>
+<tr>
+<td>Question counts per type and translation status</td>
+<td>Confirmed (EPIC-CNT-02)</td>
+<td>Slice 3</td>
+<td><code>ContentReadinessPort</code></td>
+<td><code>InMemoryContentReadiness</code></td>
+</tr>
+<tr>
+<td>Approved answers that have a video</td>
+<td>Confirmed (EPIC-CNT-03)</td>
+<td>Slice 6</td>
+<td><code>ApprovedAnswerReaderPort</code></td>
+<td><code>InMemoryApprovedAnswerReader</code></td>
+</tr>
+<tr>
+<td>The tenant's own limit and the language-model switch</td>
+<td>Written in LLD-EPIC-TNT-02</td>
+<td>Slice 6</td>
+<td><code>TenantLimitService.read</code> (same library)</td>
+<td>Test seeds the limit</td>
+</tr>
+<tr>
+<td>Stage operations (API-CNT-01 to 04)</td>
+<td>Confirmed (EPIC-CNT-01)</td>
+<td>Slice 6 (rule journey)</td>
+<td>Called by the test</td>
+<td>Tests call the stage service directly</td>
+</tr>
+<tr>
+<td>Content load of the template (reads the file, checks it, runs every part in one transaction)</td>
+<td>Written in LLD-EPIC-CNT-01; the settings template layout is TBD-Future (TBD-TEN01-04)</td>
+<td>Slice 5</td>
+<td><code>ContentImportLoader.load</code> calls <code>SettingsTemplatePartLoader.load</code></td>
+<td>Test calls the part loader with rows</td>
+</tr>
+<tr>
+<td>Conversation chat reads limits, switch and messages</td>
+<td>TBD-Future (TBD-TEN01-03; separate code base)</td>
+<td>Slices 3, 4, 6 (read side)</td>
+<td><code>TenantSettingsReader</code> through the platform-side adapter of EPIC-CNT-03</td>
+<td>none</td>
+</tr>
+<tr>
+<td>History view of changes</td>
+<td>TBD-Future (TBD-TEN01-01)</td>
+<td>Slice 1</td>
+<td><code>SettingsVersionRepository.history</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Hindi certificate title and wording</td>
+<td>TBD-Future (TBD-TEN01-02)</td>
+<td>Slice 2</td>
+<td>Nullable Hindi columns in <code>branding</code></td>
+<td>English only</td>
+</tr>
+<tr>
+<td>Shared console components</td>
+<td>Planned (structure v0.6)</td>
+<td>Slices 7 and 8</td>
+<td><code>ConsoleShell</code>, <code>ConfirmDialog</code></td>
+<td>Local minimal versions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>EPIC-CUS-01 (welcome entry and customer apps): <code>TenantSettingsReader</code> as the implementation of <code>TenantSettingsPort</code> (<code>lookFor</code>, <code>sessionTimes</code>, <code>retentionDays</code>). EPIC-CUS-06 and EPIC-TNT-02: <code>TenantSettingsReader.read</code> and <code>.programme</code>. EPIC-CNT-03 (assistant knowledge and the page TEN-31): <code>AssistantSettingsController</code> and <code>AssistantSettingsService</code> (API-SET-05 and 06), <code>TenantSettingsReader.assistant</code>, and the version rule of <code>SettingsSaveService</code>. EPIC-CUS-07 (certificates): <code>BrandingRepository.read</code> and <code>CertificateWordingPolicy</code> for the title and wording. EPIC-PLT-02 (readiness): <code>TenantSettingsReader.hasSaved(area)</code> for the tenant minimum-set check. EPIC-TEN-03 (results): programme settings (pass mark, question count) through <code>TenantSettingsReader.programme</code>.</p>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The draft contract has no version field and no restore field</td>
+<td>A save cannot be refused as a conflict, and a restore cannot be asked for</td>
+<td><span class="blue">Suggested: add <code>version</code> to API-SET-02, 04, 06, 08 and <code>restore</code> to API-SET-08 in the contract file (point P-1)</span></td>
+</tr>
+<tr>
+<td>Branding and programme pages save two resources one after the other</td>
+<td>One may succeed while the other fails</td>
+<td><span class="blue">Suggested: the page sends the messages first and the programme settings second, and shows the page as unsaved until both succeed; or one combined operation (point P-6)</span></td>
+</tr>
+<tr>
+<td>The cached copy of the settings is read by the customer apps</td>
+<td>A new value is seen late</td>
+<td>Intended: the value applies at the next session or screen load; the cache is dropped after commit</td>
+</tr>
+<tr>
+<td>Two classes of two epics may both be called AssistantSettingsService</td>
+<td>Duplicated code</td>
+<td>Decision recorded in section 3.3 and point P-3</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Version table, repository, conflict exception, diff, save service, reader</td>
+<td>1</td>
+<td>platform database, audit and cache classes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Branding (table, policies, service, controller)</td>
+<td>2</td>
+<td>step 1; logo port</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Programme settings and defaults</td>
+<td>3</td>
+<td>step 1; content readiness port</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Avatar messages and standard wording</td>
+<td>4</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Assistant settings (API-SET-05 and 06)</td>
+<td>6</td>
+<td>step 1; approved-answer and limit ports</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Template part of the content load</td>
+<td>5</td>
+<td>steps 2 to 4; the content loader of CNT-01</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Branding page</td>
+<td>7</td>
+<td>steps 1 and 2 (API); shared component set; TenantProvider of CUS-01</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Programme settings page</td>
+<td>8</td>
+<td>steps 3 and 4 (API)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Rule journey on assistant settings and stages</td>
+<td>6</td>
+<td>step 5 and the stage operations</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 8 stories, 72 acceptance criteria (20 security criteria). The security tests (S) come one per criterion from section 7a.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>71 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>30 (one per operation and per error code of the contract)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against <code>docs/openapi/admin.v1.json</code></td>
+<td>8</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code></td>
+<td>20 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>frontend/tests/e2e</code></td>
+<td>4</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>frontend/tests/ux</code></td>
+<td>12 (one per HF screen state of the front-end slices)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>WF journeys of the tenant set-up take part (owned by other epics); IT-: the settings rule journey in slice 6</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the criteria of section 7a; N: one per refusal row of the steps tables; F: save of programme settings with a full tenant history, and the cached read</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>The draft contract has no <code>version</code> field (conflict) and no <code>restore</code> field</td>
+<td>Add both to the contract file; <code>SettingsSaveService</code> is built for them; the New rows in section 7a are this check</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>The contract table of the stories repeats the message fields under API-SET-06</td>
+<td>Correct it: API-SET-06 saves the assistant settings fields of API-SET-05; the message fields belong to API-SET-08</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Who owns <code>AssistantSettingsService</code>: the stories of EPIC-CNT-03 name one in <code>libs/settings</code>; US-TEN01-006 owns API-SET-05 and 06 and says 'no new class'</td>
+<td>One class, written here in <code>libs/tenants</code>; EPIC-CNT-03 cites LLD-EPIC-TEN-01</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>No operation exists for the template load and the settings history</td>
+<td>Load by <code>LoadContentCommand</code> of CNT-01 with this epic's part now; add operations later (TBD-TEN01-04, TBD-TEN01-01)</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td><code>TenantProvider</code> (front end, rule F19) is written in LLD-EPIC-CUS-01 slice 7 (LLD-EPIC-STF-01 expected the settings epic to write it)</td>
+<td>Keep it in CUS-01; the console pages use it; no copy here</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>The programme page saves API-SET-04 and API-SET-08 in two calls, not one transaction</td>
+<td>Send the messages first, then the programme settings; show unsaved until both succeed</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Nine module toggles and Hinglish are saved when sent but not drawn on the page</td>
+<td>Keep the columns; show them when the screens are drawn</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Contrast is measured against white text only</td>
+<td>Accept for the first release; a second measure for dark text later</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td><code>TenantSettingsPort.retentionDays</code> of the customer epic has no field in the settings contract</td>
+<td>Return the platform default until a setting is added; TBD for the owner</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>The logo purpose <code>tenant-logo</code> must be added to <code>FilePurposePolicy</code> of LLD-EPIC-CNT-01</td>
+<td>Add it; same checks as other pictures</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td><code>SettingsTemplatePartLoader.load</code> runs inside the transaction opened by <code>ContentImportLoader.load</code>: <code>TransactionHelper.run</code> must join an open transaction</td>
+<td>Ask the platform owner to confirm the join (nested call) behaviour of <code>TransactionHelper.run</code></td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>The Content Owner may edit only the message wording</td>
+<td><code>PermissionResolver.has('settings.messages')</code> on API-SET-08; branding and programme keep the administrator permission</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1) of the epic LLD</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

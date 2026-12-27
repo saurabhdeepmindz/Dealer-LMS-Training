@@ -1,0 +1,1384 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security test cases EPIC-TNT-01</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security test cases EPIC-TNT-01</h1><p>Security cases per story, sweep and status matrix</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-and-how-to-read'>1. Purpose and how to read</a></li><li><a href='#2-security-cases-by-story'>2. Security cases by story</a><ul><li><a href='#us-tnt01-001-platform-administrator-lists-all-tenants-with-their-state-phase-1'>US-TNT01-001 Platform administrator lists all tenants with their state (phase 1)</a></li><li><a href='#us-tnt01-002-platform-administrator-creates-a-tenant-and-invites-its-first-administrator-phase-1'>US-TNT01-002 Platform administrator creates a tenant and invites its first administrator (phase 1)</a></li><li><a href='#us-tnt01-003-platform-administrator-reads-one-tenant-with-its-history-phase-1'>US-TNT01-003 Platform administrator reads one tenant with its history (phase 1)</a></li><li><a href='#us-tnt01-004-platform-administrator-suspends-and-reactivates-a-tenant-phase-1'>US-TNT01-004 Platform administrator suspends and reactivates a tenant (phase 1)</a></li><li><a href='#us-tnt01-005-platform-administrator-offboards-a-tenant-phase-1'>US-TNT01-005 Platform administrator offboards a tenant (phase 1)</a></li><li><a href='#us-tnt01-006-platform-deletes-an-offboarded-tenants-customer-data-and-keys-on-the-due-date-phase-1'>US-TNT01-006 Platform deletes an offboarded tenant&#x27;s customer data and keys on the due date (phase 1)</a></li><li><a href='#us-tnt01-007-platform-keeps-every-tenant-apart-and-holds-tenant-specifics-only-as-tenant-data-phase-1'>US-TNT01-007 Platform keeps every tenant apart and holds tenant specifics only as tenant data (phase 1)</a></li></ul></li><li><a href='#3-controls-with-no-case-na'>3. Controls with no case (N/A)</a></li><li><a href='#4-sweep-hostile-strings-over-every-route'>4. Sweep: hostile strings over every route</a></li><li><a href='#5-authentication-status-matrix'>5. Authentication status matrix</a></li><li><a href='#6-real-environment-skips'>6. Real-environment skips</a></li><li><a href='#7-sources-and-checks'>7. Sources and checks</a></li></ul></nav><div class='wrap'><h1 id="security-test-cases-epic-tnt-01-tenant-onboarding-and-lifecycle-v01">Security test cases - EPIC-TNT-01 Tenant onboarding and lifecycle (v0.1)</h1>
+<p>Colours: black text is stated; text marked (suggested) is a project suggestion for the team to confirm.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-and-how-to-read">1. Purpose and how to read</a></li>
+<li><a href="#2-security-cases-by-story">2. Security cases by story</a><ul>
+<li><a href="#us-tnt01-001-platform-administrator-lists-all-tenants-with-their-state-phase-1">US-TNT01-001 Platform administrator lists all tenants with their state (phase 1)</a></li>
+<li><a href="#us-tnt01-002-platform-administrator-creates-a-tenant-and-invites-its-first-administrator-phase-1">US-TNT01-002 Platform administrator creates a tenant and invites its first administrator (phase 1)</a></li>
+<li><a href="#us-tnt01-003-platform-administrator-reads-one-tenant-with-its-history-phase-1">US-TNT01-003 Platform administrator reads one tenant with its history (phase 1)</a></li>
+<li><a href="#us-tnt01-004-platform-administrator-suspends-and-reactivates-a-tenant-phase-1">US-TNT01-004 Platform administrator suspends and reactivates a tenant (phase 1)</a></li>
+<li><a href="#us-tnt01-005-platform-administrator-offboards-a-tenant-phase-1">US-TNT01-005 Platform administrator offboards a tenant (phase 1)</a></li>
+<li><a href="#us-tnt01-006-platform-deletes-an-offboarded-tenants-customer-data-and-keys-on-the-due-date-phase-1">US-TNT01-006 Platform deletes an offboarded tenant's customer data and keys on the due date (phase 1)</a></li>
+<li><a href="#us-tnt01-007-platform-keeps-every-tenant-apart-and-holds-tenant-specifics-only-as-tenant-data-phase-1">US-TNT01-007 Platform keeps every tenant apart and holds tenant specifics only as tenant data (phase 1)</a></li>
+</ul>
+</li>
+<li><a href="#3-controls-with-no-case-na">3. Controls with no case (N/A)</a></li>
+<li><a href="#4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</a></li>
+<li><a href="#5-authentication-status-matrix">5. Authentication status matrix</a></li>
+<li><a href="#6-real-environment-skips">6. Real-environment skips</a></li>
+<li><a href="#7-sources-and-checks">7. Sources and checks</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-and-how-to-read">1. Purpose and how to read</h2>
+<p>This document gives, for every security case (letter S) of the epic, the criterion <code>AC-SEC</code>, the control the low-level design names, the internal OWASP tag, the abuse steps, the expected answer, the test layer, the data set and account, the sub-task card and where the case must run. The case ids are exactly the ids of the trace file of the epic; no id is added. It is generated from the stories file, the trace, the LLD control table, the test-data index, the baseline and the contracts; do not edit it by hand.</p>
+<p>The OWASP codes (A01 to A10, 2021 list) are internal tags that trace each control to its test. This document is not an OWASP compliance claim, a certification or a penetration test (VAPT).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Epic</td>
+<td>EPIC-TNT-01 Tenant onboarding and lifecycle</td>
+</tr>
+<tr>
+<td>Security cases (S)</td>
+<td>37 in 7 stories</td>
+</tr>
+<tr>
+<td>Cases by OWASP tag</td>
+<td>A01 10, A02 2, A03 6, A04 9, A07 4, A08 1, A09 5</td>
+</tr>
+<tr>
+<td>Cases by layer</td>
+<td>Jest unit 1, pytest API 36</td>
+</tr>
+<tr>
+<td>Cases that need the real environment or the pipeline</td>
+<td>1 (named skips with owners in section 6)</td>
+</tr>
+<tr>
+<td>Controls with no case (N/A in the LLD or the baseline)</td>
+<td>3 (reasons in section 3)</td>
+</tr>
+<tr>
+<td>Routes in the sweep</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Authentication status matrix</td>
+<td>not needed: the epic has no sign-in, session renewal or password path</td>
+</tr>
+</tbody>
+</table>
+<p>Layers. pytest API: a call to the route of the test application. Jest unit: a unit test of a back-end class (hash, mask, signature, allow-list). Playwright and Vitest component: a screen test in a real browser, or a component test, for a front-end story. Pipeline scan, Configuration check and Review record: controls of the baseline that are proved by a build step, a setting or a written record.</p>
+<p>Tag. Every automated test carries <code>// @owasp &lt;A-code&gt; &lt;AC-SEC id&gt;  (&lt;control&gt;)</code> so the OWASP check can trace it; the tag is shown in the third column.</p>
+<h2 id="2-security-cases-by-story">2. Security cases by story</h2>
+<h3 id="us-tnt01-001-platform-administrator-lists-all-tenants-with-their-state-phase-1">US-TNT01-001 Platform administrator lists all tenants with their state (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: API-PLT-01 GET /api/admin/v1/platform/tenants</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-001-S01</td>
+<td>AC-SEC-TNT01-42-01 (AC-US-TNT01-001-03): Given a Tenant Administrator, Content Owner or customer token, when API-PLT-01 is called, then it is refused and a security-log entry is written.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-42-01  (Only a Platform Administrator may list, suspend or offboard tenants)</code></td>
+<td>1. Send a token of the other audience (a staff token on a customer route, a customer token on a staff route) and a token with a changed signature.</td>
+<td>401 UNAUTHORIZED or 403 FORBIDDEN, nothing returned; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-001-S02</td>
+<td>AC-SEC-TNT01-42-03 (AC-US-TNT01-001-04): Given a sort or filter name that is not on the list, when it is sent to API-PLT-01, then it is refused; and given a page size beyond the limit, it is limited.</td>
+<td><code>@owasp A03 AC-SEC-TNT01-42-03  (A sort or filter name not on the list is refused)</code></td>
+<td>1. Send a sort or filter name that is not on the list, and a page size over the limit.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming the field, nothing returned; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-001-S03</td>
+<td>AC-SEC-TNT01-42-04 (AC-US-TNT01-001-05): Given hostile strings in the search box, when they are sent, then they are treated as plain text.</td>
+<td><code>@owasp A03 AC-SEC-TNT01-42-04  (Hostile text in the search box is treated as plain text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-001-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-001-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-001-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-001-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D5 Dealers and QR codes</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-001-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-001 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may list, suspend or offboard tenants; others are refused and logged</td>
+<td>TenantListController.list</td>
+<td>ST-TNT01-001-BE-01</td>
+<td>AC-SEC-TNT01-42-01</td>
+<td>TC-TNT01-001-S01</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A sort or filter name not on the list is refused; a page above the limit is limited</td>
+<td>TenantQueryService.list</td>
+<td>ST-TNT01-001-BE-04</td>
+<td>AC-SEC-TNT01-42-03</td>
+<td>TC-TNT01-001-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile text in the search box is treated as plain text</td>
+<td>TenantQueryService.list</td>
+<td>ST-TNT01-001-BE-04</td>
+<td>AC-SEC-TNT01-42-04</td>
+<td>TC-TNT01-001-S03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-tnt01-002-platform-administrator-creates-a-tenant-and-invites-its-first-administrator-phase-1">US-TNT01-002 Platform administrator creates a tenant and invites its first administrator (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: API-PLT-02 POST /api/admin/v1/platform/tenants</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-002-S01</td>
+<td>AC-SEC-TNT01-43-01 (AC-US-TNT01-002-06): Given a caller who is not a Platform Administrator, when API-PLT-02 is called, then it is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-43-01  (Only a Platform Administrator may create a tenant)</code></td>
+<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; call the action directly although the screen hides the button.</td>
+<td>403 FORBIDDEN and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S02</td>
+<td>AC-SEC-TNT01-43-02 (AC-US-TNT01-002-07): Given a wrong type, length, format or range in any field, when it is sent, then it is refused naming the field and nothing is saved.</td>
+<td><code>@owasp A03 AC-SEC-TNT01-43-02  (A wrong type, length, format or range names the field and saves nothing)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S03</td>
+<td>AC-SEC-TNT01-43-03 (AC-US-TNT01-002-08): Given text with markup in the company or programme name, when it is shown on any screen or e-mail, then it is shown as text and does not run.</td>
+<td><code>@owasp A03 AC-SEC-TNT01-43-03  (Markup in the company or programme name is shown as text on any screen or e-mail)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S04</td>
+<td>AC-SEC-TNT01-43-04 (AC-US-TNT01-002-09): Given Create sent twice (double click or retry), when the second arrives, then only one tenant and one invitation exist.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-43-04  (Create sent twice makes one tenant and one invitation)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S05</td>
+<td>AC-SEC-TNT01-43-05 (AC-US-TNT01-002-10): Given a step that fails inside Create, when it fails, then the tenant, the programme and the invitation are all undone, or the e-mail is sent only after the data is committed.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-43-05  (A failing step undoes the tenant, the programme and the invitation)</code></td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S06</td>
+<td>AC-SEC-TNT01-43-06 (AC-US-TNT01-002-11): Given the first administrator's name and e-mail, when stored and logged, then the e-mail is masked in logs and shown only to platform administrators and that tenant's administrators.</td>
+<td><code>@owasp A02 AC-SEC-TNT01-43-06  (The administrator's e-mail is masked in logs and shown only to platform administrators)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S07</td>
+<td>AC-SEC-TNT01-43-07 (AC-US-TNT01-002-12): Given the invitation link, when it is created, then it is unguessable, single use and expires.</td>
+<td><code>@owasp A07 AC-SEC-TNT01-43-07  (The invitation link is unguessable, single use and expires)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S08</td>
+<td>AC-SEC-TNT01-43-09 (AC-US-TNT01-002-13): Given a tenant is created, when it is saved, then an audit entry is written with who, what, when and result.</td>
+<td><code>@owasp A09 AC-SEC-TNT01-43-09  (A created tenant is audited with who, what, when and result)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-002-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>ST-TNT01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-06</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S06</td>
+<td>Jest unit</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S07</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-002-S08</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-002 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may create a tenant; others are refused and logged</td>
+<td>TenantCreateController.create</td>
+<td>ST-TNT01-002-BE-01</td>
+<td>AC-SEC-TNT01-43-01</td>
+<td>TC-TNT01-002-S01</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The administrator's e-mail is masked in logs and shown only to platform administrators and that tenant's administrators</td>
+<td>TenantCreateTransformer.toResult</td>
+<td>ST-TNT01-002-BE-03</td>
+<td>AC-SEC-TNT01-43-06</td>
+<td>TC-TNT01-002-S06</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A wrong type, length, format or range names the field and saves nothing</td>
+<td>ShortCodePolicy.assertFormat</td>
+<td>ST-TNT01-002-BE-06</td>
+<td>AC-SEC-TNT01-43-02</td>
+<td>TC-TNT01-002-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Markup in the company or programme name is shown as text on any screen or e-mail</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-03</td>
+<td>TC-TNT01-002-S03</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Create sent twice makes one tenant and one invitation</td>
+<td>TenantCreateController.create</td>
+<td>ST-TNT01-002-BE-01</td>
+<td>AC-SEC-TNT01-43-04</td>
+<td>TC-TNT01-002-S04</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failing step undoes the tenant, the programme and the invitation; the e-mail goes only after the commit</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-05</td>
+<td>TC-TNT01-002-S05</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>The invitation link is unguessable, single use and expires</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-07</td>
+<td>TC-TNT01-002-S07</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A created tenant is audited with who, what, when and result</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-09</td>
+<td>TC-TNT01-002-S08</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-tnt01-003-platform-administrator-reads-one-tenant-with-its-history-phase-1">US-TNT01-003 Platform administrator reads one tenant with its history (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: API-PLT-03 GET /api/admin/v1/platform/tenants/{tenantId}</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-003-S01</td>
+<td>AC-SEC-TNT01-44-01 (AC-US-TNT01-003-03): Given a caller who is not a Platform Administrator, when API-PLT-03 is called, then it is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-44-01  (Only a Platform Administrator may read, suspend or offboard a tenant)</code></td>
+<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; call the action directly although the screen hides the button.<br>2. replace <code>{tenantId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-003-S02</td>
+<td>AC-SEC-TNT01-44-08 (AC-US-TNT01-003-04): Given the history, when a past entry is changed or removed, then the change is detected.</td>
+<td><code>@owasp A08 AC-SEC-TNT01-44-08  (A changed or removed history entry is detected)</code></td>
+<td>1. Change one character of the signed value or payload; send a valid one a second time.</td>
+<td>the signature check fails: 401 or 403 with the standard error; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-003-S03</td>
+<td>AC-SEC-TNT01-44-09 (AC-US-TNT01-003-05): Given a tenant id of another path, when the page reads a tenant, then no cross-tenant read happens.</td>
+<td><code>@owasp A09 AC-SEC-TNT01-44-09  (Every suspend, reactivate and offboard is audited with who, what, when, reason and result)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-003-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D7 Limits and sign-in states</td>
+<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>ST-TNT01-003-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-003-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D7 Limits and sign-in states, D1 Platform masters</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-003-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-003-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D7 Limits and sign-in states, D1 Platform masters</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-003 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may read, suspend or offboard a tenant; others are refused and logged</td>
+<td>TenantDetailController.read</td>
+<td>ST-TNT01-003-BE-01</td>
+<td>AC-SEC-TNT01-44-01</td>
+<td>TC-TNT01-003-S01</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A changed or removed history entry is detected</td>
+<td>TenantHistoryVerifier.verify</td>
+<td>ST-TNT01-003-BE-04</td>
+<td>AC-SEC-TNT01-44-08</td>
+<td>TC-TNT01-003-S02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-tnt01-004-platform-administrator-suspends-and-reactivates-a-tenant-phase-1">US-TNT01-004 Platform administrator suspends and reactivates a tenant (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: API-PLT-04 POST /api/admin/v1/platform/tenants/{tenantId}/suspend, API-PLT-05 POST /api/admin/v1/platform/tenants/{tenantId}/reactivate</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-004-S01</td>
+<td>AC-SEC-TNT01-42-01 (AC-US-TNT01-004-08): Given a Tenant Administrator, Content Owner or customer token, when API-PLT-04 or API-PLT-05 is called, then each is refused and a security-log entry is written.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-42-01  (Only a Platform Administrator may list, suspend or offboard tenants)</code></td>
+<td>1. Send a token of the other audience (a staff token on a customer route, a customer token on a staff route) and a token with a changed signature.<br>2. replace <code>{tenantId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED or 403 FORBIDDEN, nothing returned; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S02</td>
+<td>AC-SEC-TNT01-42-02 (AC-US-TNT01-004-09): Given a button hidden for a role, when Suspend is called directly on the API as that role, then it is refused.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-42-02  (A hidden Suspend button is still refused when the API is called directly as that role)</code></td>
+<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; call the action directly although the screen hides the button.<br>2. replace <code>{tenantId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S03</td>
+<td>AC-SEC-TNT01-42-05 (AC-US-TNT01-004-10): Given a Suspend or Reactivate sent twice, when the second arrives, then it has no second effect and writes no second history row.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-42-05  (A repeated Suspend or Reactivate has no second effect and writes no second history row)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S04</td>
+<td>AC-SEC-TNT01-42-06 (AC-US-TNT01-004-11): Given a state change, when it happens, then an audit entry with who, what, when, reason and result is written.</td>
+<td><code>@owasp A09 AC-SEC-TNT01-42-06  (Every state change is audited with who, what, when, reason and result)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S05</td>
+<td>AC-SEC-TNT01-42-07 (AC-US-TNT01-004-12): Given a suspension, when it is saved, then the sessions of the tenant are revoked through the shared session-end function and none is left active.</td>
+<td><code>@owasp A07 AC-SEC-TNT01-42-07  (A suspension ends every session of the tenant through the shared function)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S06</td>
+<td>AC-SEC-TNT01-44-01 (AC-US-TNT01-004-13): Given a caller who is not a Platform Administrator, when suspend or reactivate is called, then it is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-44-01  (Only a Platform Administrator may read, suspend or offboard a tenant)</code></td>
+<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; call the action directly although the screen hides the button.<br>2. replace <code>{tenantId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S07</td>
+<td>AC-SEC-TNT01-44-02 (AC-US-TNT01-004-14): Given a tenant that is not allowed the change, when a state change is requested, then it is refused and the state is unchanged.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-44-02  (A change the state table does not allow is refused and the state stays)</code></td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S08</td>
+<td>AC-SEC-TNT01-44-03 (AC-US-TNT01-004-15): Given a double click or a retry on Suspend or Reactivate, when the second call arrives, then it has no second effect.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-44-03  (A double click or retry on Offboard has no second effect)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S09</td>
+<td>AC-SEC-TNT01-44-05 (AC-US-TNT01-004-16): Given a reason with markup or line breaks, when it is stored and shown in History or logs, then it is shown as text and line breaks are removed from log lines.</td>
+<td><code>@owasp A03 AC-SEC-TNT01-44-05  (A reason with markup or line breaks is stored and shown as text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S10</td>
+<td>AC-SEC-TNT01-44-07 (AC-US-TNT01-004-17): Given a suspension, when it is saved, then the tenant's sessions are revoked through the shared session-end function.</td>
+<td><code>@owasp A07 AC-SEC-TNT01-44-07  (Offboarding ends every session of the tenant through the shared function)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S11</td>
+<td>AC-SEC-TNT01-44-09 (AC-US-TNT01-004-18): Given a suspend or reactivate, when it happens, then an audit entry with who, what, when, reason and result is written.</td>
+<td><code>@owasp A09 AC-SEC-TNT01-44-09  (Every suspend, reactivate and offboard is audited with who, what, when, reason and result)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-004-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>ST-TNT01-004-BE-11</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S06</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>ST-TNT01-003-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S07</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S08</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S09</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S10</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-004-S11</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-004 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A hidden Suspend button is still refused when the API is called directly as that role</td>
+<td>TenantRbacMatrix.register</td>
+<td>ST-TNT01-004-BE-11</td>
+<td>AC-SEC-TNT01-42-02</td>
+<td>TC-TNT01-004-S02</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A reason with markup or line breaks is stored and shown as text; line breaks are removed from log lines</td>
+<td>ReasonTextPolicy.clean</td>
+<td>ST-TNT01-004-BE-08</td>
+<td>AC-SEC-TNT01-44-05</td>
+<td>TC-TNT01-004-S09</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A repeated Suspend or Reactivate has no second effect and writes no second history row</td>
+<td>TenantLifecycleController.suspend</td>
+<td>ST-TNT01-004-BE-01</td>
+<td>AC-SEC-TNT01-42-05</td>
+<td>TC-TNT01-004-S03</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A change the state table does not allow is refused and the state stays</td>
+<td>TenantStateService.change</td>
+<td>ST-TNT01-004-BE-04</td>
+<td>AC-SEC-TNT01-44-02</td>
+<td>TC-TNT01-004-S07</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An error inside the tenant or permission check refuses the request; it never allows</td>
+<td>TenantStateReader.stateOf</td>
+<td>ST-TNT01-004-BE-05</td>
+<td>AC-SEC-TNT01-X-01</td>
+<td>TC-TNT01-007-S02</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A suspension ends every session of the tenant through the shared function</td>
+<td>TenantLifecycleService.suspend</td>
+<td>ST-TNT01-004-BE-03</td>
+<td>AC-SEC-TNT01-42-07</td>
+<td>TC-TNT01-004-S05</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every state change is audited with who, what, when, reason and result</td>
+<td>TenantLifecycleService.suspend</td>
+<td>ST-TNT01-004-BE-03</td>
+<td>AC-SEC-TNT01-42-06</td>
+<td>TC-TNT01-004-S04</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-tnt01-005-platform-administrator-offboards-a-tenant-phase-1">US-TNT01-005 Platform administrator offboards a tenant (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: API-PLT-06 POST /api/admin/v1/platform/tenants/{tenantId}/offboard</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-005-S01</td>
+<td>AC-SEC-TNT01-42-01 (AC-US-TNT01-005-04): Given a Tenant Administrator, Content Owner or customer token, when API-PLT-06 is called, then it is refused and a security-log entry is written.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-42-01  (Only a Platform Administrator may list, suspend or offboard tenants)</code></td>
+<td>1. Send a token of the other audience (a staff token on a customer route, a customer token on a staff route) and a token with a changed signature.<br>2. replace <code>{tenantId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>401 UNAUTHORIZED or 403 FORBIDDEN, nothing returned; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S02</td>
+<td>AC-SEC-TNT01-44-01 (AC-US-TNT01-005-05): Given a caller who is not a Platform Administrator, when API-PLT-06 is called, then it is refused and logged.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-44-01  (Only a Platform Administrator may read, suspend or offboard a tenant)</code></td>
+<td>1. Call it as hero-admin (Tenant Administrator) instead of platform-admin; call the action directly although the screen hides the button.<br>2. replace <code>{tenantId}</code> in the path with an id of another tenant (D2 or D5) and with a made-up id; send a body or query field that names another tenant or dealer.</td>
+<td>403 FORBIDDEN and a security-log entry; 404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S03</td>
+<td>AC-SEC-TNT01-44-02 (AC-US-TNT01-005-06): Given a tenant that is not allowed the change, when offboarding is requested, then it is refused and the state is unchanged.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-44-02  (A change the state table does not allow is refused and the state stays)</code></td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S04</td>
+<td>AC-SEC-TNT01-44-03 (AC-US-TNT01-005-07): Given a double click or a retry on Offboard, when the second call arrives, then it has no second effect.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-44-03  (A double click or retry on Offboard has no second effect)</code></td>
+<td>1. Send the same action twice with the same Idempotency-Key, and once with a new key (double click, retry, replay).</td>
+<td>the second call has no second effect and returns the first result; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S05</td>
+<td>AC-SEC-TNT01-44-04 (AC-US-TNT01-005-08): Given Offboard, when a step fails (data, keys, sessions), then every earlier write of the action is undone and the caller gets the standard error.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-44-04  (A failing step of Offboard undoes every earlier write of the action)</code></td>
+<td>1. Force a failure in the second step of the action (stub raises) and in the permission check.</td>
+<td>the whole action is undone or refused; a failing check refuses, never allows; no cache, mail or queue effect before the commit; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S06</td>
+<td>AC-SEC-TNT01-44-05 (AC-US-TNT01-005-09): Given a reason with markup or line breaks, when it is stored and shown in History or logs, then it is shown as text and line breaks are removed from log lines.</td>
+<td><code>@owasp A03 AC-SEC-TNT01-44-05  (A reason with markup or line breaks is stored and shown as text)</code></td>
+<td>1. Send empty, oversized (10,000 characters), wrong-type and out-of-range values in every field of the route.<br>2. Send markup and template text (<code>&lt;script&gt;</code>, <code>{{7*7}}</code>) and read it back through the API and the screen.<br>3. Send NUL, CR LF and other control characters, a SQL quote and a statement separator in every text field and in any value that reaches a header or a log line.</td>
+<td>422 VALIDATION_FAILED naming each field (400 for an unreadable body, 413 over the size limit), nothing saved; stored and shown as plain text; nothing runs; no template is evaluated; refused or stored as plain text; no header or log line is split; no query changes; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S07</td>
+<td>AC-SEC-TNT01-44-07 (AC-US-TNT01-005-10): Given an offboarding, when it is saved, then the tenant's sessions are revoked through the shared session-end function.</td>
+<td><code>@owasp A07 AC-SEC-TNT01-44-07  (Offboarding ends every session of the tenant through the shared function)</code></td>
+<td>1. Use a value after sign-out, after the idle time and after the longest time; send two refresh calls with one value at the same moment; read the cookie flags.</td>
+<td>401 UNAUTHORIZED for each; exactly one refresh succeeds and a reuse ends the session family; the cookie is secure, http-only and same-site; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S08</td>
+<td>AC-SEC-TNT01-44-09 (AC-US-TNT01-005-11): Given an offboard, when it happens, then an audit entry with who, what, when, reason and result is written.</td>
+<td><code>@owasp A09 AC-SEC-TNT01-44-09  (Every suspend, reactivate and offboard is audited with who, what, when, reason and result)</code></td>
+<td>1. After the action (and after a refused call), read the audit log for the entry.</td>
+<td>one record with who, what, when, tenant and reason; no secret or unmasked personal value; audit record: the event of the control (who, what, when, tenant).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-005-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-001-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D6 Customers and progress states</td>
+<td>own: platform-admin; wrong role: hero-admin (Tenant Administrator)</td>
+<td>ST-TNT01-003-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-04</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S04</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S05</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S06</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-08</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S07</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-005-S08</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D4 Programme content, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-005 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A04</td>
+<td>A double click or retry on Offboard has no second effect</td>
+<td>TenantOffboardController.offboard</td>
+<td>ST-TNT01-005-BE-01</td>
+<td>AC-SEC-TNT01-44-03</td>
+<td>TC-TNT01-005-S04</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failing step of Offboard undoes every earlier write of the action</td>
+<td>TenantOffboardingService.offboard</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>AC-SEC-TNT01-44-04</td>
+<td>TC-TNT01-005-S05</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Offboarding ends every session of the tenant through the shared function</td>
+<td>TenantOffboardingService.offboard</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>AC-SEC-TNT01-44-07</td>
+<td>TC-TNT01-005-S07</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every suspend, reactivate and offboard is audited with who, what, when, reason and result</td>
+<td>TenantOffboardingService.offboard</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>AC-SEC-TNT01-44-09</td>
+<td>TC-TNT01-005-S08</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-tnt01-006-platform-deletes-an-offboarded-tenants-customer-data-and-keys-on-the-due-date-phase-1">US-TNT01-006 Platform deletes an offboarded tenant's customer data and keys on the due date (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-006-S01</td>
+<td>AC-SEC-TNT01-44-06 (AC-US-TNT01-006-02): Given an offboarded tenant, when its customer data is deleted, then keys are deleted too, and no personal data of customers remains in backups beyond the stated period.</td>
+<td><code>@owasp A02 AC-SEC-TNT01-44-06  (An offboarded tenant's customer data and keys are deleted on the due date)</code></td>
+<td>1. Read the stored value, the response, the error body and the log line the call produced; scan each for the plain value.<br>2. Read the same record as a caller of another tenant.</td>
+<td>the plain value is in none of them; the stored form is a hash or cipher text and the response shows a masked form or nothing; 404 NOT_FOUND, no data of the other tenant; evidence: the scan or read result; no stack, query or library name in any answer; audit record: none beyond the request log.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-006-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D6 Customers and progress states</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-006-BE-02</td>
+<td>Real environment (test or staging) only. Outside it: named skip <code>needs-storage-encryption-backups-and-key-service</code>, owner Delivery lead</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-006 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A02</td>
+<td>An offboarded tenant's customer data and keys are deleted on the due date; backups do not keep personal data beyond the period</td>
+<td>TenantDataEraser.eraseStep</td>
+<td>ST-TNT01-006-BE-02</td>
+<td>AC-SEC-TNT01-44-06</td>
+<td>TC-TNT01-006-S01</td>
+</tr>
+</tbody>
+</table>
+<h3 id="us-tnt01-007-platform-keeps-every-tenant-apart-and-holds-tenant-specifics-only-as-tenant-data-phase-1">US-TNT01-007 Platform keeps every tenant apart and holds tenant specifics only as tenant data (phase 1)</h3>
+<p>Type BE | actor Platform Administrator | routes: no route of its own (screen or internal)</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Criterion (AC-SEC)</th>
+<th>OWASP tag</th>
+<th>Abuse steps</th>
+<th>Expected answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-007-S01</td>
+<td>AC-SEC-TNT01-43-08 (AC-US-TNT01-007-05): Given tenant 1 data, when a user of tenant 2 asks for it by changing an id, then nothing is returned.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-43-08  (A user of tenant 2 asking for tenant 1 data by changing an id gets nothing)</code></td>
+<td>1. Call the route as a caller who must be refused (no session, wrong role, other tenant) and with hostile input.</td>
+<td>refused with the standard error and a security-log entry; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-007-S02</td>
+<td>AC-SEC-TNT01-X-01 (AC-US-TNT01-007-06): Given an error inside the tenant or permission check, when the request is handled, then it is refused, never allowed.</td>
+<td><code>@owasp A04 AC-SEC-TNT01-X-01  (An error inside the tenant or permission check refuses the request)</code></td>
+<td>1. Request every change of status that is not an allowed step, from each status.</td>
+<td>409 CONFLICT, nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+<tr>
+<td>TC-TNT01-007-S03</td>
+<td>AC-SEC-TNT01-X-02 (AC-US-TNT01-007-07): Given tenant filters, when a query runs without the tenant filter, then the database refuses to return rows of another tenant.</td>
+<td><code>@owasp A01 AC-SEC-TNT01-X-02  (A query without the tenant filter returns no rows of another tenant because the database)</code></td>
+<td>1. send a body or query field that names another tenant or dealer.</td>
+<td>404 NOT_FOUND with no data of the other tenant (403 where the story says so); the field is ignored; nothing changed; every refusal uses the standard error body <code>{error:{code, message, requestId}}</code> with no stack, path, query or library name; audit record: a security-log entry (who, route, reason, no secret).</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Layer</th>
+<th>Data set</th>
+<th>Account</th>
+<th>Sub-task card</th>
+<th>Where it must run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TC-TNT01-007-S01</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-007-BE-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-007-S02</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-004-BE-05</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+<tr>
+<td>TC-TNT01-007-S03</td>
+<td>pytest API</td>
+<td>D3 Staff accounts, D2 Tenants, D9 Assistant questions and guardrail phrases</td>
+<td>own: platform-admin</td>
+<td>ST-TNT01-007-IN-01</td>
+<td>Unit or integration run in the pipeline (test application, test database, stubbed outside services)</td>
+</tr>
+</tbody>
+</table>
+<p>Controls the LLD lists for US-TNT01-007 (each is named here and carried by a case):</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (from the LLD OWASP table)</th>
+<th>Class.method</th>
+<th>Card</th>
+<th>Criterion</th>
+<th>Carried by case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A user of tenant 2 asking for tenant 1 data by changing an id gets nothing</td>
+<td>TenantIsolationSuite.run</td>
+<td>ST-TNT01-007-BE-01</td>
+<td>AC-SEC-TNT01-43-08</td>
+<td>TC-TNT01-007-S01</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A query without the tenant filter returns no rows of another tenant because the database refuses</td>
+<td>TenantTableCheck.run</td>
+<td>ST-TNT01-007-IN-01</td>
+<td>AC-SEC-TNT01-X-02</td>
+<td>TC-TNT01-007-S03</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-controls-with-no-case-na">3. Controls with no case (N/A)</h2>
+<p>A control marked N/A in the baseline or in the LLD gets no case; the reason is kept so a reviewer can disagree.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Where marked</th>
+<th>Control</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A05</td>
+<td>LLD EPIC-TNT-01</td>
+<td>Settings, headers and error detail</td>
+<td>headers, cookie flags and error bodies are the platform defaults; the numbers of TenantsConfig carry no secret and come from config/ (B12)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>LLD EPIC-TNT-01</td>
+<td>Libraries and their versions</td>
+<td>no new library; the dependency review of LLD-EPIC-PLT-01 covers the build</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>LLD EPIC-TNT-01</td>
+<td>Calls to other addresses on a user's behalf</td>
+<td>the only outgoing call is the invitation mail through the staff mail sender (fixed target <code>email</code>); no address comes from a user</td>
+</tr>
+</tbody>
+</table>
+<p>OWASP codes claimed with a case: A01, A02, A03, A04, A07, A08, A09. Codes marked N/A: A05, A06, A10.</p>
+<h2 id="4-sweep-hostile-strings-over-every-route">4. Sweep: hostile strings over every route</h2>
+<p>One test reads the route list of the contract files and sends the same hostile strings in the <strong>path</strong>, the <strong>query</strong> and the <strong>body</strong> of every route. No route may answer 5xx or show a stack, a query, a path or a library name; a value that is not valid plain text is refused with 400, 404, 413 or 422 and the standard error body, and a header never carries a line break from input. A new route is covered by adding it to the list.</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Hostile string</th>
+<th>Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td>NUL and control characters</td>
+<td><code>%00</code>, <code>\x00</code>, <code>\x07\x1b</code>, a tab and a form feed</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>Header break</td>
+<td><code>x\r\nX-Injected: 1</code>, <code>x%0d%0aSet-Cookie: a=b</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Markup</td>
+<td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>, <code>"&gt;&lt;img src=x onerror=alert(1)&gt;</code></td>
+</tr>
+<tr>
+<td>H4</td>
+<td>SQL quote</td>
+<td><code>' OR '1'='1' --</code>, <code>'; DROP TABLE t; --</code></td>
+</tr>
+<tr>
+<td>H5</td>
+<td>Very long</td>
+<td>10,000 characters in a field or segment, 1,000,000 bytes in a body</td>
+</tr>
+<tr>
+<td>H6</td>
+<td>Template syntax</td>
+<td><code>{{7*7}}</code>, <code>${7*7}</code>, <code>&lt;%= 7*7 %&gt;</code>, <code>#{7*7}</code></td>
+</tr>
+</tbody>
+</table>
+<p>Routes of the epic: 6 HTTP routes owned</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Method and path</th>
+<th>Public</th>
+<th>In the path</th>
+<th>In the query</th>
+<th>In the body</th>
+<th>Header</th>
+<th>Hostile strings sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-PLT-01</td>
+<td>GET /api/admin/v1/platform/tenants</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>search, state, sort, limit, cursor</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-PLT-02</td>
+<td>POST /api/admin/v1/platform/tenants</td>
+<td>no</td>
+<td>an extra segment</td>
+<td>a made-up parameter</td>
+<td>companyName, shortCode, region, defaultLanguage, programmeName, useDefaultModels, firstAdministrator</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-PLT-03</td>
+<td>GET /api/admin/v1/platform/tenants/{tenantId}</td>
+<td>no</td>
+<td>tenantId</td>
+<td>a made-up parameter</td>
+<td>none sent; a body is ignored or refused</td>
+<td>-</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-PLT-04</td>
+<td>POST /api/admin/v1/platform/tenants/{tenantId}/suspend</td>
+<td>no</td>
+<td>tenantId</td>
+<td>a made-up parameter</td>
+<td>reason</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-PLT-05</td>
+<td>POST /api/admin/v1/platform/tenants/{tenantId}/reactivate</td>
+<td>no</td>
+<td>tenantId</td>
+<td>a made-up parameter</td>
+<td>reason</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+<tr>
+<td>API-PLT-06</td>
+<td>POST /api/admin/v1/platform/tenants/{tenantId}/offboard</td>
+<td>no</td>
+<td>tenantId</td>
+<td>a made-up parameter</td>
+<td>reason, tenantCode</td>
+<td>Idempotency-Key</td>
+<td>H1 to H6 in each place</td>
+</tr>
+</tbody>
+</table>
+<p>Company and tenant scope manifest: every route with an identifier in the path, the scope rule, and the case that proves the limit.</p>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Identifier in the path</th>
+<th>Scope rule</th>
+<th>Proving case or reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-PLT-03 GET /api/admin/v1/platform/tenants/{tenantId}</td>
+<td>tenantId</td>
+<td>Platform route; the caller is a Platform Administrator and no tenant limit applies, but the role is checked</td>
+<td>TC-TNT01-003-S01</td>
+</tr>
+<tr>
+<td>API-PLT-04 POST /api/admin/v1/platform/tenants/{tenantId}/suspend</td>
+<td>tenantId</td>
+<td>Platform route; the caller is a Platform Administrator and no tenant limit applies, but the role is checked</td>
+<td>TC-TNT01-004-S01</td>
+</tr>
+<tr>
+<td>API-PLT-05 POST /api/admin/v1/platform/tenants/{tenantId}/reactivate</td>
+<td>tenantId</td>
+<td>Platform route; the caller is a Platform Administrator and no tenant limit applies, but the role is checked</td>
+<td>TC-TNT01-004-S01</td>
+</tr>
+<tr>
+<td>API-PLT-06 POST /api/admin/v1/platform/tenants/{tenantId}/offboard</td>
+<td>tenantId</td>
+<td>Platform route; the caller is a Platform Administrator and no tenant limit applies, but the role is checked</td>
+<td>TC-TNT01-005-S01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-authentication-status-matrix">5. Authentication status matrix</h2>
+<p>Not needed: the epic has no path that signs a user in, renews a session or sets a password. The authentication matrices are in the epics that have such paths (EPIC-STF-01, EPIC-CUS-01, EPIC-CUS-02).</p>
+<h2 id="6-real-environment-skips">6. Real-environment skips</h2>
+<p>A control that needs the real environment (headers behind the load balancer, certificates, container user, alarms, stored-data settings) runs there; outside it the test is skipped by name and the owner answers for it. Controls proved only by a build step run in the pipeline and are skipped by name outside it.</p>
+<table>
+<thead>
+<tr>
+<th>Skip name</th>
+<th>Needs</th>
+<th>Owner</th>
+<th>Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>needs-storage-encryption-backups-and-key-service</code></td>
+<td>Storage encryption, backups and key service</td>
+<td>Delivery lead</td>
+<td>TC-TNT01-006-S01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-sources-and-checks">7. Sources and checks</h2>
+<p>Sources: the stories file of the epic (criteria, OWASP map, contracts), the trace file, the OWASP control table of the LLD, the secure-coding baseline, the test-data index, the contract files, the SUBTASKS documents. The functional document and the trace are not changed.</p>
+<p>Checks run by the build: every S id of the trace appears once and no other id appears; every control row of the LLD for a story with a case is carried by a case; every OWASP code the LLD claims has a case or an N/A reason. Cases whose LLD row was matched by criterion only (not by story): 11; cases with no card in the LLD: 0.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
