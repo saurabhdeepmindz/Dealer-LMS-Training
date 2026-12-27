@@ -16,3 +16,5 @@ export { RetryPolicy } from './policies/retry.policy.js';
 export type { RetrySettings } from './policies/retry.policy.js';
 export { CircuitBreaker } from './services/circuit-breaker.service.js';
 export type { BreakerSettings } from './services/circuit-breaker.service.js';
+export { ConcurrencyCap } from './services/concurrency-cap.service.js';
+export type { CapSettings } from './services/concurrency-cap.service.js';

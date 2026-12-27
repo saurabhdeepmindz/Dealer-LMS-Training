@@ -159,12 +159,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-62), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - CircuitBreaker built in libs/messaging/src/services/circuit-breaker.service.ts with its spec (10 tests green, TC-PLT01-016-S03 breaker part); @status built, @owasp A10 AC-SEC-PLT-62 in the class block; gate in test-results/security/task17-security-gate.md
 
-- [ ] Task 18: Build ConcurrencyCap in concurrency-cap.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-06]
+- [x] Task 18: Build ConcurrencyCap in concurrency-cap.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-06]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-03 (AC-SEC-PLT-62)
   - Tests first: TC-PLT01-016-S03 · concurrency-cap.service.spec.ts
   - Files: backend/libs/messaging/src/services/concurrency-cap.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/messaging/src/services/concurrency-cap.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ConcurrencyCap built in libs/messaging/src/services/concurrency-cap.service.ts with its spec (6 tests green, TC-PLT01-016-S03 cap part); @status built, @owasp A10 AC-SEC-PLT-62; gate in test-results/security/task18-security-gate.md
 
 - [ ] Task 19: Build OutsideCallClient in outside-call-client.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-01]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-02, AC-US-PLT01-016-03 (AC-SEC-PLT-61, AC-SEC-PLT-62)
