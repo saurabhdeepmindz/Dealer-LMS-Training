@@ -3,64 +3,31 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-03/LLD-EPIC-CUS-03-learning-stages-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/repositories/tip-state/contract.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS03-004-BE-04
  * @story US-CUS03-004
  * @contract none
  * @slice 4  @action new  @kind repository
  */
+import type { TipState, TipStateRow } from '../../models/tip-state.model.js';
 
 /**
  * Class RTM: ST-CUS03-004-BE-04 | US-CUS03-004 | none | criteria none of its own (platform controls apply)
  * @class TipStateRepository
- * In plain words: The only place that reads or writes its table; every query is tenant-scoped and built with bound values. Others use it: Any epic that needs the seen or skipped state of a tip reads it through listByLesson or listByStage; no other repository holds tip state.
+ * In plain words: The only place that reads or writes the tip_state table; every query is tenant-scoped and built with bound values. No other table or repository holds whether a tip was seen or skipped.
  * @dependencies BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class TipStateRepository {
+export abstract class TipStateRepository {
+  /** The row of one tip of one lesson of one customer inside the tenant, or undefined when there is none. */
+  abstract find(tenantId: string, customerId: string, lessonId: string, tipIndex: number): Promise<TipState | undefined>;
 
-  /**
-   * @story US-CUS03-004  @contract none  @subtask ST-CUS03-004-BE-04
-   * In plain words: read table tip_state by the key in the method name; the tenant filter is always on (BaseModel.forTenant); return nothing when absent.
-   * @dependencies BaseModel.forTenant (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10)
-   */
-  find(): void {
-    // TODO: Read table tip_state by the key in the method name; the tenant filter is always on
-    //       (BaseModel.forTenant); return nothing when absent.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_id, lesson_id, tip_index, state (seen, skipped), updated_at
-  }
+  /** The tips of one lesson of one customer inside the tenant, in tip order. */
+  abstract listByLesson(tenantId: string, customerId: string, lessonId: string): Promise<TipState[]>;
 
-  /**
-   * @story US-CUS03-004  @contract none  @subtask ST-CUS03-004-BE-04
-   * In plain words: query table tip_state through the model with the tenant filter and bound values.
-   * @dependencies none
-   */
-  listByLesson(): void {
-    // TODO: Query table tip_state through the model with the tenant filter and bound values.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_id, lesson_id, tip_index, state (seen, skipped), updated_at
-  }
+  /** The tips of the given lessons (the lessons of one stage) of one customer inside the tenant, by lesson then tip. */
+  abstract listByStage(tenantId: string, customerId: string, lessonIds: readonly string[]): Promise<TipState[]>;
 
-  /**
-   * @story US-CUS03-004  @contract none  @subtask ST-CUS03-004-BE-04
-   * In plain words: query table tip_state through the model with the tenant filter and bound values.
-   * @dependencies none
-   */
-  listByStage(): void {
-    // TODO: Query table tip_state through the model with the tenant filter and bound values.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_id, lesson_id, tip_index, state (seen, skipped), updated_at
-  }
-
-  /**
-   * @story US-CUS03-004  @contract none  @subtask ST-CUS03-004-BE-04
-   * In plain words: query table tip_state through the model with the tenant filter and bound values.
-   * @dependencies none
-   */
-  upsert(): void {
-    // TODO: Query table tip_state through the model with the tenant filter and bound values.
-    // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
-    //       customer_id, lesson_id, tip_index, state (seen, skipped), updated_at
-  }
+  /** Saves a tip: one row per tenant, customer, lesson and tip; a second save changes the same row (its id is kept). Gives the stored row. */
+  abstract upsert(tenantId: string, row: TipStateRow): Promise<TipState>;
 }

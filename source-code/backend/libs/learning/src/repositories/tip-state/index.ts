@@ -3,9 +3,10 @@
  * @module  Learning
  * @story   US-CUS03-004
  * @subtask ST-CUS03-004-BE-04
- * @status  skeleton
+ * @contract none
+ * @status  built
  * @since   2026-12-28
- *
- * Skeleton made by /prd so that the structure check (rule B5) passes; the card completes it.
  */
-export {};
+export { TipStateRepository } from './contract.js';
+export { DatabaseTipStateRepository } from './database.js';
+export { InMemoryTipStateRepository } from './in-memory.fakes.js';
