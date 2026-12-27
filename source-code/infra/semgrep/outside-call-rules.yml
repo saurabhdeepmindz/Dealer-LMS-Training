@@ -1,0 +1,87 @@
+# @file    outside-call-rules.yml
+# @module  Infra
+# @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
+# @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
+# @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/outside-call-rules.yml
+# @lld-synced   v0.1
+# @status       built
+# @subtask ST-PLT01-016-IN-01
+# @story   US-PLT01-016
+# @contract none
+# @author  Platform team
+# @version 0.1.0
+# @since   2026-12-27
+#
+# SemgrepOutsideCallRules: noUserUrlFetch. Outside calls: allowed addresses, time-outs, retries, breaker. In plain words: Server fetches only addresses in its configuration.
+
+# class SemgrepOutsideCallRules
+# SemgrepOutsideCallRules: noUserUrlFetch. Outside calls: allowed addresses, time-outs, retries, breaker.
+# In plain words: Server fetches only addresses in its configuration.
+#
+# @rtm      epic EPIC-PLT-01 | story US-PLT01-016 | workflow none | frd FR-009.3 | contract none | subtask ST-PLT01-016-IN-01
+# @story    US-PLT01-016
+# @subtask  ST-PLT01-016-IN-01
+# @contract none
+# @ac       AC-US-PLT01-016-01
+# @owasp A10 AC-SEC-PLT-60
+# @dependencies none (framework only)
+
+# method noUserUrlFetch
+# SemgrepOutsideCallRules.noUserUrlFetch: Server fetches only addresses in its configuration
+# In plain words: Server fetches only addresses in its configuration
+#
+# @story    US-PLT01-016
+# @subtask  ST-PLT01-016-IN-01
+# @contract none
+# @ac       AC-US-PLT01-016-01
+
+# In plain words: two rules for Semgrep. The first stops any direct call to the outside (fetch, axios, the http and
+# https modules) anywhere but in the one client that checks the address, sets the time-out and keeps the breaker.
+# The second stops a call through the client whose destination is not a fixed name written in the code, because
+# a value taken from a request could then choose where the server goes.
+rules:
+  - id: outside-call-outside-client
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Call the outside only through OutsideCallClient.call(name, request). A direct fetch, axios or http call
+      skips the address list, the time-out, the retries and the breaker.
+    metadata:
+      owasp:
+        - A10:2021 Server-Side Request Forgery
+      criterion: AC-SEC-PLT-60
+    pattern-either:
+      - pattern: fetch(...)
+      - pattern: axios(...)
+      - pattern: axios.$METHOD(...)
+      - pattern: http.request(...)
+      - pattern: https.request(...)
+      - pattern: http.get(...)
+      - pattern: https.get(...)
+    paths:
+      exclude:
+        - "libs/messaging/src/services/outside-call-client.service.ts"
+        - "**/*.spec.ts"
+        - "tests/"
+        - "scripts/"
+
+  - id: outside-call-destination-not-a-name
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      The destination of an outside call must be a fixed name written in the code (for example "sms-provider"),
+      never a value that came from a request or a database field.
+    metadata:
+      owasp:
+        - A10:2021 Server-Side Request Forgery
+      criterion: AC-SEC-PLT-60
+    patterns:
+      - pattern: $CLIENT.call($TARGET, ...)
+      - metavariable-regex:
+          metavariable: $CLIENT
+          regex: (?i)(this\.)?(outside|outsideCall|outsideCalls)(Call)?(Client)?$
+      - pattern-not: $CLIENT.call("...", ...)
+    paths:
+      exclude:
+        - "**/*.spec.ts"
+        - "tests/"
