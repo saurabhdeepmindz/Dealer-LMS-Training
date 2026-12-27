@@ -667,7 +667,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-27 - SmsTemplate built with 8 tests; red run first in jest/task79-sms-template-red.log; gate in test-results/security/task79-security-gate.md
   - Completed: 2026-12-27 - CustomerSignInJourney built with 4 tests; red run first in jest/task78-sign-in-journey-red.log; gate in test-results/security/task78-security-gate.md
 
-- [ ] Task 80: Write SmsDeadLetterAlarm in sms-dead-letter-alarm.tf (write the check first, then the file) (P0)  [ST-CUS01-011-IN-01]
+- [x] Task 80: Write SmsDeadLetterAlarm in sms-dead-letter-alarm.tf (write the check first, then the file) (P0)  [ST-CUS01-011-IN-01]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
   - Tests first: review or check named on the card (no test code)
   - Files: infra/monitoring/sms-dead-letter-alarm.tf
@@ -682,6 +682,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A04, A05, A10 · AC-SEC-CUS-01-X-01; AC-SEC-CUS-01-X-04; AC-SEC-CUS-02-06 · reuse KeyServicePort.getKey, OutboxDispatcher.dispatch, OutsideCallClient.call · test TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03
   - Acceptance: Every test of this card passes (TC-CUS01-011-E01, TC-CUS01-011-E02, TC-CUS01-011-E03, TC-CUS01-011-P01, TC-CUS01-011-P02, TC-CUS01-011-P03, TC-CUS01-011-S01, TC-CUS01-011-S02, TC-CUS01-011-S03). The security test TC-CUS01-011-S01 of AC-SEC-CUS-02-06 passes, and `@owasp A10 AC-SEC-CUS-02-06` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-011-S02 of AC-SEC-CUS-01-X-01 passes, and `@owasp A05 AC-SEC-CUS-01-X-01` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-011-S03 of AC-SEC-CUS-01-X-04 passes, and `@owasp A04 AC-SEC-CUS-01-X-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SmsSendJob built with its test pack (job spec 10 tests, pack 6 tests); the three S tests of US-CUS01-011 are real; OutboxDispatcher and OutboxProcessor extended with a dead-letter step (4 new tests); red run first in jest/task81-sms-send-job-red.log; gate in test-results/security/task81-security-gate.md
+  - Completed: 2026-12-27 - SmsDeadLetterAlarm written with a 6 test check of the file (terraform validate and plan not run); red run first in jest/task80-sms-dead-letter-alarm-red.log; gate in test-results/security/task80-security-gate.md
 
 ## Closing
 
