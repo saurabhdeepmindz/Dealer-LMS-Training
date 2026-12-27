@@ -132,12 +132,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS03-002-S01, TC-CUS03-002-S03). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - StageUnlockPolicy built: the first stage, each stage after a done one, a done stage for review, all when the order is off; a locked stage is refused on a direct call with the same 403 as a missing one and a refusal entry; a failed lookup refuses and shows no stage as open; S01 and S03 pass; red run first in jest/task14-stage-unlock-policy-red.log; gate in test-results/security/task14-security-gate.md
 
-- [ ] Task 15: Build NextStepPicker in next-step-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-03]
+- [x] Task 15: Build NextStepPicker in next-step-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-03]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS03-002.
   - Files: source-code/backend/libs/learning/src/services/next-step-picker.service.ts; spec source-code/backend/libs/learning/src/services/next-step-picker.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/services/next-step-picker.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - NextStepPicker built: the first open stage, its first lesson with a tip not yet seen (a skipped tip is offered again) at the first such tip, none when every stage is done, a locked stage never picked (9 tests); red run first in jest/task15-next-step-picker-red.log; gate in test-results/security/task15-security-gate.md
 
 - [ ] Task 16: Build StageProgressService in stage-progress.service.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-01]
   - Story / criterion: US-CUS03-002 / see Tests first (criteria AC-US-CUS03-002-01 to 16 of the story, section 2 of PRD.md)
