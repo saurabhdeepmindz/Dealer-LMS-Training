@@ -136,13 +136,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS07-001-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CreateSerialCounterMigration built: the counter table, one row for each tenant and year, the tenant policy after the table; down in reverse order (3 tests, recording runner); red run first in jest/task15-serial-counter-migration-red.log; gate in test-results/security/task15-security-gate.md
 
-- [ ] Task 16: Build SerialCounterRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-09]
+- [x] Task 16: Build SerialCounterRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-09]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
   - Tests first: Cases TC-CUS07-001-S01. Integration test on the test database: each method with two tenants; the other tenant's rows never appear.
   - Files: source-code/backend/libs/certificates/src/repositories/certificate-serial-counter/contract.ts; with backend/libs/certificates/src/repositories/certificate-serial-counter/database.ts, backend/libs/certificates/src/repositories/certificate-serial-counter/in-memory.fakes.ts and backend/libs/certificates/src/repositories/certificate-serial-counter/index.ts (rule B5; the in-memory stand-in is the test double); spec source-code/backend/libs/certificates/src/repositories/certificate-serial-counter/contract.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/repositories/certificate-serial-counter/contract.ts
   - Acceptance: Every test of this card passes (TC-CUS07-001-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: Contract, database.ts, in-memory stand-in and index.ts, as ST-CUS07-001-BE-06; the counter row is read with a lock.
+  - Completed: 2026-12-28 - SerialCounterRepository built: next adds one for a tenant and year in one statement under the row lock, 50 calls at once give 50 numbers, a new year starts at 1, tenants kept apart; contract, database (SQL text with bindings), in-memory stand-in and index (10 tests, S01); red run first in jest/task16-serial-counter-repository-red.log; gate in test-results/security/task16-security-gate.md
 
 - [ ] Task 17: Build CertificateRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-06]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
