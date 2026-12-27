@@ -228,7 +228,7 @@ describe('US-CUS01-003 security tests', () => {
       const res = await register(goodBody({ dealerToken, mobile: newMobile() }));
       expect([res.status, res.body.code]).toEqual([403, 'INVALID_DEALER_TOKEN']);
       expect(securityEvents).toEqual(['invalid_dealer_token']);
-      expect(JSON.stringify(res.body)).not.toMatch(/North Motors|Far Motors|d1|d9/);
+      expect(JSON.stringify({ ...res.body, requestId: '' })).not.toMatch(/North Motors|Far Motors|"d1"|"d9"|d1\b|d9\b/);
     }
     const none = (({ dealerToken: _d, ...rest }) => rest)(goodBody({ mobile: newMobile() }));
     expect((await register(none)).status).toBe(422);

@@ -17,6 +17,7 @@ import { ConnectorNotConfiguredException } from '@libs/messaging';
 import type { TextMessagePort } from '@libs/messaging';
 import type { SecurityEventEmitter } from '@libs/observability';
 import type { CodeAttemptsPolicy } from '../policies/code-attempts.policy.js';
+import type { Registration } from '../models/registration.model.js';
 import type { OneTimeCodeRepository } from '../repositories/one-time-code/contract.js';
 import type { RegistrationRepository } from '../repositories/registration/contract.js';
 import type { MobileMasker } from './mobile-masker.service.js';
@@ -100,22 +101,26 @@ export class OneTimeCodeService {
       }
       await this.deps.attempts.assertCanRequest(tenantId, reg.mobile_hash);
       const digits = await this.deps.cipher.decrypt(reg.mobile_encrypted, 'customer.mobile');
-      const code = this.deps.random.digits(this.deps.settings.codeLength);
-      const id = this.deps.newId();
-      const issuedAt = this.deps.now();
-      const codeHash = await this.deps.hasher.hash(code, id);
-      const codeEncrypted = await this.deps.cipher.encrypt(code, 'otc.code');
-      await this.deps.tx.run(async (trx) => {
-        await this.deps.codes.supersedeOlder(tenantId, reg.id);
-        await this.deps.codes.insert(tenantId, {
-          id, tenant_id: tenantId, registration_id: reg.id, code_hash: codeHash, issued_at: new Date(issuedAt).toISOString(),
-          expires_at: new Date(issuedAt + this.deps.settings.lifeSeconds * 1000).toISOString(), tries: 0, locked_until: null, status: 'issued',
-        });
-        await this.deps.outbox.add(trx, SEND_CODE_EFFECT, { codeRecordId: id, codeEncrypted, mobileEncrypted: reg.mobile_encrypted, language: reg.language });
-        await this.deps.audit.record({ kind: 'action', result: 'applied', tenantId, actorId: maskedNumber(digits), what: 'one-time code requested; text message queued' });
-      });
+      await this.issue(tenantId, reg, digits);
       return { resendAfterSeconds: this.deps.settings.resendWaitSeconds, maskedMobile: this.deps.masker.forDisplay(digits) };
     });
   }
-}
 
+  /** Draws the code, keeps only its hash, and in one transaction replaces the older codes, stores the new one, queues the message and audits. */
+  private async issue(tenantId: string, reg: Registration, digits: string): Promise<void> {
+    const code = this.deps.random.digits(this.deps.settings.codeLength);
+    const id = this.deps.newId();
+    const issuedAt = this.deps.now();
+    const codeHash = await this.deps.hasher.hash(code, id);
+    const codeEncrypted = await this.deps.cipher.encrypt(code, 'otc.code');
+    await this.deps.tx.run(async (trx) => {
+      await this.deps.codes.supersedeOlder(tenantId, reg.id);
+      await this.deps.codes.insert(tenantId, {
+        id, tenant_id: tenantId, registration_id: reg.id, code_hash: codeHash, issued_at: new Date(issuedAt).toISOString(),
+        expires_at: new Date(issuedAt + this.deps.settings.lifeSeconds * 1000).toISOString(), tries: 0, locked_until: null, status: 'issued',
+      });
+      await this.deps.outbox.add(trx, SEND_CODE_EFFECT, { codeRecordId: id, codeEncrypted, mobileEncrypted: reg.mobile_encrypted, language: reg.language });
+      await this.deps.audit.record({ kind: 'action', result: 'applied', tenantId, actorId: maskedNumber(digits), what: 'one-time code requested; text message queued' });
+    });
+  }
+}

@@ -126,77 +126,11 @@ export class CustomerSignInJourney {
   ) {}
 
   static async create(weaken?: Weakening): Promise<CustomerSignInJourney> {
-    const clock = { t: START };
-    const cache = new MemoryCache();
-    const tenant = new TenantContext();
-    const tokens = new InMemoryDealerTokenVerifier();
-    tokens.seed('kiosk-token-001', { tenantId: TENANT, dealerId: 'd1', dealerName: 'North Motors', dealerActive: true, kioskId: 'k1' });
-    tokens.seed('phone-token-001', { tenantId: TENANT, dealerId: 'd1', dealerName: 'North Motors', dealerActive: true });
-    const tenantSettings = new InMemoryTenantSettings();
-    tenantSettings.seed(TENANT, { look: LOOK });
-    const notices = new InMemoryConsentNoticeRepository();
-    for (const language of ['en', 'hi']) notices.add(ConsentNotice.from({ id: `n-${language}`, tenant_id: TENANT, language, version: 'v1', summary: 'Short summary', choices: CHOICES, never_kept_note: 'Nothing about children, no Aadhaar number, no face or voice recordings.', full_text: 'Full text', published_at: '2026-12-01T00:00:00.000Z' } as never));
-    const records = new InMemoryConsentRecordRepository();
-    const registrations = new InMemoryRegistrationRepository();
-    const customers = new InMemoryCustomerRepository();
-    const codes = new InMemoryOneTimeCodeRepository();
-    const sessionsRepo = new InMemorySessionRepository();
-    const outboxRepo = new InMemoryOutboxEntryRepository();
-    const sms = new InMemoryTextMessage();
-    sms.seed({ tenantId: TENANT, configured: true });
-    const cipher = new FieldCipher(KEYS);
-    const handles = new RegistrationHandle(new TokenFactory(new SecureRandom(), KEYS), new HmacSigner(KEYS));
-    let n = 0;
-    const id = (prefix: string): string => `${prefix}-${(n += 1)}`;
-    const auditRepo = new InMemoryAuditEntryRepository();
-    const audit = new AuditWriter(new AuditContextBuilder(), new AuditChainHasher({ async getKey() { return Buffer.alloc(32, 2); } }), auditRepo, new LogMasker(), () => clock.t + (n += 1), () => id('e'));
-    const events: string[] = [];
-    const settings = new OneTimeCodeConfig(weaken === 'no-lock' ? { OTC_MAX_TRIES: '10' } : weaken === 'no-expiry' ? { OTC_LIFE_SECONDS: '3600' } : {}).values();
-    const verifySettings = { maxTries: settings.maxTries, lockSeconds: settings.lockSeconds, alertAfterTries: 3 };
-    const accessTokens = new AccessTokenService(KEYS, () => clock.t, { accessTokenSeconds: 900 });
-    const ender = new SessionEnd(sessionsRepo, { record: async (e) => { await audit.record({ ...e, kind: 'action' } as never); } }, { run: (work) => work() });
-    const sessionService = new SessionService(sessionsRepo, { async create() { const v = id('refresh'); return { value: v, stored: String(n).padStart(64, '0') }; } }, accessTokens, ender, () => clock.t, { idleSeconds: 90, absoluteSeconds: 28800 });
-    const flags = { secure: true, httpOnly: true, sameSite: 'strict' as const };
-    const customerSession = new CustomerSessionService({ sessions: sessionService, ender, accessCookie: new SessionCookieWriter(flags, { name: 'cust_access' }), refreshCookie: new SessionCookieWriter(flags, { name: 'cust_refresh' }), settings: { async read() { return { idleSeconds: 90, noticeSeconds: 20 }; } } });
-    const tx = { run: async <T,>(work: (trx: never) => Promise<T>): Promise<T> => { try { const r = await work({ query: async () => ({ rows: [], rowCount: 0 }) } as never); outboxRepo.commit(); return r; } catch (e) { outboxRepo.discard(); throw e; } } };
-    const sink = { emit: (kind: string) => { events.push(kind); } };
-    const consent = new ConsentService({ notices, records, cleaner: new NoticeTextCleaner(), policy: new ConsentChoicePolicy(), settings: tenantSettings, tenant, tx: tx as never, audit, now: () => clock.t, newId: () => id('c') });
-    const registration = new RegistrationService({
-      resolver: new PublicTenantResolver({ tokens, handles, routes: PublicRoutes, audit, events: sink }), policy: new MobileNumberPolicy(), hasher: new MobileLookupHasher(new HmacSigner(KEYS)), customers, registrations, cipher, handles, consent, tenant,
-      tx: tx as never, audit, now: () => clock.t, newId: () => id('r'),
-    });
-    const attempts = new CodeAttemptsPolicy({ settings, limiter: new RateLimiter(cache), codes, now: () => clock.t });
-    const codeService = new OneTimeCodeService({
-      handles, registrations, connector: sms, attempts, random: new SecureRandom(), hasher: new OneTimeCodeHasher(new HmacSigner(KEYS)), codes, cipher, outbox: new OutboxWriter(outboxRepo, tenant, () => clock.t, () => id('ob')),
-      masker: new MobileMasker(), tenant, tx: tx as never, audit, events: sink, settings, now: () => clock.t, newId: () => id('oc'),
-    });
-    const verification = new CodeVerificationService({
-      handles, registrations, codes, hasher: new OneTimeCodeHasher(new HmacSigner(KEYS)), attempts, cipher, tenant, tx: tx as never, audit, events: sink, settings: verifySettings, now: () => clock.t,
-      provisioner: new CustomerProvisioner({ customers, consents: records, ids: new CustomerIdGenerator(new SecureRandom()), newId: () => id('cu'), now: () => clock.t }), sessions: customerSession,
-    });
-    const dispatcher = new OutboxDispatcher();
-    new SmsSendJob({ cipher, template: new SmsTemplate(), port: sms, codes, events: sink, logger: { error: () => undefined }, settings: { programmeName: LOOK.programmeName, lifeMinutes: Math.floor(settings.lifeSeconds / 60) } }).register(dispatcher);
-    const processor = new OutboxProcessor({ repository: outboxRepo, dispatcher, retry: new RetryPolicy({ maxAttempts: 3, baseDelayMs: 1000, maxDelayMs: 8000 }), events: sink, batchSize: 10, leaseSeconds: 60, now: () => new Date(clock.t) });
-    const bodies = new Map<string, unknown>();
-    const store: ResultBodyStore = { async put(body) { const ref = `ref-${bodies.size + 1}`; bodies.set(ref, body); return ref; }, async get(ref) { return bodies.get(ref); } };
-    const routeGuard = new RouteGuard({ async verify(token: string, audience: string) { const c = await accessTokens.verify(token, audience); return { userId: c.userId, tenantId: c.tenantId, ...(c.unitId ? { unitId: c.unitId } : {}) }; } }, new PermissionResolver(new InMemoryRolePermissionReader()), new PublicRouteList(PublicRoutes), audit, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 500 }), 'customer-api');
-    const moduleRef = await Test.createTestingModule({
-      controllers: [EntryController, ConsentController, RegistrationController, OneTimeCodeController, SignInController],
-      providers: [
-        { provide: EntryResolver, useValue: new EntryResolver({ tokens, settings: tenantSettings, kiosks: new InMemoryKioskRegistration() }) }, { provide: EntryTransformer, useValue: new EntryTransformer() },
-        { provide: ConsentService, useValue: consent }, { provide: ConsentNoticeTransformer, useValue: new ConsentNoticeTransformer() }, { provide: ConsentChoicesTransformer, useValue: new ConsentChoicesTransformer() },
-        { provide: RegistrationService, useValue: registration }, { provide: RegistrationTransformer, useValue: new RegistrationTransformer() },
-        { provide: OneTimeCodeService, useValue: codeService }, { provide: CodeRequestTransformer, useValue: new CodeRequestTransformer() },
-        { provide: CodeVerificationService, useValue: verification }, { provide: CustomerSessionTransformer, useValue: new CustomerSessionTransformer() },
-        { provide: FailClosedRunner, useValue: new FailClosedRunner(sink, { timeoutMs: 2000 }) },
-      ],
-    }).compile();
-    const app = moduleRef.createNestApplication();
-    app.useGlobalFilters(new StandardErrorFilter(SILENT));
-    app.useGlobalGuards(new RateLimitGuard(new RateLimiter(cache), { name: 'default', limit: 1000, windowSeconds: 60 }), routeGuard);
-    app.useGlobalInterceptors(new SecurityHeadersInterceptor(), new PublicStepStandIn(tokens, tenant), new IdempotencyInterceptor({ repository: new InMemoryIdempotencyRecordRepository(), store, maxAgeSeconds: 86400, now: () => clock.t }));
-    await app.init();
-    return new CustomerSignInJourney(app, { clock, cache, sms, pass: async () => { clock.t += 10_000; return processor.run(); }, customers, sessions: sessionsRepo, codes });
+    const a = buildStores();
+    const s = buildSession(a, weaken);
+    const v = buildServices(a, s);
+    const app = await buildApp(a, s, v);
+    return new CustomerSignInJourney(app, { clock: a.clock, cache: a.cache, sms: a.sms, pass: async () => { a.clock.t += 10_000; return v.processor.run(); }, customers: a.customers, sessions: a.sessionsRepo, codes: a.codes });
   }
 
   async close(): Promise<void> {
@@ -307,4 +241,101 @@ export class CustomerSignInJourney {
     const text = seen.join(' ');
     this.check('no refusal shows the correct code or whether an account exists', !text.includes(right) && !/account|exist|registered|CU-/i.test(text));
   }
+}
+
+/** Stores, tokens, notice and the connector stand-in: everything outside the code under test. */
+function buildStores(): any {
+    const clock = { t: START };
+    const cache = new MemoryCache();
+    const tenant = new TenantContext();
+    const tokens = new InMemoryDealerTokenVerifier();
+    tokens.seed('kiosk-token-001', { tenantId: TENANT, dealerId: 'd1', dealerName: 'North Motors', dealerActive: true, kioskId: 'k1' });
+    tokens.seed('phone-token-001', { tenantId: TENANT, dealerId: 'd1', dealerName: 'North Motors', dealerActive: true });
+    const tenantSettings = new InMemoryTenantSettings();
+    tenantSettings.seed(TENANT, { look: LOOK });
+    const notices = new InMemoryConsentNoticeRepository();
+    for (const language of ['en', 'hi']) notices.add(ConsentNotice.from({ id: `n-${language}`, tenant_id: TENANT, language, version: 'v1', summary: 'Short summary', choices: CHOICES, never_kept_note: 'Nothing about children, no Aadhaar number, no face or voice recordings.', full_text: 'Full text', published_at: '2026-12-01T00:00:00.000Z' } as never));
+    const records = new InMemoryConsentRecordRepository();
+    const registrations = new InMemoryRegistrationRepository();
+    const customers = new InMemoryCustomerRepository();
+    const codes = new InMemoryOneTimeCodeRepository();
+    const sessionsRepo = new InMemorySessionRepository();
+    const outboxRepo = new InMemoryOutboxEntryRepository();
+    const sms = new InMemoryTextMessage();
+    sms.seed({ tenantId: TENANT, configured: true });
+    const cipher = new FieldCipher(KEYS);
+    const handles = new RegistrationHandle(new TokenFactory(new SecureRandom(), KEYS), new HmacSigner(KEYS));
+    let n = 0;
+    const bump = (): number => (n += 1);
+    const id = (prefix: string): string => `${prefix}-${bump()}`;
+  return { clock, cache, tenant, tokens, tenantSettings, notices, records, registrations, customers, codes, sessionsRepo, outboxRepo, sms, cipher, handles, id, bump };
+}
+
+/** Audit, settings, the session pieces and the transaction stand-in. */
+function buildSession(a: ReturnType<typeof buildStores>, weaken?: Weakening): any {
+  const { clock, cache, outboxRepo, sessionsRepo, id, bump } = a;
+    const auditRepo = new InMemoryAuditEntryRepository();
+    const audit = new AuditWriter(new AuditContextBuilder(), new AuditChainHasher({ async getKey() { return Buffer.alloc(32, 2); } }), auditRepo, new LogMasker(), () => clock.t + bump(), () => id('e'));
+    const events: string[] = [];
+    const settings = new OneTimeCodeConfig(weaken === 'no-lock' ? { OTC_MAX_TRIES: '10' } : weaken === 'no-expiry' ? { OTC_LIFE_SECONDS: '3600' } : {}).values();
+    const accessTokens = new AccessTokenService(KEYS, () => clock.t, { accessTokenSeconds: 900 });
+    const ender = new SessionEnd(sessionsRepo, { record: async (e) => { await audit.record({ ...e, kind: 'action' } as never); } }, { run: (work) => work() });
+    const sessionService = new SessionService(sessionsRepo, { async create() { const v = id('refresh'); return { value: v, stored: String(bump()).padStart(64, '0') }; } }, accessTokens, ender, () => clock.t, { idleSeconds: 90, absoluteSeconds: 28800 });
+    const flags = { secure: true, httpOnly: true, sameSite: 'strict' as const };
+    const customerSession = new CustomerSessionService({ sessions: sessionService, ender, accessCookie: new SessionCookieWriter(flags, { name: 'cust_access' }), refreshCookie: new SessionCookieWriter(flags, { name: 'cust_refresh' }), settings: { async read() { return { idleSeconds: 90, noticeSeconds: 20 }; } } });
+    const tx = { run: async <T,>(work: (trx: never) => Promise<T>): Promise<T> => { try { const r = await work({ query: async () => ({ rows: [], rowCount: 0 }) } as never); outboxRepo.commit(); return r; } catch (e) { outboxRepo.discard(); throw e; } } };
+    const sink = { emit: (kind: string) => { events.push(kind); } };
+  return { ...a, audit, events, settings, accessTokens, customerSession, tx, sink };
+}
+
+/** The services of the epic and the worker pass, built from the real classes. */
+function buildServices(a: ReturnType<typeof buildStores>, s: ReturnType<typeof buildSession>): any {
+  const { clock, cache, tenant, tokens, tenantSettings, notices, records, registrations, customers, codes, outboxRepo, sms, cipher, handles, id } = a;
+  const { audit, settings, customerSession, tx, sink } = s;
+  const verifySettings = { maxTries: settings.maxTries, lockSeconds: settings.lockSeconds, alertAfterTries: 3 };
+    const consent = new ConsentService({ notices, records, cleaner: new NoticeTextCleaner(), policy: new ConsentChoicePolicy(), settings: tenantSettings, tenant, tx: tx as never, audit, now: () => clock.t, newId: () => id('c') });
+    const registration = new RegistrationService({
+      resolver: new PublicTenantResolver({ tokens, handles, routes: PublicRoutes, audit, events: sink }), policy: new MobileNumberPolicy(), hasher: new MobileLookupHasher(new HmacSigner(KEYS)), customers, registrations, cipher, handles, consent, tenant,
+      tx: tx as never, audit, now: () => clock.t, newId: () => id('r'),
+    });
+    const attempts = new CodeAttemptsPolicy({ settings, limiter: new RateLimiter(cache), codes, now: () => clock.t });
+    const codeService = new OneTimeCodeService({
+      handles, registrations, connector: sms, attempts, random: new SecureRandom(), hasher: new OneTimeCodeHasher(new HmacSigner(KEYS)), codes, cipher, outbox: new OutboxWriter(outboxRepo, tenant, () => clock.t, () => id('ob')),
+      masker: new MobileMasker(), tenant, tx: tx as never, audit, events: sink, settings, now: () => clock.t, newId: () => id('oc'),
+    });
+    const verification = new CodeVerificationService({
+      handles, registrations, codes, hasher: new OneTimeCodeHasher(new HmacSigner(KEYS)), attempts, cipher, tenant, tx: tx as never, audit, events: sink, settings: verifySettings, now: () => clock.t,
+      provisioner: new CustomerProvisioner({ customers, consents: records, ids: new CustomerIdGenerator(new SecureRandom()), newId: () => id('cu'), now: () => clock.t }), sessions: customerSession,
+    });
+    const dispatcher = new OutboxDispatcher();
+    new SmsSendJob({ cipher, template: new SmsTemplate(), port: sms, codes, events: sink, logger: { error: () => undefined }, settings: { programmeName: LOOK.programmeName, lifeMinutes: Math.floor(settings.lifeSeconds / 60) } }).register(dispatcher);
+    const processor = new OutboxProcessor({ repository: outboxRepo, dispatcher, retry: new RetryPolicy({ maxAttempts: 3, baseDelayMs: 1000, maxDelayMs: 8000 }), events: sink, batchSize: 10, leaseSeconds: 60, now: () => new Date(clock.t) });
+  return { consent, registration, codeService, verification, processor };
+}
+
+/** The application: the five controllers, the global guards, the error filter, the security headers and the repeat protection. */
+async function buildApp(a: ReturnType<typeof buildStores>, s: ReturnType<typeof buildSession>, v: ReturnType<typeof buildServices>): Promise<INestApplication> {
+  const { clock, cache, tenant, tokens, tenantSettings } = a;
+  const { audit, accessTokens, sink } = s;
+  const { consent, registration, codeService, verification } = v;
+    const bodies = new Map<string, unknown>();
+    const store: ResultBodyStore = { async put(body) { const ref = `ref-${bodies.size + 1}`; bodies.set(ref, body); return ref; }, async get(ref) { return bodies.get(ref); } };
+    const routeGuard = new RouteGuard({ async verify(token: string, audience: string) { const c = await accessTokens.verify(token, audience); return { userId: c.userId, tenantId: c.tenantId, ...(c.unitId ? { unitId: c.unitId } : {}) }; } }, new PermissionResolver(new InMemoryRolePermissionReader()), new PublicRouteList(PublicRoutes), audit, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 500 }), 'customer-api');
+    const moduleRef = await Test.createTestingModule({
+      controllers: [EntryController, ConsentController, RegistrationController, OneTimeCodeController, SignInController],
+      providers: [
+        { provide: EntryResolver, useValue: new EntryResolver({ tokens, settings: tenantSettings, kiosks: new InMemoryKioskRegistration() }) }, { provide: EntryTransformer, useValue: new EntryTransformer() },
+        { provide: ConsentService, useValue: consent }, { provide: ConsentNoticeTransformer, useValue: new ConsentNoticeTransformer() }, { provide: ConsentChoicesTransformer, useValue: new ConsentChoicesTransformer() },
+        { provide: RegistrationService, useValue: registration }, { provide: RegistrationTransformer, useValue: new RegistrationTransformer() },
+        { provide: OneTimeCodeService, useValue: codeService }, { provide: CodeRequestTransformer, useValue: new CodeRequestTransformer() },
+        { provide: CodeVerificationService, useValue: verification }, { provide: CustomerSessionTransformer, useValue: new CustomerSessionTransformer() },
+        { provide: FailClosedRunner, useValue: new FailClosedRunner(sink, { timeoutMs: 2000 }) },
+      ],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+    app.useGlobalFilters(new StandardErrorFilter(SILENT));
+    app.useGlobalGuards(new RateLimitGuard(new RateLimiter(cache), { name: 'default', limit: 1000, windowSeconds: 60 }), routeGuard);
+    app.useGlobalInterceptors(new SecurityHeadersInterceptor(), new PublicStepStandIn(tokens, tenant), new IdempotencyInterceptor({ repository: new InMemoryIdempotencyRecordRepository(), store, maxAgeSeconds: 86400, now: () => clock.t }));
+    await app.init();
+  return app;
 }
