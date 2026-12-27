@@ -174,13 +174,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - InMemoryVehicleModelSource built; red run first in jest/task19-vehicle-model-source-fakes-red.log; gate in test-results/security/task19-security-gate.md
 
-- [ ] Task 20: Build VehicleModelCatalogue in vehicle-model-catalogue.service.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-05]
+- [x] Task 20: Build VehicleModelCatalogue in vehicle-model-catalogue.service.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-05]
   - Story / criterion: US-CUS03-005 / see Tests first (criteria AC-US-CUS03-005-01 to 09 of the story, section 2 of PRD.md)
   - Tests first: Cases TC-CUS03-005-J01, TC-CUS03-005-J02, TC-CUS03-005-J03, TC-CUS03-005-J04, TC-CUS03-005-J05, TC-CUS03-005-J06, TC-CUS03-005-S01. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/learning/src/services/vehicle-model-catalogue.service.ts; spec source-code/backend/libs/learning/src/services/vehicle-model-catalogue.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/services/vehicle-model-catalogue.service.ts
   - Security: A03 - AC-SEC-CUS-07-01 - A model id not in the tenant's list is refused and nothing is saved
   - Acceptance: Every test of this card passes (TC-CUS03-005-J01, TC-CUS03-005-J02, TC-CUS03-005-J03, TC-CUS03-005-J04, TC-CUS03-005-J05, TC-CUS03-005-J06, TC-CUS03-005-S01). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - VehicleModelCatalogue built; red run first in jest/task20-vehicle-model-catalogue-red.log; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build VehicleModelQueryDto in vehicle-model-query.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-02]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
