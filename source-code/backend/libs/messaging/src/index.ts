@@ -22,3 +22,5 @@ export { OutsideCallFailedException } from './errors/outside-call-failed.excepti
 export type { OutsideCallFailure } from './errors/outside-call-failed.exception.js';
 export { OutsideCallClient, fetchTransport } from './services/outside-call-client.service.js';
 export type { OutsideCallDependencies, OutsideRequest, OutsideResponse, Transport, TransportCall } from './services/outside-call-client.service.js';
+export { OutboxDispatcher } from './services/outbox-dispatcher.service.js';
+export type { DispatchableEntry, EffectHandler } from './services/outbox-dispatcher.service.js';
