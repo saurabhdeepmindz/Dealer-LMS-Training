@@ -199,13 +199,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - VehicleModelResponseDto built; red run first in jest/task22-vehicle-model-response-dto-red.log; gate in test-results/security/task22-security-gate.md
 
-- [ ] Task 23: Build VehicleModelTransformer in vehicle-model.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-04]
+- [x] Task 23: Build VehicleModelTransformer in vehicle-model.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-04]
   - Story / criterion: US-CUS03-005 / see Tests first (criteria AC-US-CUS03-005-01 to 09 of the story, section 2 of PRD.md)
   - Tests first: Cases TC-CUS03-005-S02. Unit test: only the fields of the contract leave; a spy on the log lines shows the model only.
   - Files: source-code/backend/apps/customer-api/src/transformer/vehicle-model.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/vehicle-model.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/apps/customer-api/src/transformer/vehicle-model.transformer.ts
   - Security: A02 - AC-SEC-CUS-07-02 - Only the model is returned or logged, no other personal field
   - Acceptance: Every test of this card passes (TC-CUS03-005-S02). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - VehicleModelTransformer built; S13 classes exported from the learning library index; red run first in jest/task23-vehicle-model-transformer-red.log; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build VehicleModelController in vehicle-model.controller.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-01]
   - Story / criterion: US-CUS03-005 / see Tests first (criteria AC-US-CUS03-005-01 to 09 of the story, section 2 of PRD.md)
