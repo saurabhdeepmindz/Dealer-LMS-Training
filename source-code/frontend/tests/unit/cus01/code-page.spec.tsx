@@ -235,19 +235,19 @@ describe('UX: markup of each state against the HF page', () => {
 });
 
 describe('journeys through the real flow, hooks, services and client over an in-memory server', () => {
-  it('E01 opens from the registration with the masked number and the countdown', () => {
+  it('TC-CUS01-010-E01 opens from the registration with the masked number and the countdown', () => {
     const r = rig();
     expect(r.flow.state()).toMatchObject({ maskedMobile: '+91 98XXXX4821', resendSeconds: 30, view: 'main' });
     expect(r.flow.registrationId()).toBe('reg-3210');
   });
 
-  it('E02 typing and pasting give the six digits that are sent', async () => {
+  it('TC-CUS01-010-E02 typing and pasting give the six digits that are sent', async () => {
     const r = rig();
     await type(r, pasteCode('482 159').value);
     expect(r.server.callsTo('/code/verify')[0]!.body).toEqual({ registrationId: 'reg-3210', code: '482159' });
   });
 
-  it('E03 a correct code starts the session, saves the language and opens the home screen', async () => {
+  it('TC-CUS01-010-E03 a correct code starts the session, saves the language and opens the home screen', async () => {
     const r = rig({ lang: 'hi' });
     await type(r, '482159');
     expect(r.session.read()).toEqual({ name: 'Amit Verma', language: 'hi', deviceKind: 'phone', idleSeconds: 120 });
@@ -256,7 +256,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went).toEqual(['/home']);
   });
 
-  it('E03b the home screen still opens when the language cannot be saved', async () => {
+  it('TC-CUS01-010-E03b the home screen still opens when the language cannot be saved', async () => {
     const r = rig({ wrap: (inner) => async (u, i) => (u.includes('/profile/language') ? { status: 500, json: async () => ({}), headers: { get: () => null } } : inner(u, i)) });
     await type(r, '482159');
     expect(r.server.profile.language).toBeUndefined();
@@ -264,7 +264,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went).toEqual(['/home']);
   });
 
-  it('E04 a wrong code clears the boxes and counts the tries', async () => {
+  it('TC-CUS01-010-E04 a wrong code clears the boxes and counts the tries', async () => {
     const r = rig();
     await type(r, '111111');
     expect(r.flow.state()).toMatchObject({ code: '', message: 'wrong', triesLeft: 4 });
@@ -272,7 +272,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went).toEqual(['/home']);
   });
 
-  it('E05 Resend asks for a new code only after the countdown', async () => {
+  it('TC-CUS01-010-E05 Resend asks for a new code only after the countdown', async () => {
     const r = rig();
     const deps = { action: new CodeSendAction(new CodeRequestApi(clientFor(r.server))), registrationId: 'reg-3210', restart: vi.fn(), setWait: vi.fn() };
     expect(await resendNow({ ...deps, remaining: 12 })).toEqual({ kind: 'blocked' });
@@ -282,14 +282,14 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.server.callsTo('/code/request')).toHaveLength(1);
   });
 
-  it('E06 at the hourly limit the wait message is shown', async () => {
+  it('TC-CUS01-010-E06 at the hourly limit the wait message is shown', async () => {
     const r = rig({ requestsPerHour: 0 });
     const setWait = vi.fn();
     await resendNow({ remaining: 0, action: new CodeSendAction(new CodeRequestApi(clientFor(r.server))), registrationId: 'reg-3210', restart: vi.fn(), setWait });
     expect(setWait).toHaveBeenLastCalledWith(25);
   });
 
-  it('E07 an expired code offers a new one, and the new code works', async () => {
+  it('TC-CUS01-010-E07 an expired code offers a new one, and the new code works', async () => {
     const r = rig();
     r.server.expireCode();
     await type(r, '482159');
@@ -300,7 +300,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went).toEqual(['/home']);
   });
 
-  it('E08 five wrong codes lock the screen: no more calls, boxes and Verify off, Back to start offered', async () => {
+  it('TC-CUS01-010-E08 five wrong codes lock the screen: no more calls, boxes and Verify off, Back to start offered', async () => {
     const r = rig({ tries: 2 });
     await type(r, '111111');
     await type(r, '222222');
@@ -313,7 +313,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.flow.state().view).toBe('main');
   });
 
-  it('E09 Change number drops the registration, keeps the name, and a new number gets a new code', async () => {
+  it('TC-CUS01-010-E09 Change number drops the registration, keeps the name, and a new number gets a new code', async () => {
     const r = rig();
     r.flow.changeNumber();
     expect(r.draft.read()).toMatchObject({ name: 'Amit Verma', registrationId: '' });

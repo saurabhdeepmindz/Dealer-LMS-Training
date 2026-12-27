@@ -93,11 +93,11 @@ describe('TC-CUS01-009-J03 Messages and Improve the lessons', () => {
 });
 
 describe('TC-CUS01-009-J04 and J05 the notes', () => {
-  it('J04 says nothing is kept about children, identity numbers or recordings', async () => {
+  it('TC-CUS01-009-J04 says nothing is kept about children, identity numbers or recordings', async () => {
     expect(textLines(view(await rig())).join(' ')).toMatch(/nothing about children, no Aadhaar number, and no face or voice recordings/);
   });
 
-  it('J05 says the choices can be changed later from the menu', async () => {
+  it('TC-CUS01-009-J05 says the choices can be changed later from the menu', async () => {
     expect(textLines(view(await rig()))).toContain(translate('en', 'auth.consent.changeLater'));
   });
 });
@@ -148,18 +148,18 @@ describe('UX: markup of each state against the HF page', () => {
 });
 
 describe('journeys through the real hook, services and client over an in-memory server', () => {
-  it('E01 the notice is asked for in the chosen language and shown', async () => {
+  it('TC-CUS01-009-E01 the notice is asked for in the chosen language and shown', async () => {
     const r = await rig();
     expect(r.server.callsTo('/consent-notice')[0]!.query).toEqual({ language: 'en' });
     expect(r.state.status).toBe('loaded');
   });
 
-  it('E02 the learning record cannot be unticked', async () => {
+  it('TC-CUS01-009-E02 the learning record cannot be unticked', async () => {
     const r = await rig();
     expect(/<input[^>]*name="learningRecord"[^>]*>/.exec(view(r))![0]).toContain('disabled=""');
   });
 
-  it('E03 a choice that is changed is kept and goes to the server with the registration', async () => {
+  it('TC-CUS01-009-E03 a choice that is changed is kept and goes to the server with the registration', async () => {
     const storage = memoryStorage();
     const r = await rig('en', new FakeServer(), storage);
     r.draft.save({ messages: false, improveLessons: true });
@@ -172,26 +172,26 @@ describe('journeys through the real hook, services and client over an in-memory 
     expect(r.server.callsTo('/register')[0]!.body).toMatchObject({ consent: { learningRecord: true, messages: false, improveLessons: true } });
   });
 
-  it('E04 and E05 the notes of the server and of the screen are shown', async () => {
+  it('TC-CUS01-009-E04 and TC-CUS01-009-E05 the notes of the server and of the screen are shown', async () => {
     const text = textLines(view(await rig())).join(' ');
     expect(text).toContain('no face or voice recordings');
     expect(text).toContain('You can change these choices later from the menu.');
   });
 
-  it('E06 going back keeps the choices and the registration screen finds them again', async () => {
+  it('TC-CUS01-009-E06 going back keeps the choices and the registration screen finds them again', async () => {
     const storage = memoryStorage();
     const r = await rig('en', new FakeServer(), storage);
     leaveConsent(r.draft, { messages: false, improveLessons: true });
     expect(new RegistrationDraftStore(storage).read()).toMatchObject({ messages: false, improveLessons: true });
   });
 
-  it('E07 in Hindi the notice is asked for in Hindi and shown in Hindi', async () => {
+  it('TC-CUS01-009-E07 in Hindi the notice is asked for in Hindi and shown in Hindi', async () => {
     const r = await rig('hi');
     expect(r.server.callsTo('/consent-notice')[0]!.query).toEqual({ language: 'hi' });
     expect(textLines(view(r)).join(' ')).toContain('संदेश');
   });
 
-  it('E08 a full text that cannot be loaded gives the failed state, and a second try can work', async () => {
+  it('TC-CUS01-009-E08 a full text that cannot be loaded gives the failed state, and a second try can work', async () => {
     const server = new FakeServer();
     let calls = 0;
     const api = new ConsentApi({

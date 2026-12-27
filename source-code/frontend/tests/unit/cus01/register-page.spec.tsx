@@ -90,7 +90,7 @@ describe('TC-CUS01-008-J01 the screen when it opens', () => {
 });
 
 describe('TC-CUS01-008-J02..J04 the field messages', () => {
-  it('J02 shows Please enter your name. under the name', async () => {
+  it('TC-CUS01-008-J02 shows Please enter your name. under the name', async () => {
     const r = rig();
     fill(r, '', '9876543210');
     await r.flow.submit();
@@ -99,14 +99,14 @@ describe('TC-CUS01-008-J02..J04 the field messages', () => {
     expect(textLines(out)).toContain('Please enter your name.');
   });
 
-  it('J03 shows Enter a 10-digit mobile number. under the number', async () => {
+  it('TC-CUS01-008-J03 shows Enter a 10-digit mobile number. under the number', async () => {
     const r = rig();
     fill(r, 'Amit Verma', '12345');
     await r.flow.submit();
     expect(textLines(view(r))).toContain('Enter a 10-digit mobile number.');
   });
 
-  it('J04 shows Please agree to continue. when the box is not ticked', async () => {
+  it('TC-CUS01-008-J04 shows Please agree to continue. when the box is not ticked', async () => {
     const r = rig();
     fill(r, 'Amit Verma', '9876543210', false);
     await r.flow.submit();
@@ -164,7 +164,7 @@ describe('TC-CUS01-008-J07 the dealer cannot be changed', () => {
 });
 
 describe('TC-CUS01-008-J08..J10 the answers of the server', () => {
-  it('J08 already registered: the message, Send me a code to sign in and Use another number', async () => {
+  it('TC-CUS01-008-J08 already registered: the message, Send me a code to sign in and Use another number', async () => {
     const server = new FakeServer();
     await rigSubmit(rig({ server }));
     const r = rig({ server });
@@ -177,7 +177,7 @@ describe('TC-CUS01-008-J08..J10 the answers of the server', () => {
     expect(out).not.toContain('<button type="button" class="cx-btn">Send code');
   });
 
-  it('J09 shows the fields filled in and the greeting hidden while an answer is shown', async () => {
+  it('TC-CUS01-008-J09 shows the fields filled in and the greeting hidden while an answer is shown', async () => {
     const server = new FakeServer();
     await rigSubmit(rig({ server }));
     const r = rig({ server });
@@ -188,7 +188,7 @@ describe('TC-CUS01-008-J08..J10 the answers of the server', () => {
     expect(out).not.toContain('cx-asst');
   });
 
-  it('J10 text message not sent: the message, Try again and Change the number, with the fields filled in', async () => {
+  it('TC-CUS01-008-J10 text message not sent: the message, Try again and Change the number, with the fields filled in', async () => {
     const r = rig({ fetch: smsDown });
     fill(r);
     await r.flow.submit();
@@ -268,7 +268,7 @@ async function rigSubmit(r: Rig): Promise<void> {
 }
 
 describe('journeys through the real flow, hooks, services and client over an in-memory server', () => {
-  it('E01 opens with the dealer from the QR address', async () => {
+  it('TC-CUS01-008-E01 opens with the dealer from the QR address', async () => {
     const server = new FakeServer();
     const entry = await new EntryQuery(new EntryApi(clientFor(server))).query({ dealerToken: 'tok-active' });
     expect(entry.status).toBe('resolved');
@@ -277,9 +277,9 @@ describe('journeys through the real flow, hooks, services and client over an in-
   });
 
   it.each([
-    ['E02 no name', ['', '9876543210', true]],
-    ['E03 a number that is not ten digits', ['Amit Verma', '98765', true]],
-    ['E04 the box is not ticked', ['Amit Verma', '9876543210', false]],
+    ['TC-CUS01-008-E02 no name', ['', '9876543210', true]],
+    ['TC-CUS01-008-E03 a number that is not ten digits', ['Amit Verma', '98765', true]],
+    ['TC-CUS01-008-E04 the box is not ticked', ['Amit Verma', '9876543210', false]],
   ] as const)('%s sends nothing to the server', async (_n, [name, mobile, agreed]) => {
     const r = rig();
     fill(r, name, mobile, agreed);
@@ -288,7 +288,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went).toEqual([]);
   });
 
-  it('E05 valid fields: the consent choices are recorded, the code is requested and the code screen opens', async () => {
+  it('TC-CUS01-008-E05 valid fields: the consent choices are recorded, the code is requested and the code screen opens', async () => {
     const r = rig();
     fill(r);
     await r.flow.submit();
@@ -299,7 +299,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.draft.read()).toMatchObject({ registrationId: 'reg-3210', maskedMobile: '+91 98XXXX4821', resendAfterSeconds: 30 });
   });
 
-  it('E06 reading the consent text and coming back keeps name, number and the chosen items', () => {
+  it('TC-CUS01-008-E06 reading the consent text and coming back keeps name, number and the chosen items', () => {
     const storage = memoryStorage();
     const a = rig({ draftStorage: storage });
     fill(a);
@@ -310,7 +310,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(b.draft.read()).toMatchObject({ messages: false, improveLessons: true });
   });
 
-  it('E06b the chosen items go to the server with the registration', async () => {
+  it('TC-CUS01-008-E06b the chosen items go to the server with the registration', async () => {
     const r = rig();
     r.draft.save({ messages: false, improveLessons: true });
     fill(r);
@@ -318,7 +318,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.server.callsTo('/register')[0]!.body).toMatchObject({ consent: { messages: false, improveLessons: true } });
   });
 
-  it('E07 the dealer of the address is the one that is sent, and the screen has no way to change it', async () => {
+  it('TC-CUS01-008-E07 the dealer of the address is the one that is sent, and the screen has no way to change it', async () => {
     const r = rig({ dealerToken: 'tok-active' });
     fill(r);
     await r.flow.submit();
@@ -326,7 +326,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(view(r)).not.toContain('name="dealerToken"');
   });
 
-  it('E08 an already registered number shows the message and sends no code yet', async () => {
+  it('TC-CUS01-008-E08 an already registered number shows the message and sends no code yet', async () => {
     const server = new FakeServer();
     await rigSubmit(rig({ server }));
     const r = rig({ server });
@@ -337,7 +337,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(server.registered.size).toBe(1);
   });
 
-  it('E09 Send me a code to sign in sends a code and opens the code screen', async () => {
+  it('TC-CUS01-008-E09 Send me a code to sign in sends a code and opens the code screen', async () => {
     const server = new FakeServer();
     await rigSubmit(rig({ server }));
     const r = rig({ server });
@@ -357,7 +357,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.draft.read()?.mobile).toBe('');
   });
 
-  it('E10 a failed text message keeps the fields, and Try again repeats the code call only', async () => {
+  it('TC-CUS01-008-E10 a failed text message keeps the fields, and Try again repeats the code call only', async () => {
     let down = true;
     const r = rig({ fetch: (inner) => (u, i) => (down ? smsDown(inner)(u, i) : inner(u, i)) });
     fill(r);
@@ -370,7 +370,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went).toEqual(['/code?dealerToken=tok-active&lang=en']);
   });
 
-  it('E11 in Hindi the language goes to the server and the messages are in Hindi', async () => {
+  it('TC-CUS01-008-E11 in Hindi the language goes to the server and the messages are in Hindi', async () => {
     const r = rig({ lang: 'hi' });
     await r.flow.submit();
     expect(textLines(view(r))).toContain(translate('hi', 'auth.register.nameError'));
@@ -380,7 +380,7 @@ describe('journeys through the real flow, hooks, services and client over an in-
     expect(r.went[0]).toContain('lang=hi');
   });
 
-  it('E12 the whole sign-up works with taps only on the controls the screen draws (phone and kiosk draw the same markup)', async () => {
+  it('TC-CUS01-008-E12 the whole sign-up works with taps only on the controls the screen draws (phone and kiosk draw the same markup)', async () => {
     const r = rig();
     const before = view(r);
     fill(r);
