@@ -18,3 +18,5 @@ export type { CertificateView, EarnedCertificate } from './services/certificate-
 export type { NotEarnedView, NotEarnedStep } from './services/not-earned-builder.service.js';
 export { CertificateDownloadService } from './services/certificate-download.service.js';
 export type { DownloadAnswer } from './services/certificate-download.service.js';
+export { ShareService } from './services/share.service.js';
+export type { ShareData } from './services/share.service.js';
