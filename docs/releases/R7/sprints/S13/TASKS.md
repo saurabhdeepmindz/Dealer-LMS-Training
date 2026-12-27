@@ -57,12 +57,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - TipTransitionTable built: not started to seen or skipped and skipped to seen as frozen data for the platform status policy, seen final (6 tests); red run first in jest/task5-tip-transition-table-red.log; gate in test-results/security/task5-security-gate.md
 
-- [ ] Task 6: Build StageState in stage-state.model.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-05]
+- [x] Task 6: Build StageState in stage-state.model.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-05]
   - Story / criterion: US-CUS03-002 / supporting (no criterion of its own)
   - Tests first: Unit test: the record keeps its columns and every read is tenant-scoped. No case id of its own: it carries US-CUS03-002.
   - Files: source-code/backend/libs/learning/src/models/stage-state.model.ts; spec source-code/backend/libs/learning/src/models/stage-state.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/models/stage-state.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - StageState built: the record of the stage_state table with seven columns and nothing else, the three states, a finish time only for a done stage, tenant-scoped reads (7 tests); red run first in jest/task6-stage-state-model-red.log; gate in test-results/security/task6-security-gate.md
 
 - [ ] Task 7: Build TipState in tip-state.model.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-05]
   - Story / criterion: US-CUS03-004 / supporting (no criterion of its own)
