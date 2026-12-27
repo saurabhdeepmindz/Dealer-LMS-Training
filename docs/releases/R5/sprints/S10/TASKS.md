@@ -39,12 +39,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LaterWinsPolicy built: the later saved of two saves of a lesson is kept, equal time keeps the incoming one, a done lesson never goes back, a bad input or damaged stored row is refused (9 tests); red run first in jest/task3-later-wins-policy-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build RetentionFailedException in retention-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS02-006-BE-03]
+- [x] Task 4: Build RetentionFailedException in retention-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS02-006-BE-03]
   - Story / criterion: US-CUS02-006 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS02-006.
   - Files: source-code/backend/libs/learning/src/errors/retention-failed.exception.ts; spec source-code/backend/libs/learning/src/errors/retention-failed.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/errors/retention-failed.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - RetentionFailedException built: standard 500 RETENTION_FAILED, fixed message, cause kept for the log only (3 tests); red run first in jest/task4-retention-failed-exception-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build RetentionPolicy in retention.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-006-BE-02]
   - Story / criterion: US-CUS02-006 / supporting (no criterion of its own)
