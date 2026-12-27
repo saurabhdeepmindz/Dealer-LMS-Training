@@ -477,12 +477,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - MobileMasker built with 4 tests; red run first in jest/task56-mobile-masker-red.log; gate in test-results/security/task56-security-gate.md
 
-- [ ] Task 57: Build CodeRequestDto in code-request.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-02]
+- [x] Task 57: Build CodeRequestDto in code-request.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-02]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
   - Tests first: unit test code-request.dto.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/dtos/identity/code-request.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/identity/code-request.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/code-request.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeRequestDto built with 8 tests; red run first in jest/task57-code-request-dto-red.log; gate in test-results/security/task57-security-gate.md
 
 - [ ] Task 58: Build CodeRequestTransformer in code-request.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-03]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
