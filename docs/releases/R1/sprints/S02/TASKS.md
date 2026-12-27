@@ -236,7 +236,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AcceptedFindings built in source-code/backend/scripts/security-gates/accepted-findings.json with its spec (5 tests green, TC-PLT01-015-S02); the list is empty because the real audit of the production dependencies has no finding (real run saved in test-results/security/task26-dependency-audit-real-run.log: PASS); header tags are kept as keys (JSON has no comments); @status built; gate in test-results/security/task26-security-gate.md
 
-- [ ] Task 27: Build RegistryPolicy in .npmrc (write the test first, then the code) (P0)  [ST-PLT01-015-IN-06]
+- [x] Task 27: Build RegistryPolicy in .npmrc (write the test first, then the code) (P0)  [ST-PLT01-015-IN-06]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-03, AC-US-PLT01-015-05 (AC-SEC-PLT-35, AC-SEC-PLT-37)
   - Tests first: TC-PLT01-015-S03, TC-PLT01-015-S05 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: .npmrc
@@ -244,6 +244,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Security: A06 · AC-SEC-PLT-35 · new (built in this story; no platform class to reuse) · test TC-PLT01-015-S03
   - Security: A06 · AC-SEC-PLT-37 · new (built in this story; no platform class to reuse) · test TC-PLT01-015-S05
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-35; S test of AC-SEC-PLT-37), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RegistryPolicy built in source-code/backend/.npmrc with its spec (tests/infra/npmrc.spec.ts, 5 tests green, TC-PLT01-015-S03 and S05 parts); @status built, @owasp A06 AC-SEC-PLT-35 and AC-SEC-PLT-37; gate in test-results/security/task27-security-gate.md
 
 - [ ] Task 28: Build LockHashCheck in verify-lock-hashes.cjs (write the test first, then the code) (P0)  [ST-PLT01-015-IN-07]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-05 (AC-SEC-PLT-37)
