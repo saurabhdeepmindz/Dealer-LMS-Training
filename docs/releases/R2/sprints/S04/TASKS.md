@@ -129,13 +129,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-27), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SecurityHeaderSet built in frontend/src/lib/security/security-header-set.ts with its spec in frontend/tests/unit (8 tests green, TC-PLT01-003-S02 unit part; red run first in jest/task13-security-header-set-red.log); content policy with a nonce per response; @status built, @owasp A05 AC-SEC-PLT-27 in the class block; gate in test-results/security/task13-security-gate.md
 
-- [ ] Task 14: Build ShellProxy in proxy.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-04]
+- [x] Task 14: Build ShellProxy in proxy.ts (write the test first, then the code) (P0)  [ST-PLT01-003-FE-04]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-02, AC-US-PLT01-003-03 (AC-SEC-PLT-27, AC-SEC-PLT-28)
   - Tests first: TC-PLT01-003-S02, TC-PLT01-003-S03; unit test proxy.spec.ts beside the class
   - Files: `frontend/src/proxy.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/frontend/src/proxy.ts
   - Security: A05 · AC-SEC-PLT-28 · reuse SecurityHeaderSet (Task 13) · test TC-PLT01-003-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-28), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ShellProxy built in frontend/src/proxy.ts with its spec in frontend/tests/unit (17 tests green, TC-PLT01-003-S02 and S03 unit parts; red run first in jest/task14-proxy-red.log); header set with a new nonce per response, a write from an unlisted origin refused with the standard 403 body, closed when the list is empty; the list is read from setting ALLOWED_ORIGINS (see DECISIONS-LOG); @status built, @owasp A05 AC-SEC-PLT-28 in the class block; gate in test-results/security/task14-security-gate.md
 
 - [ ] Task 15: Build OutputEncoder in OutputEncoder.tsx (write the test first, then the code) (P0)  [ST-PLT01-003-FE-01]
   - Story / criterion: US-PLT01-003 / AC-US-PLT01-003-01 (AC-SEC-PLT-15)
