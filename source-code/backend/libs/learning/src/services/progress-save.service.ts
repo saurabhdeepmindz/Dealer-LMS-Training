@@ -19,7 +19,7 @@ import type { ProgressRepository } from '../repositories/progress/contract.js';
 
 /** The tip rules of the lesson (the stand-in for `LessonProgressService.applyStep` of EPIC-CUS-03): refuses a wrong tip number by naming the field. */
 export interface LessonStepRules {
-  applyStep(step: { readonly state: string; readonly tipIndex: number }, lesson: LessonView): void;
+  applyStep(step: { readonly state: string; readonly tipIndex: number }, lesson: LessonView, who?: { readonly tenantId: string; readonly customerId: string }): void | Promise<void>;
 }
 
 export interface ProgressSaveDeps {
@@ -111,7 +111,7 @@ export class ProgressSaveService {
   private async write(tenantId: string, customerId: string, lesson: LessonView, state: ProgressSaveInput['state'], tipIndex: number | undefined): Promise<ProgressSaved> {
     const stored = await this.deps.progress.findForUpdate(tenantId, customerId, lesson.lessonId);
     const tip = tipIndex ?? stored?.tip_index ?? 0;
-    (this.deps.steps ?? DEFAULT_STEP_RULES).applyStep({ state, tipIndex: tip }, lesson);
+    await (this.deps.steps ?? DEFAULT_STEP_RULES).applyStep({ state, tipIndex: tip }, lesson, { tenantId, customerId });
     const kept = this.deps.rules.resolve(stored, { state, tipIndex: tip, savedAt: new Date(this.deps.now()).toISOString() });
     const row = { id: stored?.id ?? this.deps.newId(), tenant_id: tenantId, customer_id: customerId, lesson_id: lesson.lessonId, state: kept.state, tip_index: kept.tipIndex, saved_at: kept.savedAt };
     const saved = await this.deps.progress.upsertStep(tenantId, row);
