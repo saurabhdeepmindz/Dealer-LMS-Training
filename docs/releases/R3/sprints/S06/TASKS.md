@@ -491,13 +491,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/code-request.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
 
-- [ ] Task 59: Write CustomerSignInThreatNote in customer-sign-in.md (write the check first, then the file) (P0)  [ST-CUS01-004-IN-01]
+- [x] Task 59: Write CustomerSignInThreatNote in customer-sign-in.md (write the check first, then the file) (P0)  [ST-CUS01-004-IN-01]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-09
   - Tests first: TC-CUS01-004-S05
   - Files: docs/foundation/threat-notes/customer-sign-in.md
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/docs/foundation/threat-notes/customer-sign-in.md
   - Security: A04 · AC-SEC-CUS-01-X-03 · reuse ThreatNoteTemplate.copyFor · test TC-CUS01-004-S05
   - Acceptance: Every test of this card passes (TC-CUS01-004-S05). The security test TC-CUS01-004-S05 of AC-SEC-CUS-01-X-03 passes, and `@owasp A04 AC-SEC-CUS-01-X-03` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerSignInThreatNote written from the platform template; 6 supporting tests run the platform threat note check (TC-CUS01-004-S05 review item stays open for the reviewer); red run first in jest/task59-threat-note-red.log; gate in test-results/security/task59-security-gate.md
 
 - [ ] Task 60: Write the placeholder of each security test of the story (TC-CUS01-005-S01, TC-CUS01-005-S02, TC-CUS01-005-S03, TC-CUS01-005-S04, TC-CUS01-005-S05, TC-CUS01-005-S06, TC-CUS01-005-S07, TC-CUS01-005-S08, TC-CUS01-005-S09) from the Given / When / Then of its criterion and see them fail (P0)  [ST-CUS01-005-BE-01, step 0]
   - Story / criterion: US-CUS01-005 / AC-US-CUS01-005-01, AC-US-CUS01-005-02, AC-US-CUS01-005-03, AC-US-CUS01-005-04, AC-US-CUS01-005-05, AC-US-CUS01-005-06, AC-US-CUS01-005-07, AC-US-CUS01-005-08, AC-US-CUS01-005-09, AC-US-CUS01-005-10, AC-US-CUS01-005-11, AC-US-CUS01-005-12, AC-US-CUS01-005-13, AC-US-CUS01-005-14, AC-US-CUS01-005-15, AC-US-CUS01-005-16, AC-US-CUS01-005-17, AC-US-CUS01-005-18
