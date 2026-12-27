@@ -208,12 +208,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-16), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - FileChecker built in libs/infrastructure/src/services/file-checker.service.ts with its spec (41 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task22-file-checker-red.log); type from the first bytes, closed list, size first, safe names, file must open, active content refused; @status built, @owasp A03 AC-SEC-PLT-16 in the class block; gate in test-results/security/task22-security-gate.md
 
-- [ ] Task 23: Build S3FileStorageAdapter in s3-file-storage.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-03]
+- [x] Task 23: Build S3FileStorageAdapter in s3-file-storage.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-03]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
   - Tests first: TC-PLT01-004-S01; unit test s3-file-storage.adapter.spec.ts beside the class
   - Files: `backend/libs/infrastructure/src/adapters/s3-file-storage.adapter.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/adapters/s3-file-storage.adapter.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - S3FileStorageAdapter built in libs/infrastructure/src/adapters/s3-file-storage.adapter.ts with its spec (9 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task23-s3-adapter-red.log); minimal S3Like client interface and a fake, no AWS package; private, encrypted, download-only, never over a stored file; @status built; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build ChecksumGuard in checksum-guard.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-05]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-02 (AC-SEC-PLT-49)
