@@ -132,12 +132,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AccessDeniedException built in libs/security/src/errors/access-denied.exception.ts with its spec (4 tests green, TC-PLT01-001-S01 unit part); taken before Task 7 (the interceptor and the guard throw it); @status built; gate in test-results/security/task14-security-gate.md
 
-- [ ] Task 15: Build RouteInventory in route-inventory.spec.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-16]
+- [x] Task 15: Build RouteInventory in route-inventory.spec.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-16]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)
   - Tests first: TC-PLT01-001-S01; evidence is the pipeline or configuration check named in the story test plan, saved as a report
   - Files: backend/tests/api/route-inventory.spec.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/tests/api/route-inventory.spec.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RouteInventory built in tests/api/route-inventory.spec.ts (the spec file is the class: collect and assertGuardedOrPublic, plus 4 tests, all green, TC-PLT01-001-S01 unit part); red first: the copied pseudo-code had no suite (jest/task15-route-inventory-red.log); no controller exists yet so the 'every app' test passes with 0 routes; @status built; gate in test-results/security/task15-security-gate.md
 
 - [ ] Task 16: Build RbacMatrix in rbac-matrix.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-17]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)
