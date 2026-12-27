@@ -47,7 +47,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - DatabaseTlsConfig built in config/database.ts with its spec (6 tests green, TC-PLT01-014-S01 database part); @status built; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build StartupCheck in startup-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-04]
+- [x] Task 5: Build StartupCheck in startup-check.service.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-04]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-06, AC-US-PLT01-014-03 (AC-SEC-PLT-33, AC-SEC-PLT-29)
   - Tests first: TC-PLT01-014-S06, TC-PLT01-014-S03 · startup-check.service.spec.ts
   - Files: backend/libs/core/src/services/startup-check.service.ts
@@ -55,6 +55,7 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Security: A05 · AC-SEC-PLT-29 · new (built in this story; no platform class to reuse) · test TC-PLT01-014-S03
   - Depends on: ST-PLT01-014-BE-02 (EnvSchema.parse)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-29), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - StartupCheck built in libs/core/src/services/startup-check.service.ts with its spec (23 tests green, TC-PLT01-014-S03 and S06 unit parts); @status built, @owasp A05 AC-SEC-PLT-29 in the class block; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build SecureBootstrap in secure-bootstrap.service.ts (write the test first, then the code) (P0)  [ST-PLT01-014-BE-05]
   - Story / criterion: US-PLT01-014 / AC-US-PLT01-014-01, AC-US-PLT01-014-03 (AC-SEC-PLT-06, AC-SEC-PLT-29)

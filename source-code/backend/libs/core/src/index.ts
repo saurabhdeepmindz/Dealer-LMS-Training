@@ -16,3 +16,5 @@ export type { ResponseShape } from './services/response-mapper.service.js';
 export { StandardErrorFilter } from './filters/standard-error.filter.js';
 export { InternalErrorException } from './errors/internal-error.exception.js';
 export { ConfigInvalidException } from './errors/config-invalid.exception.js';
+export { StartupCheck } from './services/startup-check.service.js';
+export type { StartupDependencies, StartupEnv, StartupReport, StartupSecurity, StartupSource } from './services/startup-check.service.js';
