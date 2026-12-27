@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-13
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,10 @@
  * CreateStaffSignInTablesMigration: up, down. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Creates the database table for staff sign in tables (up) and removes it again (down).
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { TenantPolicyBuilder } from '@libs/database';
+import type { StatementRunner } from '@libs/database';
+
+const TABLES = ['sign_in_attempt_state', 'password_history', 'reset_link', 'second_step_secret'] as const;
 
 /**
  * CreateStaffSignInTablesMigration: up, down. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -32,35 +35,50 @@
  * @dependencies none (framework only)
  */
 export class CreateStaffSignInTablesMigration {
-  /**
-   * CreateStaffSignInTablesMigration.up: up of CreateStaffSignInTablesMigration.
-   * In plain words: up of CreateStaffSignInTablesMigration.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-13
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   * @ac       AC-US-PLT01-009-02
-   * @ac       AC-US-PLT01-009-05
-   */
-  up(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-39 true: Given the stated number of failed sign-ins, when another is tried, then the account is locked for the stated time and there is a way to unlock it.
-    // TODO: 2 Make AC-SEC-PLT-40 true: Given a new password that breaks the policy or repeats a recent one, when it is set, then it is refused; a reset link works once and expires.
-    // TODO: 3 Make AC-SEC-PLT-45 true: Given a role the project names as most privileged, when a person with that role signs in, then a second proof is required (or the project records why not).
+  async up(db: StatementRunner): Promise<void> {
+    await db.raw(`CREATE TABLE sign_in_attempt_state (
+  tenant_id uuid NOT NULL,
+  account_id uuid NOT NULL,
+  failed_count integer NOT NULL DEFAULT 0 CHECK (failed_count >= 0),
+  last_failed_at timestamptz,
+  locked_until timestamptz,
+  PRIMARY KEY (tenant_id, account_id)
+)`);
+    await db.raw(`CREATE TABLE password_history (
+  id uuid PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  account_id uuid NOT NULL,
+  password_hash text NOT NULL,
+  created_at timestamptz NOT NULL
+)`);
+    await db.raw('CREATE INDEX password_history_account ON password_history (tenant_id, account_id, created_at DESC)');
+    await db.raw(`CREATE TABLE reset_link (
+  id uuid PRIMARY KEY,
+  tenant_id uuid NOT NULL,
+  account_id uuid NOT NULL,
+  token_hash char(64) NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL
+)`);
+    await db.raw('CREATE INDEX reset_link_account ON reset_link (tenant_id, account_id)');
+    await db.raw(`CREATE TABLE second_step_secret (
+  tenant_id uuid NOT NULL,
+  account_id uuid NOT NULL,
+  secret_ref text NOT NULL,
+  enrolled_at timestamptz NOT NULL,
+  PRIMARY KEY (tenant_id, account_id)
+)`);
+    for (const table of TABLES) await TenantPolicyBuilder.apply(db, table);
   }
 
-  /**
-   * CreateStaffSignInTablesMigration.down: down of CreateStaffSignInTablesMigration.
-   * In plain words: down of CreateStaffSignInTablesMigration.
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-13
-   * @contract none
-   * @ac       AC-US-PLT01-009-01
-   * @ac       AC-US-PLT01-009-02
-   * @ac       AC-US-PLT01-009-05
-   */
-  down(): unknown {
-    // TODO: 1 Helper of CreateStaffSignInTablesMigration.up: do the part of the work its name says, as the steps of those methods need it (LLD slice 9).
+  async down(db: StatementRunner): Promise<void> {
+    for (const table of [...TABLES].reverse()) {
+      await TenantPolicyBuilder.remove(db, table);
+      await db.raw(`DROP TABLE IF EXISTS ${table}`);
+    }
   }
 }
+
+export const up = (db: StatementRunner): Promise<void> => new CreateStaffSignInTablesMigration().up(db);
+export const down = (db: StatementRunner): Promise<void> => new CreateStaffSignInTablesMigration().down(db);

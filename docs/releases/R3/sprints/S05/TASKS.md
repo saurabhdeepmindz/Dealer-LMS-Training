@@ -123,12 +123,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AccountLockedException built in libs/identity/src/errors with its spec (TC-PLT01-009-S01 unit part, 3 tests); standard error body, status 423, fixed message, no account name, time or cause in the body; red run first in jest/task13-account-locked-exception-red.log; @status built; gate in test-results/security/task13-security-gate.md
 
-- [ ] Task 14: Build CreateStaffSignInTablesMigration in YYYYMMDDHHmm_create_staff_sign_in_tables.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-13]
+- [x] Task 14: Build CreateStaffSignInTablesMigration in YYYYMMDDHHmm_create_staff_sign_in_tables.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-13]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01, AC-US-PLT01-009-02, AC-US-PLT01-009-05 (AC-SEC-PLT-39, AC-SEC-PLT-40, AC-SEC-PLT-45)
   - Tests first: TC-PLT01-009-S01, TC-PLT01-009-S02, TC-PLT01-009-S05; unit test YYYYMMDDHHmm_create_staff_sign_in_tables.spec.ts beside the class
   - Files: backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CreateStaffSignInTablesMigration built in migrations with its spec (TC-PLT01-009-S01, S02, S05 unit part, 8 tests); four tables (failed counts, password history, reset links, second step reference) with hashes and references only, times as timestamptz, the tenant row-level policy added after each table exists and removed first on down; the file keeps the LLD name YYYYMMDDHHmm (real time stamp chosen at deployment); red run first in jest/task14-staff-sign-in-migration-red.log; @status built; gate in test-results/security/task14-security-gate.md
 
 - [ ] Task 15: Build CommonPasswordFile in common-passwords.txt (write the test first, then the file); with this task the five `S` tests of the story become real (P0)  [ST-PLT01-009-BE-14]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-04 (AC-SEC-PLT-44); closes TC-PLT01-009-S01 to S05
