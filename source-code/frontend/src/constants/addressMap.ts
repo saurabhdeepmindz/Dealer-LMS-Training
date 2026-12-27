@@ -26,6 +26,7 @@ export const ROUTES = {
   home: '/home',
   menu: '/menu',
   ended: '/ended',
+  certificate: '/certificate',
 } as const;
 
 export const LEGACY_ADDRESSES: Record<string, string> = {};

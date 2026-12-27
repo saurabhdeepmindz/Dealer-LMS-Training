@@ -246,7 +246,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Completed: 2026-12-28 - MenuRow built; 7 tests green
 
 
-- [ ] Task 25: Build MenuPage in MenuPage.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-02]
+- [x] Task 25: Build MenuPage in MenuPage.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-02]
   - Story / criterion: US-CUS02-007 / AC-US-CUS02-007-01, AC-US-CUS02-007-02, AC-US-CUS02-007-03, AC-US-CUS02-007-04, AC-US-CUS02-007-05, AC-US-CUS02-007-06, AC-US-CUS02-007-07, AC-US-CUS02-007-08, AC-US-CUS02-007-09, AC-US-CUS02-007-12
   - Tests first: Cases TC-CUS02-007-C02, TC-CUS02-007-C05, TC-CUS02-007-E01, TC-CUS02-007-E02, TC-CUS02-007-E03, TC-CUS02-007-E04, TC-CUS02-007-E05, TC-CUS02-007-E06, TC-CUS02-007-E07, TC-CUS02-007-E08, TC-CUS02-007-E09, TC-CUS02-007-J01, TC-CUS02-007-J02, TC-CUS02-007-J03, TC-CUS02-007-J04, TC-CUS02-007-J05, TC-CUS02-007-J06, TC-CUS02-007-J07, TC-CUS02-007-J08, TC-CUS02-007-J09, TC-CUS02-007-S03. Component test (Vitest): each state of the screen with English and Hindi text.
   - Files: source-code/frontend/src/features/auth/components/MenuPage/MenuPage.tsx; spec source-code/frontend/tests/unit/cus02/menu-page.spec.tsx
@@ -255,6 +255,8 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - HF reference: HF-CUS-20-menu.html; states main, hindi-labels, certificate-earned; blocks cx-asst compact, cx-note; UX cases UX-CUS-20-main, UX-CUS-20-hindi-labels, UX-CUS-20-certificate-earned; the markup, class names (cx-*, cb-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (TC-CUS02-007-C02, TC-CUS02-007-C05, TC-CUS02-007-E01, TC-CUS02-007-E02, TC-CUS02-007-E03, TC-CUS02-007-E04, TC-CUS02-007-E05, TC-CUS02-007-E06, TC-CUS02-007-E07, TC-CUS02-007-E08, TC-CUS02-007-E09, TC-CUS02-007-J01, TC-CUS02-007-J02, TC-CUS02-007-J03, TC-CUS02-007-J04, TC-CUS02-007-J05, TC-CUS02-007-J06, TC-CUS02-007-J07, TC-CUS02-007-J08, TC-CUS02-007-J09, TC-CUS02-007-S03). The security test TC-CUS02-007-S03 of AC-SEC-CUS-20-04 passes, and `@owasp A02 AC-SEC-CUS-20-04` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Note: the E cases are Playwright cases in the sub-task document; no browser is available, so they are written as component tests that carry the same case ids. The UX proof of the three states is the markup comparison with HF-CUS-20-menu.html (English and Hindi); the pixel comparison is not run.
+  - Completed: 2026-12-28 - MenuPage built; 29 tests green (J01-J09, E01-E09, S03, C02, C05, UX)
+
 
 - [ ] Task 26: Build MenuRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS02-007-FE-01]
   - Story / criterion: US-CUS02-007 / supporting (no criterion of its own)
