@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/errors/action-failed.exception.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-006-BE-07
  * @story   US-PLT01-006
  * @contract none
@@ -16,7 +16,7 @@
  * ActionFailedException: (standard error). All-or-nothing actions and effects after commit. In plain words: Thrown by run(fn) after rollback.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { BaseException } from '@libs/common';
 
 /**
  * ActionFailedException: (standard error). All-or-nothing actions and effects after commit.
@@ -30,7 +30,10 @@
  * @dependencies none (framework only)
  */
 export class ActionFailedException extends BaseException {
-  // TODO: 1 Make AC-SEC-PLT-25 true: Given an action with several writes (import, approval, role change), when a step fails, then every earlier write of that action is undone and the caller gets the standard error.
-  // TODO: 2 Build the standard error body (code, message, requestId, fields) without internal detail; the status code is the one named in the LLD.
-  // Members are decided when the class is elaborated (see the LLD).
+  static readonly CODE = 'ACTION_FAILED';
+  static readonly MESSAGE = 'The action could not be completed. Nothing was changed.';
+
+  constructor(cause?: unknown) {
+    super(ActionFailedException.CODE, ActionFailedException.MESSAGE, 500, [], cause);
+  }
 }

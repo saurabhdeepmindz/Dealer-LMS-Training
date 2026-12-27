@@ -297,12 +297,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Depends on: ST-PLT01-006-BE-04 (OutboxEntryRepository.claimBatch); ST-PLT01-006-BE-05 (OutboxDispatcher.dispatch); ST-PLT01-016-BE-04 (RetryPolicy.nextDelay)
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 34: Build ActionFailedException in action-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-07]
+- [x] Task 34: Build ActionFailedException in action-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-07]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01 (AC-SEC-PLT-25)
   - Tests first: TC-PLT01-006-S01; unit test action-failed.exception.spec.ts beside the class
   - Files: backend/libs/database/src/errors/action-failed.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/errors/action-failed.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - ActionFailedException built in libs/database/src/errors/action-failed.exception.ts with its spec (4 tests green, TC-PLT01-006-S01 unit part); taken before Task 28 (TransactionHelper throws it); @status built; gate in test-results/security/task34-security-gate.md
 
 - [ ] Task 35: Build CreateOutboxEntryMigration in YYYYMMDDHHmm_create_outbox_entry.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-006-BE-08]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
