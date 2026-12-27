@@ -198,12 +198,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - MinimumSetPolicy built in libs/reports/src/policies with its spec (10 tests); the five items (languages, branding, published lesson, dealer, Tenant Administrator), each count rule tested one below, at and one above its limit; limits can be given (suggested one of each, point P-6); red run first in jest/task22-minimum-set-policy-red.log; @status built; gate in test-results/security/task22-security-gate.md
 
-- [ ] Task 23: Build TenantReadiness in tenant-readiness.service.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-02]
+- [x] Task 23: Build TenantReadiness in tenant-readiness.service.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-02]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-02, AC-US-PLT02-003-04 (supporting)
   - Tests first: unit test tenant-readiness.service.spec.ts beside the class
   - Files: backend/libs/reports/src/services/tenant-readiness.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/reports/src/services/tenant-readiness.service.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantReadiness built in libs/reports/src/services with its spec (US-PLT02-003 supporting tests, 12 tests); check reads one tenant and marks the five items present or missing, says ready only when all are present, shows environment, isolation and the number of running services, answers 404 for an unknown tenant, changes nothing; assertCanOpen throws TenantNotReadyException with the missing items; red run first in jest/task23-tenant-readiness-red.log; @status built; gate in test-results/security/task23-security-gate.md
 
 - [ ] Task 24: Build TenantReadinessController in tenant-readiness.controller.ts; with this task the nine J, P and C tests of the pack (Task 16) become real (write the test first, then the code) (P0)  [ST-PLT02-003-BE-01]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-01 to AC-US-PLT02-003-04
