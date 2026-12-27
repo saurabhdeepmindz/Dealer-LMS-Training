@@ -22,12 +22,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-009-staff-sign-in.security.spec.ts; all five fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the closing card of the story (Task 15) is built; the structure check passes.
 
-- [ ] Task 2: Build SignInAttemptState in sign-in-attempt-state.model.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-03]
+- [x] Task 2: Build SignInAttemptState in sign-in-attempt-state.model.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-03]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
   - Tests first: TC-PLT01-009-S01; unit test sign-in-attempt-state.model.spec.ts beside the class
   - Files: backend/libs/identity/src/models/sign-in-attempt-state.model.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/models/sign-in-attempt-state.model.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SignInAttemptState built in libs/identity/src/models with its spec (TC-PLT01-009-S01 unit part); keeps only valid counts and dates, isLockedAt frees the account at the end moment; red run first in jest/task2-sign-in-attempt-state-model-red.log; @status built; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build SignInAttemptStateRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-02]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-01 (AC-SEC-PLT-39)
