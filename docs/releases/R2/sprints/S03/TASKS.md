@@ -483,12 +483,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/scheduler-job/src/services/session-cleanup.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 55: Build SessionExpiredException in session-expired.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-10]
+- [x] Task 55: Build SessionExpiredException in session-expired.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-10]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)
   - Tests first: TC-PLT01-010-S01; unit test session-expired.exception.spec.ts beside the class
   - Files: backend/libs/identity/src/errors/session-expired.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/errors/session-expired.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionExpiredException built in libs/identity/src/errors/session-expired.exception.ts with its spec (3 tests green, TC-PLT01-010-S01 unit part); built before SessionService, which throws it; @status built; gate in test-results/security/task55-security-gate.md
 
 - [ ] Task 56: Build RefreshReuseException in refresh-reuse.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-11]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03 (AC-SEC-PLT-46)
