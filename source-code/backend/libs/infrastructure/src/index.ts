@@ -18,6 +18,8 @@ export type { RedisLike } from './adapters/redis-cache.adapter.js';
 export { FileChecker } from './services/file-checker.service.js';
 export type { CheckedFile, FileCheckRules, FileKind } from './services/file-checker.service.js';
 export { ChecksumGuard } from './services/checksum-guard.service.js';
+export { FileStore } from './services/file-store.service.js';
+export type { FileCaller, FileEvent, FileEventSink, StoredFileIndex, StoredFileRow } from './services/file-store.service.js';
 export { FileStoragePort } from './ports/file-storage.port.js';
 export { S3FileStorageAdapter } from './adapters/s3-file-storage.adapter.js';
 export type { S3Like } from './adapters/s3-file-storage.adapter.js';

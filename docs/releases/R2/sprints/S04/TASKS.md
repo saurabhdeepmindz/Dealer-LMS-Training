@@ -224,13 +224,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - ChecksumGuard built in libs/infrastructure/src/services/checksum-guard.service.ts with its spec (16 tests green, TC-PLT01-004-S02 unit part; red run first in jest/task24-checksum-guard-red.log); SHA-256, constant-time compare, an odd stored value fails closed; @status built; gate in test-results/security/task24-security-gate.md
 
-- [ ] Task 25: Build FileStore in file-store.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-04]
+- [x] Task 25: Build FileStore in file-store.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-04]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01, AC-US-PLT01-004-02 (AC-SEC-PLT-16, AC-SEC-PLT-49)
   - Tests first: TC-PLT01-004-S01, TC-PLT01-004-S02; unit test file-store.service.spec.ts beside the class
   - Files: `backend/libs/infrastructure/src/services/file-store.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/services/file-store.service.ts
   - Security: A08 · AC-SEC-PLT-49 · reuse FileChecker, FileStoragePort, ChecksumGuard (Tasks 21, 22, 24) · test TC-PLT01-004-S02
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-49), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - FileStore built in libs/infrastructure/src/services/file-store.service.ts with its spec (10 tests green, TC-PLT01-004-S01 and S02 unit parts; red run first in jest/task25-file-store-red.log); the reference row (StoredFileIndex port, in-memory in the spec) and the refusal sink (FileEventSink port) are minimal interfaces; no file without its row; another tenant gets the missing-file answer; @status built, @owasp A08 AC-SEC-PLT-49 in the class block; gate in test-results/security/task25-security-gate.md
 
 - [ ] Task 26: Build HmacSigner in hmac-signer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-06]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-03 (AC-SEC-PLT-51)
