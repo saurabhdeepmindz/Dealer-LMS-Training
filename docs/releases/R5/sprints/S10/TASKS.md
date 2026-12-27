@@ -31,12 +31,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - InMemoryLessonReader built: answers the seeded lessons of one tenant as the port says, nothing across tenants, a copy each time, failNext fails once (6 tests); red run first in jest/task2-lesson-reader-fakes-red.log; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build LaterWinsPolicy in later-wins.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-05]
+- [x] Task 3: Build LaterWinsPolicy in later-wins.policy.ts (write the test first, then the code) (P0)  [ST-CUS02-005-BE-05]
   - Story / criterion: US-CUS02-005 / supporting (no criterion of its own)
   - Tests first: Unit test: each rule at its limit, one below and one above. No case id of its own: it carries US-CUS02-005.
   - Files: source-code/backend/libs/learning/src/policies/later-wins.policy.ts; spec source-code/backend/libs/learning/src/policies/later-wins.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/learning/src/policies/later-wins.policy.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LaterWinsPolicy built: the later saved of two saves of a lesson is kept, equal time keeps the incoming one, a done lesson never goes back, a bad input or damaged stored row is refused (9 tests); red run first in jest/task3-later-wins-policy-red.log; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build RetentionFailedException in retention-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS02-006-BE-03]
   - Story / criterion: US-CUS02-006 / supporting (no criterion of its own)
