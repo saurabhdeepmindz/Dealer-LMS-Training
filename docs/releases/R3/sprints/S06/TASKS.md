@@ -170,12 +170,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - NoticeNotFoundException built: standard 404 NOTICE_NOT_FOUND; red run first in jest/task19-notice-not-found-exception-red.log; gate in test-results/security/task19-security-gate.md
 
-- [ ] Task 20: Build ConsentChoicePolicy in consent-choice.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-08]
+- [x] Task 20: Build ConsentChoicePolicy in consent-choice.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-08]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
   - Tests first: unit test consent-choice.policy.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/policies/consent-choice.policy.ts; spec source-code/backend/libs/identity/src/policies/consent-choice.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/policies/consent-choice.policy.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConsentChoicePolicy built with 4 tests; red run first in jest/task20-consent-choice-policy-red.log; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build ConsentNoticeRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-002-BE-11]
   - Story / criterion: US-CUS01-002 / supporting (no criterion of its own)
