@@ -131,13 +131,14 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alert-channels.tf
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AlertChannels built in source-code/infra/terraform/alert-channels.tf with its spec (5 tests green; terraform validate/plan NOT run); @status built; gate in test-results/security/task15-security-gate.md
-- [ ] Task 16: Build IncidentPlan in INCIDENT-PLAN-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-04]
+- [x] Task 16: Build IncidentPlan in INCIDENT-PLAN-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-04]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-03 (AC-SEC-PLT-59)
   - Tests first: TC-PLT01-013-S03
   - Files: docs/runbook/INCIDENT-PLAN-v0.1.md (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docs/runbook/INCIDENT-PLAN-v0.1.md
   - Security: A09 · AC-SEC-PLT-59 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-59), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - IncidentPlan built in docs/runbook/INCIDENT-PLAN-v0.1.md with its spec (7 tests green); @status built, @owasp A09 AC-SEC-PLT-59; gate in test-results/security/task16-security-gate.md
 - [ ] Task 17: Build IncidentWalkthrough in INCIDENT-WALKTHROUGH-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-05]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-03 (AC-SEC-PLT-59)
   - Tests first: TC-PLT01-013-S03
