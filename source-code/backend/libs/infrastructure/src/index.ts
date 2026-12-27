@@ -15,6 +15,8 @@
 export { CachePort } from './ports/cache.port.js';
 export { INCREMENT_SCRIPT, RedisCacheAdapter } from './adapters/redis-cache.adapter.js';
 export type { RedisLike } from './adapters/redis-cache.adapter.js';
+export { FileChecker } from './services/file-checker.service.js';
+export type { CheckedFile, FileCheckRules, FileKind } from './services/file-checker.service.js';
 export { FileStoragePort } from './ports/file-storage.port.js';
 export { InMemoryFileStorage } from './ports/file-storage.fakes.js';
 export { FileRefusedException } from './errors/file-refused.exception.js';

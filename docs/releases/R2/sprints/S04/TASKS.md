@@ -199,13 +199,14 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - FileStoragePort built in libs/infrastructure/src/ports/file-storage.port.ts with its in-memory fake file-storage.fakes.ts and its spec (25 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task21-file-storage-port-red.log); keys are tenant/id of plain characters, a stored file is never replaced; @status built; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build FileChecker in file-checker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-01]
+- [x] Task 22: Build FileChecker in file-checker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-01]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
   - Tests first: TC-PLT01-004-S01; unit test file-checker.service.spec.ts beside the class
   - Files: `backend/libs/infrastructure/src/services/file-checker.service.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/services/file-checker.service.ts
   - Security: A03 · AC-SEC-PLT-16 · new · test TC-PLT01-004-S01
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-16), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - FileChecker built in libs/infrastructure/src/services/file-checker.service.ts with its spec (41 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task22-file-checker-red.log); type from the first bytes, closed list, size first, safe names, file must open, active content refused; @status built, @owasp A03 AC-SEC-PLT-16 in the class block; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build S3FileStorageAdapter in s3-file-storage.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-03]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
