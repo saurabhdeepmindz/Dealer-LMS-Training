@@ -602,12 +602,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-011-BE-01) is built.
   - Completed: 2026-12-27 - 3 placeholders for TC-CUS01-011-S01 to S03 in tests/api/cus01-011-sms-send.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 81) is built; the structure check passes; red run first in security/task71-placeholders-red.log; gate in test-results/security/task71-security-gate.md
 
-- [ ] Task 72: Build ConnectorNotConfiguredException in connector-not-configured.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-05]
+- [x] Task 72: Build ConnectorNotConfiguredException in connector-not-configured.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-05]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
   - Tests first: unit test connector-not-configured.exception.spec.ts beside the class
   - Files: source-code/backend/libs/messaging/src/errors/connector-not-configured.exception.ts; spec source-code/backend/libs/messaging/src/errors/connector-not-configured.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/messaging/src/errors/connector-not-configured.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ConnectorNotConfiguredException built with 3 tests; red run first in jest/task72-connector-not-configured-red.log; gate in test-results/security/task72-security-gate.md
 
 - [ ] Task 73: Build ProviderFailedException in provider-failed.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-011-BE-06]
   - Story / criterion: US-CUS01-011 / supporting (no criterion of its own)
