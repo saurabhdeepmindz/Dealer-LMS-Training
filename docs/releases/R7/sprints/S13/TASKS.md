@@ -183,12 +183,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS03-005-J01, TC-CUS03-005-J02, TC-CUS03-005-J03, TC-CUS03-005-J04, TC-CUS03-005-J05, TC-CUS03-005-J06, TC-CUS03-005-S01). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - VehicleModelCatalogue built; red run first in jest/task20-vehicle-model-catalogue-red.log; gate in test-results/security/task20-security-gate.md
 
-- [ ] Task 21: Build VehicleModelQueryDto in vehicle-model-query.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-02]
+- [x] Task 21: Build VehicleModelQueryDto in vehicle-model-query.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-02]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
   - Tests first: Unit test: the schema accepts limit 1 to 100, cursor and search up to 50 characters and refuses any other field. No case id of its own: it carries US-CUS03-005.
   - Files: source-code/backend/apps/customer-api/src/dtos/programme/vehicle-model-query.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/programme/vehicle-model-query.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/apps/customer-api/src/dtos/programme/vehicle-model-query.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - VehicleModelQueryDto built; red run first in jest/task21-vehicle-model-query-dto-red.log; gate in test-results/security/task21-security-gate.md
 
 - [ ] Task 22: Build VehicleModelResponseDto in vehicle-model-response.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-03]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
