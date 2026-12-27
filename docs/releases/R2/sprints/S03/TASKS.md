@@ -351,12 +351,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-08), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - PasswordHasher built in libs/common/src/services/password-hasher.service.ts with its spec (11 tests green, TC-PLT01-008-S01 unit part); argon2id through node:crypto argon2Sync, no new package; @status built; gate in test-results/security/task38-security-gate.md
 
-- [ ] Task 39: Build KeyServicePort in key-service.port.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-04]
+- [x] Task 39: Build KeyServicePort in key-service.port.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-04]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)
   - Tests first: TC-PLT01-008-S01; unit test key-service.port.spec.ts beside the class
   - Files: backend/libs/infrastructure/src/ports/key-service.port.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/ports/key-service.port.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - KeyServicePort built in libs/infrastructure/src/ports/key-service.port.ts with its spec (3 tests green, TC-PLT01-008-S01 unit part); a bare port that rejects every call, same style as CachePort; @status built; gate in test-results/security/task39-security-gate.md
 
 - [ ] Task 40: Build TokenFactory in token-factory.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-03]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01, AC-US-PLT01-008-02 (AC-SEC-PLT-08, AC-SEC-PLT-12)
