@@ -36,3 +36,5 @@ export { RolePermissionReaderPort } from './ports/role-permission-reader.port.js
 export { InMemoryRolePermissionReader } from './ports/role-permission-reader.fakes.js';
 export { SessionCookieWriter } from './services/session-cookie.service.js';
 export type { CookieFlags, CookieOptions, CookieResponse } from './services/session-cookie.service.js';
+export { SessionGuard } from './guards/session.guard.js';
+export type { PublicRouteChecker, SessionValidator, TokenVerifier } from './guards/session.guard.js';

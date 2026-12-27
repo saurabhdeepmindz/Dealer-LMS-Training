@@ -474,12 +474,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SessionCookieWriter built in libs/security/src/services/session-cookie.service.ts with its spec (9 tests green, TC-PLT01-010-S02 unit part); flags from SecurityConfig.cookie(); weaker flags refused at construction (no http-only, same-site none, not secure unless local); @status built; gate in test-results/security/task52-security-gate.md
 
-- [ ] Task 53: Build SessionGuard in session.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-08]
+- [x] Task 53: Build SessionGuard in session.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-08]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01 (AC-SEC-PLT-41)
   - Tests first: TC-PLT01-010-S01; unit test session.guard.spec.ts beside the class
   - Files: backend/libs/security/src/guards/session.guard.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/session.guard.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionGuard built in libs/security/src/guards/session.guard.ts with its spec (8 tests green, TC-PLT01-010-S01 unit part); checks token then session through the fail-closed runner; 401 for no/bad/old session, fail-closed refusal (CheckFailedException) when a check breaks; @status built; gate in test-results/security/task53-security-gate.md
 
 - [ ] Task 54: Build SessionCleanup in session-cleanup.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-09]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-04 (AC-SEC-PLT-41, AC-SEC-PLT-47)

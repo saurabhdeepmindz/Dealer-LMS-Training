@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/session.guard.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-010-BE-08
  * @story   US-PLT01-010
  * @contract none
@@ -16,7 +16,33 @@
  * SessionGuard: canActivate. Sessions: token, expiry, rotation, one way to end. In plain words: Global; runs before RouteGuard.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { SessionExpiredException } from '@libs/identity';
+import { FailClosedRunner } from '../services/fail-closed-runner.service.js';
+
+/** What the guard needs from AccessTokenService.verify. */
+export interface TokenVerifier {
+  verify(token: string, audience: string): Promise<{ userId: string; tenantId: string; sessionId: string }>;
+}
+
+/** What the guard needs from SessionService.validate. */
+export interface SessionValidator {
+  validate(tenantId: string, sessionId: string): Promise<unknown>;
+}
+
+/** What the guard needs from PublicRouteList.isPublic. */
+export interface PublicRouteChecker {
+  isPublic(method: string, path: string): boolean;
+}
+
+interface GuardRequest {
+  method?: unknown;
+  url?: unknown;
+  headers?: Record<string, unknown>;
+  session?: { sessionId: string; ownerId: string; tenantId: string };
+}
+
+const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/;
 
 /**
  * SessionGuard: canActivate. Sessions: token, expiry, rotation, one way to end.
@@ -29,17 +55,40 @@
  * @ac       AC-US-PLT01-010-01
  * @dependencies none (framework only)
  */
-export class SessionGuard {
-  /**
-   * SessionGuard.canActivate: canActivate of SessionGuard.
-   * In plain words: canActivate of SessionGuard.
-   *
-   * @story    US-PLT01-010
-   * @subtask  ST-PLT01-010-BE-08
-   * @contract none
-   * @ac       AC-US-PLT01-010-01
-   */
-  canActivate(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-41 true: Given an idle or old session, when a request arrives after the limit, then it is refused; sign-out ends the session on the server; refresh values are rotated.
+export class SessionGuard implements CanActivate {
+  constructor(
+    private readonly tokens: TokenVerifier,
+    private readonly sessions: SessionValidator,
+    private readonly publicRoutes: PublicRouteChecker,
+    private readonly runner: FailClosedRunner,
+    private readonly audience: string,
+  ) {}
+
+  /** True for a public route, or when the token is good and the session is live; otherwise 401 (or a fail-closed refusal when a check breaks). */
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest<GuardRequest>();
+    const method = typeof request?.method === 'string' ? request.method : '';
+    const path = typeof request?.url === 'string' ? request.url.split(/[?#]/)[0] ?? '' : '';
+    if (method !== '' && path !== '' && this.publicRoutes.isPublic(method, path)) return true;
+    const token = this.bearer(request);
+    if (token === undefined) throw new SessionExpiredException();
+    const result = await this.runner.runOrThrow(async () => {
+      try {
+        const claims = await this.tokens.verify(token, this.audience);
+        await this.sessions.validate(claims.tenantId, claims.sessionId);
+        return { ok: true as const, session: { sessionId: claims.sessionId, ownerId: claims.userId, tenantId: claims.tenantId } };
+      } catch (error) {
+        if (error instanceof SessionExpiredException) return { ok: false as const };
+        throw error;
+      }
+    }, { route: `${method} ${path}` });
+    if (!result.ok) throw new SessionExpiredException();
+    request.session = result.session;
+    return true;
+  }
+
+  private bearer(request: GuardRequest): string | undefined {
+    const header = request?.headers?.authorization;
+    return typeof header === 'string' ? BEARER.exec(header)?.[1] : undefined;
   }
 }
