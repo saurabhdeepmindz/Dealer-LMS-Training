@@ -175,12 +175,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
 
 ## US-PLT01-004 · Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature
 
-- [ ] Task 19: Write the placeholder of each security test of the story (TC-PLT01-004-S01, TC-PLT01-004-S02, TC-PLT01-004-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-004-BE-10, step 0]
+- [x] Task 19: Write the placeholder of each security test of the story (TC-PLT01-004-S01, TC-PLT01-004-S02, TC-PLT01-004-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-004-BE-10, step 0]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 to AC-US-PLT01-004-03
   - Tests first: TC-PLT01-004-S01, TC-PLT01-004-S02, TC-PLT01-004-S03 (placeholders)
   - Files: source-code/backend/tests/api/plt01-004-files-and-signatures.security.spec.ts
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-004-files-and-signatures.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task19-placeholders-red.log. The default suite is red from here until the closing card of the story is built; the structure check passes.
 
 - [ ] Task 20: Build FileRefusedException in file-refused.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-09]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
