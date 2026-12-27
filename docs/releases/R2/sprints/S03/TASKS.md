@@ -269,12 +269,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/services/outbox-writer.service.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 30: Build OutboxEntry in outbox-entry.model.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-03]
+- [x] Task 30: Build OutboxEntry in outbox-entry.model.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-03]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
   - Tests first: TC-PLT01-006-S02; unit test outbox-entry.model.spec.ts beside the class
   - Files: backend/libs/database/src/models/outbox-entry.model.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/models/outbox-entry.model.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - OutboxEntry built in libs/database/src/models/outbox-entry.model.ts with its spec (5 tests green, TC-PLT01-006-S02 unit part); taken before Tasks 31 and 29; @status built; gate in test-results/security/task30-security-gate.md
 
 - [ ] Task 31: Build OutboxEntryRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-04]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
