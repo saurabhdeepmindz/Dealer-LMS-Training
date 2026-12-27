@@ -65,12 +65,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - IdleSessionPolicy built: limitFor is idle plus notice of the tenant and device kind capped by the longest session, assertActive refuses a quiet session one second over the limit with 401 and passes the limit itself (10 tests); exported from the identity library; red run first in jest/task6-idle-session-policy-red.log; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build SessionRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-05]
+- [x] Task 7: Build SessionRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-05]
   - Story / criterion: US-CUS02-003 / supporting (no criterion of its own)
   - Tests first: Integration test on the test database: each method with two tenants; the other tenant's rows never appear. No case id of its own: it carries US-CUS02-003.
   - Files: source-code/backend/libs/identity/src/repositories/session/contract.ts (extend), database.ts and in-memory.fakes.ts (extend); specs contract.spec.ts and database.spec.ts of the same folder
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/identity/src/repositories/session/contract.ts (the copy did not overwrite the session repository of S03, so the card extends it by hand: `listIdleBefore` added to the contract, the SQL version and the fake)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - SessionRepository extended by hand with listIdleBefore (contract, SQL version with bound values and the in-memory fake): active sessions of the tenant seen before the cutoff, quietest first, limit checked, never another tenant (6 new tests, 24 in the folder); red run first in jest/task7-session-repository-idle-before-red.log; gate in test-results/security/task7-security-gate.md
 
 - [ ] Task 8: Build CustomerIdleGuard in customer-idle.guard.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-02]
   - Story / criterion: US-CUS02-003 / AC-US-CUS02-003-01, AC-US-CUS02-003-02, AC-US-CUS02-003-04, AC-US-CUS02-003-05

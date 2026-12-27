@@ -91,3 +91,41 @@ describe('SessionRepository contract (in-memory)', () => {
     expect(await repo.listExpired('t-1', '2026-12-27T11:00:00.000Z', '2026-12-27T13:00:00.000Z', 1)).toHaveLength(1);
   });
 });
+
+/** Added by US-CUS02-003 (ST-CUS02-003-BE-05): the idle sweep reads the sessions that were quiet since before a cutoff. */
+describe('SessionRepository.listIdleBefore (in-memory, two tenants)', () => {
+  const seed = async () => {
+    const repo = new InMemorySessionRepository();
+    await repo.insert(make({ id: 'a1', refresh_hash: '1'.repeat(64), last_seen_at: '2026-12-27T09:00:00.000Z', issued_at: '2026-12-27T08:00:00.000Z' }));
+    await repo.insert(make({ id: 'a2', refresh_hash: '2'.repeat(64), last_seen_at: '2026-12-27T09:30:00.000Z', issued_at: '2026-12-27T08:10:00.000Z' }));
+    await repo.insert(make({ id: 'a3', refresh_hash: '3'.repeat(64), last_seen_at: '2026-12-27T11:30:00.000Z' }));
+    await repo.insert(make({ id: 'a4', refresh_hash: '4'.repeat(64), last_seen_at: '2026-12-27T09:00:00.000Z', status: 'revoked', ended_reason: 'sign-out' }));
+    await repo.insert(make({ id: 'a5', refresh_hash: '5'.repeat(64), last_seen_at: '2026-12-27T09:00:00.000Z', status: 'used' }));
+    await repo.insert(make({ id: 'b1', tenant_id: 't-2', refresh_hash: '6'.repeat(64), last_seen_at: '2026-12-27T08:00:00.000Z' }));
+    return repo;
+  };
+
+  it('finds the active sessions of the tenant last seen before the cutoff, quietest first', async () => {
+    const repo = await seed();
+    expect((await repo.listIdleBefore('t-1', '2026-12-27T11:00:00.000Z', 10)).map((s) => s.id)).toEqual(['a1', 'a2']);
+  });
+
+  it('never shows a revoked or used session, or a session seen exactly at the cutoff', async () => {
+    const repo = await seed();
+    expect((await repo.listIdleBefore('t-1', '2026-12-27T09:00:00.000Z', 10)).map((s) => s.id)).toEqual([]);
+    expect((await repo.listIdleBefore('t-1', '2026-12-27T09:00:00.001Z', 10)).map((s) => s.id)).toEqual(['a1']);
+  });
+
+  it('never shows the rows of another tenant', async () => {
+    const repo = await seed();
+    expect((await repo.listIdleBefore('t-1', '2026-12-27T12:00:00.000Z', 10)).every((s) => s.tenant_id === 't-1')).toBe(true);
+    expect((await repo.listIdleBefore('t-2', '2026-12-27T12:00:00.000Z', 10)).map((s) => s.id)).toEqual(['b1']);
+    expect(await repo.listIdleBefore('t-3', '2026-12-27T12:00:00.000Z', 10)).toEqual([]);
+  });
+
+  it('stops at the limit and refuses a limit that is not a whole number from 1 up', async () => {
+    const repo = await seed();
+    expect(await repo.listIdleBefore('t-1', '2026-12-27T12:00:00.000Z', 2)).toHaveLength(2);
+    for (const bad of [0, -1, 1.5, Number.NaN]) await expect(repo.listIdleBefore('t-1', '2026-12-27T12:00:00.000Z', bad)).rejects.toThrow('limit');
+  });
+});

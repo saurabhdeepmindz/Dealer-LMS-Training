@@ -92,3 +92,22 @@ describe('DatabaseSessionRepository', () => {
     await expect(new DatabaseSessionRepository(runner as never).insert(Session.from(row))).rejects.toThrow('boom');
   });
 });
+
+describe('DatabaseSessionRepository.listIdleBefore (US-CUS02-003, ST-CUS02-003-BE-05)', () => {
+  it('selects the active sessions of the tenant last seen before the cutoff, with every value as a binding and a limit', async () => {
+    const { runner, calls } = runnerOf({ rows: [asDb(row)], rowCount: 1 });
+    const found = await new DatabaseSessionRepository(runner).listIdleBefore('t-1', '2026-12-27T11:00:00.000Z', 50);
+    expect(found.map((s) => s.id)).toEqual(['s-1']);
+    expect(calls[0]!.sql).toMatch(/WHERE tenant_id = \$1 AND status = 'active' AND last_seen_at < \$2 ORDER BY last_seen_at LIMIT \$3$/);
+    expect(calls[0]!.bindings).toEqual(['t-1', '2026-12-27T11:00:00.000Z', 50]);
+  });
+
+  it('builds no text from the input and refuses a limit that is not a whole number from 1 up', async () => {
+    const { runner, calls } = runnerOf({ rows: [], rowCount: 0 });
+    const repo = new DatabaseSessionRepository(runner);
+    await repo.listIdleBefore("t-1'; drop table session;--", "2026-12-27T11:00:00.000Z'; --", 5);
+    expect(calls[0]!.sql).not.toMatch(/drop|--/);
+    for (const bad of [0, -3, 2.5]) await expect(repo.listIdleBefore('t-1', '2026-12-27T11:00:00.000Z', bad)).rejects.toThrow('limit');
+    expect(calls).toHaveLength(1);
+  });
+});

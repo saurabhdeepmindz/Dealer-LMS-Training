@@ -66,4 +66,12 @@ export class InMemorySessionRepository extends SessionRepository {
       .sort((a, b) => a.issued_at.localeCompare(b.issued_at))
       .slice(0, limit);
   }
+
+  override async listIdleBefore(tenantId: string, idleCutoff: string, limit: number): Promise<Session[]> {
+    if (!Number.isInteger(limit) || limit < 1) throw new Error('SessionRepository.listIdleBefore: the limit must be a whole number from 1 up');
+    return [...this.rows.values()]
+      .filter((s) => s.tenant_id === tenantId && s.status === 'active' && Date.parse(s.last_seen_at) < Date.parse(idleCutoff))
+      .sort((a, b) => a.last_seen_at.localeCompare(b.last_seen_at))
+      .slice(0, limit);
+  }
 }

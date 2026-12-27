@@ -67,4 +67,13 @@ export class DatabaseSessionRepository extends SessionRepository {
     );
     return res.rows.map(toSession);
   }
+
+  override async listIdleBefore(tenantId: string, idleCutoff: string, limit: number): Promise<Session[]> {
+    if (!Number.isInteger(limit) || limit < 1) throw new Error('SessionRepository.listIdleBefore: the limit must be a whole number from 1 up');
+    const res = await this.db.query<Record<string, unknown>>(
+      `SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND status = 'active' AND last_seen_at < $2 ORDER BY last_seen_at LIMIT $3`,
+      [tenantId, idleCutoff, limit],
+    );
+    return res.rows.map(toSession);
+  }
 }

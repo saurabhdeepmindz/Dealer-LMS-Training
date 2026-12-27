@@ -28,6 +28,7 @@ import type { Session } from '../../models/session.model.js';
  * @contract none
  * @ac       AC-US-PLT01-010-03
  * @ac       AC-US-PLT01-010-04
+ * @subtask  ST-CUS02-003-BE-05 (listIdleBefore, added by US-CUS02-003 for the idle sweep)
  * @dependencies none (framework only)
  */
 export abstract class SessionRepository {
@@ -54,4 +55,7 @@ export abstract class SessionRepository {
 
   /** Active sessions last seen before `idleCutoff` or past their absolute time at `now`, at most `limit`. */
   abstract listExpired(tenantId: string, idleCutoff: string, now: string, limit: number): Promise<Session[]>;
+
+  /** The active sessions of the tenant last seen strictly before `idleCutoff`, quietest first, at most `limit` (a whole number from 1 up). Never another tenant's rows. */
+  abstract listIdleBefore(tenantId: string, idleCutoff: string, limit: number): Promise<Session[]>;
 }
