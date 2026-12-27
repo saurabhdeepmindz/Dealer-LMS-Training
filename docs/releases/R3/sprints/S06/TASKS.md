@@ -518,12 +518,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CodeWrongException built with 3 tests; red run first in jest/task61-code-wrong-red.log; gate in test-results/security/task61-security-gate.md
 
-- [ ] Task 62: Build CodeExpiredException in code-expired.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-09]
+- [x] Task 62: Build CodeExpiredException in code-expired.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-09]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
   - Tests first: unit test code-expired.exception.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/errors/code-expired.exception.ts; spec source-code/backend/libs/identity/src/errors/code-expired.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/code-expired.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeExpiredException built with 3 tests; red run first in jest/task62-code-expired-red.log; gate in test-results/security/task62-security-gate.md
 
 - [ ] Task 63: Build CodeLockedException in code-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-10]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
