@@ -172,12 +172,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateStoreAdapter built: findPage (no signed code or mobile number), findOne, countByStatus and markRevoked over the repository, a revoke follows the step table, another tenant's id is not found (7 tests); red run first in jest/task19-certificate-store-adapter-red.log; gate in test-results/security/task19-security-gate.md
 
-- [ ] Task 20: Build SerialNumberService in serial-number.service.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-12]
+- [x] Task 20: Build SerialNumberService in serial-number.service.ts (write the test first, then the code) (P0)  [ST-CUS07-001-BE-12]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08
   - Tests first: Cases TC-CUS07-001-S01. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/certificates/src/services/serial-number.service.ts; spec source-code/backend/libs/certificates/src/services/serial-number.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/services/serial-number.service.ts
   - Acceptance: Every test of this card passes (TC-CUS07-001-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - SerialNumberService built: next gives prefix-year-digits (SR-2027-000123) from the counter, 50 at once give 50 different serials, a new year starts again, used-up numbers stop with an error; isWellFormed checks the shape with one anchored pattern (10 tests, S01); red run first in jest/task20-serial-number-service-red.log; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build CertificateIssueService in certificate-issue.service.ts; with this task the J, P and S tests of story 001 become real (write the test first, then the code) (P0)  [ST-CUS07-001-BE-13]
   - Story / criterion: US-CUS07-001 / AC-US-CUS07-001-08, AC-US-CUS07-001-10, AC-US-CUS07-001-11, AC-US-CUS07-001-12
