@@ -16,12 +16,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
 
 ## US-PLT01-002 · Platform accepts only well-formed input and treats hostile text as plain text
 
-- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-002-S01, TC-PLT01-002-S02, TC-PLT01-002-S03, TC-PLT01-002-S04, TC-PLT01-002-S05, TC-PLT01-002-S06) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-002-IN-01, step 0]
+- [x] Task 1: Write the placeholder of each security test of the story (TC-PLT01-002-S01, TC-PLT01-002-S02, TC-PLT01-002-S03, TC-PLT01-002-S04, TC-PLT01-002-S05, TC-PLT01-002-S06) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-002-IN-01, step 0]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-01 to AC-US-PLT01-002-06
   - Tests first: TC-PLT01-002-S01, TC-PLT01-002-S02, TC-PLT01-002-S03, TC-PLT01-002-S04, TC-PLT01-002-S05, TC-PLT01-002-S06 (placeholders)
   - Files: source-code/backend/tests/api/plt01-002-input-checks.security.spec.ts
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-002-input-checks.security.spec.ts; all six fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the closing card of the story is built; the structure check passes.
 
 - [ ] Task 2: Build SortFilterWhitelist in sort-filter-whitelist.service.ts (write the test first, then the code) (P0)  [ST-PLT01-002-BE-02]
   - Story / criterion: US-PLT01-002 / AC-US-PLT01-002-03 (AC-SEC-PLT-17)
