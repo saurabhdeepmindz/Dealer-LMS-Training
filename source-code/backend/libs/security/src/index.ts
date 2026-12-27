@@ -9,7 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
 export { NoStoreInterceptor, NoStore } from './interceptors/no-store.interceptor.js';
 export { SecurityHeadersInterceptor } from './interceptors/security-headers.interceptor.js';
@@ -46,3 +46,5 @@ export { RouteGuard } from './guards/route.guard.js';
 export type { CallerTokenVerifier, RefusalRecorder } from './guards/route.guard.js';
 export { HolderPolicy } from './policies/holder.policy.js';
 export type { HeldItem, HolderRefusalRecorder, HolderStep, HolderTransitions } from './policies/holder.policy.js';
+export { TenantOpenGuard } from './guards/tenant-open.guard.js';
+export type { RightsReader, TenantReader, TenantSessionEnder, TenantStatusReader } from './guards/tenant-open.guard.js';

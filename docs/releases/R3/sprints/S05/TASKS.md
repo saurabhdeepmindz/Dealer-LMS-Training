@@ -222,12 +222,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TenantResolverService built with 16 tests: host, code and key id lookups with a short cache, null for unknown or malformed values, status always fresh, no tenant from body or query; gate in test-results/security/task25-security-gate.md
 
-- [ ] Task 26: Build TenantOpenGuard in tenant-open.guard.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-10]
+- [x] Task 26: Build TenantOpenGuard in tenant-open.guard.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-10]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-03 (supporting)
   - Tests first: unit test tenant-open.guard.spec.ts beside the class
   - Files: backend/libs/security/src/guards/tenant-open.guard.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/security/src/guards/tenant-open.guard.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantOpenGuard built with 12 tests: open tenant passes, setting-up tenant only for tenant.setup or platform.operate, suspended or offboarded refused for all with sessions ended and refusal written, fail closed; gate in test-results/security/task26-security-gate.md
 
 - [ ] Task 27: Build RecordPlatformActionCommand in record-platform-action.command.ts; with this task TC-PLT02-003-S02 becomes real (write the test first, then the code) (P0)  [ST-PLT02-003-BE-11]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-06 (AC-SEC-PLT02-X-15)
