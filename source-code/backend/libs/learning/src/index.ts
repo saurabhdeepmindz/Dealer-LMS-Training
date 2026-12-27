@@ -81,3 +81,15 @@ export type { VehicleModel, VehicleModelContent, VehicleModelFindInput, VehicleM
 export { InMemoryVehicleModelSource } from './ports/vehicle-model-source.fakes.js';
 export { VehicleModelCatalogue } from './services/vehicle-model-catalogue.service.js';
 export type { CatalogueLimits, LessonModelChoice, VehicleModelListInput, VehicleModelPage, VehicleModelResolveInput } from './services/vehicle-model-catalogue.service.js';
+export { LessonLockedException } from './errors/lesson-locked.exception.js';
+export { StageNotCompleteException } from './errors/stage-not-complete.exception.js';
+export { isAssessmentResult } from './ports/assessment-result.port.js';
+export type { AssessmentResult, AssessmentResultInput, AssessmentResultPort } from './ports/assessment-result.port.js';
+export { InMemoryAssessmentResult } from './ports/assessment-result.fakes.js';
+export { ContentLessonReader } from './services/content-lesson-reader.service.js';
+export type { ContentLessonReaderDeps, LessonTipSource } from './services/content-lesson-reader.service.js';
+export { StageSummaryBuilder } from './services/stage-summary-builder.service.js';
+export type { StageSummary, StageSummaryDeps, StageSummaryInput, SummaryNext, SummaryNextKind, SummaryStage } from './services/stage-summary-builder.service.js';
+export { StageCompletionService } from './services/stage-completion.service.js';
+export type { CompletionAuditEvent, StageCompletionDeps, StageCompletionInput } from './services/stage-completion.service.js';
+export type { StageTipCounts } from './services/stage-progress.service.js';
