@@ -90,13 +90,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CustomerTokenRefresher built: refresh checks the tenant idle limit, swaps the value once through RefreshRotation, writes both cookies; a quiet session is ended and refused, reuse ends the whole session (7 tests); exported; red run first in jest/task9-customer-token-refresher-red.log; gate in test-results/security/task9-security-gate.md
 
-- [ ] Task 10: Build CustomerIdleSweep in customer-idle-sweep.service.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-06]
+- [x] Task 10: Build CustomerIdleSweep in customer-idle-sweep.service.ts (write the test first, then the code) (P0)  [ST-CUS02-003-BE-06]
   - Story / criterion: US-CUS02-003 / AC-US-CUS02-003-03
   - Tests first: Cases TC-CUS02-003-S02. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/apps/scheduler-job/src/services/customer-idle-sweep.service.ts; spec source-code/backend/apps/scheduler-job/src/services/customer-idle-sweep.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/apps/scheduler-job/src/services/customer-idle-sweep.service.ts
   - Security: A07 · AC-SEC-CUS-21-02 · reuse SessionEnd.end · test TC-CUS02-003-S02
   - Acceptance: Every test of this card passes (TC-CUS02-003-S02). The security test TC-CUS02-003-S02 of AC-SEC-CUS-21-02 passes, and `@owasp A07 AC-SEC-CUS-21-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerIdleSweep built: per tenant, the longest idle limit, sessions quiet since before it are ended through the shared end with the reason idle-timeout and an audit entry, a later request wins, one failure never stops the others (11 tests incl. S02); red run first in jest/task10-customer-idle-sweep-red.log; gate in test-results/security/task10-security-gate.md
 
 - [ ] Task 11: Build TokenRefreshController in token-refresh.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-003-BE-01]
   - Story / criterion: US-CUS02-003 / AC-US-CUS02-003-01, AC-US-CUS02-003-05
