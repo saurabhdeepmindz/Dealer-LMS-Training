@@ -9,6 +9,8 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
-export {};
+export * from './ports/index.js';
+export { TenantResolverService } from './services/tenant-resolver.service.js';
+export type { ResolverCache, ResolverOptions } from './services/tenant-resolver.service.js';

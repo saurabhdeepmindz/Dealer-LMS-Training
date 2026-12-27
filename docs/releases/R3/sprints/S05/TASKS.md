@@ -214,12 +214,13 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. All nine tests of the pack pass. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - TenantReadinessController built in apps/admin-api/src/controllers/platform with the test pack made real: TC-PLT02-003-J01 to J04, P01 to P04 (over HTTP with supertest and the standard error filter) and C02, 11 tests incl. the route guard check; GET platform/tenant-readiness?tenantId=, permission platform.operate, bad id 422, unknown tenant 404; libs/reports gets its public door; red run first in jest/task24-tenant-readiness-controller-red.log; @status built; gate in test-results/security/task24-security-gate.md
 
-- [ ] Task 25: Build TenantResolverService in tenant-resolver.service.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-08]
+- [x] Task 25: Build TenantResolverService in tenant-resolver.service.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-08]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-03, AC-US-PLT02-003-05 (supporting)
   - Tests first: unit test tenant-resolver.service.spec.ts beside the class
   - Files: backend/libs/tenants/src/services/tenant-resolver.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/libs/tenants/src/services/tenant-resolver.service.ts
   - Acceptance: every test of this card passes. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TenantResolverService built with 16 tests: host, code and key id lookups with a short cache, null for unknown or malformed values, status always fresh, no tenant from body or query; gate in test-results/security/task25-security-gate.md
 
 - [ ] Task 26: Build TenantOpenGuard in tenant-open.guard.ts (write the test first, then the code) (P0)  [ST-PLT02-003-BE-10]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-03 (supporting)
