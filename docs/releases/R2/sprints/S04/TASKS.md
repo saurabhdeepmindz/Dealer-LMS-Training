@@ -183,12 +183,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-004-files-and-signatures.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task19-placeholders-red.log. The default suite is red from here until the closing card of the story is built; the structure check passes.
 
-- [ ] Task 20: Build FileRefusedException in file-refused.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-09]
+- [x] Task 20: Build FileRefusedException in file-refused.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-09]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
   - Tests first: TC-PLT01-004-S01; unit test file-refused.exception.spec.ts beside the class
   - Files: `backend/libs/infrastructure/src/errors/file-refused.exception.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/errors/file-refused.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - FileRefusedException built in libs/infrastructure/src/errors/file-refused.exception.ts with its spec (10 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task20-file-refused-red.log); 422 / 409 / 404 by reason, fixed texts, the file name only in the log detail; @status built; gate in test-results/security/task20-security-gate.md
 
 - [ ] Task 21: Build FileStoragePort in file-storage.port.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-02]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
