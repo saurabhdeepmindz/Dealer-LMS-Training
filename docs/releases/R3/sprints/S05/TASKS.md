@@ -239,14 +239,14 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the security test TC-PLT02-003-S02 of AC-SEC-PLT02-X-15 passes, and `@owasp A09 AC-SEC-PLT02-X-15` is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RecordPlatformActionCommand built with 8 tests: one audit entry (who, what, when, from where) in one transaction, entry id printed, bad arguments write nothing; gate in test-results/security/task27-security-gate.md
 
-- [ ] Task 28: Build NewTenantIsolationProbe in new-tenant-isolation.probe.ts; with this task TC-PLT02-003-S01 becomes real (write the test first, then the code) (P0)  [ST-PLT02-003-BE-12]
+- [x] Task 28: Build NewTenantIsolationProbe in new-tenant-isolation.probe.ts; with this task TC-PLT02-003-S01 becomes real (write the test first, then the code) (P0)  [ST-PLT02-003-BE-12]
   - Story / criterion: US-PLT02-003 / AC-US-PLT02-003-05 (AC-SEC-PLT02-X-14)
   - Tests first: TC-PLT02-003-S01; unit test new-tenant-isolation.probe.spec.ts beside the class
   - Files: backend/tests/tenancy/new-tenant-isolation.probe.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-02/pseudo-code/tests/tenancy/new-tenant-isolation.probe.ts
   - Security: A01 · AC-SEC-PLT02-X-14 · reuse BaseModel.forTenant, TenancyProbe.crossTenantRead, KeyServicePort.getKey · test TC-PLT02-003-S01
   - Acceptance: the security test TC-PLT02-003-S01 of AC-SEC-PLT02-X-14 passes, and `@owasp A01 AC-SEC-PLT02-X-14` is in the class block; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
-
+  - Completed: 2026-12-27 - NewTenantIsolationProbe built with 12 tests (8 probe, 4 security); TC-PLT02-003-S01 and S02 are now real and green (S02 depends on Task 27 command); gate in test-results/security/task28-security-gate.md
 
 ## Closing
 
