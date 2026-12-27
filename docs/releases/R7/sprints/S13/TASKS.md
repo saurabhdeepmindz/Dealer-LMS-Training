@@ -114,13 +114,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS03-004-S04). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LearningLimits built: the save rule (30 a minute, suggested, from settings) and the page and search limits (100 and 50, never above the platform page limit), a bad value stops the start and names the setting; S04 passes; red run first in jest/task12-learning-limits-red.log; gate in test-results/security/task12-security-gate.md
 
-- [ ] Task 13: Build TipStepPolicy in tip-step.policy.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-03]
+- [x] Task 13: Build TipStepPolicy in tip-step.policy.ts (write the test first, then the code) (P0)  [ST-CUS03-004-BE-03]
   - Story / criterion: US-CUS03-004 / see Tests first (criteria AC-US-CUS03-004-01 to 14 of the story, section 2 of PRD.md)
   - Tests first: Cases TC-CUS03-004-S01. Unit test: each rule at its limit, one below and one above.
   - Files: source-code/backend/libs/learning/src/policies/tip-step.policy.ts; spec source-code/backend/libs/learning/src/policies/tip-step.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/learning/src/policies/tip-step.policy.ts
   - Security: A03 - AC-SEC-CUS-06-03 - A wrong state or a tip number outside the lesson is refused naming the field
   - Acceptance: Every test of this card passes (TC-CUS03-004-S01). The security test(s) of the card pass and the `@owasp` tags are in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - TipStepPolicy built: a state outside seen, skipped, done and a tip number that is not a whole number inside the lesson are refused with the standard 422 naming the field and never repeating the value; S01 passes (6 tests); red run first in jest/task13-tip-step-policy-red.log; gate in test-results/security/task13-security-gate.md
 
 - [ ] Task 14: Build StageUnlockPolicy in stage-unlock.policy.ts (write the test first, then the code) (P0)  [ST-CUS03-002-BE-02]
   - Story / criterion: US-CUS03-002 / see Tests first (criteria AC-US-CUS03-002-01 to 16 of the story, section 2 of PRD.md)
