@@ -102,3 +102,5 @@ export { CustomerIdGenerator, CUSTOMER_ID_PREFIX, CUSTOMER_ID_LENGTH } from './s
 export type { IdBytes } from './services/customer-id-generator.service.js';
 export { CustomerProvisioner } from './services/customer-provisioner.service.js';
 export type { CustomerProvisionerDeps, ProvisionInput, ProvisionResult } from './services/customer-provisioner.service.js';
+export { CodeVerificationService, VERIFY_ROUTE } from './services/code-verification.service.js';
+export type { CodeVerificationDeps, VerifyInput, VerifyResult } from './services/code-verification.service.js';
