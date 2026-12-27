@@ -426,12 +426,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
 
-- [ ] Task 51: Build OneTimeCode in one-time-code.model.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-08]
+- [x] Task 51: Build OneTimeCode in one-time-code.model.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-08]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)
   - Tests first: unit test one-time-code.model.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/models/one-time-code.model.ts; spec source-code/backend/libs/identity/src/models/one-time-code.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/models/one-time-code.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - OneTimeCode built with 6 tests; red run first in jest/task51-one-time-code-model-red.log; gate in test-results/security/task51-security-gate.md
 
 - [ ] Task 52: Build CodeRateLimitedException in code-rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-10]
   - Story / criterion: US-CUS01-004 / supporting (no criterion of its own)

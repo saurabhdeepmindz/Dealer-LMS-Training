@@ -84,3 +84,5 @@ export type { DeviceKind, RegistrationRow, RegistrationStatus } from './models/r
 export { RegistrationRepository, DatabaseRegistrationRepository, InMemoryRegistrationRepository } from './repositories/registration/index.js';
 export { RegistrationService, REGISTER_PATH, maskedNumber } from './services/registration.service.js';
 export type { RegisterInput, RegisterResult, RegistrationServiceDeps } from './services/registration.service.js';
+export { OneTimeCode, ONE_TIME_CODE_STATUSES } from './models/one-time-code.model.js';
+export type { OneTimeCodeRow, OneTimeCodeStatus } from './models/one-time-code.model.js';
