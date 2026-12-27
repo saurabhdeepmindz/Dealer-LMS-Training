@@ -191,12 +191,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - VehicleModelQueryDto built; red run first in jest/task21-vehicle-model-query-dto-red.log; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build VehicleModelResponseDto in vehicle-model-response.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-03]
+- [x] Task 22: Build VehicleModelResponseDto in vehicle-model-response.dto.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-03]
   - Story / criterion: US-CUS03-005 / supporting (no criterion of its own)
   - Tests first: Unit test: the answer holds exactly the listed fields (models, covered flag, next cursor) and nothing else. No case id of its own: it carries US-CUS03-005.
   - Files: source-code/backend/apps/customer-api/src/dtos/programme/vehicle-model-response.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/programme/vehicle-model-response.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/apps/customer-api/src/dtos/programme/vehicle-model-response.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - VehicleModelResponseDto built; red run first in jest/task22-vehicle-model-response-dto-red.log; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build VehicleModelTransformer in vehicle-model.transformer.ts (write the test first, then the code) (P0)  [ST-CUS03-005-BE-04]
   - Story / criterion: US-CUS03-005 / see Tests first (criteria AC-US-CUS03-005-01 to 09 of the story, section 2 of PRD.md)
