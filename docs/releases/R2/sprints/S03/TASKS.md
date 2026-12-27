@@ -440,7 +440,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-41), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - AccessTokenService built in libs/core/src/services/access-token.service.ts with its spec (10 tests green, TC-PLT01-010-S01 unit part); signed token made with node:crypto HMAC-SHA256 (no jwt package added); audience-bound; every refusal is SessionExpiredException; @status built; gate in test-results/security/task48-security-gate.md
 
-- [ ] Task 49: Build SessionService in session.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-02]
+- [x] Task 49: Build SessionService in session.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-02]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-02 (AC-SEC-PLT-41, AC-SEC-PLT-43)
   - Tests first: TC-PLT01-010-S01, TC-PLT01-010-S02; unit test session.service.spec.ts beside the class
   - Files: backend/libs/identity/src/services/session.service.ts
@@ -448,6 +448,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A07 · AC-SEC-PLT-43 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S02
   - Depends on: ST-PLT01-014-BE-01 (SecurityConfig.session)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-43), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SessionService built in libs/identity/src/services/session.service.ts with its spec (13 tests green, TC-PLT01-010-S01/S02 unit part); token makers and the session ender are minimal structural interfaces (identity cannot import core); sign-in ends the replaced family; idle/absolute refusal ends the session through the shared function; @status built; gate in test-results/security/task49-security-gate.md
 
 - [x] Task 50: Build SessionRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-04]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03, AC-US-PLT01-010-04 (AC-SEC-PLT-46, AC-SEC-PLT-47)

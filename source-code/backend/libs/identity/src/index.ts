@@ -19,3 +19,5 @@ export { RefreshReuseException } from './errors/refresh-reuse.exception.js';
 export { Session } from './models/session.model.js';
 export type { SessionLimits, SessionRow, SessionStatus } from './models/session.model.js';
 export { SessionRepository, DatabaseSessionRepository, InMemorySessionRepository } from './repositories/session/index.js';
+export { SessionService } from './services/session.service.js';
+export type { AccessTokenIssuer, IssuedSession, RefreshTokenMaker, SessionEndTarget, SessionEnder, SessionIssueInput } from './services/session.service.js';
