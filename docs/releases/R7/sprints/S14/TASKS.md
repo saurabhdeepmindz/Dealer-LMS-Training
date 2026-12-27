@@ -95,12 +95,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - InMemoryAssessmentResult built: the stand-in for the quiz result (seed, failNext, answerNext), customers and tenants kept apart (5 tests); red run first in jest/task10-assessment-result-fakes-red.log; gate in test-results/security/task10-security-gate.md
 
-- [ ] Task 11: Build TipLanguagePicker in tip-language-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-08]
+- [x] Task 11: Build TipLanguagePicker in tip-language-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-08]
   - Story / criterion: US-CUS03-003 / supporting (no criterion of its own)
   - Tests first: Unit test: the text in the customer's language, the tenant default when it is missing, any language that has a text rather than an empty text, and a refusal when no language has one. No case id of its own: it carries US-CUS03-003.
   - Files: source-code/backend/libs/content/src/services/tip-language-picker.service.ts; spec source-code/backend/libs/content/src/services/tip-language-picker.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/backend/libs/content/src/services/tip-language-picker.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - TipLanguagePicker built: the text in the customer's language, the tenant default when missing, any language with a text before an empty one, a refusal when none has one (6 tests); red run first in jest/task11-tip-language-picker-red.log; gate in test-results/security/task11-security-gate.md
 
 - [ ] Task 12: Build LessonMediaAddressResolver in lesson-media-address.service.ts (write the test first, then the code) (P0)  [ST-CUS03-003-BE-07]
   - Story / criterion: US-CUS03-003 / see Tests first (criteria AC-US-CUS03-003-01 to 21 of the story, section 2 of PRD.md)
