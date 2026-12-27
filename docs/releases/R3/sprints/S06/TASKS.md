@@ -451,13 +451,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - OneTimeCodeRepository folder built (contract, database, in-memory, index) with 15 tests; the allowlist entry is removed; the customer tables probe now walks all five tables; red run first in jest/task53-one-time-code-repository-red.log; gate in test-results/security/task53-security-gate.md
 
-- [ ] Task 54: Build CodeAttemptsPolicy in code-attempts.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-06]
+- [x] Task 54: Build CodeAttemptsPolicy in code-attempts.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-06]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-07
   - Tests first: TC-CUS01-004-S03; unit test code-attempts.policy.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/policies/code-attempts.policy.ts; spec source-code/backend/libs/identity/src/policies/code-attempts.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/policies/code-attempts.policy.ts
   - Security: A07 · AC-SEC-CUS-04-02 · reuse RateLimiter.hit · test TC-CUS01-004-S03
   - Acceptance: Every test of this card passes (TC-CUS01-004-S03). The security test TC-CUS01-004-S03 of AC-SEC-CUS-04-02 passes, and `@owasp A07 AC-SEC-CUS-04-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeAttemptsPolicy built with 12 tests (TC-CUS01-004-S03); red run first in jest/task54-code-attempts-policy-red.log; gate in test-results/security/task54-security-gate.md
 
 - [ ] Task 55: Build OneTimeCodeHasher in one-time-code-hasher.service.ts (write the test first, then the code) (P0)  [ST-CUS01-004-BE-05]
   - Story / criterion: US-CUS01-004 / AC-US-CUS01-004-06

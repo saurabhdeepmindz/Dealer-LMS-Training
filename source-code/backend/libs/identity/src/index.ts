@@ -89,3 +89,5 @@ export type { OneTimeCodeRow, OneTimeCodeStatus } from './models/one-time-code.m
 export { CodeRateLimitedException } from './errors/code-rate-limited.exception.js';
 export { OneTimeCodeRepository, DatabaseOneTimeCodeRepository, InMemoryOneTimeCodeRepository } from './repositories/one-time-code/index.js';
 export type { TryResult } from './repositories/one-time-code/index.js';
+export { CodeAttemptsPolicy } from './policies/code-attempts.policy.js';
+export type { AttemptSettings, HitLimiter } from './policies/code-attempts.policy.js';
