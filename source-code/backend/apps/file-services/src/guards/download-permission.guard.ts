@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/file-services/src/guards/download-permission.guard.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-004-BE-08
  * @story   US-PLT01-004
  * @contract none
@@ -16,7 +16,27 @@
  * DownloadPermissionGuard: canActivate. Files: checked by content, kept safe, changes detected. In plain words: Put on the download route of the files epic.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { AccessDeniedException } from '@libs/security';
+import type { CallerIdentity, FailClosedRunner } from '@libs/security';
+
+/** The permission check of the epic that owns the file: may this caller download this file? */
+export interface FileAccessChecker {
+  canDownload(caller: CallerIdentity, fileId: string): Promise<boolean>;
+}
+
+/** What the guard needs from AuditWriter.recordRefusal. */
+export interface DownloadRefusalRecorder {
+  recordRefusal(event: { what: string; actorId?: string; tenantId?: string; unitId?: string }): Promise<unknown>;
+}
+
+interface DownloadRequest {
+  caller?: Partial<CallerIdentity>;
+  params?: Record<string, unknown>;
+}
+
+const WORD = /^[A-Za-z0-9_-]{1,64}$/;
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 /**
  * DownloadPermissionGuard: canActivate. Files: checked by content, kept safe, changes detected.
@@ -29,17 +49,48 @@
  * @ac       AC-US-PLT01-004-01
  * @dependencies none (framework only)
  */
-export class DownloadPermissionGuard {
+export class DownloadPermissionGuard implements CanActivate {
+  constructor(
+    private readonly access: FileAccessChecker,
+    private readonly runner: FailClosedRunner,
+    private readonly audit: DownloadRefusalRecorder,
+  ) {}
+
   /**
-   * DownloadPermissionGuard.canActivate: canActivate of DownloadPermissionGuard.
-   * In plain words: canActivate of DownloadPermissionGuard.
+   * DownloadPermissionGuard.canActivate: a stored file is served only after a permission check
+   * In plain words: needs the verified caller (set by the route guard) and a plain file id from the path; asks the owner's check
+   * whether the caller may download this file; anything but a clear yes (no, an error, no answer, too slow) is the same refusal,
+   * and the refusal is recorded.
    *
    * @story    US-PLT01-004
    * @subtask  ST-PLT01-004-BE-08
    * @contract none
    * @ac       AC-US-PLT01-004-01
    */
-  canActivate(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-16 true: Given a file with a wrong type (by content, not name), too large, an unsafe name or damaged, when it is uploaded, then it is refused; accepted files are stored outside the web path and served only after a permission check.
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context.switchToHttp().getRequest<DownloadRequest>();
+    const caller = req.caller;
+    const id = req.params?.id ?? req.params?.fileId;
+    if (!text(caller?.userId) || !text(caller?.tenantId) || typeof id !== 'string' || !WORD.test(id)) throw new AccessDeniedException();
+    const who = caller as CallerIdentity;
+    const yes = await this.runner.runOrThrow(() => this.access.canDownload(who, id), { tenant: who.tenantId });
+    if (yes !== true) {
+      await this.record(who, id);
+      throw new AccessDeniedException();
+    }
+    return true;
+  }
+
+  private async record(caller: CallerIdentity, fileId: string): Promise<void> {
+    try {
+      await this.audit.recordRefusal({
+        what: `refused: ${caller.userId} may not download file ${fileId}`,
+        actorId: caller.userId,
+        tenantId: caller.tenantId,
+        ...(text(caller.unitId) ? { unitId: caller.unitId } : {}),
+      });
+    } catch {
+      /* the refusal stands even when the entry cannot be written */
+    }
   }
 }

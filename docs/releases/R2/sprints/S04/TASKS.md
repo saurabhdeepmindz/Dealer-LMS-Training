@@ -250,12 +250,13 @@ Counts: 31 tasks = Task 0 baseline + 3 placeholder tasks + 26 card tasks (002: 8
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - DocumentSigner built in libs/certificates/src/services/document-signer.service.ts with its spec (14 tests green, TC-PLT01-004-S03 unit part; red run first in jest/task27-document-signer-red.log); signs the fingerprint with tenant, document, signer, time and key name through HmacSigner; verify never throws and never passes on a doubt; the certificates index now exports it; @status built; gate in test-results/security/task27-security-gate.md
 
-- [ ] Task 28: Build DownloadPermissionGuard in download-permission.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-08]
+- [x] Task 28: Build DownloadPermissionGuard in download-permission.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-004-BE-08]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-01 (AC-SEC-PLT-16)
   - Tests first: TC-PLT01-004-S01; unit test download-permission.guard.spec.ts beside the class
   - Files: `backend/apps/file-services/src/guards/download-permission.guard.ts`
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/apps/file-services/src/guards/download-permission.guard.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - DownloadPermissionGuard built in apps/file-services/src/guards/download-permission.guard.ts with its spec (15 tests green, TC-PLT01-004-S01 unit part; red run first in jest/task28-download-guard-red.log); a clear yes from the owner's FileAccessChecker is needed, every other outcome is the same recorded 403, through FailClosedRunner; @status built; gate in test-results/security/task28-security-gate.md
 
 - [ ] Task 29: Build CreateStoredFileMigration in YYYYMMDDHHmm_create_stored_file.ts (write the test first, then the code); with this task the three `S` tests of the story become real (P0)  [ST-PLT01-004-BE-10]
   - Story / criterion: US-PLT01-004 / AC-US-PLT01-004-02 (AC-SEC-PLT-49); closes TC-PLT01-004-S01 to S03
