@@ -8,11 +8,12 @@ Counts: 7 tasks = Task 0 baseline + 5 card tasks (US-CUS01-006: BE-01 to BE-05) 
 
 Rules for every task: write the test first and see it fail (red run saved), build, see it pass (green run saved), then `tsc` on the task's files, `npm run lint:structure`, `npm audit --omit=dev`, a hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38) and a gate note in `test-results/security/`. A task is ticked only when that gate is OK. No new npm package. The real platform classes of S01 to S06 are reused; the database is a port with an in-memory fake. The chat is a separate code base and is not built here.
 
-- [ ] Task 0: Baseline: run every test of the earlier sprints (S01 to S06: 2117 backend tests in 276 files, of which 94 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end (72 tests), plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprints (S01 to S06: 2117 backend tests in 276 files, of which 94 are security `S` tests; `npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end (72 tests), plus `npm run lint:structure` in the back end and the front end) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 2117 backend tests and 72 front-end tests
   - Files: none
   - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S07 holds no spec; `tsc` shows errors only in the copied skeletons.
+  - Completed: 2026-12-27 - npm test 276 files / 2117 tests, npm run test:e2e 1 test, front end 72 tests, lint:structure pass in back end and front end, audit 0 vulnerabilities, 0 skipped, tsc 0 errors; equals the S06 closing run; saved in test-results/regression/2026-12-27_baseline/
 
 - [ ] Task 1: Build ProfileNotFoundException in profile-not-found.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-05]
   - Story / criterion: US-CUS01-006 / supporting (no criterion of its own)
