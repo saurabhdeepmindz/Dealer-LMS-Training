@@ -38,7 +38,7 @@ export interface ShareData {
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 
 /** First name and last initial only ("Asha Kumari Rao" gives "Asha R."); a one-word name stays as it is. */
-const shortName = (full: string): string => {
+export const shortName = (full: string): string => {
   const parts = full.trim().split(/\s+/);
   const last = parts.length > 1 ? parts[parts.length - 1]! : '';
   return last ? `${parts[0]} ${[...last][0]!.toUpperCase()}.` : parts[0]!;

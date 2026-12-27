@@ -261,13 +261,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 4 tests pass; gate OK. Tests: 4
 
-- [ ] Task 30: Build CertificateRenderer in certificate-renderer.service.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-03]
+- [x] Task 30: Build CertificateRenderer in certificate-renderer.service.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-03]
   - Story / criterion: US-CUS07-011 / AC-US-CUS07-011-04
   - Tests first: Cases TC-CUS07-011-S02. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/certificates/src/services/certificate-renderer.service.ts; spec source-code/backend/libs/certificates/src/services/certificate-renderer.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/services/certificate-renderer.service.ts
   - Security: A03 · AC-SEC-CUS-07-X-07 · reuse OutputEncoder · test TC-CUS07-011-S02
   - Acceptance: Every test of this card passes (TC-CUS07-011-S02). The security test TC-CUS07-011-S02 of AC-SEC-CUS-07-X-07 passes, and `@owasp A03 AC-SEC-CUS-07-X-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 5 tests pass (S01 of story 011 in the case names); gate OK. Tests: 5
 
 - [ ] Task 31: Build CertificateRenderMessage in certificate-render.message.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-02]
   - Story / criterion: US-CUS07-011 / supporting (no criterion of its own)
