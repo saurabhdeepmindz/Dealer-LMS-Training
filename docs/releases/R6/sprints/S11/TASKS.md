@@ -47,12 +47,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - CertificateFile model built: 8 columns and nothing else, kind pdf or share_image, state pending, ready or failed, a ready file must have its reference and checksum, tenant filter by forTenant (5 tests); red run first in jest/task4-certificate-file-model-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build PdfRenderPort in pdf-render.port.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-04]
+- [x] Task 5: Build PdfRenderPort in pdf-render.port.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-04]
   - Story / criterion: US-CUS07-011 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give. No case id of its own: it carries US-CUS07-011.
   - Files: source-code/backend/libs/certificates/src/ports/pdf-render.port.ts; spec source-code/backend/libs/certificates/src/ports/pdf-render.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-07/pseudo-code/backend/libs/certificates/src/ports/pdf-render.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - PdfRenderPort built: input (kind, language, text fields) and output (bytes and the content type of the kind) with their guards (5 tests); red run first in jest/task5-pdf-render-port-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build StubPdfRender in pdf-render.fakes.ts (write the test first, then the code) (P0)  [ST-CUS07-011-BE-05]
   - Story / criterion: US-CUS07-011 / supporting (no criterion of its own)
