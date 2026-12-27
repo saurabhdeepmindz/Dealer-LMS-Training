@@ -526,12 +526,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CodeExpiredException built with 3 tests; red run first in jest/task62-code-expired-red.log; gate in test-results/security/task62-security-gate.md
 
-- [ ] Task 63: Build CodeLockedException in code-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-10]
+- [x] Task 63: Build CodeLockedException in code-locked.exception.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-10]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
   - Tests first: unit test code-locked.exception.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/errors/code-locked.exception.ts; spec source-code/backend/libs/identity/src/errors/code-locked.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/errors/code-locked.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeLockedException built with 4 tests; red run first in jest/task63-code-locked-red.log; gate in test-results/security/task63-security-gate.md
 
 - [ ] Task 64: Build CustomerSessionService in customer-session.service.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-05]
   - Story / criterion: US-CUS01-005 / AC-US-CUS01-005-11, AC-US-CUS01-005-13, AC-US-CUS01-005-18
