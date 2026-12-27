@@ -14,13 +14,15 @@ import { fileURLToPath } from 'node:url';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { CustomerShell } from '@/components/layout/CustomerShell';
-import { WelcomePage } from '@/features/auth';
+import { RegisterPage, WelcomePage } from '@/features/auth';
 import WelcomeRoute from '@/app/(public)/page';
+import RegisterRoute from '@/app/(public)/register/page';
 import { one } from '@/lib/search-param';
 
 type Route = (props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => Promise<ReactElement>;
 const ROUTES: Array<[string, Route, unknown, string | undefined, string]> = [
   ['welcome', WelcomeRoute as Route, WelcomePage, undefined, '../../../src/app/(public)/page.tsx'],
+  ['register', RegisterRoute as Route, RegisterPage, '/?dealerToken=tok&lang=hi', '../../../src/app/(public)/register/page.tsx'],
 ];
 const params = (o: Record<string, string | string[] | undefined>) => ({ searchParams: Promise.resolve(o) });
 

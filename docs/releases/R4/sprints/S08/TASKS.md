@@ -394,13 +394,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - WelcomeRoute built: a server component that reads dealerToken and lang from the address and renders WelcomePage inside CustomerShell; the default scaffold page at the same address is removed; helper one() takes the first value of a repeated name (7 tests green); red run first in jest/task44-welcome-route-red.log; gate in test-results/security/task44-security-gate.md
 
-- [ ] Task 45: Build RegisterRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-01]
+- [x] Task 45: Build RegisterRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-008-FE-01]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
   - Tests first: route test in routes.spec.tsx (the route renders its feature component inside CustomerShell and holds no logic; no case id of its own: it carries US-CUS01-008)
   - Files: source-code/frontend/src/app/(public)/register/page.tsx; spec source-code/frontend/tests/unit/cus01/routes.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/app/(public)/register/page.tsx
   - HF reference: HF-CUS-02-registration-name-and-mobile-number.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - RegisterRoute built: server component that reads dealerToken and lang from the address and renders RegisterPage inside CustomerShell with the welcome screen as the back link (12 tests green); red run first in jest/task45-register-route-red.log; gate in test-results/security/task45-security-gate.md
 
 - [ ] Task 46: Build ConsentRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS01-009-FE-01]
   - Story / criterion: US-CUS01-009 / supporting (no criterion of its own)
