@@ -163,12 +163,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/rate-limit.guard.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RateLimitGuard built in libs/security/src/guards/rate-limit.guard.ts with its spec (6 tests green); @status built; gate in test-results/security/task19-security-gate.md
-- [ ] Task 20: Build RequestLimitsPolicy in request-limits.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-03]
+- [x] Task 20: Build RequestLimitsPolicy in request-limits.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-03]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
   - Tests first: TC-PLT01-007-S01 · request-limits.policy.spec.ts
   - Files: backend/libs/security/src/policies/request-limits.policy.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/policies/request-limits.policy.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RequestLimitsPolicy built in libs/security/src/policies/request-limits.policy.ts with its spec (13 tests green); @status built; gate in test-results/security/task20-security-gate.md
 - [ ] Task 21: Build FailClosedRunner in fail-closed-runner.service.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-04]
   - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-02 (AC-SEC-PLT-24)
   - Tests first: TC-PLT01-007-S02 · fail-closed-runner.service.spec.ts
