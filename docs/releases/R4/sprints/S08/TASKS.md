@@ -190,12 +190,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - RegistrationDraftStore built: save (merge, known fields only), read (a copy), clear; kept for this tab only, damaged value ignored, memory fallback (10 tests green); red run first in jest/task21-registration-draft-store-red.log; gate in test-results/security/task21-security-gate.md
 
-- [ ] Task 22: Build RegisterSchema in registerSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-09]
+- [x] Task 22: Build RegisterSchema in registerSchema.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-09]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
   - Tests first: unit test register-schema.spec.ts in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-008)
   - Files: source-code/frontend/src/features/auth/schemas/registerSchema.ts; spec source-code/frontend/tests/unit/cus01/register-schema.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/features/auth/schemas/registerSchema.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - RegisterSchema built: parse checks name (2 to 80, letters only), number (ten digits, optional +91, sent as +91 and ten digits) and the agreement box, with the exact field messages and text keys; a wrong form returns no value (26 tests green); red run first in jest/task22-register-schema-red.log; gate in test-results/security/task22-security-gate.md
 
 - [ ] Task 23: Build RegistrationApi in registration.service.ts (write the test first, then the code) (P0)  [ST-CUS01-008-FE-07]
   - Story / criterion: US-CUS01-008 / supporting (no criterion of its own)
