@@ -9,14 +9,21 @@
  * @contract API-CRT-03
  * @slice 4  @action extend  @kind controller
  */
-import { Controller, Get, Inject, Req } from '@nestjs/common';
-import { CertificateViewService } from '@libs/certificates';
+import { Controller, Get, Inject, Param, Req } from '@nestjs/common';
+import { CertificateDownloadService, CertificateViewService } from '@libs/certificates';
+import { StrictValidationPipe } from '@libs/core';
 import { NoStore, RateLimit, RequirePermission } from '@libs/security';
+import { CertificateIdParamDto } from '../../dtos/certificate/certificate-id-param.dto.js';
+import { PdfAddressTransformer } from '../../transformer/certificate/pdf-address.transformer.js';
+import type { PdfAddressResponse } from '../../transformer/certificate/pdf-address.transformer.js';
 import { CertificateTransformer } from '../../transformer/certificate/certificate.transformer.js';
 import type { CertificateResponse } from '../../transformer/certificate/certificate.transformer.js';
 
 /** The limit of the route for one address: 60 calls in a minute (a suggested value, see the DECISIONS-LOG). */
 export const CERTIFICATE_CURRENT_RATE = { name: 'customer-certificate-current', limit: 60, windowSeconds: 60 } as const;
+
+/** The limit of the PDF address route for one address: 30 calls in a minute (a suggested value, see the DECISIONS-LOG). */
+export const CERTIFICATE_PDF_RATE = { name: 'customer-certificate-pdf', limit: 30, windowSeconds: 60 } as const;
 
 /** The right of a signed-in customer to read the own certificate (a suggested name, see the DECISIONS-LOG). */
 export const CERTIFICATE_READ_PERMISSION = 'customer.certificate.read';
@@ -41,6 +48,8 @@ export class CertificateController {
   constructor(
     @Inject(CertificateViewService) private readonly view: Pick<CertificateViewService, 'current'>,
     @Inject(CertificateTransformer) private readonly out: Pick<CertificateTransformer, 'toView'>,
+    @Inject(CertificateDownloadService) private readonly download: Pick<CertificateDownloadService, 'addressFor'>,
+    @Inject(PdfAddressTransformer) private readonly pdfOut: Pick<PdfAddressTransformer, 'toView'>,
   ) {}
 
   /**
@@ -54,5 +63,18 @@ export class CertificateController {
   @Get('current')
   async current(@Req() request: CallerRequest): Promise<CertificateResponse> {
     return this.out.toView(await this.view.current({ customerId: request.caller?.userId ?? '' }));
+  }
+
+  /**
+   * @story US-CUS07-003  @contract API-CRT-02  @subtask ST-CUS07-003-BE-01
+   * In plain words: signed-in route; gives the signed 5-minute address of the PDF of the customer's own certificate, or the preparing state.
+   * @dependencies CertificateIdParamDto (ST-CUS07-003-BE-02); CertificateDownloadService.addressFor (ST-CUS07-003-BE-04); PdfAddressTransformer.toView (ST-CUS07-003-BE-03)
+   */
+  @RateLimit(CERTIFICATE_PDF_RATE)
+  @RequirePermission(CERTIFICATE_READ_PERMISSION)
+  @NoStore()
+  @Get(':certificateId/pdf')
+  async pdf(@Param(new StrictValidationPipe(CertificateIdParamDto.schemas)) params: CertificateIdParamDto, @Req() request: CallerRequest): Promise<PdfAddressResponse> {
+    return this.pdfOut.toView(await this.download.addressFor({ customerId: request.caller?.userId ?? '', certificateId: params.certificateId }));
   }
 }

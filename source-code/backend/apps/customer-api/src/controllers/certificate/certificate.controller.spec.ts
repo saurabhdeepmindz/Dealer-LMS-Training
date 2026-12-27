@@ -3,7 +3,7 @@
  * @module  CustomerApi
  * @story   US-CUS07-002, US-CUS07-003, US-CUS07-004
  * @subtask ST-CUS07-002-BE-01, ST-CUS07-003-BE-01, ST-CUS07-004-BE-01
- * @tc      TC-CUS07-002-C01, TC-CUS07-002-S01, S02, S03, S06
+ * @tc      TC-CUS07-002-C01, S01, S02, S03, S06; TC-CUS07-003-C02, J01-J03, P01-P03, S01-S08
  * @status  built
  * @since   2026-12-28
  *
@@ -30,7 +30,7 @@ import { PublicRoutes } from '../../../../../config/public-routes.js';
 import { CertificateTransformer } from '../../transformer/certificate/certificate.transformer.js';
 import { PdfAddressTransformer } from '../../transformer/certificate/pdf-address.transformer.js';
 import { ShareTransformer } from '../../transformer/certificate/share.transformer.js';
-import { CERTIFICATE_READ_PERMISSION, CertificateController } from './certificate.controller.js';
+import { CERTIFICATE_PDF_RATE, CERTIFICATE_READ_PERMISSION, CertificateController } from './certificate.controller.js';
 
 class MemoryCache extends CachePort {
   readonly counts = new Map<string, number>();
@@ -55,12 +55,14 @@ let certificates: InMemoryCertificateRepository;
 let files: InMemoryCertificateFileRepository;
 let addresses: InMemoryFileAddress;
 let stages: InMemoryStageCompletionReader;
+let bytes: InMemoryFileBytes;
 
 const build = async (): Promise<INestApplication> => {
   certificates = new InMemoryCertificateRepository();
   files = new InMemoryCertificateFileRepository();
   addresses = new InMemoryFileAddress();
   stages = new InMemoryStageCompletionReader();
+  bytes = new InMemoryFileBytes();
   stages.seed('t2', 'c1', ['education']);
   stages.seed('t1', 'c2', ['education', 'assessment']);
   await certificates.insert('t1', ROW);
@@ -79,7 +81,7 @@ const build = async (): Promise<INestApplication> => {
     notEarned: new NotEarnedBuilder(stages, new InMemoryAttemptSummary()),
   });
   const auditSink = { async record(e: Record<string, unknown>) { audit.push(e); } };
-  const download = new CertificateDownloadService({ tenant: tenantContext, certificates, files, addresses, bytes: new InMemoryFileBytes(), checksum: { verify: () => undefined }, audit: auditSink, settings: { addressSeconds: 300 }, now: () => NOW });
+  const download = new CertificateDownloadService({ tenant: tenantContext, certificates, files, addresses, bytes, checksum: { verify: () => undefined }, audit: auditSink, settings: { addressSeconds: 300 }, now: () => NOW });
   const share = new ShareService({ tenant: tenantContext, certificates, files, addresses, links, publicAddress: 'https://lms.example.com', audit: auditSink, settings: { addressSeconds: 300 } });
   const bodies = new Map<string, unknown>();
   const store: ResultBodyStore = { async put(body) { const ref = `ref-${bodies.size + 1}`; bodies.set(ref, body); return ref; }, async get(ref) { return bodies.get(ref); } };
@@ -170,5 +172,95 @@ describe('TC-CUS07-002-S06 and S01: the certificate of the session only', () => 
     const res = await current('c2-token', `${CURRENT}?certificateId=${ROW.id}&customerId=c1`);
     expect(res.status).toBe(200);
     expect(res.body.data.state).toBe('NOT_EARNED');
+  });
+});
+
+const PDF = (id: string = ROW.id) => `/api/customer/v1/certificates/${id}/pdf`;
+const pdf = (token: string | null = 'c1-token', id: string = ROW.id) => {
+  let r = request(app.getHttpServer()).get(PDF(id));
+  if (token) r = r.set('Authorization', `Bearer ${token}`);
+  return r;
+};
+const makeReady = async () => {
+  await files.markReady('t1', ROW.id, 'pdf', { fileRef: 'ref-1', checksum: 'x'.repeat(64) });
+  bytes.put('ref-1', Buffer.from('%PDF-1.4'));
+};
+const OTHER_ID = '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d';
+
+describe('TC-CUS07-003-C02: contract check of API-CRT-02', () => {
+  it('C02 GET /api/customer/v1/certificates/{certificateId}/pdf answers 200 {data:{state: READY, address, expiresInSeconds}} when the file is ready (J01, P01)', async () => {
+    await makeReady();
+    const res = await pdf();
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { state: 'READY', address: 'https://files.example.com/ref-1?for=c1&seconds=300', expiresInSeconds: 300 } });
+    expect(String(res.headers['cache-control'])).toMatch(/no-store/);
+  });
+  it('C02 it answers 200 {data:{state: PREPARING}} while the file is being made and the certificate stays viewable (J02, P02)', async () => {
+    const res = await pdf();
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ data: { state: 'PREPARING' } });
+    expect((await current()).body.data.state).toBe('ISSUED');
+    expect(addresses.calls).toHaveLength(0);
+  });
+  it('C02 a file that failed answers 503 with the standard body and the certificate is unchanged (J03, P03)', async () => {
+    await files.markFailed('t1', ROW.id, 'pdf', 3);
+    const res = await pdf();
+    expect(res.status).toBe(503);
+    expect(res.body.code).toBe('CERTIFICATE_FILE_UNAVAILABLE');
+    expect(Object.keys(res.body).sort()).toEqual(['code', 'fields', 'message', 'requestId']);
+    expect((await current()).body.data.state).toBe('ISSUED');
+  });
+  it('C02 the statuses of the contract: 200, 401, 403, 404 (another customer or unknown id), 422 (an id that is not a UUID)', async () => {
+    const statuses = [(await pdf()).status, (await pdf(null)).status, (await pdf('norights-token')).status, (await pdf('c2-token')).status, (await pdf('c1-token', OTHER_ID)).status, (await pdf('c1-token', 'not-a-uuid')).status];
+    expect(statuses).toEqual([200, 401, 403, 404, 404, 422]);
+  });
+  it('C02 the limit is 30 calls a minute and the route is not on the written public-route list', () => {
+    expect(CERTIFICATE_PDF_RATE).toEqual({ name: 'customer-certificate-pdf', limit: 30, windowSeconds: 60 });
+    expect(new PublicRouteList(PublicRoutes).isPublic('GET', PDF())).toBe(false);
+  });
+});
+
+describe('TC-CUS07-003-S01 to S08: the PDF address is only for the owner', () => {
+  it('S01, S02 another customer or a made-up id of the same tenant gives the standard 404 with no detail and no address', async () => {
+    await makeReady();
+    for (const res of [await pdf('c2-token'), await pdf('c1-token', OTHER_ID)]) {
+      expect(res.status).toBe(404);
+      expect(res.body.code).toBe('NOT_FOUND');
+      expect(JSON.stringify(res.body)).not.toMatch(/SR-2027|Asha|certificate/i);
+    }
+    expect(addresses.calls).toHaveLength(0);
+  });
+  it('S08 a customer of tenant t2 asking for the id of a tenant t1 certificate gets the standard 404', async () => {
+    await makeReady();
+    expect((await pdf('tenant2-token')).status).toBe(404);
+  });
+  it('S03 the address is made for this customer only and for 5 minutes', async () => {
+    await makeReady();
+    await pdf();
+    expect(addresses.calls).toEqual([{ fileRef: 'ref-1', customerId: 'c1', seconds: 300 }]);
+  });
+  it('S05 a second tap makes nothing new: no second file and no job', async () => {
+    const a = await pdf();
+    const b = await pdf();
+    expect([a.body, b.body]).toEqual([{ data: { state: 'PREPARING' } }, { data: { state: 'PREPARING' } }]);
+    expect((await files.find('t1', ROW.id, 'pdf'))?.state).toBe('pending');
+  });
+  it('S06, S07 a download writes an audit entry with who, what and result and no mobile number; a refused one writes none', async () => {
+    await pdf('c2-token');
+    expect(audit).toHaveLength(0);
+    await makeReady();
+    await pdf();
+    expect(audit).toEqual([{ kind: 'action', what: 'certificate.download', result: 'applied', actorId: 'c1', tenantId: 't1' }]);
+  });
+  it('S04 a stored file whose content changed is refused by its checksum and no address is given', async () => {
+    await makeReady();
+    const hostile = new CertificateDownloadService({ tenant: { requireTenant: () => 't1' }, certificates, files, addresses, bytes, checksum: { verify: () => { throw new Error('checksum'); } }, audit: { async record() { /* none */ } }, settings: { addressSeconds: 300 }, now: () => NOW });
+    await expect(hostile.addressFor({ customerId: 'c1', certificateId: ROW.id })).rejects.toThrow(/could not be read/);
+    expect(addresses.calls).toHaveLength(0);
+  });
+  it('S01 (no session) no token is refused 401 with the standard body', async () => {
+    const res = await pdf(null);
+    expect(res.status).toBe(401);
+    expect(Object.keys(res.body).sort()).toEqual(['code', 'fields', 'message', 'requestId']);
   });
 });
