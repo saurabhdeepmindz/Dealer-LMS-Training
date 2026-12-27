@@ -11,4 +11,4 @@
  *
  * @status  skeleton
  */
-export {};
+export { AddressAllowList } from './policies/address-allow-list.policy.js';

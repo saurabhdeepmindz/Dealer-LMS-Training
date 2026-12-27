@@ -126,12 +126,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-016-outside-calls.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task13-placeholders-red.log. The default suite is red from here until the 016 cards are built; the structure check passes.
 
-- [ ] Task 14: Build AddressAllowList in address-allow-list.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-02]
+- [x] Task 14: Build AddressAllowList in address-allow-list.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-02]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-01 (AC-SEC-PLT-60)
   - Tests first: TC-PLT01-016-S01 · address-allow-list.policy.spec.ts
   - Files: backend/libs/messaging/src/policies/address-allow-list.policy.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/messaging/src/policies/address-allow-list.policy.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AddressAllowList built in libs/messaging/src/policies/address-allow-list.policy.ts with its spec (22 tests green, TC-PLT01-016-S01 unit part); @status built; gate in test-results/security/task14-security-gate.md
 
 - [ ] Task 15: Build OutsideAddresses in outside-addresses.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-03]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-01 (AC-SEC-PLT-60)
