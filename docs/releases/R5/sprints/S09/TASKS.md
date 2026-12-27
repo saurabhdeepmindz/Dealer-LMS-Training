@@ -224,13 +224,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-004-S04). The security test TC-CUS02-004-S04 of AC-SEC-CUS-02-X-05 passes, and `@owasp A02 AC-SEC-CUS-02-X-05` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - progress answer transformer
 
-- [ ] Task 26: Build ProgressController in progress.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-004-BE-01]
+- [x] Task 26: Build ProgressController in progress.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-004-BE-01]
   - Story / criterion: US-CUS02-004 / AC-US-CUS02-004-01, AC-US-CUS02-004-02, AC-US-CUS02-004-03, AC-US-CUS02-004-04
   - Tests first: Cases TC-CUS02-004-C02, TC-CUS02-004-P01, TC-CUS02-004-P02, TC-CUS02-004-P03, TC-CUS02-004-S01. API test (P cases): the route answers as the contract says for a good call and for each refusal it names.
   - Files: source-code/backend/apps/customer-api/src/controllers/programme/progress.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/programme/progress.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/apps/customer-api/src/controllers/programme/progress.controller.ts
   - Security: A01 · AC-SEC-CUS-02-X-01 · reuse SessionGuard.canActivate · test TC-CUS02-004-S01
   - Acceptance: Every test of this card passes (TC-CUS02-004-C02, TC-CUS02-004-P01, TC-CUS02-004-P02, TC-CUS02-004-P03, TC-CUS02-004-S01). The security test TC-CUS02-004-S01 of AC-SEC-CUS-02-X-01 passes, and `@owasp A01 AC-SEC-CUS-02-X-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. The route is signed-in only (it is not on the public-route list).
+  - Completed: 2026-12-27 - progress read route with P, C and S01
 
 - [ ] Task 27: Build TenancyProbe in tenancy-probe.ts (write the test first, then the code) (P0)  [ST-CUS02-004-BE-13]
   - Story / criterion: US-CUS02-004 / supporting (no criterion of its own)
