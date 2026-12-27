@@ -286,12 +286,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CreateRegistrationAndCustomerTablesMigration built with 5 tests (SQL text, tenant policy after the table, reverse down); red run first in jest/task33-registration-customer-migration-red.log; gate in test-results/security/task33-security-gate.md
 
-- [ ] Task 34: Build MobileNumberPolicy in mobile-number.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-06]
+- [x] Task 34: Build MobileNumberPolicy in mobile-number.policy.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-06]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test mobile-number.policy.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/policies/mobile-number.policy.ts; spec source-code/backend/libs/identity/src/policies/mobile-number.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/policies/mobile-number.policy.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - MobileNumberPolicy built with 7 tests (limits one below and one above); red run first in jest/task34-mobile-number-policy-red.log; gate in test-results/security/task34-security-gate.md
 
 - [ ] Task 35: Build CustomerRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-12]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)

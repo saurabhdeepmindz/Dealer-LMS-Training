@@ -47,8 +47,7 @@ describe('MobileNumberPolicy.normalize', () => {
   });
 
   it('refuses letters, spaces, dashes, a plus in the middle, a second plus, empty text and a value that is not text', () => {
-    for (const bad of ['98765 43210', '98765-43210', '98765abcde', '98765+43210', '++9876543210', '', ' 9876543210', '9876543210
-', '<script>1</script>', "9876543210'; drop table customer;--"]) expect(refused(bad).status).toBe(422);
+    for (const bad of ['98765 43210', '98765-43210', '98765abcde', '98765+43210', '++9876543210', '', ' 9876543210', '9876543210\n', '<script>1</script>', "9876543210'; drop table customer;--"]) expect(refused(bad).status).toBe(422);
     for (const bad of [undefined, null, 9876543210, {}, ['9876543210']]) expect(refused(bad).status).toBe(422);
   });
 
