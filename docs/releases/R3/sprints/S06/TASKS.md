@@ -568,13 +568,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS01-005-J01, TC-CUS01-005-J02, TC-CUS01-005-J03, TC-CUS01-005-J04, TC-CUS01-005-J05, TC-CUS01-005-J06, TC-CUS01-005-J07, TC-CUS01-005-J08, TC-CUS01-005-J09, TC-CUS01-005-S01, TC-CUS01-005-S03, TC-CUS01-005-S07, TC-CUS01-005-S08). The security test TC-CUS01-005-S01 of AC-SEC-CUS-04-03 passes, and `@owasp A07 AC-SEC-CUS-04-03` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-005-S03 of AC-SEC-CUS-04-05 passes, and `@owasp A04 AC-SEC-CUS-04-05` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-005-S07 of AC-SEC-CUS-04-09 passes, and `@owasp A09 AC-SEC-CUS-04-09` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS01-005-S08 of AC-SEC-CUS-04-10 passes, and `@owasp A04 AC-SEC-CUS-04-10` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - CodeVerificationService built with 14 tests (TC-CUS01-005-J01..J07, S01, S03, S06, S07 unit part); red run first in jest/task67-code-verification-red.log; gate in test-results/security/task67-security-gate.md
 
-- [ ] Task 68: Build CodeVerifyDto in code-verify.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-02]
+- [x] Task 68: Build CodeVerifyDto in code-verify.dto.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-02]
   - Story / criterion: US-CUS01-005 / AC-US-CUS01-005-15
   - Tests first: TC-CUS01-005-S06; unit test code-verify.dto.spec.ts beside the class
   - Files: source-code/backend/apps/customer-api/src/dtos/identity/code-verify.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/identity/code-verify.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/dtos/identity/code-verify.dto.ts
   - Security: A03 · AC-SEC-CUS-04-08 · reuse StrictValidationPipe.transform · test TC-CUS01-005-S06
   - Acceptance: Every test of this card passes (TC-CUS01-005-S06). The security test TC-CUS01-005-S06 of AC-SEC-CUS-04-08 passes, and `@owasp A03 AC-SEC-CUS-04-08` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CodeVerifyDto built with 6 tests (TC-CUS01-005-S06 unit part); red run first in jest/task68-code-verify-dto-red.log; gate in test-results/security/task68-security-gate.md
 
 - [ ] Task 69: Build CustomerSessionTransformer in customer-session.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-005-BE-03]
   - Story / criterion: US-CUS01-005 / supporting (no criterion of its own)
