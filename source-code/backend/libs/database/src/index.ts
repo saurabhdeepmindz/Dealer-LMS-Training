@@ -22,3 +22,5 @@ export { TenantPolicyBuilder } from './utils/tenant-policy.util.js';
 export type { StatementRunner, TenantPolicyOptions } from './utils/tenant-policy.util.js';
 export type { SqlResult, SqlRunner } from './sql-runner.js';
 export { ActionFailedException } from './errors/action-failed.exception.js';
+export { TransactionHelper } from './services/transaction-helper.service.js';
+export type { AfterCommitHook, TenantBinder, TransactionRunner, UnitOfWork } from './services/transaction-helper.service.js';

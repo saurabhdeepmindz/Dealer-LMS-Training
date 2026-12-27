@@ -251,7 +251,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
   - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-006-all-or-nothing.security.spec.ts; both fail with 'not built' (red); log in test-results/security/task27-placeholders-red.log
 
-- [ ] Task 28: Build TransactionHelper in transaction-helper.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-01]
+- [x] Task 28: Build TransactionHelper in transaction-helper.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-01]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01, AC-US-PLT01-006-02 (AC-SEC-PLT-25, AC-SEC-PLT-26)
   - Tests first: TC-PLT01-006-S01, TC-PLT01-006-S02; unit test transaction-helper.service.spec.ts beside the class
   - Files: backend/libs/database/src/services/transaction-helper.service.ts
@@ -260,6 +260,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A04 · AC-SEC-PLT-26 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-006-S02
   - Depends on: ST-PLT01-001-BE-11 (RlsSession.bind)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-25; S test of AC-SEC-PLT-26), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TransactionHelper built in libs/database/src/services/transaction-helper.service.ts with its spec (10 tests green, TC-PLT01-006-S01 and S02 unit parts; the failing-second-write rollback test is in it); minimal TransactionRunner interface, no database package; @status built, @owasp A04 AC-SEC-PLT-25 and AC-SEC-PLT-26 in the class block; gate in test-results/security/task28-security-gate.md
 
 - [ ] Task 29: Build OutboxWriter in outbox-writer.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-02]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-02 (AC-SEC-PLT-26)
