@@ -1,0 +1,201 @@
+# TASKS · Sprint S01 · Release R1 (foundation: platform security classes, part 1)
+
+Made by `/prd` (skill prd-from-lld) from the sub-task documents of US-PLT01-011, US-PLT01-013 and US-PLT01-007. Order: Task 0 baseline, then the stories in dependency order (011, then 013, then 007), then the regression and close. Test tasks come first inside each sub-task. Dates: to be set at sprint planning. No code is written by this file.
+
+Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vitest unit and API results of the back end, `security/` the `S` tests, `regression/` the baseline and closing runs).
+
+- [ ] Task 0: Baseline: run every test that exists today (the scaffold suites under `source-code/backend/test` and `source-code/backend/tests`, `npm test` and `npm run test:e2e` in `source-code/backend`) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+  - Story / criterion: none (regression)
+  - Tests first: none; this is the first sprint, so no earlier sprint test or security (`S`) test exists. Tests carried forward: 0
+  - Files: none
+  - Acceptance: the run is green and saved. If it is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass.
+
+## US-PLT01-011 · Platform keeps sensitive values out of responses and logs and never leaks failure detail
+
+- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-011-IN-01, step 0]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01, AC-US-PLT01-011-02, AC-US-PLT01-011-03, AC-US-PLT01-011-04
+  - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04 (placeholders)
+  - Files: the security test files named in the closer card ST-PLT01-011-IN-01 (under `source-code/backend`)
+  - Pseudo-code: none (test placeholders)
+  - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+- [ ] Task 2: Build SensitiveFieldList in sensitive-fields.constant.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-01]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10)
+  - Tests first: TC-PLT01-011-S01 · sensitive-fields.constant.spec.ts
+  - Files: backend/libs/common/src/constants/sensitive-fields.constant.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/constants/sensitive-fields.constant.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 3: Build LogMasker in log-masker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-02]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10), AC-US-PLT01-011-04 (AC-SEC-PLT-56)
+  - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S04 · log-masker.service.spec.ts
+  - Files: backend/libs/common/src/services/log-masker.service.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/services/log-masker.service.ts
+  - Security: A09 · AC-SEC-PLT-56 · new (built in this story; no platform class to reuse) · test TC-PLT01-011-S04
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-56), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 4: Build MaskedLogger in masked-logger.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-03]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10), AC-US-PLT01-011-04 (AC-SEC-PLT-56)
+  - Tests first: TC-PLT01-011-S01, TC-PLT01-011-S04 · masked-logger.service.spec.ts
+  - Files: backend/libs/observability/src/services/masked-logger.service.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/observability/src/services/masked-logger.service.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 5: Build ResponseMapper in response-mapper.service.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-04]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-01 (AC-SEC-PLT-10)
+  - Tests first: TC-PLT01-011-S01 · response-mapper.service.spec.ts
+  - Files: backend/libs/core/src/services/response-mapper.service.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/services/response-mapper.service.ts
+  - Security: A02 · AC-SEC-PLT-10 · new (built in this story; no platform class to reuse) · test TC-PLT01-011-S01
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-10), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 6: Build NoStoreInterceptor in no-store.interceptor.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-05]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-02 (AC-SEC-PLT-11)
+  - Tests first: TC-PLT01-011-S02 · no-store.interceptor.spec.ts
+  - Files: backend/libs/security/src/interceptors/no-store.interceptor.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/interceptors/no-store.interceptor.ts
+  - Security: A02 · AC-SEC-PLT-11 · new (built in this story; no platform class to reuse) · test TC-PLT01-011-S02
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-11), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 7: Build BaseException in base.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-07]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-03 (AC-SEC-PLT-30)
+  - Tests first: TC-PLT01-011-S03 · base.exception.spec.ts
+  - Files: backend/libs/common/src/errors/base.exception.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/common/src/errors/base.exception.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 8: Build StandardErrorFilter in standard-error.filter.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-06]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-03 (AC-SEC-PLT-30)
+  - Tests first: TC-PLT01-011-S03 · standard-error.filter.spec.ts
+  - Files: backend/libs/core/src/filters/standard-error.filter.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/filters/standard-error.filter.ts
+  - Security: A05 · AC-SEC-PLT-30 · new (built in this story; no platform class to reuse) · test TC-PLT01-011-S03
+  - Depends on: ST-PLT01-011-BE-07 (BaseException.toBody); ST-PLT01-011-BE-03 (MaskedLogger.error)
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-30), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 9: Build InternalErrorException in internal-error.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-08]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-03 (AC-SEC-PLT-30)
+  - Tests first: TC-PLT01-011-S03 · internal-error.exception.spec.ts
+  - Files: backend/libs/core/src/errors/internal-error.exception.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/internal-error.exception.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 10: Build LogScan in scan-test-logs.cjs (write the test first, then the code) (P0)  [ST-PLT01-011-IN-01]
+  - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-04 (AC-SEC-PLT-56)
+  - Tests first: TC-PLT01-011-S04
+  - Files: scripts/security-gates/scan-test-logs.cjs (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/scan-test-logs.cjs
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-011-S01, TC-PLT01-011-S02, TC-PLT01-011-S03, TC-PLT01-011-S04) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+## US-PLT01-013 · Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan
+
+- [ ] Task 11: Write the placeholder of each security test of the story (TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-013-IN-05, step 0]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01, AC-US-PLT01-013-02, AC-US-PLT01-013-03
+  - Tests first: TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03 (placeholders)
+  - Files: the security test files named in the closer card ST-PLT01-013-IN-05 (under `source-code/backend`)
+  - Pseudo-code: none (test placeholders)
+  - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+- [ ] Task 12: Build SecurityEventEmitter in security-event-emitter.service.ts (write the test first, then the code) (P0)  [ST-PLT01-013-BE-01]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
+  - Tests first: TC-PLT01-013-S01 · security-event-emitter.service.spec.ts
+  - Files: backend/libs/observability/src/services/security-event-emitter.service.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/observability/src/services/security-event-emitter.service.ts
+  - Security: A09 · AC-SEC-PLT-57 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S01
+  - Depends on: ST-PLT01-011-BE-03 (MaskedLogger.warn)
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-57), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 13: Build LogStoreConfig in log-store.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-01]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-02 (AC-SEC-PLT-58)
+  - Tests first: TC-PLT01-013-S02
+  - Files: infra/terraform/log-store.tf (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/log-store.tf
+  - Security: A09 · AC-SEC-PLT-58 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S02
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-58), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 14: Build AlarmRules in alarms.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-02]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
+  - Tests first: TC-PLT01-013-S01
+  - Files: infra/terraform/alarms.tf (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alarms.tf
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 15: Build AlertChannels in alert-channels.tf (write the test first, then the code) (P0)  [ST-PLT01-013-IN-03]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
+  - Tests first: TC-PLT01-013-S01
+  - Files: infra/terraform/alert-channels.tf (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/alert-channels.tf
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 16: Build IncidentPlan in INCIDENT-PLAN-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-04]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-03 (AC-SEC-PLT-59)
+  - Tests first: TC-PLT01-013-S03
+  - Files: docs/runbook/INCIDENT-PLAN-v0.1.md (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docs/runbook/INCIDENT-PLAN-v0.1.md
+  - Security: A09 · AC-SEC-PLT-59 · new (built in this story; no platform class to reuse) · test TC-PLT01-013-S03
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-59), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 17: Build IncidentWalkthrough in INCIDENT-WALKTHROUGH-v0.1.md (write the test first, then the code) (P0)  [ST-PLT01-013-IN-05]
+  - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-03 (AC-SEC-PLT-59)
+  - Tests first: TC-PLT01-013-S03
+  - Files: docs/runbook/INCIDENT-WALKTHROUGH-v0.1.md (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/docs/runbook/INCIDENT-WALKTHROUGH-v0.1.md
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+## US-PLT01-007 · Platform limits oversized and too frequent requests and refuses when a security check fails
+
+- [ ] Task 18: Write the placeholder of each security test of the story (TC-PLT01-007-S01, TC-PLT01-007-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-007-IN-01, step 0]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01, AC-US-PLT01-007-02
+  - Tests first: TC-PLT01-007-S01, TC-PLT01-007-S02 (placeholders)
+  - Files: the security test files named in the closer card ST-PLT01-007-IN-01 (under `source-code/backend`)
+  - Pseudo-code: none (test placeholders)
+  - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+- [ ] Task 19: Build RateLimitGuard in rate-limit.guard.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-02]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01 · rate-limit.guard.spec.ts
+  - Files: backend/libs/security/src/guards/rate-limit.guard.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/guards/rate-limit.guard.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 20: Build RequestLimitsPolicy in request-limits.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-03]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01 · request-limits.policy.spec.ts
+  - Files: backend/libs/security/src/policies/request-limits.policy.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/policies/request-limits.policy.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 21: Build FailClosedRunner in fail-closed-runner.service.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-04]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-02 (AC-SEC-PLT-24)
+  - Tests first: TC-PLT01-007-S02 · fail-closed-runner.service.spec.ts
+  - Files: backend/libs/security/src/services/fail-closed-runner.service.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/fail-closed-runner.service.ts
+  - Security: A04 · AC-SEC-PLT-24 · new (built in this story; no platform class to reuse) · test TC-PLT01-007-S02
+  - Depends on: ST-PLT01-013-BE-01 (SecurityEventEmitter.emit)
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-24), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 22: Build CachePort in cache.port.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-05]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01 · cache.port.spec.ts
+  - Files: backend/libs/infrastructure/src/ports/cache.port.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/ports/cache.port.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 23: Build RateLimiter in rate-limiter.service.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-01]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01 · rate-limiter.service.spec.ts
+  - Files: backend/libs/security/src/services/rate-limiter.service.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/services/rate-limiter.service.ts
+  - Security: A04 · AC-SEC-PLT-22 · new (built in this story; no platform class to reuse) · test TC-PLT01-007-S01
+  - Depends on: ST-PLT01-007-BE-05 (CachePort.incrementWithExpiry)
+  - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-22), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 24: Build RedisCacheAdapter in redis-cache.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-06]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01 · redis-cache.adapter.spec.ts
+  - Files: backend/libs/infrastructure/src/adapters/redis-cache.adapter.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/infrastructure/src/adapters/redis-cache.adapter.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 25: Build RateLimitedException in rate-limited.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-07]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01 · rate-limited.exception.spec.ts
+  - Files: backend/libs/security/src/errors/rate-limited.exception.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/errors/rate-limited.exception.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 26: Build CheckFailedException in check-failed.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-007-BE-08]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-02 (AC-SEC-PLT-24)
+  - Tests first: TC-PLT01-007-S02 · check-failed.exception.spec.ts
+  - Files: backend/libs/security/src/errors/check-failed.exception.ts (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/errors/check-failed.exception.ts
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+- [ ] Task 27: Build WafRules in waf-rules.tf (write the test first, then the code) (P0)  [ST-PLT01-007-IN-01]
+  - Story / criterion: US-PLT01-007 / AC-US-PLT01-007-01 (AC-SEC-PLT-22)
+  - Tests first: TC-PLT01-007-S01
+  - Files: infra/terraform/waf-rules.tf (new file)
+  - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/terraform/waf-rules.tf
+  - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-007-S01, TC-PLT01-007-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+
+- [ ] Task 28: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the three stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
+  - Story / criterion: all stories of the sprint
+  - Tests first: none; the run is the test
+  - Files: `docs/releases/R1/sprints/S01/test-results/summary.md`
+  - Acceptance: every baseline test case still passes, none newly skipped, every new test passes (a skip must name the later story that owns it); the three stories show their `S` results; `INDEX.md` of module PLT is updated with the figures.
