@@ -284,12 +284,13 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-09; S test of AC-SEC-PLT-34; S test of AC-SEC-PLT-48), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - PipelineGates built in source-code/Jenkinsfile with its spec (9 tests green, TC-PLT01-015-S01, S02, S07); @status built; gate in test-results/security/task31-security-gate.md; Jenkins and gitleaks not run
 
-- [ ] Task 32: Build UpdateSchedule in update-schedule.md (write the test first, then the code) (P0)  [ST-PLT01-015-IN-10]
+- [x] Task 32: Build UpdateSchedule in update-schedule.md (write the test first, then the code) (P0)  [ST-PLT01-015-IN-10]
   - Story / criterion: US-PLT01-015 / AC-US-PLT01-015-03 (AC-SEC-PLT-35)
   - Tests first: TC-PLT01-015-S03 · a spec that reads the file (no Terraform or Docker binary here; same way as S01)
   - Files: scripts/security-gates/update-schedule.md
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/scripts/security-gates/update-schedule.md
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-015-S01, TC-PLT01-015-S02, TC-PLT01-015-S03, TC-PLT01-015-S04, TC-PLT01-015-S05, TC-PLT01-015-S06, TC-PLT01-015-S07) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - UpdateSchedule built in source-code/backend/scripts/security-gates/update-schedule.md; all 7 security tests of US-PLT01-015 (S01 to S07) are real in tests/api/plt01-015-pipeline-gates.security.spec.ts (13 tests green); log security/plt01-015-S01-S07-green.log; @status built
 
 - [ ] Task 33: Regression and close: re-run the baseline set plus the new tests (all `S` tests of the three stories included), save to `test-results/regression/<date>_closing/`, compare with the baseline, and write `test-results/summary.md` (P0)  [CLOSE]
   - Story / criterion: all stories of the sprint
