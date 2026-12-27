@@ -40,12 +40,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - SessionSettingsProvider built: forTenant reads the tenant times on each call, a phone with no phone time gets the kiosk values, no settings gives the typed defaults (9 tests; the 30 of the touched port folder also pass); SessionTimes got an optional phone block (port, fake, index); red run first in jest/task3-session-settings-provider-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build CustomerSessionReader in customer-session-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-03]
+- [x] Task 4: Build CustomerSessionReader in customer-session-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-03]
   - Story / criterion: US-CUS02-001 / AC-US-CUS02-001-01, AC-US-CUS02-001-02, AC-US-CUS02-001-03
   - Tests first: Cases TC-CUS02-001-J01, TC-CUS02-001-J02, TC-CUS02-001-J03. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/identity/src/services/customer-session-reader.service.ts; spec source-code/backend/libs/identity/src/services/customer-session-reader.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/libs/identity/src/services/customer-session-reader.service.ts
   - Acceptance: Every test of this card passes (TC-CUS02-001-J01, TC-CUS02-001-J02, TC-CUS02-001-J03). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - CustomerSessionReader built: read gives the tenant idle and notice times (defaults 90 and 20), the phone times only on phones, the new times at the next read, name and language, no mobile number; an ended session, another customer or tenant gives SessionNotFoundException (15 tests: J01, J02, J03 and the refusals); red run first in jest/task4-customer-session-reader-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build SessionReadTransformer in session-read.transformer.ts (write the test first, then the code) (P0)  [ST-CUS02-001-BE-02]
   - Story / criterion: US-CUS02-001 / AC-US-CUS02-001-06

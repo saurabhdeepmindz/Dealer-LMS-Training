@@ -112,3 +112,5 @@ export type { CodeRequestResult, CodeRequestSettings, OneTimeCodeServiceDeps } f
 export { SessionNotFoundException } from './errors/session-not-found.exception.js';
 export { SessionSettingsProvider } from './services/session-settings-provider.service.js';
 export type { EffectiveSessionTimes, SessionDefaults, SessionTimesSource } from './services/session-settings-provider.service.js';
+export { CustomerSessionReader } from './services/customer-session-reader.service.js';
+export type { CustomerSessionReaderDeps, SessionDeviceKinds, SessionRead, SessionReadInput, SessionTimesProvider } from './services/customer-session-reader.service.js';
