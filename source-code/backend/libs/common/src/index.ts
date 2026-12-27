@@ -20,3 +20,5 @@ export { SecureRandom } from './services/secure-random.service.js';
 export type { RandomSource } from './services/secure-random.service.js';
 export { PasswordHasher } from './services/password-hasher.service.js';
 export type { HashCost } from './services/password-hasher.service.js';
+export { TokenFactory } from './services/token-factory.service.js';
+export type { TokenKeyProvider } from './services/token-factory.service.js';

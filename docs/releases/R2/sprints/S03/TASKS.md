@@ -359,7 +359,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - KeyServicePort built in libs/infrastructure/src/ports/key-service.port.ts with its spec (3 tests green, TC-PLT01-008-S01 unit part); a bare port that rejects every call, same style as CachePort; @status built; gate in test-results/security/task39-security-gate.md
 
-- [ ] Task 40: Build TokenFactory in token-factory.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-03]
+- [x] Task 40: Build TokenFactory in token-factory.service.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-03]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01, AC-US-PLT01-008-02 (AC-SEC-PLT-08, AC-SEC-PLT-12)
   - Tests first: TC-PLT01-008-S01, TC-PLT01-008-S02; unit test token-factory.service.spec.ts beside the class
   - Files: backend/libs/common/src/services/token-factory.service.ts
@@ -367,6 +367,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A02 · AC-SEC-PLT-12 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-008-S02
   - Depends on: ST-PLT01-008-BE-01 (SecureRandom.token); ST-PLT01-008-BE-04 (KeyServicePort.getKey)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-12), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - TokenFactory built in libs/common/src/services/token-factory.service.ts with its spec (8 tests green, TC-PLT01-008-S01/S02 unit part); key provider is a minimal structural interface so common does not import infrastructure; @status built; gate in test-results/security/task40-security-gate.md
 
 - [x] Task 41: Build KmsKeyServiceAdapter in kms-key-service.adapter.ts (write the test first, then the code) (P0)  [ST-PLT01-008-BE-05]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-01 (AC-SEC-PLT-08)
