@@ -1,0 +1,2068 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-TEN-03-results-v0.1",
+  "title": "User Stories · EPIC-TEN-03 Results: dashboard, customers, certificates register and summaries",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Tenant administration · Administration · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-TEN-03",
+  "module": "TEN Tenant administration",
+  "revision": "v0.1 - 28 Dec 2026 - first draft",
+  "phase_note": "Build order: the administration APIs are phase 1 (built and tested first); the administration screens are phase 2. Backend and Integration stories carry 'phase 1', Frontend stories carry 'phase 2'."
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 3,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "78 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. Three screens, seven contracts and two stories for features that have no operation yet; the allowance will need to be raised once the workbook exists."
+ },
+ "contract_note": "Paths follow docs/openapi/admin.v1.json (base path /api/admin/v1). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the role always come from the signed staff token, never from a field the administrator types; a tenant id sent in a body or address is ignored. The contract file is mostly draft: bodies are not detailed there, so request and response rows below are suggested shapes and error codes other than VALIDATION_FAILED are suggested names, fixed with the contract. API-RES-06 (usage and limits) is owned by EPIC-TNT-02 and is not listed here. The programme reports (FR-043) and the WhatsApp summaries (FR-044) have no operation in the contract: they are TBD-Future, not invented.",
+ "screens": {
+  "TEN-26": {
+   "name": "Dashboard (programme progress)",
+   "image": "images/ten-26-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-26-dashboard-programme-progress.html#main"
+  },
+  "TEN-26-nodata": {
+   "name": "Dashboard, no data yet",
+   "image": "images/ten-26-no-data-yet.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-26-dashboard-programme-progress.html#no-data-yet"
+  },
+  "TEN-26-loading": {
+   "name": "Dashboard, loading",
+   "image": "images/ten-26-loading.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-26-dashboard-programme-progress.html#loading"
+  },
+  "TEN-36": {
+   "name": "Customers and progress",
+   "image": "images/ten-36-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-36-customers-and-progress.html#main"
+  },
+  "TEN-36-record": {
+   "name": "Customers and progress, customer record",
+   "image": "images/ten-36-customer-record.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-36-customers-and-progress.html#customer-record"
+  },
+  "TEN-36-skipped": {
+   "name": "Customers and progress, customer who skipped questions",
+   "image": "images/ten-36-customer-who-skipped-questions.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-36-customers-and-progress.html#customer-who-skipped-questions"
+  },
+  "TEN-36-none": {
+   "name": "Customers and progress, no customer matches",
+   "image": "images/ten-36-no-customer-matches.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-36-customers-and-progress.html#no-customer-matches"
+  },
+  "TEN-37": {
+   "name": "Certificates register",
+   "image": "images/ten-37-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-37-certificates-register.html#main"
+  },
+  "TEN-37-none": {
+   "name": "Certificates register, no certificate yet",
+   "image": "images/ten-37-no-certificate-yet.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-37-certificates-register.html#no-certificate-yet"
+  },
+  "TEN-37-nomatch": {
+   "name": "Certificates register, no match",
+   "image": "images/ten-37-no-match.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-37-certificates-register.html#no-match"
+  },
+  "TEN-37-revoke": {
+   "name": "Certificates register, revoke",
+   "image": "images/ten-37-revoke.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-37-certificates-register.html#revoke"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-RES-01",
+   "method": "GET",
+   "path": "/api/admin/v1/reports/dashboard",
+   "purpose": "Programme figures, progress by dealer and group comparison of the own tenant",
+   "owner": "US-TEN03-001",
+   "request": [
+    [
+     "period (query)",
+     "today | last-7-days | last-30-days | programme-to-date (default)",
+     "no",
+     "The four periods of the HF page; any other value is refused"
+    ],
+    [
+     "group (query)",
+     "string",
+     "no",
+     "{blue}A dealer group (open point P-1)"
+    ],
+    [
+     "city (query)",
+     "string",
+     "no",
+     "{blue}A city of the tenant's dealers (open point P-1)"
+    ],
+    [
+     "dealer (query)",
+     "string",
+     "no",
+     "{blue}Opens one dealer (FR-042.2)"
+    ]
+   ],
+   "response": "{blue}200 `{data:{period, asOf, figures:{registered, learningNow, completed, certificates, passRate, averageScore}, dealers:[{dealerId, name, city, registered, passed, certificates}], groups:{pilot, control, difference}, assistantAnswers:{approved, languageModel, notAnswered}}}` (suggested shape); counts and dealer names only; no customer name or mobile number",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Not used for an empty tenant: no customer answers 200 with zeros and an empty pass rate"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The draft contract has the period only; group, city, dealer, the group comparison, the weekly trend and the three assistant shares are suggestions (open points P-1, P-2, P-11)."
+  },
+  {
+   "id": "API-RES-02",
+   "method": "GET",
+   "path": "/api/admin/v1/reports/customers",
+   "purpose": "List the customers of the own tenant with stage and progress",
+   "owner": "US-TEN03-002",
+   "request": [
+    [
+     "limit (query)",
+     "integer 1 to 100",
+     "no",
+     "{blue}Default 20, maximum 100 (register fact 1)"
+    ],
+    [
+     "cursor (query)",
+     "string",
+     "no",
+     "From the last answer (`meta.nextCursor`)"
+    ],
+    [
+     "search (query)",
+     "string, up to 80",
+     "no",
+     "Name or Customer ID; plain text"
+    ],
+    [
+     "dealer (query)",
+     "string",
+     "no",
+     "A dealer of the tenant"
+    ],
+    [
+     "stage (query)",
+     "awareness | education | assessment | completed",
+     "no",
+     "Stage names of the programme"
+    ]
+   ],
+   "response": "{blue}200 `{data:[{customerId, name, maskedMobile, dealer, stage, progressPercent, registeredAt}], meta:{total, nextCursor}}` (suggested shape); maskedMobile is the last four digits only, for example +91 ******4821",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Not used for an empty result: no match answers 200 with an empty list and total 0"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-RES-03",
+   "method": "GET",
+   "path": "/api/admin/v1/reports/customers/{customerId}",
+   "purpose": "Read one customer record",
+   "owner": "US-TEN03-002",
+   "request": [
+    [
+     "customerId (path)",
+     "string",
+     "yes",
+     "A customer of the signed-in tenant; any other id answers as not found"
+    ]
+   ],
+   "response": "{blue}200 `{data:{customerId, name, maskedMobile, dealer, registeredAt, stages:[{name, status}], quiz:{score, outOf, skipped, passMark, canRetake}, certificate:{serial} | null}}` (suggested shape); status is Done, In progress or Not started",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such customer in this tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-RES-04",
+   "method": "GET",
+   "path": "/api/admin/v1/reports/certificates",
+   "purpose": "List the certificates of the own tenant",
+   "owner": "US-TEN03-003",
+   "request": [
+    [
+     "limit (query)",
+     "integer 1 to 100",
+     "no",
+     "{blue}Default 20, maximum 100 (register fact 1)"
+    ],
+    [
+     "cursor (query)",
+     "string",
+     "no",
+     "From the last answer (`meta.nextCursor`)"
+    ],
+    [
+     "search (query)",
+     "string, up to 80",
+     "no",
+     "Serial number or name"
+    ],
+    [
+     "status (query)",
+     "valid | revoked",
+     "no",
+     "-"
+    ],
+    [
+     "dealer (query)",
+     "string",
+     "no",
+     "A dealer of the tenant"
+    ]
+   ],
+   "response": "{blue}200 `{data:[{certificateId, serial, name, dealer, issuedAt, status, reason}], meta:{total, nextCursor, counts:{issued, valid, revoked}}}` (suggested shape); `reason` only on a revoked certificate; no mobile number",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Not used for an empty result: no match answers 200 with an empty list"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-RES-05",
+   "method": "POST",
+   "path": "/api/admin/v1/reports/certificates/{certificateId}/revoke",
+   "purpose": "Revoke a certificate with a written reason",
+   "owner": "US-TEN03-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "certificateId (path)",
+     "string",
+     "yes",
+     "A certificate of the signed-in tenant"
+    ],
+    [
+     "reason",
+     "string, at least 5 characters",
+     "yes",
+     "Plain text, line breaks removed"
+    ]
+   ],
+   "response": "200 `{data:{certificateId, serial, status: Revoked, reason, revokedAt}}` {blue}(suggested shape)",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such certificate in this tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "The certificate is already Revoked; nothing changes"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Tenant Administrator only; no undo in phase 1; no automatic message to the customer (open point P-7)."
+  },
+  {
+   "id": "API-RES-07",
+   "method": "POST",
+   "path": "/api/admin/v1/reports/exports",
+   "purpose": "Start an export of customers or certificates",
+   "owner": "US-TEN03-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "report",
+     "customers | certificates",
+     "yes",
+     "Only these two in the contract; other reports are TBD-Future (open point P-3)"
+    ],
+    [
+     "search, dealer, stage, status",
+     "as the list",
+     "no",
+     "{blue}The export follows the filters of the page it is started from"
+    ]
+   ],
+   "response": "202 `{data:{jobId, statusPath}}`; the file is built in the background",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}An export of the same type is already running for the tenant (open point P-10)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Tenant Administrator only; CSV; no mobile number in the file."
+  },
+  {
+   "id": "API-RES-08",
+   "method": "GET",
+   "path": "/api/admin/v1/reports/exports/{exportId}",
+   "purpose": "Read the state of an export and its signed address",
+   "owner": "US-TEN03-005",
+   "request": [
+    [
+     "exportId (path)",
+     "string",
+     "yes",
+     "An export started by the signed-in tenant"
+    ]
+   ],
+   "response": "{blue}200 `{data:{exportId, report, status: queued | running | ready | failed, address, expiresAt}}` (suggested shape); `address` is a short-lived signed address of the own tenant",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such export in this tenant, or the address has expired"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-TEN03-001",
+   "name": "Platform calculates the dashboard figures for one tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-042.1",
+    "FR-042.2",
+    "FR-042.3",
+    "FR-042.4"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s2",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the five opening figures, the progress of every dealer and the pilot against control comparison for a period, so that I can see how the programme is going.",
+   "actor": "Tenant Administrator",
+   "trigger": "The dashboard asks for the figures (and again when the period or a filter changes).",
+   "flow": [
+    "The API checks the role, the tenant from the token and the period, group, city and dealer against the lists allowed.",
+    "It counts, for the own tenant only and the chosen period, Registered, Learning now (started, not yet passed), Completed, Certificates issued and the Pass rate with the average score out of 10.",
+    "It lists each dealer with registrations, customers who passed the quiz and certificates, ranking all dealers of the tenant, sortable by each column.",
+    "With a group and a city it counts only the dealers of that group and city; a dealer can be opened to show its own figures and customers.",
+    "It returns the figures of the pilot group and the control group side by side with their difference.",
+    "The answer carries counts and dealer names only."
+   ],
+   "alt": [
+    "No customer has registered: every figure is 0, the pass rate is empty and the answer is not an error.",
+    "A period, dealer, group or city not on the allowed list is refused and nothing is calculated.",
+    "A tenant, dealer or group id of another tenant is ignored or refused.",
+    "A dealer that was deactivated stays in the figures with its customers and past results.",
+    "{blue}Meaning of Completed is open (open point P-6): the HF page says passed the quiz, the epic suggests all three stages done and the quiz passed; one definition is used on all three screens.",
+    "{blue}The three assistant shares (approved, language model, not answered) are not in the draft contract; they are returned here or read from the assistant records (open point P-11)."
+   ],
+   "states": "Dashboard: requested → answered (figures) | answered (empty tenant) | refused.",
+   "entities": [
+    "customer, quiz result, certificate, dealer — read — counts per period, dealer and group",
+    "assistant answer records — read — shares (suggested)"
+   ],
+   "rules": [
+    "The default period is 'Programme to date'; the HF periods are Today, Last 7 days, Last 30 days and Programme to date.",
+    "The pass mark and the question count come from the programme settings (EPIC-TEN-01), not from fixed numbers (open point P-12).",
+    "Pilot and control are the groups of the dealer list (US-TEN02-001).",
+    "The response and the log hold no mobile number or other personal field.",
+    "Many requests in a short time are limited with the standard error."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Rate limiter and WAF rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the page size and limits of this story",
+    "Logging and alarms (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the log scan so that no personal field is written (AC-SEC-PLT-56)",
+    "Dealers and groups (EPIC-TEN-02, US-TEN02-001) [INTERNAL-CONFIRMED] — read for the dealer list and the pilot and control groups",
+    "Programme settings (EPIC-TEN-01) [INTERNAL-CONFIRMED] — pass mark and question count",
+    "Assistant answer figures [INTERNAL-CONFIRMED] — shares come from the assistant records the platform keeps",
+    "Trends over time and the weekly series [INTERNAL-TBD-Future TBD-TEN03-01] — not drawn and not in the contract (open point P-2); a suggested series is described and not built"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-001-01",
+     "AC-TEN03-26-01",
+     "Given a signed-in Tenant Administrator, when the dashboard is requested for a period (API-RES-01), then it returns for the own tenant only the five figures: Registered, Learning now (started, not yet passed), Completed, Certificates issued and Pass rate with the average score out of 10."
+    ],
+    [
+     "AC-US-TEN03-001-02",
+     "AC-TEN03-26-02",
+     "Given the period is changed, when the dashboard is requested again, then every figure and the progress table are recalculated for that period; the default period is 'Programme to date'."
+    ],
+    [
+     "AC-US-TEN03-001-03",
+     "AC-TEN03-26-03",
+     "Given the tenant has dealers, when the dashboard is requested, then Progress by dealer lists each dealer with its registrations, customers who passed the quiz and certificates, ranking all dealers of the tenant and sortable by each column."
+    ],
+    [
+     "{blue}AC-US-TEN03-001-04",
+     "AC-TEN03-26-04",
+     "{blue}Given a dealer group, a city and a period, when the dashboard is requested, then the figures cover only the dealers of that group and city."
+    ],
+    [
+     "{blue}AC-US-TEN03-001-05",
+     "AC-TEN03-26-05",
+     "{blue}Given a dealer in the progress table, when the administrator opens it, then the figures and customers of that dealer are shown."
+    ],
+    [
+     "AC-US-TEN03-001-06",
+     "AC-TEN03-26-06",
+     "Given the tenant has pilot and control dealers, when the dashboard or the group comparison is requested, then the figures of the pilot group and the control group are returned side by side with their difference."
+    ],
+    [
+     "AC-US-TEN03-001-07",
+     "AC-TEN03-26-07",
+     "Given two tenants, when a Tenant Administrator of one asks for the dashboard, then the figures never include customers, dealers or certificates of the other tenant."
+    ],
+    [
+     "AC-US-TEN03-001-08",
+     "AC-TEN03-26-11",
+     "Given no customer has registered, when the dashboard is requested, then the figures are 0 and the pass rate is empty, and the answer is not an error."
+    ],
+    [
+     "AC-US-TEN03-001-09",
+     "AC-TEN03-26-14",
+     "Given a dashboard answer, when it is returned, then it carries only counts and dealer names, with no customer name or mobile number."
+    ],
+    [
+     "AC-US-TEN03-001-10",
+     "AC-SEC-TEN03-26-01",
+     "Given a caller who is not a Tenant Administrator of the tenant, when API-RES-01 is called directly, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN03-001-11",
+     "AC-SEC-TEN03-26-02",
+     "Given a period, dealer, group or city value that is wrong or not on the allowed list, when it is sent, then it is refused with the standard error and nothing is calculated."
+    ],
+    [
+     "AC-US-TEN03-001-12",
+     "AC-SEC-TEN03-26-03",
+     "Given a tenant id, dealer id or group id of another tenant in the request, when the dashboard is asked for, then it is ignored or refused and the answer holds none of that tenant's data."
+    ],
+    [
+     "AC-US-TEN03-001-13",
+     "AC-SEC-TEN03-26-04",
+     "Given the dashboard figures, when the response and the log are read, then no mobile number or other personal field is present."
+    ],
+    [
+     "AC-US-TEN03-001-14",
+     "AC-SEC-TEN03-26-05",
+     "Given many dashboard requests in a short time, when the limit is passed, then they are limited with the standard error."
+    ]
+   ],
+   "cls": "DashboardQuery, GroupComparison (backend libs/reporting)",
+   "owasp": {
+    "AC-SEC-TEN03-26-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-26-02": [
+     "A03"
+    ],
+    "AC-SEC-TEN03-26-03": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-26-04": [
+     "A02"
+    ],
+    "AC-SEC-TEN03-26-05": [
+     "A04"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-01"
+   ],
+   "owns": [
+    "API-RES-01"
+   ],
+   "vals": [
+    [
+     "period",
+     "one of the four periods",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "group, city, dealer",
+     "values of the tenant's lists",
+     "422 or not found"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role other than Tenant Administrator of the tenant",
+     "403, nothing calculated, security log"
+    ],
+    [
+     "RateLimitedException",
+     "Limit passed",
+     "429 standard error"
+    ]
+   ],
+   "algo": [
+    "Check guard; read the tenant from the token.",
+    "Validate period and filters against the lists.",
+    "Count the five figures with one query per figure for the tenant, period and filters.",
+    "Group by dealer for the progress table and by group for the pilot and control comparison.",
+    "Return counts and dealer names only; an empty tenant gives zeros."
+   ]
+  },
+  {
+   "id": "US-TEN03-002",
+   "name": "Platform lists customers and shows one customer record with the mobile number masked (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-042.4",
+    "FR-043.1"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s2",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to see who registered and where each one is, without ever seeing a full mobile number, so that I can follow the programme and still protect the customers' privacy.",
+   "actor": "Tenant Administrator",
+   "trigger": "The customers page asks for the list, or the administrator opens a customer record.",
+   "flow": [
+    "API-RES-02 returns only customers of the own tenant, in pages, with Name, Customer ID, masked mobile, Dealer, Stage, Progress percent and Registered date.",
+    "A search by name or Customer ID, a dealer and a stage (Awareness, Education, Assessment or Completed) narrow the list; a search that matches nobody returns an empty list and total 0.",
+    "API-RES-03 returns the name, masked mobile, dealer, registered date, the status of each stage (Done, In progress, Not started), the quiz score out of 10 and the certificate serial number or 'Not issued'.",
+    "For a customer who skipped questions it also states how many were skipped, that a skipped question counts as not correct, the score, the pass mark and that the quiz can be taken again.",
+    "The masking is done on the server: only the last four digits ever leave it, for example +91 ******4821; the response carries the no-store header.",
+    "Opening a record writes an audit entry."
+   ],
+   "alt": [
+    "A customer id of another tenant answers as not found.",
+    "A search with quote, comment or markup characters is plain text; a sort or filter name that is not on the list is refused.",
+    "{blue}A customer who asked for deletion must no longer be listed; no operation, state or rule exists for it (open point P-9).",
+    "{blue}What staff may see and export is not agreed (open point P-5): full name, Customer ID and masked mobile are returned; the export has no mobile number."
+   ],
+   "states": "List: requested → answered | empty. Record: requested → answered | not found.",
+   "entities": [
+    "customer — read — name, masked mobile, dealer, stage, progress, registered date",
+    "stage progress, quiz result, certificate — read",
+    "audit_log — write — record opened"
+   ],
+   "rules": [
+    "The full mobile number is never returned to staff, never written to a log and never exported.",
+    "The stage names are Awareness, Education, Assessment, and Completed once all are done and the quiz is passed ({blue}open point P-6).",
+    "Customer lists and records are kept in pages with a maximum page size.",
+    "Skipping a question counts as not correct: a fixed rule."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Rate limiter and WAF rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the page size limit",
+    "Logging and alarms (EPIC-PLT-01) [INTERNAL-CONFIRMED] — masks sensitive fields in responses and logs (AC-SEC-PLT-10, AC-SEC-PLT-56) and sets the no-store header (AC-SEC-PLT-11)",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Deletion of a customer's data on request [INTERNAL-TBD-Future TBD-TEN03-04] — no operation or rule exists (open point P-9); assumed: counts are kept and personal data removed, decided with the consent holder (Q-009)"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-002-01",
+     "AC-TEN03-36-01",
+     "Given a Tenant Administrator, when the customers list is requested (API-RES-02), then it returns only customers of the own tenant with Name, Customer ID, masked mobile, Dealer, Stage, Progress percent and Registered date, in pages."
+    ],
+    [
+     "AC-US-TEN03-002-02",
+     "AC-TEN03-36-02",
+     "Given a customer with the mobile number +91 98765 44821, when any list, record or export returns it to staff, then only the last four digits show, as +91 ******4821, and the full number is never returned."
+    ],
+    [
+     "AC-US-TEN03-002-03",
+     "AC-TEN03-36-03",
+     "Given a search by name or Customer ID, a dealer and a stage, when the list is requested, then only matching customers are returned; the stage is Awareness, Education, Assessment or Completed."
+    ],
+    [
+     "AC-US-TEN03-002-04",
+     "AC-TEN03-36-05",
+     "Given a customer in the list, when the customer record is requested (API-RES-03), then it returns the name, masked mobile, dealer, registered date, the status of each stage (Done, In progress, Not started), the quiz score out of 10 and the certificate serial number or 'Not issued'."
+    ],
+    [
+     "AC-US-TEN03-002-05",
+     "AC-TEN03-36-06",
+     "Given a customer id of another tenant, when the record is requested, then it answers as not found."
+    ],
+    [
+     "AC-US-TEN03-002-06",
+     "AC-TEN03-36-08",
+     "Given a customer who skipped questions, when the record is returned, then it states the number of skipped questions, that a skipped question counts as not correct, the resulting score out of 10, the pass mark, and that the customer can take the quiz again."
+    ],
+    [
+     "AC-US-TEN03-002-07",
+     "AC-TEN03-36-10",
+     "Given a search or filter that matches no customer, when the list is requested, then the answer is an empty list with a total of 0 and no error."
+    ],
+    [
+     "AC-US-TEN03-002-08",
+     "AC-SEC-TEN03-36-01",
+     "Given a caller who is not a Tenant Administrator of the tenant, when API-RES-02, API-RES-03 or API-RES-07 is called directly, then it is refused and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN03-002-09",
+     "AC-SEC-TEN03-36-02",
+     "Given a customer id of another tenant, when the record or export is asked for, then nothing is returned."
+    ],
+    [
+     "AC-US-TEN03-002-10",
+     "AC-SEC-TEN03-36-03",
+     "Given the mobile number, when a response, a log line or an export is produced, then it is masked or left out."
+    ],
+    [
+     "AC-US-TEN03-002-11",
+     "AC-SEC-TEN03-36-04",
+     "Given the customer list and record responses, when they are returned, then they carry the no-store header."
+    ],
+    [
+     "AC-US-TEN03-002-12",
+     "AC-SEC-TEN03-36-05",
+     "Given a search text with quote, comment or markup characters, when the list is searched, then it is plain text and no query changes; a sort or filter name not on the list is refused."
+    ],
+    [
+     "AC-US-TEN03-002-13",
+     "AC-SEC-TEN03-36-09",
+     "Given a record is opened or an export is started, when it happens, then an audit entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "CustomerReportQuery (backend libs/reporting)",
+   "owasp": {
+    "AC-SEC-TEN03-36-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-36-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-36-03": [
+     "A02"
+    ],
+    "AC-SEC-TEN03-36-04": [
+     "A02"
+    ],
+    "AC-SEC-TEN03-36-05": [
+     "A03"
+    ],
+    "AC-SEC-TEN03-36-09": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-04"
+   ],
+   "owns": [
+    "API-RES-02",
+    "API-RES-03"
+   ],
+   "vals": [
+    [
+     "search",
+     "up to 80 characters, plain text",
+     "422 with the field"
+    ],
+    [
+     "dealer, stage",
+     "from the allowed lists",
+     "422 with the field"
+    ],
+    [
+     "customerId",
+     "a customer of the signed-in tenant",
+     "404 as if it did not exist"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ],
+    [
+     "NotFoundException",
+     "Customer of another tenant",
+     "404"
+    ],
+    [
+     "RateLimitedException",
+     "Limit passed",
+     "429 standard error"
+    ]
+   ],
+   "algo": [
+    "Check guard and tenant; validate the filters.",
+    "Read the page of customers with stage and progress.",
+    "Mask the mobile number on the server before it is placed in the answer.",
+    "For a record read the stages, the quiz and the certificate and add the skipped-question facts.",
+    "Write the audit entry for a record; set the no-store header."
+   ]
+  },
+  {
+   "id": "US-TEN03-003",
+   "name": "Platform lists the certificates of a tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-042.4",
+    "FR-043.1"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want a register of every certificate issued with its serial number and status, so that I can see who holds one and which are no longer valid.",
+   "actor": "Tenant Administrator",
+   "trigger": "The certificates register asks for the list.",
+   "flow": [
+    "API-RES-04 returns only certificates of the own tenant, in pages, with Serial number, Name, Dealer, Date issued and Status Valid or Revoked, and the counts Issued, Valid and Revoked.",
+    "A search by serial number or name and a status narrow the list.",
+    "A revoked certificate carries its written reason.",
+    "No certificate issued: the counts are 0 and the list is empty, with no error; a search with no match is an empty list."
+   ],
+   "alt": [
+    "A certificate id of another tenant answers as not found.",
+    "The response holds no mobile number.",
+    "{blue}The serial number format is the one of the sample data, SR-year-number, everywhere (open point P-8)."
+   ],
+   "states": "Register: requested → answered | empty.",
+   "entities": [
+    "certificate — read — serial, holder name, dealer, date, status, reason"
+   ],
+   "rules": [
+    "The register shows the holder's name as staff may see it; the public page shows less.",
+    "Pages have a maximum size.",
+    "A revoked certificate stays in the register."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Rate limiter and WAF rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the page size limit",
+    "Certificate issue (EPIC-CUS-07) [INTERNAL-CONFIRMED] — makes the certificates this story lists"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-003-01",
+     "AC-TEN03-37-01",
+     "Given a Tenant Administrator, when the register is requested (API-RES-04), then it returns only certificates of the own tenant with Serial number, Name, Dealer, Date issued and Status Valid or Revoked, in pages."
+    ],
+    [
+     "AC-US-TEN03-003-02",
+     "AC-TEN03-37-02",
+     "Given the register, when it is requested, then it also returns the counts Issued, Valid and Revoked."
+    ],
+    [
+     "AC-US-TEN03-003-03",
+     "AC-TEN03-37-03",
+     "Given a search by serial number or name and a status, when the register is requested, then only matching certificates are returned."
+    ],
+    [
+     "AC-US-TEN03-003-04",
+     "AC-TEN03-37-04",
+     "Given a revoked certificate, when the register is returned, then it carries the written reason."
+    ],
+    [
+     "AC-US-TEN03-003-05",
+     "AC-TEN03-37-08",
+     "Given no certificate has been issued, when the register is requested, then the counts are 0 and the list is empty, with no error."
+    ],
+    [
+     "AC-US-TEN03-003-06",
+     "AC-TEN03-37-11",
+     "Given a search that matches no certificate, when the register is requested, then the answer is an empty list with no error."
+    ],
+    [
+     "AC-US-TEN03-003-07",
+     "AC-SEC-TEN03-37-01",
+     "Given a caller who is not a Tenant Administrator of the tenant, when API-RES-04, API-RES-05 or API-RES-07 is called directly, then it is refused and a security-log entry is written; a Content Owner cannot revoke."
+    ],
+    [
+     "AC-US-TEN03-003-08",
+     "AC-SEC-TEN03-37-02",
+     "Given a certificate id of another tenant, when it is read or revoked, then it is not found and not changed."
+    ],
+    [
+     "AC-US-TEN03-003-09",
+     "AC-SEC-TEN03-37-08",
+     "Given the register response, when it is read, then it holds no mobile number."
+    ]
+   ],
+   "cls": "CertificateRegisterService (backend libs/certificates)",
+   "owasp": {
+    "AC-SEC-TEN03-37-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-37-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-37-08": [
+     "A02"
+    ]
+   },
+   "owns": [
+    "API-RES-04"
+   ],
+   "vals": [
+    [
+     "search",
+     "up to 80 characters, plain text",
+     "422 with the field"
+    ],
+    [
+     "status, dealer",
+     "from the allowed lists",
+     "422 with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role other than Tenant Administrator of the tenant",
+     "403, security log"
+    ],
+    [
+     "NotFoundException",
+     "Certificate of another tenant",
+     "404"
+    ]
+   ],
+   "algo": [
+    "Check guard and tenant; validate filters.",
+    "Read the page of certificates of the tenant; count issued, valid and revoked.",
+    "Return the reason on revoked rows; no mobile number anywhere."
+   ]
+  },
+  {
+   "id": "US-TEN03-004",
+   "name": "Platform revokes a certificate with a written reason (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-043.1"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to withdraw a certificate that was issued by mistake and say why, so that the public check page no longer calls it valid.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator confirms Revoke in the revoke dialog.",
+   "flow": [
+    "The API checks the role (Tenant Administrator only), the certificate belongs to the tenant, the Idempotency-Key and the written reason (at least 5 characters).",
+    "A Valid certificate becomes Revoked; the reason and the time are stored and an audit entry names who revoked which serial number.",
+    "From then on the public check page says the certificate is not valid; its signature still verifies, only the status changes.",
+    "The customer is not told automatically."
+   ],
+   "alt": [
+    "No reason, or fewer than 5 characters: refused naming the reason field; the status stays Valid.",
+    "A certificate already Revoked: refused as a conflict; nothing changes.",
+    "A change back to Valid through this operation is refused as not an allowed transition.",
+    "The same revoke sent twice has no second effect.",
+    "A reason with quote, comment, markup or line breaks is stored and shown as plain text.",
+    "A Content Owner cannot revoke."
+   ],
+   "states": "Certificate: Valid → Revoked (one way).",
+   "entities": [
+    "certificate — write — status, reason, revoked time, revoked by",
+    "audit_log — write — who, serial number, reason, when, result"
+   ],
+   "rules": [
+    "{blue}Tenant Administrator only; free-text reason of at least 5 characters; no undo in phase 1; no automatic message to the customer; no replacement issued (open point P-7; the FRD does not mention revoking, T-D11).",
+    "The status changes in the register and on the public check page at once.",
+    "The certificate record is never deleted."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the transition table (AC-SEC-PLT-20) and the replay answer (AC-SEC-PLT-21)",
+    "Certificate and coupon signing (EPIC-PLT-01) [INTERNAL-CONFIRMED] — the signature stays valid; only the status changes (AC-SEC-PLT-51)",
+    "Public certificate check page (EPIC-CUS-07) [INTERNAL-CONFIRMED] — shows a revoked certificate as not valid",
+    "Revoke rules to confirm with the tenant [INTERNAL-TBD-Future TBD-TEN03-05] — list of reasons, who may undo, whether the customer is told, whether a replacement is issued (open point P-7)"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-004-01",
+     "AC-TEN03-37-12",
+     "Given a Valid certificate and a written reason of at least 5 characters, when the Tenant Administrator revokes it (API-RES-05), then its status becomes Revoked, the reason and the time are stored, and an audit entry is written."
+    ],
+    [
+     "AC-US-TEN03-004-02",
+     "AC-TEN03-37-13",
+     "Given a revoke without a reason or with fewer than 5 characters, when it is sent, then it is refused naming the reason field and the status stays Valid."
+    ],
+    [
+     "AC-US-TEN03-004-03",
+     "AC-TEN03-37-14",
+     "Given a certificate that is already Revoked, when a revoke is sent again, then it is refused with a conflict and nothing changes."
+    ],
+    [
+     "AC-US-TEN03-004-04",
+     "AC-TEN03-37-15",
+     "Given a certificate that was revoked, when anyone opens its public check page, then the page says the certificate is not valid."
+    ],
+    [
+     "AC-US-TEN03-004-05",
+     "AC-SEC-TEN03-37-01",
+     "Given a caller who is not a Tenant Administrator of the tenant, when API-RES-04, API-RES-05 or API-RES-07 is called directly, then it is refused and a security-log entry is written; a Content Owner cannot revoke."
+    ],
+    [
+     "AC-US-TEN03-004-06",
+     "AC-SEC-TEN03-37-02",
+     "Given a certificate id of another tenant, when it is read or revoked, then it is not found and not changed."
+    ],
+    [
+     "AC-US-TEN03-004-07",
+     "AC-SEC-TEN03-37-03",
+     "Given a certificate that is Revoked, when a change back to Valid is asked for through the same operation, then it is refused as not an allowed transition."
+    ],
+    [
+     "AC-US-TEN03-004-08",
+     "AC-SEC-TEN03-37-04",
+     "Given the revoke is sent twice (double click or retry), when the second arrives, then it has no second effect."
+    ],
+    [
+     "AC-US-TEN03-004-09",
+     "AC-SEC-TEN03-37-05",
+     "Given a reason with quote, comment or markup characters or line breaks, when it is saved and shown, then it is stored and shown as plain text."
+    ],
+    [
+     "AC-US-TEN03-004-10",
+     "AC-SEC-TEN03-37-06",
+     "Given a revoke, when it happens, then an audit entry names who revoked which serial number, with the reason, when and the result."
+    ],
+    [
+     "AC-US-TEN03-004-11",
+     "AC-SEC-TEN03-37-07",
+     "Given the certificate was signed, when its public check is made after a revoke, then the signature still verifies but the status shows not valid."
+    ]
+   ],
+   "cls": "CertificateRegisterService (backend libs/certificates)",
+   "owasp": {
+    "AC-SEC-TEN03-37-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-37-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-37-03": [
+     "A04"
+    ],
+    "AC-SEC-TEN03-37-04": [
+     "A04"
+    ],
+    "AC-SEC-TEN03-37-05": [
+     "A03"
+    ],
+    "AC-SEC-TEN03-37-06": [
+     "A09"
+    ],
+    "AC-SEC-TEN03-37-07": [
+     "A08"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-05"
+   ],
+   "owns": [
+    "API-RES-05"
+   ],
+   "vals": [
+    [
+     "reason",
+     "at least 5 characters, plain text, no line breaks",
+     "422 on the reason field"
+    ],
+    [
+     "certificateId",
+     "a certificate of the signed-in tenant",
+     "404 as if it did not exist"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64 characters",
+     "first answer replayed"
+    ]
+   ],
+   "errors": [
+    [
+     "CertificateStateException",
+     "Already Revoked, or a change back to Valid",
+     "409 CONFLICT, nothing changed"
+    ],
+    [
+     "NotFoundException",
+     "Certificate of another tenant",
+     "404"
+    ],
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Check guard, tenant and key; validate the reason.",
+    "Read the certificate; check the transition Valid to Revoked.",
+    "In one transaction: set the status, store reason and time, write the audit entry.",
+    "Return the revoked certificate."
+   ]
+  },
+  {
+   "id": "US-TEN03-005",
+   "name": "Platform exports customers or certificates without a mobile number (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-043.2"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to export the customer list or the certificate register as a file, so that I can work with it in a spreadsheet without receiving any mobile number.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator presses Export on the customers page or the certificates page.",
+   "flow": [
+    "API-RES-07 checks the role, the key and the report type (customers or certificates) and answers at once with a job id.",
+    "The background worker builds a CSV with only the fields staff may see (name, Customer ID, dealer, stage and score; or serial number, name, dealer, date, status), with no mobile number.",
+    "A cell that begins with =, +, - or @ is written as plain text so that no formula runs.",
+    "The file is stored in the exports storage; API-RES-08 gives the state and, when ready, a short-lived signed address of the own tenant.",
+    "Starting and downloading an export are audited."
+   ],
+   "alt": [
+    "The address used after it has expired, or by a user of another tenant, is refused.",
+    "The same export sent twice starts one export.",
+    "{blue}An export of the same type is already running: refused as a conflict, one per type at a time (open point P-10).",
+    "{blue}Reports other than customers and certificates (completion, assessment, awareness gain, rewards) cannot be exported yet (US-TEN03-006)."
+   ],
+   "states": "Export: queued → running → ready (address) | failed; the address expires.",
+   "entities": [
+    "export_job — write — type, filters, status, file reference, expiry, tenant",
+    "customer, certificate — read",
+    "audit_log — write"
+   ],
+   "rules": [
+    "{blue}Tenant Administrator only; CSV; the address lasts a short time (value to confirm); one export per type at a time (open point P-10).",
+    "The mobile number is never in the file.",
+    "The file is stored outside the web path and read only through the signed address."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for the type, size and name checks",
+    "Outbox and worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the background job",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the replay answer (AC-SEC-PLT-21)",
+    "Logging and alarms (EPIC-PLT-01) [INTERNAL-CONFIRMED] — no personal field in the logs"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-005-01",
+     "AC-TEN03-36-12",
+     "Given the Export button, when it is pressed, then an export of customers is started (API-RES-07, report 'customers'), it runs in the background, and when it is ready a signed address of the file is given (API-RES-08)."
+    ],
+    [
+     "AC-US-TEN03-005-02",
+     "AC-TEN03-36-13",
+     "Given a customers export, when the file is read, then it holds no mobile number, and holds only the fields staff may see."
+    ],
+    [
+     "AC-US-TEN03-005-03",
+     "AC-TEN03-37-17",
+     "Given the Export button, when it is pressed, then an export of certificates is started (API-RES-07, report 'certificates') and given by signed address when ready (API-RES-08), without any mobile number."
+    ],
+    [
+     "AC-US-TEN03-005-04",
+     "AC-SEC-TEN03-36-01",
+     "Given a caller who is not a Tenant Administrator of the tenant, when API-RES-02, API-RES-03 or API-RES-07 is called directly, then it is refused and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN03-005-05",
+     "AC-SEC-TEN03-36-07",
+     "Given a spreadsheet export opened by staff, when a name begins with = + - or @, then it is written as plain text so that no formula runs."
+    ],
+    [
+     "AC-US-TEN03-005-06",
+     "AC-SEC-TEN03-36-08",
+     "Given an export address, when it is used after it has expired, or by a user of another tenant, then it is refused."
+    ],
+    [
+     "AC-US-TEN03-005-07",
+     "AC-SEC-TEN03-36-09",
+     "Given a record is opened or an export is started, when it happens, then an audit entry with who, what, when and result is written."
+    ],
+    [
+     "AC-US-TEN03-005-08",
+     "AC-SEC-TEN03-36-10",
+     "Given the same export request is sent twice, when the second arrives, then no second export is started."
+    ],
+    [
+     "AC-US-TEN03-005-09",
+     "AC-SEC-TEN03-37-01",
+     "Given a caller who is not a Tenant Administrator of the tenant, when API-RES-04, API-RES-05 or API-RES-07 is called directly, then it is refused and a security-log entry is written; a Content Owner cannot revoke."
+    ]
+   ],
+   "cls": "ExportJob (backend apps/background-worker)",
+   "owasp": {
+    "AC-SEC-TEN03-36-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-36-07": [
+     "A03"
+    ],
+    "AC-SEC-TEN03-36-08": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-36-09": [
+     "A09"
+    ],
+    "AC-SEC-TEN03-36-10": [
+     "A04"
+    ],
+    "AC-SEC-TEN03-37-01": [
+     "A01"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-02"
+   ],
+   "owns": [
+    "API-RES-07",
+    "API-RES-08"
+   ],
+   "vals": [
+    [
+     "report",
+     "customers or certificates",
+     "422 on the field"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64 characters",
+     "first answer replayed"
+    ],
+    [
+     "exportId",
+     "an export of the signed-in tenant",
+     "404"
+    ]
+   ],
+   "errors": [
+    [
+     "ExportRunningException",
+     "Same type already running",
+     "409 CONFLICT"
+    ],
+    [
+     "AddressExpiredException",
+     "Address used after expiry or by another tenant",
+     "404 or 403, security log"
+    ],
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Check guard, tenant and key; validate the report type; create the job.",
+    "Worker: read the rows with the same filters as the list; leave out the mobile number; prefix a dangerous cell with a quote.",
+    "Store the file; set the state ready and the expiry.",
+    "API-RES-08: check the export belongs to the tenant; return the state and, when ready, a new signed address.",
+    "Write the audit entries for the start and the download."
+   ]
+  },
+  {
+   "id": "US-TEN03-006",
+   "name": "Platform builds the programme reports and shows each figure against its target (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-043.1",
+    "FR-043.2",
+    "FR-043.3"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want reports on completion, assessment results, awareness gain and reward distribution per dealer and period, with pilot against control and against the agreed targets, so that I can prove whether the programme works.",
+   "actor": "Tenant Administrator",
+   "trigger": "A report is requested for a dealer and a period, or exported.",
+   "flow": [
+    "The report builder returns completion, assessment results, awareness gain (before, after and 30 days) and reward distribution for the own tenant, per dealer and period.",
+    "When the programme has pilot and control dealers it shows the pilot figures against the control figures.",
+    "A report can be exported as a file given by a signed address when ready.",
+    "Each figure is shown against its target; the targets in the deck are proposals until the tenant agrees them."
+   ],
+   "alt": [
+    "The contract has no operation for these reports and its export takes customers or certificates only (open point P-3): none is invented here; the assumed interface is described.",
+    "A dealer with no data is shown as empty.",
+    "{blue}The report list and the targets are agreed with the tenant before the release after 10 January."
+   ],
+   "states": "Report: requested → answered | empty.",
+   "entities": [
+    "customer, assessment result, awareness check, reward — read — per dealer and period",
+    "target — read — agreed values (suggested)"
+   ],
+   "rules": [
+    "Release timing: FR-042 and FR-043 come after 10 January.",
+    "Figures are for the own tenant only and carry no mobile number.",
+    "Targets are read from the settings of the tenant once agreed (open point P-12)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Report operations and report export [INTERNAL-TBD-Future TBD-TEN03-02] — assumed: report operations and extra export types for the Tenant Administrator, to be added to the contract",
+    "Assessment and reward data (EPIC-CUS-06, EPIC-RWD-01) [INTERNAL-CONFIRMED] — read-only sources of the figures",
+    "Agreed targets [INTERNAL-TBD-Future TBD-TEN03-03] — the deck's targets are proposals; the values are entered when the tenant agrees them"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-006-01",
+     "AC-TEN03-X-01",
+     "Given a Tenant Administrator, when a report on completion, assessment results, awareness gain (before, after and 30 days) or reward distribution is requested for a dealer and a period, then the figures are returned for the own tenant only. The contract has no operation for these yet; see open point P-3."
+    ],
+    [
+     "AC-US-TEN03-006-02",
+     "AC-TEN03-X-02",
+     "Given the programme has pilot and control dealers, when a report is requested, then pilot figures are shown against control figures."
+    ],
+    [
+     "AC-US-TEN03-006-03",
+     "AC-TEN03-X-03",
+     "Given a report, when the administrator exports it, then a file is made and given by signed address when ready. The contract exports customers and certificates only; see open point P-3."
+    ],
+    [
+     "{blue}AC-US-TEN03-006-04",
+     "AC-TEN03-X-04",
+     "{blue}Given targets agreed with the tenant, when a report is shown, then each figure is shown against its target; the targets in the deck are proposals until the tenant agrees them."
+    ]
+   ],
+   "cls": "ProgrammeReportBuilder, GroupComparison (backend libs/reporting)",
+   "tbd": [
+    "TBD-TEN03-02",
+    "TBD-TEN03-03"
+   ],
+   "platform": true,
+   "join_note": "No contract operation exists for these reports (open point P-3); the story states the assumed interface and invents no operation id.",
+   "sec_none": "No operation or input is added in this story (the operations are TBD-Future); when they are added they use the access guards, tenant filter and export storage controls of EPIC-PLT-01.",
+   "vals": [
+    [
+     "tenant, dealer, period",
+     "of the signed-in tenant; allowed list",
+     "refused with the standard error"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Read the source figures for the tenant, dealer and period.",
+    "Group by pilot and control.",
+    "Join the agreed target of each figure.",
+    "Return the figures; for an export use the export job of US-TEN03-005 with the extra report type."
+   ]
+  },
+  {
+   "id": "US-TEN03-007",
+   "name": "Platform sends progress summaries by WhatsApp to customers who agreed (later phase) (phase 1)",
+   "phase": "phase 1",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-044.1",
+    "FR-044.2",
+    "FR-044.3"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s4",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want progress summaries and reminders to reach only the customers who agreed, through my own WhatsApp provider, and to see how many were sent, delivered and came back, so that I can bring customers back without breaking their consent.",
+   "actor": "Tenant Administrator",
+   "trigger": "A progress summary or reminder is due, or the summaries view is opened.",
+   "flow": [
+    "For each customer who agreed to messages the platform builds the summary from an approved template and hands it to the tenant's WhatsApp connector.",
+    "A customer who has not agreed or has withdrawn consent gets nothing and the skipped send is logged.",
+    "A template the tenant has not approved is refused.",
+    "The platform stores the counts sent and delivered and the customers who returned, for the summaries view.",
+    "The provider can be changed by the tenant: only the connector changes."
+   ],
+   "alt": [
+    "The outside messaging service is slow or fails: the call times out and retries stop after a stated number, with no internal detail returned.",
+    "{blue}The consent holder (Q-009) is open: consent is read from the platform's consent record until decided (open point P-4).",
+    "Phase: FR-044 is a later phase; nothing in this story is built in the first release."
+   ],
+   "states": "Summary: due → skipped (no consent) | sent → delivered | failed.",
+   "entities": [
+    "consent record — read — messages choice",
+    "message template — read — tenant approval",
+    "message log — write — sent, delivered, returned counts"
+   ],
+   "rules": [
+    "No summary is sent without a consent record that allows it.",
+    "Templates are approved by the tenant before use.",
+    "WhatsApp is a swappable connector (FR-052).",
+    "No screen and no contract operation exist for the summaries view, template or audience (open point P-4): none is invented."
+   ],
+   "integ": [
+    "WhatsApp channel (swappable connector, FR-052) [INTERNAL-TBD-Future TBD-TEN03-06] — assumed interface: send a template message to a number, receive delivery receipts; later phase",
+    "Outside-call client (timeout, retry, breaker, allow-list) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the outside call",
+    "Outbox and worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the background job",
+    "Consent record (EPIC-CUS-01) [INTERNAL-CONFIRMED] — read for the messages choice",
+    "Summaries view and template operations [INTERNAL-TBD-Future TBD-TEN03-06] — to be added to the contract in the later phase"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-007-01",
+     "AC-TEN03-X-05",
+     "Later phase. Given a customer who agreed to messages, when a progress summary or reminder is due, then it is sent through the tenant's WhatsApp channel using a template the tenant has approved, and to no customer who has not agreed."
+    ],
+    [
+     "AC-US-TEN03-007-02",
+     "AC-TEN03-X-06",
+     "Later phase.  Given messages were sent, when the Tenant Administrator opens the summaries view, then it shows the numbers sent and delivered and the customers who returned."
+    ],
+    [
+     "AC-US-TEN03-007-03",
+     "AC-TEN03-X-07",
+     "Later phase. Given the WhatsApp channel, when the tenant changes the provider, then only the connector changes and the rest of the platform is unchanged (swappable connector, FR-052)."
+    ],
+    [
+     "AC-US-TEN03-007-04",
+     "AC-SEC-TEN03-X-01",
+     "Later phase. Given a customer who has not agreed or has withdrawn consent, when a summary is due, then nothing is sent and the skipped send is logged."
+    ],
+    [
+     "AC-US-TEN03-007-05",
+     "AC-SEC-TEN03-X-02",
+     "Later phase. Given a message template that was not approved by the tenant, when a send is tried, then it is refused."
+    ],
+    [
+     "AC-US-TEN03-007-06",
+     "AC-SEC-TEN03-X-03",
+     "Later phase. Given the outside messaging service fails or is slow, when a message is sent, then the call times out and retries stop after a stated number, with no internal detail returned."
+    ]
+   ],
+   "cls": "SummaryMessageService (backend libs/messaging)",
+   "owasp": {
+    "AC-SEC-TEN03-X-01": [
+     "A02"
+    ],
+    "AC-SEC-TEN03-X-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN03-X-03": [
+     "A10"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-06"
+   ],
+   "vals": [
+    [
+     "customer consent",
+     "messages choice given and not withdrawn",
+     "no send; skipped send logged"
+    ],
+    [
+     "template",
+     "approved by the tenant",
+     "refused"
+    ]
+   ],
+   "errors": [
+    [
+     "ConsentMissingException",
+     "Customer has not agreed or has withdrawn",
+     "No send, log entry"
+    ],
+    [
+     "TemplateNotApprovedException",
+     "Template not approved",
+     "Refused"
+    ],
+    [
+     "ProviderFailedException",
+     "Provider slow or failing",
+     "Time out, limited retries, no internal detail"
+    ]
+   ],
+   "algo": [
+    "Select customers with a consent record that allows messages.",
+    "Take the approved template; refuse an unapproved one.",
+    "Hand the message to the tenant's connector through the outside-call client with a time limit.",
+    "Record sent and delivered; record customers who returned.",
+    "Log each skipped customer."
+   ]
+  },
+  {
+   "id": "US-TEN03-008",
+   "name": "Tenant administrator sees how the programme is going (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-042.1",
+    "FR-042.2"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s2",
+   "screens": [
+    "TEN-26"
+   ],
+   "goal": "As a Tenant Administrator, I want one page with the five opening figures, the progress of my dealers and the assistant's answers, so that I can see at a glance how the programme is going.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator opens Dashboard from the left menu.",
+   "flow": [
+    "The page shows the title Dashboard with the line 'Programme progress for <tenant>, <programme>' with the pilot dates and 'Figures as on <date>', the Period list (Today, Last 7 days, Last 30 days, Programme to date), five tiles (Registered, Learning now, Completed, Certificates issued, Pass rate) with their lines, and the note about the five opening figures.",
+    "Progress by dealer ('Programme to date. Top six of 25 dealers.') lists Dealer, Passed the quiz and Certificates, with a row '19 more dealers' and the button All dealers.",
+    "Assistant answers ('<assistant name>, programme to date') shows Approved answers, Language-model answers and Not answered as shares, with a link Assistant settings and a link to the unanswered questions.",
+    "A change of period calls API-RES-01 again and every figure and the table change.",
+    "Registered opens Customers and progress (TEN-36); Certificates issued opens the Certificates register (TEN-37)."
+   ],
+   "alt": [
+    "No data yet: 'Figures appear when the first customer registers through a dealer QR code. Add dealers and print their codes first.' with Go to Dealers and QR codes; the tiles show 0 and the pass rate '-'.",
+    "Loading: 'Loading figures' with grey placeholders in place of the tiles and the table; the Period list stays usable.",
+    "{blue}A group and city filter and a dealer opened from the table (FR-042.2) are not drawn; the table keeps the HF columns and a column for registrations is added if the owner agrees (gap list).",
+    "{blue}The pilot against control comparison and the charts over time are not drawn (open point P-2).",
+    "The answer fails: a retry message and no figures (not drawn: suggested)."
+   ],
+   "states": "Dashboard: main | loading | no data yet.",
+   "entities": [
+    "No database entity: the screen reads only through its contract (API-RES-01)."
+   ],
+   "rules": [
+    "Phase 2: built after the API story US-TEN03-001 passes.",
+    "The page shows counts and dealer names only.",
+    "The HF page shows the sample figures 1,240, 208, 702, 702 and 77% with an average score of 8.1: sample values; the page shows what the answer returns, and the pass mark in the Completed line comes from the programme settings (open point P-12).",
+    "The HF page also shows the tenant name in the header and the left menu: covered here. The unanswered-questions link goes to the review screen of EPIC-CNT-03 (WF-32)."
+   ],
+   "integ": [
+    "Dashboard figures (US-TEN03-001) [INTERNAL-CONFIRMED] — API-RES-01",
+    "Customers and progress (US-TEN03-009) and Certificates register (US-TEN03-010) [INTERNAL-CONFIRMED] — opened by the tiles",
+    "Unanswered questions (EPIC-CNT-03) [INTERNAL-CONFIRMED] — link target, not owned",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-008-01",
+     "AC-TEN03-26-08",
+     "Given the dashboard page, when it shows the Assistant answers bar, then it shows the share answered from approved content, answered by the language model and not answered, with a link to the unanswered questions and a link to Assistant settings."
+    ],
+    [
+     "AC-US-TEN03-008-02",
+     "AC-TEN03-26-09",
+     "Given the dashboard page, when it loads, then it shows five tiles, the Period dropdown, the Progress by dealer table with an All dealers button, and the Assistant answers bar."
+    ],
+    [
+     "AC-US-TEN03-008-03",
+     "AC-TEN03-26-10",
+     "Given the Registered tile or the Certificates issued tile is chosen, when it is pressed, then the Customers and progress list (TEN-36) or the Certificates register (TEN-37) opens."
+    ],
+    [
+     "AC-US-TEN03-008-04",
+     "AC-TEN03-26-12",
+     "Given the no-data state, when the page shows it, then it reads 'No data yet', explains that figures appear when the first customer registers through a dealer QR code, and offers Go to Dealers and QR codes."
+    ],
+    [
+     "AC-US-TEN03-008-05",
+     "AC-TEN03-26-13",
+     "Given the dashboard answer has not arrived, when the page waits, then it shows grey placeholders in place of the five tiles and the table, and the Period dropdown stays usable."
+    ]
+   ],
+   "cls": "ResultsPages (frontend features/results)",
+   "tbd": [
+    "TBD-TEN03-01"
+   ],
+   "pictures": [
+    "TEN-26",
+    "TEN-26-nodata",
+    "TEN-26-loading"
+   ],
+   "uses": [
+    "API-RES-01"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-26-dashboard-programme-progress.html",
+     "states": [
+      "main",
+      "no-data-yet",
+      "loading"
+     ]
+    }
+   ],
+   "sec_none": "Display only: it reads counts and dealer names, takes no free text input and has no restricted action; text is output-encoded by the platform control.",
+   "fields": [
+    [
+     "Period",
+     "List",
+     "API-RES-01 period"
+    ],
+    [
+     "Five tiles",
+     "Tiles",
+     "API-RES-01 figures"
+    ],
+    [
+     "Progress by dealer",
+     "Table",
+     "API-RES-01 dealers"
+    ],
+    [
+     "All dealers",
+     "Button",
+     "Shows every dealer of the table"
+    ],
+    [
+     "Assistant answers",
+     "Split bar",
+     "API-RES-01 assistantAnswers (suggested)"
+    ],
+    [
+     "Go to Dealers and QR codes",
+     "Button (no data)",
+     "Opens TEN-35"
+    ]
+   ],
+   "errors": [
+    [
+     "FORBIDDEN / RATE_LIMITED",
+     "Refusal or limit",
+     "A refusal or wait message"
+    ],
+    [
+     "Answer fails",
+     "API-RES-01 failed",
+     "Retry message, no figures"
+    ]
+   ],
+   "join_note": "Shows the refusal errors of API-RES-01; no figure is calculated on the page."
+  },
+  {
+   "id": "US-TEN03-009",
+   "name": "Tenant administrator sees who registered and where each customer is (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-043.1",
+    "FR-043.2"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s2",
+   "screens": [
+    "TEN-36"
+   ],
+   "goal": "As a Tenant Administrator, I want a list of my customers with a record I can open, a masked mobile number and an export, so that I can follow each customer without seeing private data.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator opens Customers and progress, or follows the Registered tile.",
+   "flow": [
+    "The page shows the title Customers and progress with 'Who registered and where each one is.' and the totals line, the Export button, the privacy line 'Staff never see the full mobile number, and the export has none (T-D10). Customers can ask for their data to be deleted.', the heading Customers (<total>), a search for name or customer ID, the lists All dealers and All stages, and the table Name, Customer ID, Mobile (masked), Dealer, Stage, Progress, Registered, with the footer 'Showing 1 to 8 of <total> customers'.",
+    "A row opens the customer record: Customer <ID>, Name, Mobile (masked), Dealer, Registered, Stages (1. Awareness, 2. Education, 3. Assessment, each Done, In progress or Not started), Quiz score '<n> out of 10' or Not taken, Certificate (the serial number with 'See in certificates register', or Not issued), the Privacy note and Close.",
+    "Export sends API-RES-07 and, when the file is ready, offers the address from API-RES-08."
+   ],
+   "alt": [
+    "A customer who skipped questions: '3 questions skipped. Skipping is allowed. A skipped question counts as not correct, so the score is 5 out of 10. The pass mark is 7; the customer can take the quiz again.' and the certificate shows Not issued.",
+    "No customer matches: 'No customer matches \"<text>\" with these filters. Clear the search or the filters.', 'Customers (0)' and Clear the search and filters.",
+    "Export while another runs: a short message that one is already running ({blue}suggested).",
+    "{blue}The stage list on the HF page has Awareness, Education and Assessment but no Completed, while the epic and the API name Completed; the owner decides (gap list). A customer who asked for deletion has no screen state (open point P-9)."
+   ],
+   "states": "Page: main | customer record | customer who skipped questions | no customer matches.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-RES-02, API-RES-03, API-RES-07, API-RES-08)."
+   ],
+   "rules": [
+    "Phase 2: built after the API stories US-TEN03-002 and US-TEN03-005 pass.",
+    "The page never holds a full mobile number; masking is done by the server.",
+    "The HF page also shows the tenant name in the header and the left menu: covered here; the numbers 1,240, 910 and 702 are sample values.",
+    "Customer names are shown as text, never as markup."
+   ],
+   "integ": [
+    "Customers and records (US-TEN03-002) [INTERNAL-CONFIRMED] — API-RES-02, API-RES-03",
+    "Export (US-TEN03-005) [INTERNAL-CONFIRMED] — API-RES-07, API-RES-08",
+    "Certificates register (US-TEN03-010) [INTERNAL-CONFIRMED] — the See in certificates register link",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-009-01",
+     "AC-TEN03-36-04",
+     "Given the list is shown, when the page loads, then the title reads 'Customers (1,240)' with the total, the page offers Search name or customer ID, All dealers and All stages, and a row opens the customer record."
+    ],
+    [
+     "AC-US-TEN03-009-02",
+     "AC-TEN03-36-07",
+     "Given the customer record panel, when it opens, then it shows the customer name, Customer ID, a Stages block with Awareness, Education and Assessment, the quiz score, the certificate field, a Privacy note and a Close button."
+    ],
+    [
+     "AC-US-TEN03-009-03",
+     "AC-TEN03-36-09",
+     "Given a customer who skipped 3 questions and scored 5 of 10 with a pass mark of 7, when the panel opens, then a notice reads '3 questions skipped' with the same explanation and the certificate shows 'Not issued'."
+    ],
+    [
+     "AC-US-TEN03-009-04",
+     "AC-TEN03-36-11",
+     "Given a search that matches no customer, when the page shows it, then it reads 'No customer matches', names the searched text, shows 'Customers (0)' and offers Clear the search and filters."
+    ],
+    [
+     "AC-US-TEN03-009-05",
+     "AC-TEN03-36-14",
+     "Given the page, when it shows the privacy note, then it reads that staff never see the full mobile number and that the export has none (T-D10)."
+    ],
+    [
+     "AC-US-TEN03-009-06",
+     "AC-SEC-TEN03-36-06",
+     "Given a customer name with a script string, when it is shown in the list or panel, then it is shown as text and does not run."
+    ]
+   ],
+   "cls": "ResultsPages (frontend features/results)",
+   "owasp": {
+    "AC-SEC-TEN03-36-06": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-04"
+   ],
+   "pictures": [
+    "TEN-36",
+    "TEN-36-record",
+    "TEN-36-skipped",
+    "TEN-36-none"
+   ],
+   "uses": [
+    "API-RES-02",
+    "API-RES-03",
+    "API-RES-07",
+    "API-RES-08"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-36-customers-and-progress.html",
+     "states": [
+      "main",
+      "customer-record",
+      "customer-who-skipped-questions",
+      "no-customer-matches"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Search name or customer ID",
+     "Text",
+     "API-RES-02 search"
+    ],
+    [
+     "All dealers",
+     "List",
+     "API-RES-02 dealer"
+    ],
+    [
+     "All stages",
+     "List",
+     "API-RES-02 stage"
+    ],
+    [
+     "Customer table",
+     "Table",
+     "API-RES-02"
+    ],
+    [
+     "Customer record",
+     "Side panel",
+     "API-RES-03"
+    ],
+    [
+     "Export",
+     "Button",
+     "API-RES-07, then API-RES-08"
+    ],
+    [
+     "Clear the search and filters",
+     "Button",
+     "Resets the list"
+    ]
+   ],
+   "errors": [
+    [
+     "NOT_FOUND",
+     "Record of another tenant or gone",
+     "A 'not found' message in the panel"
+    ],
+    [
+     "CONFLICT / RATE_LIMITED",
+     "Export running or limit",
+     "A short message"
+    ]
+   ],
+   "join_note": "Shows the errors of API-RES-03 and API-RES-07; the export file is never built on the page."
+  },
+  {
+   "id": "US-TEN03-010",
+   "name": "Tenant administrator sees and revokes the certificates (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-043.1",
+    "FR-043.2"
+   ],
+   "workflow": "W12",
+   "wf_steps": "W12 step s3",
+   "screens": [
+    "TEN-37"
+   ],
+   "goal": "As a Tenant Administrator, I want a register of every certificate with a way to check it and to revoke one with a reason, so that a certificate issued by mistake can be withdrawn.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator opens Certificates register, or follows the Certificates issued tile.",
+   "flow": [
+    "The page shows the title Certificates register with 'Every \"Safety Ready\" certificate issued, with its serial number.', the Export button, three tiles (Issued, Valid, Revoked), a search box for serial number or name, a status list, and the table Serial number, Name, Dealer, Date issued, Status, Actions (Verify and Revoke; only Verify for a revoked row, whose reason shows under the status).",
+    "The line 'The tenant administrator may revoke a certificate with a written reason; the public check page then says it is not valid. The customer is not told automatically (T-D11).' is shown.",
+    "Verify opens the public check page of that certificate.",
+    "Revoke opens 'Revoke certificate <serial>' with 'The public check page will say this certificate is not valid. The customer is not notified automatically.', Reason (required) * and the buttons Cancel and Revoke; Revoke sends API-RES-05 and the row turns Revoked with its reason.",
+    "Export sends API-RES-07 and offers the address from API-RES-08."
+   ],
+   "alt": [
+    "No certificate yet: 'A certificate is issued when a customer passes the quiz with at least <pass mark> of 10. Customers are registering now; none has passed yet.' with See customers and progress.",
+    "No match: 'No certificate matches \"<text>\". Serial numbers look like SR-2027-000123. Clear the search to see all certificates.' with Clear the search.",
+    "Revoke without a reason or with fewer than 5 characters: the Reason field shows the message and nothing is sent.",
+    "Already revoked (another administrator was first): the row is refreshed to Revoked.",
+    "{blue}View customer on a row (the epic asks for it; the HF row shows only Verify and Revoke) opens the customer record of TEN-36; the owner confirms (gap list)."
+   ],
+   "states": "Page: main | no certificate yet | no match | revoke dialog.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-RES-04, API-RES-05, API-RES-07, API-RES-08)."
+   ],
+   "rules": [
+    "Phase 2: built after the API stories US-TEN03-003, -004 and -005 pass.",
+    "The HF text says 'at least 7 of 10' as a sample; the page shows the pass mark from the programme settings (open point P-12).",
+    "The HF page also shows the tenant name in the header and the left menu: covered here. Serial numbers and names are shown as text.",
+    "{blue}The Revoke action is shown to the Tenant Administrator only (open point P-7)."
+   ],
+   "integ": [
+    "Certificates (US-TEN03-003) [INTERNAL-CONFIRMED] — API-RES-04",
+    "Revoke (US-TEN03-004) [INTERNAL-CONFIRMED] — API-RES-05",
+    "Export (US-TEN03-005) [INTERNAL-CONFIRMED] — API-RES-07, API-RES-08",
+    "Public certificate check page (EPIC-CUS-07) [INTERNAL-CONFIRMED] — opened by Verify",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN03-010-01",
+     "AC-TEN03-37-05",
+     "Given the register page, when it loads, then it shows three tiles (Issued, Valid, Revoked), a search box 'Search serial number or name', a status filter, and per row Verify and Revoke (only Verify for a revoked certificate), and a revoked row shows its reason under the status."
+    ],
+    [
+     "AC-US-TEN03-010-02",
+     "AC-TEN03-37-06",
+     "Given the Verify button, when it is pressed, then the public check page of that certificate opens, the page anyone reaches by scanning the certificate's QR code."
+    ],
+    [
+     "AC-US-TEN03-010-03",
+     "AC-TEN03-37-07",
+     "Given a certificate row, when View customer is chosen, then the customer record of the holder (TEN-36) opens."
+    ],
+    [
+     "AC-US-TEN03-010-04",
+     "AC-TEN03-37-09",
+     "Given the empty register, when the page shows it, then it reads 'No certificate yet', explains that a certificate is issued when a customer passes the quiz with at least 7 of 10, and offers See customers and progress."
+    ],
+    [
+     "AC-US-TEN03-010-05",
+     "AC-TEN03-37-10",
+     "Given a search that matches no certificate, when the page shows it, then it shows a no-match message with the searched text and a way to clear the search."
+    ],
+    [
+     "AC-US-TEN03-010-06",
+     "AC-TEN03-37-16",
+     "Given the revoke dialog, when it opens, then it reads 'Revoke certificate' with the serial number, says the public check page will say the certificate is not valid and that the customer is not notified automatically, asks for Reason (required), and offers Cancel and Revoke."
+    ],
+    [
+     "AC-US-TEN03-010-07",
+     "AC-SEC-TEN03-37-09",
+     "Given a serial number or name with a script string, when it is shown, then it is shown as text."
+    ]
+   ],
+   "cls": "ResultsPages (frontend features/results)",
+   "owasp": {
+    "AC-SEC-TEN03-37-09": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN03-05"
+   ],
+   "pictures": [
+    "TEN-37",
+    "TEN-37-none",
+    "TEN-37-nomatch",
+    "TEN-37-revoke"
+   ],
+   "uses": [
+    "API-RES-04",
+    "API-RES-05",
+    "API-RES-07",
+    "API-RES-08"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-37-certificates-register.html",
+     "states": [
+      "main",
+      "no-certificate-yet",
+      "no-match",
+      "revoke"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Tiles Issued, Valid, Revoked",
+     "Tiles",
+     "API-RES-04 counts"
+    ],
+    [
+     "Search serial number or name",
+     "Text",
+     "API-RES-04 search"
+    ],
+    [
+     "Status",
+     "List",
+     "API-RES-04 status"
+    ],
+    [
+     "Certificate table",
+     "Table",
+     "API-RES-04"
+    ],
+    [
+     "Verify",
+     "Row button",
+     "Opens the public check page"
+    ],
+    [
+     "Revoke",
+     "Row menu with a dialog",
+     "API-RES-05"
+    ],
+    [
+     "Reason",
+     "Text, required",
+     "API-RES-05 reason"
+    ],
+    [
+     "Export",
+     "Button",
+     "API-RES-07, then API-RES-08"
+    ]
+   ],
+   "errors": [
+    [
+     "VALIDATION_FAILED on the reason",
+     "Reason empty or too short",
+     "The message on the Reason field"
+    ],
+    [
+     "CONFLICT",
+     "Already revoked",
+     "The row is refreshed"
+    ],
+    [
+     "FORBIDDEN",
+     "Role may not revoke",
+     "A refusal message; Revoke is not offered"
+    ]
+   ],
+   "join_note": "Shows the errors of API-RES-05; the status change is shown only after the server answers."
+  }
+ ]
+}

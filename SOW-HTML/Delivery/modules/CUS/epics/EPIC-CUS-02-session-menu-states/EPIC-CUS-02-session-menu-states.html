@@ -1,0 +1,379 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EPIC-CUS-02 Session, idle logout, menu and system states</title><style>
+:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--blue:#1F4FBF;--line:#cfdede}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;opacity:.9}.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0;color:var(--teal);text-decoration:none;font-size:13px}
+h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:34px}
+h3{color:var(--teal);margin-top:26px}h4{color:var(--teal);margin-top:22px}h5{margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.hdr td:first-child{background:#e6f2f2;font-weight:600;width:200px}
+.blue{color:var(--blue)}code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12.5px}
+figure{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line)}figcaption{font-size:13px;color:#445;margin-top:6px;text-align:left}
+.note{font-style:italic;color:#445;margin:6px 0}.cn{font-size:13px;color:#445}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;margin-top:10px}
+@media print{header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.toc{display:none}}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid #cfdede;padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid #cfdede}
+nav.side a{display:block;color:#1c2b2b;text-decoration:none;padding:3px 8px;border-radius:4px}nav.side a:hover{background:#eef6f6}
+nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.layout nav.toc{display:none}.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;box-shadow:4px 0 16px #0004}
+nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px}}
+@media print{nav.side,.menubtn{display:none}.layout{display:block}}
+</style></head><body>
+<header class='top'><div class='wrap' style='padding:0 16px'><h1>EPIC-CUS-02 Session, idle logout, menu and system states</h1><p>Dealer-LMS-Training (Suraksha Mitra) - customer journey</p>
+<a class='btn' href='EPIC-CUS-02-session-menu-states.docx'>Download Word file</a>
+</div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><ul><li><a href='#m1'>FRD features in this EPIC</a></li><li><a href='#m2'>Screens in this EPIC</a></li></ul></li><li><a href='#4'>Section 1 - EPIC Name</a></li><li><a href='#5'>Section 2 - Initiative Reference</a></li><li><a href='#6'>Section 3 - Summary</a></li><li><a href='#7'>Section 4 - Business Context</a></li><li><a href='#8'>Section 5 - Key Actors</a></li><li><a href='#9'>Section 6 - High-Level Flow</a></li><li><a href='#10'>Section 7 - Pre-requisites</a></li><li><a href='#11'>Section 8 - Trigger</a></li><li><a href='#12'>Section 9 - Scope</a></li><li><a href='#13'>Section 10 - Module / Package Name</a></li><li><a href='#14'>Section 11 - Integration Domains</a></li><li><a href='#15'>Section 12 - Acceptance Criteria</a></li><li><a href='#16'>Section 13 - NFRs</a></li><li><a href='#17'>Section 14 - Business Value</a></li><li><a href='#18'>Section 15 - Integration with Other EPICs</a></li><li><a href='#19'>Section 16 - Out of Scope</a></li><li><a href='#20'>Section 17 - Risks</a></li></ul></nav><div class='wrap'>
+<p class='cn'>Blue text is a suggestion to confirm.</p>
+<nav class='toc'><b>Contents:</b> <a href='#0'>CUS-20 - Menu</a> <a href='#1'>CUS-21 - Are you still there?</a> <a href='#2'>CUS-22 - Session ended</a> <a href='#3'>CUS-23 - Error, offline, empty and slow-network states</a> <a href='#4'>Section 1 - EPIC Name</a> <a href='#5'>Section 2 - Initiative Reference</a> <a href='#6'>Section 3 - Summary</a> <a href='#7'>Section 4 - Business Context</a> <a href='#8'>Section 5 - Key Actors</a> <a href='#9'>Section 6 - High-Level Flow</a> <a href='#10'>Section 7 - Pre-requisites</a> <a href='#11'>Section 8 - Trigger</a> <a href='#12'>Section 9 - Scope</a> <a href='#13'>Section 10 - Module / Package Name</a> <a href='#14'>Section 11 - Integration Domains</a> <a href='#15'>Section 12 - Acceptance Criteria</a> <a href='#16'>Section 13 - NFRs</a> <a href='#17'>Section 14 - Business Value</a> <a href='#18'>Section 15 - Integration with Other EPICs</a> <a href='#19'>Section 16 - Out of Scope</a> <a href='#20'>Section 17 - Risks</a> <a href='#21'>Appendix A - Traceability (RTM rows)</a> <a href='#22'>Appendix B - Open Points</a></nav>
+<table class='hdr'>
+<tr><td>EPIC ID</td><td>EPIC-CUS-02</td></tr>
+<tr><td>Name</td><td>Session, idle logout, menu and system states</td></tr>
+<tr><td>Module</td><td>CUS (customer journey)</td></tr>
+<tr><td>Version</td><td>0.1 - 27 Dec 2026</td></tr>
+<tr><td>Phase</td><td>Phase 1 (customer screens and APIs first)</td></tr>
+<tr><td>Status</td><td>Draft for approval</td></tr>
+<tr><td>Screens</td><td>CUS-20, CUS-21, CUS-22, CUS-23</td></tr>
+<tr><td>FRD features</td><td>FR-012, FR-013</td></tr>
+</table>
+<h3 id='m1'>FRD features in this EPIC</h3>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Requirement</th><th>Status</th></tr>
+<tr><td>FR-012.1</td><td>The kiosk shall show an &quot;Are you still there?&quot; notice after 90 seconds of no touch or voice, for 20 seconds, with the choices &quot;I&#x27;m here&quot; and &quot;End session&quot;; if there is no answer it shall sign the customer out.</td><td>Stated</td></tr>
+<tr><td><span class="blue">FR-012.2</span></td><td><span class="blue">On sign-out the kiosk shall clear all personal details from the screen and from the device, and shall save the progress first.</span></td><td>Suggested (to confirm)</td></tr>
+<tr><td>FR-012.3</td><td>The idle time and the length of the notice shall be tenant settings (90 and 20 seconds by default) and apply in the same way on the phone unless the tenant sets a different time (FR-004).</td><td>Stated</td></tr>
+<tr><td>FR-012.4</td><td>The menu shall offer &quot;Exit session&quot;, which ends the session at once in the same way as the idle timeout.</td><td>Stated</td></tr>
+<tr><td>FR-013.1</td><td>The platform shall store each customer&#x27;s progress, scores and rewards against their Customer ID within the tenant.</td><td>Stated</td></tr>
+<tr><td><span class="blue">FR-013.2</span></td><td><span class="blue">Signing in on any device shall show the same progress; saving shall happen after each step so that closing a screen loses nothing.</span></td><td>Suggested (to confirm)</td></tr>
+<tr><td><span class="blue">FR-013.3</span></td><td><span class="blue">Progress shall be kept only as long as the tenant&#x27;s retention rule says (Q-009).</span></td><td>Suggested (to confirm)</td></tr>
+</table></div>
+<p>Features: FR-012, FR-013. Requirements in this EPIC: 7. Every requirement is covered by at least one acceptance criterion in section 12 (and listed in Appendix A).</p>
+<h3 id='m2'>Screens in this EPIC</h3>
+<h4 id='0'>CUS-20 - Menu</h4>
+<p>Language, profile, my progress and exit. (wireframe WF-20; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>Language</td><td>English / Hindi switch</td><td>FR-025</td><td>Changes the language of the whole app. The same switch is in the header.</td></tr>
+<tr><td>2</td><td>My progress</td><td>List row</td><td>FR-022</td><td>Shows how far the customer is and opens the home screen with the three stages.</td></tr>
+<tr><td>3</td><td>My certificate</td><td>List row</td><td>FR-030</td><td>Opens the certificate once earned; before that, the screen that says what is left to do.</td></tr>
+<tr><td>4</td><td>Exit session</td><td>List row with confirmation</td><td>FR-012</td><td>Asks &quot;Exit session?&quot; and then ends the session. Progress stays saved.</td></tr>
+</table></div>
+<figure><a href='images/cus-20-main.png' target='_blank'><img src='images/cus-20-main.png' alt='CUS-20 - Main view'></a><figcaption>CUS-20 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-20-hindi-labels.png' target='_blank'><img src='images/cus-20-hindi-labels.png' alt='CUS-20 - Hindi labels'></a><figcaption>CUS-20 - Hindi labels <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html#hindi-labels' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-20-certificate-earned.png' target='_blank'><img src='images/cus-20-certificate-earned.png' alt='CUS-20 - Certificate earned'></a><figcaption>CUS-20 - Certificate earned <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html#certificate-earned' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='1'>CUS-21 - Are you still there?</h4>
+<p>The notice 20 seconds before the session ends. (wireframe WF-21; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>Notice over a dimmed screen</td><td>Modal</td><td>FR-012</td><td>Appears after 90 seconds without a touch and sits over the current screen.</td></tr>
+<tr><td>2</td><td>Countdown</td><td>20 second counter</td><td>FR-012</td><td>Counts down in front of the customer. At zero the session ends.</td></tr>
+<tr><td>3</td><td>I&#x27;m still here</td><td>Primary button</td><td>FR-012</td><td>Closes the notice and returns to the home screen in this mock-up.</td></tr>
+<tr><td>4</td><td>Exit session</td><td>Secondary button</td><td>FR-012</td><td>Ends the session straight away.</td></tr>
+</table></div>
+<figure><a href='images/cus-21-main.png' target='_blank'><img src='images/cus-21-main.png' alt='CUS-21 - Main view'></a><figcaption>CUS-21 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-21-counter-in-the-last-5-seconds-red.png' target='_blank'><img src='images/cus-21-counter-in-the-last-5-seconds-red.png' alt='CUS-21 - Counter in the last 5 seconds (red)'></a><figcaption>CUS-21 - Counter in the last 5 seconds (red) <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html#counter-in-the-last-5-seconds-red' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-21-hindi-text.png' target='_blank'><img src='images/cus-21-hindi-text.png' alt='CUS-21 - Hindi text'></a><figcaption>CUS-21 - Hindi text <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html#hindi-text' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='2'>CUS-22 - Session ended</h4>
+<p>Shown after the session closes. (wireframe WF-22; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>Session ended message</td><td>Heading and text</td><td>FR-012</td><td>Tells the customer the session is closed and progress is saved.</td></tr>
+<tr><td>2</td><td>Details cleared</td><td>Text</td><td>FR-015</td><td>Personal details are no longer on screen. Starting again clears the name and number held in this mock-up.</td></tr>
+<tr><td>3</td><td>Start again</td><td>Primary button</td><td>FR-012</td><td>Returns to the welcome screen.</td></tr>
+<tr><td>4</td><td>Automatic return on a kiosk</td><td>Note</td><td>FR-012</td><td>On a kiosk the screen returns to the start by itself after a short wait.</td></tr>
+</table></div>
+<figure><a href='images/cus-22-main.png' target='_blank'><img src='images/cus-22-main.png' alt='CUS-22 - Main view'></a><figcaption>CUS-22 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-22-kiosk-with-automatic-return.png' target='_blank'><img src='images/cus-22-kiosk-with-automatic-return.png' alt='CUS-22 - Kiosk with automatic return'></a><figcaption>CUS-22 - Kiosk with automatic return <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html#kiosk-with-automatic-return' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-22-phone-with-a-come-back-any-time-line.png' target='_blank'><img src='images/cus-22-phone-with-a-come-back-any-time-line.png' alt='CUS-22 - Phone with a &amp;quot;come back any time&amp;quot; line'></a><figcaption>CUS-22 - Phone with a &amp;quot;come back any time&amp;quot; line <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html#phone-with-a-come-back-any-time-line' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='3'>CUS-23 - Error, offline, empty and slow-network states</h4>
+<p>One page of every message the customer can meet. (wireframe WF-23; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-23-error-offline-empty-and-slow-network-sta.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-23-error-offline-empty-and-slow-network-sta.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>One card per situation</td><td>Cards</td><td>FR-007</td><td>Every message the customer can meet on a phone, a tablet or the kiosk, shown together for review.</td></tr>
+<tr><td>2</td><td>Wording</td><td>Note</td><td>FR-007</td><td>Sample wording, to be replaced by Hero&#x27;s.</td></tr>
+<tr><td>3</td><td>Offline</td><td>Card with Try again</td><td>FR-013</td><td>Answers are kept and sent when the connection returns, so progress is not lost across devices.</td></tr>
+<tr><td>4</td><td>Slow network</td><td>Card with progress bar</td><td>FR-007</td><td>Says it is still trying and offers Keep waiting.</td></tr>
+<tr><td>5</td><td>Code not sent</td><td>Card</td><td>FR-011</td><td>The text message could not be sent; the customer goes back to check the number.</td></tr>
+<tr><td>6</td><td>Microphone or camera blocked</td><td>Card</td><td>FR-025</td><td>Tells the customer to allow it, or to type the question instead.</td></tr>
+</table></div>
+<figure><a href='images/cus-23-main.png' target='_blank'><img src='images/cus-23-main.png' alt='CUS-23 - Main view'></a><figcaption>CUS-23 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-23-error-offline-empty-and-slow-network-sta.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/cus-23-each-card-is-a-state-of-a-real-screen.png' target='_blank'><img src='images/cus-23-each-card-is-a-state-of-a-real-screen.png' alt='CUS-23 - Each card is a state of a real screen'></a><figcaption>CUS-23 - Each card is a state of a real screen <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-23-error-offline-empty-and-slow-network-sta.html#each-card-is-a-state-of-a-real-screen' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='4'>Section 1 - EPIC Name</h4>
+<p>Session, idle logout, menu and system states</p>
+<h4 id='5'>Section 2 - Initiative Reference</h4>
+<p>Dealer-LMS-Training (programme Suraksha Mitra). FRD v0.8 features FR-012, FR-013. High-fidelity set IA 05 Customer. API contract docs/openapi (customer and public files). Secure coding baseline v0.1 and EPIC-PLT-01.</p>
+<h4 id='6'>Section 3 - Summary</h4>
+<p>This epic closes a customer&#x27;s session safely and keeps their progress with them. On a shared showroom kiosk the app warns after 90 seconds of no use, ends the session after a further 20 seconds, clears personal details and returns to the welcome screen. The customer can also leave at once from the menu. Progress is saved on the platform against the Customer ID, so it follows the customer from kiosk to phone. One review page lists every error, offline, empty and slow-network message.</p>
+<h4 id='7'>Section 4 - Business Context</h4>
+<p>A kiosk is a shared screen in a public room (FR-012). When someone walks away without signing out, the next person must not see their name or results. CUS-20 - Menu offers Language, My progress, My certificate and Exit session. CUS-21 - Are you still there? warns before the session ends. CUS-22 - Session ended confirms that progress is saved and sends the customer back to CUS-01 - Welcome. CUS-23 - Error, offline, empty and slow-network states shows every message the customer can meet, for review. FR-013 keeps progress, scores and rewards against the Customer ID within the tenant, not on the device, so a customer who starts at the dealer can carry on at home.</p>
+<h4 id='8'>Section 5 - Key Actors</h4>
+<div style='overflow-x:auto'><table><tr><th>Actor</th><th>Role in this EPIC</th></tr>
+<tr><td>Customer</td><td>Uses the menu, answers or ignores the idle notice, ends the session, and signs in again on any device to carry on.</td></tr>
+<tr><td>Kiosk or phone (device)</td><td>Counts the quiet time, shows the notice, saves progress after each step and clears personal details when the session closes.</td></tr>
+<tr><td>Tenant (Hero MotoCorp)</td><td>Sets the idle time, the notice length and the retention rule for progress (tenant settings).</td></tr>
+</table></div>
+<h4 id='9'>Section 6 - High-Level Flow</h4>
+<p>The customer is signed in and working on any screen. The platform reads the session and the idle and notice times (API-AUTH-06). After 90 seconds without touch or voice the CUS-21 notice appears for 20 seconds. If the customer taps I&#x27;m still here, the notice closes and the customer carries on. If the customer taps Exit session, or the counter reaches zero, progress is saved first and the session is ended on the server (API-AUTH-05). Personal details are cleared from the screen and the device, and CUS-22 is shown. On a kiosk the app returns to the welcome screen by itself after a short wait; on a phone the customer taps Start again. The same exit can be started at any time from the CUS-20 menu after the customer confirms Exit session. At the next sign-in on any device, progress is read from the platform (API-PRG-02) and the next step is offered.</p>
+<h4 id='10'>Section 7 - Pre-requisites</h4>
+<p>Sign-in and session creation from EPIC-CUS-01 (API-AUTH-03, one-time code); the programme and lessons that progress refers to (API-PRG-01 to API-PRG-04); tenant settings for idle time, notice time and retention (FR-004); the platform security controls of EPIC-PLT-01 (session service, audit, standard error body).</p>
+<h4 id='11'>Section 8 - Trigger</h4>
+<p>Ninety seconds without touch or voice; the customer taps Exit session in the menu; the customer taps Exit session in the notice; or the customer signs in on a second device.</p>
+<h4 id='12'>Section 9 - Scope</h4>
+<h5>9a Module</h5>
+<p>CUS (customer journey). Phase 1: customer screens and their APIs are built and tested first.</p>
+<h5>9b Features</h5>
+<p>In scope: idle notice and automatic sign-out on kiosk and phone (FR-012.1, FR-012.3); Exit session from the menu (FR-012.4); saving progress and clearing personal details on sign-out (FR-012.2); progress stored against the Customer ID and shown on any device (FR-013.1, FR-013.2); retention of progress (FR-013.3); the menu screen; the session-ended screen; the page of system messages (offline, slow, empty, error, code not sent, microphone or camera blocked). Not in scope: the assistant chat (separate code base), consent withdrawal screens (open point P-5), staff session rules (EPIC-PLT-01).</p>
+<h5>9c Class and component inventory</h5>
+<div style='overflow-x:auto'><table><tr><th>Class or component</th><th>Where</th><th>Purpose</th><th>State</th><th>Security</th></tr>
+<tr><td>SessionService</td><td>backend libs/identity</td><td>Reads the session with idle and notice times, ends the session on the server and revokes it.</td><td>New</td><td>[security] reuses the session service and the shared session-end function of EPIC-PLT-01</td></tr>
+<tr><td>SessionSettingsProvider</td><td>backend libs/identity</td><td>Gives idle time and notice time per tenant and per device type, from typed central configuration.</td><td>New</td><td>[security] reuses typed central configuration of EPIC-PLT-01</td></tr>
+<tr><td>ProgressService</td><td>backend libs/programme</td><td>Stores and returns progress, scores and rewards by Customer ID and tenant; applies the later-saved-wins rule.</td><td>New</td><td>[security] reuses the tenant filter of EPIC-PLT-01</td></tr>
+<tr><td>ProgressRetentionJob</td><td>backend apps/background-worker</td><td>Removes progress after the tenant&#x27;s retention period.</td><td>New</td><td>-</td></tr>
+<tr><td>IdleTimer</td><td>frontend features/session</td><td>Counts quiet time on touch and voice, starts the notice, and asks the server to end the session.</td><td>New</td><td>-</td></tr>
+<tr><td>IdleNotice</td><td>frontend features/session</td><td>Modal with counter, I&#x27;m still here and Exit session (CUS-21).</td><td>New</td><td>-</td></tr>
+<tr><td>MenuScreen</td><td>frontend features/session</td><td>Language, My progress, My certificate, Exit session with confirmation (CUS-20).</td><td>New</td><td>-</td></tr>
+<tr><td>SessionEndedScreen</td><td>frontend features/session</td><td>Closing message, Start again, automatic return on a kiosk (CUS-22).</td><td>New</td><td>-</td></tr>
+<tr><td>DeviceDataCleaner</td><td>frontend features/session</td><td>Clears personal details from memory and browser storage when the session closes.</td><td>New</td><td>-</td></tr>
+<tr><td>SystemStateCards</td><td>frontend features/system-states</td><td>Offline, slow, empty, error, code not sent and microphone blocked messages shown on the screen where they happen (CUS-23).</td><td>New</td><td>-</td></tr>
+<tr><td>OfflineAnswerQueue</td><td>frontend features/system-states</td><td>Keeps answers while offline and sends them when the connection returns.</td><td>New</td><td>-</td></tr>
+</table></div>
+<p>Names are suggestions; the LLD fixes them. Every class traces to a sub-task later.</p>
+<h5>9d Edge cases</h5>
+<ul><li>The customer taps I&#x27;m still here with one second left: the notice closes and the session continues.</li></ul>
+<ul><li>The connection is lost while the notice is showing or while the session is closing: progress already saved stays; the exit is retried and the screen does not show personal details meanwhile.</li></ul>
+<ul><li>Two screens are used at once with the same Customer ID: the later saved result wins (FR-013 plain words).</li></ul>
+<ul><li>The customer closes the browser or the phone sleeps: the server ends the session after the idle limit even though no notice was seen.</li></ul>
+<ul><li>The customer presses Exit session twice or the notice counter and a tap arrive together: the session ends once.</li></ul>
+<ul><li>A video is playing or a quiz question is open when the notice appears: see open point P-10.</li></ul>
+<ul><li>The language is Hindi: labels, notice and counter text show in Hindi.</li></ul>
+<ul><li>A customer with no progress yet opens My progress or My certificate: the screen says what is left to do instead of an empty page.</li></ul>
+<h4 id='13'>Section 10 - Module / Package Name</h4>
+<p>backend libs/identity (session service, idle rule); backend libs/programme (progress); backend libs/audit; frontend features/session (menu, idle notice, session ended); frontend features/system-states; shared frontend layer for the idle timer</p>
+<h4 id='14'>Section 11 - Integration Domains</h4>
+<div style='overflow-x:auto'><table><tr><th>Integration</th><th>Status</th><th>Note</th></tr>
+<tr><td>Identity (API-AUTH-05 endSession, API-AUTH-06 getSession, API-AUTH-10 setLanguage)</td><td>INTERNAL-CONFIRMED</td><td>Session end, idle and notice times, language switch.</td></tr>
+<tr><td>Programme (API-PRG-02 getProgress, API-PRG-04 saveLessonProgress)</td><td>INTERNAL-CONFIRMED</td><td>Progress read and saved after each step.</td></tr>
+<tr><td>Certificate (API-CRT-01 getMyCertificate)</td><td>INTERNAL-CONFIRMED</td><td>Decides whether My certificate opens the certificate or the what-is-left screen.</td></tr>
+<tr><td>Assistant (separate code base)</td><td>INTERNAL-TBD-Future</td><td>The Ask button stays in view on CUS-20 and CUS-23; its behaviour on CUS-21 is open point P-9.</td></tr>
+</table></div>
+<h4 id='15'>Section 12 - Acceptance Criteria</h4>
+<p>Given / When / Then. IDs: <code>AC-CUS-02-nn</code> per screen (nn = screen number then a running number) and <code>AC-SEC-CUS-02-nn</code> for security criteria. A security criterion reuses a shared control of EPIC-PLT-01 (<code>AC-SEC-PLT-nn</code>). OWASP codes are internal tags.</p>
+<h5>CUS-20 - Menu</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th></tr>
+<tr><td>AC-CUS-20-01</td><td>Given a signed-in customer, when they open the menu, then it lists Language, My progress, My certificate and Exit session, in that order.</td><td>FR-012.4</td><td>main</td></tr>
+<tr><td>AC-CUS-20-02</td><td>Given the menu is open, when the customer switches Language between English and Hindi, then the whole app changes language at once and the choice is saved to the profile (API-AUTH-10).</td><td>FR-012.4</td><td>main</td></tr>
+<tr><td>AC-CUS-20-03</td><td>Given the menu is open, when the customer taps My progress, then the home screen with the three stages Awareness, Education and Assessment opens showing how far the customer is (API-PRG-02).</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-20-04</td><td>Given the customer has not yet earned a certificate, when they tap My certificate, then the screen that says what is left to do opens.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-20-05</td><td>Given the customer taps Exit session, when the screen asks &quot;Exit session?&quot;, then nothing ends until the customer confirms; cancelling returns to the menu with the session unchanged.</td><td>FR-012.4</td><td>main</td></tr>
+<tr><td>AC-CUS-20-06</td><td>Given the customer confirms Exit session, when the confirmation is accepted, then progress is saved, the session ends on the server in the same way as the idle timeout (API-AUTH-05) and the Session ended screen opens.</td><td>FR-012.4, FR-012.2</td><td>main</td></tr>
+<tr><td>AC-CUS-20-07</td><td>Given the customer&#x27;s language is Hindi, when the menu opens, then every label, the confirmation text and the Language switch show in Hindi.</td><td>FR-012.4</td><td>hindi-labels</td></tr>
+<tr><td>AC-CUS-20-08</td><td>Given the customer has earned the certificate, when they tap My certificate, then the certificate screen opens (API-CRT-01).</td><td>FR-013.2</td><td>certificate-earned</td></tr>
+<tr><td>AC-CUS-20-09</td><td>Given the customer signs in on a second device, when they open the menu and My progress, then they see the same progress, scores and rewards as on the first device.</td><td>FR-013.1, FR-013.2</td><td>main</td></tr>
+</table></div>
+<h5>CUS-20 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th></tr>
+<tr><td>AC-SEC-CUS-20-01</td><td>Given a customer who ends the session from the menu, when the same access token or refresh value is used afterwards, then the server refuses it with the standard error and an audit entry for the session end exists.</td><td>A07</td><td>AC-SEC-PLT-41, AC-SEC-PLT-47</td></tr>
+<tr><td>AC-SEC-CUS-20-02</td><td>Given a customer who changes the customer or tenant identifier in a progress or session request, when the request is sent, then only the signed-in customer&#x27;s own record is returned or changed.</td><td>A01</td><td>AC-SEC-PLT-02</td></tr>
+<tr><td>AC-SEC-CUS-20-03</td><td>Given Exit session is sent twice (double tap or retry with the same idempotency key), when the second request arrives, then it has no second effect and the customer still sees the session-ended result.</td><td>A04</td><td>AC-SEC-PLT-21</td></tr>
+<tr><td>AC-SEC-CUS-20-04</td><td>Given a menu or session response that carries the customer&#x27;s name or mobile number, when it is returned, then the number is masked or left out and the response is marked as not to be stored by browsers or proxies.</td><td>A02</td><td>AC-SEC-PLT-10, AC-SEC-PLT-11</td></tr>
+</table></div>
+<h5>CUS-21 - Are you still there?</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th></tr>
+<tr><td>AC-CUS-21-01</td><td>Given a signed-in customer on a kiosk, when 90 seconds pass without touch or voice, then the Are you still there? notice appears over a dimmed copy of the current screen.</td><td>FR-012.1, FR-012.3</td><td>main</td></tr>
+<tr><td>AC-CUS-21-02</td><td>Given the notice is showing, when it appears, then it offers the choices I&#x27;m still here and Exit session and a counter that counts down from 20 seconds.</td><td>FR-012.1</td><td>main</td></tr>
+<tr><td>AC-CUS-21-03</td><td>Given the notice is showing, when the customer taps I&#x27;m still here, then the notice closes, the quiet-time count restarts and the customer is on the same screen they were on.</td><td>FR-012.1</td><td>main</td></tr>
+<tr><td>AC-CUS-21-04</td><td>Given the notice is showing, when the customer taps Exit session, then the session ends at once, progress is saved first and the Session ended screen opens.</td><td>FR-012.1, FR-012.4, FR-012.2</td><td>main</td></tr>
+<tr><td>AC-CUS-21-05</td><td>Given the notice is showing, when the counter reaches zero with no answer, then the customer is signed out, progress is saved first, personal details are cleared from the screen and from the device and the Session ended screen opens.</td><td>FR-012.1, FR-012.2</td><td>main</td></tr>
+<tr><td>AC-CUS-21-06</td><td>Given the notice is showing, when 5 seconds or fewer remain, then the counter is shown in red.</td><td>FR-012.1</td><td>counter-in-the-last-5-seconds-red</td></tr>
+<tr><td>AC-CUS-21-07</td><td>Given the tenant has set an idle time and a notice time, when the session is read (API-AUTH-06), then the kiosk uses those values; given the tenant has set none, then it uses 90 seconds and 20 seconds.</td><td>FR-012.3</td><td>main</td></tr>
+<tr><td>AC-CUS-21-08</td><td>Given a customer on a phone, when the tenant has set no different time, then the same idle time and notice time as on the kiosk apply; given the tenant has set a different time for phones, then that time applies on phones only.</td><td>FR-012.3</td><td>main</td></tr>
+<tr><td>AC-CUS-21-09</td><td>Given the customer&#x27;s language is Hindi, when the notice appears, then the heading, the choices and the counter text show in Hindi.</td><td>FR-012.1</td><td>hindi-text</td></tr>
+<tr><td>AC-CUS-21-10</td><td>Given the connection is lost while the notice is showing, when the counter reaches zero, then personal details are cleared from the screen and the Session ended screen opens, and the server ending of the session is retried until it succeeds.</td><td>FR-012.1, FR-012.2</td><td>main</td></tr>
+</table></div>
+<h5>CUS-21 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th></tr>
+<tr><td>AC-SEC-CUS-21-01</td><td>Given a session that has been idle longer than the limit, when any request arrives with its token (even if the kiosk timer did not run), then the server refuses it with the standard error; the limit does not depend on the browser timer.</td><td>A07</td><td>AC-SEC-PLT-41</td></tr>
+<tr><td>AC-SEC-CUS-21-02</td><td>Given a session that ends by idle time-out, when it ends, then it is revoked, removed from the customer&#x27;s active sessions and an audit entry with who, what, when and result is written.</td><td>A07</td><td>AC-SEC-PLT-47, AC-SEC-PLT-55</td></tr>
+<tr><td>AC-SEC-CUS-21-03</td><td>Given the idle time and notice time, when code needs them, then they are read from typed central configuration per tenant and not from a number written in the code or sent by the browser.</td><td>A05</td><td>AC-SEC-PLT-33</td></tr>
+<tr><td>AC-SEC-CUS-21-04</td><td>Given the session service fails when the idle check is made, when the request is handled, then it is refused with the standard error and never allowed.</td><td>A04</td><td>AC-SEC-PLT-24</td></tr>
+</table></div>
+<h5>CUS-22 - Session ended</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th></tr>
+<tr><td>AC-CUS-22-01</td><td>Given a session has ended by exit or by idle time-out, when the Session ended screen opens, then it says the session is closed and progress is saved.</td><td>FR-012.2, FR-013.1</td><td>main</td></tr>
+<tr><td>AC-CUS-22-02</td><td>Given the Session ended screen is showing, when the customer taps Start again, then the welcome screen opens and no name, number or result of the earlier customer is shown anywhere.</td><td>FR-012.2</td><td>main</td></tr>
+<tr><td>AC-CUS-22-03</td><td>Given the session has ended, when the customer presses the browser Back button, then no earlier signed-in screen or personal detail is shown and the customer is taken to the welcome or session-ended screen.</td><td>FR-012.2</td><td>main</td></tr>
+<tr><td>AC-CUS-22-04</td><td>Given a kiosk, when the Session ended screen has been shown for the return wait, then the app returns to the welcome screen by itself; the screen shows a note that it will do so.</td><td>FR-012.1, FR-012.2</td><td>kiosk-with-automatic-return</td></tr>
+<tr><td>AC-CUS-22-05</td><td>Given a phone, when the Session ended screen is shown, then it does not return by itself, shows a line that the customer can come back any time, and waits for Start again.</td><td>FR-012.3, FR-013.2</td><td>phone-with-a-come-back-any-time-line</td></tr>
+<tr><td>AC-CUS-22-06</td><td>Given the customer ended the session on a kiosk, when the same customer signs in on a phone with their Customer ID and a code, then the progress saved before the exit is shown and the next step is offered.</td><td>FR-013.1, FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-22-07</td><td>Given progress older than the tenant&#x27;s retention period, when the retention job runs, then that progress is removed and a customer signing in sees a fresh start.</td><td>FR-013.3</td><td>main</td></tr>
+</table></div>
+<h5>CUS-22 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th></tr>
+<tr><td>AC-SEC-CUS-22-01</td><td>Given a session that has ended, when the screen is shown, then personal details (name, mobile number, scores) are removed from the screen, from browser storage and from the cache, and the page is marked as not to be stored.</td><td>A02</td><td>FR-012.2, AC-SEC-PLT-11</td></tr>
+<tr><td>AC-SEC-CUS-22-02</td><td>Given a session that has ended on one device, when the revoked token is used from another device, then it is refused; signing in again issues a new session value.</td><td>A07</td><td>AC-SEC-PLT-41, AC-SEC-PLT-43</td></tr>
+<tr><td>AC-SEC-CUS-22-03</td><td>Given the Session ended screen, when the log of the test run is scanned, then no mobile number or name appears in clear text.</td><td>A09</td><td>AC-SEC-PLT-56</td></tr>
+</table></div>
+<h5>CUS-23 - Error, offline, empty and slow-network states</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th></tr>
+<tr><td>AC-CUS-23-01</td><td>Given the review page, when it opens, then it shows one card for each situation: offline, something went wrong on our side, nothing here yet, this is taking longer than usual, we could not send the code, and microphone or camera is blocked.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-02</td><td>Given the customer is offline, when a card shows, then it says answers are kept and will be sent when the connection returns and offers Try again.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-03</td><td>Given answers were made offline, when the connection returns, then they are sent to the platform and progress is the same on every device.</td><td>FR-013.1, FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-04</td><td>Given the connection is slow, when a card shows, then it says the app is still trying, shows a progress bar and offers Keep waiting.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-05</td><td>Given the customer has no results yet, when the empty card shows, then it says what to finish first and offers Go to the lessons, which opens the home screen.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-06</td><td>Given the text message with the code could not be sent, when the card shows, then it tells the customer to check the number and offers Check my number, which returns to the number entry screen.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-07</td><td>Given the microphone or camera is blocked, when the card shows, then it tells the customer to allow it in the phone settings and offers Type instead.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-08</td><td>Given a server error, when the card shows, then it says this is not the customer&#x27;s fault, offers Try again and does not show any technical detail.</td><td>FR-013.2</td><td>main</td></tr>
+<tr><td>AC-CUS-23-09</td><td>Given a real screen meets one of these situations, when it happens, then only the one matching card is shown on that screen, in the customer&#x27;s language.</td><td>FR-013.2</td><td>each-card-is-a-state-of-a-real-screen</td></tr>
+<tr><td>AC-CUS-23-10</td><td>Given progress saving fails after a step, when the connection is available again, then the step is saved without the customer repeating it and no step is lost.</td><td>FR-013.2</td><td>each-card-is-a-state-of-a-real-screen</td></tr>
+</table></div>
+<h5>CUS-23 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th></tr>
+<tr><td>AC-SEC-CUS-23-01</td><td>Given any failure answered by the server, when the card shows, then the message contains no stack, query, path or library name, and the server body is the standard failure body.</td><td>A05</td><td>AC-SEC-PLT-30</td></tr>
+<tr><td>AC-SEC-CUS-23-02</td><td>Given the code could not be sent, when the card shows, then the wording is the same whether or not the number is registered and does not say if an account exists.</td><td>A07</td><td>AC-SEC-PLT-42</td></tr>
+<tr><td>AC-SEC-CUS-23-03</td><td>Given answers are kept while offline, when the session ends, then no personal detail stays in the device store after sign-out other than what the exit rule in open point P-8 allows.</td><td>A02</td><td>FR-012.2, AC-SEC-PLT-10</td></tr>
+</table></div>
+<h5>Criteria that belong to no single screen</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th></tr>
+<tr><td>AC-CUS-02-X-01</td><td>Given the customer is signed in, when each step is completed (tip seen, skipped or done, answer saved), then the platform stores it at once (API-PRG-04) so that closing the screen loses nothing.</td><td>FR-013.2</td><td></td></tr>
+<tr><td>AC-CUS-02-X-02</td><td>Given a customer&#x27;s progress, scores and rewards, when they are stored, then each is held against the Customer ID inside the tenant and is not readable by another tenant.</td><td>FR-013.1</td><td></td></tr>
+<tr><td>AC-CUS-02-X-03</td><td>Given two screens are used at the same time with the same Customer ID, when both save progress, then the later saved result is the one kept.</td><td>FR-013.1, FR-013.2</td><td></td></tr>
+<tr><td>AC-CUS-02-X-04</td><td>Given the tenant changes the idle time or notice time, when a customer&#x27;s next session is read (API-AUTH-06), then the new values are returned.</td><td>FR-012.3</td><td></td></tr>
+<tr><td>AC-CUS-02-X-05</td><td>Given the session-cleanup job runs every 15 minutes, when it finds a session beyond the idle limit, then it ends it in the same way as the idle timeout.</td><td>FR-012.1, FR-012.3</td><td></td></tr>
+<tr><td>AC-CUS-02-X-06</td><td>Given a customer exits from the menu, from the notice or by the counter, when the session closes, then progress is saved before the session ends.</td><td>FR-012.2, FR-012.4</td><td></td></tr>
+<tr><td>AC-CUS-02-X-07</td><td>Given the tenant&#x27;s retention rule, when it is set or changed, then it controls how long progress is kept for that tenant only.</td><td>FR-013.3</td><td></td></tr>
+</table></div>
+<h5>Security criteria that belong to no single screen</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th></tr>
+<tr><td>AC-SEC-CUS-02-X-01</td><td>Given a request to read or save progress without a valid session, when it is made, then it is refused with the standard error and a security-log entry is written.</td><td>A01</td><td>AC-SEC-PLT-01</td></tr>
+<tr><td>AC-SEC-CUS-02-X-02</td><td>Given a progress request with a customer identifier of another customer, when it is sent, then the other customer&#x27;s record is neither returned nor changed.</td><td>A01</td><td>AC-SEC-PLT-02</td></tr>
+<tr><td>AC-SEC-CUS-02-X-03</td><td>Given a progress save with a wrong type, length or value (for example a state other than seen, skipped or done), when it is sent, then it is refused naming the field and nothing is saved.</td><td>A03</td><td>AC-SEC-PLT-13</td></tr>
+<tr><td>AC-SEC-CUS-02-X-04</td><td>Given a progress save sent twice, when the second arrives with the same idempotency key, then it has no second effect.</td><td>A04</td><td>AC-SEC-PLT-21</td></tr>
+<tr><td>AC-SEC-CUS-02-X-05</td><td>Given progress is saved by the customer, when the data is stored, then it is encrypted at rest and a read response marks it as not to be stored by browsers.</td><td>A02</td><td>AC-SEC-PLT-07, AC-SEC-PLT-11</td></tr>
+<tr><td>AC-SEC-CUS-02-X-06</td><td>Given retention removal of progress, when it runs, then an audit entry with what, when and result is written.</td><td>A09</td><td>AC-SEC-PLT-55</td></tr>
+</table></div>
+<h4 id='16'>Section 13 - NFRs</h4>
+<div style='overflow-x:auto'><table><tr><th>NFR</th><th>Value</th><th>Source</th></tr>
+<tr><td>Idle time before the notice, kiosk</td><td><span class="blue">90 seconds, tenant setting{/blue}</span></td><td>FR-012.1, FR-012.3; HLD v3 section 11</td></tr>
+<tr><td>Length of the notice</td><td><span class="blue">20 seconds, tenant setting{/blue}</span></td><td>FR-012.1, FR-012.3; HLD v3 section 11</td></tr>
+<tr><td>Longest session</td><td><span class="blue">8 hours{/blue}</span></td><td>HLD v3 section 11 [S]; Security Baseline section 7</td></tr>
+<tr><td>Counter turns red</td><td><span class="blue">last 5 seconds{/blue}</span></td><td>CUS-21 screen state; Requires Customer Input</td></tr>
+<tr><td>Kiosk return to welcome after Session ended</td><td><span class="blue">10 seconds{/blue}</span></td><td>Mock-up decision K-D26; not in FRD</td></tr>
+<tr><td>Session-cleanup job</td><td>every 15 minutes</td><td>HLD v3 scheduled jobs</td></tr>
+<tr><td>Progress retention period</td><td>Requires Customer Input</td><td>FR-013.3, Q-009</td></tr>
+<tr><td>Progress saved</td><td>after each step</td><td>FR-013.2</td></tr>
+</table></div>
+<h4 id='17'>Section 14 - Business Value</h4>
+<p>A showroom kiosk can be shared safely by many customers, because the next person never sees the earlier customer&#x27;s details. A customer&#x27;s progress is never lost and follows them from kiosk to phone, which helps them finish the programme and earn the certificate. Clear messages for slow, offline and failed situations keep customers from giving up.</p>
+<h4 id='18'>Section 15 - Integration with Other EPICs</h4>
+<div style='overflow-x:auto'><table><tr><th>EPIC</th><th>Relation</th><th>Status</th></tr>
+<tr><td>EPIC-PLT-01</td><td>Shared security controls reused (guards, validation, session, audit, error body, headers)</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-CUS-01</td><td>Sign-in with Customer ID and one-time code, session creation, welcome screen</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-PLT-01</td><td>Session service, shared session-end function, audit log, standard error body, typed configuration</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>Programme and lessons epics</td><td>Progress structure (API-PRG-01 to API-PRG-04) and My progress screen</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>Certificate epic</td><td>Certificate state for My certificate (API-CRT-01)</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>Assistant (separate code base)</td><td>Ask button placement on CUS-20 and CUS-23</td><td>INTERNAL-TBD-Future</td></tr>
+</table></div>
+<h4 id='19'>Section 16 - Out of Scope</h4>
+<ul><li>The conversation chat with the assistant (separate code base).</li></ul>
+<ul><li>Staff sign-in, staff session length and staff time-outs (EPIC-PLT-01).</li></ul>
+<ul><li>Consent withdrawal and profile editing screens (open point P-5).</li></ul>
+<ul><li>Hero&#x27;s own wording of the system messages (sample wording only until Hero sends theirs, K-D6).</li></ul>
+<ul><li>Illustrations and Hindi wording of the system messages (not drawn in the mock-up).</li></ul>
+<h4 id='20'>Section 17 - Risks</h4>
+<div style='overflow-x:auto'><table><tr><th>Risk</th><th>Effect</th><th>Answer</th></tr>
+<tr><td>A customer leaves a kiosk and the notice does not appear (device asleep or timer stopped)</td><td>Next customer could see earlier details</td><td>The server ends the session at the idle limit regardless of the screen; the screen shows no details on a revoked session.</td></tr>
+<tr><td>Progress is lost when a screen closes or the network drops</td><td>Customer repeats work and loses trust</td><td>Save after each step; keep answers on the device while offline and send them when the connection returns.</td></tr>
+<tr><td>Customer data stays on a shared device after sign-out</td><td>Privacy breach</td><td>Clear screen and device data on every exit path; test the three exit paths.</td></tr>
+<tr><td>Dealer firewall blocks the portal or video addresses at a kiosk</td><td>Session end or save fails at the kiosk</td><td>Check the five large dealers with Hero IT; retry session end until it succeeds.</td></tr>
+</table></div>
+<h4 id='21'>Appendix A - Traceability (RTM rows)</h4>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Source</th><th>IA workflow</th><th>Screen</th><th>EPIC</th><th>HLD ref</th><th>Acceptance criteria</th><th>OWASP</th><th>User story</th><th>LLD file</th><th>Sub-task</th><th>Test case</th><th>Sprint</th></tr>
+<tr><td>FR-012.4</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.4</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.4</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.4, FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.4</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.1, FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-20-09</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-41, AC-SEC-PLT-47</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-20-01</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-02</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-20-02</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-21</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-20-03</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-10, AC-SEC-PLT-11</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-20</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-20-04</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1, FR-012.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1, FR-012.4, FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1, FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-09</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1, FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-21-10</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-41</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-21-01</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-47, AC-SEC-PLT-55</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-21-02</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-33</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-21-03</td><td>A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-24</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-21</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-21-04</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.2, FR-013.1</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1, FR-012.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.3, FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.1, FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-22-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.2, AC-SEC-PLT-11</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-22-01</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-41, AC-SEC-PLT-43</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-22-02</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-56</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-22</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-22-03</td><td>A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.1, FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-09</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-23-10</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-30</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-23-01</td><td>A05</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-42</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-23-02</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.2, AC-SEC-PLT-10</td><td>FRD v0.8</td><td>V09 Customer</td><td>CUS-23</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-23-03</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.1</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.1, FR-013.2</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.1, FR-012.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-012.2, FR-012.4</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-013.3</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-CUS-02-X-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-01</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-02-X-01</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-02</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-02-X-02</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-13</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-02-X-03</td><td>A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-21</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-02-X-04</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-07, AC-SEC-PLT-11</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-02-X-05</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-55</td><td>FRD v0.8</td><td>V09 Customer</td><td>-</td><td>EPIC-CUS-02</td><td>HLD v3</td><td>AC-SEC-CUS-02-X-06</td><td>A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<h4 id='22'>Appendix B - Open Points</h4>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Gap or conflict</th><th>Suggested decision</th></tr>
+<tr><td>P-1</td><td>FR-012.1 says the notice follows no touch or voice. The mock-up closes the notice and returns to the home screen on I&#x27;m still here (CUS-21 note), but the real app should stay on the screen the customer was on.</td><td><span class="blue">I&#x27;m still here returns to the screen the customer was on.{/blue}</span></td></tr>
+<tr><td>P-2</td><td>FR-012.3 says the same idle time applies on the phone unless the tenant sets another, but the plain words of FR-012 say phones wait longer. HLD v3 and the baseline give one customer value (90 plus 20 seconds).</td><td><span class="blue">Same default on both; the tenant may set a longer phone time as a separate setting.{/blue}</span></td></tr>
+<tr><td>P-3</td><td>CUS-22 greets the customer by name (&quot;Thank you, Amit&quot;) while FR-012.2 and the screen&#x27;s own line say personal details are cleared.</td><td><span class="blue">Show a message with no name on the Session ended screen.{/blue}</span></td></tr>
+<tr><td>P-4</td><td>The kiosk return wait is 10 seconds in the mock-up (K-D26) but is not in the FRD and is not a tenant setting.</td><td><span class="blue">Add it as a tenant setting with default 10 seconds.{/blue}</span></td></tr>
+<tr><td>P-5</td><td>CUS-20 notes that seeing or withdrawing consent in the menu is not decided; the contract has API-AUTH-07 (withdraw consent) and API-AUTH-08 (consent notice) but no menu item.</td><td>Decide whether to add a Profile and consent item in a later release; leave out of this epic until then.</td></tr>
+<tr><td>P-6</td><td>FR-013.3 ties retention of progress to the tenant&#x27;s rule (Q-009), which has no answer yet.</td><td>Customer to answer Q-009; until then no automatic removal is built.</td></tr>
+<tr><td>P-7</td><td>FR-013 says the later saved result wins when two screens are used at once. This can lower a stage state (for example a skipped tip after a done one).</td><td><span class="blue">Later save wins for tip state, but a completed lesson or passed attempt never goes back.{/blue}</span></td></tr>
+<tr><td>P-8</td><td>CUS-23 says offline answers are kept and sent later, but FR-012.2 says all personal details are cleared from the device on sign-out. Unsent answers may exist at exit.</td><td><span class="blue">On exit with unsent answers, try to send first; if still offline, keep only the answers (no name or number) in an encrypted queue linked to the Customer ID.{/blue}</span></td></tr>
+<tr><td>P-9</td><td>CUS-21 flow lists the Ask button as staying in view, but the brief hides it on consent, code, error and window screens, and a dimmed modal should not carry it.</td><td><span class="blue">Hide the Ask button while the notice shows.{/blue}</span></td></tr>
+<tr><td>P-10</td><td>FR-012.1 counts touch and voice only. It is not said whether watching a video, a running quiz timer or a live assistant answer counts as use.</td><td><span class="blue">Video playback and an open quiz question count as use; the rest as not.{/blue}</span></td></tr>
+<tr><td>P-11</td><td>The screen reader announcement of the notice is not drawn on CUS-21.</td><td><span class="blue">Announce the notice and the remaining time at 10 seconds and at 5 seconds.{/blue}</span></td></tr>
+<tr><td>P-12</td><td>CUS-23 shows all cards together; the real app shows one card on the screen where it happens. The slow-network threshold (when the card appears) is not stated.</td><td><span class="blue">Show the slow card after 5 seconds without a reply.{/blue}</span></td></tr>
+</table></div>
+</div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script></body></html>

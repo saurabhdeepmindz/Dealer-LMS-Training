@@ -1,0 +1,1546 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-CNT-04-answer-videos-v0.1",
+  "title": "User Stories · EPIC-CNT-04 Answer videos (interface epic)",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Content Owner · Administration, API phase 1 and screens phase 2 · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-CNT-04",
+  "module": "CNT Content (administration)",
+  "revision": "v0.1 - 28 Dec 2026 - first draft",
+  "phases": "Backend stories carry phase 1 (the APIs are built and tested first); Frontend stories carry phase 2 (the screens follow after the customer journey is tested)."
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 1,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "26 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. The epic holds 9 stories for 1 screen; the chat-side interface and the file preparation carry most of the effort."
+ },
+ "contract_note": "Paths follow docs/openapi/admin.v1.json (base path /api/admin/v1, group Content). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the role come from the signed staff session. The admin contract is a draft: shapes are suggestions ({blue}) until the owner confirms them. The conversation chat (avatar window: fade, play button, subtitles, replay, sound) is a separate code base and is not built here; this epic writes only what the platform stores, exposes and receives. Used here, owned by other epics: API-FIL-01 to API-FIL-03 (US-CNT01-005); API-CNT-18 to API-CNT-20 for approved answers and topics (EPIC-CNT-03); the customer operation API-AST-05 (answer video address) is owned by EPIC-CUS-04.",
+ "screens": {
+  "CNT-48": {
+   "name": "Answer videos",
+   "image": "images/cnt-48-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-48-answer-videos.html#main"
+  },
+  "CNT-48-empty": {
+   "name": "Answer videos, no videos yet",
+   "image": "images/cnt-48-no-videos-yet.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-48-answer-videos.html#no-videos-yet"
+  },
+  "CNT-48-progress": {
+   "name": "Answer videos, upload in progress",
+   "image": "images/cnt-48-upload-in-progress.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-48-answer-videos.html#upload-in-progress"
+  },
+  "CNT-48-refused": {
+   "name": "Answer videos, file refused",
+   "image": "images/cnt-48-file-refused.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-48-answer-videos.html#file-refused"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-CNT-25",
+   "method": "GET",
+   "path": "/api/admin/v1/content/videos",
+   "purpose": "Answer videos (listAnswerVideos)",
+   "owner": "US-CNT04-001",
+   "request": [
+    [
+     "limit (query)",
+     "integer 1 to 100",
+     "no",
+     "Page size; {blue}default 20 (50 on the question list), maximum 100"
+    ],
+    [
+     "cursor (query)",
+     "string",
+     "no",
+     "From the previous page"
+    ],
+    [
+     "search (query)",
+     "string up to 100",
+     "no",
+     "Plain text; quotes and script are treated as text"
+    ],
+    [
+     "category (query)",
+     "faq | awareness | education | assessment",
+     "no",
+     "Frequently asked questions, awareness, education, assessment"
+    ],
+    [
+     "topic (query)",
+     "string from the tenant's list",
+     "no",
+     "The topic of the linked answer"
+    ],
+    [
+     "language (query)",
+     "en | hi",
+     "no",
+     "One language"
+    ],
+    [
+     "status (query)",
+     "draft | inReview | published | retired",
+     "no",
+     "One state"
+    ],
+    [
+     "linked (query)",
+     "none",
+     "no",
+     "Only videos with no linked answer"
+    ],
+    [
+     "sort (query)",
+     "title | category | language | length | status | updatedAt",
+     "no",
+     "Only names on the allow-list"
+    ]
+   ],
+   "response": "200 `{data:{cards:{videos, published, shownFirst, faqNotLinked}, videos:[{videoId, title, answerId, answerCode, category, topic, language, lengthSeconds, status}], shownFirst:[{position, videoId, question}]}, meta:{nextCursor}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "Sorted, filtered and paged so that hundreds of videos work (about 800 files in the first plan)."
+  },
+  {
+   "id": "API-CNT-26",
+   "method": "POST",
+   "path": "/api/admin/v1/content/videos",
+   "purpose": "Register an uploaded video (registerAnswerVideo)",
+   "owner": "US-CNT04-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "fileId",
+     "string",
+     "yes",
+     "A finished upload of purpose answerVideo (API-FIL-02, owner US-CNT01-005)"
+    ],
+    [
+     "title",
+     "string 2 to 120",
+     "yes",
+     "Plain text"
+    ],
+    [
+     "category",
+     "faq | awareness | education | assessment",
+     "yes",
+     "One of the four"
+    ],
+    [
+     "language",
+     "en | hi",
+     "yes",
+     "A language the tenant offers"
+    ],
+    [
+     "answerId",
+     "string",
+     "when category is faq",
+     "An approved answer of the same tenant (EPIC-CNT-03); one video for each answer and language"
+    ],
+    [
+     "lessonId",
+     "string",
+     "no",
+     "{blue}A lesson that uses the same stored video (a link, not a copy)"
+    ]
+   ],
+   "response": "201 `{data:{video}}` saved as draft with the length the platform read from the file",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Length 36 to 60 seconds (C-D9, to confirm; open point P-1); refused or warned outside it."
+  },
+  {
+   "id": "API-CNT-27",
+   "method": "PATCH",
+   "path": "/api/admin/v1/content/videos/{videoId}",
+   "purpose": "Edit a video record (updateAnswerVideo)",
+   "owner": "US-CNT04-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "videoId (path)",
+     "string",
+     "yes",
+     "A video of the tenant"
+    ],
+    [
+     "baseVersion",
+     "integer",
+     "yes",
+     "{blue}The version the page opened"
+    ],
+    [
+     "title / answerId / language",
+     "as API-CNT-26",
+     "no",
+     "Only what changes"
+    ],
+    [
+     "status",
+     "draft | inReview | published | retired",
+     "no",
+     "{blue}Publish needs a linked approved answer; who reviews and who publishes is not agreed (open point P-2)"
+    ]
+   ],
+   "response": "200 `{data:{video}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "422 with the message 'Link before publishing' when no approved answer is linked."
+  },
+  {
+   "id": "API-CNT-28",
+   "method": "DELETE",
+   "path": "/api/admin/v1/content/videos/{videoId}",
+   "purpose": "Remove a video (deleteAnswerVideo)",
+   "owner": "US-CNT04-003",
+   "request": [
+    [
+     "videoId (path)",
+     "string",
+     "yes",
+     "A video of the tenant"
+    ]
+   ],
+   "response": "204 no content; the video is no longer given to the chat and the answer falls back to text read aloud",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-CNT-29",
+   "method": "PUT",
+   "path": "/api/admin/v1/content/videos/shown-first",
+   "purpose": "Order of the first suggested questions (setVideosShownFirst)",
+   "owner": "US-CNT04-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "videoIds",
+     "array of up to 8 video ids, in the order shown",
+     "yes",
+     "{blue}One list for all languages (open point P-4); only published videos linked to an approved answer"
+    ]
+   ],
+   "response": "200 `{data:{shownFirst:[{position, videoId, question}]}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "A ninth item is refused with 422 and a message."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-CNT04-001",
+   "name": "Platform lists the answer videos with counts and filters (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.12",
+    "FR-055.2",
+    "FR-055.7"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want every answer video of my tenant with its answer, category, topic, language, length and status, searchable and sortable, so that I see which questions still have no video.",
+   "actor": "Content Owner",
+   "trigger": "The answer videos page loads or the filters change.",
+   "flow": [
+    "API-CNT-25 checks the page size, the sort and the filter names against the allow-list.",
+    "It returns the cards (Videos, Published, Shown first, FAQ videos not linked), the videos of the tenant with title, linked answer, category, topic, language, length and status, and the shown-first list in order.",
+    "A category, topic, language, status, 'No linked answer' or a search word narrows the list; the list is sorted and paged so that hundreds of videos work.",
+    "A published video that is not in the shown-first list stays available under More questions, grouped by the topic of its answer."
+   ],
+   "alt": [
+    "A user of another tenant gets nothing; a role that may not see videos is refused.",
+    "A title or search text with markup or script is returned as plain text.",
+    "A sort or filter name that is not on the list is refused; a page above the maximum or over the rate limit is limited."
+   ],
+   "states": "List: requested → page returned | empty page.",
+   "entities": [
+    "answer_video — read — title, answer, category, language, length, state",
+    "approved_answer — read — code, topic"
+   ],
+   "rules": [
+    "Capacity is about 800 files (400 answers, two languages) in the first plan.",
+    "{blue}The Tenant Administrator may view the list; the Content Owner edits (open point P-9)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Rate limiter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the page size and request limit of this story",
+    "Filter allow-list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the names of this story",
+    "Approved answers and topics [INTERNAL-CONFIRMED] — US-CNT03-001"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-001-01",
+     "AC-CNT04-48-01",
+     "Given a Content Owner, when the page loads (API-CNT-25), then the cards show Videos, Published, Shown first and FAQ videos not linked, and the table lists each video of the tenant with title, linked answer, category, topic, language, length and status."
+    ],
+    [
+     "AC-US-CNT04-001-02",
+     "AC-CNT04-48-02",
+     "Given the video table, when a category (Frequently asked questions, Awareness, Education, Assessment), a topic, a language, a status or 'No linked answer' is chosen, or a search word is typed, then only matching videos are returned; the list can be sorted and paged so that hundreds of videos work."
+    ],
+    [
+     "AC-US-CNT04-001-03",
+     "AC-CNT04-48-17",
+     "Given a published video that is not in the shown-first list, when a customer opens More questions, then its question stays available there grouped by its topic (EPIC-CNT-03)."
+    ],
+    [
+     "AC-US-CNT04-001-04",
+     "AC-SEC-CNT04-48-01",
+     "Given a user of tenant A, when they list, preview or change a video of tenant B by ID, then nothing is returned or changed."
+    ],
+    [
+     "AC-US-CNT04-001-05",
+     "AC-SEC-CNT04-48-05",
+     "Given a title or search text with markup or script, when it is saved and shown in the table, then it is shown as plain text."
+    ],
+    [
+     "AC-US-CNT04-001-06",
+     "AC-SEC-CNT04-48-06",
+     "Given a sort or filter name that is not on the allowed list, when it is sent, then it is refused."
+    ],
+    [
+     "AC-US-CNT04-001-07",
+     "AC-SEC-CNT04-48-10",
+     "Given a request beyond the stated file size, page size or rate, when it is sent, then it is refused or limited with the standard error."
+    ]
+   ],
+   "cls": "AnswerVideoService (backend libs/answer-videos)",
+   "owasp": {
+    "AC-SEC-CNT04-48-01": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-48-05": [
+     "A03"
+    ],
+    "AC-SEC-CNT04-48-06": [
+     "A03"
+    ],
+    "AC-SEC-CNT04-48-10": [
+     "A04"
+    ]
+   },
+   "owns": [
+    "API-CNT-25"
+   ],
+   "vals": [
+    [
+     "filters",
+     "names on the allow-list",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "limit",
+     "1 to 100",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "errors": [
+    [
+     "FilterNotAllowedException",
+     "Unknown sort or filter name",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant; validate filters.",
+    "Count the cards for the tenant.",
+    "Query the videos with bound values and the tenant condition.",
+    "Read the shown-first list.",
+    "Return the answer."
+   ]
+  },
+  {
+   "id": "US-CNT04-002",
+   "name": "Platform registers an uploaded video and links it to an answer (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-045.11",
+    "FR-045.12",
+    "FR-055.1",
+    "FR-055.2",
+    "FR-055.7"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want a finished upload registered as a draft video linked to an approved answer, so that the avatar can use it once it is published.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner saves an uploaded video with its title, category, language and answer.",
+   "flow": [
+    "The file arrives through API-FIL-01 and API-FIL-02 (US-CNT01-005); API-CNT-26 then needs a title, a category, a language the tenant offers and, for the category Frequently asked questions, an approved answer of the same tenant.",
+    "The video is saved as Draft with the length the platform read from the file; a length outside 36 to 60 seconds is refused or warned.",
+    "The platform keeps at most one video for each answer and language; a second upload for the same answer and language is refused with a message.",
+    "One stored video can be used by a lesson or the quiz through a link, not a copy; the video record and the file record are written in one all-or-nothing step."
+   ],
+   "alt": [
+    "A role that is not the Content Owner (or the Platform Administrator for support) is refused and logged.",
+    "A video or answer of another tenant is never read or linked.",
+    "A registration where the file record is saved but the video record fails is undone.",
+    "{blue}A repeat upload of the same file makes one video record only (open point P-5)."
+   ],
+   "states": "Video: registered Draft.",
+   "entities": [
+    "answer_video — write — tenant id, title, category, language, length, state, answer id",
+    "file — read — the uploaded file",
+    "audit_log — write"
+   ],
+   "rules": [
+    "Videos are recorded outside the platform; the platform makes, converts or lip-syncs none.",
+    "{blue}Length 36 to 60 seconds, .mp4 only, up to 50 MB and a small rendition for delivery (open point P-1); the HF page says up to 200 MB.",
+    "{blue}Subtitles come from the approved answer text of the language (open point P-3)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "All-or-nothing write (EPIC-PLT-01) [INTERNAL-CONFIRMED]",
+    "File operations [INTERNAL-CONFIRMED] — US-CNT01-005",
+    "Approved answers [INTERNAL-CONFIRMED] — US-CNT03-002"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-002-01",
+     "AC-CNT04-48-05",
+     "Given a finished upload (API-FIL-02 (US-CNT01-005)), when the video is registered (API-CNT-26), then it needs a title, a category, a language that the tenant offers and, for the category Frequently asked questions, a linked approved answer of the same tenant; it is saved as Draft with the length that the platform read from the file."
+    ],
+    [
+     "AC-US-CNT04-002-02",
+     "AC-CNT04-48-06",
+     "Given the language field, when the tenant offers English and Hindi, then a video can have one language each, and the platform keeps at most one video for each answer and language."
+    ],
+    [
+     "{blue}AC-US-CNT04-002-03",
+     "AC-CNT04-48-07",
+     "{blue}Given a video length outside 36 to 60 seconds (C-D9), when it is registered, then the API refuses it or warns; the limit is to be confirmed (P-1)."
+    ],
+    [
+     "AC-US-CNT04-002-04",
+     "AC-CNT04-X-02",
+     "Given the platform holds videos in the categories frequently asked questions, awareness, education and assessment, when a lesson or the quiz uses a video, then it uses a link to the same stored video and not a copy; one video can be used in more than one place."
+    ],
+    [
+     "AC-US-CNT04-002-05",
+     "AC-SEC-CNT04-48-01",
+     "Given a user of tenant A, when they list, preview or change a video of tenant B by ID, then nothing is returned or changed."
+    ],
+    [
+     "AC-US-CNT04-002-06",
+     "AC-SEC-CNT04-48-02",
+     "Given a role that is not Content Owner (and not Platform Administrator for support), when it calls API-CNT-26 to API-CNT-29, then the call is refused and logged even if the button is hidden."
+    ],
+    [
+     "AC-US-CNT04-002-07",
+     "AC-SEC-CNT04-48-05",
+     "Given a title or search text with markup or script, when it is saved and shown in the table, then it is shown as plain text."
+    ],
+    [
+     "AC-US-CNT04-002-08",
+     "AC-SEC-CNT04-48-09",
+     "Given a registration where the file record is saved but the video record fails, when the call fails, then the earlier write is undone."
+    ],
+    [
+     "AC-US-CNT04-002-09",
+     "AC-SEC-CNT04-48-11",
+     "Given an upload, publish, retire or shown-first change, when it is done, then the audit log records who, what, when and the old and new state."
+    ]
+   ],
+   "cls": "AnswerVideoService (backend libs/answer-videos)",
+   "owasp": {
+    "AC-SEC-CNT04-48-01": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-48-02": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-48-05": [
+     "A03"
+    ],
+    "AC-SEC-CNT04-48-09": [
+     "A04"
+    ],
+    "AC-SEC-CNT04-48-11": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-CNT-26"
+   ],
+   "vals": [
+    [
+     "title",
+     "2 to 120, plain text",
+     "422 names the field"
+    ],
+    [
+     "language",
+     "a language the tenant offers",
+     "422 names the field"
+    ],
+    [
+     "answerId",
+     "an approved answer of the tenant when category is faq",
+     "422 names the field"
+    ]
+   ],
+   "errors": [
+    [
+     "VideoExistsException",
+     "A video exists for this answer and language",
+     "409 CONFLICT, message"
+    ],
+    [
+     "LengthOutOfRangeException",
+     "Length outside 36 to 60 seconds",
+     "422 or warning"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant; validate the fields.",
+    "Read the finished file and its length.",
+    "Check one video for each answer and language.",
+    "In one transaction write the video record and the audit entry.",
+    "Return the draft video."
+   ]
+  },
+  {
+   "id": "US-CNT04-003",
+   "name": "Platform edits, publishes, retires and removes a video (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.12",
+    "FR-055.1",
+    "FR-055.2",
+    "FR-055.8"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s4",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want a video published only when it is linked to an approved answer, and retired or removed at once, so that the avatar never uses an unlinked or withdrawn video.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner publishes, retires, edits or removes a video.",
+   "flow": [
+    "API-CNT-27 publishes a Draft or In review video only if it is linked to an approved answer; otherwise it is refused with the message Link before publishing.",
+    "A retired or removed video is no longer given to the chat and the answer falls back to the text read aloud.",
+    "API-CNT-28 removes the video record; API-CNT-27 can also change the linked answer, the title and the language.",
+    "Every step is written to the audit log with the old and new state."
+   ],
+   "alt": [
+    "A change that is not allowed (for example Retired to Published without review) is refused and the state stays.",
+    "A repeated publish or retire has no second effect.",
+    "A role without the content right is refused and logged."
+   ],
+   "states": "Video: Draft → In review → Published → Retired; removed.",
+   "entities": [
+    "answer_video — read and write — state, answer id",
+    "audit_log — write"
+   ],
+   "rules": [
+    "{blue}Who reviews and who publishes a video is not agreed; the review step is not drawn (open point P-2).",
+    "The HF page offers Publish on Draft and In review videos and Retire on Published videos."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Status-change guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the steps of this story",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for publish and retire",
+    "Review step for videos [INTERNAL-TBD-Future TBD-CNT04-03] — not drawn and not agreed"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-003-01",
+     "AC-CNT04-48-08",
+     "Given a video in the state Draft or In review, when the Content Owner publishes it (API-CNT-27), then it is published only if it is linked to an approved answer; otherwise the call is refused with the message 'Link before publishing'."
+    ],
+    [
+     "AC-US-CNT04-003-02",
+     "AC-CNT04-48-09",
+     "Given Retire or delete on a published video (API-CNT-27, API-CNT-28), when it is done, then the video is no longer given to the chat and the answer falls back to text read aloud."
+    ],
+    [
+     "AC-US-CNT04-003-03",
+     "AC-SEC-CNT04-48-01",
+     "Given a user of tenant A, when they list, preview or change a video of tenant B by ID, then nothing is returned or changed."
+    ],
+    [
+     "AC-US-CNT04-003-04",
+     "AC-SEC-CNT04-48-02",
+     "Given a role that is not Content Owner (and not Platform Administrator for support), when it calls API-CNT-26 to API-CNT-29, then the call is refused and logged even if the button is hidden."
+    ],
+    [
+     "AC-US-CNT04-003-05",
+     "AC-SEC-CNT04-48-07",
+     "Given a video state, when a change that is not allowed is asked (for example Retired to Published without review), then it is refused and the state stays."
+    ],
+    [
+     "AC-US-CNT04-003-06",
+     "AC-SEC-CNT04-48-08",
+     "Given a publish or retire sent twice, when the second arrives, then it has no second effect."
+    ],
+    [
+     "AC-US-CNT04-003-07",
+     "AC-SEC-CNT04-48-11",
+     "Given an upload, publish, retire or shown-first change, when it is done, then the audit log records who, what, when and the old and new state."
+    ]
+   ],
+   "cls": "AnswerVideoService (backend libs/answer-videos)",
+   "owasp": {
+    "AC-SEC-CNT04-48-01": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-48-02": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-48-07": [
+     "A04"
+    ],
+    "AC-SEC-CNT04-48-08": [
+     "A04"
+    ],
+    "AC-SEC-CNT04-48-11": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-CNT-27",
+    "API-CNT-28"
+   ],
+   "tbd": [
+    "TBD-CNT04-03"
+   ],
+   "vals": [
+    [
+     "status step",
+     "allowed steps only",
+     "409 CONFLICT, state stays"
+    ],
+    [
+     "answerId",
+     "an approved answer of the tenant",
+     "422 'Link before publishing' for publish"
+    ]
+   ],
+   "errors": [
+    [
+     "LinkBeforePublishingException",
+     "Publish without a linked answer",
+     "422 with the message Link before publishing"
+    ],
+    [
+     "StepNotAllowedException",
+     "State does not allow the step",
+     "409 CONFLICT"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant; read the video.",
+    "Check the step and the link.",
+    "Change the state and write the audit entry in one transaction.",
+    "Return the video or 204."
+   ]
+  },
+  {
+   "id": "US-CNT04-004",
+   "name": "Platform keeps the questions shown first in the avatar window (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-055.2"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s4",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want to set up to 8 published questions as the buttons shown first, so that the avatar window opens with the most useful questions and the rest stay under More questions.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner sets or reorders the shown-first list.",
+   "flow": [
+    "API-CNT-29 accepts an ordered list of videos; only published videos linked to an approved answer are accepted.",
+    "At most 8 are allowed; a ninth is refused with a message.",
+    "The order is saved and the change is written to the audit log."
+   ],
+   "alt": [
+    "A role without the content right is refused and logged.",
+    "A repeat of the same list has no second effect."
+   ],
+   "states": "List: saved (replaced as a whole).",
+   "entities": [
+    "shown_first — read and write — tenant id, video id, position",
+    "audit_log — write"
+   ],
+   "rules": [
+    "{blue}One list for all languages, up to 8; the order is the order shown (open point P-4).",
+    "Every other published question stays under More questions, grouped by topic."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-004-01",
+     "AC-CNT04-48-16",
+     "Given the Shown first list, when the Content Owner sets the order (API-CNT-29), then only published videos linked to an approved answer are accepted, the order is saved, and at most 8 are allowed; a ninth is refused with a message."
+    ],
+    [
+     "AC-US-CNT04-004-02",
+     "AC-SEC-CNT04-48-02",
+     "Given a role that is not Content Owner (and not Platform Administrator for support), when it calls API-CNT-26 to API-CNT-29, then the call is refused and logged even if the button is hidden."
+    ],
+    [
+     "AC-US-CNT04-004-03",
+     "AC-SEC-CNT04-48-11",
+     "Given an upload, publish, retire or shown-first change, when it is done, then the audit log records who, what, when and the old and new state."
+    ]
+   ],
+   "cls": "ShownFirstService (backend libs/answer-videos)",
+   "owasp": {
+    "AC-SEC-CNT04-48-02": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-48-11": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-CNT-29"
+   ],
+   "vals": [
+    [
+     "videoIds",
+     "up to 8, published and linked",
+     "422 names the item"
+    ]
+   ],
+   "errors": [
+    [
+     "TooManyShownFirstException",
+     "A ninth item",
+     "422 with a message"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant.",
+    "Check each video is published and linked.",
+    "Check the count is 8 or less.",
+    "Replace the list and write the audit entry in one transaction."
+   ]
+  },
+  {
+   "id": "US-CNT04-005",
+   "name": "Platform checks many video files before anything is saved (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-045.11",
+    "FR-055.2",
+    "FR-055.10"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want every file of a bulk upload checked and a report of what is ready, what is linked later and what is refused, so that nothing bad is saved.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner chooses many files at once.",
+   "flow": [
+    "Each file is checked for type, size, matching answer and language before anything is saved.",
+    "A file named for an answer and language (for example helmet-which-to-buy_en.mp4) that matches an approved answer is reported as Matched to answer A-04, English with its length; with no matching answer it is loaded as an unlinked draft that the avatar cannot use until it is linked.",
+    "A file that is not .mp4 or is over the size limit is refused with the reason and nothing is saved for it.",
+    "Only the ready and link-later files are saved as drafts; refused files are not.",
+    "A cancelled upload or a failed connection makes no record for an unfinished file; finished files keep their drafts."
+   ],
+   "alt": [
+    "A harmful or damaged file is refused without stopping the others.",
+    "Many files sent quickly are limited with the standard error.",
+    "No fixed limit on the number of files applies to a tenant."
+   ],
+   "states": "Batch: chosen → checked (report) → saved as drafts (accepted) | refused files dropped.",
+   "entities": [
+    "answer_video — write — drafts for the accepted files",
+    "file — read and write — each file",
+    "audit_log — write"
+   ],
+   "rules": [
+    "{blue}The file name rule (answer and _en or _hi) is a screen rule and is kept (open point P-8).",
+    "{blue}.mp4 only; size limit 200 MB on the HF page, 50 MB in the suggestion of open point P-1.",
+    "Documents (PDF, spreadsheet) in the same panel are listed as handled by EPIC-CNT-02 in this epic, while EPIC-CNT-01 criterion AC-CNT01-X-10 treats them as part of the bulk upload (to confirm)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; type is read from the content, not from the name",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Rate limiter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the page size and request limit of this story",
+    "File operations [INTERNAL-CONFIRMED] — US-CNT01-005 (API-FIL-01, API-FIL-02)",
+    "Check operation for video files [INTERNAL-TBD-Future TBD-CNT04-01] — API-CNT-30 (US-CNT02-004) to API-CNT-32 (US-CNT02-005) are described for the question bank spreadsheet only (open point P-7)"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-005-01",
+     "AC-CNT04-48-10",
+     "Given the Upload many files panel, when files are chosen, then every file is checked for type, size, matching answer and language before anything is saved, and the report says how many are ready, how many will be linked later and how many were refused."
+    ],
+    [
+     "AC-US-CNT04-005-02",
+     "AC-CNT04-48-11",
+     "Given a file named for an answer and language (for example helmet-which-to-buy_en.mp4), when it matches an approved answer, then the report shows 'Matched to answer A-04, English' with the length; when no answer has that name, the report shows that it is loaded as an unlinked draft that the avatar cannot use until it is linked."
+    ],
+    [
+     "{blue}AC-US-CNT04-005-03",
+     "AC-CNT04-48-12",
+     "{blue}Given a file with a type that is not .mp4 (for example .mov), or larger than 200 MB, when it is checked, then it is refused with the reason ('File type .mov is not accepted. Use .mp4', 'The file is larger than 200 MB') and nothing is saved for it."
+    ],
+    [
+     "AC-US-CNT04-005-04",
+     "AC-CNT04-48-13",
+     "Given the refused files in the report, when the Content Owner continues, then only the ready and the link-later files are saved as drafts; the refused files are not."
+    ],
+    [
+     "AC-US-CNT04-005-05",
+     "AC-CNT04-48-15",
+     "Given an upload is cancelled or the connection fails, when the file did not arrive complete, then no video record is made for it; files that finished keep their drafts."
+    ],
+    [
+     "AC-US-CNT04-005-06",
+     "AC-SEC-CNT04-48-03",
+     "Given a file whose content is not a video of the accepted type (by content, not by name), too large, with an unsafe name or damaged, when it is uploaded (API-FIL-01 (US-CNT01-005), API-FIL-02 (US-CNT01-005)), then it is refused."
+    ],
+    [
+     "AC-US-CNT04-005-07",
+     "AC-SEC-CNT04-48-10",
+     "Given a request beyond the stated file size, page size or rate, when it is sent, then it is refused or limited with the standard error."
+    ]
+   ],
+   "cls": "VideoUploadCheck (backend libs/files)",
+   "owasp": {
+    "AC-SEC-CNT04-48-03": [
+     "A03"
+    ],
+    "AC-SEC-CNT04-48-10": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CNT04-01"
+   ],
+   "vals": [
+    [
+     "type",
+     ".mp4 by content",
+     "refused with the reason"
+    ],
+    [
+     "size",
+     "within the limit",
+     "refused with the reason"
+    ],
+    [
+     "name",
+     "answer and language, plain characters",
+     "loaded unlinked or refused"
+    ]
+   ],
+   "errors": [
+    [
+     "FileRefusedException",
+     "Type, size, name or damage",
+     "Reason in the report; nothing saved for the file"
+    ]
+   ],
+   "algo": [
+    "Take each file through the file operations.",
+    "Read each by content; check type, size, name.",
+    "Match the name to an approved answer and language.",
+    "Build the report: ready, link later, refused.",
+    "On confirmation save the accepted files as drafts."
+   ]
+  },
+  {
+   "id": "US-CNT04-006",
+   "name": "Platform prepares each uploaded video for a weak network (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-055.10"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s5",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want an uploaded video read and a small version made in the background, so that customers on a weak network get a video that starts quickly.",
+   "actor": "Content Owner",
+   "trigger": "An upload is complete.",
+   "flow": [
+    "After the upload is complete the background step reads the length and the format of the video.",
+    "It makes a small version for weak networks and stores both in cloud storage.",
+    "Delivery is through the content delivery network, so that more videos and customers need no change to the platform.",
+    "A stored file is checked by its checksum when read and a changed file is refused."
+   ],
+   "alt": [
+    "The background step fails: the video stays Draft with a note and the Content Owner is told on the page.",
+    "{blue}A video that cannot be read is refused at registration."
+   ],
+   "states": "Preparation: waiting → done | failed.",
+   "entities": [
+    "answer_video — write — length, format, small rendition id",
+    "file — read and write — checksum"
+   ],
+   "rules": [
+    "{blue}The small rendition is about 1 MB; the HLD plans files of 3 to 6 MB (open point P-1)."
+   ],
+   "integ": [
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; type is read from the content, not from the name",
+    "Outbox and worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it",
+    "Cloud storage and content delivery network [EXTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-CNT04-006-01",
+     "AC-CNT04-X-10",
+     "{blue}Given a video is uploaded, when the upload is complete, then the background step reads its length and format and makes a small rendition for weak networks; delivery is through the delivery network from cloud storage so that more videos and customers need no platform change."
+    ],
+    [
+     "AC-US-CNT04-006-02",
+     "AC-SEC-CNT04-48-04",
+     "Given a stored video, when it is read for delivery, then its stored checksum is checked and a changed file is refused."
+    ]
+   ],
+   "cls": "VideoPreparationWorker (backend worker background-worker)",
+   "owasp": {
+    "AC-SEC-CNT04-48-04": [
+     "A08"
+    ]
+   },
+   "platform": true,
+   "vals": [
+    [
+     "file",
+     "readable video",
+     "video stays Draft with a note"
+    ]
+   ],
+   "errors": [
+    [
+     "VideoUnreadableException",
+     "Length or format cannot be read",
+     "Draft with a note"
+    ]
+   ],
+   "algo": [
+    "Take the finished upload from the queue.",
+    "Read length and format.",
+    "Make the small rendition.",
+    "Store the checksums and the ids.",
+    "Mark the video ready."
+   ]
+  },
+  {
+   "id": "US-CNT04-007",
+   "name": "Platform gives the chat the answer text and a safe video address (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-055.1",
+    "FR-055.3",
+    "FR-055.4",
+    "FR-055.5",
+    "FR-055.6",
+    "FR-055.7",
+    "FR-055.8",
+    "FR-045.12"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s5",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Customer, I want the answer to my question with its recorded video, or the text read aloud when there is no video, so that I always get an answer I can read or hear.",
+   "actor": "Customer",
+   "trigger": "The chat asks the platform for the answer to a matched question in the customer's language.",
+   "flow": [
+    "The platform checks the signature and the session of the call.",
+    "It returns the answer text in the customer's language and, if a published video exists for that language, the video id, the length and a short-lived address of the complete file and of the small version.",
+    "If there is no video for the language, or the file is missing or cannot be signed, it returns the text, no video id and the flag read aloud (with the code video not available when the file is the problem).",
+    "The answer text is always included so that the chat can show a play button when sound is blocked.",
+    "It writes the answer to the answer log with the version used; no video is made, converted or lip-synced while the customer waits.",
+    "A video with no linked approved answer is never given; a video of another tenant is never given."
+   ],
+   "alt": [
+    "An address that expired is refused and the chat asks again.",
+    "An error in the permission or address check returns no address.",
+    "An old or repeated call is refused."
+   ],
+   "states": "Lookup: asked → video | text only (read aloud).",
+   "entities": [
+    "approved_answer, answer_video — read",
+    "answer_log — write — answer, version, language"
+   ],
+   "rules": [
+    "The chat plays, fades, shows subtitles, replays and handles sound; the platform supplies only the data (FR-055.3 to FR-055.6).",
+    "{blue}The interface fields are not in the contract; they are agreed with the chat team and added to the customer contract (open point P-6). The customer operation API-AST-05 (US-CUS04-005) (video address) is owned by EPIC-CUS-04."
+   ],
+   "integ": [
+    "Customer session [INTERNAL-CONFIRMED]",
+    "Signed-call check (EPIC-PLT-01, AC-SEC-PLT-54) [INTERNAL-CONFIRMED] — uses it",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Cloud storage and content delivery network [EXTERNAL-CONFIRMED]",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-CNT04-02] — platform-side interface only"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-007-01",
+     "AC-CNT04-X-01",
+     "Given a customer question that matches an approved answer, when the chat adapter asks the platform, then the platform returns the answer text, the video id and the address of the video in the customer's language if a published video exists; no video is made, converted or lip-synced while the customer waits."
+    ],
+    [
+     "AC-US-CNT04-007-02",
+     "AC-CNT04-X-03",
+     "Given the chat asks for a video, when the platform answers, then the address points to the complete file, with its length and the address of a small rendition, so the chat can load the whole video before showing it (the fade in the same frame is done by the chat)."
+    ],
+    [
+     "AC-US-CNT04-007-03",
+     "AC-CNT04-X-04",
+     "Given the chat needs to start the video, when the platform answers, then the answer text is always included, so that the chat can show a play button when the phone or browser blocks sound (the play button is done by the chat)."
+    ],
+    [
+     "AC-US-CNT04-007-04",
+     "AC-CNT04-X-05",
+     "Given subtitles are always on, replay and sound are customer controls and the answer text is kept in the transcript, when the platform answers, then it gives the answer text in the customer's language and writes the answer to the answer log with the version used (the controls are done by the chat)."
+    ],
+    [
+     "AC-US-CNT04-007-05",
+     "AC-CNT04-X-06",
+     "Given a video ends, when the chat returns to the idle animation, then no call to the platform is needed to keep the window open; the platform only gets the next question (behaviour of the chat, out of scope here)."
+    ],
+    [
+     "AC-US-CNT04-007-06",
+     "AC-CNT04-X-07",
+     "Given the customer's language has no video for the answer, when the chat asks, then the platform returns the answer text in that language, no video id and the flag 'read aloud' so the avatar speaks it and shows it in the transcript."
+    ],
+    [
+     "AC-US-CNT04-007-07",
+     "AC-CNT04-X-08",
+     "Given a video record exists but the file is missing or cannot be loaded, when the chat reports it or the platform cannot sign the address, then the answer is returned as text with the flag 'read aloud' and the code 'video not available', so the chat can show a short message (FR-056)."
+    ],
+    [
+     "AC-US-CNT04-007-08",
+     "AC-SEC-CNT04-X-01",
+     "Given the address of a video, when it is created for the chat, then it works only for that tenant's video, expires after a short time and is not valid for another file."
+    ],
+    [
+     "AC-US-CNT04-007-09",
+     "AC-SEC-CNT04-X-02",
+     "Given a call from the chat to the platform adapter, when it has no valid session or signature, or it is an old or repeated call, then it is refused."
+    ],
+    [
+     "AC-US-CNT04-007-10",
+     "AC-SEC-CNT04-X-03",
+     "Given an error in the permission or address check, when the request is handled, then it is refused and no address is returned."
+    ]
+   ],
+   "cls": "ConversationVideoAdapter (platform side) (backend libs/answer-videos)",
+   "owasp": {
+    "AC-SEC-CNT04-X-01": [
+     "A01"
+    ],
+    "AC-SEC-CNT04-X-02": [
+     "A08"
+    ],
+    "AC-SEC-CNT04-X-03": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CNT04-02"
+   ],
+   "vals": [
+    [
+     "signature and time",
+     "valid, not repeated",
+     "call refused"
+    ],
+    [
+     "session",
+     "a tenant's session",
+     "call refused"
+    ],
+    [
+     "language",
+     "a language of the tenant",
+     "text in the default language"
+    ]
+   ],
+   "errors": [
+    [
+     "VideoNotAvailableException",
+     "File missing or address cannot be signed",
+     "text and flag read aloud, code video not available"
+    ],
+    [
+     "SignatureInvalidException",
+     "No valid signature or an old or repeated call",
+     "call refused"
+    ]
+   ],
+   "algo": [
+    "Check the signature and the session.",
+    "Read the approved answer and the video of the language.",
+    "Check the video is published, linked and of this tenant.",
+    "Sign a short-lived address of the file and of the small version.",
+    "On any failure return the text with the read-aloud flag.",
+    "Write the answer log entry."
+   ]
+  },
+  {
+   "id": "US-CNT04-008",
+   "name": "Platform stores a language-model answer with no video (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-055.9"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s7",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Customer, I want an answer written by the language model to be labelled and read aloud, so that I know it is not an approved answer.",
+   "actor": "Customer",
+   "trigger": "The chat sends an answer written by the language model.",
+   "flow": [
+    "The platform stores the answer with the tenant's Agent response label, no video id, the flag read aloud and the flag not lip-synced animation.",
+    "The platform never links a video to a language-model answer.",
+    "The answer is written to the answer log and, if no approved answer matched, to the review list of EPIC-CNT-03."
+   ],
+   "alt": [
+    "A call without a valid signature is refused.",
+    "The label is shown as plain text."
+   ],
+   "states": "Record: received → stored.",
+   "entities": [
+    "answer_log — write — text, label, flags",
+    "model_answer — write — for the review list"
+   ],
+   "rules": [
+    "The speaking animation that is not lip-synced is shown by the chat; the platform only sets the flags.",
+    "{blue}The interface fields are agreed with the chat team (open point P-6)."
+   ],
+   "integ": [
+    "Signed-call check (EPIC-PLT-01, AC-SEC-PLT-54) [INTERNAL-CONFIRMED]",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-CNT04-02]"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-008-01",
+     "AC-CNT04-X-09",
+     "Given an answer written by the language model, when the chat sends it to the platform, then it is stored with the tenant's 'Agent response' label, no video id, the flag 'read aloud' and the flag 'not lip-synced animation'; the platform never links a video to it."
+    ],
+    [
+     "AC-US-CNT04-008-02",
+     "AC-SEC-CNT04-X-02",
+     "Given a call from the chat to the platform adapter, when it has no valid session or signature, or it is an old or repeated call, then it is refused."
+    ]
+   ],
+   "cls": "ConversationVideoAdapter (platform side) (backend libs/answer-videos)",
+   "owasp": {
+    "AC-SEC-CNT04-X-02": [
+     "A08"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CNT04-02"
+   ],
+   "vals": [
+    [
+     "flags",
+     "no video id with a model answer",
+     "refused"
+    ]
+   ],
+   "errors": [
+    [
+     "VideoLinkRefusedException",
+     "A video id sent with a model answer",
+     "refused"
+    ]
+   ],
+   "algo": [
+    "Check the signature.",
+    "Store the answer with the label and flags.",
+    "Write the log and the review item."
+   ]
+  },
+  {
+   "id": "US-CNT04-009",
+   "name": "Content Owner uploads, checks and orders the answer videos (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-045.11",
+    "FR-045.12",
+    "FR-055.1",
+    "FR-055.2",
+    "FR-055.10"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-48"
+   ],
+   "goal": "As a Content Owner, I want to upload videos one by one or many at a time, link each to an approved answer and choose the questions shown first, so that the avatar has the right videos.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner opens Content - Answer videos.",
+   "flow": [
+    "The page shows Answer videos with the cards Videos, Published, Shown first and FAQ videos not linked (Link before publishing), the note Videos are recorded outside the platform, the Shown first in the avatar window (up to 8) list with Up and Down, and the table with the filters (category, topic, language, status, No linked answer).",
+    "Each row shows Video, Answer, Category, Topic, Language, Length, Status and Show first; a Published video offers Preview and Retire, a Draft or In review video offers Preview and Publish.",
+    "Upload one video opens a panel (Choose a video, Title, Category, Topic, Language, Approved answer it explains, Cancel, Upload) and saves a draft; Upload many files opens a panel with What are you uploading (Answer videos or Documents), Choose files or a folder, the Check report and Load accepted files as drafts.",
+    "Uploads in progress show each file with a name, a percentage bar and Waiting, Uploading with MB sent or Done, checking, and Cancel upload."
+   ],
+   "alt": [
+    "No videos yet: the cards show 0, the page says No videos yet - Upload the first answer video, or many files at once. and No suggested questions yet - Switch one on in the table below.",
+    "File refused: the report says File type .mov is not accepted. Use .mp4. or The file is larger than 200 MB., and the refused files are not saved.",
+    "A ninth shown-first question: a message that at most 8 are allowed."
+   ],
+   "states": "CNT-48: main | no videos yet | upload in progress | file refused.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-CNT-25, API-CNT-26, API-CNT-27, API-CNT-28, API-CNT-29)."
+   ],
+   "rules": [
+    "The page note says videos are recorded outside the platform and none is made while a customer waits; no operation on the page makes or changes a video by speech or lip-sync.",
+    "Accepted: .mp4, up to 200 MB and the name rule answer and language (for example helmet-which-to-buy_en.mp4).",
+    "{blue}The HF page differs from the epic: it takes documents (PDF, spreadsheet) in the bulk panel, a Show first switch in each row, no Send for review step and no Replace a file (open points P-2, P-5, P-8); the size limit is 200 MB there and 50 MB in the suggestion (P-1)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Video operations [INTERNAL-CONFIRMED] — US-CNT04-001, US-CNT04-002, US-CNT04-003, US-CNT04-004",
+    "Bulk check [INTERNAL-TBD-Future TBD-CNT04-01] — no operation in the contract",
+    "File operations [INTERNAL-CONFIRMED] — US-CNT01-005",
+    "Approved answers [INTERNAL-CONFIRMED] — US-CNT03-001"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT04-009-01",
+     "AC-CNT04-48-03",
+     "Given the video table, when it is shown, then a published video has the actions Preview and Retire and a draft or in-review video has Preview and Publish."
+    ],
+    [
+     "AC-US-CNT04-009-02",
+     "AC-CNT04-48-04",
+     "Given a tenant with no video, when the page loads, then the cards show 0 and the page shows 'No videos yet' with Upload one video and Upload many files, and 'No suggested questions yet' in the shown-first list."
+    ],
+    [
+     "AC-US-CNT04-009-03",
+     "AC-CNT04-48-14",
+     "Given uploads in progress, when the page shows them, then each file has a name, a percentage bar and a text (Waiting, Uploading with MB sent, Done checking), and a Cancel upload button stops the files that are not finished."
+    ],
+    [
+     "AC-US-CNT04-009-04",
+     "AC-CNT04-48-18",
+     "Given the page note 'Videos are recorded outside the platform', when the page loads, then it is shown; no operation on this page makes or changes a video by speech or lip-sync."
+    ]
+   ],
+   "cls": "AnswerVideosPage (frontend features/admin-videos)",
+   "sec_none": "the screen only shows and sends what the contracts allow; role, tenant, file checks, filter allow-list and plain-text output are enforced by the Backend stories (uses Access guards, File checks and Output encoding of EPIC-PLT-01)",
+   "tbd": [
+    "TBD-CNT04-01"
+   ],
+   "pictures": [
+    "CNT-48",
+    "CNT-48-empty",
+    "CNT-48-progress",
+    "CNT-48-refused"
+   ],
+   "uses": [
+    "API-CNT-25",
+    "API-CNT-26",
+    "API-CNT-27",
+    "API-CNT-28",
+    "API-CNT-29"
+   ],
+   "hf": [
+    {
+     "file": "HF-CNT-48-answer-videos.html",
+     "states": [
+      "main",
+      "no-videos-yet",
+      "upload-in-progress",
+      "file-refused"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Cards (Videos, Published, Shown first, FAQ videos not linked)",
+     "Cards",
+     "API-CNT-25"
+    ],
+    [
+     "Shown first list",
+     "Ordered list with Up and Down",
+     "API-CNT-25, API-CNT-29"
+    ],
+    [
+     "Filters (category, topic, language, status, No linked answer)",
+     "Dropdowns",
+     "API-CNT-25"
+    ],
+    [
+     "Video table",
+     "Table",
+     "API-CNT-25"
+    ],
+    [
+     "Preview, Retire, Publish",
+     "Row buttons",
+     "API-CNT-27"
+    ],
+    [
+     "Upload one video",
+     "Side panel",
+     "API-FIL-01 (US-CNT01-005), API-FIL-02 (US-CNT01-005), API-CNT-26"
+    ],
+    [
+     "Upload many files",
+     "Side panel with check report",
+     "File operations and TBD-CNT04-01"
+    ]
+   ],
+   "errors": [
+    [
+     "File refused",
+     "422 from the file check",
+     "Reason in the report; nothing saved"
+    ],
+    [
+     "Publish refused",
+     "422 Link before publishing",
+     "Message; the video stays a draft"
+    ],
+    [
+     "Ninth shown-first",
+     "422 from API-CNT-29",
+     "Message that at most 8 are allowed"
+    ]
+   ]
+  }
+ ]
+}

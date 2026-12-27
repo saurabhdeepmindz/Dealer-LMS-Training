@@ -1,0 +1,3397 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-PLT-02</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-PLT-02</h1><p>Low-Level Design, v0.1, draft for review</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-platform-classes-reused-from-other-llds-lld-epic-plt-01-and-lld-epic-plt-02-where-marked'>3.4 Platform classes reused from other LLDs (LLD-EPIC-PLT-01, and LLD-EPIC-PLT-02 where marked)</a></li><li><a href='#35-classes-of-this-epic-that-other-epics-use-reuse-register-of-this-epic'>3.5 Classes of this epic that other epics use (reuse register of this epic)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-tenant-life-the-lifecycle-of-this-epic'>4.2 Tenant life (the lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-liveness-and-readiness-probes-us-plt02-001'>Slice 1: Liveness and readiness probes (US-PLT02-001)</a></li><li><a href='#slice-2-go-live-check-of-one-tenant-us-plt02-002'>Slice 2: Go-live check of one tenant (US-PLT02-002)</a></li><li><a href='#slice-3-a-new-tenant-goes-into-service-by-configuration-and-content-only-us-plt02-003'>Slice 3: A new tenant goes into service by configuration and content only (US-PLT02-003)</a></li><li><a href='#slice-4-development-uat-and-production-built-from-one-infrastructure-code-us-plt02-004'>Slice 4: Development, UAT and production built from one infrastructure code (US-PLT02-004)</a></li><li><a href='#slice-5-one-pipeline-build-test-deploy-roll-back-us-plt02-005'>Slice 5: One pipeline: build, test, deploy, roll back (US-PLT02-005)</a></li><li><a href='#slice-6-speed-and-capacity-targets-proved-in-uat-us-plt02-006'>Slice 6: Speed and capacity targets proved in UAT (US-PLT02-006)</a></li><li><a href='#slice-7-videos-and-files-come-through-the-content-delivery-network-us-plt02-007'>Slice 7: Videos and files come through the content delivery network (US-PLT02-007)</a></li><li><a href='#slice-8-slow-work-and-timed-jobs-run-in-the-background-and-are-safe-to-repeat-us-plt02-008'>Slice 8: Slow work and timed jobs run in the background and are safe to repeat (US-PLT02-008)</a></li><li><a href='#slice-9-speech-and-text-message-providers-fail-without-stopping-the-programme-us-plt02-009'>Slice 9: Speech and text-message providers fail without stopping the programme (US-PLT02-009)</a></li><li><a href='#slice-10-structured-logs-metrics-traces-and-the-availability-report-us-plt02-010'>Slice 10: Structured logs, metrics, traces and the availability report (US-PLT02-010)</a></li><li><a href='#slice-11-alarms-before-customers-feel-the-problem-us-plt02-011'>Slice 11: Alarms before customers feel the problem (US-PLT02-011)</a></li><li><a href='#slice-12-assistant-answer-quality-is-measured-and-gates-the-launch-us-plt02-012'>Slice 12: Assistant answer quality is measured and gates the launch (US-PLT02-012)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-plt-02-platform-foundation-rollout-and-monitoring">LLD · EPIC-PLT-02 Platform foundation, rollout and monitoring</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-platform-classes-reused-from-other-llds-lld-epic-plt-01-and-lld-epic-plt-02-where-marked">3.4 Platform classes reused from other LLDs (LLD-EPIC-PLT-01, and LLD-EPIC-PLT-02 where marked)</a></li>
+<li><a href="#35-classes-of-this-epic-that-other-epics-use-reuse-register-of-this-epic">3.5 Classes of this epic that other epics use (reuse register of this epic)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-tenant-life-the-lifecycle-of-this-epic">4.2 Tenant life (the lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-liveness-and-readiness-probes-us-plt02-001">Slice 1: Liveness and readiness probes (US-PLT02-001)</a></li>
+<li><a href="#slice-2-go-live-check-of-one-tenant-us-plt02-002">Slice 2: Go-live check of one tenant (US-PLT02-002)</a></li>
+<li><a href="#slice-3-a-new-tenant-goes-into-service-by-configuration-and-content-only-us-plt02-003">Slice 3: A new tenant goes into service by configuration and content only (US-PLT02-003)</a></li>
+<li><a href="#slice-4-development-uat-and-production-built-from-one-infrastructure-code-us-plt02-004">Slice 4: Development, UAT and production built from one infrastructure code (US-PLT02-004)</a></li>
+<li><a href="#slice-5-one-pipeline-build-test-deploy-roll-back-us-plt02-005">Slice 5: One pipeline: build, test, deploy, roll back (US-PLT02-005)</a></li>
+<li><a href="#slice-6-speed-and-capacity-targets-proved-in-uat-us-plt02-006">Slice 6: Speed and capacity targets proved in UAT (US-PLT02-006)</a></li>
+<li><a href="#slice-7-videos-and-files-come-through-the-content-delivery-network-us-plt02-007">Slice 7: Videos and files come through the content delivery network (US-PLT02-007)</a></li>
+<li><a href="#slice-8-slow-work-and-timed-jobs-run-in-the-background-and-are-safe-to-repeat-us-plt02-008">Slice 8: Slow work and timed jobs run in the background and are safe to repeat (US-PLT02-008)</a></li>
+<li><a href="#slice-9-speech-and-text-message-providers-fail-without-stopping-the-programme-us-plt02-009">Slice 9: Speech and text-message providers fail without stopping the programme (US-PLT02-009)</a></li>
+<li><a href="#slice-10-structured-logs-metrics-traces-and-the-availability-report-us-plt02-010">Slice 10: Structured logs, metrics, traces and the availability report (US-PLT02-010)</a></li>
+<li><a href="#slice-11-alarms-before-customers-feel-the-problem-us-plt02-011">Slice 11: Alarms before customers feel the problem (US-PLT02-011)</a></li>
+<li><a href="#slice-12-assistant-answer-quality-is-measured-and-gates-the-launch-us-plt02-012">Slice 12: Assistant answer quality is measured and gates the launch (US-PLT02-012)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-PLT-02</strong>. It designs what the platform needs around the application: the health probes, the go-live check, the tenant that goes into service by configuration, the environments and the release pipeline, the load test, the delivery network, the queue and timed-job base, provider failure rules, logs and metrics, alarms and the assistant answer-quality report. The security controls are <strong>reused</strong> from the LLD of EPIC-PLT-01 (the table <strong>Platform security classes (reuse register)</strong>); only what is specific to this epic is written here. Stories whose contract is TBD-Future are designed behind a port with a stand-in.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>12 (US-PLT02-001 to 012): 6 Backend, 6 Integration; no Frontend story, no screen</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>15 security criteria (AC-SEC-PLT02-X-01 to 15, numbered here by their last two digits), all placed in section 7a and in a slice; A03 and A07 shown as N/A with a reason</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>Owns API-HLT-01 and API-HLT-02 (public, outside the /api prefix) and the TBD-Future TBD-PLT02-01 (go-live check), TBD-PLT02-02 (tenant readiness), TBD-PLT02-03 (assistant quality). Uses operations of other epics (API-PLT-02, API-SET-02, API-SET-04, API-NET-01, API-CNT-30 to 32, API-FIL-03, API-PRG-03, API-AST-03)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the LLD of EPIC-PLT-01 and its reuse register; the project structure v0.6; the back-end starter; the HLD v3 (environments, queues, monitoring)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the trace tags and class block rules are those of the skill; (3) the data this epic needs is listed in section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>, build and infrastructure files at <code>source-code/</code> (their final place is fixed by the later step create-ci-cd), and <code>docs/</code> at the repository root.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every security control comes from the register of LLD-EPIC-PLT-01. This epic adds only classes the register does not have (probes, resolver, queue base, metrics) and infrastructure code.</li>
+<li><strong>Ports for what others own.</strong> The dealer list, the content counts, the tenant record, the speech and text-message providers and the audited verdicts belong to other epics: each is reached through a named port with an in-memory stand-in (TBD-Future where the contract is not written yet). Nothing blocks.</li>
+<li><strong>Thin controllers.</strong> The four controllers (two health, go-live check, readiness, answer quality: five files) call one service each; the rules are in <code>libs</code>.</li>
+<li><strong>One owner per rule.</strong> The tenant on a public route (open point P-9 of PLT-01) is answered once, by <code>TenantResolverPort</code>. Queue envelope, job status and dedupe are written once in <code>libs/queues</code> for every epic.</li>
+<li><strong>Slow work is a job</strong> (rule B16): a request enqueues and returns a job id; <code>apps/background-worker</code> runs the handler.</li>
+<li><strong>Infrastructure is code.</strong> Items of kind IN are the infrastructure files, the pipeline stages and their settings; their final folder is fixed later by create-ci-cd.</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/* (20 libraries)</td>
+<td>Each has only <code>src/index.ts</code> and <code>src/module.ts</code> (empty)</td>
+<td>Keep, extend</td>
+<td>Fill <code>core</code>, <code>security</code>, <code>database</code>, <code>queues</code>, <code>observability</code>, <code>messaging</code>, <code>speech</code>, <code>infrastructure</code>, <code>tenants</code>; create <code>reports</code> (the first story that needs it is here)</td>
+</tr>
+<tr>
+<td>backend/libs/reports</td>
+<td>Not in the scaffold (listed in structure v0.6 as a later lib)</td>
+<td>Add</td>
+<td>Home of GoLiveCheck, TenantReadiness, AvailabilityReport, AnswerQualityReport (read-only, domain layer above certificates). Story hint said <code>libs/platform</code>; no such lib exists (point P-1)</td>
+</tr>
+<tr>
+<td>backend/apps/customer-api, admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code>, empty folders</td>
+<td>Keep, extend</td>
+<td><code>controllers/health/</code> in both, <code>controllers/platform/</code> in admin-api (rule B15)</td>
+</tr>
+<tr>
+<td>backend/apps/background-worker, scheduler-job, control-panel</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Job consumer, scheduled jobs, two command tools</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code> (PLT-01 adds files)</td>
+<td>Extend</td>
+<td>New: <code>probe-settings.ts</code>, <code>go-live-settings.ts</code>, <code>provider-timeouts.ts</code>, <code>answer-quality-settings.ts</code>, <code>phase-one-scope.ts</code>; two lines in <code>public-routes.ts</code></td>
+</tr>
+<tr>
+<td>backend/migrations/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Three migrations (section 5)</td>
+</tr>
+<tr>
+<td>backend/tests/api, tenancy, performance</td>
+<td><code>api</code>, <code>tenancy</code> exist as <code>.gitkeep</code>; <code>performance</code> is new</td>
+<td>Extend, add</td>
+<td><code>tests/performance</code> holds the load and video-start tests (rule B13 lists no folder for them: point P-2)</td>
+</tr>
+<tr>
+<td>infra/, Jenkinsfile</td>
+<td>Not in the scaffold</td>
+<td>Add</td>
+<td>Terraform modules and pipeline stages (final place by create-ci-cd)</td>
+</tr>
+<tr>
+<td>frontend/</td>
+<td>Not touched</td>
+<td>Keep</td>
+<td>No screen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p>Every item is <strong>platform</strong>: no business rule of a customer or administrator module. <code>reports</code> is a domain-layer library that only reads other libraries through ports. <code>queues</code>, <code>observability</code>, <code>messaging</code> and <code>speech</code> are technical libraries and hold ports and adapters (rule T3).</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes and folders in their hints. Where this LLD uses another name or folder, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libs/platform (HealthController shared, GoLiveCheck, TenantReadiness, StructuredLogger, MetricsPublisher, AnswerQualityReport)</td>
+<td>libs/core (ReadinessProbe), libs/reports (GoLiveCheck, TenantReadiness, AvailabilityReport, AnswerQualityReport), libs/observability (logger and metrics)</td>
+<td>No <code>platform</code> library in structure v0.6; rule B14 asks for a library per module and B3 puts read-only report code in the domain layer</td>
+</tr>
+<tr>
+<td>HealthController (customer-api, admin-api)</td>
+<td>CustomerHealthController and AdminHealthController</td>
+<td>Two thin controllers, one per app, over one shared service</td>
+</tr>
+<tr>
+<td>ServiceUnavailableException</td>
+<td>NotReadyException</td>
+<td>Avoids a clash with the framework class</td>
+</tr>
+<tr>
+<td>StructuredLogger</td>
+<td>LogContextEnricher (with MaskedLogger of PLT-01)</td>
+<td>PLT-01 says MaskedLogger is the only logger an epic uses; this class adds the tenant id and the request id to it</td>
+</tr>
+<tr>
+<td>AlarmRules</td>
+<td>PlatformAlarmRules</td>
+<td>PLT-01 slice 13 already has a class named AlarmRules (security alarms)</td>
+</tr>
+<tr>
+<td>TenantOnboarding (libs/tenants, EPIC-TNT-01)</td>
+<td>Not written here: cited from LLD-EPIC-TNT-01 (CreateTenantService, ST-TNT01-002-BE-04; TenantRegistrationService, ST-TNT01-002-BE-05)</td>
+<td>The story that owns API-PLT-02 owns its service; this epic owns only the readiness check and the resolver</td>
+</tr>
+<tr>
+<td>QueuePort, JobConsumer, SchedulerJobs</td>
+<td>Same names</td>
+<td>JobConsumer is in <code>apps/background-worker/processors</code> (B11)</td>
+</tr>
+<tr>
+<td>ProviderAdapters (libs/messaging)</td>
+<td>ProviderCallPolicy (messaging), SpeechFallbackPolicy (speech)</td>
+<td>The adapters belong to the speech and message epics; this epic gives the limits and the fallback rule</td>
+</tr>
+<tr>
+<td>TargetNotMetException, EnvironmentApplyFailed, DeploymentFailed</td>
+<td>Result values of the test and pipeline code, not API exceptions</td>
+<td>They are failures of a build, not an answer to a customer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-platform-classes-reused-from-other-llds-lld-epic-plt-01-and-lld-epic-plt-02-where-marked">3.4 Platform classes reused from other LLDs (LLD-EPIC-PLT-01, and LLD-EPIC-PLT-02 where marked)</h3>
+<p>Every class below is in the table <strong>Platform security classes (reuse register)</strong> of the LLD-EPIC-PLT-01 LLD, or in section 3.5 of LLD-EPIC-PLT-02 where marked; its name, folder and methods are not changed here. The slices say where each one is called.</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods used here</th>
+<th>Called in slice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AccessDeniedException</td>
+<td>toBody</td>
+<td>2</td>
+</tr>
+<tr>
+<td>AddressAllowList</td>
+<td>assertAllowed</td>
+<td>9</td>
+</tr>
+<tr>
+<td>AuditInterceptor</td>
+<td>intercept</td>
+<td>3</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>record, recordRefusal</td>
+<td>3, 12</td>
+</tr>
+<tr>
+<td>BaseException</td>
+<td>toBody</td>
+<td>1</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>forTenant</td>
+<td>3</td>
+</tr>
+<tr>
+<td>CachePort</td>
+<td>get</td>
+<td>3</td>
+</tr>
+<tr>
+<td>CircuitBreaker</td>
+<td>allow</td>
+<td>9</td>
+</tr>
+<tr>
+<td>EnvSchema</td>
+<td>parse</td>
+<td>4</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td>run</td>
+<td>1</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td>get</td>
+<td>7</td>
+</tr>
+<tr>
+<td>HmacSigner</td>
+<td>verify</td>
+<td>8</td>
+</tr>
+<tr>
+<td>KeyServicePort</td>
+<td>getKey</td>
+<td>3</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td>mask</td>
+<td>10</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td>error, log, warn</td>
+<td>1, 9, 10</td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td>intercept</td>
+<td>7</td>
+</tr>
+<tr>
+<td>OutboxDispatcher</td>
+<td>dispatch</td>
+<td>8</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td>add</td>
+<td>12</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>call</td>
+<td>9</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td>parse</td>
+<td>8</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td>canActivate</td>
+<td>4</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td>assertWithin</td>
+<td>4</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>forRoute</td>
+<td>2, 3, 5, 12</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td>canRetry, nextDelay</td>
+<td>8, 9</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>canActivate</td>
+<td>2, 3, 12</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td>assertGuardedOrPublic, collect</td>
+<td>1, 5</td>
+</tr>
+<tr>
+<td>SecureBootstrap</td>
+<td>apply</td>
+<td>4</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>emit</td>
+<td>10, 11</td>
+</tr>
+<tr>
+<td>SessionEnd</td>
+<td>end</td>
+<td>3</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td>catch</td>
+<td>1, 4</td>
+</tr>
+<tr>
+<td>StartupCheck</td>
+<td>run</td>
+<td>4</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>transform</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>crossTenantRead</td>
+<td>3</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>requireTenant, run</td>
+<td>3, 8</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>run</td>
+<td>3, 8, 12</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-classes-of-this-epic-that-other-epics-use-reuse-register-of-this-epic">3.5 Classes of this epic that other epics use (reuse register of this epic)</h3>
+<p>Names, folders and methods are stable once this LLD is accepted. Columns: class, folder, methods, how another epic uses it, sub-task.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ReadinessProbe</td>
+<td><code>libs/core/src/services/</code></td>
+<td>check, register</td>
+<td>An epic with a new needed dependency registers one DependencyCheck; nothing else to write.</td>
+<td>ST-PLT02-001-BE-03</td>
+</tr>
+<tr>
+<td>DependencyCheck</td>
+<td><code>libs/core/src/interfaces/</code></td>
+<td>(interface: name, ping)</td>
+<td>Implement it for a new dependency (for example the voice gateway later).</td>
+<td>ST-PLT02-001-BE-04</td>
+</tr>
+<tr>
+<td>GoLiveCheckCommand</td>
+<td><code>apps/control-panel/src/commands/</code></td>
+<td>run</td>
+<td><span class="blue">Operations script over the same service, if the owner prefers a script to an operation (open point P-6 of the epic)</span></td>
+<td>ST-PLT02-002-BE-02</td>
+</tr>
+<tr>
+<td>GoLiveCheck</td>
+<td><code>libs/reports/src/services/</code></td>
+<td>run, countDealers, checkLanguages</td>
+<td>The tenant reports epic may reuse run(tenantId) for a launch-day status line.</td>
+<td>ST-PLT02-002-BE-03</td>
+</tr>
+<tr>
+<td>GoLiveDealerReaderPort</td>
+<td><code>libs/reports/src/ports/</code></td>
+<td>countBySizeAndStatus</td>
+<td>Implemented by the dealers library (dealer list, API-NET-01).</td>
+<td>ST-PLT02-002-BE-06</td>
+</tr>
+<tr>
+<td>GoLiveContentReaderPort</td>
+<td><code>libs/reports/src/ports/</code></td>
+<td>missingByLanguage</td>
+<td>Implemented by the content library.</td>
+<td>ST-PLT02-002-BE-07</td>
+</tr>
+<tr>
+<td>TenantReadiness</td>
+<td><code>libs/reports/src/services/</code></td>
+<td>check, assertCanOpen</td>
+<td>The tenant open operation of the tenants epic calls assertCanOpen(tenantId) before it sets the status to open.</td>
+<td>ST-PLT02-003-BE-02</td>
+</tr>
+<tr>
+<td>TenantMinimumSetReaderPort</td>
+<td><code>libs/reports/src/ports/</code></td>
+<td>read</td>
+<td>Implemented by the tenants library (facts about settings, dealers, content and the first administrator).</td>
+<td>ST-PLT02-003-BE-04</td>
+</tr>
+<tr>
+<td>TenantNotReadyException</td>
+<td><code>libs/reports/src/errors/</code></td>
+<td>toBody</td>
+<td>Thrown by assertCanOpen (409 with the missing items).</td>
+<td>ST-PLT02-003-BE-06</td>
+</tr>
+<tr>
+<td>TenantResolverPort</td>
+<td><code>libs/tenants/src/ports/</code></td>
+<td>resolveFromHost, resolveFromCode, resolveFromKeyId, statusOf</td>
+<td>Answers open point P-9 of LLD-EPIC-PLT-01: TenantContextInterceptor calls resolveFromHost on a public route; a signed callback route calls resolveFromKeyId. Epics never call it directly.</td>
+<td>ST-PLT02-003-BE-07</td>
+</tr>
+<tr>
+<td>InMemoryTenantResolver</td>
+<td><code>libs/tenants/src/ports/</code></td>
+<td>seed, resolveFromHost, resolveFromCode, resolveFromKeyId, statusOf</td>
+<td>Stand-in for the tests of every epic that has a public route.</td>
+<td>ST-PLT02-003-BE-09</td>
+</tr>
+<tr>
+<td>TenantOpenGuard</td>
+<td><code>libs/security/src/guards/</code></td>
+<td>canActivate</td>
+<td>Global, after SessionGuard. An epic writes nothing; a suspended or offboarded tenant is refused here with the standard message and its sessions end.</td>
+<td>ST-PLT02-003-BE-10</td>
+</tr>
+<tr>
+<td>RecordPlatformActionCommand</td>
+<td><code>apps/control-panel/src/commands/</code></td>
+<td>run</td>
+<td>Pipeline stages and operators call it after an environment change or a deployment.</td>
+<td>ST-PLT02-003-BE-11</td>
+</tr>
+<tr>
+<td>ReleaseApproval</td>
+<td><code>infra/jenkins/stages/</code></td>
+<td>requireApprover</td>
+<td><span class="blue">Approver named by the customer before UAT (TBD-PLT02-05)</span></td>
+<td>ST-PLT02-005-IN-04</td>
+</tr>
+<tr>
+<td>PlannedStopNotice</td>
+<td><code>infra/jenkins/stages/</code></td>
+<td>announce</td>
+<td><span class="blue">3 days notice, open point P-4</span></td>
+<td>ST-PLT02-005-IN-05</td>
+</tr>
+<tr>
+<td>PlatformPermissions</td>
+<td><code>libs/security/src/constants/</code></td>
+<td>(constants: platform.operate, tenant.setup, assistant.quality.read)</td>
+<td>Use these names in @RequirePermission on platform routes.</td>
+<td>ST-PLT02-005-BE-01</td>
+</tr>
+<tr>
+<td>PerformanceTargets</td>
+<td><code>tests/performance/</code></td>
+<td>(constants: p95 targets)</td>
+<td><span class="blue">All numbers are proposals (P-8); change them here only</span></td>
+<td>ST-PLT02-006-BE-02</td>
+</tr>
+<tr>
+<td>DeliveryNetworkSettings</td>
+<td><code>infra/terraform/modules/delivery-network/</code></td>
+<td>configure (origin, cache rules, https only)</td>
+<td><span class="blue">Choice of network is a customer decision (D-03)</span></td>
+<td>ST-PLT02-007-IN-01</td>
+</tr>
+<tr>
+<td>CacheHeaderPolicy</td>
+<td><code>libs/infrastructure/src/policies/</code></td>
+<td>forStaticFile, forPrivateFile</td>
+<td>The files epic calls forPrivateFile when it makes a short-lived file address.</td>
+<td>ST-PLT02-007-BE-01</td>
+</tr>
+<tr>
+<td>QueuePort</td>
+<td><code>libs/queues/src/ports/</code></td>
+<td>enqueue, receive, acknowledge, moveToDeadLetter</td>
+<td>Enqueue slow work with enqueue(queue, message) and return a job id; never import the queue software.</td>
+<td>ST-PLT02-008-BE-01</td>
+</tr>
+<tr>
+<td>InMemoryQueueAdapter</td>
+<td><code>libs/queues/src/adapters/</code></td>
+<td>enqueue, receive, acknowledge, moveToDeadLetter</td>
+<td>Stand-in for tests and a laptop.</td>
+<td>ST-PLT02-008-BE-03</td>
+</tr>
+<tr>
+<td>QueueMessage</td>
+<td><code>libs/queues/src/interfaces/</code></td>
+<td>(interface: id, type, tenantId, key, attempt, issuedAt, body, signature)</td>
+<td>Every message of every epic has this envelope.</td>
+<td>ST-PLT02-008-BE-04</td>
+</tr>
+<tr>
+<td>MessageEnvelope</td>
+<td><code>libs/queues/src/services/</code></td>
+<td>wrap, open</td>
+<td>Producers call wrap(type, tenantId, key, body); only the consumer calls open.</td>
+<td>ST-PLT02-008-BE-05</td>
+</tr>
+<tr>
+<td>MessageTypeList</td>
+<td><code>libs/queues/src/policies/</code></td>
+<td>assertKnown, register</td>
+<td>An epic registers its message types with their queue and maximum age.</td>
+<td>ST-PLT02-008-BE-06</td>
+</tr>
+<tr>
+<td>MessageDedupe</td>
+<td><code>libs/queues/src/services/</code></td>
+<td>claim</td>
+<td>A handler runs inside claim(key): the same key never has its effect twice.</td>
+<td>ST-PLT02-008-BE-08</td>
+</tr>
+<tr>
+<td>JobStatusService</td>
+<td><code>libs/queues/src/services/</code></td>
+<td>start, complete, fail, read</td>
+<td>Return the job id with start(type); poll with read(jobId). Imports, exports and bulk uploads use it.</td>
+<td>ST-PLT02-008-BE-11</td>
+</tr>
+<tr>
+<td>JobConsumer</td>
+<td><code>apps/background-worker/src/processors/</code></td>
+<td>consume</td>
+<td>An epic adds a handler registered by message type; the consumer does the rest.</td>
+<td>ST-PLT02-008-BE-14</td>
+</tr>
+<tr>
+<td>SchedulerJobs</td>
+<td><code>apps/scheduler-job/src/jobs/</code></td>
+<td>register, list</td>
+<td>An epic registers a timed job with its name, time and handler.</td>
+<td>ST-PLT02-008-BE-16</td>
+</tr>
+<tr>
+<td>ProviderCallPolicy</td>
+<td><code>libs/messaging/src/policies/</code></td>
+<td>forTarget</td>
+<td>Providers are called as OutsideCallClient.call(target, request) with the limits that forTarget gives.</td>
+<td>ST-PLT02-009-BE-01</td>
+</tr>
+<tr>
+<td>ProviderTimeouts</td>
+<td><code>config/</code></td>
+<td>(settings per target: speech, text message; time limit, retries)</td>
+<td><span class="blue">Values suggested; one place to change</span></td>
+<td>ST-PLT02-009-BE-02</td>
+</tr>
+<tr>
+<td>SpeechFallbackPolicy</td>
+<td><code>libs/speech/src/policies/</code></td>
+<td>decide</td>
+<td>The assistant epic asks decide(result) and shows the text when it says text only.</td>
+<td>ST-PLT02-009-BE-03</td>
+</tr>
+<tr>
+<td>LogContextEnricher</td>
+<td><code>libs/observability/src/services/</code></td>
+<td>enrich</td>
+<td>Not called by an epic; it adds tenant id, request id and service name to every line of MaskedLogger.</td>
+<td>ST-PLT02-010-BE-01</td>
+</tr>
+<tr>
+<td>MetricsPublisher</td>
+<td><code>libs/observability/src/services/</code></td>
+<td>count, timing, gauge</td>
+<td>Call count(name, tags) or timing(name, ms) for a measure an epic wants on the dashboard.</td>
+<td>ST-PLT02-010-BE-02</td>
+</tr>
+<tr>
+<td>AlertRouting</td>
+<td><code>infra/terraform/modules/alerts/</code></td>
+<td>route, escalate</td>
+<td><span class="blue">Delivery team operations e-mail first; customer contacts later (TBD-PLT02-07)</span></td>
+<td>ST-PLT02-011-IN-02</td>
+</tr>
+<tr>
+<td>AlarmConditionList</td>
+<td><code>libs/observability/src/policies/</code></td>
+<td>names</td>
+<td>An epic adds a metric name here when its failure should raise an alarm.</td>
+<td>ST-PLT02-011-BE-01</td>
+</tr>
+<tr>
+<td>AuditedVerdictReaderPort</td>
+<td><code>libs/reports/src/ports/</code></td>
+<td>read</td>
+<td>Implemented by the content library (audit method of CNT-03 and CNT-04).</td>
+<td>ST-PLT02-012-BE-03</td>
+</tr>
+<tr>
+<td>AnswerQualitySettings</td>
+<td><code>config/</code></td>
+<td>threshold, recipients</td>
+<td><span class="blue">98 percent from the FRD; sample size open</span></td>
+<td>ST-PLT02-012-BE-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps: customer-api, admin-api, background-worker, scheduler-job, control-panel&quot;]
+    HC[&quot;CustomerHealthController, AdminHealthController, GoLiveCheckController, TenantReadinessController, AnswerQualityController&quot;]
+    JC[&quot;JobConsumer, ScheduledJobRunner, SchedulerJobs, MonthlyAvailabilityJob, MonthlyAnswerQualityJob&quot;]
+    CMD[&quot;GoLiveCheckCommand, RecordPlatformActionCommand&quot;]
+  end
+  subgraph CORE[&quot;application core: libs/core and libs/security&quot;]
+    RP[&quot;ReadinessProbe, DependencyCheck, RequestMetricsInterceptor&quot;]
+    TG[&quot;TenantOpenGuard, PlatformPermissions&quot;]
+  end
+  subgraph DOM[&quot;domain: reports, tenants&quot;]
+    RPT[&quot;GoLiveCheck, TenantReadiness, AvailabilityReport, AnswerQualityReport&quot;]
+    TNT[&quot;TenantResolverPort, TenantResolverService&quot;]
+  end
+  subgraph TECH[&quot;technical: queues, observability, messaging, speech, infrastructure, database&quot;]
+    Q[&quot;QueuePort, MessageEnvelope, MessageDedupe, JobStatusService&quot;]
+    OBS[&quot;LogContextEnricher, MetricsPublisher, TracingSetup, AvailabilitySourcePort&quot;]
+    PRV[&quot;ProviderCallPolicy, SpeechFallbackPolicy, CacheHeaderPolicy&quot;]
+    PNG[&quot;DatabasePing, QueuePing&quot;]
+  end
+  subgraph INFRA[&quot;infrastructure code (kind IN)&quot;]
+    TF[&quot;InfrastructureModules, EnvironmentStacks, ServiceTaskSettings, DeploymentRole, EdgeRateRules, DeliveryNetworkSettings, PlatformAlarmRules, AlertRouting&quot;]
+    PIPE[&quot;ReleasePipeline, RollingDeploy, HealthWatch, ReleaseApproval&quot;]
+  end
+  APPS --&gt; CORE --&gt; DOM --&gt; TECH
+  CORE --&gt; TECH
+  PIPE --&gt; HC
+  TF -.-&gt; APPS
+</pre>
+<p>An arrow means "may import". A lower layer never imports a higher one (B3). <code>reports</code> reads dealers, content and the tenant record only through ports that those libraries implement, so it does not import a sibling domain library.</p>
+<h3 id="42-tenant-life-the-lifecycle-of-this-epic">4.2 Tenant life (the lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Created: tenant created (tenants epic)
+  Created --&gt; Configured: settings and content loaded
+  Configured --&gt; Open: TenantReadiness.assertCanOpen passes
+  Open --&gt; Suspended: administrator action
+  Suspended --&gt; Open: administrator action
+  Open --&gt; Offboarded: end of service
+  Suspended --&gt; Offboarded: end of service
+  Offboarded --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>No front-end file is added. There is no screen in this epic.</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). The tables this epic needs are few; the tenant, dealer, content and audit tables belong to other epics. <span class="blue">Suggested - to confirm: merge these into the foundation data model later. Each tenant-owned table has <code>tenant_id</code> (T1).</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>processed_message</td>
+<td>libs/queues</td>
+<td>id, tenant_id, message_key, handled_at</td>
+<td>Unique on tenant and key; purged after the retention time</td>
+<td>10 (non-security AC-PLT02-X-27)</td>
+</tr>
+<tr>
+<td>job_status</td>
+<td>libs/queues</td>
+<td>id, tenant_id, type, state (queued, running, done, failed), result_ref, created_at, updated_at</td>
+<td>Read by the requester only (tenant filter)</td>
+<td>AC-PLT02-X-25</td>
+</tr>
+<tr>
+<td>answer_quality_result</td>
+<td>libs/reports</td>
+<td>id, tenant_id, month, audited, correct, unsafe_list_ref, decision (approved, held), created_at</td>
+<td>One per tenant and month</td>
+<td>AC-PLT02-X-32, 33</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>database and queue connection state only</td>
+<td>none</td>
+</tr>
+<tr>
+<td>002</td>
+<td>dealer list (counts by size and status), content items per language (through ports)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>003</td>
+<td>tenant facts through TenantMinimumSetReaderPort; tenant record through the resolver</td>
+<td>audit_entry (RecordPlatformActionCommand)</td>
+</tr>
+<tr>
+<td>004, 005, 007, 011</td>
+<td>none (infrastructure and pipeline files)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>006</td>
+<td>none (test reports)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>008</td>
+<td>processed_message, job_status</td>
+<td>processed_message, job_status, queue messages</td>
+</tr>
+<tr>
+<td>009</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>010</td>
+<td>metrics source (monitoring tool)</td>
+<td>none (logs and metrics go to the monitoring tool)</td>
+</tr>
+<tr>
+<td>012</td>
+<td>audited verdicts (through a port), answer_quality_result</td>
+<td>answer_quality_result, outbox_entry</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>This epic has no screens, so a <strong>slice is one story</strong> with its classes. 12 slices, 103 files (sub-tasks), 103 classes. Sub-task kinds: <strong>BE</strong> back-end and test code (84), <strong>FE</strong> front-end code (0), <strong>IN</strong> infrastructure, pipeline and rule items (19; <span class="blue">Suggested - to confirm: the skill defines IN as integration, this LLD also uses it for items that are not application code, as the PLT-01 LLD does</span>). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. A class is planned within 250 lines and a method within 30 lines.</p>
+<h3 id="slice-1-liveness-and-readiness-probes-us-plt02-001">Slice 1: Liveness and readiness probes (US-PLT02-001)</h3>
+<p>Story: Load balancer and monitoring ask whether the program is running and ready (size Low). Criteria served: 04, 12 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-001-BE-01</td>
+<td><code>apps/customer-api/src/controllers/health/health.controller.ts</code></td>
+<td>CustomerHealthController: live, ready</td>
+<td>04</td>
+<td>API-HLT-01, API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-02</td>
+<td><code>apps/admin-api/src/controllers/health/health.controller.ts</code></td>
+<td>AdminHealthController: live, ready</td>
+<td>04</td>
+<td>API-HLT-01, API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-03</td>
+<td><code>libs/core/src/services/readiness-probe.service.ts</code></td>
+<td>ReadinessProbe: check, register</td>
+<td>12</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-04</td>
+<td><code>libs/core/src/interfaces/dependency-check.interface.ts</code></td>
+<td>DependencyCheck: (interface: name, ping)</td>
+<td>-</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-05</td>
+<td><code>libs/database/src/services/database-ping.service.ts</code></td>
+<td>DatabasePing: ping</td>
+<td>12</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-06</td>
+<td><code>libs/queues/src/services/queue-ping.service.ts</code></td>
+<td>QueuePing: ping</td>
+<td>12</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-07</td>
+<td><code>libs/core/src/errors/not-ready.exception.ts</code></td>
+<td>NotReadyException: toBody</td>
+<td>04</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-08</td>
+<td><code>config/probe-settings.ts</code></td>
+<td>ProbeSettings: timeoutMs</td>
+<td>-</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-09</td>
+<td><code>config/public-routes.ts</code></td>
+<td>PublicRoutes: (two lines added: /health/live, /health/ready, with the reason)</td>
+<td>04</td>
+<td>API-HLT-01, API-HLT-02</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-PLT02-001-BE-10</td>
+<td><code>tests/api/health-probe.spec.ts</code></td>
+<td>HealthProbeSpec: assertNoDetail, assertFailClosed, assertNoData</td>
+<td>04, 12</td>
+<td>API-HLT-01, API-HLT-02</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ReadinessProbe.check</td>
+<td>1 Run every registered DependencyCheck (DatabasePing.ping, QueuePing.ping) in parallel, each with the time limit of ProbeSettings.timeoutMs. 2 <strong>Run each check inside FailClosedRunner.run, so an error or a time-out counts as not ready.</strong> 3 If any check failed, throw NotReadyException (503, empty body). 4 Write the cause to the log through MaskedLogger (never into the answer).</td>
+<td>DatabasePing.ping, QueuePing.ping, ProbeSettings, FailClosedRunner.run, MaskedLogger.error</td>
+</tr>
+<tr>
+<td>CustomerHealthController.live</td>
+<td>Answer 200 with an empty data body as soon as the program can answer. Public route (no session, no tenant); the route sits outside the /api prefix.</td>
+<td>PublicRoutes (config)</td>
+</tr>
+<tr>
+<td>CustomerHealthController.ready</td>
+<td>Call ReadinessProbe.check; on success answer 200 with an empty data body. <strong>The 503 body is built by NotReadyException.toBody and StandardErrorFilter.catch: no stack, path, version, setting name or tenant data.</strong></td>
+<td>ReadinessProbe.check, NotReadyException.toBody, StandardErrorFilter.catch</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BaseException</td>
+<td>toBody</td>
+<td>04</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td>run</td>
+<td>12</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td>error</td>
+<td>the cause of a failed check goes to the log only</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td>assertGuardedOrPublic</td>
+<td>the two probes are the only public routes this epic adds</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td>catch</td>
+<td>04</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of the main flow:</p>
+<pre class="mermaid">sequenceDiagram
+  participant LB as Load balancer
+  participant HC as HealthController
+  participant RP as ReadinessProbe
+  participant DB as DatabasePing
+  participant Q as QueuePing
+  participant EF as StandardErrorFilter
+  LB-&gt;&gt;HC: GET /health/ready
+  HC-&gt;&gt;RP: check
+  par database
+    RP-&gt;&gt;DB: ping (time limit)
+  and queue
+    RP-&gt;&gt;Q: ping (time limit)
+  end
+  alt all reachable
+    RP--&gt;&gt;HC: ready
+    HC--&gt;&gt;LB: 200, no data
+  else any failure or time-out
+    RP--&gt;&gt;EF: NotReadyException
+    EF--&gt;&gt;LB: 503, standard body without detail
+  end
+</pre>
+<h3 id="slice-2-go-live-check-of-one-tenant-us-plt02-002">Slice 2: Go-live check of one tenant (US-PLT02-002)</h3>
+<p>Story: Operations check that the go-live scope is complete before 4 January 2027 (size Medium). Criteria served: none of the security criteria (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-002-BE-01</td>
+<td><code>apps/admin-api/src/controllers/platform/go-live-check.controller.ts</code></td>
+<td>GoLiveCheckController: get</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-02</td>
+<td><code>apps/control-panel/src/commands/go-live-check.command.ts</code></td>
+<td>GoLiveCheckCommand: run</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-03</td>
+<td><code>libs/reports/src/services/go-live-check.service.ts</code></td>
+<td>GoLiveCheck: run, countDealers, checkLanguages</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-04</td>
+<td><code>libs/reports/src/policies/go-live-scope.policy.ts</code></td>
+<td>GoLiveScope: expected, isReady</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-05</td>
+<td><code>config/go-live-settings.ts</code></td>
+<td>GoLiveSettings: scope</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-06</td>
+<td><code>libs/reports/src/ports/go-live-dealer-reader.port.ts</code></td>
+<td>GoLiveDealerReaderPort: countBySizeAndStatus</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-07</td>
+<td><code>libs/reports/src/ports/go-live-content-reader.port.ts</code></td>
+<td>GoLiveContentReaderPort: missingByLanguage</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-002-BE-08</td>
+<td><code>libs/reports/src/ports/go-live-readers.fakes.ts</code></td>
+<td>InMemoryGoLiveReaders: seedDealers, seedContent, countBySizeAndStatus, missingByLanguage</td>
+<td>-</td>
+<td>TBD-PLT02-01 (TBD-Future)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GoLiveCheck.run</td>
+<td>1 Read the expected scope from GoLiveScope.expected (5 large and 15 small dealers, languages English and Hindi; from GoLiveSettings, never typed in code). 2 countDealers: GoLiveDealerReaderPort.countBySizeAndStatus for the tenant (only active dealers of the dealer list count). 3 checkLanguages: GoLiveContentReaderPort.missingByLanguage per language. 4 GoLiveScope.isReady is true only if the counts match and no language has a missing item. 5 Return counts, per language {code, ready, missing[]} and the overall flag. Phase 2 and 3 items are not in the scope.</td>
+<td>GoLiveScope, GoLiveSettings, the two reader ports</td>
+</tr>
+<tr>
+<td>GoLiveCheckController.get</td>
+<td>Validate tenantId and the optional language (StrictValidationPipe); require the permission platform.operate (RequirePermission); call GoLiveCheck.run; return the assumed shape (blue in the contract).</td>
+<td>GoLiveCheck.run</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AccessDeniedException</td>
+<td>toBody</td>
+<td>403 for a caller who is not a platform operator</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>forRoute</td>
+<td>platform.operate on the route</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>canActivate</td>
+<td>global guard refuses a caller who is not a platform operator</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>transform</td>
+<td>tenantId and language</td>
+</tr>
+</tbody>
+</table>
+<p>Classes of other epics that this slice calls (cited, not written here):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DealerListService.list and DealerRepository.countByStatus (libs/dealers)</td>
+<td>LLD-EPIC-TEN-02 (ST-TEN02-001-BE-09; DealerRepository in its register, no size-class count, see section 11)</td>
+<td>InMemoryGoLiveReaders (kept as the test double)</td>
+<td>Counts come from the dealer list (API-NET-01), not from a typed number</td>
+</tr>
+<tr>
+<td>PublishedContentCounter.missingByLanguage (libs/content)</td>
+<td>LLD-EPIC-CNT-01 (ST-CNT01-007-BE-04); its sources LessonLanguageCountSource (ST-CNT01-007-BE-05), QuestionLanguageCountSource (LLD-EPIC-CNT-02, ST-CNT02-003-BE-07), AnswerLanguageCountSource (LLD-EPIC-CNT-03, ST-CNT03-008-BE-03), VideoLanguageCountSource (LLD-EPIC-CNT-04, ST-CNT04-003-BE-03)</td>
+<td>InMemoryGoLiveReaders (kept as the test double)</td>
+<td>Items present per language</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-a-new-tenant-goes-into-service-by-configuration-and-content-only-us-plt02-003">Slice 3: A new tenant goes into service by configuration and content only (US-PLT02-003)</h3>
+<p>Story: Platform administrator puts a new tenant into service by configuration and content only (size High). Criteria served: 14, 15 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-003-BE-01</td>
+<td><code>apps/admin-api/src/controllers/platform/tenant-readiness.controller.ts</code></td>
+<td>TenantReadinessController: get</td>
+<td>-</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-02</td>
+<td><code>libs/reports/src/services/tenant-readiness.service.ts</code></td>
+<td>TenantReadiness: check, assertCanOpen</td>
+<td>-</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-03</td>
+<td><code>libs/reports/src/policies/minimum-set.policy.ts</code></td>
+<td>MinimumSetPolicy: items</td>
+<td>-</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-04</td>
+<td><code>libs/reports/src/ports/tenant-minimum-set-reader.port.ts</code></td>
+<td>TenantMinimumSetReaderPort: read</td>
+<td>-</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-05</td>
+<td><code>libs/reports/src/ports/tenant-minimum-set-reader.fakes.ts</code></td>
+<td>InMemoryTenantMinimumSetReader: read, seed</td>
+<td>-</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-06</td>
+<td><code>libs/reports/src/errors/tenant-not-ready.exception.ts</code></td>
+<td>TenantNotReadyException: toBody</td>
+<td>-</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-07</td>
+<td><code>libs/tenants/src/ports/tenant-resolver.port.ts</code></td>
+<td>TenantResolverPort: resolveFromHost, resolveFromCode, resolveFromKeyId, statusOf</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-08</td>
+<td><code>libs/tenants/src/services/tenant-resolver.service.ts</code></td>
+<td>TenantResolverService: resolveFromHost, resolveFromCode, resolveFromKeyId, statusOf</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-09</td>
+<td><code>libs/tenants/src/ports/tenant-resolver.fakes.ts</code></td>
+<td>InMemoryTenantResolver: seed, resolveFromHost, resolveFromCode, resolveFromKeyId, statusOf</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-10</td>
+<td><code>libs/security/src/guards/tenant-open.guard.ts</code></td>
+<td>TenantOpenGuard: canActivate</td>
+<td>14</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-11</td>
+<td><code>apps/control-panel/src/commands/record-platform-action.command.ts</code></td>
+<td>RecordPlatformActionCommand: run</td>
+<td>15</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-003-BE-12</td>
+<td><code>tests/tenancy/new-tenant-isolation.probe.ts</code></td>
+<td>NewTenantIsolationProbe: createByConfig, assertSeparateData, assertOwnFilePrefix, assertOwnSecrets, assertSameServiceCount</td>
+<td>14</td>
+<td>TBD-PLT02-02 (TBD-Future)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantReadiness.check</td>
+<td>1 Read the facts with TenantMinimumSetReaderPort.read(tenantId). 2 For each item of MinimumSetPolicy.items (languages, branding, one published lesson, a dealer, a Tenant Administrator; <span class="blue">suggested, point P-6</span>) mark present or missing. 3 Return the items and ready = all present. 4 Read only: nothing is changed.</td>
+<td>MinimumSetPolicy.items, TenantMinimumSetReaderPort.read</td>
+</tr>
+<tr>
+<td>TenantReadiness.assertCanOpen</td>
+<td>Call check; if not ready throw TenantNotReadyException with the missing items. The status change itself belongs to the tenants epic.</td>
+<td>TenantReadiness.check, TenantNotReadyException</td>
+</tr>
+<tr>
+<td>TenantResolverService.resolveFromHost</td>
+<td>1 Normalise the host name. 2 Look in CachePort for the tenant id. 3 On a miss read the tenant record through the tenants library and cache it for a short time. 4 Unknown host: no tenant (the route answers the standard 404, no hint). <strong>Never take a tenant from a body or a query value (rule T2).</strong></td>
+<td>CachePort.get, tenant record reader of the tenants epic</td>
+</tr>
+<tr>
+<td>TenantOpenGuard.canActivate</td>
+<td>1 Skip a public route (PublicRouteList.isPublic). 2 Read the tenant with TenantContext.requireTenant. 3 statusOf(tenant): open allows the call; created or configured allows only a caller with the permission tenant.setup or platform.operate; suspended or offboarded refuses every caller. <strong>4 Run inside FailClosedRunner.run: an error is a refusal.</strong> 5 On refusal: SessionEnd.end(caller, tenant closed), AuditWriter.recordRefusal, throw AccessDeniedException (standard message).</td>
+<td>TenantResolverPort.statusOf, TenantContext.requireTenant, FailClosedRunner.run, SessionEnd.end, AuditWriter.recordRefusal</td>
+</tr>
+<tr>
+<td>RecordPlatformActionCommand.run</td>
+<td>1 Read the action kind (environment change, deployment, tenant creation), the target and the operator or pipeline identity from the arguments. 2 Add the source address of the caller. <strong>3 AuditWriter.record in one transaction (who, what, when, from where).</strong> 4 Print the entry id.</td>
+<td>AuditWriter.record, TransactionHelper.run</td>
+</tr>
+<tr>
+<td>NewTenantIsolationProbe.assertSeparateData</td>
+<td>Create a tenant by configuration only; write a row as tenant A; read as the new tenant (nothing returned); check the file prefix and the secrets path are the new tenant's own; count running services before and after (same).</td>
+<td>TenancyProbe.crossTenantRead, BaseModel.forTenant, KeyServicePort.getKey</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AuditInterceptor</td>
+<td>intercept</td>
+<td>15</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>record, recordRefusal</td>
+<td>15; refusal by TenantOpenGuard</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>forTenant</td>
+<td>14</td>
+</tr>
+<tr>
+<td>CachePort</td>
+<td>get</td>
+<td>short cache of the resolver</td>
+</tr>
+<tr>
+<td>KeyServicePort</td>
+<td>getKey</td>
+<td>14</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>forRoute</td>
+<td>platform.operate on the readiness route</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>canActivate</td>
+<td>refuses a caller who is not a platform operator</td>
+</tr>
+<tr>
+<td>SessionEnd</td>
+<td>end</td>
+<td>closed tenant ends the sessions</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>transform</td>
+<td>tenantId path value</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>crossTenantRead</td>
+<td>14</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>requireTenant</td>
+<td>TenantOpenGuard and the probe</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>run</td>
+<td>audit entry of the command</td>
+</tr>
+</tbody>
+</table>
+<p>Classes of other epics that this slice calls (cited, not written here):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantOnboarding (libs/tenants), API-PLT-02</td>
+<td>LLD-EPIC-TNT-01 (TenantCreateController, ST-TNT01-002-BE-01; CreateTenantService, ST-TNT01-002-BE-04; TenantStatus, ST-TNT01-004-BE-07)</td>
+<td>none needed: tests call the probe</td>
+<td>Creates the tenant record, file prefix and secrets path; owns the status values</td>
+</tr>
+<tr>
+<td>Settings operations API-SET-02, API-SET-04</td>
+<td>LLD-EPIC-TEN-01 (BrandingService, ST-TEN01-002-BE-09; ProgrammeSettingsService, ST-TEN01-003-BE-08; SettingsSaveService, ST-TEN01-001-BE-06)</td>
+<td>InMemoryTenantMinimumSetReader (kept as the test double)</td>
+<td>Applied by the operator before the readiness check</td>
+</tr>
+<tr>
+<td>Import operations API-CNT-30 to 32</td>
+<td>LLD-EPIC-CNT-02 (QuestionImportController, ST-CNT02-004-BE-10; QuestionImportLoadController, ST-CNT02-005-BE-08)</td>
+<td>InMemoryTenantMinimumSetReader (kept as the test double)</td>
+<td>Content load of the new tenant</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of the main flow:</p>
+<pre class="mermaid">sequenceDiagram
+  participant OP as Platform operator
+  participant TN as Tenants epic (create, settings, open)
+  participant RC as TenantReadinessController
+  participant TR as TenantReadiness
+  participant PO as MinimumSetPolicy
+  participant RD as TenantMinimumSetReaderPort
+  OP-&gt;&gt;TN: create tenant, set settings, load content
+  OP-&gt;&gt;RC: GET readiness
+  RC-&gt;&gt;TR: check(tenantId)
+  TR-&gt;&gt;RD: read(tenantId)
+  TR-&gt;&gt;PO: items
+  TR--&gt;&gt;RC: items and ready flag
+  RC--&gt;&gt;OP: 200 (missing items listed)
+  OP-&gt;&gt;TN: open tenant
+  TN-&gt;&gt;TR: assertCanOpen(tenantId)
+  alt something missing
+    TR--&gt;&gt;TN: TenantNotReadyException (409)
+  else complete
+    TR--&gt;&gt;TN: ok, status becomes open
+  end
+</pre>
+<h3 id="slice-4-development-uat-and-production-built-from-one-infrastructure-code-us-plt02-004">Slice 4: Development, UAT and production built from one infrastructure code (US-PLT02-004)</h3>
+<p>Story: Operations build the same environments in the customer's AWS account (size High). Criteria served: 02, 03, 05, 07, 11 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>Kind IN is used for infrastructure code: the files are suggestions; their final place is fixed by create-ci-cd. The AWS account of the customer is awaited (HQ-01): until then the same code runs in the delivery team's account (TBD-PLT02-04).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-004-IN-01</td>
+<td><code>infra/terraform/modules/</code></td>
+<td>InfrastructureModules: provision (network, services, data, storage, queue, cache, key service)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-02</td>
+<td><code>infra/terraform/environments/</code></td>
+<td>EnvironmentStacks: compose (dev, uat, production; own services and data each)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-03</td>
+<td><code>infra/terraform/modules/service-task/</code></td>
+<td>ServiceTaskSettings: runLeastRights</td>
+<td>03</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-04</td>
+<td><code>infra/terraform/modules/secrets/</code></td>
+<td>EnvironmentSecretsLayout: provision</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-05</td>
+<td><code>infra/terraform/modules/transport-encryption/</code></td>
+<td>TransportAndEncryption: enforce</td>
+<td>05</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-06</td>
+<td><code>infra/terraform/modules/deployment-role/</code></td>
+<td>DeploymentRole: limitRights</td>
+<td>07</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-07</td>
+<td><code>infra/terraform/modules/edge/</code></td>
+<td>EdgeRateRules: limitAtEdge</td>
+<td>11</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-08</td>
+<td><code>infra/terraform/modules/cost-tags/</code></td>
+<td>CostTags: tag (environment, tenant group, service)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-IN-09</td>
+<td><code>infra/terraform/checks/plan-check.sh</code></td>
+<td>PlanCheck: run</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-004-BE-01</td>
+<td><code>tests/tenancy/environment-separation.spec.ts</code></td>
+<td>EnvironmentSeparationSpec: assertNoProductionDataInDevelopment</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EnvironmentStacks.compose</td>
+<td>1 Each environment (development, UAT, production) uses the same modules with its own variables, its own state and its own data stores in the customer account, Mumbai region. 2 Production data is never copied to another environment (a seed or a masked copy only). 3 Tags from CostTags.tag on every resource.</td>
+<td>InfrastructureModules.provision, CostTags.tag</td>
+</tr>
+<tr>
+<td>ServiceTaskSettings.runLeastRights</td>
+<td><strong>Each service runs as a non-administrator task role that holds only the cloud permissions it needs; production switches off debug and documentation routes and has no default password.</strong> The application side is checked at start by StartupCheck.run.</td>
+<td>StartupCheck.run, SecureBootstrap.apply</td>
+</tr>
+<tr>
+<td>EnvironmentSecretsLayout.provision</td>
+<td><strong>One secrets path per environment and per tenant; services read their own settings and refuse to start on a missing or invalid one, naming it (EnvSchema.parse).</strong> The image and the repository carry no production value.</td>
+<td>EnvSchema.parse, StartupCheck.run</td>
+</tr>
+<tr>
+<td>TransportAndEncryption.enforce</td>
+<td><span class="blue"><strong>Plain HTTP is redirected or refused at the load balancer and the delivery network; storage, database and backups are encrypted at rest with a key from the key service.</strong> Applies the baselines of PLT-01 slice 14 (TlsBaseline, EncryptionBaseline) to these resources.</span></td>
+<td>PLT-01 slice 14 baselines</td>
+</tr>
+<tr>
+<td>DeploymentRole.limitRights</td>
+<td><strong>The role the pipeline assumes can change only resources tagged for this platform in the customer account, nothing else in the account.</strong></td>
+<td>CostTags.tag</td>
+</tr>
+<tr>
+<td>EdgeRateRules.limitAtEdge</td>
+<td><strong>Firewall rules limit body size, page size and request rate before the application; the application applies its own limits and answers with the standard error and limit headers.</strong></td>
+<td>RateLimitGuard.canActivate, RequestLimitsPolicy.assertWithin</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EnvSchema</td>
+<td>parse</td>
+<td>02</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td>canActivate</td>
+<td>11</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td>assertWithin</td>
+<td>11</td>
+</tr>
+<tr>
+<td>SecureBootstrap</td>
+<td>apply</td>
+<td>03; no debug or documentation route in production</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td>catch</td>
+<td>11</td>
+</tr>
+<tr>
+<td>StartupCheck</td>
+<td>run</td>
+<td>02, 03; start-up refusal on a missing setting</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-one-pipeline-build-test-deploy-roll-back-us-plt02-005">Slice 5: One pipeline: build, test, deploy, roll back (US-PLT02-005)</h3>
+<p>Story: Operations deploy each release through the pipeline and put the previous release back if it fails (size High). Criteria served: 01, 06 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-005-IN-01</td>
+<td><code>Jenkinsfile</code></td>
+<td>ReleasePipeline: build, test, deploy, gate</td>
+<td>06</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-IN-02</td>
+<td><code>infra/jenkins/stages/rolling-deploy.groovy</code></td>
+<td>RollingDeploy: deployTaskByTask (at least two customer-api tasks stay in service)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-IN-03</td>
+<td><code>infra/jenkins/stages/health-watch.groovy</code></td>
+<td>HealthWatch: watchReadiness, rollBack</td>
+<td>-</td>
+<td>API-HLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-IN-04</td>
+<td><code>infra/jenkins/stages/release-approval.groovy</code></td>
+<td>ReleaseApproval: requireApprover</td>
+<td>06</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-IN-05</td>
+<td><code>infra/jenkins/stages/planned-stop-notice.groovy</code></td>
+<td>PlannedStopNotice: announce</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-IN-06</td>
+<td><code>infra/terraform/modules/operator-access/</code></td>
+<td>OperatorAccess: restrict</td>
+<td>01</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-BE-01</td>
+<td><code>libs/security/src/constants/platform-permissions.ts</code></td>
+<td>PlatformPermissions: (constants: platform.operate, tenant.setup, assistant.quality.read)</td>
+<td>01</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-BE-02</td>
+<td><code>tests/api/phase-one-scope.spec.ts</code></td>
+<td>PhaseOneScopeSpec: assertOnlyPhaseOneRoutes</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-005-BE-03</td>
+<td><code>config/phase-one-scope.ts</code></td>
+<td>PhaseOneScope: routes, jobs, settings</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ReleasePipeline.gate</td>
+<td><strong>1 The change is reviewed (branch rule of PLT-01 slice 15). 2 Known critical and high findings with a fix stop the build. 3 The image is built by the pipeline only (no push from a laptop). 4 Production waits for ReleaseApproval.requireApprover.</strong></td>
+<td>PLT-01 slice 15 gates, ReleaseApproval.requireApprover</td>
+</tr>
+<tr>
+<td>HealthWatch.watchReadiness</td>
+<td>After each task is replaced, poll API-HLT-02 for a stated time. On any 503 call rollBack: put the previous image back, stop the release, raise the alarm (PlatformAlarmRules, slice 11) and call RecordPlatformActionCommand.run (slice 3).</td>
+<td>RollingDeploy, RecordPlatformActionCommand.run</td>
+</tr>
+<tr>
+<td>OperatorAccess.restrict</td>
+<td><strong>Only the platform operator group may change an environment, deploy or read production logs; every other attempt is refused by the cloud access rules and logged by the cloud's access trail.</strong></td>
+<td>PlatformPermissions (API side)</td>
+</tr>
+<tr>
+<td>PhaseOneScopeSpec.assertOnlyPhaseOneRoutes</td>
+<td>Collect every route, job and setting of the build (RouteInventory.collect); fail when one is not in PhaseOneScope (no games, NCR roll-out, riding simulator).</td>
+<td>RouteInventory.collect</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RequirePermission</td>
+<td>forRoute</td>
+<td>names of PlatformPermissions</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td>collect</td>
+<td>route list for the phase scope test</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of the main flow:</p>
+<pre class="mermaid">sequenceDiagram
+  participant D as Developer
+  participant J as ReleasePipeline (Jenkins)
+  participant R as RollingDeploy
+  participant H as HealthWatch
+  participant A as ReleaseApproval
+  D-&gt;&gt;J: merge reviewed change
+  J-&gt;&gt;J: build image, test, scans (gates)
+  J-&gt;&gt;R: deploy to UAT, task by task
+  R-&gt;&gt;H: watch API-HLT-02
+  alt health fails
+    H-&gt;&gt;R: roll back previous image
+    H--&gt;&gt;J: alarm raised, entry recorded
+  else healthy
+    J-&gt;&gt;A: wait for the release approver
+    A--&gt;&gt;J: approved
+    J-&gt;&gt;R: deploy to production, task by task
+    R-&gt;&gt;H: watch API-HLT-02
+  end
+</pre>
+<h3 id="slice-6-speed-and-capacity-targets-proved-in-uat-us-plt02-006">Slice 6: Speed and capacity targets proved in UAT (US-PLT02-006)</h3>
+<p>Story: QA engineer proves the speed and capacity targets in UAT (size Medium). Criteria served: none of the security criteria (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>No security criterion belongs to this story. The tests run in UAT only, never against production.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-006-BE-01</td>
+<td><code>tests/performance/load-test-plan.ts</code></td>
+<td>LoadTestPlan: scenarios, load</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-006-BE-02</td>
+<td><code>tests/performance/performance-targets.ts</code></td>
+<td>PerformanceTargets: (constants: p95 targets)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-006-BE-03</td>
+<td><code>tests/performance/load-runner.ts</code></td>
+<td>LoadRunner: run, percentile95</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-006-BE-04</td>
+<td><code>tests/performance/load-report-writer.ts</code></td>
+<td>LoadReportWriter: compare, write</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LoadRunner.run</td>
+<td>1 Prepare 300 simulated customers (LoadTestPlan.load). 2 Run each named action (open a lesson API-PRG-03, ask a question API-AST-03, reads, writes) for the stated time. 3 percentile95 per action. 4 The answer start of API-AST-03 is measured at the edge of the platform (TBD-PLT02-06).</td>
+<td>LoadTestPlan, API-PRG-03 and API-AST-03 of other epics</td>
+</tr>
+<tr>
+<td>LoadReportWriter.compare</td>
+<td>Compare each percentile with PerformanceTargets; any value above its target marks the test failed; write the report for the customer (docs/releases test results).</td>
+<td>PerformanceTargets</td>
+</tr>
+</tbody>
+</table>
+<p>Classes of other epics that this slice calls (cited, not written here):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer operations API-PRG-03, API-AST-03</td>
+<td>LLD-EPIC-CUS-03 (LessonController, ST-CUS03-003-BE-01, API-PRG-03) and LLD-EPIC-CUS-04 (AskTextController, ST-CUS04-003-BE-01, API-AST-03)</td>
+<td>A stub route that answers after a fixed delay</td>
+<td>Operations to time</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-videos-and-files-come-through-the-content-delivery-network-us-plt02-007">Slice 7: Videos and files come through the content delivery network (US-PLT02-007)</h3>
+<p>Story: Customers' videos and files arrive through the content delivery network (size Medium). Criteria served: none of the security criteria (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>No security criterion of the epic belongs to this story (the private-file rule is criterion AC-PLT02-X-24, not a security criterion).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-007-IN-01</td>
+<td><code>infra/terraform/modules/delivery-network/</code></td>
+<td>DeliveryNetworkSettings: configure (origin, cache rules, https only)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-007-BE-01</td>
+<td><code>libs/infrastructure/src/policies/cache-header.policy.ts</code></td>
+<td>CacheHeaderPolicy: forStaticFile, forPrivateFile</td>
+<td>-</td>
+<td>API-FIL-03 (read)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-007-BE-02</td>
+<td><code>tests/performance/video-start.spec.ts</code></td>
+<td>VideoStartSpec: measureOnThrottledLine</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CacheHeaderPolicy.forPrivateFile</td>
+<td>Return headers that forbid shared caching (private, no store) and an expiry equal to the address life; forStaticFile returns a long cache life for versioned files only.</td>
+<td>NoStoreInterceptor (same rule for API answers)</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FileStore</td>
+<td>get</td>
+<td>private file address is made by the files epic through FileStore</td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td>intercept</td>
+<td>private answers are never cached for other users</td>
+</tr>
+</tbody>
+</table>
+<p>Classes of other epics that this slice calls (cited, not written here):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File address operation API-FIL-03, FileAddressExpiredException</td>
+<td>LLD-EPIC-CNT-01 (FileController, ST-CNT01-005-BE-15, API-FIL-03; the exception has no row there, see section 11)</td>
+<td>none: this slice only sets headers and network rules</td>
+<td>Owns the short-lived address</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-slow-work-and-timed-jobs-run-in-the-background-and-are-safe-to-repeat-us-plt02-008">Slice 8: Slow work and timed jobs run in the background and are safe to repeat (US-PLT02-008)</h3>
+<p>Story: Slow work and timed jobs run in the background and are safe to repeat (size High). Criteria served: 10 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-008-BE-01</td>
+<td><code>libs/queues/src/ports/queue.port.ts</code></td>
+<td>QueuePort: enqueue, receive, acknowledge, moveToDeadLetter</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-02</td>
+<td><code>libs/queues/src/adapters/sqs-queue.adapter.ts</code></td>
+<td>SqsQueueAdapter: enqueue, receive, acknowledge, moveToDeadLetter</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-03</td>
+<td><code>libs/queues/src/adapters/in-memory-queue.adapter.ts</code></td>
+<td>InMemoryQueueAdapter: enqueue, receive, acknowledge, moveToDeadLetter</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-04</td>
+<td><code>libs/queues/src/interfaces/queue-message.interface.ts</code></td>
+<td>QueueMessage: (interface: id, type, tenantId, key, attempt, issuedAt, body, signature)</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-05</td>
+<td><code>libs/queues/src/services/message-envelope.service.ts</code></td>
+<td>MessageEnvelope: wrap, open</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-06</td>
+<td><code>libs/queues/src/policies/message-type-list.policy.ts</code></td>
+<td>MessageTypeList: assertKnown, register</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-07</td>
+<td><code>libs/queues/src/errors/message-refused.exception.ts</code></td>
+<td>MessageRefusedException: toBody</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-08</td>
+<td><code>libs/queues/src/services/message-dedupe.service.ts</code></td>
+<td>MessageDedupe: claim</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-09</td>
+<td><code>libs/queues/src/repositories/processed-message/</code></td>
+<td>ProcessedMessageRepository: insertIfAbsent, purgeOlderThan</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-10</td>
+<td><code>migrations/20261230_create_processed_message.ts</code></td>
+<td>CreateProcessedMessageMigration: up, down</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-11</td>
+<td><code>libs/queues/src/services/job-status.service.ts</code></td>
+<td>JobStatusService: start, complete, fail, read</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-12</td>
+<td><code>libs/queues/src/repositories/job-status/</code></td>
+<td>JobStatusRepository: insert, update, find</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-13</td>
+<td><code>migrations/20261230_create_job_status.ts</code></td>
+<td>CreateJobStatusMigration: up, down</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-14</td>
+<td><code>apps/background-worker/src/processors/job-consumer.processor.ts</code></td>
+<td>JobConsumer: consume</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-15</td>
+<td><code>apps/background-worker/src/jobs/dead-letter-alarm.job.ts</code></td>
+<td>DeadLetterAlarm: raise</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-16</td>
+<td><code>apps/scheduler-job/src/jobs/scheduled-jobs.ts</code></td>
+<td>SchedulerJobs: register, list</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-17</td>
+<td><code>apps/scheduler-job/src/services/scheduled-job-runner.service.ts</code></td>
+<td>ScheduledJobRunner: runOnce</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-008-BE-18</td>
+<td><code>tests/api/queue-safety.spec.ts</code></td>
+<td>QueueSafetySpec: assertOldRefused, assertForeignRefused, assertTwiceOnce, assertTenantKept</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MessageEnvelope.wrap</td>
+<td>Build the QueueMessage (id, type, tenant from TenantContext.requireTenant, idempotency key, issue time, body as plain data) and sign the envelope with HmacSigner.sign.</td>
+<td>TenantContext.requireTenant, HmacSigner.sign</td>
+</tr>
+<tr>
+<td>MessageEnvelope.open</td>
+<td><strong>1 Verify the signature (HmacSigner.verify): a foreign message is refused. 2 Refuse when the age is above the maximum for its type (an old message). 3 MessageTypeList.assertKnown(type): a wrong type is refused. 4 Read the body only as plain data (PlainDataReader.parse). 5 Return the tenant so that JobConsumer runs the handler inside TenantContext.run(tenant): a message of tenant A cannot touch tenant B.</strong></td>
+<td>HmacSigner.verify, MessageTypeList.assertKnown, PlainDataReader.parse, TenantContext.run</td>
+</tr>
+<tr>
+<td>JobConsumer.consume</td>
+<td>1 receive; 2 MessageEnvelope.open (a refused message is dropped and logged, not retried); 3 inside TransactionHelper.run: MessageDedupe.claim(key) then the handler; 4 acknowledge; 5 on an error RetryPolicy.canRetry: retry with RetryPolicy.nextDelay, else QueuePort.moveToDeadLetter and DeadLetterAlarm.raise (SecurityEventEmitter.emit). The customer record is never deleted by a failed message.</td>
+<td>MessageEnvelope.open, MessageDedupe.claim, RetryPolicy.canRetry, RetryPolicy.nextDelay, QueuePort.moveToDeadLetter, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>ScheduledJobRunner.runOnce</td>
+<td>Start the named job as a short task with a job key for the period; JobStatusService.start; run; JobStatusService.complete or fail; a failed run raises the alarm and may be run again (the key makes the second run harmless); stop the task.</td>
+<td>JobStatusService, MessageDedupe.claim, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HmacSigner</td>
+<td>verify</td>
+<td>10</td>
+</tr>
+<tr>
+<td>OutboxDispatcher</td>
+<td>dispatch</td>
+<td>outbox entries reach the queue through the dispatcher</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td>parse</td>
+<td>10</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td>canRetry, nextDelay</td>
+<td>number of retries (3, HLD v3 section 8)</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>run</td>
+<td>10</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>run</td>
+<td>handler and dedupe in one unit</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of the main flow:</p>
+<pre class="mermaid">sequenceDiagram
+  participant P as Producer (request)
+  participant Q as QueuePort
+  participant C as JobConsumer
+  participant E as MessageEnvelope
+  participant D as MessageDedupe
+  participant H as Handler of the epic
+  participant DL as Dead-letter queue
+  P-&gt;&gt;Q: enqueue(wrap(type, tenant, key, body)), job id returned
+  Q-&gt;&gt;C: receive
+  C-&gt;&gt;E: open (signature, age, type, plain data)
+  alt refused
+    E--&gt;&gt;C: MessageRefusedException (dropped, logged)
+  else accepted
+    C-&gt;&gt;D: claim(key) in a transaction
+    alt key seen
+      D--&gt;&gt;C: already done (effect once)
+    else first time
+      C-&gt;&gt;H: handle under TenantContext.run(tenant)
+      alt handler fails
+        C-&gt;&gt;Q: retry later (growing wait)
+        C-&gt;&gt;DL: after the limit, move and raise alarm
+      else done
+        C-&gt;&gt;Q: acknowledge
+      end
+    end
+  end
+</pre>
+<h3 id="slice-9-speech-and-text-message-providers-fail-without-stopping-the-programme-us-plt02-009">Slice 9: Speech and text-message providers fail without stopping the programme (US-PLT02-009)</h3>
+<p>Story: The assistant's speech and text-message providers fail without stopping the programme (size Medium). Criteria served: 13 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>The conversation chat is a separate code base: this slice sets only the platform side of the call (limits and fallback rule).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-009-BE-01</td>
+<td><code>libs/messaging/src/policies/provider-call.policy.ts</code></td>
+<td>ProviderCallPolicy: forTarget</td>
+<td>13</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-009-BE-02</td>
+<td><code>config/provider-timeouts.ts</code></td>
+<td>ProviderTimeouts: (settings per target: speech, text message; time limit, retries)</td>
+<td>13</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-009-BE-03</td>
+<td><code>libs/speech/src/policies/speech-fallback.policy.ts</code></td>
+<td>SpeechFallbackPolicy: decide</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-009-BE-04</td>
+<td><code>libs/speech/src/interfaces/speech-outcome.interface.ts</code></td>
+<td>SpeechOutcome: (interface: spoken, textOnly, reason code)</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-009-BE-05</td>
+<td><code>tests/api/provider-failure.spec.ts</code></td>
+<td>ProviderFailureSpec: assertTimeoutRetriesStop, assertNoDetailInAnswer, assertProgrammeKeepsWorking</td>
+<td>13</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProviderCallPolicy.forTarget</td>
+<td><strong>Return the time limit and the retry limit of the named target from ProviderTimeouts; the call itself is made by OutsideCallClient.call, which applies the allowed address list, RetryPolicy.nextDelay (growing waits), CircuitBreaker.allow and the stop after the stated number. The answer to the customer never carries provider detail.</strong></td>
+<td>ProviderTimeouts, OutsideCallClient.call, RetryPolicy.nextDelay, CircuitBreaker.allow</td>
+</tr>
+<tr>
+<td>SpeechFallbackPolicy.decide</td>
+<td>If the speech call timed out, failed or the breaker is open: textOnly with a reason code (logged, not shown); otherwise spoken. The text answer is always returned first.</td>
+<td>ProviderCallPolicy.forTarget</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AddressAllowList</td>
+<td>assertAllowed</td>
+<td>providers only at configured addresses</td>
+</tr>
+<tr>
+<td>CircuitBreaker</td>
+<td>allow</td>
+<td>13</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td>warn</td>
+<td>log line on failure, no secret</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>call</td>
+<td>13; every provider call</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td>nextDelay</td>
+<td>13</td>
+</tr>
+</tbody>
+</table>
+<p>Classes of other epics that this slice calls (cited, not written here):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SpeechPort and SpeechAdapter (libs/speech)</td>
+<td>LLD-EPIC-CUS-05 (ST-CUS05-003-BE-01, ST-CUS05-003-BE-02; used by SpeechIntakeService of LLD-EPIC-CUS-04)</td>
+<td>A fake that answers late or fails</td>
+<td>Owner of the speech and answer flow</td>
+</tr>
+<tr>
+<td>TextMessagePort (libs/messaging)</td>
+<td>LLD-EPIC-CUS-01 (ST-CUS01-011-BE-02); adapter ConnectorTextMessage in LLD-EPIC-INT-02</td>
+<td>A fake that answers late or fails</td>
+<td>Sends the one-time code</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-structured-logs-metrics-traces-and-the-availability-report-us-plt02-010">Slice 10: Structured logs, metrics, traces and the availability report (US-PLT02-010)</h3>
+<p>Story: Every service writes structured logs and metrics and an availability report is made (size Medium). Criteria served: 08 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>No monitoring or log operation is added to the contract (point P-3 of the epic): logs, metrics and alarms are read in the cloud monitoring tool. MonitoringSurfaceSpec proves that no such route exists.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-010-BE-01</td>
+<td><code>libs/observability/src/services/log-context-enricher.service.ts</code></td>
+<td>LogContextEnricher: enrich</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-02</td>
+<td><code>libs/observability/src/services/metrics-publisher.service.ts</code></td>
+<td>MetricsPublisher: count, timing, gauge</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-03</td>
+<td><code>libs/observability/src/ports/metrics-sink.port.ts</code></td>
+<td>MetricsSinkPort: publish</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-04</td>
+<td><code>libs/observability/src/adapters/cloudwatch-metrics.adapter.ts</code></td>
+<td>CloudWatchMetricsAdapter: publish</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-05</td>
+<td><code>libs/observability/src/services/tracing-setup.service.ts</code></td>
+<td>TracingSetup: init</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-06</td>
+<td><code>libs/observability/src/errors/log-write-failed.exception.ts</code></td>
+<td>LogWriteFailedException: toBody</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-07</td>
+<td><code>libs/core/src/interceptors/request-metrics.interceptor.ts</code></td>
+<td>RequestMetricsInterceptor: intercept</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-08</td>
+<td><code>libs/observability/src/ports/availability-source.port.ts</code></td>
+<td>AvailabilitySourcePort: usableShare</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-09</td>
+<td><code>libs/observability/src/adapters/cloudwatch-availability.adapter.ts</code></td>
+<td>CloudWatchAvailabilityAdapter: usableShare</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-10</td>
+<td><code>libs/reports/src/services/availability-report.service.ts</code></td>
+<td>AvailabilityReport: monthly</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-11</td>
+<td><code>apps/scheduler-job/src/jobs/monthly-availability.job.ts</code></td>
+<td>MonthlyAvailabilityJob: run</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-IN-01</td>
+<td><code>infra/terraform/modules/logging/</code></td>
+<td>EnvironmentLogStore: configure</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-010-BE-12</td>
+<td><code>tests/api/monitoring-surface.spec.ts</code></td>
+<td>MonitoringSurfaceSpec: assertNoMonitoringRoute</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LogContextEnricher.enrich</td>
+<td>Add tenant id (TenantContext.current, absent on a public route), request id, service name and time to the entry before MaskedLogger masks and writes it. <span class="blue">MaskedLogger must accept enrichers: a change request to the owner of LLD-EPIC-PLT-01 (point P-3).</span></td>
+<td>TenantContext.current, MaskedLogger.log</td>
+</tr>
+<tr>
+<td>MetricsPublisher.count</td>
+<td>Add the standard tags (tenant group, service), hand the value to MetricsSinkPort.publish; an error in the sink is caught: the request is never failed by a metric (LogWriteFailedException is logged and an alarm raised once).</td>
+<td>MetricsSinkPort.publish, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>AvailabilityReport.monthly</td>
+<td>Read the share of usable time of the customer API and the web application for the month from AvailabilitySourcePort; compare with the target (99.5 percent, <span class="blue">proposal P-8</span>); return share, minutes of downtime and met or not.</td>
+<td>AvailabilitySourcePort.usableShare</td>
+</tr>
+<tr>
+<td>EnvironmentLogStore.configure</td>
+<td><span class="blue"><strong>All services write to one log store; the writing role can only add lines; lines are kept 90 days; a separate role reads.</strong> This applies LogStoreConfig of PLT-01 slice 13 to the environments of slice 4.</span></td>
+<td>PLT-01 slice 13 LogStoreConfig</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LogMasker</td>
+<td>mask</td>
+<td>no secret or personal value in a line</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td>log</td>
+<td>all lines go through it</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>emit</td>
+<td>alarm when the log store is unreachable</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-alarms-before-customers-feel-the-problem-us-plt02-011">Slice 11: Alarms before customers feel the problem (US-PLT02-011)</h3>
+<p>Story: Operations are alarmed to problems before customers feel them (size Medium). Criteria served: 09 (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>PLT-01 slice 13 already holds the security alarms (its class AlarmRules). The platform alarms of this slice are a separate list named PlatformAlarmRules.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-011-IN-01</td>
+<td><code>infra/terraform/modules/alarms/</code></td>
+<td>PlatformAlarmRules: alarmOnThreshold</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-011-IN-02</td>
+<td><code>infra/terraform/modules/alerts/</code></td>
+<td>AlertRouting: route, escalate</td>
+<td>09</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-011-BE-01</td>
+<td><code>libs/observability/src/policies/alarm-condition-list.policy.ts</code></td>
+<td>AlarmConditionList: names</td>
+<td>-</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PlatformAlarmRules.alarmOnThreshold</td>
+<td>One alarm per named condition: high rate of server errors, slow 95th percentile, repeated task restarts, a message in a dead-letter queue, database load or storage near its limit, failed certificate jobs, failed code sends, language-model errors, delivery-network errors. Each has a threshold and a metric name from AlarmConditionList.</td>
+<td>AlarmConditionList.names, MetricsPublisher.count</td>
+</tr>
+<tr>
+<td>AlertRouting.route</td>
+<td><strong>On a threshold passed or a dead-letter message, send to the named owner in operations (e-mail and messaging channel); repeated failures escalate to the next owner; if one channel fails the second is used.</strong> Uses AlertChannels of PLT-01 slice 13.</td>
+<td>PLT-01 slice 13 AlertChannels, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>emit</td>
+<td>09; the application-side events that the alarms count</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-assistant-answer-quality-is-measured-and-gates-the-launch-us-plt02-012">Slice 12: Assistant answer quality is measured and gates the launch (US-PLT02-012)</h3>
+<p>Story: Content owner and platform administrator are told how correct and safe the assistant's answers are (size Medium). Criteria served: none of the security criteria (AC-SEC-PLT02-X-nn). Phase: phase 1 (go-live 4 January 2027).</p>
+<p>The conversation chat is a separate code base: only the report of its answers is here (TBD-PLT02-06).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT02-012-BE-01</td>
+<td><code>apps/admin-api/src/controllers/platform/answer-quality.controller.ts</code></td>
+<td>AnswerQualityController: get</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-02</td>
+<td><code>libs/reports/src/services/answer-quality-report.service.ts</code></td>
+<td>AnswerQualityReport: compute, launchGate</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-03</td>
+<td><code>libs/reports/src/ports/audited-verdict-reader.port.ts</code></td>
+<td>AuditedVerdictReaderPort: read</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-04</td>
+<td><code>libs/reports/src/ports/audited-verdict-reader.fakes.ts</code></td>
+<td>InMemoryAuditedVerdictReader: seed, read</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-05</td>
+<td><code>config/answer-quality-settings.ts</code></td>
+<td>AnswerQualitySettings: threshold, recipients</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-06</td>
+<td><code>libs/reports/src/repositories/answer-quality-result/</code></td>
+<td>AnswerQualityResultRepository: save, findByMonth, latest</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-07</td>
+<td><code>migrations/20261230_create_answer_quality_result.ts</code></td>
+<td>CreateAnswerQualityResultMigration: up, down</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT02-012-BE-08</td>
+<td><code>apps/scheduler-job/src/jobs/monthly-answer-quality.job.ts</code></td>
+<td>MonthlyAnswerQualityJob: run</td>
+<td>-</td>
+<td>TBD-PLT02-03 (TBD-Future)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AnswerQualityReport.compute</td>
+<td>1 Read the audited verdicts of the period (AuditedVerdictReaderPort.read). 2 correct share = correct and safe answers / audited answers; list the unsafe answers. 3 Save the result (AnswerQualityResultRepository.save).</td>
+<td>AuditedVerdictReaderPort.read, AnswerQualityResultRepository.save</td>
+</tr>
+<tr>
+<td>AnswerQualityReport.launchGate</td>
+<td>Approved only when the share is at or above AnswerQualitySettings.threshold and no answer is unsafe; otherwise held, with the cause list.</td>
+<td>AnswerQualitySettings.threshold</td>
+</tr>
+<tr>
+<td>MonthlyAnswerQualityJob.run</td>
+<td>Compute for the closed month; when below the threshold or one answer is unsafe, add a notice for the Content Owner and the platform administrator with OutboxWriter.add (sent after commit by OutboxDispatcher).</td>
+<td>AnswerQualityReport.compute, OutboxWriter.add</td>
+</tr>
+</tbody>
+</table>
+<p>Platform classes called by this slice (calls, not redesigned):</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Methods</th>
+<th>Used for criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AuditWriter</td>
+<td>record</td>
+<td>launch decision is an administrator action</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td>add</td>
+<td>monthly notice</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>forRoute</td>
+<td>assistant.quality.read: Content Owner or platform operator</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>canActivate</td>
+<td>403 for any other caller</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>run</td>
+<td>result and notice together</td>
+</tr>
+</tbody>
+</table>
+<p>Classes of other epics that this slice calls (cited, not written here):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner</th>
+<th>Stand-in until it exists</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audit method and verdict records</td>
+<td>No owner row: LLD-EPIC-CNT-03 and LLD-EPIC-CNT-04 hold no audit verdict (CNT-04 point P-5, see section 11)</td>
+<td>InMemoryAuditedVerdictReader (stays the only implementation)</td>
+<td>The platform reports and gates only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-HLT-01, API-HLT-02 (<code>/health/live</code>, <code>/health/ready</code>, public)</td>
+<td>US-PLT02-001</td>
+<td>CustomerHealthController, AdminHealthController (slice 1)</td>
+</tr>
+<tr>
+<td>TBD-PLT02-01 go-live check</td>
+<td>US-PLT02-002</td>
+<td>GoLiveCheckController, GoLiveCheckCommand (slice 2); TBD-Future, the owner decides operation or script</td>
+</tr>
+<tr>
+<td>TBD-PLT02-02 tenant readiness</td>
+<td>US-PLT02-003</td>
+<td>TenantReadinessController (slice 3); TBD-Future</td>
+</tr>
+<tr>
+<td>TBD-PLT02-03 assistant quality</td>
+<td>US-PLT02-012</td>
+<td>AnswerQualityController (slice 12); TBD-Future</td>
+</tr>
+<tr>
+<td>API-PLT-02, API-SET-02, API-SET-04, API-CNT-30 to 32</td>
+<td>Other epics (TNT-01, TEN-01, CNT-02)</td>
+<td>Used in the onboarding flow (slice 3), not owned</td>
+</tr>
+<tr>
+<td>API-PRG-03, API-AST-03, API-FIL-03, API-NET-01</td>
+<td>Other epics (CUS-03, CUS-04, CNT-01, TEN-02)</td>
+<td>Timed in the load test (slice 6), read by the go-live check (slice 2), file address rule (slice 7)</td>
+</tr>
+<tr>
+<td>Standard error body</td>
+<td>Contract files</td>
+<td><code>NotReadyException.toBody</code> follows it; no new error code except NOT_READY (suggested)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 15 security criteria of the epic are here. A03 and A07 do not apply and are shown as N/A with the reason. Controls the platform already gives are <code>Reuse</code> (the class is in the register of LLD-EPIC-PLT-01); rows marked <code>New</code> are infrastructure settings of this epic.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only platform operators change an environment, deploy or read production logs; other attempts are refused and logged</td>
+<td>US-PLT02-005</td>
+<td>OperatorAccess.restrict</td>
+<td>ST-PLT02-005-IN-06</td>
+<td>AC-SEC-PLT02-X-01</td>
+<td>New: access rules of the cloud account, not application code</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The tenant filter, per-tenant file prefixes and per-tenant secrets apply from the first request</td>
+<td>US-PLT02-003</td>
+<td>NewTenantIsolationProbe.assertSeparateData</td>
+<td>ST-PLT02-003-BE-12</td>
+<td>AC-SEC-PLT02-X-14</td>
+<td>Reuse BaseModel, TenancyProbe, KeyServicePort (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>It is redirected or refused; storage, database and backups are encrypted at rest</td>
+<td>US-PLT02-004</td>
+<td>TransportAndEncryption.enforce</td>
+<td>ST-PLT02-004-IN-05</td>
+<td>AC-SEC-PLT02-X-05</td>
+<td>New: applies the PLT-01 baselines to the AWS resources of the environments</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Untrusted input</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no free text or file is read by this epic; the only values from a caller are tenantId and language, which the platform pipe validates</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>It is refused or limited with the standard error and the limit headers</td>
+<td>US-PLT02-004</td>
+<td>EdgeRateRules.limitAtEdge</td>
+<td>ST-PLT02-004-IN-07</td>
+<td>AC-SEC-PLT02-X-11</td>
+<td>Reuse RateLimitGuard, RequestLimitsPolicy, StandardErrorFilter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>It is refused (fail closed) and the readiness probe shows the problem</td>
+<td>US-PLT02-001</td>
+<td>ReadinessProbe.check</td>
+<td>ST-PLT02-001-BE-03</td>
+<td>AC-SEC-PLT02-X-12</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>No production secret or key is found; each environment reads its own settings and a service with a missing or invalid required setting refuses to start and names it</td>
+<td>US-PLT02-004</td>
+<td>EnvironmentSecretsLayout.provision</td>
+<td>ST-PLT02-004-IN-04</td>
+<td>AC-SEC-PLT02-X-02</td>
+<td>Reuse EnvSchema, StartupCheck (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>It does not run as the administrator user, holds only the cloud permissions it needs, and production has no debug or documentation endpoint and no default password</td>
+<td>US-PLT02-004</td>
+<td>ServiceTaskSettings.runLeastRights</td>
+<td>ST-PLT02-004-IN-03</td>
+<td>AC-SEC-PLT02-X-03</td>
+<td>Reuse StartupCheck, SecureBootstrap (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>It carries no stack, path, version or setting name and no tenant data</td>
+<td>US-PLT02-001</td>
+<td>NotReadyException.toBody</td>
+<td>ST-PLT02-001-BE-07</td>
+<td>AC-SEC-PLT02-X-04</td>
+<td>Reuse StandardErrorFilter, BaseException (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>It can change only the resources of the platform in the customer's account and not other parts of the account</td>
+<td>US-PLT02-004</td>
+<td>DeploymentRole.limitRights</td>
+<td>ST-PLT02-004-IN-06</td>
+<td>AC-SEC-PLT02-X-07</td>
+<td>New: cloud access role of the pipeline</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>The change was reviewed, known critical and high findings with a fix stop the build, the image is built by the pipeline only, and the production deployment needs the manual approval of the customer's release approver</td>
+<td>US-PLT02-005</td>
+<td>ReleasePipeline.gate</td>
+<td>ST-PLT02-005-IN-01</td>
+<td>AC-SEC-PLT02-X-06</td>
+<td>New: adds the approver stage to the PLT-01 pipeline gates</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in, session, passwords</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no sign-in, session or password is built here; sign-in and sessions belong to EPIC-PLT-01 and the sign-in epics</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Only plain data is accepted, an old or foreign message is refused, and a message of tenant A never changes data of tenant B</td>
+<td>US-PLT02-008</td>
+<td>MessageEnvelope.open</td>
+<td>ST-PLT02-008-BE-05</td>
+<td>AC-SEC-PLT02-X-10</td>
+<td>Reuse PlainDataReader, HmacSigner, TenantContext (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>They go to one store, cannot be changed by the services that write them, and are kept for the stated time (90 days)</td>
+<td>US-PLT02-010</td>
+<td>EnvironmentLogStore.configure</td>
+<td>ST-PLT02-010-IN-01</td>
+<td>AC-SEC-PLT02-X-08</td>
+<td>New: applies the PLT-01 log store rule per environment</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>An alert goes to the named owner in operations</td>
+<td>US-PLT02-011</td>
+<td>AlertRouting.route</td>
+<td>ST-PLT02-011-IN-02</td>
+<td>AC-SEC-PLT02-X-09</td>
+<td>Reuse SecurityEventEmitter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>An audit entry records who, what, when and from where</td>
+<td>US-PLT02-003</td>
+<td>RecordPlatformActionCommand.run</td>
+<td>ST-PLT02-003-BE-11</td>
+<td>AC-SEC-PLT02-X-15</td>
+<td>Reuse AuditWriter, AuditInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>The call times out, retries wait longer each time and stop after a stated number, and no internal detail reaches the customer</td>
+<td>US-PLT02-009</td>
+<td>ProviderCallPolicy.forTarget</td>
+<td>ST-PLT02-009-BE-01</td>
+<td>AC-SEC-PLT02-X-13</td>
+<td>Reuse OutsideCallClient, RetryPolicy, CircuitBreaker (LLD-EPIC-PLT-01)</td>
+</tr>
+</tbody>
+</table>
+<p>The Class.method of a <code>Reuse</code> row is the class of this epic that calls or configures the platform class; the platform classes are in section 3.4 and in the 'Platform classes called' table of each slice.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dealer list (API-NET-01), dealer size class and status</td>
+<td>LLD-EPIC-TEN-02 (DealerListService, ST-TEN02-001-BE-09); size class not held, see section 11</td>
+<td>Slice 2</td>
+<td><code>GoLiveDealerReaderPort</code></td>
+<td><code>InMemoryGoLiveReaders</code></td>
+</tr>
+<tr>
+<td>Content counts per language</td>
+<td>Written: LLD-EPIC-CNT-01 PublishedContentCounter (ST-CNT01-007-BE-04) with sources in CNT-02, CNT-03, CNT-04</td>
+<td>Slice 2</td>
+<td><code>GoLiveContentReaderPort</code></td>
+<td><code>InMemoryGoLiveReaders</code></td>
+</tr>
+<tr>
+<td>Tenant record, status values, create and open operations (API-PLT-02)</td>
+<td>Written: LLD-EPIC-TNT-01 (ST-TNT01-002-BE-04, ST-TNT01-004-BE-07)</td>
+<td>Slice 3</td>
+<td>tenants library behind <code>TenantResolverService</code>; the open operation calls <code>assertCanOpen</code></td>
+<td><code>InMemoryTenantResolver</code></td>
+</tr>
+<tr>
+<td>Facts about settings, branding, lessons, dealers and first administrator</td>
+<td>Written: LLD-EPIC-TEN-01, CNT-01 to CNT-04, TEN-02, STF-01</td>
+<td>Slice 3</td>
+<td><code>TenantMinimumSetReaderPort</code></td>
+<td><code>InMemoryTenantMinimumSetReader</code></td>
+</tr>
+<tr>
+<td>Speech and text-message providers and their ports</td>
+<td>Written: LLD-EPIC-CUS-05 (SpeechPort), LLD-EPIC-CUS-01 (TextMessagePort)</td>
+<td>Slice 9</td>
+<td>Calls go through <code>OutsideCallClient</code></td>
+<td>A fake that is slow or fails</td>
+</tr>
+<tr>
+<td>Audited verdicts of assistant answers</td>
+<td>No owner row in CNT-03 or CNT-04 (TBD-Future)</td>
+<td>Slice 12</td>
+<td><code>AuditedVerdictReaderPort</code></td>
+<td><code>InMemoryAuditedVerdictReader</code></td>
+</tr>
+<tr>
+<td>Conversation chat (separate code base)</td>
+<td>TBD-Future TBD-PLT02-06</td>
+<td>Slices 6, 9, 12</td>
+<td>Measured and called at the API edge only</td>
+<td>Stub route with a fixed delay</td>
+</tr>
+<tr>
+<td>AWS account of the customer, domain</td>
+<td>External, awaited (HQ-01); TBD-PLT02-04</td>
+<td>Slices 4, 5, 7, 11</td>
+<td>Terraform variables</td>
+<td>The delivery team's own account</td>
+</tr>
+<tr>
+<td>Release approver, alert contacts</td>
+<td>TBD-PLT02-05, TBD-PLT02-07</td>
+<td>Slices 5, 11</td>
+<td>Named before UAT</td>
+<td>Delivery team operations e-mail and channel</td>
+</tr>
+<tr>
+<td>Platform security classes</td>
+<td>Confirmed (LLD-EPIC-PLT-01)</td>
+<td>All slices</td>
+<td>Section 3.4 table</td>
+<td>None needed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p><strong><code>TenantResolverPort</code> and <code>InMemoryTenantResolver</code></strong> (rewards callback, every public route, registration), <strong><code>TenantOpenGuard</code></strong> (every tenant-owned route; suspended or offboarded tenants), <strong><code>QueuePort</code>, <code>MessageEnvelope</code>, <code>JobStatusService</code>, <code>JobConsumer</code>, <code>SchedulerJobs</code></strong> (every epic with slow work: imports, exports, certificates, rewards credits, scores), <strong><code>MetricsPublisher</code></strong> and <strong><code>AlarmConditionList</code></strong> (alarms of any epic), <strong><code>PlatformPermissions</code></strong> and <strong><code>CacheHeaderPolicy</code></strong>. The decisions for the owner of LLD-EPIC-PLT-01 are in section 11 (P-3, P-4, P-5).</p>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The tenant status values are owned by the tenants epic (TenantStatus, ST-TNT01-004-BE-07: Active, Suspended, Offboarded; Active is <code>open</code>)</td>
+<td>TenantOpenGuard may use other names</td>
+<td>LLD-EPIC-TNT-01 point P-10 maps the names; confirm in point P-4</td>
+</tr>
+<tr>
+<td>A new global guard changes the order of <code>SecureBootstrap.apply</code></td>
+<td>PLT-01 must list TenantOpenGuard after SessionGuard</td>
+<td>Point P-5</td>
+</tr>
+<tr>
+<td>Infrastructure account of the customer arrives late (HQ-01)</td>
+<td>Environments are built twice</td>
+<td>Same Terraform code with variables (slice 4)</td>
+</tr>
+<tr>
+<td>Load test run late finds a slow query</td>
+<td>Go-live date at risk</td>
+<td>Run the test in the first weeks of UAT (build order step 9)</td>
+</tr>
+<tr>
+<td>The queue tool is not chosen in the HLD</td>
+<td>Adapter name may change</td>
+<td>Tool sits behind <code>QueuePort</code>; the adapter file is renamed only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Settings files, probes, base exception, ping classes</td>
+<td>1</td>
+<td>PLT-01 settings and error filter</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Environment code for development, pipeline stages, cost tags</td>
+<td>4, 5</td>
+<td>none (start in week 1)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Logging, metrics, alarms rules</td>
+<td>10, 11</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Queue port, envelope, dedupe, job status, consumer, scheduler runner</td>
+<td>8</td>
+<td>PLT-01 slices 6, 12, 16</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tenant resolver, open guard, record-action command</td>
+<td>3</td>
+<td>PLT-01 slices 1, 10, 12</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Provider limits and fallback, cache headers, delivery network</td>
+<td>9, 7</td>
+<td>PLT-01 slice 16, step 2</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Reports library: go-live check, tenant readiness, availability, answer quality</td>
+<td>2, 3, 10, 12</td>
+<td>steps 4 and 5; ports with stand-ins</td>
+</tr>
+<tr>
+<td>8</td>
+<td>UAT and production environments, approval, rollback test</td>
+<td>4, 5</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Load test and video-start test in UAT</td>
+<td>6, 7</td>
+<td>step 8</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 12 stories, 48 acceptance criteria (15 security criteria). The security tests (S) come one per criterion from section 7a.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>77 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>5 routes (2 probes, go-live check, readiness, answer quality), plus the queue, provider and phase-scope specs</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test of the API rules</td>
+<td>2 (the probe answers) now; the three TBD routes when they join the contract</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>tests of section 7a, <code>tests/tenancy</code>, header and body tests</td>
+<td>15 (one per criterion); the infrastructure criteria are shown by plan checks and a settings report</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Performance (F)</td>
+<td>load test in UAT, <code>tests/performance</code></td>
+<td>3 targets (page, answer start, 300 customers) and the video start</td>
+<td>UAT report to the customer</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright</td>
+<td>0 here; the health and tenant journeys are counted by the deployment test of slice 5</td>
+<td>-</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>none</td>
+<td>0 (no screen)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>owning epics</td>
+<td>WF: new tenant into service (slice 3), release with rollback (slice 5); IT: queue message twice (slice 8)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the 15 criteria; N: one per refusal row of the steps tables; F: the load test of slice 6</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>No <code>libs/platform</code> in structure v0.6; where do the go-live check, readiness and reports go?</td>
+<td><code>libs/reports</code> (domain layer, read-only), created now; ReadinessProbe in <code>libs/core</code>. Add to structure v0.7</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td><code>tests/performance</code> and <code>infra/</code> are not in rule B13 or the structure</td>
+<td>Add both to structure v0.7</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>MaskedLogger needs a hook for the tenant id and the request id</td>
+<td>Owner of PLT-01 lets MaskedLogger take <code>LogContextEnricher</code> (a method is added; ask before)</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Tenant status values created, configured, open, suspended, offboarded; and LLD-EPIC-CNT-01 has its own TenantStatusReaderPort (statusOf)</td>
+<td>TNT-01 confirms the names and owns the enum; TenantOpenGuard follows; CNT-01 uses <code>TenantResolverPort.statusOf</code> instead of its own port (one reader)</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td><code>TenantOpenGuard</code> must be in the fixed order of <code>SecureBootstrap.apply</code> (after SessionGuard, before RouteGuard)</td>
+<td>Owner of PLT-01 adds it; platform class provided by this epic</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Go-live check as an operation or an operations script; minimum set of a tenant</td>
+<td>Both adapters exist over one service; the owner picks one</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>How the resolver finds the tenant on a public route: host name, tenant code in the QR link, or key id of a signed call</td>
+<td>All three are methods of <code>TenantResolverPort</code>; host name first</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Performance and availability numbers (2 s, 3 s, 500 ms, 800 ms, 99.5 percent, 98 percent)</td>
+<td>Kept in <code>PerformanceTargets</code>, <code>AvailabilityReport</code> settings and <code>AnswerQualitySettings</code>; validated in UAT</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Queue tool (SQS suggested) and whether jobs run as short tasks or functions</td>
+<td>Behind <code>QueuePort</code>; decided in the HLD review</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>Alignment: LLD-EPIC-TEN-02 holds no dealer size class and counts only by status (<code>DealerRepository.countByStatus</code>); <code>GoLiveDealerReaderPort.countBySizeAndStatus</code> needs both</td>
+<td>TEN-02 adds a size-class field and a count by size and status, or this port counts by status only and size is read from the dealer list</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>Alignment: <code>FileAddressExpiredException</code> is named here but LLD-EPIC-CNT-01 has no class of that name for API-FIL-03</td>
+<td>CNT-01 confirms the error name, or this epic drops the name and sets headers only</td>
+</tr>
+<tr>
+<td>P-12</td>
+<td>Alignment: <code>AuditedVerdictReaderPort</code> has no owner; no story of LLD-EPIC-CNT-03 or CNT-04 holds an audit verdict (CNT-04 point P-5)</td>
+<td>Keep <code>InMemoryAuditedVerdictReader</code> as the only implementation until a story owns the verdicts</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -1,0 +1,1877 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-CUS-02-session-menu-states-v0.1",
+  "title": "User Stories · EPIC-CUS-02 Session, idle logout, menu and system states",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Customer journey, Phase 1 · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-CUS-02",
+  "module": "CUS Customer journey",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 4,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "104 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. The epic holds 11 stories for 4 screens with the session, idle and progress rules on the server."
+ },
+ "contract_note": "Paths follow the contract files in docs/openapi (base path /api/customer/v1). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the customer always come from the signed session token, never from a field the customer types. Error codes other than the ones in the contract file are suggested names and are fixed with the contract. API-AUTH-04, -05 and -06 are owned here (session epic). API-PRG-02 and API-PRG-04 are owned here because the progress rules are stored by this epic; EPIC-CUS-03 uses them. API-AUTH-10 is owned by US-CUS01-006 and API-CRT-01 by the certificate epic: both are used, not owned.",
+ "screens": {
+  "CUS-20": {
+   "name": "Menu",
+   "image": "images/cus-20-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html#main"
+  },
+  "CUS-20-hindi": {
+   "name": "Menu, Hindi labels",
+   "image": "images/cus-20-hindi-labels.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html#hindi-labels"
+  },
+  "CUS-20-earned": {
+   "name": "Menu, certificate earned",
+   "image": "images/cus-20-certificate-earned.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-20-menu.html#certificate-earned"
+  },
+  "CUS-21": {
+   "name": "Are you still there?",
+   "image": "images/cus-21-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html#main"
+  },
+  "CUS-21-red": {
+   "name": "Are you still there?, counter in the last 5 seconds (red)",
+   "image": "images/cus-21-counter-in-the-last-5-seconds-red.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html#counter-in-the-last-5-seconds-red"
+  },
+  "CUS-21-hindi": {
+   "name": "Are you still there?, Hindi text",
+   "image": "images/cus-21-hindi-text.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-21-are-you-still-there.html#hindi-text"
+  },
+  "CUS-22": {
+   "name": "Session ended",
+   "image": "images/cus-22-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html#main"
+  },
+  "CUS-22-kiosk": {
+   "name": "Session ended, kiosk with automatic return",
+   "image": "images/cus-22-kiosk-with-automatic-return.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html#kiosk-with-automatic-return"
+  },
+  "CUS-22-phone": {
+   "name": "Session ended, phone with a come back any time line",
+   "image": "images/cus-22-phone-with-a-come-back-any-time-line.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-22-session-ended.html#phone-with-a-come-back-any-time-line"
+  },
+  "CUS-23": {
+   "name": "Error, offline, empty and slow-network states",
+   "image": "images/cus-23-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-23-error-offline-empty-and-slow-network-sta.html#main"
+  },
+  "CUS-23-each": {
+   "name": "Each card is a state of a real screen",
+   "image": "images/cus-23-each-card-is-a-state-of-a-real-screen.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-23-error-offline-empty-and-slow-network-sta.html#each-card-is-a-state-of-a-real-screen"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-AUTH-06",
+   "method": "GET",
+   "path": "/api/customer/v1/auth/session",
+   "purpose": "Read the session: who is signed in, language, idle and notice times (signed in)",
+   "owner": "US-CUS02-001",
+   "request": [],
+   "response": "{blue}200 `{data:{customerId, name, language, idleSeconds, noticeSeconds, expiresAt, deviceKind}}` (suggested shape; the mobile number is never in it); answer is marked not cacheable",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session, or the idle limit has passed (the same refusal)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "{blue}The session no longer exists (ended or removed)"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The token is of another audience or tenant"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The contract has no device-type input. The kiosk or phone kind is taken from the session (set at sign-in, from the entry of EPIC-CUS-01) and returned as deviceKind. The phone-time setting of open point P-2 is returned as the phone's own idleSeconds."
+  },
+  {
+   "id": "API-AUTH-05",
+   "method": "POST",
+   "path": "/api/customer/v1/auth/session/end",
+   "purpose": "End the session now (Exit session, notice or counter) (signed in)",
+   "owner": "US-CUS02-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ]
+   ],
+   "response": "204 no body; the access and refresh cookies are cleared (set to expire) in the same answer",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "{blue}The session is already ended: the screen still shows the session-ended result"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}Not used: a repeat is answered as success (204)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Open point P-8: the answer is a plain 204, so the screen clears its data whatever the answer is; an unsent end is retried until it works."
+  },
+  {
+   "id": "API-AUTH-04",
+   "method": "POST",
+   "path": "/api/customer/v1/auth/token/refresh",
+   "purpose": "Renew the access token with the one-time refresh value (signed in)",
+   "owner": "US-CUS02-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ]
+   ],
+   "response": "204 no body; a new pair of secure, http-only, same-site cookies is set; the answer is not cacheable",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "The refresh value is wrong, expired, already used or the idle limit has passed; a value used twice ends the whole session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}Wrong audience or tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}Not used"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Not listed in the integrations of EPIC-CUS-02 (section 11), but the sign-in epic leaves it to the session epic, so it is owned here. No screen calls it by hand: the shared request layer renews the token, so it is marked internal.",
+   "internal": true
+  },
+  {
+   "id": "API-PRG-02",
+   "method": "GET",
+   "path": "/api/customer/v1/programme/progress",
+   "purpose": "My progress: done, open, locked and percent, and the next step (signed in)",
+   "owner": "US-CUS02-004",
+   "request": [],
+   "response": "{blue}200 `{data:{percent, stagesStarted, stagesTotal, lessonsDone, lessonsTotal, stages:[{stageId, state: done | open | locked, percent}], next:{lessonId, stageId}, scores, rewards, certificateEarned}}` (suggested shape); not cacheable by browsers",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "{blue}No progress record yet: answered as a fresh start (200 with zero values), not as an error"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "Also used by EPIC-CUS-03 (the home screen and stage completion). The shape is decided here by the owner story."
+  },
+  {
+   "id": "API-PRG-04",
+   "method": "PUT",
+   "path": "/api/customer/v1/programme/lessons/{lessonId}/progress",
+   "purpose": "Save the step the customer reached in a lesson (signed in)",
+   "owner": "US-CUS02-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "lessonId (path)",
+     "string",
+     "yes",
+     "An id of a lesson of this tenant's programme"
+    ],
+    [
+     "state",
+     "seen | skipped | done",
+     "yes",
+     "Any other value is refused naming the field"
+    ],
+    [
+     "tipIndex",
+     "integer, 0 or more",
+     "no",
+     "The tip the customer reached"
+    ]
+   ],
+   "response": "{blue}200 `{data:{lessonId, state, tipIndex, savedAt, stageState}}` (suggested shape; the contract file leaves `data` open)",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "The lesson is not in this tenant's programme"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}Not used: a repeat with the same key is answered with the first result"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The record is another customer's or the tenant does not match"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "Also used by EPIC-CUS-03 (the lesson screens). Rule of open point P-7 (suggested): the later save wins for a tip, but a lesson already `done` never goes back."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-CUS02-001",
+   "name": "Platform tells the screen who is signed in and the idle times",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-012.3",
+    "FR-013.2"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s9",
+   "screens": [
+    "CUS-21"
+   ],
+   "goal": "As a customer on a kiosk or a phone, I want the platform to give the screen my session and the quiet time and notice time that apply to me, so that the notice appears at the right moment and never from a number written in the screen.",
+   "actor": "Customer",
+   "trigger": "The app asks for the session when it opens and when the customer's next session starts.",
+   "flow": [
+    "The API checks the access token and finds the session and the customer.",
+    "It reads the idle time and the notice time for the tenant (and for the kind of device) from the typed central configuration; the defaults are 90 and 20 seconds.",
+    "It returns the customer id, name, language, the two times and when the session runs out.",
+    "The answer is marked as not to be stored by browsers or proxies; it carries no mobile number."
+   ],
+   "alt": [
+    "No valid session: the standard 401 with a security-log entry.",
+    "The tenant changed the times a minute ago: the next read returns the new values.",
+    "{blue}A phone with no phone-specific time gets the kiosk values (same default on both, open point P-2).",
+    "The session has just ended on another device: 404 and the screen goes to the session-ended screen."
+   ],
+   "states": "Session read: requested → answered | refused (no session).",
+   "entities": [
+    "session — read — customer, tenant, device kind, last activity, expiry",
+    "tenant settings — read — idle seconds, notice seconds, phone idle and notice seconds (suggested)",
+    "customer — read — name, language"
+   ],
+   "rules": [
+    "The default times are 90 seconds and 20 seconds; both are tenant settings (FR-012.3, FR-004).",
+    "The browser never sends the times and never decides them.",
+    "The session and tenant come from the token only.",
+    "{blue}A separate phone time is a second pair of tenant settings, empty by default, so that both devices use the same default (open point P-2).",
+    "Which customer or tenant is read is never taken from the request."
+   ],
+   "integ": [
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are",
+    "Typed central configuration (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for idle time, notice time and retention per tenant",
+    "Access guard and security log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: no valid session is refused and logged",
+    "Encryption at rest and no-store response headers (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "Sign-in epic (EPIC-CUS-01) [INTERNAL-CONFIRMED] — the first values are also returned when the code is checked (US-CUS01-005)"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-001-01",
+     "AC-CUS-21-07",
+     "Given the tenant has set an idle time and a notice time, when the session is read (API-AUTH-06), then the kiosk uses those values; given the tenant has set none, then it uses 90 seconds and 20 seconds."
+    ],
+    [
+     "AC-US-CUS02-001-02",
+     "AC-CUS-21-08",
+     "Given a customer on a phone, when the tenant has set no different time, then the same idle time and notice time as on the kiosk apply; given the tenant has set a different time for phones, then that time applies on phones only."
+    ],
+    [
+     "AC-US-CUS02-001-03",
+     "AC-CUS-02-X-04",
+     "Given the tenant changes the idle time or notice time, when a customer's next session is read (API-AUTH-06), then the new values are returned."
+    ],
+    [
+     "AC-US-CUS02-001-04",
+     "AC-SEC-CUS-21-03",
+     "Given the idle time and notice time, when code needs them, then they are read from typed central configuration per tenant and not from a number written in the code or sent by the browser."
+    ],
+    [
+     "AC-US-CUS02-001-05",
+     "AC-SEC-CUS-02-X-01",
+     "Given the session is read without a valid session, when the request is made, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-CUS02-001-06",
+     "AC-SEC-CUS-20-04",
+     "Given the session answer, when it is returned, then it carries the name but no mobile number, and it is marked as not to be stored by browsers or proxies."
+    ]
+   ],
+   "cls": "SessionService and SessionSettingsProvider (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-CUS-21-03": [
+     "A05"
+    ],
+    "AC-SEC-CUS-02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-20-04": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-01"
+   ],
+   "owns": [
+    "API-AUTH-06"
+   ],
+   "vals": [
+    [
+     "token",
+     "valid, access audience",
+     "refuse with the standard 401"
+    ]
+   ],
+   "errors": [
+    [
+     "SessionNotFoundException",
+     "The session has ended",
+     "404 and the screen shows session ended"
+    ],
+    [
+     "UnauthorizedException",
+     "No valid token",
+     "401 and a security-log entry"
+    ]
+   ],
+   "algo": [
+    "Check the access token; find the session and tenant.",
+    "Read the idle and notice seconds from the typed central configuration for the tenant and the device kind.",
+    "Build the answer without the mobile number.",
+    "Set the no-store headers and return it."
+   ]
+  },
+  {
+   "id": "US-CUS02-002",
+   "name": "Platform ends the session and saves progress first",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-012.1",
+    "FR-012.2",
+    "FR-012.4"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s9",
+   "screens": [
+    "CUS-20",
+    "CUS-21"
+   ],
+   "goal": "As a customer, I want Exit session, or a missed notice, to close my session on the server at once and only once, so that no one can use my sign-in after I leave.",
+   "actor": "Customer",
+   "trigger": "The customer confirms Exit session in the menu, taps Exit session in the notice, or the counter reaches zero.",
+   "flow": [
+    "The API checks the access token and the idempotency key.",
+    "It ends the session with the shared session-end function: the session is revoked and removed from the customer's active sessions.",
+    "It clears the access and refresh cookies in the answer and returns 204.",
+    "It writes an audit entry (who, what, when, result) with no name or mobile number in clear text.",
+    "Progress is saved by the screen before it calls this contract; the server does not wait for anything else."
+   ],
+   "alt": [
+    "A second call (double tap, retry, or a tap together with the counter) with the same key or after the end: no second effect, the answer is still a success so that the screen can show session ended.",
+    "The connection is lost: the screen retries the call until it works; meanwhile no personal detail is on the screen (US-CUS02-009).",
+    "The token used after the end is refused with the standard error (the same as an expired one)."
+   ],
+   "states": "Session: active → ended (revoked). Ended is final.",
+   "entities": [
+    "session — write — revoked flag and time",
+    "audit log — write — who, what, when, result"
+   ],
+   "rules": [
+    "Exit from the menu, from the notice and by the counter all end the session in the same way as the idle time-out (FR-012.4).",
+    "Ending twice is the same as ending once.",
+    "Progress saved before the end is never removed by the end.",
+    "{blue}Open point P-8: unsent offline answers are tried once more by the screen before it calls this contract."
+   ],
+   "integ": [
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; names and mobile numbers are masked in the entry",
+    "Idempotency handling (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared handling of the Idempotency-Key",
+    "Access guard and security log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: no valid session is refused and logged"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-002-01",
+     "AC-CUS-20-06",
+     "Given the customer confirmed Exit session, when the end call arrives, then the session is ended on the server in the same way as the idle time-out and the access and refresh values stop working; the screen has already saved the progress (AC-CUS-02-X-06)."
+    ],
+    [
+     "AC-US-CUS02-002-02",
+     "AC-CUS-21-04",
+     "Given the customer tapped Exit session in the notice, when the end call arrives, then the session ends at once on the server."
+    ],
+    [
+     "AC-US-CUS02-002-03",
+     "AC-CUS-21-05",
+     "Given the counter reached zero with no answer, when the end call arrives, then the session ends on the server in the same way."
+    ],
+    [
+     "AC-US-CUS02-002-04",
+     "AC-CUS-21-10",
+     "Given the server could not be reached when the counter reached zero, when the connection works again, then the end call is made again and succeeds once; a repeat has no second effect."
+    ],
+    [
+     "AC-US-CUS02-002-05",
+     "AC-CUS-02-X-06",
+     "Given a customer exits from the menu, from the notice or by the counter, when the session closes, then the end of the session is only accepted after the screen has saved the progress; nothing saved is removed by the end."
+    ],
+    [
+     "AC-US-CUS02-002-06",
+     "AC-SEC-CUS-20-01",
+     "Given a customer who ends the session from the menu, when the same access token or refresh value is used afterwards, then the server refuses it with the standard error and an audit entry for the session end exists."
+    ],
+    [
+     "AC-US-CUS02-002-07",
+     "AC-SEC-CUS-20-03",
+     "Given Exit session is sent twice (double tap or retry with the same idempotency key), when the second request arrives, then it has no second effect and the customer still sees the session-ended result."
+    ],
+    [
+     "AC-US-CUS02-002-08",
+     "AC-SEC-CUS-22-02",
+     "Given a session that has ended on one device, when the revoked token is used from another device, then it is refused; signing in again issues a new session value."
+    ],
+    [
+     "AC-US-CUS02-002-09",
+     "AC-SEC-CUS-22-03",
+     "Given the end of a session is logged, when the log of the test run is scanned, then no mobile number or name appears in clear text."
+    ]
+   ],
+   "cls": "SessionService end function (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-CUS-20-01": [
+     "A07"
+    ],
+    "AC-SEC-CUS-20-03": [
+     "A04"
+    ],
+    "AC-SEC-CUS-22-02": [
+     "A07"
+    ],
+    "AC-SEC-CUS-22-03": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-AUTH-05"
+   ],
+   "vals": [
+    [
+     "Idempotency-Key",
+     "present, 16 to 64 characters",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "errors": [
+    [
+     "UnauthorizedException",
+     "Token already revoked",
+     "Treated as a success by the screen"
+    ]
+   ],
+   "algo": [
+    "Check the token and the idempotency key; a known key returns the first answer.",
+    "Call the shared session-end function: revoke the session and remove it from the active list.",
+    "Write the audit entry with masked details.",
+    "Expire the cookies and return 204."
+   ]
+  },
+  {
+   "id": "US-CUS02-003",
+   "name": "Platform ends a quiet session on its own and renews the token",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-012.1",
+    "FR-012.3"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s9",
+   "screens": [
+    "CUS-21"
+   ],
+   "goal": "As a customer who walks away from a kiosk, I want the server to end my session after the quiet time even if the kiosk timer did not run, so that the next person never sees my details.",
+   "actor": "Customer",
+   "trigger": "A request arrives after the idle limit, or the session-cleanup job runs every 15 minutes.",
+   "flow": [
+    "On every request the session service compares the last activity with the idle limit (idle time plus notice time) and refuses the request with the standard error when it has passed.",
+    "The cleanup job finds sessions past the limit and ends them with the shared session-end function.",
+    "Each ended session is revoked, removed from the customer's active sessions and an audit entry is written.",
+    "A customer renews the access token with the refresh value (API-AUTH-04); a refresh value used twice ends the whole session; a refresh after the idle limit is refused."
+   ],
+   "alt": [
+    "The session service fails during the check: the request is refused with the standard error and never allowed.",
+    "The cleanup job runs while the customer taps I am still here: the later activity wins if it arrives first.",
+    "The browser was closed: the session ends at the limit with no notice shown.",
+    "{blue}An open video or an open quiz question counts as use for the browser timer only (open point P-10); the server idle limit counts requests."
+   ],
+   "states": "Session: active → expired (idle) | ended | refused. Expired is final.",
+   "entities": [
+    "session — read and write — last activity, revoked flag",
+    "refresh value — read and write — used flag",
+    "audit log — write"
+   ],
+   "rules": [
+    "The limit is read from the typed central configuration per tenant, never from the browser.",
+    "{blue}The server limit is idle time plus notice time, so a notice that is showing never meets an already ended session.",
+    "A session never runs longer than 8 hours (HLD).",
+    "The cleanup job runs every 15 minutes and ends a session in the same way as the idle time-out."
+   ],
+   "integ": [
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are",
+    "Typed central configuration (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for idle time, notice time and retention per tenant",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; names and mobile numbers are masked in the entry",
+    "Scheduled job runner of the background worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the 15 minute cleanup",
+    "Idle time decided by the customer's tenant settings (TBD-CUS02-01) [INTERNAL-TBD-Future TBD-CUS02-01] — phone time is a suggestion"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-003-01",
+     "AC-CUS-02-X-05",
+     "Given the session-cleanup job runs every 15 minutes, when it finds a session beyond the idle limit, then it ends it in the same way as the idle timeout."
+    ],
+    [
+     "AC-US-CUS02-003-02",
+     "AC-SEC-CUS-21-01",
+     "Given a session that has been idle longer than the limit, when any request arrives with its token (even if the kiosk timer did not run), then the server refuses it with the standard error; the limit does not depend on the browser timer."
+    ],
+    [
+     "AC-US-CUS02-003-03",
+     "AC-SEC-CUS-21-02",
+     "Given a session that ends by idle time-out, when it ends, then it is revoked, removed from the customer's active sessions and an audit entry with who, what, when and result is written."
+    ],
+    [
+     "AC-US-CUS02-003-04",
+     "AC-SEC-CUS-21-04",
+     "Given the session service fails when the idle check is made, when the request is handled, then it is refused with the standard error and never allowed."
+    ],
+    [
+     "{blue}AC-US-CUS02-003-05",
+     "AC-CUS-21-01",
+     "{blue}Given a signed-in customer on a kiosk, when 90 seconds pass without touch or voice, then the server side of the notice holds: the session is still valid for the notice time and is ended when that time has passed (the notice itself is shown by US-CUS02-008)."
+    ]
+   ],
+   "cls": "SessionService idle check and session cleanup job (backend libs/identity; apps/background-worker)",
+   "owasp": {
+    "AC-SEC-CUS-21-01": [
+     "A07"
+    ],
+    "AC-SEC-CUS-21-02": [
+     "A07"
+    ],
+    "AC-SEC-CUS-21-04": [
+     "A04"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-01"
+   ],
+   "owns": [
+    "API-AUTH-04"
+   ],
+   "vals": [
+    [
+     "refresh value",
+     "valid, not used, before the idle limit",
+     "401 and, if used twice, end the whole session"
+    ]
+   ],
+   "errors": [
+    [
+     "SessionExpiredException",
+     "Idle limit passed",
+     "401 with the standard error"
+    ],
+    [
+     "RefreshReuseException",
+     "Refresh value used twice",
+     "The whole session is ended"
+    ]
+   ],
+   "algo": [
+    "On each request read the last activity of the session and compare it with the limit.",
+    "If past the limit end the session and refuse; if the check cannot be made refuse.",
+    "Every 15 minutes list sessions past the limit and end them with the shared function.",
+    "Write one audit entry for each ended session.",
+    "On a refresh, swap the one-time value for a new pair; a second use ends the session."
+   ]
+  },
+  {
+   "id": "US-CUS02-004",
+   "name": "Platform returns my progress, scores and rewards on any device",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-013.1",
+    "FR-013.2"
+   ],
+   "workflow": "W6",
+   "wf_steps": "W6 step s5",
+   "screens": [
+    "CUS-20",
+    "CUS-22"
+   ],
+   "goal": "As a customer who started at the dealer, I want to see the same progress, scores and rewards when I sign in on my phone, so that I carry on where I left off.",
+   "actor": "Customer",
+   "trigger": "The menu or the home screen asks for My progress, or the customer signs in and the next step is offered.",
+   "flow": [
+    "The API reads the customer from the token and the tenant from the session; no identifier is taken from the request.",
+    "It reads the customer's progress, scores and rewards inside the tenant and computes done, open, locked, the percent and the next step on the server.",
+    "It returns them with no-store headers.",
+    "A customer with no progress gets a fresh-start answer, not an error."
+   ],
+   "alt": [
+    "A request that names another customer or tenant: the other record is neither returned nor changed (the name is ignored).",
+    "No valid session: the standard 401 and a security-log entry.",
+    "Progress older than the retention period has been removed: a fresh start is returned.",
+    "Two devices are in use: the answer shows the later saved result (US-CUS02-005)."
+   ],
+   "states": "Progress read: requested → answered | refused.",
+   "entities": [
+    "customer progress — read — stage and lesson states, tip index, saved time",
+    "scores and rewards — read — values held against the customer id inside the tenant"
+   ],
+   "rules": [
+    "Progress, scores and rewards are held against the Customer ID inside the tenant and are not readable by another tenant.",
+    "Percent and next step are computed on the server; the screen only shows them.",
+    "Data is encrypted at rest; the read answer is not cacheable.",
+    "{blue}The shape of `data` is suggested (the contract file leaves it open); EPIC-CUS-03 uses it for the home screen."
+   ],
+   "integ": [
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so a request only sees the tenant's own rows",
+    "Access guard and security log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: no valid session is refused and logged",
+    "Encryption at rest and no-store response headers (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "Certificate state [INTERNAL-TBD-Future TBD-CUS02-02] — `certificateEarned` is read from the certificate record owned by EPIC-CUS-07 (stories not written yet); the field is assumed"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-004-01",
+     "AC-CUS-02-X-02",
+     "Given a customer's progress, scores and rewards, when they are stored, then each is held against the Customer ID inside the tenant and is not readable by another tenant."
+    ],
+    [
+     "AC-US-CUS02-004-02",
+     "AC-CUS-20-09",
+     "Given the customer signs in on a second device, when My progress is asked for, then the same progress, scores and rewards as on the first device are returned."
+    ],
+    [
+     "AC-US-CUS02-004-03",
+     "AC-CUS-22-06",
+     "Given the customer ended the session on a kiosk, when the same customer signs in on a phone, then the progress saved before the exit is returned and the next step is named."
+    ],
+    [
+     "AC-US-CUS02-004-04",
+     "AC-SEC-CUS-02-X-01",
+     "Given a request to read or save progress without a valid session, when it is made, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-CUS02-004-05",
+     "AC-SEC-CUS-02-X-02",
+     "Given a progress request with a customer identifier of another customer, when it is sent, then the other customer's record is neither returned nor changed."
+    ],
+    [
+     "AC-US-CUS02-004-06",
+     "AC-SEC-CUS-20-02",
+     "Given a customer who changes the customer or tenant identifier in a progress or session request, when the request is sent, then only the signed-in customer's own record is returned or changed."
+    ],
+    [
+     "AC-US-CUS02-004-07",
+     "AC-SEC-CUS-02-X-05",
+     "Given progress is read, when the data is stored and returned, then it is encrypted at rest and the read response marks it as not to be stored by browsers."
+    ]
+   ],
+   "cls": "ProgressService (backend libs/programme)",
+   "owasp": {
+    "AC-SEC-CUS-02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-02-X-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-20-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-02-X-05": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-02"
+   ],
+   "owns": [
+    "API-PRG-02"
+   ],
+   "vals": [
+    [
+     "session",
+     "valid",
+     "401"
+    ]
+   ],
+   "errors": [
+    [
+     "UnauthorizedException",
+     "No session",
+     "401 and a security-log entry"
+    ]
+   ],
+   "algo": [
+    "Take the customer and tenant from the session.",
+    "Read the progress rows, scores and rewards with the tenant filter.",
+    "Compute the states, the percent and the next step.",
+    "Return the answer with no-store headers."
+   ]
+  },
+  {
+   "id": "US-CUS02-005",
+   "name": "Platform saves progress after every step",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-013.1",
+    "FR-013.2"
+   ],
+   "workflow": "W6",
+   "wf_steps": "W6 step s4",
+   "screens": [
+    "CUS-23"
+   ],
+   "goal": "As a customer, I want each step I finish to be saved at once, so that closing the screen or losing the signal loses nothing.",
+   "actor": "Customer",
+   "trigger": "The customer sees, skips or finishes a tip, or an offline step is sent again.",
+   "flow": [
+    "The API checks the token, the lesson in the path and the body (state seen, skipped or done; tip index).",
+    "It checks the idempotency key; a repeat returns the first result.",
+    "It saves the step against the customer id in the tenant; for two saves of the same tip the later one wins, but a lesson already done never goes back.",
+    "It returns the saved state with the stage state."
+   ],
+   "alt": [
+    "A state other than seen, skipped or done, or a wrong type or length: 422 naming the field, nothing saved.",
+    "The same key sent twice: no second effect.",
+    "A lesson of another tenant: 404.",
+    "Two screens save at the same time: the later saved result is kept.",
+    "A save fails part-way: nothing is half saved."
+   ],
+   "states": "Lesson step: not started → seen | skipped → done. Done is never undone.",
+   "entities": [
+    "customer progress — read and write — lesson state, tip index, saved time (written in one transaction with the stage state)",
+    "idempotency record — read and write"
+   ],
+   "rules": [
+    "Saved after each step (FR-013.2).",
+    "Later saved result wins, except that done never goes back (suggested, open point P-7).",
+    "Scores and rewards are not changed here; the assessment and reward epics own them.",
+    "Encrypted at rest."
+   ],
+   "integ": [
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own fields",
+    "Idempotency handling (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared handling of the Idempotency-Key",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so a request only sees the tenant's own rows",
+    "Access guard and security log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: no valid session is refused and logged",
+    "Encryption at rest and no-store response headers (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-005-01",
+     "AC-CUS-02-X-01",
+     "Given the customer is signed in, when each step is completed (tip seen, skipped or done, answer saved), then the platform stores it at once (API-PRG-04) so that closing the screen loses nothing."
+    ],
+    [
+     "{blue}AC-US-CUS02-005-02",
+     "AC-CUS-02-X-03",
+     "{blue}Given two screens use the same Customer ID at the same time, when both save, then the later saved result is kept, and a lesson already done is not set back (open point P-7)."
+    ],
+    [
+     "AC-US-CUS02-005-03",
+     "AC-CUS-23-03",
+     "Given answers made offline are sent when the connection returns, when the platform receives them, then each is saved once and progress is the same on every device."
+    ],
+    [
+     "AC-US-CUS02-005-04",
+     "AC-CUS-23-10",
+     "Given a save failed earlier, when it is sent again with the same key, then the step is saved once and no step is lost."
+    ],
+    [
+     "AC-US-CUS02-005-05",
+     "AC-SEC-CUS-02-X-01",
+     "Given a request to read or save progress without a valid session, when it is made, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-CUS02-005-06",
+     "AC-SEC-CUS-02-X-02",
+     "Given a progress request with a customer identifier of another customer, when it is sent, then the other customer's record is neither returned nor changed."
+    ],
+    [
+     "AC-US-CUS02-005-07",
+     "AC-SEC-CUS-02-X-03",
+     "Given a progress save with a wrong type, length or value (for example a state other than seen, skipped or done), when it is sent, then it is refused naming the field and nothing is saved."
+    ],
+    [
+     "AC-US-CUS02-005-08",
+     "AC-SEC-CUS-02-X-04",
+     "Given a progress save sent twice, when the second arrives with the same idempotency key, then it has no second effect."
+    ],
+    [
+     "AC-US-CUS02-005-09",
+     "AC-SEC-CUS-02-X-05",
+     "Given progress is saved by the customer, when the data is stored, then it is encrypted at rest and a read response marks it as not to be stored by browsers."
+    ]
+   ],
+   "cls": "ProgressService save (backend libs/programme)",
+   "owasp": {
+    "AC-SEC-CUS-02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-02-X-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-02-X-03": [
+     "A03"
+    ],
+    "AC-SEC-CUS-02-X-04": [
+     "A04"
+    ],
+    "AC-SEC-CUS-02-X-05": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-03"
+   ],
+   "owns": [
+    "API-PRG-04"
+   ],
+   "vals": [
+    [
+     "state",
+     "seen, skipped or done",
+     "422 naming the field"
+    ],
+    [
+     "tipIndex",
+     "integer 0 or more",
+     "422 naming the field"
+    ],
+    [
+     "lessonId",
+     "a lesson of the tenant",
+     "404"
+    ]
+   ],
+   "errors": [
+    [
+     "ValidationException",
+     "Wrong value",
+     "422, nothing saved"
+    ],
+    [
+     "NotFoundException",
+     "Lesson not of this tenant",
+     "404"
+    ]
+   ],
+   "algo": [
+    "Check the token, the key and the body.",
+    "Find the lesson inside the tenant.",
+    "In one transaction write the step and refresh the stage state; apply the later-wins rule with the done exception.",
+    "Store the result against the key and return it."
+   ]
+  },
+  {
+   "id": "US-CUS02-006",
+   "name": "Platform removes progress after the tenant's retention period",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-013.3"
+   ],
+   "workflow": "W6",
+   "wf_steps": "none",
+   "screens": [
+    "CUS-22"
+   ],
+   "goal": "As the tenant's administrator, I want progress to be removed after the retention period I set, so that the platform keeps personal results only as long as the tenant's rule says.",
+   "actor": "Tenant administrator",
+   "trigger": "The retention job runs on its schedule.",
+   "flow": [
+    "The job reads each tenant's retention period from the typed central configuration.",
+    "It finds progress older than the period and removes it.",
+    "It writes an audit entry with what, when and result.",
+    "A customer who signs in later sees a fresh start."
+   ],
+   "alt": [
+    "The tenant has set no period (open point P-6, question Q-009 has no answer): the job removes nothing.",
+    "The job fails part-way: the removal is made again and no row is half removed.",
+    "{blue}A tenant that changes the period affects only its own rows."
+   ],
+   "states": "Progress: kept → removed (after the period).",
+   "entities": [
+    "customer progress — read and delete — older than the retention period",
+    "audit log — write"
+   ],
+   "rules": [
+    "The rule belongs to the tenant and changes only that tenant's progress.",
+    "Until Q-009 is answered no automatic removal is switched on.",
+    "Removal is audited."
+   ],
+   "integ": [
+    "Typed central configuration (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for idle time, notice time and retention per tenant",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; names and mobile numbers are masked in the entry",
+    "Scheduled job runner of the background worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it",
+    "Retention period of the tenant [INTERNAL-TBD-Future TBD-CUS02-04] — value awaits question Q-009"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-006-01",
+     "AC-CUS-22-07",
+     "Given progress older than the tenant's retention period, when the retention job runs, then that progress is removed and a customer signing in sees a fresh start."
+    ],
+    [
+     "AC-US-CUS02-006-02",
+     "AC-CUS-02-X-07",
+     "Given the tenant's retention rule, when it is set or changed, then it controls how long progress is kept for that tenant only."
+    ],
+    [
+     "AC-US-CUS02-006-03",
+     "AC-SEC-CUS-02-X-06",
+     "Given retention removal of progress, when it runs, then an audit entry with what, when and result is written."
+    ]
+   ],
+   "cls": "ProgressRetentionJob (backend apps/background-worker)",
+   "owasp": {
+    "AC-SEC-CUS-02-X-06": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-04"
+   ],
+   "platform": true,
+   "vals": [
+    [
+     "retention period",
+     "set for the tenant",
+     "remove nothing"
+    ]
+   ],
+   "errors": [
+    [
+     "RetentionFailedException",
+     "A step fails",
+     "Retry; no half removal"
+    ]
+   ],
+   "algo": [
+    "For each tenant read the retention period.",
+    "If none is set, do nothing.",
+    "Remove progress older than the period inside the tenant, in one transaction per batch.",
+    "Write one audit entry per run and tenant."
+   ]
+  },
+  {
+   "id": "US-CUS02-007",
+   "name": "Customer opens the menu and chooses language, progress, certificate or exit",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-012.2",
+    "FR-012.4",
+    "FR-013.1",
+    "FR-013.2"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s9",
+   "screens": [
+    "CUS-20"
+   ],
+   "goal": "As a signed-in customer, I want one menu with language, my progress, my certificate and a way to leave, so that I can change language, see how far I am or finish for now.",
+   "actor": "Customer",
+   "trigger": "The customer opens the menu from any signed-in screen.",
+   "flow": [
+    "The screen shows the heading Menu, the assistant line \"Hi <name>. Change the language, see your progress or finish for now.\", then in order Language with English and Hindi, My progress (for example \"Stage 1 of 3 started, 1 lesson done\" and a percent), My certificate (\"Not yet earned\", or \"Safety Ready certificate\" once earned) and Exit session (\"Finish for now\").",
+    "Language: the whole app changes at once and the choice is saved (API-AUTH-10, owned by US-CUS01-006).",
+    "My progress opens the home screen with the three stages Awareness, Education and Assessment (API-PRG-02).",
+    "My certificate opens the certificate screen when earned (API-CRT-01, owned by the certificate epic); before that it opens the screen that says what is left to do.",
+    "Exit session asks \"Exit session?\" with \"Your progress is saved. You will need to enter your mobile number again to come back.\" and the buttons Stay here and Exit session; Stay here returns to the menu unchanged; Exit session saves progress, ends the session (API-AUTH-05) and opens Session ended."
+   ],
+   "alt": [
+    "A double tap on Exit session ends the session once.",
+    "The progress or certificate call fails: the row shows the system message of CUS-23 and the other rows still work.",
+    "A customer with no progress yet opens My progress or My certificate: the screen says what is left to do, not an empty page.",
+    "{blue}Consent withdrawal and profile editing are not in the menu (open point P-5); the contract API-AUTH-07 is not used here (TBD-CUS02-05).",
+    "{blue}The name in the assistant line is a personal detail on a shared kiosk; it is cleared with the screen when the session ends."
+   ],
+   "states": "Menu: main | Hindi labels | certificate earned | exit confirmation.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-AUTH-05, API-PRG-02) and the external contracts API-AUTH-10 and API-CRT-01."
+   ],
+   "rules": [
+    "Order of the rows is fixed: Language, My progress, My certificate, Exit session.",
+    "Hindi: every label, the confirmation text and the switch are in Hindi.",
+    "The HF page also shows the tenant logo, the EN / हिं switch in the header, the assistant card and the Ask Mitra button: the header and the assistant card are covered here; the Ask button belongs to the assistant (separate code base) and is hidden while the confirmation is open (open point P-9).",
+    "The HF page notes that Menu and Exit session are in the sample screens but not in the IA (K-D3): kept as a project note.",
+    "A name is shown as text only, never as markup.",
+    "Which identifiers does the route take: none; the screen never sends a customer or tenant id."
+   ],
+   "integ": [
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "End session (US-CUS02-002) [INTERNAL-CONFIRMED] — API-AUTH-05",
+    "My progress (US-CUS02-004) [INTERNAL-CONFIRMED] — API-PRG-02",
+    "Language save (US-CUS01-006) [INTERNAL-CONFIRMED] — API-AUTH-10, owned by the sign-in epic",
+    "Certificate state (API-CRT-01) [INTERNAL-TBD-Future TBD-CUS02-02] — owned by EPIC-CUS-07; its stories are not written yet",
+    "Conversation assistant [INTERNAL-TBD-Future TBD-CUS02-06] — the Ask button; the chat is a separate code base"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-007-01",
+     "AC-CUS-20-01",
+     "Given a signed-in customer, when they open the menu, then it lists Language, My progress, My certificate and Exit session, in that order."
+    ],
+    [
+     "AC-US-CUS02-007-02",
+     "AC-CUS-20-02",
+     "Given the menu is open, when the customer switches Language between English and Hindi, then the whole app changes language at once and the choice is saved to the profile (API-AUTH-10)."
+    ],
+    [
+     "AC-US-CUS02-007-03",
+     "AC-CUS-20-03",
+     "Given the menu is open, when the customer taps My progress, then the home screen with the three stages Awareness, Education and Assessment opens showing how far the customer is (API-PRG-02)."
+    ],
+    [
+     "AC-US-CUS02-007-04",
+     "AC-CUS-20-04",
+     "Given the customer has not yet earned a certificate, when they tap My certificate, then the screen that says what is left to do opens."
+    ],
+    [
+     "AC-US-CUS02-007-05",
+     "AC-CUS-20-05",
+     "Given the customer taps Exit session, when the screen asks \"Exit session?\" with Stay here and Exit session, then nothing ends until the customer confirms; Stay here returns to the menu with the session unchanged."
+    ],
+    [
+     "AC-US-CUS02-007-06",
+     "AC-CUS-20-06",
+     "Given the customer confirms Exit session, when the confirmation is accepted, then progress is saved, the session ends on the server in the same way as the idle timeout (API-AUTH-05) and the Session ended screen opens."
+    ],
+    [
+     "AC-US-CUS02-007-07",
+     "AC-CUS-20-07",
+     "Given the customer's language is Hindi, when the menu opens, then every label, the confirmation text and the Language switch show in Hindi."
+    ],
+    [
+     "AC-US-CUS02-007-08",
+     "AC-CUS-20-08",
+     "Given the customer has earned the certificate, when they tap My certificate, then the certificate screen opens (API-CRT-01)."
+    ],
+    [
+     "AC-US-CUS02-007-09",
+     "AC-CUS-20-09",
+     "Given the customer signs in on a second device, when they open the menu and My progress, then they see the same progress, scores and rewards as on the first device."
+    ],
+    [
+     "AC-US-CUS02-007-10",
+     "AC-SEC-CUS-20-01",
+     "Given the customer ended the session from the menu, when the browser Back button or a stale screen asks for data, then the server's refusal is handled by showing the session-ended screen and no earlier detail."
+    ],
+    [
+     "AC-US-CUS02-007-11",
+     "AC-SEC-CUS-20-03",
+     "Given the customer double taps Exit session, when the second tap arrives, then only one end call is sent and the customer sees the session-ended result."
+    ],
+    [
+     "AC-US-CUS02-007-12",
+     "AC-SEC-CUS-20-04",
+     "Given the menu shows the customer's name, when it is displayed, then the mobile number is not shown at all and the name is shown as text."
+    ]
+   ],
+   "cls": "MenuScreen (frontend features/session)",
+   "owasp": {
+    "AC-SEC-CUS-20-01": [
+     "A07"
+    ],
+    "AC-SEC-CUS-20-03": [
+     "A04"
+    ],
+    "AC-SEC-CUS-20-04": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-02",
+    "TBD-CUS02-05",
+    "TBD-CUS02-06"
+   ],
+   "pictures": [
+    "CUS-20",
+    "CUS-20-hindi",
+    "CUS-20-earned"
+   ],
+   "uses": [
+    "API-AUTH-05",
+    "API-PRG-02"
+   ],
+   "uses_external": [
+    "API-AUTH-10 (owned by US-CUS01-006)",
+    "API-CRT-01 (owned by EPIC-CUS-07)"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-20-menu.html",
+     "states": [
+      "main",
+      "hindi-labels",
+      "certificate-earned"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Language: English / Hindi",
+     "Switch",
+     "Customer choice, saved through API-AUTH-10"
+    ],
+    [
+     "My progress",
+     "List row",
+     "API-PRG-02 (stage started count, lessons done, percent)"
+    ],
+    [
+     "My certificate",
+     "List row",
+     "\"Not yet earned\" or \"Safety Ready certificate\" (API-CRT-01)"
+    ],
+    [
+     "Exit session \"Finish for now\"",
+     "List row with confirmation",
+     "Opens \"Exit session?\" with Stay here and Exit session"
+    ]
+   ],
+   "errors": [
+    [
+     "Progress or certificate call failed",
+     "Network or server",
+     "System message card (US-CUS02-010); other rows work"
+    ],
+    [
+     "End call failed",
+     "Network",
+     "Session-ended screen is shown; the end is retried (US-CUS02-009)"
+    ]
+   ],
+   "join_note": "Shows the errors of API-AUTH-05 and API-PRG-02 and sends no identifier of its own; the language and certificate calls are used from their owners."
+  },
+  {
+   "id": "US-CUS02-008",
+   "name": "Customer is asked \"Are you still there?\" before the session ends",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-012.1",
+    "FR-012.2",
+    "FR-012.3",
+    "FR-012.4"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s9",
+   "screens": [
+    "CUS-21"
+   ],
+   "goal": "As a customer on a shared kiosk, I want a clear warning before my session ends, so that I can stay signed in or leave on purpose.",
+   "actor": "Customer",
+   "trigger": "The customer has not touched the screen or spoken for the idle time (90 seconds by default).",
+   "flow": [
+    "The app reads the session (API-AUTH-06) to get the idle time and notice time, and counts quiet time on touch and voice.",
+    "When the idle time has passed it shows over a dimmed copy of the current screen the heading \"Are you still there?\", the line \"This session will end soon to keep your details safe.\", a counter from 20 seconds, and the buttons I am still here and Exit session.",
+    "I am still here closes the notice, restarts the count and leaves the customer on the same screen.",
+    "Exit session saves progress, ends the session (API-AUTH-05), clears personal details and opens Session ended.",
+    "At zero the same happens as for Exit session.",
+    "In the last 5 seconds the counter is red.",
+    "Hindi: heading, line, buttons and counter text are in Hindi."
+   ],
+   "alt": [
+    "The customer taps I am still here with one second left: the notice closes and the session goes on.",
+    "The connection is lost while the notice shows or at zero: personal details are cleared, Session ended opens and the end call is retried until it works.",
+    "Tap and counter arrive together: the session ends once.",
+    "The HF note says \"After 90 seconds without a touch\" but the requirement counts touch and voice: both count (FR-012.1).",
+    "{blue}Video playback and an open quiz question count as use (open point P-10).",
+    "{blue}The Ask button is hidden while the notice shows (open point P-9); the notice is read out to screen readers at 10 and 5 seconds (open point P-11).",
+    "A phone uses the same default times unless the tenant sets others (AC-CUS-21-08)."
+   ],
+   "states": "Notice: hidden → showing (20 → 0) → closed (still here) | session ended; last 5 seconds red; Hindi text.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-AUTH-06 and API-AUTH-05)."
+   ],
+   "rules": [
+    "The times come from the session read, never from a number in the screen.",
+    "Notice buttons must work by touch on the kiosk and a 390 pixel wide phone.",
+    "The HF page shows the tenant header (logo, EN / हिं switch) behind the dimmed screen: unchanged and not clickable while the notice shows.",
+    "{blue}Open point P-1: I am still here returns to the screen the customer was on, not to the home screen as the mock-up does.",
+    "The server ends the session at the idle limit whatever this screen does (US-CUS02-003)."
+   ],
+   "integ": [
+    "Session read (US-CUS02-001) [INTERNAL-CONFIRMED] — API-AUTH-06",
+    "End session (US-CUS02-002) [INTERNAL-CONFIRMED] — API-AUTH-05",
+    "Progress save (US-CUS02-005) [INTERNAL-CONFIRMED] — progress saved before the end",
+    "Device data clearing (US-CUS02-009) [INTERNAL-CONFIRMED] — clears the screen and the device",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-008-01",
+     "AC-CUS-21-01",
+     "Given a signed-in customer on a kiosk, when 90 seconds pass without touch or voice, then the Are you still there? notice appears over a dimmed copy of the current screen."
+    ],
+    [
+     "AC-US-CUS02-008-02",
+     "AC-CUS-21-02",
+     "Given the notice is showing, when it appears, then it offers the choices I'm still here and Exit session and a counter that counts down from 20 seconds."
+    ],
+    [
+     "AC-US-CUS02-008-03",
+     "AC-CUS-21-03",
+     "Given the notice is showing, when the customer taps I'm still here, then the notice closes, the quiet-time count restarts and the customer is on the same screen they were on."
+    ],
+    [
+     "AC-US-CUS02-008-04",
+     "AC-CUS-21-04",
+     "Given the notice is showing, when the customer taps Exit session, then the session ends at once, progress is saved first and the Session ended screen opens."
+    ],
+    [
+     "AC-US-CUS02-008-05",
+     "AC-CUS-21-05",
+     "Given the notice is showing, when the counter reaches zero with no answer, then the customer is signed out, progress is saved first, personal details are cleared from the screen and from the device and the Session ended screen opens."
+    ],
+    [
+     "AC-US-CUS02-008-06",
+     "AC-CUS-21-06",
+     "Given the notice is showing, when 5 seconds or fewer remain, then the counter is shown in red."
+    ],
+    [
+     "AC-US-CUS02-008-07",
+     "AC-CUS-21-07",
+     "Given the tenant has set an idle time and a notice time, when the session is read (API-AUTH-06), then the kiosk uses those values; given the tenant has set none, then it uses 90 seconds and 20 seconds."
+    ],
+    [
+     "AC-US-CUS02-008-08",
+     "AC-CUS-21-08",
+     "Given a customer on a phone, when the tenant has set no different time, then the same idle time and notice time as on the kiosk apply; given the tenant has set a different time for phones, then that time applies on phones only."
+    ],
+    [
+     "AC-US-CUS02-008-09",
+     "AC-CUS-21-09",
+     "Given the customer's language is Hindi, when the notice appears, then the heading, the choices and the counter text show in Hindi."
+    ],
+    [
+     "AC-US-CUS02-008-10",
+     "AC-CUS-21-10",
+     "Given the connection is lost while the notice is showing, when the counter reaches zero, then personal details are cleared from the screen and the Session ended screen opens, and the server ending of the session is retried until it succeeds."
+    ],
+    [
+     "AC-US-CUS02-008-11",
+     "AC-CUS-02-X-06",
+     "Given a customer exits from the menu, from the notice or by the counter, when the session closes, then progress is saved before the session ends."
+    ],
+    [
+     "AC-US-CUS02-008-12",
+     "AC-SEC-CUS-21-01",
+     "Given the server has ended the session although the timer did not run, when the kiosk's next call is refused, then the screen shows no personal details and opens Session ended."
+    ]
+   ],
+   "cls": "IdleTimer and IdleNotice (frontend features/session)",
+   "owasp": {
+    "AC-SEC-CUS-21-01": [
+     "A07"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-06"
+   ],
+   "pictures": [
+    "CUS-21",
+    "CUS-21-red",
+    "CUS-21-hindi"
+   ],
+   "uses": [
+    "API-AUTH-06",
+    "API-AUTH-05"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-21-are-you-still-there.html",
+     "states": [
+      "main",
+      "counter-in-the-last-5-seconds-red",
+      "hindi-text"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Heading \"Are you still there?\"",
+     "Text",
+     "Fixed text, English and Hindi"
+    ],
+    [
+     "Line \"This session will end soon to keep your details safe.\"",
+     "Text",
+     "Fixed text"
+    ],
+    [
+     "Counter (20 s)",
+     "Countdown",
+     "Notice seconds from API-AUTH-06; red in the last 5 seconds"
+    ],
+    [
+     "I am still here",
+     "Primary button",
+     "Closes the notice"
+    ],
+    [
+     "Exit session",
+     "Secondary button",
+     "Ends the session"
+    ]
+   ],
+   "errors": [
+    [
+     "Session read failed",
+     "Network",
+     "Default 90 and 20 seconds are used until it works (suggested)"
+    ],
+    [
+     "End call failed",
+     "Network",
+     "Session-ended screen shown; end retried"
+    ]
+   ],
+   "join_note": "Reads the times from API-AUTH-06 and ends the session through API-AUTH-05; the server decides the limit whatever the screen does."
+  },
+  {
+   "id": "US-CUS02-009",
+   "name": "Customer sees that the session has ended and nothing is left on the screen",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-012.1",
+    "FR-012.2",
+    "FR-012.3",
+    "FR-013.1",
+    "FR-013.2"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s9",
+   "screens": [
+    "CUS-22"
+   ],
+   "goal": "As a customer who has left, I want a clear end screen that shows no personal detail, so that the next person on the kiosk sees nothing of mine and I know my progress is safe.",
+   "actor": "Customer",
+   "trigger": "The session ends by Exit session, by the notice or by the idle time-out.",
+   "flow": [
+    "The app clears the name, number, scores and cached answers from the screen, from browser storage and from the cache, then shows \"Your session has ended\" with \"Thank you. Your progress is saved. Your details are no longer shown on this screen.\" and the button Start again.",
+    "Start again opens the welcome screen (CUS-01) with no earlier name, number or result anywhere.",
+    "The browser Back button shows no earlier signed-in screen; it leads to the welcome or session-ended screen.",
+    "On a kiosk it returns to the welcome screen by itself after 10 seconds and shows \"Returning to the start in 10 seconds\".",
+    "On a phone it does not return by itself and shows \"You can come back any time. Enter your mobile number and you will continue where you left off.\" and waits for Start again.",
+    "A customer who signs in again on a phone sees the progress saved before the exit."
+   ],
+   "alt": [
+    "The end call could not be sent: the screen is cleared and shown anyway and the end is retried.",
+    "The page is marked as not to be stored, so reopening it from the cache shows nothing personal.",
+    "{blue}Open point P-3: the HF page says \"Thank you, Amit.\" with the name; the requirement says personal details are cleared, so the story shows the message with no name.",
+    "{blue}Open point P-4: the 10 second kiosk wait is not in the FRD; it is read as a tenant setting with default 10 seconds (TBD-CUS02-07).",
+    "{blue}Open point P-8: unsent offline answers on exit are kept without name or number (US-CUS02-011)."
+   ],
+   "states": "Session ended: main | kiosk with automatic return | phone with a come back any time line.",
+   "entities": [
+    "No database entity: the screen only clears local data; it reads the sign-in again through the sign-in epic (progress through API-PRG-02, owned by US-CUS02-004)."
+   ],
+   "rules": [
+    "Which data is cleared: name, mobile number, scores, answers in memory, local and session storage and the response cache.",
+    "The page is marked not to be stored and is never restored by Back.",
+    "The HF page also shows the tenant header with the EN / हिं switch: covered here, the language setting stays so that the welcome screen opens in the same language.",
+    "The K-D5 and K-D26 tags on the HF page are mock-up notes, not shown to the customer.",
+    "Phone and kiosk are told apart by the session's device kind (API-AUTH-06)."
+   ],
+   "integ": [
+    "End session (US-CUS02-002) [INTERNAL-CONFIRMED] — API-AUTH-05, retried until it succeeds",
+    "Offline answer queue (US-CUS02-011) [INTERNAL-CONFIRMED] — the only data allowed to stay",
+    "Welcome screen (US-CUS01-007) [INTERNAL-CONFIRMED] — where Start again leads",
+    "Tenant setting for the kiosk return wait [INTERNAL-TBD-Future TBD-CUS02-07]",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-009-01",
+     "AC-CUS-22-01",
+     "Given a session has ended by exit or by idle time-out, when the Session ended screen opens, then it says \"Your session has ended\", that the progress is saved and that the details are no longer shown on this screen."
+    ],
+    [
+     "AC-US-CUS02-009-02",
+     "AC-CUS-22-02",
+     "Given the Session ended screen is showing, when the customer taps Start again, then the welcome screen opens and no name, number or result of the earlier customer is shown anywhere."
+    ],
+    [
+     "AC-US-CUS02-009-03",
+     "AC-CUS-22-03",
+     "Given the session has ended, when the customer presses the browser Back button, then no earlier signed-in screen or personal detail is shown and the customer is taken to the welcome or session-ended screen."
+    ],
+    [
+     "AC-US-CUS02-009-04",
+     "AC-CUS-22-04",
+     "Given a kiosk, when the Session ended screen has been shown for the return wait, then the app returns to the welcome screen by itself; the screen shows a note that it will do so."
+    ],
+    [
+     "AC-US-CUS02-009-05",
+     "AC-CUS-22-05",
+     "Given a phone, when the Session ended screen is shown, then it does not return by itself, shows a line that the customer can come back any time, and waits for Start again."
+    ],
+    [
+     "AC-US-CUS02-009-06",
+     "AC-CUS-22-06",
+     "Given the customer ended the session on a kiosk, when the same customer signs in on a phone with their Customer ID and a code, then the progress saved before the exit is shown and the next step is offered."
+    ],
+    [
+     "AC-US-CUS02-009-07",
+     "AC-SEC-CUS-22-01",
+     "Given a session that has ended, when the screen is shown, then personal details (name, mobile number, scores) are removed from the screen, from browser storage and from the cache, and the page is marked as not to be stored."
+    ],
+    [
+     "AC-US-CUS02-009-08",
+     "AC-SEC-CUS-22-03",
+     "Given the Session ended screen, when the log of the test run is scanned, then no mobile number or name appears in clear text."
+    ]
+   ],
+   "cls": "SessionEndedScreen and DeviceDataCleaner (frontend features/session)",
+   "owasp": {
+    "AC-SEC-CUS-22-01": [
+     "A02"
+    ],
+    "AC-SEC-CUS-22-03": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-07"
+   ],
+   "pictures": [
+    "CUS-22",
+    "CUS-22-kiosk",
+    "CUS-22-phone"
+   ],
+   "uses": [
+    "API-AUTH-05"
+   ],
+   "uses_external": [
+    "API-PRG-02 (owned by US-CUS02-004)"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-22-session-ended.html",
+     "states": [
+      "main",
+      "kiosk-with-automatic-return",
+      "phone-with-a-come-back-any-time-line"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Heading \"Your session has ended\"",
+     "Text",
+     "Fixed text, English and Hindi"
+    ],
+    [
+     "Progress-saved and details-cleared line",
+     "Text",
+     "Fixed text, no name (P-3)"
+    ],
+    [
+     "Start again",
+     "Primary button",
+     "Opens the welcome screen"
+    ],
+    [
+     "Kiosk line \"Returning to the start in 10 seconds\"",
+     "Countdown text",
+     "Kiosk only"
+    ],
+    [
+     "Phone line \"You can come back any time...\"",
+     "Text",
+     "Phone only"
+    ]
+   ],
+   "errors": [
+    [
+     "End call failed",
+     "Network",
+     "Screen cleared and shown; end retried"
+    ]
+   ],
+   "join_note": "Calls API-AUTH-05 only to repeat an unsent end; the rest is local clearing."
+  },
+  {
+   "id": "US-CUS02-010",
+   "name": "Customer sees a clear message for every error, offline, empty and slow situation",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-013.2"
+   ],
+   "workflow": "W5",
+   "wf_steps": "none",
+   "screens": [
+    "CUS-23"
+   ],
+   "goal": "As a customer, I want a plain message in my language when something goes wrong or is slow, so that I know what to do and do not give up.",
+   "actor": "Customer",
+   "trigger": "A real screen meets one of the situations: offline, a server error, no results yet, a slow connection, a code that could not be sent, or a blocked microphone or camera.",
+   "flow": [
+    "The review page shows one card for each situation with the HF wording: \"You are offline\", \"Something went wrong on our side\", \"Nothing here yet\", \"This is taking longer than usual\", \"We could not send the code\" and \"Microphone or camera is blocked\".",
+    "Offline: \"We cannot reach the internet. Your answers are kept and will be sent when you are back online.\" with Try again.",
+    "Server error: \"This is not your fault. Please try again in a moment.\" with Try again and no technical detail.",
+    "Empty: \"Finish the Awareness stage and your first results will show here.\" with Go to the lessons, which opens the home screen.",
+    "Slow: \"Your connection looks slow. We are still trying.\" with a progress bar and Keep waiting.",
+    "Code not sent: \"Check your mobile number and try again. You can also ask the dealer for help.\" with Check my number, which returns to the number entry screen.",
+    "Blocked: \"To speak to the assistant, allow the microphone in your phone settings. You can type your question instead.\" with Type instead.",
+    "On a real screen only the one matching card is shown, in the customer's language."
+   ],
+   "alt": [
+    "Several situations at once: the most specific card is shown, not all.",
+    "{blue}The slow card appears after 5 seconds without a reply (open point P-12); the number is a suggestion.",
+    "{blue}The wording is sample wording until the tenant sends its own (K-D6); the Hindi wording is not drawn in the mock-up and is TBD-CUS02-08.",
+    "A server body with a stack, a query, a path or a library name is never shown; only the standard message is."
+   ],
+   "states": "Card: offline | server error | empty | slow | code not sent | microphone or camera blocked.",
+   "entities": [
+    "No database entity: the cards are display only and read no contract of their own."
+   ],
+   "rules": [
+    "Every card has one action button with the HF name.",
+    "A card is a state of a real screen: the page \"Each card is a state of a real screen\" lists where each shows (Quiz question, Avatar window, Home, Lesson tip, Registration, Avatar conversation window).",
+    "The wording for the code not sent is the same whether or not the number is registered and never says if an account exists.",
+    "The HF page also shows the tenant header and the EN / हिं switch: covered here.",
+    "Illustrations are out of scope (epic section 16).",
+    "The assistant's own error messages inside the conversation window belong to EPIC-CUS-04 (open point TBD-CUS02-09)."
+   ],
+   "integ": [
+    "Standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; the card shows only the standard message",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "Wording and Hindi text of the tenant [INTERNAL-TBD-Future TBD-CUS02-08]",
+    "Avatar window states of the assistant [INTERNAL-TBD-Future TBD-CUS02-09] — shown by EPIC-CUS-04"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-010-01",
+     "AC-CUS-23-01",
+     "Given the review page, when it opens, then it shows one card for each situation: offline, something went wrong on our side, nothing here yet, this is taking longer than usual, we could not send the code, and microphone or camera is blocked."
+    ],
+    [
+     "AC-US-CUS02-010-02",
+     "AC-CUS-23-02",
+     "Given the customer is offline, when a card shows, then it says answers are kept and will be sent when the connection returns and offers Try again."
+    ],
+    [
+     "AC-US-CUS02-010-03",
+     "AC-CUS-23-04",
+     "Given the connection is slow, when a card shows, then it says the app is still trying, shows a progress bar and offers Keep waiting."
+    ],
+    [
+     "AC-US-CUS02-010-04",
+     "AC-CUS-23-05",
+     "Given the customer has no results yet, when the empty card shows, then it says what to finish first and offers Go to the lessons, which opens the home screen."
+    ],
+    [
+     "AC-US-CUS02-010-05",
+     "AC-CUS-23-06",
+     "Given the text message with the code could not be sent, when the card shows, then it tells the customer to check the number and offers Check my number, which returns to the number entry screen."
+    ],
+    [
+     "AC-US-CUS02-010-06",
+     "AC-CUS-23-07",
+     "Given the microphone or camera is blocked, when the card shows, then it tells the customer to allow it in the phone settings and offers Type instead."
+    ],
+    [
+     "AC-US-CUS02-010-07",
+     "AC-CUS-23-08",
+     "Given a server error, when the card shows, then it says this is not the customer's fault, offers Try again and does not show any technical detail."
+    ],
+    [
+     "AC-US-CUS02-010-08",
+     "AC-CUS-23-09",
+     "Given a real screen meets one of these situations, when it happens, then only the one matching card is shown on that screen, in the customer's language."
+    ],
+    [
+     "AC-US-CUS02-010-09",
+     "AC-SEC-CUS-23-01",
+     "Given any failure answered by the server, when the card shows, then the message contains no stack, query, path or library name, and the server body is the standard failure body."
+    ],
+    [
+     "AC-US-CUS02-010-10",
+     "AC-SEC-CUS-23-02",
+     "Given the code could not be sent, when the card shows, then the wording is the same whether or not the number is registered and does not say if an account exists."
+    ]
+   ],
+   "cls": "SystemStateCards (frontend features/system-states)",
+   "owasp": {
+    "AC-SEC-CUS-23-01": [
+     "A05"
+    ],
+    "AC-SEC-CUS-23-02": [
+     "A07"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-08",
+    "TBD-CUS02-09"
+   ],
+   "pictures": [
+    "CUS-23",
+    "CUS-23-each"
+   ],
+   "ui_only": true,
+   "hf": [
+    {
+     "file": "HF-CUS-23-error-offline-empty-and-slow-network-sta.html",
+     "states": [
+      "main",
+      "each-card-is-a-state-of-a-real-screen"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Card title and message",
+     "Text",
+     "HF wording, English and Hindi"
+    ],
+    [
+     "Try again / Keep waiting / Go to the lessons / Check my number / Type instead",
+     "Button",
+     "One per card"
+    ],
+    [
+     "Progress bar",
+     "Display",
+     "Slow card only"
+    ]
+   ],
+   "errors": [
+    [
+     "Any server error",
+     "Standard error body",
+     "Card for a server error with no detail"
+    ]
+   ],
+   "join_note": "UI only: the cards are drawn from the standard error body and the connection state, not from a contract of their own."
+  },
+  {
+   "id": "US-CUS02-011",
+   "name": "Customer's answers are kept when offline and sent when the connection returns",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-012.2",
+    "FR-013.1",
+    "FR-013.2"
+   ],
+   "workflow": "W6",
+   "wf_steps": "W6 step s4",
+   "screens": [
+    "CUS-23"
+   ],
+   "goal": "As a customer with a weak signal, I want my answers kept and sent when the connection returns, so that I never repeat a step and my progress is the same on every device.",
+   "actor": "Customer",
+   "trigger": "A step is finished while the connection is down, or the connection returns.",
+   "flow": [
+    "When a save fails because there is no connection the answer goes into a local queue with its idempotency key and the offline card is shown.",
+    "When the connection returns the queue is sent in order through the progress contract (API-PRG-04, owned by US-CUS02-005) and the card goes away.",
+    "On Exit session or the idle time-out with unsent answers the app tries to send first; if it is still offline it keeps only the answers (no name or number), encrypted, linked to the Customer ID, and clears everything else."
+   ],
+   "alt": [
+    "The same answer is sent twice: the platform saves it once.",
+    "The customer signs in on another device before the queue is sent: the later saved result wins (US-CUS02-005).",
+    "A queued answer is refused by the platform (for example a lesson no longer exists): it is dropped with a short message and the rest is sent.",
+    "{blue}Open point P-8 is a suggestion; until the customer decides, the queue is kept for the Customer ID only and removed once it has been sent."
+   ],
+   "states": "Queue: empty → holding → sending → empty; on exit offline: holding (no personal details).",
+   "entities": [
+    "No database entity: the queue is held on the device only (encrypted) and the platform stores the result through API-PRG-04."
+   ],
+   "rules": [
+    "The device queue holds only the lesson, the state and the tip index, never a name or a number.",
+    "Sending is retried with growing waits.",
+    "Which identifier does the route take: the lesson id from the programme; a lesson id that is not in the programme is refused by the platform.",
+    "Does the story write more than one row: yes, one step per answer; each is saved on its own, so a failed one does not undo the others."
+   ],
+   "integ": [
+    "Progress save (US-CUS02-005) [INTERNAL-CONFIRMED] — API-PRG-04",
+    "Device data clearing (US-CUS02-009) [INTERNAL-CONFIRMED] — keeps only the queue",
+    "Rule for unsent answers on exit [INTERNAL-TBD-Future TBD-CUS02-10] — open point P-8",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS02-011-01",
+     "AC-CUS-23-02",
+     "Given the customer is offline, when a step is finished, then the answer is kept on the device and the card says that answers are kept and will be sent when the customer is back online, with Try again."
+    ],
+    [
+     "AC-US-CUS02-011-02",
+     "AC-CUS-23-03",
+     "Given answers were made offline, when the connection returns, then they are sent to the platform and progress is the same on every device."
+    ],
+    [
+     "AC-US-CUS02-011-03",
+     "AC-CUS-23-10",
+     "Given progress saving fails after a step, when the connection is available again, then the step is saved without the customer repeating it and no step is lost."
+    ],
+    [
+     "AC-US-CUS02-011-04",
+     "AC-SEC-CUS-23-03",
+     "Given answers are kept while offline, when the session ends, then no personal detail stays in the device store after sign-out other than what the exit rule in open point P-8 allows."
+    ]
+   ],
+   "cls": "OfflineAnswerQueue (frontend features/system-states)",
+   "owasp": {
+    "AC-SEC-CUS-23-03": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS02-10"
+   ],
+   "pictures": [],
+   "uses": [
+    "API-PRG-04"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-23-error-offline-empty-and-slow-network-sta.html",
+     "states": [
+      "main"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Queued answer",
+     "Hidden data",
+     "Lesson id, state, tip index, idempotency key"
+    ],
+    [
+     "Offline card",
+     "Card",
+     "Shown while the queue holds answers"
+    ]
+   ],
+   "errors": [
+    [
+     "Network error on save",
+     "Offline",
+     "Keep in queue and show the offline card"
+    ],
+    [
+     "Refused by the platform",
+     "Lesson no longer exists",
+     "Drop the answer with a short message"
+    ]
+   ],
+   "join_note": "Sends each queued step through API-PRG-04 with its own idempotency key and shows its errors."
+  }
+ ]
+}

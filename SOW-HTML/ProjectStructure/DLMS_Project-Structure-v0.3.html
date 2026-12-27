@@ -1,0 +1,1033 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Dealer-LMS-Training Project Structure v0.3</title><style>body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:#1c1d20;background:#f6f6f7}
+header.top{background:#E31B22;color:#fff;padding:20px 24px}header.top h1{margin:0 0 4px;font-size:24px}header.top p{margin:0;opacity:.92}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}h1{display:none}
+h2,h3{color:#b3141a}h2{border-bottom:2px solid #E31B22;padding-bottom:4px;margin-top:38px}h3{margin-top:24px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:#E31B22;color:#fff;text-align:left;padding:6px 8px}td{border:1px solid #dcdde0;padding:5px 8px;vertical-align:top}
+code{background:#eef0f2;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid #dcdde0;border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+blockquote{border-left:4px solid #E31B22;margin:12px 0;padding:6px 14px;background:#fff}a{color:#b3141a}hr{border:0;border-top:1px solid #dcdde0;margin:28px 0}</style></head><body><header class='top'><h1>Dealer-LMS-Training: Project Structure</h1><p>v0.3 &middot; Sat, 26 Dec 2026 &middot; Draft for approval &middot; Deepmindz presales</p></header><div class='wrap'><h1>Dealer-LMS-Training — Project Structure (Frontend and Backend)</h1>
+<p><strong>Version:</strong> v0.3 · <strong>Date:</strong> Sat, 26 Dec 2026 · Replaces v0.2 and v0.1 (both kept unchanged) · <strong>Status:</strong> Draft for approval (nothing is built yet; the structure is approved before the HLD starts)
+<strong>New in v0.3:</strong> a folder for the <strong>conversation service</strong> when the conversation engine is a separate code base: <code>backend/services/conversation-service/</code>, with rule <a href="#rule-B18">B18</a>, a port and two adapters in <code>libs/assistant</code>, and point 15 in <a href="#s-6">Part 6</a>. Checked: the skill's back-end checker still reports 0 violations with this folder and these files. Before this, the conversation was planned only as built-in NestJS code (<code>libs/assistant</code> + <code>apps/voice-gateway</code>); see <a href="#s-2-4">§2.4</a>.
+<strong>New in v0.2:</strong> (1) the skill's own rule files and checkers were read and run against this layout: <strong>0 violations</strong> on both sides (<a href="#s-5">Part 5</a>); (2) four rules taken from the skill's Python profile: <a href="#rule-G10">G10</a> one gate and one guide, <a href="#rule-G11">G11</a> no secrets in images or repositories, <a href="#rule-B16">B16</a> slow or heavy work is a job, <a href="#rule-B17">B17</a> uploaded files are handled in one place; (3) <a href="#s-5-1">§5.1</a> says when a Python tree would be added and how; (4) the starter command now passes <code>--component-areas ui,layout,shared</code>.
+<strong>Based on:</strong> FRD v0.4 (modules M001 to M010, the five Information Architectures, 40 wireframes), the system design (<code>docs/SystemDesign</code>), the proposed technology stack (Next.js, NestJS, PostgreSQL), the decisions of 24 to 26 December 2026, and two earlier Deepmindz structure documents that this one follows part by part: <strong>IPL AMS v0.8</strong> (Next.js + NestJS + Prisma; its source code was read for the real layout of <code>apps/</code> and <code>libs/</code>) and <strong>FDAPI v0.2</strong> (Next.js + Python; used for the tenant rule and the starter set).
+<strong>Tool:</strong> skill <code>create-project-structure</code> v1.7, profile <code>nextjs-nestjs</code>. All code lives in one folder, <code>source-code/</code>, at the project root.</p>
+<p><strong>What is different from IPL AMS.</strong>
+1. <strong>ObjectionJS (on Knex) replaces Prisma.</strong> Models are written in code, beside the library that owns them; migrations are Knex migration files in one place. Rules <a href="#rule-B5">B5</a> and <a href="#rule-B6">B6</a> are reworded for it.
+2. <strong>The product is multi-tenant.</strong> Four new rules (T1 to T4) make the tenant a dimension of every table, every repository and every screen; Hero MotoCorp is only the first tenant, so nothing in the code is named after it.
+3. <strong>White label.</strong> The look (name, logo, colours) is read from the tenant's settings at run time (rule <a href="#rule-F19">F19</a>); there is no build per tenant.
+4. <strong>Outside services sit behind ports</strong> (speech, language model, text messages, WhatsApp, loyalty): rule <a href="#rule-T3">T3</a>.
+5. <strong>Serverless AWS</strong> is decided but its exact shape (Lambda or containers, queue tool) is left to the HLD; the structure works for both (<a href="#s-6">§6</a> points 3 and 4).</p>
+<p><strong>How to read this file</strong></p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>What it is</th>
+<th>Who it is for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0. Rules</strong></td>
+<td>Short numbered rules, "if you add X, put it in Y"</td>
+<td>People, prompts and skills that create files</td>
+</tr>
+<tr>
+<td><strong>1. Collapsed view</strong></td>
+<td>Every folder, one line each, in plain words</td>
+<td>Anyone new, and future projects</td>
+</tr>
+<tr>
+<td><strong>2. Expanded view</strong></td>
+<td>Folder trees with the strategy: what goes where and why</td>
+<td>Developers and reviewers</td>
+</tr>
+<tr>
+<td><strong>3. Module map</strong></td>
+<td>Each FRD module linked to its front-end feature, back-end library and app, with its release</td>
+<td>Project managers, reviewers</td>
+</tr>
+<tr>
+<td><strong>4. Module view</strong></td>
+<td>Full trees for four modules: sign-in, assistant, quiz and certificate, content</td>
+<td>Developers building a module</td>
+</tr>
+<tr>
+<td><strong>5. Starter set</strong></td>
+<td>What exists on day one and how the skill creates it</td>
+<td>Developers</td>
+</tr>
+<tr>
+<td><strong>6. Points to confirm</strong></td>
+<td>Open decisions, each with a recommendation</td>
+<td>The team</td>
+</tr>
+</tbody>
+</table>
+<p>Text in the tables marked <strong>Suggested</strong> is Deepmindz's proposal for the team to confirm; module names and FR numbers come from the FRD.</p>
+<hr />
+<p><a id="s-0"></a></p>
+<h1>0. Rules for any prompt, skill or person creating files</h1>
+<blockquote>
+<p>Rule IDs: <strong>G</strong> general, <strong>F</strong> front end, <strong>B</strong> back end, <strong>T</strong> tenant and platform rules (new for this project). A prompt or skill follows them exactly.</p>
+</blockquote>
+<h2>0.1 General rules</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-G1"></a>G1</td>
+<td><strong>One thing, one place.</strong> If a file has a home in the tables below, put it there. Do not invent a folder without asking.</td>
+</tr>
+<tr>
+<td><a id="rule-G2"></a>G2</td>
+<td><strong>Check first.</strong> Look whether the folder exists and follow its naming. Never overwrite an existing file; never rename or delete one unless asked.</td>
+</tr>
+<tr>
+<td><a id="rule-G3"></a>G3</td>
+<td><strong>Dependencies run one way.</strong> Front end: <code>app</code> → <code>features</code> → <code>components</code>/<code>lib</code>. Back end: <code>apps</code> → <code>libs</code>. A lower layer never imports a higher one. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G4"></a>G4</td>
+<td><strong>Never commit machine-made folders:</strong> <code>node_modules</code>, <code>dist</code>, <code>.next</code>, <code>storybook-static</code>, <code>test-results</code>, <code>coverage</code>, <code>*.tsbuildinfo</code>, <code>.env</code> (only <code>.env.example</code>), <code>storage/</code> contents. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G5"></a>G5</td>
+<td><strong><code>.gitkeep</code> only in an empty folder;</strong> delete it when the first file arrives. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-G6"></a>G6</td>
+<td><strong>Every source file starts with the standard header</strong> (<code>@file</code>, <code>@module</code>, <code>@description</code>, <code>@story</code>), checked by <code>scripts/check-headers</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-G7"></a>G7</td>
+<td><strong>Tests sit next to the code</strong> (<code>*.test.tsx</code> front end, <code>*.spec.ts</code> back end). End-to-end and API tests live in the top-level <code>tests/</code> folder of each side.</td>
+</tr>
+<tr>
+<td><a id="rule-G8"></a>G8</td>
+<td><strong>Each module owns its slice:</strong> group by feature (front end) and by domain library (back end), never by file type across the project.</td>
+</tr>
+<tr>
+<td><a id="rule-G9"></a>G9</td>
+<td><strong>Module codes.</strong> Use the FRD module code (M001 to M010) when naming a module in a document or prompt; the library and feature names are in <a href="#s-3">Part 3</a>.</td>
+</tr>
+<tr>
+<td><a id="rule-G10"></a>G10</td>
+<td><strong>One gate, one guide.</strong> <code>make check</code> at the root of <code>source-code/</code> runs every check; a short <code>CLAUDE.md</code> at the root and in each side gives the service map, the commands and the gotchas.</td>
+</tr>
+<tr>
+<td><a id="rule-G11"></a>G11</td>
+<td><strong>No secrets in images or repositories.</strong> <code>.env</code> is never copied into a container (<code>.dockerignore</code>); no password, key or connection string in source; tenant provider keys live in the secrets store (<a href="#rule-T3">T3</a>). <strong>[checked: G4, B12]</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>0.2 Front-end rules (<code>source-code/frontend/src</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-F1"></a>F1</td>
+<td><strong><code>src/app/</code> holds routes only.</strong> A <code>page.tsx</code> is a thin wrapper that renders one feature component. No logic, no data fetching, no mock data.</td>
+</tr>
+<tr>
+<td><a id="rule-F2"></a>F2</td>
+<td><strong>Every component has its own PascalCase folder</strong> with <code>Name.tsx</code> and <code>index.ts</code> (add <code>Name.test.tsx</code>; <code>Name.types.ts</code> only if the types are large). <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F3"></a>F3</td>
+<td><strong>A whole screen is named <code>&lt;Thing&gt;Page</code>;</strong> a wrapper that reads URL parameters is <code>&lt;Thing&gt;Route</code>. Nothing else uses these suffixes.</td>
+</tr>
+<tr>
+<td><a id="rule-F4"></a>F4</td>
+<td><strong>No per-screen kebab-case folders inside <code>components/</code>.</strong> The URL name lives in <code>src/app/</code>; the component folder is PascalCase. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F5"></a>F5</td>
+<td><strong>Where a component goes:</strong> one feature → <code>features/&lt;feature&gt;/components/&lt;Name&gt;/</code>; two or more features → <code>src/components/</code> (<code>ui</code> basic blocks, <code>layout</code> page frames, <code>shared</code> project pieces).</td>
+</tr>
+<tr>
+<td><a id="rule-F6"></a>F6</td>
+<td><strong>Feature anatomy is fixed:</strong> <code>components/ hooks/ services/ schemas/ types/ utils/ constants/</code> plus <code>index.ts</code>; <code>store/</code> only for real client-only state. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F7"></a>F7</td>
+<td><strong>A feature's <code>index.ts</code> is its public door.</strong> Other code imports a feature only from <code>features/&lt;feature&gt;</code>. Exception: a server page in <code>src/app</code> imports the component folder it renders, never the door. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F8"></a>F8</td>
+<td><strong>Server data uses TanStack Query</strong> through a hook in <code>features/&lt;feature&gt;/hooks/</code>; a hook calls a service; a service calls <code>lib/api-client.ts</code>. A component or page never imports the HTTP client. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F9"></a>F9</td>
+<td><strong>Zustand is for client-only state</strong> (session, quiz answers in progress, language). Never copy server lists into it.</td>
+</tr>
+<tr>
+<td><a id="rule-F10"></a>F10</td>
+<td><strong>Forms use react-hook-form with a zod schema</strong> in <code>schemas/</code>, named <code>&lt;thing&gt;Schema.ts</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F11"></a>F11</td>
+<td><strong>Styling = Tailwind plus design tokens</strong> (<code>tokens/</code>, <code>src/styles/tokens.css</code>, from the system design). No <code>.module.css</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F12"></a>F12</td>
+<td><strong>Every shared building block has a Storybook story</strong> in <code>frontend/stories/&lt;area&gt;/&lt;Name&gt;.stories.tsx</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F13"></a>F13</td>
+<td><strong>File naming:</strong> component <code>PascalCase.tsx</code>; hook <code>useThing.ts</code>; service <code>thing.service.ts</code>; types <code>thing.types.ts</code>; schema <code>thingSchema.ts</code>; keys <code>thing.keys.ts</code>; constants <code>thing.constants.ts</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F14"></a>F14</td>
+<td><strong>No loose files at the root of a feature.</strong> Helpers go into <code>utils/</code> or <code>constants/</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F15"></a>F15</td>
+<td><strong>Test folders:</strong> <code>tests/unit</code>, <code>tests/e2e</code> (browser journeys), <code>tests/ux</code> (accessibility, screen checks), <code>tests/visual</code>, <code>tests/tokens</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F16"></a>F16</td>
+<td><strong>Route groups are by shell, not by role:</strong> <code>(public)</code> pages before sign-in (welcome, registration, one-time code, the public certificate check), <code>(customer)</code> the signed-in customer app, <code>(console)</code> the tenant staff console (administrator and content owner; the menu follows the role). Later: <code>(dealer)</code> and <code>(platform)</code>. One Next.js app, several shells.</td>
+</tr>
+<tr>
+<td><a id="rule-F17"></a>F17</td>
+<td><strong>Features are named by FRD module, not by role.</strong> A piece shared by several modules lives in the feature that owns it and is exposed through its <code>index.ts</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-F18"></a>F18</td>
+<td><strong>A page address follows the menu and is written in one place</strong> (<code>src/constants/addressMap.ts</code>, <code>ROUTES</code>; renamed addresses in <code>LEGACY_ADDRESSES</code>, redirected with 308). Menu group, then page, then action or record, lower case, no dash: <code>/content/questions</code>, <code>/content/questions/import</code>, <code>/settings/branding</code>. API paths are not page addresses. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-F19"></a>F19</td>
+<td><strong>The look and the words of the programme come from the tenant's settings, never from the code.</strong> The programme name, assistant name, labels, logo and brand colours are read at run time (<code>TenantProvider</code>, then CSS variables); no tenant name, logo or colour is written into a component, a story or a test fixture.</td>
+</tr>
+<tr>
+<td><a id="rule-F20"></a>F20</td>
+<td><strong>Customer-facing text lives in <code>resources/&lt;language&gt;/</code> (English, Hindi), not in components,</strong> so a language is added by adding a folder; a screen reads it through one <code>useText()</code> hook.</td>
+</tr>
+<tr>
+<td><a id="rule-F21"></a>F21</td>
+<td><strong>The customer app is phone first</strong> (390 px), with two panes on tablet and kiosk (1440 px); the console is web first. Both shells use the same tokens.</td>
+</tr>
+</tbody>
+</table>
+<h2>0.3 Back-end rules (<code>source-code/backend</code>)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-B1"></a>B1</td>
+<td><strong><code>apps/</code> holds things that run</strong> (an API, a worker, a scheduler, a command tool). Each app has <code>main.ts</code>, <code>module.ts</code> and the folders it needs from <code>controllers dtos guards interceptors services transformer utils constants enums interfaces</code>. An app that may run as a function also has <code>handler.ts</code> (the thin adapter; decided in the HLD). <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B2"></a>B2</td>
+<td><strong><code>libs/</code> holds the business knowledge</strong> that more than one app can use. Each lib has <code>src/index.ts</code> (public door) and <code>src/module.ts</code>, and the folders it needs from <code>services models repositories errors ports policies enums interfaces</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B3"></a>B3</td>
+<td><strong>Direction of imports.</strong> <code>apps</code> may import <code>libs</code>; a lib never imports an app. Layers, lowest first: <strong>base</strong> (<code>common</code>) → <strong>technical</strong> (<code>database</code>, <code>infrastructure</code>, <code>queues</code>, <code>audit</code>, <code>observability</code>, <code>messaging</code>, <code>speech</code>, <code>language-model</code>) → <strong>domain</strong> (<code>tenants</code>, <code>dealers</code>, <code>staff</code>, <code>identity</code>, <code>content</code>, <code>learning</code>, <code>assistant</code>, <code>assessment</code>, <code>certificates</code>, later <code>rewards</code>, <code>reports</code>, <code>integrations</code>) → <strong>application core</strong> (<code>core</code>, <code>security</code>) → <code>apps</code>. A lib imports only from its own layer or a lower one; the list is in <code>backend/structure.config.json</code> and a new library must be added to it (<a href="#rule-B14">B14</a>). Inside the domain layer: <code>tenants</code> and <code>dealers</code> first; then <code>staff</code> and <code>identity</code>; then <code>content</code>; then <code>learning</code>, <code>assistant</code> and <code>assessment</code> (they read published content only through <code>content</code>); then <code>certificates</code>; then <code>rewards</code> and <code>reports</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B4"></a>B4</td>
+<td><strong>Controllers are thin:</strong> route, guard, validation (DTO), one service call. No business rule; no repository, model or database client is imported. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B5"></a>B5</td>
+<td><strong>Repositories are the only code that touches the database.</strong> One folder per entity: <code>repositories/&lt;entity&gt;/contract.ts</code> (the promise), <code>database.ts</code> (the ObjectionJS version), <code>index.ts</code>; no repository file directly in <code>repositories/</code>. Services depend on the contract, not on ObjectionJS or Knex, and a repository returns plain objects (interfaces), never a model instance. A complex report query may use Knex directly, inside a repository. <strong>[folder shape checked; "only repositories import a model" is a review rule]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B6"></a>B6</td>
+<td><strong>ObjectionJS (on Knex) is the only ORM.</strong> A model is <code>libs/&lt;lib&gt;/src/models/&lt;entity&gt;.model.ts</code> and extends <code>BaseModel</code> from <code>libs/database</code> (id, <code>tenant_id</code>, created and updated times, soft retire). The table design changes only through <strong>Knex migrations</strong> in <code>backend/migrations/</code> (one authority, one file per change, <code>YYYYMMDDHHmm_&lt;what&gt;.ts</code>, with <code>up</code> and <code>down</code>); seed data in <code>backend/seeds/</code>. No hand-written SQL file outside a migration.</td>
+</tr>
+<tr>
+<td><a id="rule-B7"></a>B7</td>
+<td><strong>One exception per file,</strong> named <code>&lt;reason&gt;.exception.ts</code>, in the lib's <code>errors/</code> folder, extending the base exception in <code>libs/common</code>. The API returns a stable error code. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B8"></a>B8</td>
+<td><strong>Request and response shapes are DTOs</strong> in the app's <code>dtos/&lt;area&gt;/</code>, one per file, <code>&lt;thing&gt;.dto.ts</code>. Responses are shaped by a <code>*.transformer.ts</code>, so secrets never leave the server. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B9"></a>B9</td>
+<td><strong>File naming is kebab-case with a role suffix:</strong> <code>.controller.ts</code>, <code>.service.ts</code>, <code>.dto.ts</code>, <code>.guard.ts</code>, <code>.module.ts</code>, <code>.model.ts</code>, <code>.exception.ts</code>, <code>.transformer.ts</code>, <code>.util.ts</code>, <code>.interceptor.ts</code>, <code>.processor.ts</code>, <code>.message.ts</code>, <code>.command.ts</code>, <code>.policy.ts</code>, <code>.port.ts</code>, <code>.adapter.ts</code>, <code>.spec.ts</code>, <code>.fakes.ts</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-B10"></a>B10</td>
+<td><strong>Customers and staff sign in to different APIs.</strong> <code>customer-api</code> serves customers (mobile number and one-time code); <code>admin-api</code> serves tenant staff (user name and password). Shared sign-in rules live in <code>libs/core/auth</code>; a token for one never opens the other.</td>
+</tr>
+<tr>
+<td><a id="rule-B11"></a>B11</td>
+<td><strong>Background work:</strong> queue names and contracts live in <code>libs/queues</code>; the code that runs a job lives in <code>apps/background-worker</code> (<code>processors/</code>, <code>messages/</code>, <code>jobs/</code>). Timed jobs go in <code>apps/scheduler-job</code>. Uploads and downloads of pictures and videos go in <code>apps/file-services</code>. Whichever queue tool the HLD picks, it sits behind the <code>queues</code> port.</td>
+</tr>
+<tr>
+<td><a id="rule-B12"></a>B12</td>
+<td><strong>Settings come from <code>config/</code></strong> (typed, read from environment variables) through <code>ConfigService</code>. No <code>process.env</code> outside <code>config/</code>; code that runs before settings load uses <code>config/env.ts</code>. A platform default (for example the assistant's voice conversation length) is in <code>config/</code>; a tenant's own value is in the tenant's settings (<a href="#rule-T4">T4</a>). <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B13"></a>B13</td>
+<td><strong>Tests:</strong> <code>*.spec.ts</code> beside the code; API tests in <code>tests/api</code>; browser end-to-end in <code>tests/e2e</code>; <strong>tenant isolation tests in <code>tests/tenancy</code></strong> (a caller of tenant A never reads or writes tenant B).</td>
+</tr>
+<tr>
+<td><a id="rule-B14"></a>B14</td>
+<td><strong>A new FRD module gets a new lib, not a bigger old one</strong> (names in <a href="#s-3">Part 3</a>). Do not put content, quiz or certificate code into <code>core</code> or <code>tenants</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-B15"></a>B15</td>
+<td><strong>Controllers are grouped by module once an app serves more than one module:</strong> <code>controllers/&lt;module&gt;/&lt;thing&gt;.controller.ts</code>. <strong>[checked]</strong></td>
+</tr>
+<tr>
+<td><a id="rule-B16"></a>B16</td>
+<td><strong>Slow or heavy work is a job, not a request.</strong> Anything that can take more than a moment (making a certificate picture or file, a bulk question import, a report or customer export, sending many messages, a language-model call outside a live conversation) is queued: the request checks and stores what it needs, returns a job number, and <code>apps/background-worker</code> runs it. The status is read through an endpoint. A live voice conversation is the exception: it runs in <code>apps/voice-gateway</code>.</td>
+</tr>
+<tr>
+<td><a id="rule-B17"></a>B17</td>
+<td><strong>Uploaded files are handled in one place</strong> (<code>apps/file-services</code> with <code>libs/infrastructure</code> storage): size and type checks by content, not by name; streaming to storage; the database holds a reference, never the bytes; limits come from <code>config/</code>. Files never sit in an app folder or the repository.</td>
+</tr>
+<tr>
+<td><a id="rule-B18"></a>B18</td>
+<td><strong>Another code base lives in <code>backend/services/&lt;name&gt;/</code>, and nothing else.</strong> The conversation engine may be written elsewhere (another language, another team, its own build and release). Its code sits in <code>backend/services/conversation-service/</code> with its own <code>README.md</code>, <code>contract/</code> (the agreed API: OpenAPI for requests, AsyncAPI or a message list for the live voice stream) and its own source and checks. It is <strong>not</strong> part of <code>apps/</code> or <code>libs/</code>, our structure checker does not read it, and it never imports our libraries. Our code reaches it only through the port <code>libs/assistant/src/ports/conversation.port.ts</code>; the adapter <code>conversation-service.adapter.ts</code> calls it over HTTP and WebSocket, and <code>built-in-conversation.adapter.ts</code> is the default answer path that needs no outside service. <code>factory/conversation.factory.ts</code> picks one from <code>config/assistant.ts</code> (<code>conversation.engine = built-in \| service</code>). The tenant comes in a header and is never taken from the body (<a href="#rule-T2">T2</a>). <strong>[checked: the checker passes with the folder present]</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>0.4 Tenant and platform rules (new)</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a id="rule-T1"></a>T1</td>
+<td><strong>Every tenant-owned table has <code>tenant_id</code>.</strong> Tables owned by the platform itself (tenants, platform staff, model catalogue) do not. A migration that adds a tenant-owned table without the column is refused in review.</td>
+</tr>
+<tr>
+<td><a id="rule-T2"></a>T2</td>
+<td><strong>The tenant comes from the verified caller, never from the request body or the URL parameters.</strong> <code>libs/database</code> keeps it in a request-scoped context (<code>tenant-context.ts</code>); <code>BaseModel</code> adds the tenant filter to every query (<code>forTenant</code>), and every insert takes it from the context. PostgreSQL row-level security is the second lock (decision in <a href="#s-6">§6</a>, point 6).</td>
+</tr>
+<tr>
+<td><a id="rule-T3"></a>T3</td>
+<td><strong>Outside services sit behind a port and an adapter.</strong> A technical lib (<code>speech</code>, <code>language-model</code>, <code>messaging</code>, later <code>loyalty</code>) holds <code>ports/&lt;thing&gt;.port.ts</code>, one <code>adapters/&lt;provider&gt;.adapter.ts</code> per provider, and a factory chosen by the tenant's settings. A domain lib imports the port, never a provider's software kit. The provider keys come from the tenant (kept in the secrets store), not from the code.</td>
+</tr>
+<tr>
+<td><a id="rule-T4"></a>T4</td>
+<td><strong>Everything Hero-specific is configuration or content, never code.</strong> The programme name, the number of questions, the pass mark, the idle time, the voice conversation length, the question types used, the labels and the brand are tenant settings in <code>libs/tenants</code> (cached, one reader). A folder, file, class or test named after a tenant (such as Hero, GoodLife or Suraksha) is not allowed.</td>
+</tr>
+<tr>
+<td><a id="rule-T5"></a>T5</td>
+<td><strong>Content is versioned, never overwritten</strong> (FR-045.4). Editing a lesson, question or answer writes a new version; the published version is the one customers see (<code>libs/content</code>). A customer's result keeps the version it was taken against.</td>
+</tr>
+<tr>
+<td><a id="rule-T6"></a>T6</td>
+<td><strong>The public API is a contract.</strong> Endpoints under <code>/v1</code> have DTOs that are the contract; the OpenAPI file is generated and committed in <code>docs/openapi/</code> (step S40); a breaking change is a new version.</td>
+</tr>
+</tbody>
+</table>
+<h2>0.5 Quick decision table</h2>
+<table>
+<thead>
+<tr>
+<th>I am adding…</th>
+<th>Put it in…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A new page address</td>
+<td><code>frontend/src/app/(public)</code>, <code>(customer)</code> or <code>(console)/&lt;menu group&gt;/&lt;page&gt;/page.tsx</code>, thin, and its value in <code>ROUTES</code> (<a href="#rule-F18">F18</a>)</td>
+</tr>
+<tr>
+<td>A whole screen</td>
+<td><code>features/&lt;f&gt;/components/&lt;Thing&gt;Page/</code></td>
+</tr>
+<tr>
+<td>A piece of one feature's screen</td>
+<td><code>features/&lt;f&gt;/components/&lt;Name&gt;/</code></td>
+</tr>
+<tr>
+<td>A button, input, modal used everywhere</td>
+<td><code>src/components/ui/&lt;Name&gt;/</code></td>
+</tr>
+<tr>
+<td>The customer frame (header, menu, language switch) or the console frame (side menu, top bar)</td>
+<td><code>src/components/layout/&lt;Name&gt;/</code></td>
+</tr>
+<tr>
+<td>Text the customer reads</td>
+<td><code>src/resources/&lt;language&gt;/&lt;area&gt;.ts</code> (<a href="#rule-F20">F20</a>)</td>
+</tr>
+<tr>
+<td>The programme name, a colour, a label</td>
+<td>The tenant's settings (<code>libs/tenants</code>), read through <code>TenantProvider</code> (<a href="#rule-F19">F19</a>, <a href="#rule-T4">T4</a>)</td>
+</tr>
+<tr>
+<td>A call to the server</td>
+<td><code>features/&lt;f&gt;/services/&lt;thing&gt;.service.ts</code></td>
+</tr>
+<tr>
+<td>A "load / save" hook</td>
+<td><code>features/&lt;f&gt;/hooks/useThing.ts</code></td>
+</tr>
+<tr>
+<td>A form's rules</td>
+<td><code>features/&lt;f&gt;/schemas/thingSchema.ts</code></td>
+</tr>
+<tr>
+<td>A new API endpoint</td>
+<td><code>apps/&lt;app&gt;/src/controllers/&lt;module&gt;/&lt;thing&gt;.controller.ts</code> + DTO + one service call</td>
+</tr>
+<tr>
+<td>A business rule</td>
+<td><code>libs/&lt;domain&gt;/src/services/&lt;thing&gt;.service.ts</code></td>
+</tr>
+<tr>
+<td>A table's shape in code</td>
+<td><code>libs/&lt;domain&gt;/src/models/&lt;entity&gt;.model.ts</code> (<a href="#rule-B6">B6</a>)</td>
+</tr>
+<tr>
+<td>A database read or write</td>
+<td><code>libs/&lt;domain&gt;/src/repositories/&lt;entity&gt;/</code> (<a href="#rule-B5">B5</a>)</td>
+</tr>
+<tr>
+<td>A table change</td>
+<td>A new file in <code>backend/migrations/</code> (<a href="#rule-B6">B6</a>)</td>
+</tr>
+<tr>
+<td>First data (a tenant, roles, a question bank)</td>
+<td><code>backend/seeds/</code> for fixed data; a command in <code>apps/control-panel/src/commands/</code> for a load from a customer file</td>
+</tr>
+<tr>
+<td>A speech, language-model, text-message or WhatsApp provider</td>
+<td><code>src/adapters/&lt;provider&gt;.adapter.ts</code> in <code>libs/speech</code>, <code>libs/language-model</code> or <code>libs/messaging</code>, behind its port (<a href="#rule-T3">T3</a>)</td>
+</tr>
+<tr>
+<td>An error case</td>
+<td><code>libs/&lt;domain&gt;/src/errors/&lt;reason&gt;.exception.ts</code></td>
+</tr>
+<tr>
+<td>A job that runs later</td>
+<td>Contract in <code>libs/queues</code>; runner in <code>apps/background-worker/src/processors/</code></td>
+</tr>
+<tr>
+<td>A timed job</td>
+<td><code>apps/scheduler-job/src/</code></td>
+</tr>
+<tr>
+<td>Code from another code base (the conversation engine)</td>
+<td><code>backend/services/&lt;name&gt;/</code>, reached only through a port and an adapter in the owning library (<a href="#rule-B18">B18</a>)</td>
+</tr>
+<tr>
+<td>A new setting</td>
+<td>Platform default in <code>backend/config/&lt;area&gt;.ts</code> and <code>.env.example</code>; tenant value in <code>libs/tenants</code> settings (<a href="#rule-B12">B12</a>, <a href="#rule-T4">T4</a>)</td>
+</tr>
+<tr>
+<td>Code for a new FRD module</td>
+<td>A new feature (front end) and a new lib (back end), named in <a href="#s-3">Part 3</a></td>
+</tr>
+</tbody>
+</table>
+<h2>0.6 Checks before finishing</h2>
+<ol>
+<li>No file sits where a rule says it should not (loose files in a feature root, kebab-case component folders, <code>.module.css</code>).</li>
+<li>Every new component folder has <code>index.ts</code>; every new library is listed in <code>structure.config.json</code>.</li>
+<li>No import goes upward (<a href="#rule-G3">G3</a>); no feature imports another feature's internal file (<a href="#rule-F7">F7</a>).</li>
+<li>No tenant, programme name or colour is typed into code (<a href="#rule-F19">F19</a>, <a href="#rule-T4">T4</a>); every new tenant-owned table has <code>tenant_id</code> and a tenancy test (<a href="#rule-T1">T1</a>, <a href="#rule-B13">B13</a>).</li>
+<li><code>npm run lint:structure</code> shows 0 violations in each side; unit tests and the header check pass (<a href="#rule-G6">G6</a>).</li>
+</ol>
+<hr />
+<p><a id="s-1"></a></p>
+<h1>1. Part 1 — Collapsed view (every folder, in plain words)</h1>
+<p>The project is a <strong>building with two wings</strong>: the <strong>frontend</strong> (what customers and staff see in the browser) and the <strong>backend</strong> (the engine room that stores data and applies the rules).</p>
+<h2>1.1 Whole project</h2>
+<pre><code class="language-text">Dealer-LMS-Training/                the project (documents, to-do lists, site files stay outside the code)
+└── source-code/                    ALL the code is here (and nothing else)
+    ├── frontend/                   the website: customer app, public pages, tenant staff console
+    ├── backend/                    the engine room behind the website
+    ├── Makefile, scripts/check.sh  one command, &quot;make check&quot;, runs every check
+    ├── CLAUDE.md                   short rules for the developer's assistant
+    ├── .env.example                the settings every developer needs (never the real values)
+    ├── structure.profile.json      which structure profile the project uses
+    └── README.md                   start here
+</code></pre>
+<h2>1.2 Frontend (the website)</h2>
+<pre><code class="language-text">frontend/
+├── .storybook/            settings for Storybook, the catalogue of screen pieces
+├── public/                pictures and fixed files served as they are (default logo, sign pictures)
+├── resources/             the words the customer reads, one folder per language (en, hi)
+├── scripts/               helper programs (colour build, file-header check)
+├── stories/               one Storybook &quot;card&quot; per shared piece
+├── tests/                 unit, browser journeys, accessibility and screen checks
+├── tokens/                colours, sizes and fonts, written once (from the system design)
+└── src/
+    ├── app/               the addresses (URLs) of the site, and nothing else
+    ├── components/        building blocks used in many places
+    │   ├── ui/            basic pieces: button, input, modal, tabs, picture frame
+    │   ├── layout/        the frames: customer header and menu, console side menu and top bar
+    │   └── shared/        project pieces used by several features (assistant card, state messages)
+    ├── features/          one folder per business area; each is self-contained
+    │   ├── auth/          registration, consent, one-time code, staff sign-in
+    │   ├── programme/     stages, lessons, progress (M003)
+    │   ├── assistant/     the avatar, Ask Me Anything, voice (M004)
+    │   ├── assessment/    quiz, review, results (M005)
+    │   ├── certificates/  the certificate, sharing, the public check page (M005)
+    │   ├── content/       lessons, question bank and import, answers, review (M009)
+    │   ├── tenant-settings/ branding, programme, assistant settings (M001, M004)
+    │   ├── dealers/       dealers and their QR codes (M001)
+    │   ├── staff/         users and roles (M002)
+    │   ├── dashboard/     programme progress for the tenant (M008)
+    │   └── reports/       customers, certificates, usage (M008)
+    │   (later: rewards, dealer-console, integrations, platform)
+    ├── lib/               tools used everywhere: server client, errors, settings
+    ├── constants/         fixed values: addressMap (all page addresses)
+    ├── providers/         wrappers every page gets: data loading, the tenant's look (TenantProvider)
+    ├── store/             memory kept in the browser (language, who is signed in)
+    ├── styles/            shared style sheets and the token file
+    ├── types/             TypeScript shapes used everywhere
+    └── proxy.ts           the gatekeeper: finds the tenant from the address, checks sign-in
+</code></pre>
+<h2>1.3 Backend (the engine room)</h2>
+<pre><code class="language-text">backend/
+├── apps/                  programs that actually run
+│   ├── customer-api/      the customer API: register, one-time code, programme, assistant, quiz, certificate
+│   ├── admin-api/         the staff API: settings, content, dealers, users, reports
+│   ├── background-worker/ slow jobs away from the request: certificates, text messages, exports
+│   ├── scheduler-job/     jobs on a clock: usage counts, 30-day follow-ups, clean-up
+│   ├── file-services/     uploads and downloads of pictures and videos
+│   ├── voice-gateway/     the live voice conversation with the assistant; passes the audio to the conversation service if one is used (shape decided in the HLD)
+│   ├── control-panel/     command-line tools: create a tenant, load content, load a question bank
+│   └── (later) public-api/ the versioned API for outside systems, keys, events
+├── services/              other code bases kept beside ours (not part of the structure)
+│   └── conversation-service/  the conversation engine if it is written elsewhere (B18)
+├── libs/                  shared business knowledge, used by the programs above
+│   ├── common/            error types and helpers every part uses
+│   ├── database/          the connection, the base model, the tenant filter
+│   ├── infrastructure/    cache, secrets and file storage plumbing
+│   ├── queues/            the waiting line of background jobs (a port)
+│   ├── audit/             the record of who did what
+│   ├── observability/     logs, measures and alerts
+│   ├── messaging/         text messages and WhatsApp (ports and providers)
+│   ├── speech/            speech to text and text to speech (port and providers)
+│   ├── language-model/    the answer engine used when no approved answer exists (port and providers)
+│   ├── tenants/           tenants, per-tenant settings, branding, limits, usage counts
+│   ├── dealers/           dealers, groups and QR codes
+│   ├── staff/             staff users, roles and permissions
+│   ├── identity/          customers, one-time codes, sessions, consent, progress across devices
+│   ├── content/           lessons, questions, answers, vehicle data: versions, review, publishing, import
+│   ├── learning/          stages, lessons shown, progress and completion
+│   ├── assistant/         approved answers first, then the fallback, with the safety rules and the unanswered log
+│   ├── assessment/        the quiz: drawing questions, scoring, results (hazard check and awareness check later)
+│   ├── certificates/      issue, serial number, QR, sharing, the public check
+│   ├── (later) rewards/ reports/ integrations/
+│   ├── core/              sign-in rules and who may do what (customer and staff)
+│   └── security/          rate limits and protection rules
+├── migrations/            the table design and its change history (Knex)
+├── seeds/                 fixed first data
+├── config/                settings read from the environment, checked on start
+├── tests/                 API tests, end-to-end tests, tenant isolation tests
+├── resources/             fixed text such as e-mail and text-message templates
+├── scripts/               helper programs (file-header check)
+├── storage/               local file storage while developing (not committed)
+├── docker-compose.yml     starts the database on a laptop (and the cache, if the HLD keeps one)
+└── nest-cli.json, package.json, tsconfig*.json, knexfile.ts   build and tool settings
+</code></pre>
+<h2>1.3a Things on disk that are not part of the structure</h2>
+<p><code>node_modules</code>, <code>dist</code>, <code>.next</code>, <code>storybook-static</code>, <code>test-results</code>, <code>coverage</code>, <code>*.tsbuildinfo</code>. They are made by tools and never committed (<a href="#rule-G4">G4</a>). Container, pipeline, deploy and infrastructure files are made by the later step <code>create-ci-cd</code> (S42) and are not drawn here.</p>
+<hr />
+<p><a id="s-2"></a></p>
+<h1>2. Part 2 — Expanded view (strategy: what goes where, and why)</h1>
+<h2>2.1 The idea in one paragraph</h2>
+<p>Group code <strong>by business area first, by file type second</strong>, and treat <strong>the tenant as a dimension of everything</strong>. If you need to change "the quiz", everything about it is in <code>features/assessment</code> (front end) and <code>libs/assessment</code> (back end). The look and the words of a programme are data of the tenant, so the same build serves Hero today and another manufacturer tomorrow. Outside services are replaceable parts behind ports. Dependencies run one way, so a change in one area does not break another.</p>
+<h2>2.2 Frontend, expanded</h2>
+<pre><code class="language-text">frontend/src/
+├── app/                                      ROUTES ONLY (F1); one app, three shells (F16)
+│   ├── layout.tsx                            root frame: fonts, providers (tenant look, data loading)
+│   ├── (public)/                             pages anyone may open
+│   │   ├── page.tsx                          &quot;/&quot;: the welcome (WF-01)
+│   │   ├── register/  consent/  code/        registration, consent, one-time code (WF-02 to WF-04)
+│   │   └── check/[serial]/page.tsx           the public certificate check (WF-24)
+│   ├── (customer)/                           the signed-in customer app, phone first
+│   │   ├── layout.tsx                        CustomerShell (header, menu, idle notice)
+│   │   ├── home/  menu/  ended/              programme map, menu, session ended
+│   │   ├── learn/[stage]/[lesson]/page.tsx   a lesson tip
+│   │   ├── assistant/page.tsx                Ask Me Anything
+│   │   ├── assessment/                       quiz, review, result (and the retry)
+│   │   └── certificate/                      the certificate, full view, share
+│   ├── (console)/                            tenant staff, role-driven menu
+│   │   ├── layout.tsx                        ConsoleShell
+│   │   ├── signin/page.tsx
+│   │   ├── results/                          dashboard, customers, certificates, usage
+│   │   ├── content/                          lessons, questions, questions/import, answers, review
+│   │   ├── settings/                         programme, branding, assistant
+│   │   ├── network/dealers/                  dealers and QR codes
+│   │   └── access/users/                     users and roles
+│   └── api/                                  server route handlers, only if needed
+├── components/
+│   ├── ui/                                   Button/ Input/ Select/ Toggle/ Modal/ Tabs/ Pill/ PictureFrame/ …
+│   ├── layout/                               CustomerShell, CustomerHeader, LanguageSwitch, IdleNotice, ConsoleShell, SideMenu, TopBar
+│   └── shared/                               AssistantCard, StateMessage (offline, slow, empty), ConfirmDialog
+├── features/&lt;feature&gt;/                       ONE BUSINESS AREA (F6): components/ hooks/ services/ schemas/ types/ utils/ constants/ store/(rare) index.ts
+├── resources/{en,hi}/                        customer text by area (F20)
+├── lib/                                      api-client.ts, errors.ts, env.ts, queryClient.ts, tenant.ts, text.ts
+├── constants/                                addressMap.ts (ROUTES, LEGACY_ADDRESSES), config.ts
+├── providers/                                QueryProvider.tsx, TenantProvider.tsx
+├── store/                                    session.store.ts, language.store.ts
+├── styles/                                   tokens.css (from tokens/), globals.css
+├── types/
+└── proxy.ts                                  tenant from the address, sign-in check, redirects (LEGACY_ADDRESSES)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Put here</th>
+<th>Do not put here</th>
+<th>Benefit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>app/</code></td>
+<td>URL folders, <code>page.tsx</code>, <code>layout.tsx</code></td>
+<td>Logic, data calls</td>
+<td>Every address in one place; pages stay tiny</td>
+</tr>
+<tr>
+<td><code>components/ui</code></td>
+<td>Look-and-feel pieces with no business meaning</td>
+<td>Anything that knows about a quiz or a certificate</td>
+<td>One Button for the whole product</td>
+</tr>
+<tr>
+<td><code>components/layout</code></td>
+<td>Customer and console frames</td>
+<td>Screen content</td>
+<td>The frame changes without touching screens</td>
+</tr>
+<tr>
+<td><code>features/&lt;f&gt;/components</code></td>
+<td>The feature's screens and parts</td>
+<td>Pieces another feature also uses (promote them)</td>
+<td>Everything about the area is together</td>
+</tr>
+<tr>
+<td><code>features/&lt;f&gt;/hooks</code></td>
+<td>Load and save logic (TanStack Query)</td>
+<td>Markup</td>
+<td>Screens stay readable</td>
+</tr>
+<tr>
+<td><code>resources/</code></td>
+<td>Customer text per language</td>
+<td>Text typed into components</td>
+<td>A language is added by a folder</td>
+</tr>
+<tr>
+<td><code>providers/TenantProvider</code></td>
+<td>Reads the tenant's settings, sets colours and names</td>
+<td>Hard-coded brand</td>
+<td>White label without a build per tenant</td>
+</tr>
+<tr>
+<td><code>store/</code></td>
+<td>Browser-only memory (language, session, quiz in progress)</td>
+<td>Copies of server lists</td>
+<td>No stale data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why one app with three shells.</strong> The customer app, the public pages and the staff console share tokens, the API client and the tenant provider. They are cheap to keep together, and each shell has its own layout. A shell can become its own app later without moving a feature (<a href="#s-6">§6</a>, point 8).</p>
+<p><a id="s-2-3"></a></p>
+<h2>2.3 Backend, expanded</h2>
+<pre><code class="language-text">backend/
+├── apps/
+│   ├── customer-api/src/                     CUSTOMER API (sign-in by mobile number and code)
+│   │   ├── main.ts  module.ts  (handler.ts)
+│   │   ├── controllers/&lt;module&gt;/             identity, programme, assistant, assessment, certificates, health
+│   │   ├── dtos/&lt;area&gt;/  transformer/  guards/  interceptors/  (tenant.interceptor.ts)
+│   │   └── services/                         use-case services that join domain services
+│   ├── admin-api/src/                        STAFF API (user name and password)
+│   │   └── controllers/&lt;module&gt;/             settings, content, dealers, staff, reports, health
+│   ├── background-worker/src/                processors/ (certificate, sms, export, webhook) messages/ jobs/
+│   ├── scheduler-job/src/                    timed jobs
+│   ├── file-services/src/                    upload and download (S3, signed addresses)
+│   ├── voice-gateway/src/                    live voice conversation (ports to speech and language-model)
+│   └── control-panel/src/commands/           create-tenant.command.ts, load-content.command.ts, load-question-bank.command.ts
+│
+├── services/conversation-service/            ANOTHER CODE BASE (B18): README.md  contract/ (openapi.json, stream.md)  src/ (its own code and checks)
+│
+├── libs/&lt;lib&gt;/src/                           BUSINESS KNOWLEDGE (B2)
+│   ├── services/                             the rules, with *.spec.ts beside each
+│   ├── models/                               &lt;entity&gt;.model.ts  (ObjectionJS, B6)
+│   ├── repositories/&lt;entity&gt;/                contract.ts, database.ts, index.ts   (B5)
+│   ├── ports/  adapters/                     what the lib needs from outside; providers (technical libs, T3)
+│   ├── policies/  errors/  enums/  interfaces/  constants/
+│   ├── module.ts                             wires the lib into NestJS
+│   └── index.ts                              the public door
+│
+├── migrations/   seeds/   knexfile.ts        the only authority for table changes (B6)
+├── config/                                   app, auth, cache, database, assistant (voice defaults), http, messaging, storage + env validation
+├── tests/                                    api/  e2e/  tenancy/
+├── resources/  scripts/  storage/
+├── docker-compose.yml                        PostgreSQL on a laptop (and a cache if kept)
+└── nest-cli.json  package.json  tsconfig.json  tsconfig.build.json  eslint.config.mjs
+</code></pre>
+<h3>Backend layers (rule B3)</h3>
+<pre><code class="language-text">apps       customer-api · admin-api · background-worker · scheduler-job · file-services · voice-gateway · control-panel
+   ↓ may use
+core       core · security                                              (sign-in, who may do what)
+   ↓
+domain     certificates                                                  (needs assessment and identity)
+           learning · assistant · assessment                             (read published content through content)
+           content                                                       (versions, review, import)
+           staff · identity
+           tenants · dealers                                             (the tenant itself)
+   ↓
+technical  database · infrastructure · queues · audit · observability · messaging · speech · language-model
+   ↓
+base       common · config
+</code></pre>
+<p>A layer may use anything below it and nothing above it. Later libraries slot in: <code>rewards</code> and <code>reports</code> sit in the domain layer above <code>certificates</code>; <code>integrations</code> sits beside <code>staff</code>.</p>
+<h3>Database and tenant rule in plain words</h3>
+<p>ObjectionJS describes each table in a model that sits with the library that owns it; Knex migrations change the tables, in one folder, one file per change. Code reads and writes through repositories only, and a repository gives back plain objects. <strong>Every tenant-owned table has <code>tenant_id</code></strong> (<a href="#rule-T1">T1</a>); the tenant is taken from the verified caller and added to every query by <code>BaseModel</code> (<a href="#rule-T2">T2</a>); PostgreSQL row-level security is the safety net. A test in <code>tests/tenancy</code> proves a caller of one tenant cannot see another's rows.</p>
+<h3>Outside services in plain words</h3>
+<p>Speech, the language model, text messages and WhatsApp are replaceable. The library holds a <strong>port</strong> (what we ask), one <strong>adapter</strong> per provider (how that provider answers) and a <strong>factory</strong> that picks the adapter from the tenant's settings. The tenant pays for the providers and supplies the keys, so the keys are looked up per tenant in the secrets store.</p>
+<hr />
+<p><a id="s-2-4"></a></p>
+<h2>2.4 The conversation engine: built in, or another code base</h2>
+<p><strong>Where it was considered before this version.</strong> The conversation was planned as part of our own NestJS code: the answer rules in <code>libs/assistant</code> (approved answers first, then the language-model fallback, with the safety rules and the unanswered log), the speech and language-model providers behind ports in <code>libs/speech</code> and <code>libs/language-model</code>, and the live voice connection in <code>apps/voice-gateway</code>. There was no place for a code base written elsewhere.</p>
+<p><strong>What is new.</strong> If the engine is another code base, it sits in <code>backend/services/conversation-service/</code> (<a href="#rule-B18">B18</a>):</p>
+<pre><code class="language-text">backend/services/conversation-service/
+├── README.md        what it is, who owns it, how to run it, which version we use
+├── contract/        openapi.json (ask, session start and end, health) and stream.md (the live voice messages)
+├── src/             its own code, in its own language and folders
+└── (its own build and test files)
+</code></pre>
+<p><strong>How our code talks to it.</strong> <code>apps/customer-api</code> and <code>apps/voice-gateway</code> call <code>libs/assistant</code>; <code>libs/assistant</code> holds the port <code>conversation.port.ts</code> and two adapters, <code>built-in-conversation.adapter.ts</code> (the default: our own answer rules) and <code>conversation-service.adapter.ts</code> (HTTP for a typed question, WebSocket for a live voice conversation). <code>conversation.factory.ts</code> picks one from <code>config/assistant.ts</code>, so a tenant or the whole platform can move from one to the other without a change in any app.</p>
+<p><strong>What stays on our side whichever engine is used:</strong> the tenant and sign-in (the service receives the tenant in a header from our API and never signs a customer in), the approved content and its versions (<code>libs/content</code> supplies published answers; the service reads them through our API or a snapshot, never from our database), the safety rules and the usage limits of FR-006, the log of unanswered questions, and the 5-minute default (configurable per tenant) for a voice conversation, which <code>voice-gateway</code> enforces.</p>
+<p><strong>What the HLD must still decide:</strong> how the service is deployed (a container beside ours, or a separate account), how it is called when the platform runs as functions, and who owns its tests. The folder is created in the first release only if the engine is confirmed to be a separate code base; otherwise it stays a planned folder (<a href="#s-3-3">§3.3</a>).</p>
+<hr />
+<p><a id="s-3"></a></p>
+<h1>3. Part 3 — Module map (FRD modules to folders)</h1>
+<blockquote>
+<p><strong>Suggested</strong> columns (feature, library, app) are Deepmindz's proposal. Module names, FR numbers and releases are from FRD v0.4. <strong>MVP</strong> = the first release; <strong>Jan</strong> = after 10 January; <strong>Later</strong> = a later phase.</p>
+</blockquote>
+<h2>3.1 The map</h2>
+<table>
+<thead>
+<tr>
+<th>FRD module</th>
+<th>FRs and release</th>
+<th>Front-end feature</th>
+<th>Back-end library</th>
+<th>App</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M001</strong> Platform, Tenancy and Delivery</td>
+<td>001 MVP (tenant set up by Deepmindz), 002 Later, 003 MVP, 004 MVP, 005 MVP, 006 MVP, 007 MVP, 008 MVP, 009 MVP, 010 MVP</td>
+<td><code>tenant-settings</code>, <code>dealers</code>; later <code>platform</code></td>
+<td><code>tenants</code> (001, 002, 004, 005, 006), <code>dealers</code> (003, 007 QR), <code>database</code> (009 isolation), <code>observability</code> (010)</td>
+<td><code>admin-api</code>, <code>control-panel</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td><strong>M002</strong> Identity and Access</td>
+<td>011 MVP, 012 MVP, 013 MVP, 014 Jan, 015 MVP</td>
+<td><code>auth</code>, <code>staff</code></td>
+<td><code>identity</code> (011, 012, 013, 015), <code>staff</code> (014), <code>core</code></td>
+<td><code>customer-api</code>, <code>admin-api</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td><strong>M003</strong> Learning Experience</td>
+<td>016 to 019 MVP, 020 and 021 Later, 022 MVP</td>
+<td><code>programme</code></td>
+<td><code>learning</code></td>
+<td><code>customer-api</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td><strong>M004</strong> AI Avatar and Assistant</td>
+<td>023 to 026 MVP</td>
+<td><code>assistant</code></td>
+<td><code>assistant</code>, <code>speech</code>, <code>language-model</code>; optional outside engine in <code>services/conversation-service</code> (<a href="#rule-B18">B18</a>)</td>
+<td><code>customer-api</code>, <code>voice-gateway</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td><strong>M005</strong> Assessment and Certification</td>
+<td>027 MVP, 028 Later, 029 to 031 MVP, 032 Later</td>
+<td><code>assessment</code>, <code>certificates</code></td>
+<td><code>assessment</code>, <code>certificates</code></td>
+<td><code>customer-api</code>, <code>background-worker</code></td>
+<td>Planned</td>
+</tr>
+<tr>
+<td><strong>M006</strong> Rewards and Coupons</td>
+<td>033 to 037 Later</td>
+<td>later <code>rewards</code></td>
+<td>later <code>rewards</code></td>
+<td>later</td>
+<td>Not in the first release</td>
+</tr>
+<tr>
+<td><strong>M007</strong> Dealer Console</td>
+<td>038 to 041 Later</td>
+<td>later <code>dealer-console</code></td>
+<td>later <code>reports</code></td>
+<td>later</td>
+<td>Not in the first release</td>
+</tr>
+<tr>
+<td><strong>M008</strong> Tenant Administration Dashboard</td>
+<td>042 and 043 Jan, 044 Later</td>
+<td><code>dashboard</code>, <code>reports</code></td>
+<td><code>reports</code> (read-only repositories)</td>
+<td><code>admin-api</code></td>
+<td>After 10 January</td>
+</tr>
+<tr>
+<td><strong>M009</strong> Content Management</td>
+<td>045 to 048 Jan (loaded by Deepmindz in the MVP)</td>
+<td><code>content</code></td>
+<td><code>content</code></td>
+<td><code>admin-api</code>, <code>control-panel</code>, <code>file-services</code></td>
+<td>The tables and the load are MVP; the screens follow</td>
+</tr>
+<tr>
+<td><strong>M010</strong> Public API and Integrations</td>
+<td>049 MVP, 050, 051 Later, 052 MVP, 053 Later</td>
+<td>later <code>integrations</code></td>
+<td><code>messaging</code>, <code>speech</code>, <code>language-model</code> (the connectors of 052); later <code>integrations</code></td>
+<td>later <code>public-api</code></td>
+<td>The connector ports are MVP</td>
+</tr>
+</tbody>
+</table>
+<p><a id="s-3-2"></a></p>
+<h2>3.2 What the map tells us</h2>
+<ul>
+<li><strong>Content is its own library</strong> (M009) because lessons, quiz questions and approved answers share versions, review and publishing (FR-045 to FR-048). <code>learning</code>, <code>assistant</code> and <code>assessment</code> read only the <em>published</em> version, through <code>content</code> (rule <a href="#rule-B3">B3</a>, <a href="#rule-T5">T5</a>).</li>
+<li><strong><code>certificates</code> is apart from <code>assessment</code></strong> because the certificate has its own life: serial number, QR code, sharing and a public check page that anyone can open without signing in.</li>
+<li><strong><code>voice-gateway</code> is a separate app</strong> because a live voice conversation (default 5 minutes, a tenant setting) is a long-running connection and scales differently from a request (<a href="#s-6">§6</a>, point 5).</li>
+<li><strong>Two APIs, two sign-ins</strong> (<a href="#rule-B10">B10</a>): customers and staff have different callers, tokens and traffic. The customer API can scale alone.</li>
+<li><strong>The first release needs less than the whole map:</strong> <code>customer-api</code>, <code>background-worker</code>, <code>control-panel</code> and the libraries it uses; <code>admin-api</code> and its screens follow after 10 January.</li>
+</ul>
+<p><a id="s-3-3"></a></p>
+<h2>3.3 Planned folders for later modules (names only; created when the first story needs them)</h2>
+<p>Front end: <code>features/rewards</code>, <code>features/dealer-console</code>, <code>features/integrations</code>, <code>features/platform</code>, shells <code>(dealer)</code> and <code>(platform)</code>. Back end: <code>libs/rewards</code>, <code>libs/reports</code>, <code>libs/integrations</code>, <code>libs/loyalty</code> (a port and the Hero GoodLife adapter, FR-037), <code>apps/public-api</code>.</p>
+<hr />
+<p><a id="s-4"></a></p>
+<h1>4. Part 4 — Module view (folder by folder)</h1>
+<h2>4.1 Module M002 — Registration, sign-in and consent (customer)</h2>
+<h3>Front end</h3>
+<pre><code class="language-text">features/auth/
+├── components/
+│   ├── WelcomePage/            WF-01     ├── RegisterPage/        WF-02 (name, mobile number, consent tick)
+│   ├── ConsentPage/            WF-03     ├── CodePage/            WF-04 (six digits, resend wait)
+│   └── StaffSignInPage/        WF-25
+├── hooks/       useRegister.ts  useVerifyCode.ts  useSession.ts  auth.keys.ts
+├── services/    auth.service.ts            calls customer-api and admin-api through lib/api-client
+├── schemas/     registerSchema.ts  codeSchema.ts
+├── types/       auth.types.ts
+├── utils/  constants/  index.ts
+</code></pre>
+<h3>Back end</h3>
+<pre><code class="language-text">libs/identity/src/
+├── models/        customer.model.ts  one-time-code.model.ts  customer-session.model.ts  consent.model.ts
+├── repositories/  customer/  one-time-code/  customer-session/  consent/   (contract.ts database.ts index.ts)
+├── services/      registration.service.ts  one-time-code.service.ts  session.service.ts  consent.service.ts
+├── ports/         code-sender.port.ts      implemented by libs/messaging
+├── policies/      code-attempts.policy.ts  idle-session.policy.ts
+├── errors/        wrong-code.exception.ts  expired-code.exception.ts  too-many-attempts.exception.ts  mobile-already-registered.exception.ts
+├── module.ts  index.ts
+apps/customer-api/src/controllers/identity/   registration.controller.ts  one-time-code.controller.ts  session.controller.ts
+apps/customer-api/src/dtos/identity/          register.dto.ts  verify-code.dto.ts  customer-session.dto.ts
+</code></pre>
+<h2>4.2 Module M004 — The assistant (customer)</h2>
+<pre><code class="language-text">features/assistant/
+├── components/  AssistantCard/  AskPage/  MicrophoneButton/  AnswerBubble/  UnavailableNotice/
+├── hooks/       useAsk.ts  useVoiceSession.ts  assistant.keys.ts
+├── services/    assistant.service.ts  voice.service.ts
+├── store/       conversation.store.ts          (client-only: the open conversation)
+libs/assistant/src/
+├── models/        approved-answer.model.ts  unanswered-question.model.ts  answer-log.model.ts
+├── repositories/  approved-answer/  unanswered-question/  answer-log/
+├── services/      answer.service.ts            approved answer first (FR-026.1), then the fallback if the tenant switched it on
+│                  safety-rules.service.ts      road safety and the vehicle only, nothing invented (FR-026.5)
+│                  fallback-label.service.ts    &quot;Agent response&quot; or the tenant's label (FR-026.6)
+│                  voice-session.service.ts     length from tenant settings, default 300 seconds
+├── ports/         content-reader.port.ts       approved answers come from libs/content (published only)
+├── policies/      fallback-limit.policy.ts     tenant usage limit (FR-006)
+libs/assistant/src/ports/conversation.port.ts          the one door to the conversation engine (B18)
+libs/assistant/src/adapters/{built-in-conversation.adapter.ts, conversation-service.adapter.ts}   built-in (default) or the outside service
+libs/assistant/src/factory/conversation.factory.ts      picks one from config/assistant.ts
+backend/services/conversation-service/                  only if the engine is another code base
+libs/speech/src/{ports/speech.port.ts, adapters/azure.adapter.ts, factory/speech.factory.ts}
+libs/language-model/src/{ports/answer-engine.port.ts, adapters/openai.adapter.ts, adapters/gemini.adapter.ts, factory/}
+apps/voice-gateway/src/  gateway/voice.gateway.ts  sessions/voice-session.manager.ts
+</code></pre>
+<h2>4.3 Module M005 — Quiz and certificate (customer)</h2>
+<pre><code class="language-text">features/assessment/
+├── components/  AssessmentIntroPage/  QuizQuestionPage/  QuestionPicture/  ReviewPage/  ResultPassedPage/  ResultNotPassedPage/
+├── hooks/       useQuiz.ts  useSubmitQuiz.ts  assessment.keys.ts
+├── store/       quiz.store.ts                  answers in progress, current question
+features/certificates/
+├── components/  CertificatePage/  CertificateFullPage/  SharePanel/  CheckPage/        (CheckPage is public)
+libs/assessment/src/
+├── models/        quiz-attempt.model.ts  quiz-answer.model.ts
+├── repositories/  quiz-attempt/  quiz-answer/
+├── services/      quiz-draw.service.ts         10 questions at random from the types the tenant switched on; never a missing number (FR-027.1, .9, .10)
+│                  scoring.service.ts           score stored by the platform (FR-029.1)
+│                  attempt.service.ts           skip, review, submit, retry (FR-027.4, .5)
+├── ports/         question-reader.port.ts      published questions only, from libs/content
+├── policies/      pass-mark.policy.ts  retry.policy.ts
+libs/certificates/src/
+├── models/        certificate.model.ts
+├── services/      certificate-issue.service.ts  serial-number.service.ts  certificate-check.service.ts  share.service.ts
+├── ports/         pdf-render.port.ts           runs in apps/background-worker
+</code></pre>
+<h2>4.4 Module M009 — Content, the question bank and the import</h2>
+<pre><code class="language-text">features/content/
+├── components/  LessonListPage/  LessonEditorPage/  QuestionBankPage/  QuestionEditorPage/  ImportQuestionBankPage/  ReviewQueuePage/  AnswersPage/
+├── hooks/  schemas/  services/  types/        question.types.ts  (vehicle type, topic, picture, status)
+libs/content/src/
+├── models/        content-item.model.ts  content-version.model.ts  question.model.ts  question-option.model.ts  approved-answer.model.ts  vehicle-info.model.ts
+├── repositories/  content-item/  content-version/  question/  approved-answer/  vehicle-info/
+├── services/      content-version.service.ts   a new version on every edit, old versions kept (T5)
+│                  review-workflow.service.ts   Draft, In review, Approved, Published, Retired (FR-048.1)
+│                  question-import.service.ts   reads a spreadsheet, checks it, loads drafts (FR-045.6)
+│                  question-type.service.ts     vehicle type and topic of a question (FR-045.7)
+├── policies/      publish.policy.ts            only a content owner may publish
+├── errors/        missing-picture.exception.ts  answer-out-of-range.exception.ts  duplicate-number.exception.ts
+apps/control-panel/src/commands/  load-question-bank.command.ts     (the MVP load of Hero's 431 questions)
+apps/file-services/src/           question-picture and lesson-media upload
+</code></pre>
+<hr />
+<p><a id="s-5"></a></p>
+<h1>5. Part 5 — Starter set (day one)</h1>
+<p>The project starts empty, so there are no differences to list. On day one:</p>
+<ol>
+<li><strong>Folders and checkers</strong> (the code folder is <code>source-code/</code>):
+   <code>python -I &lt;skill&gt;/scripts/init_structure.py --root . --profile nextjs-nestjs --author "Deepmindz presales" --component-areas ui,layout,shared --scaffold-root</code> (the folders <code>source-code/frontend</code> and <code>source-code/backend</code> must exist first, made by <code>create-next-app</code> and <code>nest new</code>; the skill refuses to run on a missing folder)</li>
+<li><strong>Libraries in their layers</strong>, one at a time as its first story is built:
+   <code>new_item.py --root source-code lib common --layer 0</code> · <code>lib database --layer 1</code> · <code>lib infrastructure --layer 1</code> · <code>lib queues --layer 1</code> · <code>lib tenants --layer 2</code> · … · <code>lib core --layer 3</code>
+   The skill creates features, components, libraries and controllers; <strong>apps are added by hand</strong> from the app anatomy of rule <a href="#rule-B1">B1</a> (the skill's <code>app</code> command is for the Python profile).</li>
+<li><strong><code>backend/structure.config.json</code>:</strong> the layers of <a href="#s-2-3">§2.3</a>, <code>knexfile.ts</code>, <code>migrations/</code> and <code>seeds/</code>; in the front end <code>routeMap.prefixes</code>: <code>["/content", "/settings", "/network", "/results", "/access", "/learn", "/assessment"]</code>.</li>
+<li><strong>First work:</strong> <code>libs/common</code>, <code>libs/database</code> (base model, tenant context, unit of work), <code>libs/tenants</code>, <code>libs/identity</code>, then the customer shell and the registration screens.</li>
+<li><strong>Gate:</strong> <code>make check</code> and <code>npm run lint:structure</code> at 0 violations on both sides, in the continuous-integration job (step S42).</li>
+</ol>
+<p><strong>Checked against the skill (26 Dec 2026).</strong> On a scratch project made with the command above, the layers of <a href="#s-2-3">§2.3</a>, 20 libraries, and this document's extra folders (<code>models/</code>, <code>adapters/</code>, <code>factory/</code>, <code>handler.ts</code>, <code>gateway/</code>, <code>sessions/</code>, <code>messages/</code>, <code>migrations/</code>, <code>seeds/</code>, <code>resources/</code>, the <code>shared</code> component area), both checkers report <strong>0 violations</strong>; the skill's <code>new_item.py</code> made features, a component and libraries without complaint. The ObjectionJS wording fits the skill's rule B6 ("one data-access tool and one migration owner, as the project decides").</p>
+<p><strong>Skill gaps found while preparing this document</strong> (the skill itself is not changed here): (a) it does not create apps for the NestJS profile; (b) rule B5 is checked for folder shape only, so "only repositories import a model" stays a review rule; (c) the new rules F19 to F21 and T1 to T6 are not checked by the tool yet. They would be added to the skill's checker in a later version.</p>
+<p><a id="s-5-1"></a></p>
+<h2>5.1 Python: when and how (the skill's <code>nextjs-fastapi</code> profile)</h2>
+<p>The skill has a Python profile (FastAPI; rules in <code>rules/nextjs-fastapi.md</code>, checker <code>check_structure.py</code>, 32 tests). It has the same idea as this document: <code>apps/</code> and <code>libs/</code> in layers, written in Python names (<code>snake_case</code>, <code>routers/</code>, <code>schemas/</code>, <code>presenters/</code>, <code>libs/&lt;lib&gt;/__init__.py</code> as the public door), SQLAlchemy 2 and Alembic as the ORM and migration tool, and three rules this project already follows in TypeScript: swappable back-ends behind one port and a factory (our <a href="#rule-T3">T3</a>), slow work is a job (<a href="#rule-B16">B16</a>), uploads in one place (<a href="#rule-B17">B17</a>).</p>
+<p><strong>Do we need it?</strong> Not for the first release. Python earns its place when the project runs its own models or heavy document and image processing (the face project does). Here the speech, language-model and message services are <strong>external providers behind ports</strong>; both Node and Python have kits for them, and no model runs inside the platform. A second language would add a second toolchain, build and checker for no gain, so the recommendation is NestJS only.</p>
+<p><strong>If it is needed later</strong> (for example an in-house model), it is added as a separate tree, as the skill documents for mixed projects:
+<code>init_structure.py --root source-code/python-services --profile nextjs-fastapi --frontend none --backend . --runtime llm,documents [--no-database]</code>, then <code>new_item.py --root source-code/python-services app &lt;name&gt; --kind rest|worker</code> and <code>lib &lt;name&gt; --layer &lt;n&gt;</code>. It gets its own <code>structure.config.json</code>, <code>scripts/check_structure.py</code> and <code>Makefile</code>; <code>scripts/check.sh</code> of the project runs both trees (added by hand). It would sit behind a port of <code>libs/language-model</code> or <code>libs/speech</code>, so no domain library changes.</p>
+<hr />
+<p><a id="s-6"></a></p>
+<h1>6. Points for the team to confirm</h1>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question</th>
+<th>Recommendation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>ORM:</strong> ObjectionJS on Knex, not Prisma (stated by the product owner, 26 Dec 2026).</td>
+<td>Yes. Models beside their library, migrations in one folder (<a href="#rule-B5">B5</a>, <a href="#rule-B6">B6</a>).</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Back-end language:</strong> NestJS (Node) for everything, or Python for the assistant and speech parts?</td>
+<td>NestJS for all in the first release (no model runs in the platform; the providers are external, <a href="#s-5-1">§5.1</a>). A Python tree can be added later beside it without changing any domain library.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Serverless shape:</strong> do the APIs run as functions or as containers?</td>
+<td>Decide in the HLD. Each app keeps <code>main.ts</code> and may add <code>handler.ts</code>; no folder changes either way.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Queue and cache tool</strong> (Redis and BullMQ in the stack document do not suit serverless: OI-011).</td>
+<td>Keep the <code>queues</code> port; the HLD picks the tool (for example AWS SQS). No cache lib until the HLD asks for one.</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Voice conversation:</strong> separate <code>voice-gateway</code> app, and the default length?</td>
+<td>Yes, separate (long connections). <strong>Default 5 minutes (300 seconds), configurable per tenant</strong> (decision of 26 Dec 2026); the platform default sits in <code>config/assistant.ts</code>. This is a new setting for FR-004.3 and FR-025 in the FRD.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Tenant isolation:</strong> tenant column and repository filter, row-level security, or both (OI-001)?</td>
+<td>Both: the filter is the rule (<a href="#rule-T2">T2</a>), row-level security the safety net, and a <code>tests/tenancy</code> suite proves it.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>Content owns the question bank,</strong> and the quiz reads only published questions?</td>
+<td>Yes (<a href="#s-3-2">§3.2</a>).</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>One Next.js app with three shells</strong> (public, customer, console), or separate apps?</td>
+<td>One app now; split later without moving a feature (<a href="#rule-F16">F16</a>).</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Two APIs</strong> (<code>customer-api</code>, <code>admin-api</code>) with separate sign-in?</td>
+<td>Yes (<a href="#rule-B10">B10</a>). The first release needs only the customer API; <code>admin-api</code> follows after 10 January.</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>Hindi and English text</strong> in <code>resources/</code> by language (<a href="#rule-F20">F20</a>); question text is content in the database.</td>
+<td>Yes.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>Public API:</strong> <code>apps/public-api</code> later; the connector ports (speech, language model, messages) are in the first release (FR-052).</td>
+<td>Yes (<a href="#rule-T6">T6</a>); the contract goes in <code>docs/openapi/</code> (step S40).</td>
+</tr>
+<tr>
+<td>12</td>
+<td><strong>Planned folders</strong> in <a href="#s-3-3">§3.3</a>: agreed?</td>
+<td>Yes; create each only when its first story is built.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><strong>Tokens and look:</strong> the system design tokens (Inter, brand red) are the default; a tenant overrides name, logo and colours at run time (<a href="#rule-F19">F19</a>).</td>
+<td>Confirm.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><strong>Rules not yet checked by the tool</strong> (F19 to F21, T1 to T6): add them to the skill's checker, or keep them as review rules for now?</td>
+<td>Review rules now; add to the checker when the first library exists to test against.</td>
+</tr>
+<tr>
+<td>15</td>
+<td><strong>Conversation engine:</strong> is it another code base, and who owns it?</td>
+<td>Provisionally yes (stated by the product owner, 26 Dec 2026: "we might be using another code base"). Folder <code>backend/services/conversation-service/</code> and rule <a href="#rule-B18">B18</a> are in place; the built-in path stays the default until the service is confirmed. Needed from the owner: language, how it is deployed, and the contract for a typed question and a live voice session.</td>
+</tr>
+</tbody>
+</table></div></body></html>

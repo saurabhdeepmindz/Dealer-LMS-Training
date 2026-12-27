@@ -1,0 +1,3253 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-CUS-04 Avatar card and conversation window</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-CUS-04 Avatar card and conversation window</h1><p>Low-Level Design, pass 1, draft v0.1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-classes-of-this-epic-that-other-epics-use-reuse-register'>3.4 Classes of this epic that other epics use (reuse register)</a></li><li><a href='#35-classes-cited-from-other-epics'>3.5 Classes cited from other epics</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-question-life-the-one-lifecycle-on-the-server'>4.2 Question life (the one lifecycle on the server)</a></li><li><a href='#43-window-life-on-the-screen-25-states-grouped'>4.3 Window life on the screen (25 states, grouped)</a></li><li><a href='#44-front-end-folders'>4.4 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-foundation-shared-by-the-slices'>6.0 Foundation shared by the slices</a></li><li><a href='#slice-1-open-the-conversation-window-us-cus04-001'>Slice 1: Open the conversation window (US-CUS04-001)</a></li><li><a href='#slice-2-more-questions-and-matching-questions-a-page-at-a-time-us-cus04-002'>Slice 2: More questions and matching questions, a page at a time (US-CUS04-002)</a></li><li><a href='#slice-3-a-typed-question-check-it-and-hand-it-to-the-chat-us-cus04-003'>Slice 3: A typed question: check it and hand it to the chat (US-CUS04-003)</a></li><li><a href='#slice-4-a-spoken-question-turn-it-into-text-then-the-same-checks-us-cus04-004'>Slice 4: A spoken question: turn it into text, then the same checks (US-CUS04-004)</a></li><li><a href='#slice-5-signed-time-limited-address-of-an-answer-video-us-cus04-005'>Slice 5: Signed, time-limited address of an answer video (US-CUS04-005)</a></li><li><a href='#slice-6-the-tenants-waiting-refusal-and-error-messages-us-cus04-006'>Slice 6: The tenant&#x27;s waiting, refusal and error messages (US-CUS04-006)</a></li><li><a href='#slice-7-record-unanswered-questions-and-the-audit-trail-of-answers-call-site-us-cus04-007'>Slice 7: Record unanswered questions and the audit trail of answers (call site) (US-CUS04-007)</a></li><li><a href='#slice-8-ask-button-on-every-signed-in-screen-us-cus04-008'>Slice 8: Ask button on every signed-in screen (US-CUS04-008)</a></li><li><a href='#slice-9-expanded-assistant-card-transcript-and-the-days-questions-us-cus04-009'>Slice 9: Expanded assistant card: transcript and the day&#x27;s questions (US-CUS04-009)</a></li><li><a href='#slice-10-avatar-window-face-state-line-and-controls-us-cus04-010'>Slice 10: Avatar window: face, state line and controls (US-CUS04-010)</a></li><li><a href='#slice-11-suggested-questions-more-questions-and-matching-questions-us-cus04-011'>Slice 11: Suggested questions, More questions and matching questions (US-CUS04-011)</a></li><li><a href='#slice-12-ask-by-typing-or-speaking-clear-messages-when-the-input-cannot-be-used-us-cus04-012'>Slice 12: Ask by typing or speaking; clear messages when the input cannot be used (US-CUS04-012)</a></li><li><a href='#slice-13-the-answer-video-text-refusal-or-a-waiting-message-in-the-avatars-words-us-cus04-013'>Slice 13: The answer: video, text, refusal or a waiting message in the avatar&#x27;s words (US-CUS04-013)</a></li><li><a href='#slice-14-review-pages-every-window-state-and-how-the-lists-grow-us-cus04-014'>Slice 14: Review pages: every window state and how the lists grow (US-CUS04-014)</a></li><li><a href='#slice-15-platform-side-of-the-hand-off-to-the-chat-component-us-cus04-015'>Slice 15: Platform side of the hand-off to the chat component (US-CUS04-015)</a></li><li><a href='#slice-16-platform-side-of-the-speech-call-keys-limits-and-no-recording-us-cus04-016'>Slice 16: Platform side of the speech call: keys, limits and no recording (US-CUS04-016)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-cus-04-avatar-card-and-conversation-window">LLD · EPIC-CUS-04 Avatar card and conversation window</h1>
+<p><strong>Version 0.1</strong> · 30 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-classes-of-this-epic-that-other-epics-use-reuse-register">3.4 Classes of this epic that other epics use (reuse register)</a></li>
+<li><a href="#35-classes-cited-from-other-epics">3.5 Classes cited from other epics</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-question-life-the-one-lifecycle-on-the-server">4.2 Question life (the one lifecycle on the server)</a></li>
+<li><a href="#43-window-life-on-the-screen-25-states-grouped">4.3 Window life on the screen (25 states, grouped)</a></li>
+<li><a href="#44-front-end-folders">4.4 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#60-foundation-shared-by-the-slices">6.0 Foundation shared by the slices</a></li>
+<li><a href="#slice-1-open-the-conversation-window-us-cus04-001">Slice 1: Open the conversation window (US-CUS04-001)</a></li>
+<li><a href="#slice-2-more-questions-and-matching-questions-a-page-at-a-time-us-cus04-002">Slice 2: More questions and matching questions, a page at a time (US-CUS04-002)</a></li>
+<li><a href="#slice-3-a-typed-question-check-it-and-hand-it-to-the-chat-us-cus04-003">Slice 3: A typed question: check it and hand it to the chat (US-CUS04-003)</a></li>
+<li><a href="#slice-4-a-spoken-question-turn-it-into-text-then-the-same-checks-us-cus04-004">Slice 4: A spoken question: turn it into text, then the same checks (US-CUS04-004)</a></li>
+<li><a href="#slice-5-signed-time-limited-address-of-an-answer-video-us-cus04-005">Slice 5: Signed, time-limited address of an answer video (US-CUS04-005)</a></li>
+<li><a href="#slice-6-the-tenants-waiting-refusal-and-error-messages-us-cus04-006">Slice 6: The tenant's waiting, refusal and error messages (US-CUS04-006)</a></li>
+<li><a href="#slice-7-record-unanswered-questions-and-the-audit-trail-of-answers-call-site-us-cus04-007">Slice 7: Record unanswered questions and the audit trail of answers (call site) (US-CUS04-007)</a></li>
+<li><a href="#slice-8-ask-button-on-every-signed-in-screen-us-cus04-008">Slice 8: Ask button on every signed-in screen (US-CUS04-008)</a></li>
+<li><a href="#slice-9-expanded-assistant-card-transcript-and-the-days-questions-us-cus04-009">Slice 9: Expanded assistant card: transcript and the day's questions (US-CUS04-009)</a></li>
+<li><a href="#slice-10-avatar-window-face-state-line-and-controls-us-cus04-010">Slice 10: Avatar window: face, state line and controls (US-CUS04-010)</a></li>
+<li><a href="#slice-11-suggested-questions-more-questions-and-matching-questions-us-cus04-011">Slice 11: Suggested questions, More questions and matching questions (US-CUS04-011)</a></li>
+<li><a href="#slice-12-ask-by-typing-or-speaking-clear-messages-when-the-input-cannot-be-used-us-cus04-012">Slice 12: Ask by typing or speaking; clear messages when the input cannot be used (US-CUS04-012)</a></li>
+<li><a href="#slice-13-the-answer-video-text-refusal-or-a-waiting-message-in-the-avatars-words-us-cus04-013">Slice 13: The answer: video, text, refusal or a waiting message in the avatar's words (US-CUS04-013)</a></li>
+<li><a href="#slice-14-review-pages-every-window-state-and-how-the-lists-grow-us-cus04-014">Slice 14: Review pages: every window state and how the lists grow (US-CUS04-014)</a></li>
+<li><a href="#slice-15-platform-side-of-the-hand-off-to-the-chat-component-us-cus04-015">Slice 15: Platform side of the hand-off to the chat component (US-CUS04-015)</a></li>
+<li><a href="#slice-16-platform-side-of-the-speech-call-keys-limits-and-no-recording-us-cus04-016">Slice 16: Platform side of the speech call: keys, limits and no recording (US-CUS04-016)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-CUS-04</strong>. It designs the customer side of the assistant: the six operations that open the conversation window, list suggested questions, take a typed or spoken question, give a signed address for an answer video and give the tenant's waiting, refusal and error messages; the call sites of the answer record and audit entry; the platform side of the hand-off to the chat component and to the speech service; and the screens (Ask button, expanded assistant card, avatar window with its 25 states, suggested questions, input, answer states, and two review pages). The chat component is <strong>another code base</strong>: this epic builds only the platform-side adapters and the window. The engine classes that belong to the assistant-engine epic (EPIC-CUS-05) are cited, not rewritten. The security controls of the platform are reused from the LLD of EPIC-PLT-01.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>16 (US-CUS04-001 to 016): 7 back end, 7 front end, 2 interface. Every story is in one slice.</td>
+</tr>
+<tr>
+<td>Epic security criteria</td>
+<td>18 different AC-SEC criteria, 34 control rows in section 7a (one per story and criterion)</td>
+</tr>
+<tr>
+<td>Contracts owned</td>
+<td>API-AST-01, API-AST-02, API-AST-03, API-AST-04, API-AST-05, API-AST-06</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>CUS-09 Assistant card expanded (4 states), CUS-10 Avatar conversation window (25 states), CUS-47 and CUS-49 review pages (build for reviewers only)</td>
+</tr>
+<tr>
+<td>Phase</td>
+<td>Back-end and customer front-end slices are phase 1. Admin screens are phase 2 and are not in this epic.</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the high-fidelity pages named in the front-end slices; project structure v0.6; the back-end and front-end scaffold; HLD v3; the contract files in <code>docs/openapi</code>; the finished LLD of EPIC-PLT-01 (platform security classes)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those steps were deferred). So: (1) the limits are taken from the skill: <strong>250 lines per class and 30 lines per method</strong>; (2) the tables this epic needs are listed in section 5, marked <span class="blue">Suggested - to confirm</span>, and move into the foundation data model when it is written.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>, documents at the repository root <code>docs/</code>.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The back end is an empty skeleton. The platform classes of EPIC-PLT-01 (guards, validation, idempotency, rate limit, fail-closed runner, outside-call client, key service, audit, masking, error body) are cited by name; this LLD writes only what is specific to the window.</li>
+<li><strong>The chat is another code base (rule B18).</strong> The platform reaches it only through <code>ConversationPort</code> and its adapter, both written by EPIC-CUS-05. This epic adds the window side: the intake of a question, the check of what comes back, the mapping to the tenant's own wording, and the call rules.</li>
+<li><strong>One owner per class.</strong> The classes that EPIC-CUS-05 owns (<code>ChatGatewayAdapter</code>, <code>SpeechPort</code>, <code>SpeechAdapter</code>, <code>UnansweredQuestionRecorder</code>, <code>AssistantAnswerLog</code>) are written once there. The stories of this epic that name the same classes (US-CUS04-007, 015, 016) are given the call sites, checks and call rules that belong to the window, and the decision is listed for the owner (section 11, P-1).</li>
+<li><strong>Thin controllers, small classes.</strong> One controller per contract with one service call (B4, folder <code>controllers/assistant/</code> by B15). Classes stay within 250 lines and methods within 30.</li>
+<li><strong>Text, never markup.</strong> Every question, answer, message and name is shown through <code>OutputEncoder</code>; the avatar speaks the tenant's wording read from the server, never wording written in a component (F19, F20).</li>
+<li><strong>Nothing unchecked is shown.</strong> When the chat or a check inside it fails, does not answer, or returns an incomplete answer, the window shows the tenant's try-again message and nothing else (fail closed).</li>
+<li><strong>No recording is kept.</strong> A voice clip lives in memory for one call and is deleted when the text is back or the call has failed (FR-025.3).</li>
+<li><strong>Assume, never block.</strong> Approved questions, videos, tenant messages and settings belong to other epics; each is reached through a named port with a stand-in. Phase 2 admin screens are not in this epic.</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/assistant (<code>src/index.ts</code>, <code>src/module.ts</code>)</td>
+<td>Empty export and empty module; listed in <code>structure.config.json</code> (domain layer)</td>
+<td>Keep, extend</td>
+<td>Home of the window, intake and recording call-site classes; folders <code>services policies ports errors interfaces constants</code> are added as files arrive</td>
+</tr>
+<tr>
+<td>backend/libs/speech (<code>src/index.ts</code>, <code>src/module.ts</code>)</td>
+<td>Empty export and empty module (technical layer)</td>
+<td>Keep, extend</td>
+<td>Two small classes for a speech call: <code>SpeechCallRunner</code> and <code>ClipDisposer</code>; the provider adapters and factory of structure rule T3 are written by EPIC-CUS-05 and the integrations epic</td>
+</tr>
+<tr>
+<td>backend/libs/language-model</td>
+<td>Empty module</td>
+<td>Keep, not touched</td>
+<td>The language model sits behind the chat component; this epic never calls it</td>
+</tr>
+<tr>
+<td>backend/libs/audit, observability, common, security, core, infrastructure, database, messaging</td>
+<td>Empty modules, filled by EPIC-PLT-01</td>
+<td>Keep</td>
+<td>Used through the platform classes; nothing is added here</td>
+</tr>
+<tr>
+<td>backend/apps/customer-api (<code>main.ts</code>, <code>module.ts</code>, folders with <code>.gitkeep</code>)</td>
+<td>Empty app</td>
+<td>Keep, extend</td>
+<td>Adds <code>controllers/assistant/</code> (six controllers), <code>dtos/assistant/</code>, transformers; each <code>.gitkeep</code> goes when its first file arrives (G5)</td>
+</tr>
+<tr>
+<td>backend/apps/voice-gateway</td>
+<td>Planned app with empty <code>main.ts</code> and <code>module.ts</code></td>
+<td>Keep, not used</td>
+<td>One question is answered per request through <code>customer-api</code>; the voice gateway is built only if the HLD chooses a streaming conversation (structure section 2.4)</td>
+</tr>
+<tr>
+<td>backend/services/conversation-service</td>
+<td>Not in the scaffold</td>
+<td>Not created here</td>
+<td>Created by EPIC-CUS-05 only if the chat is confirmed as a separate code base (B18)</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>One new file <code>assistant-outside-calls.ts</code> (target names, time limits, tries, key names for chat and speech)</td>
+</tr>
+<tr>
+<td>backend/tests/api, tests/tenancy, tests/rbac</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>API cases for the six contracts; the assistant resources are added to the tenancy probe of EPIC-PLT-01</td>
+</tr>
+<tr>
+<td>docs/foundation/threat-notes/</td>
+<td>Template from EPIC-PLT-01</td>
+<td>Extend</td>
+<td>One threat note for the assistant (abuse cases: prompt injection, flooding, personal data in questions)</td>
+</tr>
+<tr>
+<td>frontend/src/features/assistant (<code>components hooks schemas services types</code>, <code>index.ts</code>)</td>
+<td>Empty folders; <code>index.ts</code> exports nothing</td>
+<td>Keep, extend</td>
+<td>Home of every screen of this epic; <code>store</code> and <code>utils</code> are added (client-only conversation state, window state machine)</td>
+</tr>
+<tr>
+<td>frontend/src/app</td>
+<td>Generator sample</td>
+<td>Keep, extend</td>
+<td>Adds <code>(customer)/assistant/page.tsx</code> (window), <code>(customer)/assistant/guide/page.tsx</code> (card), and the review routes</td>
+</tr>
+<tr>
+<td>frontend/src/constants/addressMap.ts</td>
+<td>Empty <code>ROUTES</code></td>
+<td>Extend</td>
+<td>Addresses of the window, the card and the two review pages (F18)</td>
+</tr>
+<tr>
+<td>frontend/src/components/shared</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Cite</td>
+<td><code>GuideCardSlot</code> is written by EPIC-CUS-03; the expanded card of this epic is <code>AssistantCard</code> in the feature</td>
+</tr>
+<tr>
+<td>frontend/resources/en, resources/hi</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Text files for the card and for the window messages that are fixed in the product (labels, button names); the avatar's wording comes from the server (AST-06)</td>
+</tr>
+<tr>
+<td>frontend/tests (<code>unit</code>, <code>e2e</code>, <code>accessibility</code>), stories</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>End-to-end and UX specs per screen and state; stories for shared blocks (F12)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p><strong>Platform classes reused (not written here):</strong> RouteGuard, SessionGuard, RateLimitGuard, StrictValidationPipe, ValidationFailedException, SortFilterWhitelist, RequestLimitsPolicy, IdempotencyInterceptor, FailClosedRunner, StandardErrorFilter, ResponseMapper, NoStoreInterceptor, MaskedLogger, LogMasker, AuditWriter, SecurityEventEmitter, BaseModel, TenantContext, CachePort, FileChecker, HmacSigner, FileStore, OutsideCallClient, AddressAllowList, RetryPolicy, CircuitBreaker, KeyServicePort, EnvSchema, SessionEnd, OutputEncoder, ThreatNoteTemplate (all in the register of LLD-EPIC-PLT-01). <strong>Domain items written here:</strong> the window, suggested-question, intake, video-address, message and recording call-site classes in <code>libs/assistant</code>, the speech call runner and clip disposer in <code>libs/speech</code>, the customer-api controllers, and the customer screens. <strong>Epic-specific controls (New in section 7a):</strong> the clip disposal rule (<code>ClipDisposer</code>, action: add to platform, because the integrations epic reuses it for any speech provider).</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes in their hints. Where this LLD uses another name or folder, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssistantWindowService (open, question handling, speech handling)</td>
+<td>AssistantWindowService (open, limits), QuestionIntakeService (typed text and the shared check), SpeechIntakeService (speech)</td>
+<td>Three jobs in one class would pass 250 lines; the speech path reuses the typed path</td>
+</tr>
+<tr>
+<td>SuggestedQuestionService (libs/assistant)</td>
+<td>Same name; approved questions come through <code>ApprovedQuestionSourcePort</code></td>
+<td>The approved answers and videos are owned by EPIC-CNT-03 and EPIC-CNT-04</td>
+</tr>
+<tr>
+<td>AnswerVideoSigner (libs/assistant)</td>
+<td>Same name; it signs through <code>MediaAddressPort</code> of LLD-EPIC-CUS-03</td>
+<td>One signed-address port for the customer journey; the file service of EPIC-CNT-01 stands behind it</td>
+</tr>
+<tr>
+<td>AssistantMessagesService (libs/assistant; libs/settings)</td>
+<td>Same name in <code>libs/assistant</code>; the tenant wording is read through <code>TenantMessagesPort</code></td>
+<td>The settings library of the stories is not in the scaffold; settings sit in <code>libs/tenants</code> (rule T4) and are written by EPIC-TEN-01</td>
+</tr>
+<tr>
+<td>UnansweredQuestionRecorder and AssistantAnswerLog (libs/assistant; libs/audit)</td>
+<td>Written by EPIC-CUS-05 (US-CUS05-006, 007); this epic writes <code>AnswerRecordingService</code>, the call site</td>
+<td>Both epics name the classes; one owner avoids two versions (P-1)</td>
+</tr>
+<tr>
+<td>ChatGatewayAdapter (libs/assistant)</td>
+<td>Written by EPIC-CUS-05 (US-CUS05-005); this epic writes <code>ChatAnswerMapper</code>, <code>ChatResultValidator</code>, <code>AssistantOutsideCalls</code></td>
+<td>Same reason (P-1)</td>
+</tr>
+<tr>
+<td>SpeechPortAdapter (libs/assistant; speech port)</td>
+<td><code>SpeechCallRunner</code> and <code>ClipDisposer</code> in <code>libs/speech</code>; the port <code>SpeechPort</code> and <code>SpeechAdapter</code> are written by EPIC-CUS-05</td>
+<td>The runner is the platform side of the call (key, time limit, deletion, masked log) and <code>SpeechAdapter</code> delegates to it (P-1)</td>
+</tr>
+<tr>
+<td>AskButton, ConversationWindow, TranscriptStore, VoiceCapture, AssistantCard</td>
+<td>Same names; also AvatarStage, StateLine, WindowControls, Transcript, FaqPicker, AskBox, MicrophoneButton, AnswerBubble, WaitingBubble, AnswerVideo, RefusalNotice</td>
+<td>Each HF block gets its own component folder (F2)</td>
+</tr>
+<tr>
+<td>Review pages (frontend, review build only)</td>
+<td>WindowStateCards and GrowthPreview in <code>features/assistant/components</code>, routes in <code>app/(review)</code></td>
+<td>A route group for reviewers only; not in the customer build (point P-6)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-classes-of-this-epic-that-other-epics-use-reuse-register">3.4 Classes of this epic that other epics use (reuse register)</h3>
+<p>Names, folders and methods in this table are stable once the LLD is accepted. Columns: class, folder, methods, how another epic uses it, sub-task.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssistantWindowService</td>
+<td><code>backend/libs/assistant/src/services/</code></td>
+<td>open, limitsFor</td>
+<td>The ask routes read the tenant limits through limitsFor(tenant).</td>
+<td>ST-CUS04-001-BE-05</td>
+</tr>
+<tr>
+<td>AssistantLimits</td>
+<td><code>backend/libs/assistant/src/interfaces/</code></td>
+<td>(interface: characters, rude, outside, listening seconds, wait times)</td>
+<td>The shape of the tenant limits; import it from the library door.</td>
+<td>ST-CUS04-001-BE-07</td>
+</tr>
+<tr>
+<td>AssistantSettingsPort</td>
+<td><code>backend/libs/assistant/src/ports/</code></td>
+<td>read</td>
+<td>Implemented over TenantSettingsReader.assistant of EPIC-TEN-01; tests use InMemoryAssistantSettings.</td>
+<td>ST-CUS04-001-BE-08</td>
+</tr>
+<tr>
+<td>ApprovedQuestionSourcePort</td>
+<td><code>backend/libs/assistant/src/ports/</code></td>
+<td>firstChosen, page</td>
+<td>Implemented over the approved answers and videos of EPIC-CNT-03 and EPIC-CNT-04; tests use InMemoryApprovedQuestions.</td>
+<td>ST-CUS04-001-BE-10</td>
+</tr>
+<tr>
+<td>SuggestedQuestionService</td>
+<td><code>backend/libs/assistant/src/services/</code></td>
+<td>page, relatedFor</td>
+<td>Related questions after an answer (FR-054.13) call relatedFor(answerId).</td>
+<td>ST-CUS04-002-BE-05</td>
+</tr>
+<tr>
+<td>QuestionIntakeService</td>
+<td><code>backend/libs/assistant/src/services/</code></td>
+<td>askTyped, handleText</td>
+<td>The speech intake passes recognised text to handleText so that a typed and a spoken question follow the same rules (FR-056.9).</td>
+<td>ST-CUS04-003-BE-05</td>
+</tr>
+<tr>
+<td>AnswerVideoSourcePort</td>
+<td><code>backend/libs/assistant/src/ports/</code></td>
+<td>find</td>
+<td>Implemented over the answer video record of EPIC-CNT-04; tests use InMemoryAnswerVideos.</td>
+<td>ST-CUS04-005-BE-05</td>
+</tr>
+<tr>
+<td>AssistantMessagesService</td>
+<td><code>backend/libs/assistant/src/services/</code></td>
+<td>read</td>
+<td>Question intake picks a message by key (try-again, outside, rude, empty) through read(tenant).</td>
+<td>ST-CUS04-006-BE-04</td>
+</tr>
+<tr>
+<td>TenantMessagesPort</td>
+<td><code>backend/libs/assistant/src/ports/</code></td>
+<td>read</td>
+<td>Implemented over TenantSettingsReader.messages of EPIC-TEN-01; tests use InMemoryTenantMessages.</td>
+<td>ST-CUS04-006-BE-06</td>
+</tr>
+<tr>
+<td>AnswerRecordingService</td>
+<td><code>backend/libs/assistant/src/services/</code></td>
+<td>afterAnswer</td>
+<td>Not used by another epic; the question intake calls afterAnswer after each answer.</td>
+<td>ST-CUS04-007-BE-01</td>
+</tr>
+<tr>
+<td>TranscriptStore</td>
+<td><code>frontend/src/features/assistant/store/</code></td>
+<td>add, clear, listToday, setAvatarState</td>
+<td>The expanded card (slice 9) lists today's questions from it.</td>
+<td>ST-CUS04-010-FE-07</td>
+</tr>
+<tr>
+<td>WindowStateMachine</td>
+<td><code>frontend/src/features/assistant/utils/</code></td>
+<td>next, stateLabel</td>
+<td>The input and answer slices (12, 13) send events to it; it holds the 25 states of the window.</td>
+<td>ST-CUS04-010-FE-08</td>
+</tr>
+<tr>
+<td>FaqPicker</td>
+<td><code>frontend/src/features/assistant/components/FaqPicker/</code></td>
+<td>render, onPick, onSearch</td>
+<td>Shared list pattern for a list that can grow (F22); other screens use the same component.</td>
+<td>ST-CUS04-011-FE-01</td>
+</tr>
+<tr>
+<td>ChatAnswer</td>
+<td><code>backend/libs/assistant/src/interfaces/</code></td>
+<td>(interface: text, video id or none, fallback flag, label, unanswered record)</td>
+<td>The shape that ConversationPort returns to the window side; the chat team and the platform both build against it.</td>
+<td>ST-CUS04-015-BE-01</td>
+</tr>
+<tr>
+<td>ChatUnavailableException</td>
+<td><code>backend/libs/assistant/src/errors/</code></td>
+<td>(503 with the try-again message)</td>
+<td>Thrown when the chat does not answer in time; the adapter of EPIC-CUS-05 throws it too.</td>
+<td>ST-CUS04-015-BE-04</td>
+</tr>
+<tr>
+<td>AssistantOutsideCalls</td>
+<td><code>backend/config/</code></td>
+<td>chatRule, speechRule, keyNames</td>
+<td>The adapters of EPIC-CUS-05 read their time limit, tries and key names from it; a new provider is added here and in OutsideAddresses.</td>
+<td>ST-CUS04-015-BE-06</td>
+</tr>
+<tr>
+<td>SpeechCallRunner</td>
+<td><code>backend/libs/speech/src/services/</code></td>
+<td>run</td>
+<td>SpeechAdapter of EPIC-CUS-05 (and the integrations epic for another provider) calls run(tenant, clip, operation) for every speech call.</td>
+<td>ST-CUS04-016-BE-01</td>
+</tr>
+<tr>
+<td>ClipDisposer</td>
+<td><code>backend/libs/speech/src/services/</code></td>
+<td>dispose</td>
+<td>Delete a clip held in memory or in a temporary file; call it in a finally step after any use of a voice clip.</td>
+<td>ST-CUS04-016-BE-02</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-classes-cited-from-other-epics">3.5 Classes cited from other epics</h3>
+<p>These classes are <strong>not</strong> designed here. The owner epic writes them once; this epic cites them. Where the owner LLD is written, the class and its sub-task are named; the stand-in is kept only as a test double. Classes of EPIC-PLT-01 are cited by name in the steps tables and in section 7a.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner (LLD)</th>
+<th>Used by this epic for</th>
+<th>Stand-in until the owner exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConversationPort, ChatGatewayAdapter, InMemoryConversation</td>
+<td>EPIC-CUS-05 (US-CUS05-005), LLD-EPIC-CUS-05 (ST-CUS05-005-BE-01, ST-CUS05-005-BE-02, ST-CUS05-005-BE-03)</td>
+<td>The one door to the chat component; the question intake calls <code>ConversationPort.ask</code></td>
+<td><code>InMemoryConversation</code> of that LLD, or a stub of the same port in tests</td>
+</tr>
+<tr>
+<td>SpeechPort, SpeechAdapter</td>
+<td>EPIC-CUS-05 (US-CUS05-003, 004), LLD-EPIC-CUS-05 (ST-CUS05-003-BE-01, ST-CUS05-003-BE-02)</td>
+<td>Turning the clip into text; <code>SpeechAdapter</code> calls <code>SpeechCallRunner</code> of slice 16</td>
+<td>A stub that returns fixed text</td>
+</tr>
+<tr>
+<td>UnansweredQuestionRecorder</td>
+<td>EPIC-CUS-05 (US-CUS05-006), LLD-EPIC-CUS-05 (ST-CUS05-006-BE-06)</td>
+<td>Writing the masked record of a question with no approved answer; called by <code>AnswerRecordingService</code></td>
+<td>A stub that keeps the record in memory</td>
+</tr>
+<tr>
+<td>AssistantAnswerLog</td>
+<td>EPIC-CUS-05 (US-CUS05-007), LLD-EPIC-CUS-05 (ST-CUS05-007-BE-04)</td>
+<td>The audit entry of each answer; called by <code>AnswerRecordingService</code></td>
+<td>A stub that keeps the entry in memory</td>
+</tr>
+<tr>
+<td>TenantSettingsReader (assistant, messages)</td>
+<td>EPIC-TEN-01 (US-TEN01-001, 004), LLD-EPIC-TEN-01</td>
+<td>Implements <code>AssistantSettingsPort</code> (name, picture, label, limits, waiting times) and <code>TenantMessagesPort</code> (waiting, refusal and error wording); <code>AssistantSettingsProvider</code> of EPIC-CUS-05 (US-CUS05-001) may wrap it for the fallback switch and limit</td>
+<td><code>InMemoryAssistantSettings</code>, <code>InMemoryTenantMessages</code> (slices 1, 6)</td>
+</tr>
+<tr>
+<td>ApprovedAnswerReader, AnswerVideoReader, ShownFirstService</td>
+<td>LLD-EPIC-CNT-03 (ApprovedAnswerReader.publishedPage, ST-CNT03-002-BE-02), LLD-EPIC-CNT-04 (AnswerVideoReader.find, ST-CNT04-003-BE-02; ShownFirstService.read, ST-CNT04-004-BE-03)</td>
+<td>Published approved questions that have an answer video, and the answer video record; <code>ApprovedQuestionSourcePort</code> binds over <code>publishedPage</code> and <code>AnswerVideoSourcePort</code> over <code>find</code> (as those LLDs state); the video flag for the same data is <code>ApprovedAnswerReaderAdapter.withVideo</code> (ST-CNT03-002-BE-03)</td>
+<td><code>InMemoryApprovedQuestions</code>, <code>InMemoryAnswerVideos</code></td>
+</tr>
+<tr>
+<td>MediaAddressPort, FakeMediaAddress</td>
+<td>EPIC-CUS-03 (slice 3), LLD-EPIC-CUS-03</td>
+<td>Signed, time-limited address for an answer video</td>
+<td><code>FakeMediaAddress</code> of that LLD</td>
+</tr>
+<tr>
+<td>useLesson (lesson text for the transcript)</td>
+<td>EPIC-CUS-03 (slice 9), LLD-EPIC-CUS-03; exported through the <code>programme</code> feature door</td>
+<td>The transcript lines of the expanded card are the lesson text</td>
+<td>A fixed array of lines in a story</td>
+</tr>
+<tr>
+<td>StageList</td>
+<td>EPIC-CUS-03 (slice 8), LLD-EPIC-CUS-03</td>
+<td>Preview of 3 to 15 stages on the review page</td>
+<td>none needed; it is in the same build</td>
+</tr>
+<tr>
+<td>GuideCardSlot</td>
+<td>EPIC-CUS-03 (slice 12), LLD-EPIC-CUS-03</td>
+<td>The compact card on lesson screens; its Expand event opens <code>AssistantCard</code> and its Ask event opens the window</td>
+<td>The slot raises the event only</td>
+</tr>
+<tr>
+<td>CustomerShell, CustomerHeader, LanguageSwitch, stylesheet port</td>
+<td>LLD-EPIC-CUS-01, foundation rows of slice 7 (ST-CUS01-007-FE-15, ST-CUS01-007-FE-16, ST-CUS01-007-FE-17)</td>
+<td>The frame and header of every screen; the shell places the Ask button</td>
+<td>A bare page wrapper in tests</td>
+</tr>
+<tr>
+<td>SessionEndedScreen (written as SessionEndedPage), IdleNotice, SystemStateCards (StateMessage), OfflineAnswerQueue</td>
+<td>EPIC-CUS-02 (US-CUS02-008 to 011), LLD-EPIC-CUS-02 (SessionEndedPage ST-CUS02-009-FE-02, IdleNotice ST-CUS02-008-FE-02, StateMessage ST-CUS02-010-FE-02, OfflineAnswerQueue ST-CUS02-011-FE-01)</td>
+<td>Session-ended screen after a refusal; offline and failure cards</td>
+<td>Plain message boxes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps: customer-api, controllers/assistant&quot;]
+    CT[&quot;AssistantWindowController, SuggestedQuestionController, AskTextController, AskSpeechController, AnswerVideoController, AssistantMessagesController&quot;]
+  end
+  subgraph CORE[&quot;application core: reused from EPIC-PLT-01&quot;]
+    SEC[&quot;RouteGuard, SessionGuard, RateLimitGuard, StrictValidationPipe, IdempotencyInterceptor, StandardErrorFilter&quot;]
+  end
+  subgraph AST[&quot;domain: assistant (this epic)&quot;]
+    WIN[&quot;AssistantWindowService, SuggestedQuestionService, AssistantMessagesService, AnswerVideoSigner&quot;]
+    INT[&quot;QuestionIntakeService, SpeechIntakeService, QuestionStateStore, QuestionLimitsPolicy, SpeechClipPolicy&quot;]
+    MAP[&quot;ChatAnswerMapper, ChatResultValidator, AnswerRecordingService&quot;]
+    PRT[&quot;Ports: AssistantSettingsPort, ApprovedQuestionSourcePort, AnswerVideoSourcePort, TenantMessagesPort&quot;]
+  end
+  subgraph ENG[&quot;domain: assistant (EPIC-CUS-05, cited)&quot;]
+    CGA[&quot;ConversationPort, ChatGatewayAdapter, SpeechPort, SpeechAdapter, UnansweredQuestionRecorder, AssistantAnswerLog&quot;]
+  end
+  subgraph SPE[&quot;technical: speech&quot;]
+    RUN[&quot;SpeechCallRunner, ClipDisposer&quot;]
+  end
+  subgraph TECH[&quot;technical: reused&quot;]
+    OC[&quot;OutsideCallClient, KeyServicePort, CachePort, AuditWriter&quot;]
+  end
+  CT --&gt; SEC
+  CT --&gt; WIN
+  CT --&gt; INT
+  WIN --&gt; PRT
+  INT --&gt; CGA
+  INT --&gt; MAP
+  INT --&gt; PRT
+  MAP --&gt; CGA
+  CGA --&gt; RUN
+  RUN --&gt; OC
+</pre>
+<p>An arrow means "may import". The chat component itself is outside this diagram: only <code>ConversationPort</code> of EPIC-CUS-05 reaches it. <code>libs/speech</code> is a technical library below <code>assistant</code>, so the speech adapter in <code>assistant</code> may call it.</p>
+<h3 id="42-question-life-the-one-lifecycle-on-the-server">4.2 Question life (the one lifecycle on the server)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Received
+  Received --&gt; Checked: length, language, key, rate
+  Received --&gt; Refused: check fails
+  Checked --&gt; SentToChat: no question in progress
+  Checked --&gt; Refused: question already in progress
+  SentToChat --&gt; Answered: complete answer
+  SentToChat --&gt; Failed: no answer in time or incomplete
+  Answered --&gt; [*]
+  Refused --&gt; [*]
+  Failed --&gt; [*]
+</pre>
+<h3 id="43-window-life-on-the-screen-25-states-grouped">4.3 Window life on the screen (25 states, grouped)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; FirstView
+  FirstView --&gt; Listening: microphone tapped
+  FirstView --&gt; Thinking: question sent
+  Listening --&gt; Thinking: question sent
+  Thinking --&gt; StillWorking: about 8 seconds
+  StillWorking --&gt; SlowVideo: about 15 seconds
+  SlowVideo --&gt; TooSlow: about 30 seconds
+  Thinking --&gt; Playing: answer video ready
+  Thinking --&gt; ModelAnswer: language-model answer, no video
+  Playing --&gt; Finished: video ends
+  Thinking --&gt; Refusal: outside the guardrails, rude, empty, unclear, too long
+  Thinking --&gt; ErrorState: offline, no microphone, blocked, no video
+  Finished --&gt; FirstView: new chat
+</pre>
+<p>The groups are the shared states of the window: first view and finished (slice 10), input states (slice 12), waiting, answer, refusal and error states (slice 13). The review page of all 25 is slice 14.</p>
+<h3 id="44-front-end-folders">4.4 Front-end folders</h3>
+<p><code>frontend/src/features/assistant/</code> holds: <code>components/</code> (AskButton, ConversationWindow, AvatarStage, StateLine, WindowControls, Transcript, FaqPicker, AskBox, MicrophoneButton, AnswerBubble, WaitingBubble, AnswerVideo, RefusalNotice, AssistantCard, QuestionsToday, SoundSwitch, WindowStateCards, GrowthPreview), <code>hooks/</code> (useAssistantWindow, useFaqSearch, useAsk, useVoiceCapture, useAnswerVideo, useWaitingMessages, <code>assistant.keys.ts</code>), <code>services/</code> (one client per contract), <code>store/conversation.store.ts</code> (client-only state), <code>utils/window-state-machine.ts</code>, <code>types/</code>, <code>index.ts</code>. Routes: <code>app/(customer)/assistant/page.tsx</code>, <code>app/(customer)/assistant/guide/page.tsx</code>, <code>app/(review)/review/...</code>. Text: <code>frontend/resources/en</code> and <code>hi</code>.</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: this epic adds <strong>no table</strong>. The one-question-in-progress flag and the rude and outside counters are small values kept per session in the cache behind <code>CachePort</code> and removed with the session. The approved questions, answer videos, tenant messages and settings belong to EPIC-CNT-03, EPIC-CNT-04, EPIC-TEN-01 and EPIC-CUS-05; the unanswered record and the answer log to EPIC-CUS-05; this epic reads and writes them only through ports.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(none)</td>
+<td>-</td>
+<td>Cache keys per session: question in progress (set if absent), rude count, outside count; removed when the session ends</td>
+<td>No personal field, no question text, no voice</td>
+<td>AC-SEC-CUS-10-06, 10-07</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>tenant assistant settings (through <code>AssistantSettingsPort</code>); approved questions that have a video (through <code>ApprovedQuestionSourcePort</code>)</td>
+<td>none (idempotency record by <code>IdempotencyInterceptor</code>)</td>
+</tr>
+<tr>
+<td>002</td>
+<td>published approved questions with a video, by text and topic</td>
+<td>none</td>
+</tr>
+<tr>
+<td>003</td>
+<td>session question state (cache); tenant settings and messages</td>
+<td>session question state (cache); unanswered record and audit entry through slice 7 (EPIC-CUS-05 classes)</td>
+</tr>
+<tr>
+<td>004</td>
+<td>clip (memory only)</td>
+<td>none; the clip is deleted after use; then as 003</td>
+</tr>
+<tr>
+<td>005</td>
+<td>answer video record (through <code>AnswerVideoSourcePort</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>006</td>
+<td>tenant messages and times (through <code>TenantMessagesPort</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>007</td>
+<td>none</td>
+<td>unanswered question and audit entry, through <code>UnansweredQuestionRecorder</code> and <code>AssistantAnswerLog</code> (EPIC-CUS-05)</td>
+</tr>
+<tr>
+<td>008 to 014</td>
+<td>none directly: the screens read through AST-01 to AST-06 and the lesson text of EPIC-CUS-03</td>
+<td>none; the transcript is kept in memory of the window only</td>
+</tr>
+<tr>
+<td>015, 016</td>
+<td>none</td>
+<td>none (the clip is held in memory only)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>16 slices (one per story), 121 files (sub-tasks), 121 classes. Sub-task kinds: <strong>BE</strong> back-end code (58), <strong>FE</strong> front-end code (46), <strong>IN</strong> document, test or story items (17). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. A repository is one row for its folder (<code>contract.ts</code>, <code>database.ts</code>, <code>index.ts</code> are made together). Each class is planned within 250 lines and each method within 30 lines. Back-end slices and customer screens are phase 1; there is no admin screen in this epic.</p>
+<h3 id="60-foundation-shared-by-the-slices">6.0 Foundation shared by the slices</h3>
+<ul>
+<li><strong>Stylesheet port and frame.</strong> The high-fidelity pages use <code>hf-tokens.css</code>, <code>hf-ui.css</code>, <code>customer-b.css</code> and <code>customer.css</code> (prefix <code>cx-</code>). The port into Tailwind tokens and the customer frame (<code>CustomerShell</code>, <code>CustomerHeader</code>, <code>LanguageSwitch</code>) are made once for the customer interface by the foundation rows of LLD-EPIC-CUS-01 (slice 7); this epic cites them (section 3.5). The Ask button is placed by the shell, not by each screen.</li>
+<li><strong>API client.</strong> <code>lib/api-client.ts</code> adds the session cookie, the language and an <code>Idempotency-Key</code> on a POST. Each service of this epic calls it; no component imports it (F8).</li>
+<li><strong>Text.</strong> Fixed labels (button names, "AI assistant") are read through <code>useText()</code> from <code>frontend/resources/&lt;language&gt;/</code>. The avatar's own wording (welcome, waiting, refusal, error) comes from the server (AST-06) in each language and is both spoken and shown as text.</li>
+<li><strong>Client-only state.</strong> The open conversation, the avatar state and the sound switch live in <code>conversation.store.ts</code> (Zustand, F9) and are cleared on Close, New chat and session end. Server lists are never copied into it.</li>
+<li><strong>Growing lists.</strong> The suggested-question list is paged on the server and shown a few at a time with a searchable More questions list (F22, B19).</li>
+<li><strong>Touch targets</strong> are 48 px on a phone and 72 px on a kiosk; colour is never the only signal; the label "AI assistant" is always shown; subtitles are always on.</li>
+</ul>
+<h3 id="slice-1-open-the-conversation-window-us-cus04-001">Slice 1: Open the conversation window (US-CUS04-001)</h3>
+<p>Story: Platform opens the conversation window with the assistant's face, welcome and suggested questions. Type: BE. Size: High. Contracts owned: API-AST-01. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<p>Name, picture and the label are tenant settings (FR-023.5, FR-004). Phase 1 uses an illustrated default character; the look and voice are set per tenant from the catalogue. The avatar is a swappable part kept apart from content and records (FR-023.3).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-001-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assistant/assistant-window.controller.ts</code></td>
+<td>AssistantWindowController: open</td>
+<td>US-CUS04-001</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/assistant-window-request.dto.ts</code></td>
+<td>AssistantWindowRequestDto: (dto: language, Idempotency-Key header)</td>
+<td>US-CUS04-001</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-03</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/assistant-window-response.dto.ts</code></td>
+<td>AssistantWindowResponseDto: (dto: name, picture, label, welcome, suggested, limits)</td>
+<td>US-CUS04-001</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-04</td>
+<td><code>backend/apps/customer-api/src/transformer/assistant-window.transformer.ts</code></td>
+<td>AssistantWindowTransformer: toResponse</td>
+<td>US-CUS04-001</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-05</td>
+<td><code>backend/libs/assistant/src/services/assistant-window.service.ts</code></td>
+<td>AssistantWindowService: open, limitsFor</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-06</td>
+<td><code>backend/libs/assistant/src/services/default-character.service.ts</code></td>
+<td>DefaultCharacter: forTenant</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-07</td>
+<td><code>backend/libs/assistant/src/interfaces/assistant-limits.interface.ts</code></td>
+<td>AssistantLimits: (interface: characters, rude, outside, listening seconds, wait times)</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-08</td>
+<td><code>backend/libs/assistant/src/ports/assistant-settings.port.ts</code></td>
+<td>AssistantSettingsPort: read</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-09</td>
+<td><code>backend/libs/assistant/src/ports/assistant-settings.fakes.ts</code></td>
+<td>InMemoryAssistantSettings: read, seed</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-10</td>
+<td><code>backend/libs/assistant/src/ports/approved-question-source.port.ts</code></td>
+<td>ApprovedQuestionSourcePort: firstChosen, page</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-11</td>
+<td><code>backend/libs/assistant/src/ports/approved-question-source.fakes.ts</code></td>
+<td>InMemoryApprovedQuestions: firstChosen, page, seed</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-BE-12</td>
+<td><code>backend/libs/assistant/src/errors/settings-missing.exception.ts</code></td>
+<td>SettingsMissingException: (signal: defaults used, alarm raised)</td>
+<td>US-CUS04-001</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-001-IN-01</td>
+<td><code>backend/tests/api/assistant-window.api.spec.ts</code></td>
+<td>AssistantWindowApiSpec: run</td>
+<td>US-CUS04-001</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssistantWindowController.open</td>
+<td>1 Guards run first: <strong>RouteGuard needs the Customer permission, SessionGuard a valid session; a caller with no session is refused with the standard error and a security-log entry (same for every assistant operation, API-AST-01 to 06).</strong> 2 IdempotencyInterceptor handles the key (16 to 64 characters). 3 StrictValidationPipe checks the language (en or hi). 4 One call to AssistantWindowService.open. <strong>5 Any failure goes to StandardErrorFilter: the standard body with no stack, provider name or path.</strong></td>
+<td>AssistantWindowService.open, RouteGuard.canActivate, SessionGuard.canActivate, IdempotencyInterceptor.intercept, StrictValidationPipe.transform, StandardErrorFilter.catch</td>
+</tr>
+<tr>
+<td>AssistantWindowService.open</td>
+<td>1 <strong>Take the tenant from TenantContext.requireTenant; a settings or question read is always inside that tenant, so another tenant's question or video is never returned.</strong> 2 Read the settings through AssistantSettingsPort.read; when missing use DefaultCharacter.forTenant and raise SecurityEventEmitter.emit (alarm). 3 Read the chosen suggested questions that have a video, cut to the setting (ApprovedQuestionSourcePort.firstChosen). 4 Build the welcome message and the limits. 5 The label "AI assistant" is always returned. 6 Return.</td>
+<td>AssistantSettingsPort.read, ApprovedQuestionSourcePort.firstChosen, DefaultCharacter.forTenant, TenantContext.requireTenant, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-more-questions-and-matching-questions-a-page-at-a-time-us-cus04-002">Slice 2: More questions and matching questions, a page at a time (US-CUS04-002)</h3>
+<p>Story: Platform lists more questions and matching questions a few at a time. Type: BE. Size: Medium. Contracts owned: API-AST-02. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<p>Only published questions that have an answer video are listed. A list that can grow is paged on the server (B19); the screen never receives all of it.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-002-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assistant/suggested-question.controller.ts</code></td>
+<td>SuggestedQuestionController: list</td>
+<td>US-CUS04-002</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-002-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/suggested-question-query.dto.ts</code></td>
+<td>SuggestedQuestionQueryDto: (dto: limit, cursor, search, topic)</td>
+<td>US-CUS04-002</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-002-BE-03</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/suggested-question-response.dto.ts</code></td>
+<td>SuggestedQuestionResponseDto: (dto: questions, topics, next cursor, total)</td>
+<td>US-CUS04-002</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-002-BE-04</td>
+<td><code>backend/apps/customer-api/src/transformer/suggested-question.transformer.ts</code></td>
+<td>SuggestedQuestionTransformer: toResponse</td>
+<td>US-CUS04-002</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-002-BE-05</td>
+<td><code>backend/libs/assistant/src/services/suggested-question.service.ts</code></td>
+<td>SuggestedQuestionService: page, relatedFor</td>
+<td>US-CUS04-002</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-002-IN-01</td>
+<td><code>backend/tests/api/suggested-question.api.spec.ts</code></td>
+<td>SuggestedQuestionApiSpec: run</td>
+<td>US-CUS04-002</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SuggestedQuestionController.list</td>
+<td>1 Guards run first. <strong>2 SortFilterWhitelist.assertFilter and RequestLimitsPolicy.assertWithin refuse a page size above 100 or a search above 50 characters (422).</strong> 3 One call to SuggestedQuestionService.page. <strong>4 Failures go to StandardErrorFilter.</strong></td>
+<td>SuggestedQuestionService.page, SortFilterWhitelist.assertFilter, RequestLimitsPolicy.assertWithin, StandardErrorFilter.catch</td>
+</tr>
+<tr>
+<td>SuggestedQuestionService.page</td>
+<td>1 <strong>Read the page of published questions that have an answer video for the tenant only (ApprovedQuestionSourcePort.page, by search text or topic).</strong> 2 Leave out the first buttons already given by API-AST-01. 3 Return the page with the next cursor, the total and the topics.</td>
+<td>ApprovedQuestionSourcePort.page, TenantContext.requireTenant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-a-typed-question-check-it-and-hand-it-to-the-chat-us-cus04-003">Slice 3: A typed question: check it and hand it to the chat (US-CUS04-003)</h3>
+<p>Story: Platform takes a typed question, checks it and passes it to the chat component. Type: BE. Size: High. Contracts owned: API-AST-03. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<p>The limits are tenant settings (300 characters, 3 rude messages, 2 outside questions). Hinglish is accepted as typed text understood under English or Hindi (TBD-CUS04-05); the screen language stays en or hi. Messages for refusals come from the tenant's message set (slice 6), never from the chat's own wording.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-003-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assistant/ask-text.controller.ts</code></td>
+<td>AskTextController: ask</td>
+<td>US-CUS04-003</td>
+<td>API-AST-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/ask-text-request.dto.ts</code></td>
+<td>AskTextRequestDto: (dto: text, language, Idempotency-Key header)</td>
+<td>US-CUS04-003</td>
+<td>API-AST-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-03</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/ask-text-response.dto.ts</code></td>
+<td>AskTextResponseDto: (dto: answer kind, text, video id, label, message)</td>
+<td>US-CUS04-003</td>
+<td>API-AST-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-04</td>
+<td><code>backend/apps/customer-api/src/transformer/ask-text.transformer.ts</code></td>
+<td>AskTextTransformer: toResponse</td>
+<td>US-CUS04-003</td>
+<td>API-AST-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-05</td>
+<td><code>backend/libs/assistant/src/services/question-intake.service.ts</code></td>
+<td>QuestionIntakeService: askTyped, handleText</td>
+<td>US-CUS04-003</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-06</td>
+<td><code>backend/libs/assistant/src/services/question-state.service.ts</code></td>
+<td>QuestionStateStore: begin, finish, countOutside, countRude</td>
+<td>US-CUS04-003</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-07</td>
+<td><code>backend/libs/assistant/src/policies/question-limits.policy.ts</code></td>
+<td>QuestionLimitsPolicy: assertLength, assertLanguage</td>
+<td>US-CUS04-003</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-BE-08</td>
+<td><code>backend/libs/assistant/src/errors/question-in-progress.exception.ts</code></td>
+<td>QuestionInProgressException: (409 standard error)</td>
+<td>US-CUS04-003</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-003-IN-01</td>
+<td><code>backend/tests/api/ask-text.api.spec.ts</code></td>
+<td>AskTextApiSpec: run</td>
+<td>US-CUS04-003</td>
+<td>API-AST-03</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AskTextController.ask</td>
+<td>1 Guards run first; <strong>RateLimitGuard limits the questions in a minute for one session and the window shows the try-again message of the tenant.</strong> 2 IdempotencyInterceptor handles the key. 3 StrictValidationPipe checks the DTO. 4 One call to QuestionIntakeService.askTyped. <strong>5 Failures go to StandardErrorFilter.</strong></td>
+<td>QuestionIntakeService.askTyped, RateLimitGuard.canActivate, IdempotencyInterceptor.intercept, StandardErrorFilter.catch</td>
+</tr>
+<tr>
+<td>QuestionIntakeService.handleText</td>
+<td>1 <strong>QuestionLimitsPolicy.assertLength and assertLanguage refuse an empty text, a text above the tenant limit (300 by default) or a language other than en or hi, naming the field; nothing is answered.</strong> 2 QuestionStateStore.begin sets the in-progress flag; when it is already set throw QuestionInProgressException (409). 3 <strong>A repeated key returns the first result with no second effect and no second answer is logged (IdempotencyInterceptor).</strong> 4 Call ConversationPort.ask under FailClosedRunner.run. 5 ChatResultValidator.assertComplete and ChatAnswerMapper.toWindowAnswer (slice 15) map the result to the tenant's own wording and update the rude and outside counters. 6 AnswerRecordingService.afterAnswer (slice 7). 7 QuestionStateStore.finish. <strong>8 When the chat or a check inside it fails or does not answer, return the tenant's try-again message (503); nothing unchecked is shown.</strong> 9 Log nothing personal (MaskedLogger).</td>
+<td>QuestionLimitsPolicy.assertLength, QuestionStateStore.begin, ConversationPort.ask, ChatResultValidator.assertComplete, ChatAnswerMapper.toWindowAnswer, AnswerRecordingService.afterAnswer, FailClosedRunner.run, MaskedLogger.log</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of a typed question:</p>
+<pre class="mermaid">sequenceDiagram
+  participant B as Customer app
+  participant G as Guards and pipe (EPIC-PLT-01)
+  participant C as AskTextController
+  participant Q as QuestionIntakeService
+  participant P as ConversationPort (EPIC-CUS-05)
+  participant M as ChatAnswerMapper
+  participant R as AnswerRecordingService
+  B-&gt;&gt;G: POST ask text with Idempotency-Key
+  G-&gt;&gt;C: session, rate, key, fields ok
+  C-&gt;&gt;Q: askTyped(text, language)
+  Q-&gt;&gt;Q: assertLength, begin (409 if in progress)
+  Q-&gt;&gt;P: ask(question, language, limits)
+  alt chat fails, late or incomplete
+    P--&gt;&gt;Q: error
+    Q--&gt;&gt;B: 503 with the tenant&#x27;s try-again message
+  else complete answer
+    P--&gt;&gt;Q: answer
+    Q-&gt;&gt;M: toWindowAnswer
+    M--&gt;&gt;Q: window answer, counters updated
+    Q-&gt;&gt;R: afterAnswer
+    Q--&gt;&gt;B: answer (video, text, refusal or model answer)
+  end
+</pre>
+<h3 id="slice-4-a-spoken-question-turn-it-into-text-then-the-same-checks-us-cus04-004">Slice 4: A spoken question: turn it into text, then the same checks (US-CUS04-004)</h3>
+<p>Story: Platform takes a spoken question, turns it into text and checks it like a typed one. Type: BE. Size: High. Contracts owned: API-AST-04. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<p>No audio is kept (FR-025.3). The platform owns speech to text and text to speech with the tenant's keys; the chat component receives and returns text only (open point P-1 of the story file, TBD-CUS04-06). The listening limit is the tenant setting; the screen stops at it and the server checks it again.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-004-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assistant/ask-speech.controller.ts</code></td>
+<td>AskSpeechController: ask</td>
+<td>US-CUS04-004</td>
+<td>API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/ask-speech-request.dto.ts</code></td>
+<td>AskSpeechRequestDto: (dto: clip, language, Idempotency-Key header)</td>
+<td>US-CUS04-004</td>
+<td>API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-BE-03</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/ask-speech-response.dto.ts</code></td>
+<td>AskSpeechResponseDto: (dto: recognised text, answer)</td>
+<td>US-CUS04-004</td>
+<td>API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-BE-04</td>
+<td><code>backend/apps/customer-api/src/transformer/ask-speech.transformer.ts</code></td>
+<td>AskSpeechTransformer: toResponse</td>
+<td>US-CUS04-004</td>
+<td>API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-BE-05</td>
+<td><code>backend/libs/assistant/src/services/speech-intake.service.ts</code></td>
+<td>SpeechIntakeService: ask</td>
+<td>US-CUS04-004</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-BE-06</td>
+<td><code>backend/libs/assistant/src/policies/speech-clip.policy.ts</code></td>
+<td>SpeechClipPolicy: assertClip</td>
+<td>US-CUS04-004</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-BE-07</td>
+<td><code>backend/libs/assistant/src/errors/speech-failed.exception.ts</code></td>
+<td>SpeechFailedException: (standard error with the try-again message)</td>
+<td>US-CUS04-004</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-004-IN-01</td>
+<td><code>backend/tests/api/ask-speech.api.spec.ts</code></td>
+<td>AskSpeechApiSpec: run</td>
+<td>US-CUS04-004</td>
+<td>API-AST-04</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AskSpeechController.ask</td>
+<td>1 Guards run first; the body size limit of the app answers 413 before the clip is read into memory. 2 IdempotencyInterceptor handles the key. 3 One call to SpeechIntakeService.ask. 4 Failures go to StandardErrorFilter.</td>
+<td>SpeechIntakeService.ask, RequestLimitsPolicy.assertWithin, IdempotencyInterceptor.intercept, StandardErrorFilter.catch</td>
+</tr>
+<tr>
+<td>SpeechIntakeService.ask</td>
+<td>1 <strong>SpeechClipPolicy.assertClip checks the type by content (FileChecker.check), the length (30 seconds by default, the tenant's listening limit again on the server) and the size; a wrong clip is refused (422, or 413 for size) and is not kept.</strong> 2 Send the clip to SpeechPort.toText (EPIC-CUS-05), which calls SpeechCallRunner.run (slice 16). <strong>3 In a finally step ClipDisposer.dispose deletes the clip when the text is back or the call has failed, so no voice recording exists in storage, logs or backups.</strong> 4 Pass the text to QuestionIntakeService.handleText. 5 Return the text and the answer. 6 A provider failure raises SpeechFailedException with the try-again message.</td>
+<td>SpeechClipPolicy.assertClip, SpeechPort.toText, ClipDisposer.dispose, QuestionIntakeService.handleText, FileChecker.check</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-signed-time-limited-address-of-an-answer-video-us-cus04-005">Slice 5: Signed, time-limited address of an answer video (US-CUS04-005)</h3>
+<p>Story: Platform gives a signed, time-limited address for an answer video. Type: BE. Size: Low. Contracts owned: API-AST-05. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-005-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assistant/answer-video.controller.ts</code></td>
+<td>AnswerVideoController: getAddress</td>
+<td>US-CUS04-005</td>
+<td>API-AST-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/answer-video-response.dto.ts</code></td>
+<td>AnswerVideoResponseDto: (dto: address, expires at)</td>
+<td>US-CUS04-005</td>
+<td>API-AST-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-BE-03</td>
+<td><code>backend/apps/customer-api/src/transformer/answer-video.transformer.ts</code></td>
+<td>AnswerVideoTransformer: toResponse</td>
+<td>US-CUS04-005</td>
+<td>API-AST-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-BE-04</td>
+<td><code>backend/libs/assistant/src/services/answer-video-signer.service.ts</code></td>
+<td>AnswerVideoSigner: sign</td>
+<td>US-CUS04-005</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-BE-05</td>
+<td><code>backend/libs/assistant/src/ports/answer-video-source.port.ts</code></td>
+<td>AnswerVideoSourcePort: find</td>
+<td>US-CUS04-005</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-BE-06</td>
+<td><code>backend/libs/assistant/src/ports/answer-video-source.fakes.ts</code></td>
+<td>InMemoryAnswerVideos: find, seed</td>
+<td>US-CUS04-005</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-BE-07</td>
+<td><code>backend/libs/assistant/src/errors/video-not-found.exception.ts</code></td>
+<td>VideoNotFoundException: (404 standard error)</td>
+<td>US-CUS04-005</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-005-IN-01</td>
+<td><code>backend/tests/api/answer-video.api.spec.ts</code></td>
+<td>AnswerVideoApiSpec: run</td>
+<td>US-CUS04-005</td>
+<td>API-AST-05</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AnswerVideoController.getAddress</td>
+<td>1 <strong>Guards run first: no session is refused with the standard error and a security-log entry.</strong> 2 StrictValidationPipe checks answerId. 3 One call to AnswerVideoSigner.sign.</td>
+<td>AnswerVideoSigner.sign, RouteGuard.canActivate, SessionGuard.canActivate, StrictValidationPipe.transform</td>
+</tr>
+<tr>
+<td>AnswerVideoSigner.sign</td>
+<td>1 <strong>Find the answer's video inside the tenant (AnswerVideoSourcePort.find); an answer id of another tenant answers VideoNotFoundException (404) and returns no address.</strong> 2 <strong>Ask MediaAddressPort.signedAddress (LLD-EPIC-CUS-03) for an address with a short life; after it expires the video is not served (FileStore.get of EPIC-PLT-01).</strong> 3 Return the address and its expiry. No video is a normal case, not a failure: the window reads the answer as text.</td>
+<td>AnswerVideoSourcePort.find, MediaAddressPort.signedAddress, HmacSigner.sign, TenantContext.requireTenant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-the-tenants-waiting-refusal-and-error-messages-us-cus04-006">Slice 6: The tenant's waiting, refusal and error messages (US-CUS04-006)</h3>
+<p>Story: Platform gives the tenant's waiting, refusal and error messages in each language. Type: BE. Size: Medium. Contracts owned: API-AST-06. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<p>Default times are about 3, 8, 15 and 30 seconds (suggested, tenant settings). Default wording is the wording of the HF page (for example "Let me think about that.").</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-006-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assistant/assistant-messages.controller.ts</code></td>
+<td>AssistantMessagesController: list</td>
+<td>US-CUS04-006</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assistant/assistant-messages-response.dto.ts</code></td>
+<td>AssistantMessagesResponseDto: (dto: messages per language, times)</td>
+<td>US-CUS04-006</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-03</td>
+<td><code>backend/apps/customer-api/src/transformer/assistant-messages.transformer.ts</code></td>
+<td>AssistantMessagesTransformer: toResponse</td>
+<td>US-CUS04-006</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-04</td>
+<td><code>backend/libs/assistant/src/services/assistant-messages.service.ts</code></td>
+<td>AssistantMessagesService: read</td>
+<td>US-CUS04-006</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-05</td>
+<td><code>backend/libs/assistant/src/constants/standard-wording.ts</code></td>
+<td>StandardWording: (constant: default wording en, hi and times 3, 8, 15, 30 seconds)</td>
+<td>US-CUS04-006</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-06</td>
+<td><code>backend/libs/assistant/src/ports/tenant-messages.port.ts</code></td>
+<td>TenantMessagesPort: read</td>
+<td>US-CUS04-006</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-07</td>
+<td><code>backend/libs/assistant/src/ports/tenant-messages.fakes.ts</code></td>
+<td>InMemoryTenantMessages: read, seed</td>
+<td>US-CUS04-006</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-BE-08</td>
+<td><code>backend/libs/assistant/src/errors/message-set-missing.exception.ts</code></td>
+<td>MessageSetMissingException: (signal: standard wording used)</td>
+<td>US-CUS04-006</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-006-IN-01</td>
+<td><code>backend/tests/api/assistant-messages.api.spec.ts</code></td>
+<td>AssistantMessagesApiSpec: run</td>
+<td>US-CUS04-006</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssistantMessagesController.list</td>
+<td>1 <strong>Guards run first (no session, refusal and log).</strong> 2 One call to AssistantMessagesService.read.</td>
+<td>AssistantMessagesService.read, RouteGuard.canActivate, SessionGuard.canActivate</td>
+</tr>
+<tr>
+<td>AssistantMessagesService.read</td>
+<td>1 Read the tenant's messages and times through TenantMessagesPort.read (tenant only). 2 Fill every missing case from StandardWording; messages are never empty (a blank wording keeps the standard one). 3 Return both languages.</td>
+<td>TenantMessagesPort.read, StandardWording, TenantContext.requireTenant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-record-unanswered-questions-and-the-audit-trail-of-answers-call-site-us-cus04-007">Slice 7: Record unanswered questions and the audit trail of answers (call site) (US-CUS04-007)</h3>
+<p>Story: Platform records unanswered questions and keeps an audit trail of answers. Type: BE. Size: Medium. Contracts owned: none. Screens: CUS-10. Layer and phase: back end, phase 1.</p>
+<p>The two classes that write the record and the entry belong to EPIC-CUS-05 (US-CUS05-006, 007); this slice is the call site and the failure rule of the window. The list of unanswered questions for the content owner is phase 2 (TBD-CUS04-08).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-007-BE-01</td>
+<td><code>backend/libs/assistant/src/services/answer-recording.service.ts</code></td>
+<td>AnswerRecordingService: afterAnswer</td>
+<td>US-CUS04-007</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-007-BE-02</td>
+<td><code>backend/libs/assistant/src/errors/record-write.exception.ts</code></td>
+<td>RecordWriteException: (signal: alarm, answer still shown)</td>
+<td>US-CUS04-007</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-007-IN-01</td>
+<td><code>backend/tests/api/answer-recording.api.spec.ts</code></td>
+<td>AnswerRecordingApiSpec: run</td>
+<td>US-CUS04-007</td>
+<td>none (internal)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AnswerRecordingService.afterAnswer</td>
+<td>1 When the answer has no approved match, call UnansweredQuestionRecorder.record (EPIC-CUS-05) with the question text; <strong>the record holds no voice recording, name or mobile number: the text is masked before it is stored and every log line goes through LogMasker.mask.</strong> 2 Call AssistantAnswerLog.append (EPIC-CUS-05): <strong>one audit entry for each answer with the question, the answer version or model, the time and the result (AuditWriter of EPIC-PLT-01).</strong> 3 When a write fails raise RecordWriteException, emit SecurityEventEmitter.emit (alarm) and let the answer still be shown.</td>
+<td>UnansweredQuestionRecorder.record, AssistantAnswerLog.append, LogMasker.mask, AuditWriter.record, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-ask-button-on-every-signed-in-screen-us-cus04-008">Slice 8: Ask button on every signed-in screen (US-CUS04-008)</h3>
+<p>Story: Customer taps the Ask button on any signed-in screen and comes back to the same place. Type: FE. Size: Medium. Contracts owned: none. Screens: CUS-10. Layer and phase: front end, phase 1 (customer).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-008-FE-01</td>
+<td><code>frontend/src/features/assistant/components/AskButton/AskButton.tsx</code></td>
+<td>AskButton: render, onTap</td>
+<td>US-CUS04-008</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-FE-02</td>
+<td><code>frontend/src/features/assistant/hooks/useAssistantWindow.ts</code></td>
+<td>useAssistantWindow: useAssistantWindow</td>
+<td>US-CUS04-008</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-FE-03</td>
+<td><code>frontend/src/features/assistant/hooks/assistant.keys.ts</code></td>
+<td>assistantKeys: all, window, questions, messages</td>
+<td>US-CUS04-008</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-FE-04</td>
+<td><code>frontend/src/features/assistant/services/assistant-window.service.ts</code></td>
+<td>AssistantWindowClient: openWindow</td>
+<td>US-CUS04-008</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-FE-05</td>
+<td><code>frontend/src/features/assistant/types/assistant.types.ts</code></td>
+<td>AssistantTypes: (types: WindowAnswer, Limits, Message)</td>
+<td>US-CUS04-008</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-FE-06</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>RoutesMap: (constant: assistant, assistant guide, review pages)</td>
+<td>US-CUS04-008</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-FE-07</td>
+<td><code>frontend/resources/{en,hi}/assistant-ask.ts</code></td>
+<td>AskButtonText: (text, both languages)</td>
+<td>US-CUS04-008</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-008-IN-01</td>
+<td><code>frontend/tests/ux/ask-button.ux.spec.ts</code></td>
+<td>AskButtonUxSpec: run</td>
+<td>US-CUS04-008</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-05, 06, 07, 08 Ask button</td>
+<td>Round button with the assistant's picture and 'Ask <name>'; placed by the shell</td>
+<td>AskButton (placed by CustomerShell, cited)</td>
+</tr>
+<tr>
+<td>Hidden states</td>
+<td>Hidden on consent, code and error screens and inside the window</td>
+<td>AskButton (visible flag from the shell route)</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AskButton.onTap</td>
+<td>1 Open the window through useAssistantWindow (API-AST-01) with a new Idempotency-Key. 2 On success go to the window route and return to the same place on Close. <strong>3 When the server refuses (session ended) the transcript is cleared and the session-ended screen of EPIC-CUS-02 is shown.</strong> 4 When the window could not be opened show the tenant's try-again message.</td>
+<td>useAssistantWindow, AssistantWindowClient.openWindow, SessionEnd, SessionEndedScreen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-expanded-assistant-card-transcript-and-the-days-questions-us-cus04-009">Slice 9: Expanded assistant card: transcript and the day's questions (US-CUS04-009)</h3>
+<p>Story: Customer reads the assistant card, the transcript and the day's questions. Type: FE. Size: Medium. Contracts owned: none. Screens: CUS-09. Layer and phase: front end, phase 1 (customer).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-009-FE-01</td>
+<td><code>frontend/src/app/(customer)/assistant/guide/page.tsx</code></td>
+<td>AssistantGuideRoute: default</td>
+<td>US-CUS04-009</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-009-FE-02</td>
+<td><code>frontend/src/features/assistant/components/AssistantCard/AssistantCard.tsx</code></td>
+<td>AssistantCard: render</td>
+<td>US-CUS04-009</td>
+<td>API-PRG-03 (read, EPIC-CUS-03)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-009-FE-03</td>
+<td><code>frontend/src/features/assistant/components/QuestionsToday/QuestionsToday.tsx</code></td>
+<td>QuestionsToday: render</td>
+<td>US-CUS04-009</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-009-FE-04</td>
+<td><code>frontend/src/features/assistant/components/SoundSwitch/SoundSwitch.tsx</code></td>
+<td>SoundSwitch: render, onToggle</td>
+<td>US-CUS04-009</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-009-FE-05</td>
+<td><code>frontend/src/features/assistant/components/UnavailableNotice/UnavailableNotice.tsx</code></td>
+<td>UnavailableNotice: render</td>
+<td>US-CUS04-009</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-009-FE-06</td>
+<td><code>frontend/resources/{en,hi}/assistant-card.ts</code></td>
+<td>CardText: (text, both languages)</td>
+<td>US-CUS04-009</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-009-IN-01</td>
+<td><code>frontend/tests/ux/assistant-card.ux.spec.ts</code></td>
+<td>AssistantCardUxSpec: run</td>
+<td>US-CUS04-009</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-09 main</td>
+<td>Guide for the lesson, Read aloud and Sound on, transcript lines, 'Your questions today', Ask a question and Close</td>
+<td>AssistantCard, SoundSwitch, QuestionsToday</td>
+</tr>
+<tr>
+<td>HF-CUS-09 speech not available, text only</td>
+<td>Notice 'Speech is not available on this device', transcript lines</td>
+<td>UnavailableNotice, AssistantCard</td>
+</tr>
+<tr>
+<td>HF-CUS-09 no questions yet</td>
+<td>'No questions yet. Tap Ask a question.'</td>
+<td>QuestionsToday (empty variant)</td>
+</tr>
+<tr>
+<td>HF-CUS-09 Hindi transcript</td>
+<td>Same card with the Hindi lesson text</td>
+<td>AssistantCard with useText from <code>resources/hi</code></td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssistantCard.render</td>
+<td>1 Read the lesson text lines through useLesson of EPIC-CUS-03 (the transcript is the lesson text read aloud). 2 Show every line through OutputEncoder.render (text, never markup). 3 On a phone show the smaller guide with the same behaviour (FR-023.4). 4 Ask a question opens the window.</td>
+<td>useLesson, OutputEncoder.render, SoundSwitch.render, QuestionsToday.render</td>
+</tr>
+<tr>
+<td>QuestionsToday.render</td>
+<td><strong>List only the questions and answers of this customer's own session from the window's memory (TranscriptStore.listToday); nothing is read from the server and the list is cleared when the session ends.</strong></td>
+<td>TranscriptStore.listToday, OutputEncoder.render</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-avatar-window-face-state-line-and-controls-us-cus04-010">Slice 10: Avatar window: face, state line and controls (US-CUS04-010)</h3>
+<p>Story: Customer sees the avatar window with the face, the state line and the controls. Type: FE. Size: High. Contracts owned: none. Screens: CUS-10. Layer and phase: front end, phase 1 (customer).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-010-FE-01</td>
+<td><code>frontend/src/app/(customer)/assistant/page.tsx</code></td>
+<td>AssistantRoute: default</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-02</td>
+<td><code>frontend/src/features/assistant/components/ConversationWindow/ConversationWindow.tsx</code></td>
+<td>ConversationWindow: render, onClose, onNewChat</td>
+<td>US-CUS04-010</td>
+<td>API-AST-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-03</td>
+<td><code>frontend/src/features/assistant/components/AvatarStage/AvatarStage.tsx</code></td>
+<td>AvatarStage: render</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-04</td>
+<td><code>frontend/src/features/assistant/components/StateLine/StateLine.tsx</code></td>
+<td>StateLine: render</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-05</td>
+<td><code>frontend/src/features/assistant/components/WindowControls/WindowControls.tsx</code></td>
+<td>WindowControls: render</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-06</td>
+<td><code>frontend/src/features/assistant/components/Transcript/Transcript.tsx</code></td>
+<td>Transcript: render</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-07</td>
+<td><code>frontend/src/features/assistant/store/conversation.store.ts</code></td>
+<td>TranscriptStore: add, clear, listToday, setAvatarState</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-08</td>
+<td><code>frontend/src/features/assistant/utils/window-state-machine.ts</code></td>
+<td>WindowStateMachine: next, stateLabel</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-FE-09</td>
+<td><code>frontend/resources/{en,hi}/assistant-window.ts</code></td>
+<td>WindowText: (text, both languages)</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-010-IN-01</td>
+<td><code>frontend/tests/ux/avatar-window.ux.spec.ts</code></td>
+<td>AvatarWindowUxSpec: run</td>
+<td>US-CUS04-010</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-10 first view</td>
+<td>Header with the EN / Hindi switch, face (idle animation), label 'AI assistant', welcome message, first suggested questions, 'Guide and transcript' link, 'More questions (n)' button</td>
+<td>ConversationWindow, AvatarStage, StateLine, Transcript, WindowControls</td>
+</tr>
+<tr>
+<td>HF-CUS-10 answer finished</td>
+<td>The answer text, related questions, Ask again and New chat</td>
+<td>ConversationWindow, Transcript, WindowControls</td>
+</tr>
+<tr>
+<td>HF-CUS-10 other states (23)</td>
+<td>Drawn by slices 11 to 13 inside the same frame; the frame holds the idle animation and the answer video in the same place so nothing moves when they swap</td>
+<td>AvatarStage, StateLine; WindowStateMachine holds the state</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConversationWindow.render</td>
+<td>1 Open from useAssistantWindow (AST-01). 2 AvatarStage keeps one frame for the idle animation and the answer video. 3 StateLine shows the label of the state from WindowStateMachine.stateLabel. 4 <strong>Transcript shows every question and answer through OutputEncoder.render, as text only.</strong> 5 Close and New chat call TranscriptStore.clear and release the microphone.</td>
+<td>useAssistantWindow, WindowStateMachine.stateLabel, Transcript.render, TranscriptStore.clear, OutputEncoder.render</td>
+</tr>
+<tr>
+<td>TranscriptStore.clear</td>
+<td><strong>When the session ends (sign-out, idle time, administrator action) and the next assistant request is refused, clear the transcript and show the session-ended screen (EPIC-CUS-02).</strong></td>
+<td>SessionEnd, SessionEndedScreen</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-suggested-questions-more-questions-and-matching-questions-us-cus04-011">Slice 11: Suggested questions, More questions and matching questions (US-CUS04-011)</h3>
+<p>Story: Customer taps a suggested question, searches More questions and sees matching ones. Type: FE. Size: Medium. Contracts owned: none. Screens: CUS-10. Layer and phase: front end, phase 1 (customer).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-011-FE-01</td>
+<td><code>frontend/src/features/assistant/components/FaqPicker/FaqPicker.tsx</code></td>
+<td>FaqPicker: render, onPick, onSearch</td>
+<td>US-CUS04-011</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-011-FE-02</td>
+<td><code>frontend/src/features/assistant/components/RelatedQuestions/RelatedQuestions.tsx</code></td>
+<td>RelatedQuestions: render</td>
+<td>US-CUS04-011</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-011-FE-03</td>
+<td><code>frontend/src/features/assistant/hooks/useFaqSearch.ts</code></td>
+<td>useFaqSearch: useFaqSearch</td>
+<td>US-CUS04-011</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-011-FE-04</td>
+<td><code>frontend/src/features/assistant/services/faq.service.ts</code></td>
+<td>FaqClient: listQuestions</td>
+<td>US-CUS04-011</td>
+<td>API-AST-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-011-FE-05</td>
+<td><code>frontend/resources/{en,hi}/assistant-questions.ts</code></td>
+<td>QuestionsText: (text, both languages)</td>
+<td>US-CUS04-011</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-011-IN-01</td>
+<td><code>frontend/tests/ux/faq-picker.ux.spec.ts</code></td>
+<td>FaqPickerUxSpec: run</td>
+<td>US-CUS04-011</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-10 suggested buttons</td>
+<td>The first suggested questions as buttons</td>
+<td>FaqPicker (first few)</td>
+</tr>
+<tr>
+<td>HF-CUS-10 More questions list</td>
+<td>Searchable, paged list; topics become a drop-down when there are many</td>
+<td>FaqPicker (More questions), useFaqSearch</td>
+</tr>
+<tr>
+<td>HF-CUS-10 matching under the box</td>
+<td>Matching questions while the customer types</td>
+<td>FaqPicker (matching)</td>
+</tr>
+<tr>
+<td>HF-CUS-10 related after an answer</td>
+<td>Related questions by topic</td>
+<td>RelatedQuestions</td>
+</tr>
+<tr>
+<td>HF-CUS-49 grows 4 to 400</td>
+<td>The list never scrolls sideways and never shows everything at once</td>
+<td>FaqPicker fold and page</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FaqPicker.render</td>
+<td>1 Show the first buttons from API-AST-01; More questions opens a paged list through useFaqSearch (limit at most 100, search at most 50 characters, as the server allows). 2 <strong>Show every question through OutputEncoder.render as text, never markup.</strong> 3 A failed list shows the tenant's try-again message.</td>
+<td>useFaqSearch, FaqClient.listQuestions, OutputEncoder.render</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-ask-by-typing-or-speaking-clear-messages-when-the-input-cannot-be-used-us-cus04-012">Slice 12: Ask by typing or speaking; clear messages when the input cannot be used (US-CUS04-012)</h3>
+<p>Story: Customer asks by typing or speaking and is told clearly when the input cannot be used. Type: FE. Size: High. Contracts owned: none. Screens: CUS-10. Layer and phase: front end, phase 1 (customer).</p>
+<p>The review aid under the HF window ("what the microphone hears") is a review tool and is not built.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-012-FE-01</td>
+<td><code>frontend/src/features/assistant/components/AskBox/AskBox.tsx</code></td>
+<td>AskBox: render, onSubmit</td>
+<td>US-CUS04-012</td>
+<td>API-AST-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-FE-02</td>
+<td><code>frontend/src/features/assistant/components/MicrophoneButton/MicrophoneButton.tsx</code></td>
+<td>MicrophoneButton: render, onPress</td>
+<td>US-CUS04-012</td>
+<td>API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-FE-03</td>
+<td><code>frontend/src/features/assistant/hooks/useAsk.ts</code></td>
+<td>useAsk: useAsk</td>
+<td>US-CUS04-012</td>
+<td>API-AST-03, API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-FE-04</td>
+<td><code>frontend/src/features/assistant/hooks/useVoiceCapture.ts</code></td>
+<td>useVoiceCapture: start, stop, release</td>
+<td>US-CUS04-012</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-FE-05</td>
+<td><code>frontend/src/features/assistant/services/ask.service.ts</code></td>
+<td>AskClient: askText, askSpeech</td>
+<td>US-CUS04-012</td>
+<td>API-AST-03, API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-FE-06</td>
+<td><code>frontend/src/features/assistant/schemas/askSchema.ts</code></td>
+<td>askSchema: (zod: text length from the window limits, language)</td>
+<td>US-CUS04-012</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-FE-07</td>
+<td><code>frontend/resources/{en,hi}/assistant-input.ts</code></td>
+<td>InputText: (text, both languages)</td>
+<td>US-CUS04-012</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-012-IN-01</td>
+<td><code>frontend/tests/ux/ask-input.ux.spec.ts</code></td>
+<td>AskInputUxSpec: run</td>
+<td>US-CUS04-012</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-10 listening</td>
+<td>Face listening, timer, Stop</td>
+<td>MicrophoneButton, StateLine</td>
+</tr>
+<tr>
+<td>HF-CUS-10 microphone blocked / no microphone / speech not clear</td>
+<td>The avatar's message and typing stays available</td>
+<td>MicrophoneButton, RefusalNotice (slice 13)</td>
+</tr>
+<tr>
+<td>HF-CUS-10 empty / typed too long / spoken too long</td>
+<td>The avatar's message; nothing is answered</td>
+<td>AskBox, RefusalNotice</td>
+</tr>
+<tr>
+<td>HF-CUS-10 another language or unreadable</td>
+<td>The avatar's message</td>
+<td>RefusalNotice</td>
+</tr>
+<tr>
+<td>HF-CUS-10 voice time almost over</td>
+<td>Count-down; the screen stops at the tenant limit and the server checks again</td>
+<td>MicrophoneButton, StateLine</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AskBox.onSubmit</td>
+<td>1 Check the text against askSchema with the limits read from the window answer (never typed in the screen). <strong>2 The server's refusal (422) names the field and the screen shows the avatar's message; nothing is answered.</strong> 3 useAsk sends one Idempotency-Key for the action and disables sending until the answer arrives. 4 Echo the typed text through OutputEncoder.render.</td>
+<td>askSchema, useAsk, AskClient.askText, StrictValidationPipe.transform, OutputEncoder.render</td>
+</tr>
+<tr>
+<td>useVoiceCapture.release</td>
+<td>Release the microphone on Close and on New chat; send the clip once to AskClient.askSpeech; stop at the listening limit.</td>
+<td>AskClient.askSpeech</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-13-the-answer-video-text-refusal-or-a-waiting-message-in-the-avatars-words-us-cus04-013">Slice 13: The answer: video, text, refusal or a waiting message in the avatar's words (US-CUS04-013)</h3>
+<p>Story: Customer gets the answer: video, text, refusal or a waiting message in the avatar's words. Type: FE. Size: High. Contracts owned: none. Screens: CUS-10. Layer and phase: front end, phase 1 (customer).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-013-FE-01</td>
+<td><code>frontend/src/features/assistant/components/AnswerBubble/AnswerBubble.tsx</code></td>
+<td>AnswerBubble: render</td>
+<td>US-CUS04-013</td>
+<td>API-AST-03, API-AST-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-02</td>
+<td><code>frontend/src/features/assistant/components/WaitingBubble/WaitingBubble.tsx</code></td>
+<td>WaitingBubble: render</td>
+<td>US-CUS04-013</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-03</td>
+<td><code>frontend/src/features/assistant/components/AnswerVideo/AnswerVideo.tsx</code></td>
+<td>AnswerVideo: render, onPlay, onBlocked</td>
+<td>US-CUS04-013</td>
+<td>API-AST-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-04</td>
+<td><code>frontend/src/features/assistant/components/RefusalNotice/RefusalNotice.tsx</code></td>
+<td>RefusalNotice: render</td>
+<td>US-CUS04-013</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-05</td>
+<td><code>frontend/src/features/assistant/hooks/useAnswerVideo.ts</code></td>
+<td>useAnswerVideo: useAnswerVideo</td>
+<td>US-CUS04-013</td>
+<td>API-AST-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-06</td>
+<td><code>frontend/src/features/assistant/hooks/useWaitingMessages.ts</code></td>
+<td>useWaitingMessages: useWaitingMessages</td>
+<td>US-CUS04-013</td>
+<td>API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-07</td>
+<td><code>frontend/src/features/assistant/services/answer.service.ts</code></td>
+<td>AnswerClient: getVideoAddress, getMessages</td>
+<td>US-CUS04-013</td>
+<td>API-AST-05, API-AST-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-FE-08</td>
+<td><code>frontend/resources/{en,hi}/assistant-answer.ts</code></td>
+<td>AnswerText: (text, both languages)</td>
+<td>US-CUS04-013</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-013-IN-01</td>
+<td><code>frontend/tests/ux/answer-states.ux.spec.ts</code></td>
+<td>AnswerStatesUxSpec: run</td>
+<td>US-CUS04-013</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-10 thinking 3 s, 8 s, 15 s, 30 s</td>
+<td>Waiting message of the tenant at each time</td>
+<td>WaitingBubble, useWaitingMessages, StateLine</td>
+</tr>
+<tr>
+<td>HF-CUS-10 answer video playing / finished / sound blocked</td>
+<td>Video in the same frame; sound-blocked notice; related questions</td>
+<td>AnswerVideo, AvatarStage, AnswerBubble</td>
+</tr>
+<tr>
+<td>HF-CUS-10 language-model answer, no video</td>
+<td>Text read aloud with the model label shown as on the HF page</td>
+<td>AnswerBubble (model variant)</td>
+</tr>
+<tr>
+<td>HF-CUS-10 outside the guardrails (typed, spoken, again and again), rude, needs a person</td>
+<td>The tenant's refusal wording; the contact for a person</td>
+<td>RefusalNotice</td>
+</tr>
+<tr>
+<td>HF-CUS-10 video cannot be loaded / offline / too slow (30 s)</td>
+<td>Text read aloud with a note; system messages</td>
+<td>AnswerVideo (404 variant), RefusalNotice, StateMessage (cited)</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AnswerBubble.render</td>
+<td><strong>1 Show the question, the answer and the label through OutputEncoder.render: text only, never markup.</strong> 2 For an approved answer show the label as on the HF page; for a model answer show the model label (TBD-CUS04-02). 3 Speak and show the same words in the customer's language.</td>
+<td>OutputEncoder.render, WindowStateMachine.next</td>
+</tr>
+<tr>
+<td>RefusalNotice.render</td>
+<td><strong>1 When the server limits the question (429) or the chat did not answer (503) show only the tenant's try-again message from AST-06; nothing unchecked is shown.</strong> 2 Pick the wording by the answer kind (outside, rude, empty, language, person).</td>
+<td>AnswerClient.getMessages, RateLimitGuard.canActivate, FailClosedRunner.run</td>
+</tr>
+<tr>
+<td>AnswerVideo.onPlay</td>
+<td>1 Ask AnswerClient.getVideoAddress for the signed address when the answer has a video id. 2 A 404 (no video) is a normal case: read the text aloud with a note. 3 Play in the same frame as the idle animation; a browser that blocks sound shows the sound-blocked notice.</td>
+<td>useAnswerVideo, AnswerClient.getVideoAddress</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-14-review-pages-every-window-state-and-how-the-lists-grow-us-cus04-014">Slice 14: Review pages: every window state and how the lists grow (US-CUS04-014)</h3>
+<p>Story: Reviewer opens the review pages of every window state and of how the lists grow. Type: FE. Size: Low. Contracts owned: none. Screens: CUS-47, CUS-49. Layer and phase: front end, review build only.</p>
+<p>Review pages show sample content only. <span class="blue">Suggested: a build flag keeps the <code>(review)</code> routes out of the customer build.</span></p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-014-FE-01</td>
+<td><code>frontend/src/app/(review)/review/window-states/page.tsx</code></td>
+<td>WindowStatesRoute: default</td>
+<td>US-CUS04-014</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-014-FE-02</td>
+<td><code>frontend/src/app/(review)/review/how-screens-grow/page.tsx</code></td>
+<td>GrowthRoute: default</td>
+<td>US-CUS04-014</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-014-FE-03</td>
+<td><code>frontend/src/features/assistant/components/WindowStateCards/WindowStateCards.tsx</code></td>
+<td>WindowStateCards: render</td>
+<td>US-CUS04-014</td>
+<td>none (fixed sample content)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-014-FE-04</td>
+<td><code>frontend/src/features/assistant/components/GrowthPreview/GrowthPreview.tsx</code></td>
+<td>GrowthPreview: render</td>
+<td>US-CUS04-014</td>
+<td>none (fixed sample content)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-014-IN-01</td>
+<td><code>frontend/tests/ux/review-pages.ux.spec.ts</code></td>
+<td>ReviewPagesUxSpec: run</td>
+<td>US-CUS04-014</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>High-fidelity screens and states (page, state, what it shows and the component that draws it):</p>
+<table>
+<thead>
+<tr>
+<th>HF page and state</th>
+<th>What it shows</th>
+<th>Component</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HF-CUS-47 every state</td>
+<td>The window in each of its 25 states</td>
+<td>WindowStateCards (one card per state, each exactly once)</td>
+</tr>
+<tr>
+<td>HF-CUS-47 one card per state</td>
+<td>A card for each state with its name</td>
+<td>WindowStateCards</td>
+</tr>
+<tr>
+<td>HF-CUS-49 questions 4 to 400</td>
+<td>The suggested-question area for 4, 10, 30, 100 and 400 questions on a phone and a kiosk</td>
+<td>GrowthPreview, FaqPicker</td>
+</tr>
+<tr>
+<td>HF-CUS-49 stages 3 to 15</td>
+<td>The stage list for 3, 6, 10 and 15 stages</td>
+<td>GrowthPreview, StageList (EPIC-CUS-03, cited)</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WindowStateCards.render</td>
+<td>Draw each of the 25 states from the same <code>WindowStateMachine.stateLabel</code> list as the window, with fixed sample content and no customer data; the cards equal the 25 states, each once. The routes exist only in the review build.</td>
+<td>WindowStateMachine.stateLabel</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-15-platform-side-of-the-hand-off-to-the-chat-component-us-cus04-015">Slice 15: Platform side of the hand-off to the chat component (US-CUS04-015)</h3>
+<p>Story: Platform passes the question to the chat component and shows what it returns. Type: INT. Size: High. Contracts owned: none. Screens: CUS-10. Layer and phase: back end adapter, phase 1.</p>
+<p>The chat's own matching, routing, prompts and guardrail logic are not built here. <code>ChatGatewayAdapter</code> (EPIC-CUS-05) is the one class that calls the chat. The chat receives text only; speech belongs to the platform (open point P-1 of the story file, TBD-CUS04-01, 02, 11).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-015-BE-01</td>
+<td><code>backend/libs/assistant/src/interfaces/chat-answer.interface.ts</code></td>
+<td>ChatAnswer: (interface: text, video id or none, fallback flag, label, unanswered record)</td>
+<td>US-CUS04-015</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-BE-02</td>
+<td><code>backend/libs/assistant/src/services/chat-result-validator.service.ts</code></td>
+<td>ChatResultValidator: assertComplete</td>
+<td>US-CUS04-015</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-BE-03</td>
+<td><code>backend/libs/assistant/src/services/chat-answer-mapper.service.ts</code></td>
+<td>ChatAnswerMapper: toWindowAnswer</td>
+<td>US-CUS04-015</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-BE-04</td>
+<td><code>backend/libs/assistant/src/errors/chat-unavailable.exception.ts</code></td>
+<td>ChatUnavailableException: (503 with the try-again message)</td>
+<td>US-CUS04-015</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-BE-05</td>
+<td><code>backend/libs/assistant/src/errors/chat-answer-invalid.exception.ts</code></td>
+<td>ChatAnswerInvalidException: (nothing shown)</td>
+<td>US-CUS04-015</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-BE-06</td>
+<td><code>backend/config/assistant-outside-calls.ts</code></td>
+<td>AssistantOutsideCalls: chatRule, speechRule, keyNames</td>
+<td>US-CUS04-015</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-IN-01</td>
+<td><code>docs/foundation/threat-notes/THREAT-NOTE-assistant.md</code></td>
+<td>AssistantThreatNote: walkThrough</td>
+<td>US-CUS04-015</td>
+<td>none (document)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-015-IN-02</td>
+<td><code>backend/tests/api/chat-handoff.api.spec.ts</code></td>
+<td>ChatHandoffApiSpec: run</td>
+<td>US-CUS04-015</td>
+<td>API-AST-03 (stand-in chat)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ChatResultValidator.assertComplete</td>
+<td><strong>1 Check that the answer has its text, video id or none, the fallback flag, the label and the record. 2 When a field is missing throw ChatAnswerInvalidException: nothing is shown and the tenant's try-again message is returned (fail closed through FailClosedRunner.run).</strong></td>
+<td>FailClosedRunner.run</td>
+</tr>
+<tr>
+<td>ChatAnswerMapper.toWindowAnswer</td>
+<td>1 Map the kind of the answer (approved answer, model answer, outside, rude, empty, language, person) to the tenant's message key (AssistantMessagesService.read) and never to the chat's own wording. 2 Update the rude and outside counters (QuestionStateStore.countRude, countOutside). 3 Pass the unanswered record to AnswerRecordingService (slice 7).</td>
+<td>AssistantMessagesService.read, QuestionStateStore.countRude, QuestionStateStore.countOutside</td>
+</tr>
+<tr>
+<td>AssistantOutsideCalls.chatRule</td>
+<td><strong>Give the target name, the time limit and the number of tries for the chat call: the adapter calls OutsideCallClient.call with a name from OutsideAddresses, so the call times out, backs off (RetryPolicy, CircuitBreaker) and stops after the stated number; no provider or internal detail reaches the customer.</strong></td>
+<td>OutsideCallClient.call, AddressAllowList.assertAllowed, RetryPolicy.nextDelay, CircuitBreaker.allow</td>
+</tr>
+<tr>
+<td>AssistantOutsideCalls.keyNames</td>
+<td><strong>Name the keys of the chat and the speech service; the values are read only from the key service (KeyServicePort.getKey), never from the repository, logs or responses.</strong></td>
+<td>KeyServicePort.getKey, EnvSchema.parse</td>
+</tr>
+<tr>
+<td>AssistantThreatNote.walkThrough</td>
+<td><strong>One short note from ThreatNoteTemplate for the assistant: abuse cases (prompt injection, flooding, personal data in questions) and the control that answers each (guardrails on typed and spoken input, rate limit, masking, fail-closed hand-off).</strong></td>
+<td>ThreatNoteTemplate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-16-platform-side-of-the-speech-call-keys-limits-and-no-recording-us-cus04-016">Slice 16: Platform side of the speech call: keys, limits and no recording (US-CUS04-016)</h3>
+<p>Story: Platform turns speech into text with the tenant's speech service and keeps no recording. Type: INT. Size: Medium. Contracts owned: none. Screens: CUS-10. Layer and phase: back end adapter, phase 1.</p>
+<p>The provider is chosen and paid for by the tenant with its keys (FR-025.2). The platform owns speech to text and text to speech. <code>SpeechAdapter</code> in <code>libs/assistant</code> (EPIC-CUS-05) delegates to <code>SpeechCallRunner</code>; the provider adapters under <code>libs/speech/src/adapters/</code> follow structure rule T3 and are written by EPIC-CUS-05 and the integrations epic.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Story</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS04-016-BE-01</td>
+<td><code>backend/libs/speech/src/services/speech-call-runner.service.ts</code></td>
+<td>SpeechCallRunner: run</td>
+<td>US-CUS04-016</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-016-BE-02</td>
+<td><code>backend/libs/speech/src/services/clip-disposer.service.ts</code></td>
+<td>ClipDisposer: dispose</td>
+<td>US-CUS04-016</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-016-BE-03</td>
+<td><code>backend/libs/speech/src/errors/provider-failed.exception.ts</code></td>
+<td>ProviderFailedException: (standard error and the try-again message)</td>
+<td>US-CUS04-016</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS04-016-IN-01</td>
+<td><code>backend/tests/api/speech-call.api.spec.ts</code></td>
+<td>SpeechCallApiSpec: run</td>
+<td>US-CUS04-016</td>
+<td>API-AST-04 (stand-in provider)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SpeechCallRunner.run</td>
+<td>1 <strong>Read the tenant's provider key from KeyServicePort.getKey; the key is never in the repository, logs or responses.</strong> 2 Call the provider through OutsideCallClient.call with the time limit of AssistantOutsideCalls.speechRule. 3 <strong>In a finally step call ClipDisposer.dispose.</strong> 4 Return the text; <strong>log nothing personal (MaskedLogger, LogMasker.mask)</strong>. 5 A provider error or timeout raises ProviderFailedException.</td>
+<td>KeyServicePort.getKey, OutsideCallClient.call, ClipDisposer.dispose, MaskedLogger.log, LogMasker.mask</td>
+</tr>
+<tr>
+<td>ClipDisposer.dispose</td>
+<td><strong>Delete the clip (memory buffer or temporary file) when the text is back or the call has failed, so no voice recording exists in storage, logs or backups; write a count only, never the content.</strong></td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-AST-01 POST /assistant/window</td>
+<td>US-CUS04-001</td>
+<td>AssistantWindowController, AssistantWindowService (slice 1); used by US-CUS04-008, 010, 012.</td>
+</tr>
+<tr>
+<td>API-AST-02 GET /assistant/questions</td>
+<td>US-CUS04-002</td>
+<td>SuggestedQuestionController (slice 2); used by US-CUS04-011.</td>
+</tr>
+<tr>
+<td>API-AST-03 POST /assistant/ask/text</td>
+<td>US-CUS04-003</td>
+<td>AskTextController, QuestionIntakeService (slice 3); used by US-CUS04-012, 013.</td>
+</tr>
+<tr>
+<td>API-AST-04 POST /assistant/ask/speech</td>
+<td>US-CUS04-004</td>
+<td>AskSpeechController, SpeechIntakeService (slice 4); used by US-CUS04-012.</td>
+</tr>
+<tr>
+<td>API-AST-05 GET /assistant/answers/{answerId}/video</td>
+<td>US-CUS04-005</td>
+<td>AnswerVideoController, AnswerVideoSigner (slice 5); used by US-CUS04-013.</td>
+</tr>
+<tr>
+<td>API-AST-06 GET /assistant/messages</td>
+<td>US-CUS04-006</td>
+<td>AssistantMessagesController (slice 6); used by US-CUS04-013.</td>
+</tr>
+<tr>
+<td>API-PRG-03 lesson read</td>
+<td>US-CUS03-003 (EPIC-CUS-03)</td>
+<td>Used, not owned: the transcript lines of the expanded card.</td>
+</tr>
+<tr>
+<td>Hand-off to the chat component (no contract file)</td>
+<td>EPIC-CUS-05 (US-CUS05-005)</td>
+<td><span class="blue">The platform side of the hand-off is <code>ConversationPort</code> and <code>ChatGatewayAdapter</code> there; the shape of the answer (<code>ChatAnswer</code>) is fixed here in slice 15 (TBD-CUS04-01).</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10; one row for each story and criterion. All 18 criteria of the stories are here. The security controls of the platform are not written again: the last column names the class of EPIC-PLT-01 that gives the control, and the class and sub-task of the row are the ones of this epic that call or configure it. Codes with no control in this epic are shown as N/A with the reason.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>The card lists only this customer's own session questions</td>
+<td>US-CUS04-009</td>
+<td>QuestionsToday.render</td>
+<td>ST-CUS04-009-FE-03</td>
+<td>AC-SEC-CUS-09-01</td>
+<td>Reuse SessionGuard (LLD-EPIC-PLT-01); the list is memory of this session only</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Every assistant operation is refused without a customer session, and the refusal is logged</td>
+<td>US-CUS04-001</td>
+<td>AssistantWindowController.open</td>
+<td>ST-CUS04-001-BE-01</td>
+<td>AC-SEC-CUS-10-01</td>
+<td>Reuse RouteGuard, SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A video address is refused without a customer session</td>
+<td>US-CUS04-005</td>
+<td>AnswerVideoController.getAddress</td>
+<td>ST-CUS04-005-BE-01</td>
+<td>AC-SEC-CUS-10-01</td>
+<td>Reuse RouteGuard, SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The message set is refused without a customer session</td>
+<td>US-CUS04-006</td>
+<td>AssistantMessagesController.list</td>
+<td>ST-CUS04-006-BE-01</td>
+<td>AC-SEC-CUS-10-01</td>
+<td>Reuse RouteGuard, SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Another tenant's question or video address is never returned</td>
+<td>US-CUS04-001</td>
+<td>AssistantWindowService.open</td>
+<td>ST-CUS04-001-BE-05</td>
+<td>AC-SEC-CUS-10-02</td>
+<td>Reuse TenantContext, BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The question list is read inside the caller's tenant only</td>
+<td>US-CUS04-002</td>
+<td>SuggestedQuestionService.page</td>
+<td>ST-CUS04-002-BE-05</td>
+<td>AC-SEC-CUS-10-02</td>
+<td>Reuse TenantContext, BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An answer id of another tenant returns no address</td>
+<td>US-CUS04-005</td>
+<td>AnswerVideoSigner.sign</td>
+<td>ST-CUS04-005-BE-04</td>
+<td>AC-SEC-CUS-10-02</td>
+<td>Reuse TenantContext, BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The video address is signed and time-limited; after expiry the video is not served</td>
+<td>US-CUS04-005</td>
+<td>AnswerVideoSigner.sign</td>
+<td>ST-CUS04-005-BE-04</td>
+<td>AC-SEC-CUS-10-10</td>
+<td>Reuse HmacSigner, FileStore (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Chat and speech keys are read from the key service only</td>
+<td>US-CUS04-015</td>
+<td>AssistantOutsideCalls.keyNames</td>
+<td>ST-CUS04-015-BE-06</td>
+<td>AC-SEC-CUS-04-X-02</td>
+<td>Reuse KeyServicePort, EnvSchema (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The speech key is read from the key service only</td>
+<td>US-CUS04-016</td>
+<td>SpeechCallRunner.run</td>
+<td>ST-CUS04-016-BE-01</td>
+<td>AC-SEC-CUS-04-X-02</td>
+<td>Reuse KeyServicePort (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The clip is deleted when the text is back or the call has failed</td>
+<td>US-CUS04-004</td>
+<td>SpeechIntakeService.ask</td>
+<td>ST-CUS04-004-BE-05</td>
+<td>AC-SEC-CUS-04-X-03</td>
+<td>New (epic-specific clip disposal, ClipDisposer of slice 16; action: add to platform)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The clip is deleted after the call</td>
+<td>US-CUS04-016</td>
+<td>ClipDisposer.dispose</td>
+<td>ST-CUS04-016-BE-02</td>
+<td>AC-SEC-CUS-04-X-03</td>
+<td>New (epic-specific clip disposal; action: add to platform)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No voice, name or mobile number is stored with the unanswered question; log lines are masked</td>
+<td>US-CUS04-007</td>
+<td>AnswerRecordingService.afterAnswer</td>
+<td>ST-CUS04-007-BE-01</td>
+<td>AC-SEC-CUS-10-12</td>
+<td>Reuse LogMasker, MaskedLogger (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No voice recording, name or number is stored; log lines are masked</td>
+<td>US-CUS04-016</td>
+<td>SpeechCallRunner.run</td>
+<td>ST-CUS04-016-BE-01</td>
+<td>AC-SEC-CUS-10-12</td>
+<td>Reuse LogMasker, MaskedLogger (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>An empty, too long or wrong-language question is refused naming the field</td>
+<td>US-CUS04-003</td>
+<td>QuestionLimitsPolicy.assertLength</td>
+<td>ST-CUS04-003-BE-07</td>
+<td>AC-SEC-CUS-10-03</td>
+<td>Reuse StrictValidationPipe, ValidationFailedException (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The server's refusal of an empty or long question is shown as the avatar's message</td>
+<td>US-CUS04-012</td>
+<td>AskBox.onSubmit</td>
+<td>ST-CUS04-012-FE-01</td>
+<td>AC-SEC-CUS-10-03</td>
+<td>Reuse StrictValidationPipe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Questions and answers in the transcript are shown as text; script does not run</td>
+<td>US-CUS04-010</td>
+<td>Transcript.render</td>
+<td>ST-CUS04-010-FE-06</td>
+<td>AC-SEC-CUS-10-04</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A typed question that holds markup is shown as text</td>
+<td>US-CUS04-012</td>
+<td>AskBox.onSubmit</td>
+<td>ST-CUS04-012-FE-01</td>
+<td>AC-SEC-CUS-10-04</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A spoken or typed question or an answer with markup is shown as text</td>
+<td>US-CUS04-013</td>
+<td>AnswerBubble.render</td>
+<td>ST-CUS04-013-FE-01</td>
+<td>AC-SEC-CUS-10-04</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A clip of the wrong type, too long or too large is refused and not kept</td>
+<td>US-CUS04-004</td>
+<td>SpeechClipPolicy.assertClip</td>
+<td>ST-CUS04-004-BE-06</td>
+<td>AC-SEC-CUS-10-05</td>
+<td>Reuse FileChecker, RequestLimitsPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A threat note for the assistant exists with the control for each abuse case</td>
+<td>US-CUS04-015</td>
+<td>AssistantThreatNote.walkThrough</td>
+<td>ST-CUS04-015-IN-01</td>
+<td>AC-SEC-CUS-04-X-01</td>
+<td>Reuse ThreatNoteTemplate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The same question with the same key has no second effect and no second log</td>
+<td>US-CUS04-003</td>
+<td>QuestionIntakeService.handleText</td>
+<td>ST-CUS04-003-BE-05</td>
+<td>AC-SEC-CUS-10-06</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Questions above the stated rate in a minute are limited</td>
+<td>US-CUS04-003</td>
+<td>AskTextController.ask</td>
+<td>ST-CUS04-003-BE-01</td>
+<td>AC-SEC-CUS-10-07</td>
+<td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A limited question shows the tenant's try-again message</td>
+<td>US-CUS04-013</td>
+<td>RefusalNotice.render</td>
+<td>ST-CUS04-013-FE-04</td>
+<td>AC-SEC-CUS-10-07</td>
+<td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>When the chat fails or does not answer, nothing unchecked is shown; the try-again message is returned</td>
+<td>US-CUS04-003</td>
+<td>QuestionIntakeService.handleText</td>
+<td>ST-CUS04-003-BE-05</td>
+<td>AC-SEC-CUS-10-08</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A chat failure shows the tenant's try-again message and nothing unchecked</td>
+<td>US-CUS04-013</td>
+<td>RefusalNotice.render</td>
+<td>ST-CUS04-013-FE-04</td>
+<td>AC-SEC-CUS-10-08</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An incomplete chat answer shows nothing and returns the try-again message</td>
+<td>US-CUS04-015</td>
+<td>ChatResultValidator.assertComplete</td>
+<td>ST-CUS04-015-BE-02</td>
+<td>AC-SEC-CUS-10-08</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A failure answers with the standard body, no stack, provider name or path</td>
+<td>US-CUS04-001</td>
+<td>AssistantWindowController.open</td>
+<td>ST-CUS04-001-BE-01</td>
+<td>AC-SEC-CUS-10-14</td>
+<td>Reuse StandardErrorFilter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A failure answers with the standard body</td>
+<td>US-CUS04-002</td>
+<td>SuggestedQuestionController.list</td>
+<td>ST-CUS04-002-BE-01</td>
+<td>AC-SEC-CUS-10-14</td>
+<td>Reuse StandardErrorFilter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>A failure answers with the standard body</td>
+<td>US-CUS04-003</td>
+<td>AskTextController.ask</td>
+<td>ST-CUS04-003-BE-01</td>
+<td>AC-SEC-CUS-10-14</td>
+<td>Reuse StandardErrorFilter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>When the session ends the next request is refused and the screen shows the session-ended screen</td>
+<td>US-CUS04-008</td>
+<td>AskButton.onTap</td>
+<td>ST-CUS04-008-FE-01</td>
+<td>AC-SEC-CUS-10-11</td>
+<td>Reuse SessionEnd, SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>When the session ends the transcript is cleared</td>
+<td>US-CUS04-010</td>
+<td>TranscriptStore.clear</td>
+<td>ST-CUS04-010-FE-07</td>
+<td>AC-SEC-CUS-10-11</td>
+<td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Each answer writes an audit entry with question, answer version or model, time and result</td>
+<td>US-CUS04-007</td>
+<td>AnswerRecordingService.afterAnswer</td>
+<td>ST-CUS04-007-BE-01</td>
+<td>AC-SEC-CUS-10-13</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>The chat call times out, backs off and stops after a stated number of tries; no provider detail reaches the customer</td>
+<td>US-CUS04-015</td>
+<td>AssistantOutsideCalls.chatRule</td>
+<td>ST-CUS04-015-BE-06</td>
+<td>AC-SEC-CUS-10-09</td>
+<td>Reuse OutsideCallClient, AddressAllowList, RetryPolicy, CircuitBreaker (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: this epic adds no new third-party package; the dependency and version gates are those of EPIC-PLT-01. The speech and chat providers are reached over HTTP through the outside-call client, not through a provider package</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Integrity of files, updates and data in transit between parts</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: this epic stores and accepts no file; the answer videos are checked and signed by the file service (EPIC-CNT-01, EPIC-CNT-04) and a voice clip is deleted after one call; the signed-call check of the chat is in EPIC-CUS-05</td>
+</tr>
+</tbody>
+</table>
+<p>The classes in the last column belong to the LLD of EPIC-PLT-01 (section 3 there, the table Platform security classes). The one control written here is the clip disposal rule (<code>ClipDisposer</code>, rows New): the platform does not give it and the integrations epic needs it for every speech provider, so it is listed with the action "add to platform". A criterion that appears in a back-end story and again in a front-end story has one row for each, because each story proves a different place (the server refuses; the screen shows the refusal). The chat component's own checks (prompt injection, output check) are the chat team's; the platform side keeps the call safe and shows nothing unchecked.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conversation port, chat adapter, speech port and adapter, unanswered recorder, answer log, assistant settings</td>
+<td>Confirmed, LLD-EPIC-CUS-05 written (ST-CUS05-005-BE-01, ST-CUS05-003-BE-01, ST-CUS05-006-BE-06, ST-CUS05-007-BE-04)</td>
+<td>Slices 1, 3, 4, 7, 15, 16</td>
+<td><code>ConversationPort.ask</code>, <code>SpeechPort.toText</code>, <code>UnansweredQuestionRecorder.record</code>, <code>AssistantAnswerLog.append</code>, <code>TenantSettingsReader.assistant</code> (through <code>AssistantSettingsPort</code>)</td>
+<td>Stubs of the same ports in tests; <code>InMemoryAssistantSettings</code></td>
+</tr>
+<tr>
+<td>Chat component</td>
+<td>TBD-Future, TBD-CUS04-01 (separate code base)</td>
+<td>Slices 3, 15</td>
+<td>Only through <code>ConversationPort</code></td>
+<td>A stand-in chat in <code>ChatHandoffApiSpec</code></td>
+</tr>
+<tr>
+<td>Approved questions with video, answer video record, shown-first list</td>
+<td>Confirmed, LLD-EPIC-CNT-03 (ST-CNT03-002-BE-02) and LLD-EPIC-CNT-04 (ST-CNT04-003-BE-02, ST-CNT04-004-BE-03) written</td>
+<td>Slices 1, 2, 5</td>
+<td><code>ApprovedQuestionSourcePort</code>, <code>AnswerVideoSourcePort</code></td>
+<td><code>InMemoryApprovedQuestions</code>, <code>InMemoryAnswerVideos</code></td>
+</tr>
+<tr>
+<td>Tenant waiting, refusal and error wording, times</td>
+<td>Confirmed epic, LLD exists (EPIC-TEN-01); admin screens phase 2</td>
+<td>Slice 6</td>
+<td><code>TenantMessagesPort</code></td>
+<td><code>InMemoryTenantMessages</code> with the standard wording</td>
+</tr>
+<tr>
+<td>Signed address for a file</td>
+<td>Confirmed (EPIC-CUS-03 port, EPIC-CNT-01 service)</td>
+<td>Slice 5</td>
+<td><code>MediaAddressPort.signedAddress</code></td>
+<td><code>FakeMediaAddress</code></td>
+</tr>
+<tr>
+<td>Speech service of the tenant</td>
+<td>External, confirmed; provider awaiting customer input (TBD-CUS04-06)</td>
+<td>Slices 4, 16</td>
+<td><code>SpeechCallRunner</code> through <code>OutsideCallClient</code></td>
+<td>A stand-in provider in tests</td>
+</tr>
+<tr>
+<td>Unanswered-question list for the content owner</td>
+<td>TBD-Future, TBD-CUS04-08 (admin epics, phase 2)</td>
+<td>Slice 7</td>
+<td>Reads the records written through EPIC-CUS-05</td>
+<td>none; the records are only kept</td>
+</tr>
+<tr>
+<td>Lesson text for the transcript</td>
+<td>Confirmed (EPIC-CUS-03)</td>
+<td>Slice 9</td>
+<td><code>useLesson</code> through the <code>programme</code> feature door</td>
+<td>A fixed array of lines</td>
+</tr>
+<tr>
+<td>Session end, session-ended screen, offline and failure cards</td>
+<td>Confirmed (LLD-EPIC-PLT-01, LLD-EPIC-CUS-02 written)</td>
+<td>Slices 8, 10, 13</td>
+<td><code>SessionEnd</code>, <code>SessionEndedScreen</code>, <code>StateMessage</code></td>
+<td>Plain message boxes</td>
+</tr>
+<tr>
+<td>Platform security classes</td>
+<td>Confirmed, LLD-EPIC-PLT-01</td>
+<td>All slices</td>
+<td>Section 7a names each</td>
+<td>Stand-ins of that LLD</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>EPIC-CUS-05 uses <code>ChatAnswer</code> (shape of the chat answer), <code>AssistantOutsideCalls</code> (call rules and key names), <code>SpeechCallRunner</code> and <code>ClipDisposer</code> (speech call), and the exceptions <code>ChatUnavailableException</code> and <code>ChatAnswerInvalidException</code>. EPIC-CUS-03 opens <code>AssistantCard</code> and the window from <code>GuideCardSlot</code>. The integrations epic (EPIC-INT-02) reuses <code>SpeechCallRunner</code> and <code>ClipDisposer</code> for any speech provider. Reports (EPIC-DLR-01) read the unanswered records written through slice 7. The class names and methods of section 3.4 are fixed once this LLD is accepted.</p>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EPIC-CUS-05 and this epic name the same classes (<code>ChatGatewayAdapter</code>, <code>SpeechPort</code>, <code>UnansweredQuestionRecorder</code>, <code>AssistantAnswerLog</code>)</td>
+<td>Two versions of one class</td>
+<td>This LLD writes only the window-side classes and cites the others; the owner confirms the split (P-1)</td>
+</tr>
+<tr>
+<td>The chat answer shape is not yet fixed by the chat team (TBD-CUS04-01, 02)</td>
+<td>Fields differ at integration</td>
+<td><code>ChatAnswer</code> and <code>ChatResultValidator</code> fail closed on a missing field; the contract test runs against the stand-in chat</td>
+</tr>
+<tr>
+<td>A question in progress flag is kept in the cache</td>
+<td>A lost flag allows two answers at once</td>
+<td>The flag expires with the session and the idempotency key already stops a repeat; the flag is a second line of defence</td>
+</tr>
+<tr>
+<td>25 window states in one frame</td>
+<td>A state is missed or two states clash</td>
+<td><code>WindowStateMachine</code> holds all 25 in one table; the review page draws the same table (slice 14)</td>
+</tr>
+<tr>
+<td>Voice clip in memory while a slow provider answers</td>
+<td>Memory use under load</td>
+<td>Clip size and length are limited before the read (slice 4); the finally step always deletes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Ports and stand-ins, settings read, default character</td>
+<td>1, 6</td>
+<td>EPIC-PLT-01 classes; EPIC-CUS-05 settings port</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Window open, suggested questions, messages</td>
+<td>1, 2, 6</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Chat answer shape, validator, mapper, call rules, threat note</td>
+<td>15</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Speech call runner and clip disposer</td>
+<td>16</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Typed question intake and counters</td>
+<td>3, 7</td>
+<td>steps 2, 3; ConversationPort of EPIC-CUS-05</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Spoken question intake</td>
+<td>4</td>
+<td>steps 4, 5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Answer video address</td>
+<td>5</td>
+<td>step 1; MediaAddressPort of EPIC-CUS-03</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Window frame, transcript store, state machine, Ask button</td>
+<td>8, 10</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Suggested questions, input, answer states</td>
+<td>11, 12, 13</td>
+<td>steps 5, 6, 7, 8</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Expanded card</td>
+<td>9</td>
+<td>step 8; lesson text of EPIC-CUS-03</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Review pages</td>
+<td>14</td>
+<td>steps 8, 9</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 16 stories, 134 acceptance criteria, of which 18 different ones are security criteria (AC-SEC). The security tests (S) come one per control row of section 7a (34).</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class (back end) and <code>*.test.tsx</code> beside the component (front end)</td>
+<td>73 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>38 (one per contract operation and one per documented error code)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against the files in <code>docs/openapi</code></td>
+<td>6 (one per owned contract)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code>, header and text-display tests</td>
+<td>34 (one per control row)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>frontend/tests/e2e</code></td>
+<td>6 journeys: open the window and tap a suggested question; type a question and get an approved answer video; speak a question with a stand-in speech service; outside question refused with the tenant's wording; chat does not answer and the try-again message shows; session ends while the window is open</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>Playwright and axe, <code>frontend/tests/ux</code>, one per HF screen and state</td>
+<td>9: HF-CUS-09 main; HF-CUS-09 speech not available; HF-CUS-09 no questions yet; HF-CUS-09 Hindi transcript; HF-CUS-10 first view and the 24 other states (25 in all); HF-CUS-47 every state; HF-CUS-47 one card per state; HF-CUS-49 questions 4 to 400; HF-CUS-49 stages 3 to 15</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>WF-09 and WF-10 (assistant card and window) and IT journeys with the chat component and the speech service; counted by EPIC-CUS-05 and the owning journeys</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p><span class="blue">The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed here by name once their skills exist: O: one per security criterion; N: one per refusal row of the steps tables (outside, rude, empty, language, too long, in progress); F: ask-text rate, speech clip memory, 25-state window</span></p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Both EPIC-CUS-04 (US-CUS04-007, 015, 016) and EPIC-CUS-05 (US-CUS05-003 to 007) name <code>ChatGatewayAdapter</code>, <code>SpeechPort</code>/<code>SpeechAdapter</code>, <code>UnansweredQuestionRecorder</code> and <code>AssistantAnswerLog</code></td>
+<td><span class="blue">EPIC-CUS-05 owns these classes (it is the assistant-engine epic); this epic writes the window-side call sites, checks and call rules; <code>SpeechAdapter</code> delegates to <code>SpeechCallRunner</code>. The owner confirms</span></td>
+</tr>
+<tr>
+<td>P-2</td>
+<td><code>ChatUnavailableException</code> is defined here (slice 15) but thrown by the adapter of EPIC-CUS-05</td>
+<td>Accept; EPIC-CUS-05 cites it</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Who owns the speech provider adapters (<code>libs/speech/src/adapters/</code>)</td>
+<td><span class="blue">EPIC-CUS-05 for the first provider, the integrations epic for the rest; the runner of this epic is the one door</span></td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>The answer label for a model answer (TBD-CUS04-02) and the Hinglish rule (TBD-CUS04-05)</td>
+<td>Show as on the HF page; accept Hinglish as typed text under en or hi</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Rude and outside counters kept in the cache per session, not in a table</td>
+<td><span class="blue">Accept; they are not needed after the session ends</span></td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Review pages in a route group <code>(review)</code> outside the customer build</td>
+<td><span class="blue">Add the group to rule F16 and a build flag at the next structure version</span></td>
+</tr>
+<tr>
+<td>P-7</td>
+<td><code>useLesson</code> of EPIC-CUS-03 must be exported through the <code>programme</code> feature door for the card</td>
+<td>Ask the CUS-03 owner to export it</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Folder of the customer text and the UX tests: the structure document says <code>src/resources</code> and <code>tests/ux</code>; the scaffold has <code>resources</code> and <code>tests/accessibility</code></td>
+<td><span class="blue">Follow the scaffold for text; keep <code>tests/ux</code> and rename the empty scaffold folder at project set-up</span></td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>The live voice gateway (<code>apps/voice-gateway</code>)</td>
+<td>Not built; one question per request through <code>customer-api</code>; decided at the HLD</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>30 Dec 2026</td>
+<td>First draft (pass 1)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

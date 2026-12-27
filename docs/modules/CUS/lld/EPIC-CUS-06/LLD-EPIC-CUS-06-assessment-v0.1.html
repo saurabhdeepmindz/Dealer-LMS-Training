@@ -1,0 +1,3116 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-CUS-06</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-CUS-06</h1><p>Epic low-level design, pass 1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-classes-cited-from-other-epics'>3.4 Classes cited from other epics</a></li><li><a href='#35-platform-security-classes-used-from-lld-epic-plt-01'>3.5 Platform security classes used (from LLD-EPIC-PLT-01)</a></li><li><a href='#36-platform-class-missing-requests-to-the-owner'>3.6 Platform class missing (requests to the owner)</a></li><li><a href='#37-classes-of-this-epic-that-other-epics-use-register'>3.7 Classes of this epic that other epics use (register)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-attempt-life-the-one-lifecycle-of-this-epic'>4.2 Attempt life (the one lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-front-end-foundation-used-by-every-screen-slice'>6.0 Front-end foundation used by every screen slice</a></li><li><a href='#slice-1-quiz-introduction-status-counts-pass-mark-tries-us-cus06-001'>Slice 1: Quiz introduction: status, counts, pass mark, tries (US-CUS06-001)</a></li><li><a href='#slice-2-draw-the-questions-and-start-an-attempt-us-cus06-002'>Slice 2: Draw the questions and start an attempt (US-CUS06-002)</a></li><li><a href='#slice-3-the-attempt-so-far-for-continuing-and-for-the-review-us-cus06-003'>Slice 3: The attempt so far, for continuing and for the review (US-CUS06-003)</a></li><li><a href='#slice-4-save-or-skip-one-answer-as-soon-as-it-is-given-us-cus06-004'>Slice 4: Save or skip one answer as soon as it is given (US-CUS06-004)</a></li><li><a href='#slice-5-score-once-on-the-server-and-issue-the-certificate-on-a-pass-us-cus06-005'>Slice 5: Score once on the server and issue the certificate on a pass (US-CUS06-005)</a></li><li><a href='#slice-6-the-result-and-the-lessons-to-look-at-again-us-cus06-006'>Slice 6: The result and the lessons to look at again (US-CUS06-006)</a></li><li><a href='#slice-7-foundation-tenant-quiz-settings-tries-rule-status-table-tables-and-ports-us-cus06-007'>Slice 7: Foundation: tenant quiz settings, tries rule, status table, tables and ports (US-CUS06-007)</a></li><li><a href='#slice-8-hazard-perception-check-later-phase-tbd-future-us-cus06-008'>Slice 8: Hazard perception check (later phase, TBD-Future) (US-CUS06-008)</a></li><li><a href='#slice-9-awareness-check-five-questions-before-after-and-30-days-after-later-phase-tbd-future-us-cus06-009'>Slice 9: Awareness check: five questions before, after and 30 days after (later phase, TBD-Future) (US-CUS06-009)</a></li><li><a href='#slice-10-introduction-screen-cus-11-us-cus06-010'>Slice 10: Introduction screen (CUS-11) (US-CUS06-010)</a></li><li><a href='#slice-11-one-question-at-a-time-cus-12-us-cus06-011'>Slice 11: One question at a time (CUS-12) (US-CUS06-011)</a></li><li><a href='#slice-12-check-all-answers-and-submit-cus-13-us-cus06-012'>Slice 12: Check all answers and submit (CUS-13) (US-CUS06-012)</a></li><li><a href='#slice-13-passed-result-and-the-way-to-the-certificate-cus-14-us-cus06-013'>Slice 13: Passed result and the way to the certificate (CUS-14) (US-CUS06-013)</a></li><li><a href='#slice-14-not-passed-result-lessons-to-look-at-again-try-again-cus-15-us-cus06-014'>Slice 14: Not-passed result, lessons to look at again, try again (CUS-15) (US-CUS06-014)</a></li><li><a href='#slice-15-30-day-awareness-message-only-with-consent-later-phase-tbd-future-us-cus06-015'>Slice 15: 30-day awareness message, only with consent (later phase, TBD-Future) (US-CUS06-015)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-cus-06-assessment-quiz-hazard-check-scoring-and-awareness-check">LLD · EPIC-CUS-06 Assessment: quiz, hazard check, scoring and awareness check</h1>
+<p><strong>Version 0.1</strong> · 27 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-classes-cited-from-other-epics">3.4 Classes cited from other epics</a></li>
+<li><a href="#35-platform-security-classes-used-from-lld-epic-plt-01">3.5 Platform security classes used (from LLD-EPIC-PLT-01)</a></li>
+<li><a href="#36-platform-class-missing-requests-to-the-owner">3.6 Platform class missing (requests to the owner)</a></li>
+<li><a href="#37-classes-of-this-epic-that-other-epics-use-register">3.7 Classes of this epic that other epics use (register)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-attempt-life-the-one-lifecycle-of-this-epic">4.2 Attempt life (the one lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#60-front-end-foundation-used-by-every-screen-slice">6.0 Front-end foundation used by every screen slice</a></li>
+<li><a href="#slice-1-quiz-introduction-status-counts-pass-mark-tries-us-cus06-001">Slice 1: Quiz introduction: status, counts, pass mark, tries (US-CUS06-001)</a></li>
+<li><a href="#slice-2-draw-the-questions-and-start-an-attempt-us-cus06-002">Slice 2: Draw the questions and start an attempt (US-CUS06-002)</a></li>
+<li><a href="#slice-3-the-attempt-so-far-for-continuing-and-for-the-review-us-cus06-003">Slice 3: The attempt so far, for continuing and for the review (US-CUS06-003)</a></li>
+<li><a href="#slice-4-save-or-skip-one-answer-as-soon-as-it-is-given-us-cus06-004">Slice 4: Save or skip one answer as soon as it is given (US-CUS06-004)</a></li>
+<li><a href="#slice-5-score-once-on-the-server-and-issue-the-certificate-on-a-pass-us-cus06-005">Slice 5: Score once on the server and issue the certificate on a pass (US-CUS06-005)</a></li>
+<li><a href="#slice-6-the-result-and-the-lessons-to-look-at-again-us-cus06-006">Slice 6: The result and the lessons to look at again (US-CUS06-006)</a></li>
+<li><a href="#slice-7-foundation-tenant-quiz-settings-tries-rule-status-table-tables-and-ports-us-cus06-007">Slice 7: Foundation: tenant quiz settings, tries rule, status table, tables and ports (US-CUS06-007)</a></li>
+<li><a href="#slice-8-hazard-perception-check-later-phase-tbd-future-us-cus06-008">Slice 8: Hazard perception check (later phase, TBD-Future) (US-CUS06-008)</a></li>
+<li><a href="#slice-9-awareness-check-five-questions-before-after-and-30-days-after-later-phase-tbd-future-us-cus06-009">Slice 9: Awareness check: five questions before, after and 30 days after (later phase, TBD-Future) (US-CUS06-009)</a></li>
+<li><a href="#slice-10-introduction-screen-cus-11-us-cus06-010">Slice 10: Introduction screen (CUS-11) (US-CUS06-010)</a></li>
+<li><a href="#slice-11-one-question-at-a-time-cus-12-us-cus06-011">Slice 11: One question at a time (CUS-12) (US-CUS06-011)</a></li>
+<li><a href="#slice-12-check-all-answers-and-submit-cus-13-us-cus06-012">Slice 12: Check all answers and submit (CUS-13) (US-CUS06-012)</a></li>
+<li><a href="#slice-13-passed-result-and-the-way-to-the-certificate-cus-14-us-cus06-013">Slice 13: Passed result and the way to the certificate (CUS-14) (US-CUS06-013)</a></li>
+<li><a href="#slice-14-not-passed-result-lessons-to-look-at-again-try-again-cus-15-us-cus06-014">Slice 14: Not-passed result, lessons to look at again, try again (CUS-15) (US-CUS06-014)</a></li>
+<li><a href="#slice-15-30-day-awareness-message-only-with-consent-later-phase-tbd-future-us-cus06-015">Slice 15: 30-day awareness message, only with consent (later phase, TBD-Future) (US-CUS06-015)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-CUS-06</strong>. It designs the quiz of the Assessment stage: the introduction, the draw of questions, saving each answer, the review and submit, the scoring on the server, the result with the lessons to look at again, and the tenant's quiz settings. It also holds the two later-phase features that have no screen yet (hazard check and awareness check) behind ports. This epic <strong>owns the six assessment operations</strong> (API-ASM-01 to 06); the certificate epic (EPIC-CUS-07) is called from the submit step through a port.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>15 (US-CUS06-001 to 015): 9 Backend, 5 Frontend, 1 Integration; stories 008, 009 and 015 are later phase and have no screen</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td><span class="blue">34 distinct security criteria (AC-SEC-CUS-...) in section 7a; all A01 to A10 present (3 N/A with reasons)</span></td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>Owns API-ASM-01 to API-ASM-06 (stories 001 to 006). Uses API-AUTH-03 (session), API-AUTH-10 (language), API-PRG-06 (stage completion, EPIC-CUS-03), the certificate issue of US-CUS07-001</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>CUS-11 to CUS-15 (introduction, question, review, result passed, result not passed), 14 screen states in the stories</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the HF pages CUS-11 to CUS-15; the project structure v0.6 (module M005); the back-end and front-end scaffold; HLD v3 (W8 quiz workflow); the customer contract file; LLD-EPIC-PLT-01 (reuse register)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the trace tags and class block rules are those of the skill; (3) the data this epic needs is listed in the short table of section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>, and <code>docs/</code> at the repository root. Admin screens are phase 2; back-end slices are phase 1. The platform security classes are those of the reuse register of LLD-EPIC-PLT-01; this LLD names them and does not redesign them.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>The server decides.</strong> The score, the pass mark, the tries rule and the status are worked out and stored on the server only (FR-029.1). The device shows what the server says. The answer key (the right option) never leaves the server: it is read only by <code>ScoringService</code> through <code>QuestionReaderPort.keysFor</code>.</li>
+<li><strong>Slice 7 is the thin shared foundation.</strong> Tables, models, repositories, the settings reader, the pass mark and tries rules, the status table and the ports sit in slice 7 (story 007: the tenant's quiz settings applied to every attempt). Slices 1 to 6 are the six operations on top of it. Build slice 7 first.</li>
+<li><strong>One owner per contract.</strong> Each of API-ASM-01 to 06 has one owner story and one controller method; <code>AssessmentController</code> is one file that each story extends.</li>
+<li><strong>Submit is one transaction.</strong> Lock the attempt row, score, store the result and lessons, issue the certificate through <code>CertificateIssuerPort</code> (implemented by the certificate epic) and write the audit entry together, or none of them (AC-SEC-CUS-13-06).</li>
+<li><strong>Later phase behind ports.</strong> Hazard check (008), awareness check (009) and the 30-day message (015) have no screen and no operation in the contract (TBD-Future). Each is one class behind a port with a stand-in; none blocks the quiz.</li>
+<li><strong>Reuse first.</strong> Security controls come from the platform register of LLD-EPIC-PLT-01 (guards, pipe, idempotency, transaction helper, audit, error body, headers, outside-call client, signer). Only what is specific to this epic is written here.</li>
+<li><strong>Thin controllers, small classes.</strong> A controller has a route, a guard, a DTO and one service call (B4); a class stays within 250 lines and a method within 30.</li>
+<li><strong>One owner per class.</strong> A class that another epic owns is cited with its LLD, and a stand-in port is kept as a test double (section 3.4, section 8). Nothing blocks.</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate. The tenant is written "the tenant"; stage names are Awareness, Education and Assessment.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/assessment</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty export and empty module); listed in <code>structure.config.json</code> in the domain layer</td>
+<td>Keep, extend</td>
+<td>Home of every class of this epic except the controller, DTOs and transformers</td>
+</tr>
+<tr>
+<td>backend/apps/customer-api</td>
+<td><code>main.ts</code>, <code>module.ts</code> (empty) and folders <code>controllers dtos guards interceptors services transformer</code> with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Controller in <code>controllers/assessment/</code> (B15), DTOs in <code>dtos/assessment/</code>, transformers in <code>transformer/assessment/</code>; delete the <code>.gitkeep</code> of a folder when its first file arrives (G5)</td>
+</tr>
+<tr>
+<td>backend/apps/background-worker</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Only the later-phase awareness message (slice 15): <code>processors/awareness-message.processor.ts</code></td>
+</tr>
+<tr>
+<td>backend/apps/voice-gateway</td>
+<td>Planned app, empty</td>
+<td>Keep, not touched</td>
+<td>Not used by this epic</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td><code>.gitkeep</code> only; the PLT-01 epic adds <code>security.ts</code>, <code>env.ts</code>, <code>public-routes.ts</code></td>
+<td>Extend</td>
+<td>New <code>assessment.ts</code> with the platform defaults of the quiz (B12)</td>
+</tr>
+<tr>
+<td>backend/migrations/, tests/api, tests/rbac, tests/tenancy</td>
+<td><code>.gitkeep</code> only</td>
+<td>Extend</td>
+<td>Three migrations (later phase tables are listed as a suggestion, not built in phase 1), the API tests and the entries of the route inventory, direct-call matrix and tenancy probe of LLD-EPIC-PLT-01</td>
+</tr>
+<tr>
+<td>backend/libs/infrastructure</td>
+<td>Empty module; the PLT-01 epic adds <code>FileStoragePort</code>, <code>ChecksumGuard</code>, <code>CachePort</code>, <code>KeyServicePort</code></td>
+<td>Extend</td>
+<td>New port <code>FileAddressPort</code> (section 3.6)</td>
+</tr>
+<tr>
+<td>frontend/src/features/assessment</td>
+<td>Folders <code>components hooks schemas services types</code> with <code>.gitkeep</code> and <code>index.ts</code> (empty export); no <code>store</code> folder yet</td>
+<td>Keep, extend</td>
+<td>Five screens (F6 anatomy); a <code>store/</code> folder is added for the quiz position (F9)</td>
+</tr>
+<tr>
+<td>frontend/src/app</td>
+<td><code>layout.tsx</code>, <code>page.tsx</code>, <code>favicon.ico</code>, <code>globals.css</code>; no route group yet</td>
+<td>Extend</td>
+<td>Route files under <code>(customer)</code> (F16); each is a thin wrapper (F1)</td>
+</tr>
+<tr>
+<td>frontend/src/constants/addressMap.ts</td>
+<td>Exists (<code>ROUTES</code>)</td>
+<td>Extend</td>
+<td>Five quiz addresses (F18); <span class="blue">Suggested - to confirm: the menu group name <code>quiz</code></span></td>
+</tr>
+<tr>
+<td>frontend/src/components/layout, shared; src/lib; resources</td>
+<td>Empty folders</td>
+<td>Keep, not owned here</td>
+<td>The customer frame, language switch, assistant card and <code>lib/api-client.ts</code> come from other epics (section 3.4); text goes to <code>resources/&lt;language&gt;/assessment.ts</code> (F20)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p>Everything in <code>libs/assessment</code> is <strong>domain</strong> code of the customer journey. The only platform-style additions are the port <code>FileAddressPort</code> (libs/infrastructure) and the line added to the sensitive-field list of <code>libs/common</code> (section 3.6); both are small and are requests to the platform owner. The tenant's quiz values are tenant settings (rule T4): they are read, never written, here; the screens that change them are phase 2 (TBD-CUS06-02).</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes in their hints. Where this LLD uses another name, folder or owner, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AttemptService (summary, so far, save, submit)</td>
+<td>AttemptSummaryService (001), AttemptService (003, 004), SubmitAttemptService (005)</td>
+<td>One class per job so that none passes 250 lines</td>
+</tr>
+<tr>
+<td>ScoringService (also reads the result)</td>
+<td>ScoringService (score) and ResultService (read)</td>
+<td>Scoring writes; the result read is a separate small class</td>
+</tr>
+<tr>
+<td>QuizAttempt and QuizAnswer repositories</td>
+<td>QuizAttemptRepository, QuizAnswerRepository, QuizAttemptLessonRepository</td>
+<td>One repository folder per entity (B5); lessons to revisit are stored per attempt</td>
+</tr>
+<tr>
+<td>QuizNotAvailableException and NotEnoughQuestionsException</td>
+<td>NotEnoughQuestionsException</td>
+<td>Same case named twice in the stories (409 NOT_ENOUGH_QUESTIONS); one exception per file (B7)</td>
+</tr>
+<tr>
+<td>SessionInvalidException, RateLimitedException</td>
+<td>SessionGuard refusal and RateLimitedException of LLD-EPIC-PLT-01</td>
+<td>Platform classes; nothing new here</td>
+</tr>
+<tr>
+<td>ScoringFailedException</td>
+<td>ActionFailedException of LLD-EPIC-PLT-01</td>
+<td>The transaction helper already raises it; the standard error body hides the detail</td>
+</tr>
+<tr>
+<td>AssessmentSettingsReader (libs/assessment, libs/tenants)</td>
+<td>AssessmentSettingsReader in libs/assessment, reading through <code>TenantSettingsReader</code> of the tenants library</td>
+<td>Rule T4: one reader of tenant values; this class only types the quiz part</td>
+</tr>
+<tr>
+<td>AssessmentIntro, QuizQuestion, QuizReview, ResultPassed, ResultNotPassed (frontend)</td>
+<td>AssessmentIntroPage, QuizQuestionPage, ReviewPage, ResultPassedPage, ResultNotPassedPage</td>
+<td>A whole screen is <code>&lt;Thing&gt;Page</code> (F3), as in the project structure module M005</td>
+</tr>
+<tr>
+<td>AssessmentApiClient (frontend)</td>
+<td><code>assessment.service.ts</code> (<code>assessmentService</code>)</td>
+<td>F8: a service calls the shared api client; a component never imports the HTTP client</td>
+</tr>
+<tr>
+<td>HazardScoringService, AwarenessCheckService (names suggested)</td>
+<td>Same names, libs/assessment</td>
+<td>Names kept; both marked TBD-Future</td>
+</tr>
+<tr>
+<td>AwarenessMessageJob (apps/background-worker)</td>
+<td>AwarenessMessageProcessor</td>
+<td>A runner of jobs is a <code>.processor.ts</code> in <code>processors/</code> (B9, B11)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-classes-cited-from-other-epics">3.4 Classes cited from other epics</h3>
+<p>A class owned by another epic is not designed here. Every owner LLD in this table is written; a stand-in port is a test double only.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner LLD</th>
+<th>Status</th>
+<th>How this epic uses it</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantSettingsReader (tenant quiz settings: questions, pass mark, tries, vehicle types)</td>
+<td>LLD-EPIC-TEN-01 (written; API-SET-03/04 owner)</td>
+<td>Written</td>
+<td>Read by <code>AssessmentSettingsReader.read</code> (slice 7)</td>
+<td><code>InMemoryTenantSettings</code> seeded with 10 questions, 70 percent, no limit</td>
+</tr>
+<tr>
+<td>Question bank reader (published questions and their right options)</td>
+<td>LLD-EPIC-CNT-02 (written; <code>PublishedQuestionReader</code>: count, drawable, byVersions, keysFor in <code>libs/content</code>, ST-CNT02-003-BE-06)</td>
+<td>Written</td>
+<td><code>PublishedQuestionAdapter</code> of slice 5 binds <code>QuestionReaderPort</code> to it (slices 2, 5)</td>
+<td><code>InMemoryQuestionReader</code> in <code>AssessmentPortStandIns</code></td>
+</tr>
+<tr>
+<td>Stage completion (API-PRG-06)</td>
+<td>LLD-EPIC-CUS-03 (written; <code>StageUnlockPolicy.openStages</code>, ST-CUS03-002-BE-02, and <code>StageCompletionService</code>, ST-CUS03-006-BE-04; no class there is named as the binding of <code>StageCompletionReaderPort</code>, conflict listed in the alignment report)</td>
+<td>Written</td>
+<td>Implements <code>StageCompletionReaderPort</code> (slice 5)</td>
+<td><code>AssessmentPortStandIns.stageCompletion</code> answers all stages complete or open, set by the test</td>
+</tr>
+<tr>
+<td>Lesson titles</td>
+<td>LLD-EPIC-CNT-01 (written; <code>LessonVersionStore.titlesFor</code>, ST-CNT01-003-BE-02, over <code>LessonVersionRepository.titlesFor</code>, ST-CNT01-002-BE-05); no class names the binding of <code>LessonTitleReaderPort</code></td>
+<td>Written</td>
+<td>Implements <code>LessonTitleReaderPort</code> (slices 5, 6)</td>
+<td><code>AssessmentPortStandIns.lessonTitles</code></td>
+</tr>
+<tr>
+<td>CertificateIssueService (certificate issue, US-CUS07-001)</td>
+<td>LLD-EPIC-CUS-07 (written; <code>CertificateIssueService.issueIfEligible</code>, ST-CUS07-001-BE-13)</td>
+<td>Written</td>
+<td>Implements <code>CertificateIssuerPort</code> (slice 5)</td>
+<td><code>AssessmentPortStandIns.certificateIssuer</code> (returns no certificate)</td>
+</tr>
+<tr>
+<td>File address and file delivery (API-FIL-02/03)</td>
+<td>LLD-EPIC-CNT-01 (written; <code>FileAddressService</code>, ST-CNT01-005-BE-02, and <code>SignedFileAddressAdapter</code>, ST-CNT01-005-BE-11)</td>
+<td>Written</td>
+<td>Implements <code>FileAddressPort</code> for question pictures (slice 3)</td>
+<td><code>AssessmentPortStandIns.fileAddress</code> returns a fixed local address</td>
+</tr>
+<tr>
+<td>ConsentReaderPort (messages choice, US-CUS01-002)</td>
+<td>LLD-EPIC-CUS-01 (written; <code>ConsentService.isGiven</code>, ST-CUS01-002-BE-06)</td>
+<td>Written</td>
+<td>Read by <code>AwarenessMessageProcessor</code> (slice 15)</td>
+<td>Stand-in that answers no consent</td>
+</tr>
+<tr>
+<td>TextMessagePort (isConfigured, send: the tenant's text channel, FR-052; the story hint says MessageConnectorPort)</td>
+<td>LLD-EPIC-CUS-01 (ST-CUS01-011-BE-02), implemented by <code>ConnectorTextMessage</code> of LLD-EPIC-INT-02 (ST-INT02-006-BE-08); WhatsApp is not available in the MVP (<code>ConnectorRegistry</code>, ST-INT02-001-BE-05)</td>
+<td>Written</td>
+<td>Called by <code>AwarenessMessageProcessor</code> through <code>OutsideCallClient</code></td>
+<td>Stand-in that raises ConnectorNotConfiguredException (ST-CUS01-011-BE-05)</td>
+</tr>
+<tr>
+<td>Customer frame <code>CustomerShell</code> (ST-CUS01-007-FE-15), <code>CustomerHeader</code> (FE-16), <code>LanguageSwitch</code> (FE-17), <code>lib/api-client.ts</code> (FE-12), <code>useText</code> (FE-11), <code>TenantProvider</code> (FE-14): LLD-EPIC-CUS-01 slice 7; the signed-out layout and idle notice: LLD-EPIC-CUS-02 (<code>CustomerLayout</code>, ST-CUS02-008-FE-01); assistant card <code>AssistantCard</code> (ST-CUS04-009-FE-02) and Ask button <code>AskButton</code> (ST-CUS04-008-FE-01): LLD-EPIC-CUS-04</td>
+<td>Written</td>
+<td>Used by the five screens (section 6.0)</td>
+<td>Plain stand-ins in the screen tests</td>
+<td></td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy, IdempotencyInterceptor, TransactionHelper, AuditWriter and others</td>
+<td>LLD-EPIC-PLT-01</td>
+<td>Written</td>
+<td>Section 3.5</td>
+<td>None needed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-platform-security-classes-used-from-lld-epic-plt-01">3.5 Platform security classes used (from LLD-EPIC-PLT-01)</h3>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>How this epic uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RouteGuard</td>
+<td>Global guard; routes carry <code>@RequirePermission('assessment.take')</code></td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>On every method of <code>AssessmentController</code></td>
+</tr>
+<tr>
+<td>SessionGuard</td>
+<td>Refuses a call without a valid session and writes the refusal</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>The three models extend it; every read goes through <code>forTenant</code></td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td><code>requireTenant</code> gives the tenant to the repositories</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td>Called in each migration that adds a tenant-owned table</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>Checks <code>SaveAnswerDto</code> and <code>SubmitAnswersDto</code>: unknown field refused, option only 1, 2, 3 or null</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td>On API-ASM-02, 04 and 05</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td>Rule on API-ASM-02 and on the other routes</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy</td>
+<td><code>assertAllowed(AttemptTransitions.table, from, to)</code> before each status change</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>Wraps start (close old attempt, store new) and submit</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td><code>record</code> in start and submit, in the same transaction</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td>Every transformer calls <code>map(entity, shape)</code> so only named fields leave</td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td>On the result route</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td>Standard failure body for every error; no stack, query or path</td>
+</tr>
+<tr>
+<td>SecureRandom</td>
+<td>The only source of random numbers in the draw</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td>Masks the answer key if it is ever logged</td>
+</tr>
+<tr>
+<td>SensitiveFieldList</td>
+<td>Gets the names <code>correctOption</code> and <code>answerKey</code></td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td>Front-end: question text and option text shown as text</td>
+</tr>
+<tr>
+<td>DownloadPermissionGuard</td>
+<td>On the question picture route of the file services</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>Later phase: the awareness message call</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>Entries for attempts, answers and results</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td>Entries for the six routes</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td>Keeps the six routes on the guarded list</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-platform-class-missing-requests-to-the-owner">3.6 Platform class missing (requests to the owner)</h3>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Why</th>
+<th>Suggested place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FileAddressPort</code> (libs/infrastructure): a time-limited address for a stored file, bound to one customer</td>
+<td>The PLT-01 register has <code>FileStore</code> and <code>HmacSigner</code> but no class that makes or checks a signed address; question pictures (this epic), the certificate PDF (EPIC-CUS-07) and answer videos (EPIC-CUS-04) all need one</td>
+<td>Port in <code>libs/infrastructure/src/ports/file-address.port.ts</code> with methods <code>addressFor(fileRef, customerId, seconds)</code> and <code>verify(address, customerId)</code>; implementation by the files epic (EPIC-CNT-01) on top of <code>HmacSigner</code> and <code>KeyServicePort</code></td>
+</tr>
+<tr>
+<td>Add <code>correctOption</code> and <code>answerKey</code> to <code>SensitiveFieldList</code> (libs/common)</td>
+<td>Criterion AC-SEC-CUS-06-X-04: the answer key never appears in a log line</td>
+<td>One line in the existing constant; no new class</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37-classes-of-this-epic-that-other-epics-use-register">3.7 Classes of this epic that other epics use (register)</h3>
+<p>Names, folders and methods are stable. Columns: class, folder, methods, how another epic uses it, sub-task.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AttemptSummaryService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>summarise</td>
+<td>Other epics read the quiz status of a customer (for example the certificate screen) through summarise.</td>
+<td>ST-CUS06-001-BE-03</td>
+</tr>
+<tr>
+<td>QuizDrawService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>start</td>
+<td>Not called by another epic.</td>
+<td>ST-CUS06-002-BE-02</td>
+</tr>
+<tr>
+<td>AttemptService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>getForCustomer</td>
+<td>Not called by another epic.</td>
+<td>ST-CUS06-003-BE-03</td>
+</tr>
+<tr>
+<td>QuestionPictureLinker</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>addressFor</td>
+<td>None.</td>
+<td>ST-CUS06-003-BE-04</td>
+</tr>
+<tr>
+<td>FileAddressPort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>addressFor, verify</td>
+<td>Time-limited address of a stored file for one customer; used for pictures, the certificate PDF and answer videos.</td>
+<td>ST-CUS06-003-BE-05</td>
+</tr>
+<tr>
+<td>SubmitAttemptService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>submit</td>
+<td>Not called by another epic.</td>
+<td>ST-CUS06-005-BE-03</td>
+</tr>
+<tr>
+<td>ScoringService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>score</td>
+<td>None; the certificate and reports read the stored result, they do not score.</td>
+<td>ST-CUS06-005-BE-04</td>
+</tr>
+<tr>
+<td>QuestionReaderPort</td>
+<td><code>backend/libs/assessment/src/ports/</code></td>
+<td>count, drawable, byVersions, keysFor</td>
+<td>Bound by PublishedQuestionAdapter over PublishedQuestionReader of EPIC-CNT-02; only ScoringService calls keysFor.</td>
+<td>ST-CUS06-005-BE-06</td>
+</tr>
+<tr>
+<td>PublishedQuestionAdapter</td>
+<td><code>backend/libs/assessment/src/adapters/</code></td>
+<td>count, drawable, byVersions, keysFor</td>
+<td>Implements QuestionReaderPort and AwarenessQuestionReaderPort over PublishedQuestionReader of EPIC-CNT-02 (rule B3: the assessment library may import content); only ScoringService calls keysFor.</td>
+<td>ST-CUS06-005-BE-07</td>
+</tr>
+<tr>
+<td>StageCompletionReaderPort</td>
+<td><code>backend/libs/assessment/src/ports/</code></td>
+<td>openStages</td>
+<td>Implemented by the programme epic (API-PRG-06); the certificate epic reads it too.</td>
+<td>ST-CUS06-005-BE-08</td>
+</tr>
+<tr>
+<td>CertificateIssuerPort</td>
+<td><code>backend/libs/assessment/src/ports/</code></td>
+<td>issueIfEligible, currentFor</td>
+<td>Implemented by CertificateIssueService of the certificate epic; called inside the submit transaction.</td>
+<td>ST-CUS06-005-BE-10</td>
+</tr>
+<tr>
+<td>AssessmentSettingsReader</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>read</td>
+<td>Other epics read quiz settings through the tenant settings reader, not this class.</td>
+<td>ST-CUS06-007-BE-13</td>
+</tr>
+<tr>
+<td>HazardScoringService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>scoreTap, scoreClip, total</td>
+<td>Called by the later hazard check route.</td>
+<td>ST-CUS06-008-BE-01</td>
+</tr>
+<tr>
+<td>AwarenessCheckService</td>
+<td><code>backend/libs/assessment/src/services/</code></td>
+<td>dueMoment, questions, record, figures</td>
+<td>The reports epic reads figures per dealer and against control dealers.</td>
+<td>ST-CUS06-009-BE-01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APP[&quot;apps/customer-api&quot;]
+    CTL[&quot;AssessmentController: getSummary, startAttempt, getAttempt, saveAnswer, submitAttempt, getResult&quot;]
+    TRF[&quot;Transformers: AttemptSummaryTransformer, AttemptTransformer, AnswerTransformer, ResultTransformer&quot;]
+    DTO[&quot;DTOs: AttemptParamsDto, SaveAnswerDto, SubmitAnswersDto&quot;]
+  end
+  subgraph WRK[&quot;apps/background-worker (later phase)&quot;]
+    AMP[&quot;AwarenessMessageProcessor&quot;]
+  end
+  subgraph CORE[&quot;libs/core and libs/security (LLD-EPIC-PLT-01)&quot;]
+    PLT[&quot;RouteGuard, SessionGuard, StrictValidationPipe, IdempotencyInterceptor, RateLimitGuard, StatusTransitionPolicy, StandardErrorFilter&quot;]
+  end
+  subgraph ASM[&quot;libs/assessment (domain)&quot;]
+    SVC[&quot;AttemptSummaryService, QuizDrawService, QuestionPicker, AttemptService, SubmitAttemptService, ScoringService, ResultService, LessonRevisitBuilder, QuestionPictureLinker&quot;]
+    POL[&quot;PassMarkPolicy, RetryPolicy, AttemptTransitions, AssessmentSettingsReader&quot;]
+    REP[&quot;QuizAttemptRepository, QuizAnswerRepository, QuizAttemptLessonRepository&quot;]
+    LATER[&quot;HazardScoringService, AwarenessCheckService (TBD-Future)&quot;]
+    PRT[&quot;Ports: QuestionReaderPort, StageCompletionReaderPort, LessonTitleReaderPort, CertificateIssuerPort&quot;]
+  end
+  subgraph OTHER[&quot;other epics (stand-ins until built)&quot;]
+    CNT[&quot;libs/content question bank&quot;]
+    LRN[&quot;libs/learning stages and lessons&quot;]
+    CRT[&quot;libs/certificates CertificateIssueService&quot;]
+    TEN[&quot;libs/tenants TenantSettingsReader&quot;]
+  end
+  subgraph TECH[&quot;technical libs&quot;]
+    DB[&quot;libs/database: BaseModel, TransactionHelper, OutboxWriter&quot;]
+    AUD[&quot;libs/audit: AuditWriter&quot;]
+    INF[&quot;libs/infrastructure: FileAddressPort&quot;]
+  end
+  CTL --&gt; SVC
+  CTL --&gt; TRF
+  CTL --&gt; DTO
+  CTL -.-&gt; PLT
+  AMP --&gt; LATER
+  SVC --&gt; POL
+  SVC --&gt; REP
+  SVC --&gt; PRT
+  POL --&gt; TEN
+  PRT -.-&gt; CNT
+  PRT -.-&gt; LRN
+  PRT -.-&gt; CRT
+  SVC --&gt; DB
+  SVC --&gt; AUD
+  SVC --&gt; INF
+  REP --&gt; DB
+</pre>
+<p>An arrow means "may import"; a dotted arrow means "implemented by another epic behind a port". <code>libs/assessment</code> never imports <code>libs/certificates</code> (certificates is above it in the domain order, B3): the certificate epic implements <code>CertificateIssuerPort</code>, and the app module wires it.</p>
+<h3 id="42-attempt-life-the-one-lifecycle-of-this-epic">4.2 Attempt life (the one lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; InProgress: QuizDrawService.start
+  InProgress --&gt; Closed: a new attempt starts (earlier unsubmitted attempt closed)
+  InProgress --&gt; Submitted: SubmitAttemptService.submit (answers read, row locked)
+  Submitted --&gt; Passed: ScoringService.score at or above the pass mark
+  Submitted --&gt; NotPassed: ScoringService.score below the pass mark
+  Passed --&gt; [*]
+  NotPassed --&gt; [*]
+  Closed --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>Only <code>frontend/src/features/assessment/</code> and its route files are touched: <code>components/</code> (a folder per component with <code>Name.tsx</code>, <code>index.ts</code>, test: <code>AssessmentIntroPage</code>, <code>FactCard</code>, <code>IntroActions</code>, <code>QuizQuestionPage</code>, <code>QuestionPicture</code>, <code>OptionList</code>, <code>QuestionProgress</code>, <code>ReviewPage</code>, <code>ReviewAnswerRow</code>, <code>SubmitConfirmDialog</code>, <code>ResultPassedPage</code>, <code>ResultNotPassedPage</code>, <code>ScoreRing</code>, <code>ResultBreakdown</code>, <code>LessonsToRevisitList</code>), <code>hooks/</code> (<code>useAssessmentSummary</code>, <code>useStartAttempt</code>, <code>useAttempt</code>, <code>useSaveAnswer</code>, <code>useSubmitAttempt</code>, <code>useResult</code>, <code>assessment.keys.ts</code>), <code>services/assessment.service.ts</code>, <code>schemas/answerSchema.ts</code>, <code>store/quiz.store.ts</code>, <code>types/assessment.types.ts</code>. Routes under <code>src/app/(customer)/quiz/</code>. Texts in <code>resources/en/assessment.ts</code> and <code>resources/hi/assessment.ts</code>.</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> (T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code> (LLD-EPIC-PLT-01).</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>quiz_attempt</td>
+<td>libs/assessment</td>
+<td>id, tenant_id, customer_id, status (in_progress, submitted, passed, not_passed, closed), question_count, pass_mark_pct, language, started_at, submitted_at, correct_count, wrong_count, skipped_count, passed</td>
+<td>One in-progress attempt per customer (partial unique index); result columns written once by the scoring step; unsubmitted attempts older than the keeping time are treated as not started</td>
+<td>06-X-02, 06-X-05, 13-02</td>
+</tr>
+<tr>
+<td>quiz_answer</td>
+<td>libs/assessment</td>
+<td>id, tenant_id, attempt_id, question_id, question_version, number, option_chosen (1 to 3 or null), skipped, answered_at</td>
+<td>Unique on attempt and question; rows are created empty at the draw; the right option is not stored here</td>
+<td>12-03, 12-04</td>
+</tr>
+<tr>
+<td>quiz_attempt_lesson</td>
+<td>libs/assessment</td>
+<td>id, tenant_id, attempt_id, lesson_id, question_count</td>
+<td>Written at submit: lessons of the wrong and skipped questions</td>
+<td>15-03</td>
+</tr>
+<tr>
+<td>hazard_attempt, hazard_tap (later phase, TBD-CUS06-07)</td>
+<td>libs/assessment</td>
+<td>hazard_attempt: id, tenant_id, customer_id, clip_scores, total; hazard_tap: attempt_id, clip_id, tapped_at_ms</td>
+<td>Not created in phase 1; listed so that the class has a place</td>
+<td>none</td>
+</tr>
+<tr>
+<td>awareness_answer (later phase, TBD-CUS06-08)</td>
+<td>libs/assessment</td>
+<td>id, tenant_id, customer_id, moment (before, after, thirty_days), question_id, answer</td>
+<td>Not created in phase 1</td>
+<td>06-X-06</td>
+</tr>
+<tr>
+<td>idempotency_record, audit_entry</td>
+<td>libs/core, libs/audit (LLD-EPIC-PLT-01)</td>
+<td>as in the platform LLD</td>
+<td>Reused</td>
+<td>13-01, 13-07</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only, through a port):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>tenant quiz settings (port), quiz_attempt, question bank count (port)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>002</td>
+<td>tenant quiz settings, quiz_attempt, quiz_answer (seen questions), question bank (port)</td>
+<td>quiz_attempt, quiz_answer, idempotency_record, audit_entry</td>
+</tr>
+<tr>
+<td>003</td>
+<td>quiz_attempt, quiz_answer, question bank versions (port), file address (port)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>004</td>
+<td>quiz_attempt, quiz_answer</td>
+<td>quiz_answer, idempotency_record</td>
+</tr>
+<tr>
+<td>005</td>
+<td>quiz_attempt (locked), quiz_answer, answer key (port), stage completion (port)</td>
+<td>quiz_attempt, quiz_attempt_lesson, certificate (through port), idempotency_record, audit_entry</td>
+</tr>
+<tr>
+<td>006</td>
+<td>quiz_attempt, quiz_attempt_lesson, lesson titles (port), certificate id and serial (port)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>007</td>
+<td>tenant quiz settings (port), quiz_attempt</td>
+<td>quiz_attempt (pass mark and question count copied at start)</td>
+</tr>
+<tr>
+<td>008, 009, 015</td>
+<td>later phase tables, consent (port)</td>
+<td>later phase tables, outbox_entry</td>
+</tr>
+<tr>
+<td>010 to 014</td>
+<td>none (the screens use the contracts)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>15 slices, 104 files (sub-tasks), 94 classes. A slice is one story, with its classes; front-end slices are per screen group and list the high-fidelity (HF) screens and states. Sub-task kinds: <strong>BE</strong> back-end code (67), <strong>FE</strong> front-end code (37), <strong>IN</strong> infrastructure, rule and document items (0). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. A repository folder (<code>contract.ts</code>, <code>database.ts</code>, <code>index.ts</code>) has one ID. A file that several stories touch has one ID per story, the first <code>new</code>, the others <code>extend</code>. Each class is planned within 250 lines and each method within 30 lines.</p>
+<h3 id="60-front-end-foundation-used-by-every-screen-slice">6.0 Front-end foundation used by every screen slice</h3>
+<p>Every screen slice below uses these pieces, which belong to other epics and are only cited here: the customer frame (<code>CustomerShell</code>, <code>CustomerHeader</code>, <code>LanguageSwitch</code>: header with tenant logo and programme name, EN / हिं switch, menu button) from LLD-EPIC-CUS-01 slice 7 (ST-CUS01-007-FE-15 to 17), the assistant line and the Ask Mitra button from LLD-EPIC-CUS-04 (<code>AssistantCard</code>, ST-CUS04-009-FE-02; <code>AskButton</code>, ST-CUS04-008-FE-01), the shared api client <code>lib/api-client.ts</code> (ST-CUS01-007-FE-12), <code>useText()</code> (FE-11) and <code>TenantProvider</code> (FE-14) of LLD-EPIC-CUS-01, and <code>OutputEncoder</code> (LLD-EPIC-PLT-01). The ported stylesheet and tokens of the high-fidelity design are those of the foundation list of the customer shell; this epic adds no style file. The marks K-D18 to K-D27 on the HF pages are review tags and are not drawn.</p>
+<h3 id="slice-1-quiz-introduction-status-counts-pass-mark-tries-us-cus06-001">Slice 1: Quiz introduction: status, counts, pass mark, tries (US-CUS06-001)</h3>
+<p>Story: Platform gives the quiz introduction: status, number of questions, pass mark and tries. Type: BE. Size: Medium. Screens: CUS-11. Criteria served: 06-X-01, 06-X-07, 11-01, 11-02 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-001-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assessment/assessment.controller.ts</code></td>
+<td>AssessmentController: getSummary</td>
+<td>11-01, 06-X-01, 06-X-07</td>
+<td>API-ASM-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-001-BE-02</td>
+<td><code>backend/apps/customer-api/src/transformer/assessment/attempt-summary.transformer.ts</code></td>
+<td>AttemptSummaryTransformer: toView</td>
+<td>11-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-001-BE-03</td>
+<td><code>backend/libs/assessment/src/services/attempt-summary.service.ts</code></td>
+<td>AttemptSummaryService: summarise</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-001-BE-04</td>
+<td><code>backend/libs/assessment/src/errors/not-enough-questions.exception.ts</code></td>
+<td>NotEnoughQuestionsException: toBody</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-001-BE-05</td>
+<td><code>backend/apps/customer-api/src/module.ts</code></td>
+<td>CustomerApiModule: imports</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentController.getSummary</td>
+<td>1 Route carries RequirePermission('assessment.take') and the rate rule; RouteGuard and SessionGuard run first (<strong>control</strong>: no valid session, no data). 2 Call AttemptSummaryService.summarise with no argument: customer and tenant come from the session. 3 Return AttemptSummaryTransformer.toView; the platform header set is added by the global interceptor.</td>
+<td>RouteGuard, SessionGuard, RateLimitGuard, AttemptSummaryService.summarise</td>
+</tr>
+<tr>
+<td>AttemptSummaryService.summarise</td>
+<td>1 AssessmentSettingsReader.read. 2 QuestionReaderPort.count of published questions of the allowed vehicle types; when below the number set, throw NotEnoughQuestionsException (409) and log the problem with SecurityEventEmitter. 3 QuizAttemptRepository.latestByCustomer and countUsed. 4 Status: PASSED when any attempt passed, IN_PROGRESS with answered and skipped counts when an unsubmitted attempt exists and is not older than the keeping time, else NOT_STARTED. 5 RetryPolicy.triesLeft.</td>
+<td>AssessmentSettingsReader.read, QuestionReaderPort.count, QuizAttemptRepository.latestByCustomer, RetryPolicy.triesLeft</td>
+</tr>
+<tr>
+<td>AttemptSummaryTransformer.toView</td>
+<td><strong>control</strong> Call ResponseMapper.map with the named shape (status, counts, pass mark, tries left, attempt id, score): no question, picture address or answer key can be added by accident.</td>
+<td>ResponseMapper.map</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-draw-the-questions-and-start-an-attempt-us-cus06-002">Slice 2: Draw the questions and start an attempt (US-CUS06-002)</h3>
+<p>Story: Platform draws the questions and starts an attempt. Type: BE. Size: High. Screens: CUS-11, CUS-12. Criteria served: 11-03, 11-04, 12-01, 15-01, 15-04 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-002-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assessment/assessment.controller.ts</code></td>
+<td>AssessmentController: startAttempt</td>
+<td>11-03, 11-04, 15-04</td>
+<td>API-ASM-02</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-002-BE-02</td>
+<td><code>backend/libs/assessment/src/services/quiz-draw.service.ts</code></td>
+<td>QuizDrawService: start</td>
+<td>11-03, 15-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-002-BE-03</td>
+<td><code>backend/libs/assessment/src/services/question-picker.service.ts</code></td>
+<td>QuestionPicker: pick</td>
+<td>12-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-002-BE-04</td>
+<td><code>backend/apps/customer-api/src/transformer/assessment/attempt.transformer.ts</code></td>
+<td>AttemptTransformer: toStartView, toAttemptView</td>
+<td>12-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-002-BE-05</td>
+<td><code>backend/libs/assessment/src/errors/tries-used.exception.ts</code></td>
+<td>TriesUsedException: toBody</td>
+<td>15-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentController.startAttempt</td>
+<td>1 Route has IdempotencyInterceptor (<strong>control</strong>: same key, one attempt) and RateLimitGuard with the start rule (<strong>control</strong>: faster than the stated rate is refused with the standard error). 2 Call QuizDrawService.start. 3 Return 201 with AttemptTransformer.toStartView.</td>
+<td>IdempotencyInterceptor, RateLimitGuard, QuizDrawService.start</td>
+</tr>
+<tr>
+<td>QuizDrawService.start</td>
+<td>1 AssessmentSettingsReader.read. 2 RetryPolicy.assertTriesLeft with QuizAttemptRepository.countUsed (<strong>control</strong>: limit reached means TriesUsedException 409 and no attempt is created, even when the call is made directly). 3 QuestionReaderPort.drawable for the tenant, vehicle types and the customer's language. 4 QuestionPicker.pick with the questions seen in earlier attempts (QuizAnswerRepository.seenQuestionIds) so unseen ones come first. 5 Inside TransactionHelper.run: QuizAttemptRepository.close of any unsubmitted attempt (StatusTransitionPolicy.assertAllowed with AttemptTransitions.table), QuizAnswerRepository.clearForAttempt, QuizAttemptRepository.insert with pass mark and question count copied from the settings, QuizAnswerRepository.insertDrawn with the question versions, AuditWriter.record. 6 Return the questions.</td>
+<td>AssessmentSettingsReader.read, RetryPolicy.assertTriesLeft, QuestionReaderPort.drawable, QuestionPicker.pick, TransactionHelper.run, StatusTransitionPolicy.assertAllowed, AuditWriter.record</td>
+</tr>
+<tr>
+<td>QuestionPicker.pick</td>
+<td>Shuffle the unseen candidates with SecureRandom, then the seen ones; take the number set; no question twice. When fewer candidates than the number set remain, throw NotEnoughQuestionsException.</td>
+<td>SecureRandom.bytes</td>
+</tr>
+<tr>
+<td>AttemptTransformer.toStartView / toAttemptView</td>
+<td><strong>control</strong> Build each question as text, picture address and options with their position only; the shape has no field for the right option, the reason or a score (ResponseMapper.map).</td>
+<td>ResponseMapper.map</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of starting an attempt:</p>
+<pre class="mermaid">sequenceDiagram
+  participant S as Customer screen CUS-11
+  participant G as Global guards and idempotency
+  participant C as AssessmentController
+  participant Q as QuizDrawService
+  participant R as RetryPolicy
+  participant K as QuestionReaderPort
+  participant T as TransactionHelper
+  participant A as QuizAttemptRepository
+  S-&gt;&gt;G: POST attempts with Idempotency-Key
+  G-&gt;&gt;C: session valid, rate and key ok
+  C-&gt;&gt;Q: start
+  Q-&gt;&gt;R: assertTriesLeft
+  R--&gt;&gt;Q: ok or TriesUsedException 409
+  Q-&gt;&gt;K: drawable
+  K--&gt;&gt;Q: candidates
+  Q-&gt;&gt;T: run
+  T-&gt;&gt;A: close old attempt, insert new, insert drawn answers, audit entry
+  T--&gt;&gt;Q: commit
+  Q--&gt;&gt;C: questions without answer key
+  C--&gt;&gt;S: 201
+</pre>
+<h3 id="slice-3-the-attempt-so-far-for-continuing-and-for-the-review-us-cus06-003">Slice 3: The attempt so far, for continuing and for the review (US-CUS06-003)</h3>
+<p>Story: Platform returns the attempt so far for continuing and for the review. Type: BE. Size: Medium. Screens: CUS-11, CUS-12, CUS-13. Criteria served: 12-02, 12-07, 12-08 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-003-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assessment/assessment.controller.ts</code></td>
+<td>AssessmentController: getAttempt</td>
+<td>12-08</td>
+<td>API-ASM-03</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-003-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assessment/attempt-params.dto.ts</code></td>
+<td>AttemptParamsDto: schema</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-003-BE-03</td>
+<td><code>backend/libs/assessment/src/services/attempt.service.ts</code></td>
+<td>AttemptService: getForCustomer</td>
+<td>12-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-003-BE-04</td>
+<td><code>backend/libs/assessment/src/services/question-picture-linker.service.ts</code></td>
+<td>QuestionPictureLinker: addressFor</td>
+<td>12-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-003-BE-05</td>
+<td><code>backend/libs/infrastructure/src/ports/file-address.port.ts</code></td>
+<td>FileAddressPort: addressFor, verify</td>
+<td>12-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-003-BE-06</td>
+<td><code>backend/libs/assessment/src/errors/attempt-not-found.exception.ts</code></td>
+<td>AttemptNotFoundException: toBody</td>
+<td>12-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentController.getAttempt</td>
+<td>1 SessionGuard refuses a call with no valid session and writes the refusal to the security log (<strong>control</strong>). 2 AttemptParamsDto checks the id form. 3 Call AttemptService.getForCustomer. 4 Return AttemptTransformer.toAttemptView.</td>
+<td>SessionGuard, StrictValidationPipe, AttemptService.getForCustomer, AttemptTransformer.toAttemptView</td>
+</tr>
+<tr>
+<td>AttemptService.getForCustomer</td>
+<td>1 QuizAttemptRepository.findOwned reads through BaseModel.forTenant and the session's customer id (<strong>control</strong>: another customer's id gives AttemptNotFoundException 404, the same answer as an unknown id). 2 QuizAnswerRepository.listForAttempt. 3 QuestionReaderPort.byVersions for text and options of the versions taken at the start. 4 QuestionPictureLinker.addressFor for each question with a picture. 5 Build the list in order with chosen option or skip mark; no right option is read.</td>
+<td>QuizAttemptRepository.findOwned, QuizAnswerRepository.listForAttempt, QuestionReaderPort.byVersions, QuestionPictureLinker.addressFor</td>
+</tr>
+<tr>
+<td>QuestionPictureLinker.addressFor</td>
+<td><strong>control</strong> Ask FileAddressPort.addressFor(fileRef, customerId, seconds) so that the picture is served only to the signed-in customer through a platform address; the file route is guarded by DownloadPermissionGuard.</td>
+<td>FileAddressPort.addressFor, DownloadPermissionGuard.canActivate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-save-or-skip-one-answer-as-soon-as-it-is-given-us-cus06-004">Slice 4: Save or skip one answer as soon as it is given (US-CUS06-004)</h3>
+<p>Story: Platform saves or skips one answer as soon as it is given. Type: BE. Size: Medium. Screens: CUS-12. Criteria served: 12-02, 12-03, 12-04, 12-06, 12-08 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-004-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assessment/assessment.controller.ts</code></td>
+<td>AssessmentController: saveAnswer</td>
+<td>12-08</td>
+<td>API-ASM-04</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-004-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assessment/save-answer.dto.ts</code></td>
+<td>SaveAnswerDto: schema</td>
+<td>12-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-004-BE-03</td>
+<td><code>backend/apps/customer-api/src/transformer/assessment/answer.transformer.ts</code></td>
+<td>AnswerTransformer: toView</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-004-BE-04</td>
+<td><code>backend/libs/assessment/src/services/attempt.service.ts</code></td>
+<td>AttemptService: saveAnswer</td>
+<td>12-02, 12-03, 12-06</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-004-BE-05</td>
+<td><code>backend/libs/assessment/src/errors/attempt-closed.exception.ts</code></td>
+<td>AttemptClosedException: toBody</td>
+<td>12-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-004-BE-06</td>
+<td><code>backend/libs/assessment/src/errors/question-not-in-attempt.exception.ts</code></td>
+<td>QuestionNotInAttemptException: toBody</td>
+<td>12-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentController.saveAnswer</td>
+<td>1 IdempotencyInterceptor and RateLimitGuard on the route; SessionGuard first (<strong>control</strong>: no session, refusal logged). 2 SaveAnswerDto.schema through StrictValidationPipe (<strong>control</strong>: option only '1', '2', '3' or null, wrong type or missing field gives 422 with the field named, nothing saved). 3 AttemptService.saveAnswer. 4 AnswerTransformer.toView.</td>
+<td>SessionGuard, StrictValidationPipe, IdempotencyInterceptor, RateLimitGuard, AttemptService.saveAnswer</td>
+</tr>
+<tr>
+<td>AttemptService.saveAnswer</td>
+<td>1 QuizAttemptRepository.findOwned (another customer's attempt gives 404, <strong>control</strong>). 2 StatusTransitionPolicy.assertAllowed is not used for a move here, but the attempt must be IN_PROGRESS: otherwise AttemptClosedException 409 and the stored answers stay unchanged (<strong>control</strong>). 3 QuizAnswerRepository.upsert; a question that is not a row of this attempt gives QuestionNotInAttemptException 404 (<strong>control</strong>). 4 Return the saved state; no right or wrong message.</td>
+<td>QuizAttemptRepository.findOwned, QuizAnswerRepository.upsert, AttemptTransitions.table</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-score-once-on-the-server-and-issue-the-certificate-on-a-pass-us-cus06-005">Slice 5: Score once on the server and issue the certificate on a pass (US-CUS06-005)</h3>
+<p>Story: Platform scores the attempt once on the server and issues the certificate on a pass. Type: BE. Size: High. Screens: CUS-13. Criteria served: 06-X-04, 06-X-05, 13-01, 13-03, 13-04, 13-05, 13-06, 13-07, 14-04, 15-03 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-005-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assessment/assessment.controller.ts</code></td>
+<td>AssessmentController: submitAttempt</td>
+<td>13-01</td>
+<td>API-ASM-05</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/assessment/submit-answers.dto.ts</code></td>
+<td>SubmitAnswersDto: schema</td>
+<td>13-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-03</td>
+<td><code>backend/libs/assessment/src/services/submit-attempt.service.ts</code></td>
+<td>SubmitAttemptService: submit</td>
+<td>13-03, 13-05, 13-06, 13-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-04</td>
+<td><code>backend/libs/assessment/src/services/scoring.service.ts</code></td>
+<td>ScoringService: score</td>
+<td>14-04, 06-X-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-05</td>
+<td><code>backend/libs/assessment/src/services/lesson-revisit-builder.service.ts</code></td>
+<td>LessonRevisitBuilder: build</td>
+<td>15-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-06</td>
+<td><code>backend/libs/assessment/src/ports/question-reader.port.ts</code></td>
+<td>QuestionReaderPort: count, drawable, byVersions, keysFor</td>
+<td>06-X-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-07</td>
+<td><code>backend/libs/assessment/src/adapters/published-question.adapter.ts</code></td>
+<td>PublishedQuestionAdapter: count, drawable, byVersions, keysFor</td>
+<td>06-X-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-08</td>
+<td><code>backend/libs/assessment/src/ports/stage-completion-reader.port.ts</code></td>
+<td>StageCompletionReaderPort: openStages</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-09</td>
+<td><code>backend/libs/assessment/src/ports/lesson-title-reader.port.ts</code></td>
+<td>LessonTitleReaderPort: titles</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-10</td>
+<td><code>backend/libs/assessment/src/ports/certificate-issuer.port.ts</code></td>
+<td>CertificateIssuerPort: issueIfEligible, currentFor</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-11</td>
+<td><code>backend/libs/assessment/src/ports/assessment-ports.fakes.ts</code></td>
+<td>AssessmentPortStandIns: questionReader, stageCompletion, lessonTitles, certificateIssuer, fileAddress</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-005-BE-12</td>
+<td><code>backend/libs/assessment/src/errors/attempt-submitted.exception.ts</code></td>
+<td>AttemptSubmittedException: toBody</td>
+<td>13-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentController.submitAttempt</td>
+<td>1 IdempotencyInterceptor (<strong>control</strong>: same key returns the stored result, scored once) and RateLimitGuard. 2 SubmitAnswersDto.schema through StrictValidationPipe: a list of questionId and optionId or null; option outside 1 to 3 gives 422 (<strong>control</strong>). 3 Call SubmitAttemptService.submit. 4 Return 200 with ResultTransformer.toView.</td>
+<td>IdempotencyInterceptor, RateLimitGuard, StrictValidationPipe, SubmitAttemptService.submit</td>
+</tr>
+<tr>
+<td>SubmitAttemptService.submit</td>
+<td>1 TransactionHelper.run. 2 QuizAttemptRepository.lockOwned (row lock; <strong>control</strong>: two submits at the same moment without a key give one scoring, another customer's attempt gives 404). 3 Refuse unless the status is IN_PROGRESS: StatusTransitionPolicy.assertAllowed(AttemptTransitions.table, IN_PROGRESS, SUBMITTED) gives 409 for an already submitted attempt with another key (<strong>control</strong>). 4 Compare the body with the stored answers: a question not in the attempt is refused (<strong>control</strong>); the stored answers decide the score. 5 ScoringService.score. 6 PassMarkPolicy.isPassed with the pass mark copied at the start; set PASSED or NOT_PASSED (<strong>control</strong>: only allowed moves). 7 LessonRevisitBuilder.build and QuizAttemptLessonRepository.insertMany. 8 When passed and StageCompletionReaderPort.openStages is empty, call CertificateIssuerPort.issueIfEligible(attempt, trx). 9 AuditWriter.record with who, what, when, result (<strong>control</strong>). 10 Commit; any failure rolls everything back (ActionFailedException, <strong>control</strong>).</td>
+<td>TransactionHelper.run, QuizAttemptRepository.lockOwned, StatusTransitionPolicy.assertAllowed, ScoringService.score, PassMarkPolicy.isPassed, LessonRevisitBuilder.build, StageCompletionReaderPort.openStages, CertificateIssuerPort.issueIfEligible, AuditWriter.record</td>
+</tr>
+<tr>
+<td>ScoringService.score</td>
+<td>1 QuestionReaderPort.keysFor(question versions of the attempt): the only place the right option is read. 2 Count answers equal to the key; skipped and empty count as wrong. 3 Return correct, wrong, skipped, total. The result is written once by QuizAttemptRepository.markSubmitted (update only where status is SUBMITTED, <strong>control</strong>: no other route writes the score).</td>
+<td>QuestionReaderPort.keysFor, QuizAttemptRepository.markSubmitted</td>
+</tr>
+<tr>
+<td>LessonRevisitBuilder.build</td>
+<td><strong>control</strong> Group the wrong and skipped questions by lesson id and count them; keep lesson ids and counts only, never the right answers.</td>
+<td>QuestionReaderPort.byVersions</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of submit (the key flow of this epic):</p>
+<pre class="mermaid">sequenceDiagram
+  participant S as Review screen CUS-13
+  participant C as AssessmentController
+  participant U as SubmitAttemptService
+  participant T as TransactionHelper
+  participant A as QuizAttemptRepository
+  participant SC as ScoringService
+  participant P as StageCompletionReaderPort
+  participant I as CertificateIssuerPort
+  participant AU as AuditWriter
+  S-&gt;&gt;C: POST submit with Idempotency-Key
+  C-&gt;&gt;U: submit
+  U-&gt;&gt;T: run
+  T-&gt;&gt;A: lockOwned
+  A--&gt;&gt;U: attempt IN_PROGRESS
+  U-&gt;&gt;SC: score
+  SC--&gt;&gt;U: counts
+  U-&gt;&gt;A: markSubmitted (passed or not passed)
+  alt passed
+    U-&gt;&gt;P: openStages
+    P--&gt;&gt;U: none open
+    U-&gt;&gt;I: issueIfEligible (same transaction)
+    I--&gt;&gt;U: certificate id and serial
+  end
+  U-&gt;&gt;AU: record
+  T--&gt;&gt;U: commit, or roll back everything
+  U--&gt;&gt;C: result
+  C--&gt;&gt;S: 200 result
+</pre>
+<h3 id="slice-6-the-result-and-the-lessons-to-look-at-again-us-cus06-006">Slice 6: The result and the lessons to look at again (US-CUS06-006)</h3>
+<p>Story: Platform returns the result and the lessons to look at again. Type: BE. Size: Medium. Screens: CUS-14, CUS-15. Criteria served: 06-X-04, 14-01, 14-02, 14-03, 15-02, 15-03 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-006-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/assessment/assessment.controller.ts</code></td>
+<td>AssessmentController: getResult</td>
+<td>14-03</td>
+<td>API-ASM-06</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-006-BE-02</td>
+<td><code>backend/apps/customer-api/src/transformer/assessment/result.transformer.ts</code></td>
+<td>ResultTransformer: toView</td>
+<td>14-02, 15-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-006-BE-03</td>
+<td><code>backend/libs/assessment/src/services/result.service.ts</code></td>
+<td>ResultService: read</td>
+<td>14-01, 15-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-006-BE-04</td>
+<td><code>backend/tests/api/assessment/answer-key-leak.spec.ts</code></td>
+<td>AnswerKeyLeakTest: assertNoKey</td>
+<td>06-X-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentController.getResult</td>
+<td>1 SessionGuard and RateLimitGuard; the route carries NoStoreInterceptor (<strong>control</strong>: result is not stored by browsers or proxies). 2 ResultService.read. 3 ResultTransformer.toView. 4 Any failure goes through StandardErrorFilter (<strong>control</strong>: standard body, no stack, query or path).</td>
+<td>NoStoreInterceptor, StandardErrorFilter, ResultService.read</td>
+</tr>
+<tr>
+<td>ResultService.read</td>
+<td>1 QuizAttemptRepository.findOwned for a submitted attempt (<strong>control</strong>: another customer's attempt gives 404 and nothing is returned). 2 Read counts, pass mark and passed flag from the stored row. 3 QuizAttemptLessonRepository.listForAttempt and LessonTitleReaderPort.titles in the customer's language (lesson id and title only, <strong>control</strong>). 4 Certificate id and serial when issued (read through CertificateIssuerPort.currentFor, see slice 5 stand-in).</td>
+<td>QuizAttemptRepository.findOwned, QuizAttemptLessonRepository.listForAttempt, LessonTitleReaderPort.titles</td>
+</tr>
+<tr>
+<td>AnswerKeyLeakTest.assertNoKey</td>
+<td><strong>control</strong> Run every route of the epic and a forced failure; assert that no body, log line or error holds <code>correctOption</code>, <code>answerKey</code> or the right option of a drawn question.</td>
+<td>LogMasker.mask, SensitiveFieldList</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-foundation-tenant-quiz-settings-tries-rule-status-table-tables-and-ports-us-cus06-007">Slice 7: Foundation: tenant quiz settings, tries rule, status table, tables and ports (US-CUS06-007)</h3>
+<p>Story: Platform applies the tenant's quiz settings, tries rule and question bank to every attempt. Type: BE. Size: Medium. Screens: CUS-11, CUS-12, CUS-15. Criteria served: 06-X-01, 06-X-02, 06-X-03, 06-X-05, 12-03, 12-06, 13-02, 15-01 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-007-BE-01</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_quiz_attempt.ts</code></td>
+<td>CreateQuizAttemptMigration: up, down</td>
+<td>06-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-02</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_quiz_answer.ts</code></td>
+<td>CreateQuizAnswerMigration: up, down</td>
+<td>06-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-03</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_quiz_attempt_lesson.ts</code></td>
+<td>CreateQuizAttemptLessonMigration: up, down</td>
+<td>06-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-04</td>
+<td><code>backend/libs/assessment/src/models/quiz-attempt.model.ts</code></td>
+<td>QuizAttemptModel: (model, extends BaseModel)</td>
+<td>06-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-05</td>
+<td><code>backend/libs/assessment/src/models/quiz-answer.model.ts</code></td>
+<td>QuizAnswerModel: (model, extends BaseModel)</td>
+<td>06-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-06</td>
+<td><code>backend/libs/assessment/src/models/quiz-attempt-lesson.model.ts</code></td>
+<td>QuizAttemptLessonModel: (model, extends BaseModel)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-07</td>
+<td><code>backend/libs/assessment/src/repositories/quiz-attempt/contract.ts</code></td>
+<td>QuizAttemptRepository: latestByCustomer, countUsed, findOwned, lockOwned, insert, close, markSubmitted</td>
+<td>06-X-02, 06-X-05, 13-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-08</td>
+<td><code>backend/libs/assessment/src/repositories/quiz-answer/contract.ts</code></td>
+<td>QuizAnswerRepository: insertDrawn, upsert, listForAttempt, seenQuestionIds, clearForAttempt</td>
+<td>12-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-09</td>
+<td><code>backend/libs/assessment/src/repositories/quiz-attempt-lesson/contract.ts</code></td>
+<td>QuizAttemptLessonRepository: insertMany, listForAttempt</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-10</td>
+<td><code>backend/libs/assessment/src/enums/attempt-status.enum.ts</code></td>
+<td>AttemptStatus: (enum)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-11</td>
+<td><code>backend/libs/assessment/src/policies/attempt-transitions.policy.ts</code></td>
+<td>AttemptTransitions: table</td>
+<td>06-X-03, 12-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-12</td>
+<td><code>backend/libs/assessment/src/interfaces/assessment-settings.interface.ts</code></td>
+<td>AssessmentSettings: (interface)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-13</td>
+<td><code>backend/libs/assessment/src/services/assessment-settings-reader.service.ts</code></td>
+<td>AssessmentSettingsReader: read</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-14</td>
+<td><code>backend/libs/assessment/src/policies/pass-mark.policy.ts</code></td>
+<td>PassMarkPolicy: isPassed, percentOf</td>
+<td>06-X-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-15</td>
+<td><code>backend/libs/assessment/src/policies/retry.policy.ts</code></td>
+<td>RetryPolicy: triesLeft, assertTriesLeft</td>
+<td>15-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-16</td>
+<td><code>backend/config/assessment.ts</code></td>
+<td>AssessmentConfig: defaults</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-17</td>
+<td><code>backend/libs/assessment/src/module.ts</code></td>
+<td>AssessmentModule: providers</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-18</td>
+<td><code>backend/libs/assessment/src/index.ts</code></td>
+<td>AssessmentIndex: exports</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-19</td>
+<td><code>backend/tests/rbac/assessment.rbac.ts</code></td>
+<td>AssessmentRbacEntries: register</td>
+<td>06-X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-007-BE-20</td>
+<td><code>backend/tests/tenancy/assessment.tenancy.ts</code></td>
+<td>AssessmentTenancyEntries: register</td>
+<td>06-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AssessmentSettingsReader.read</td>
+<td>1 TenantSettingsReader.read through the tenant filter (never from the request). 2 Fill any empty value from AssessmentConfig.defaults (10 questions, pass mark 70 percent, no tries limit, no timer) <span class="blue">to confirm</span>. 3 Return the typed AssessmentSettings: question count, pass mark, tries limit, vehicle types, right-answer display switch. A stored result is never changed when a setting changes.</td>
+<td>TenantSettingsReader.read, AssessmentConfig.defaults</td>
+</tr>
+<tr>
+<td>RetryPolicy.assertTriesLeft</td>
+<td>Throw TriesUsedException when a limit is set and the attempts used reach it; no limit means unlimited retakes (K-D21, <span class="blue">a limit is a tenant setting, off for the first tenant</span>).</td>
+<td>none</td>
+</tr>
+<tr>
+<td>QuizAttemptRepository.findOwned / lockOwned</td>
+<td>Every query is built from QuizAttemptModel through BaseModel.forTenant and adds the customer id of the session; lockOwned adds a row lock (select for update).</td>
+<td>BaseModel.forTenant, TenantContext.requireTenant</td>
+</tr>
+<tr>
+<td>AttemptTransitions.table</td>
+<td>Allowed steps: IN_PROGRESS to SUBMITTED, IN_PROGRESS to CLOSED, SUBMITTED to PASSED, SUBMITTED to NOT_PASSED. Nothing else.</td>
+<td>StatusTransitionPolicy.assertAllowed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-hazard-perception-check-later-phase-tbd-future-us-cus06-008">Slice 8: Hazard perception check (later phase, TBD-Future) (US-CUS06-008)</h3>
+<p>Story: Platform scores the hazard perception check by how early the hazard is noticed (later phase). Type: BE. Size: High. Screens: none. Criteria served: none (AC-SEC-CUS-nn).</p>
+<p>No screen is drawn and no operation exists in the contract. The class is designed behind a port and a stand-in clip reader so that the rules are not lost; the tables are not created in phase 1. The hazard pass is not a condition of the certificate in the MVP.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-008-BE-01</td>
+<td><code>backend/libs/assessment/src/services/hazard-scoring.service.ts</code></td>
+<td>HazardScoringService: scoreTap, scoreClip, total</td>
+<td>-</td>
+<td>TBD-CUS06-07</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-008-BE-02</td>
+<td><code>backend/libs/assessment/src/policies/hazard-score.policy.ts</code></td>
+<td>HazardScorePolicy: pointsFor</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-008-BE-03</td>
+<td><code>backend/libs/assessment/src/ports/hazard-clip-reader.port.ts</code></td>
+<td>HazardClipReaderPort: hazardStartMs</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-008-BE-04</td>
+<td><code>backend/libs/assessment/src/errors/tap-invalid.exception.ts</code></td>
+<td>TapInvalidException: toBody</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HazardScoringService.scoreTap</td>
+<td>1 HazardClipReaderPort.hazardStartMs(clipId). 2 HazardScorePolicy.pointsFor(tapMs, hazardStartMs): zero before the hazard start, higher the earlier the tap <span class="blue">Suggested - to confirm: linear from full points at the start to zero at the end of a window</span>. 3 Refuse a negative or non-numeric time (TapInvalidException). Scores are computed and stored by the platform (FR-029.1).</td>
+<td>HazardClipReaderPort.hazardStartMs, HazardScorePolicy.pointsFor</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-awareness-check-five-questions-before-after-and-30-days-after-later-phase-tbd-future-us-cus06-009">Slice 9: Awareness check: five questions before, after and 30 days after (later phase, TBD-Future) (US-CUS06-009)</h3>
+<p>Story: Platform keeps the five awareness questions asked before, after and 30 days after (later phase). Type: BE. Size: Medium. Screens: none. Criteria served: none (AC-SEC-CUS-nn).</p>
+<p>No screen and no operation exist yet. Reports per dealer belong to the reports epic (FR-043).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-009-BE-01</td>
+<td><code>backend/libs/assessment/src/services/awareness-check.service.ts</code></td>
+<td>AwarenessCheckService: dueMoment, questions, record, figures</td>
+<td>-</td>
+<td>TBD-CUS06-08</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-009-BE-02</td>
+<td><code>backend/libs/assessment/src/ports/awareness-question-reader.port.ts</code></td>
+<td>AwarenessQuestionReaderPort: five</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-009-BE-03</td>
+<td><code>backend/libs/assessment/src/errors/awareness-moment-invalid.exception.ts</code></td>
+<td>AwarenessMomentInvalidException: toBody</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AwarenessCheckService.dueMoment / record</td>
+<td>1 Work out the due moment (before the programme, after it, 30 days after) from the customer's dates. 2 AwarenessQuestionReaderPort.five. 3 Store the answers with the moment (AwarenessMomentInvalidException for a moment that is not due). 4 figures: counts per moment for the reports epic. <span class="blue">FR-032 is not in the team's feature list; the customer must accept or remove it</span>.</td>
+<td>AwarenessQuestionReaderPort.five</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-introduction-screen-cus-11-us-cus06-010">Slice 10: Introduction screen (CUS-11) (US-CUS06-010)</h3>
+<p>Story: Customer reads the quiz introduction and starts, continues or restarts the quiz. Type: FE. Size: Medium. Screens: CUS-11. Criteria served: 11-03 (AC-SEC-CUS-nn).</p>
+<p>HF screens and states: CUS-11 main view; Quiz in progress; Quiz already passed (3 states).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header: tenant logo, programme name, EN / हिं switch, menu</td>
+<td>CustomerShell and CustomerHeader (LLD-EPIC-CUS-01, ST-CUS01-007-FE-15, -16)</td>
+<td>cited, not drawn here</td>
+</tr>
+<tr>
+<td>Title and assistant line (Mitra, AI assistant)</td>
+<td>AssistantCard (LLD-EPIC-CUS-04) inside AssessmentIntroPage</td>
+<td>text from useText()</td>
+</tr>
+<tr>
+<td>Four fact cards: 10 questions, three answers, no timer, you can skip, pass mark 7 of 10</td>
+<td>FactCard (one per fact)</td>
+<td>numbers come from the summary, never typed in the component (F19)</td>
+</tr>
+<tr>
+<td>Source line (question bank)</td>
+<td>AssessmentIntroPage</td>
+<td><span class="blue">the HF page says 40 questions, the epic says 431: the number is not shown from the page text</span></td>
+</tr>
+<tr>
+<td>Three button sets: Start the quiz / Continue where I stopped and Start again / Passed: View result</td>
+<td>IntroActions</td>
+<td>chosen by <code>status</code>; Start is hidden when no tries are left</td>
+</tr>
+<tr>
+<td>Ask Mitra button</td>
+<td>AskButton (LLD-EPIC-CUS-04)</td>
+<td>cited</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-010-FE-01</td>
+<td><code>frontend/src/app/(customer)/quiz/page.tsx</code></td>
+<td>QuizIntroRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-02</td>
+<td><code>frontend/src/features/assessment/components/AssessmentIntroPage/AssessmentIntroPage.tsx</code></td>
+<td>AssessmentIntroPage: render</td>
+<td>11-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-03</td>
+<td><code>frontend/src/features/assessment/components/FactCard/FactCard.tsx</code></td>
+<td>FactCard: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-04</td>
+<td><code>frontend/src/features/assessment/components/IntroActions/IntroActions.tsx</code></td>
+<td>IntroActions: render</td>
+<td>11-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-05</td>
+<td><code>frontend/src/features/assessment/hooks/useAssessmentSummary.ts</code></td>
+<td>useAssessmentSummary: query</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-06</td>
+<td><code>frontend/src/features/assessment/hooks/useStartAttempt.ts</code></td>
+<td>useStartAttempt: mutate</td>
+<td>11-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-07</td>
+<td><code>frontend/src/features/assessment/hooks/assessment.keys.ts</code></td>
+<td>assessmentKeys: all, summary, attempt, result</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-08</td>
+<td><code>frontend/src/features/assessment/services/assessment.service.ts</code></td>
+<td>assessmentService: getSummary, startAttempt</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-09</td>
+<td><code>frontend/src/features/assessment/types/assessment.types.ts</code></td>
+<td>AssessmentTypes: (types)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-10</td>
+<td><code>frontend/resources/en/assessment.ts</code></td>
+<td>AssessmentTextEn: (texts)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-11</td>
+<td><code>frontend/resources/hi/assessment.ts</code></td>
+<td>AssessmentTextHi: (texts)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-010-FE-12</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>AddressMap: routes</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>useStartAttempt.mutate</td>
+<td>Create one Idempotency-Key per tap (SecureRandom of the browser), disable the button while the call runs (<strong>control</strong>: a double tap sends the same key), call assessmentService.startAttempt and open the first question.</td>
+<td>assessmentService.startAttempt</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-one-question-at-a-time-cus-12-us-cus06-011">Slice 11: One question at a time (CUS-12) (US-CUS06-011)</h3>
+<p>Story: Customer answers or skips one question at a time. Type: FE. Size: High. Screens: CUS-12. Criteria served: 12-05 (AC-SEC-CUS-nn).</p>
+<p>HF screens and states: CUS-12 main view; Answer chosen; Question skipped; Opened from the review (4 states).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header and assistant line</td>
+<td>CustomerShell, AssistantCard (cited)</td>
+<td>back arrow goes to the previous question</td>
+</tr>
+<tr>
+<td>Progress bar <code>Question 1 of 10</code></td>
+<td>QuestionProgress</td>
+<td>from the attempt, not the device</td>
+</tr>
+<tr>
+<td>Question text</td>
+<td>QuizQuestionPage through OutputEncoder</td>
+<td>markup in a question is shown as text (AC-SEC-CUS-12-05)</td>
+</tr>
+<tr>
+<td>Question picture (sign)</td>
+<td>QuestionPicture</td>
+<td>address from the attempt; <span class="blue">HF pictures are about 100 px wide, larger ones are asked from the tenant</span></td>
+</tr>
+<tr>
+<td>Three options</td>
+<td>OptionList (one radio per option, position 1 to 3)</td>
+<td>chosen option marked; skipped marker stays light until answered</td>
+</tr>
+<tr>
+<td>Clear my answer, Next, Skip this question, Back on the first question</td>
+<td>QuizQuestionPage actions</td>
+<td><span class="blue">Clear my answer and Back are on the HF page or the epic but not both: shown as text buttons, to confirm (TBD-CUS06-11)</span></td>
+</tr>
+<tr>
+<td>Ask Mitra button</td>
+<td>AskButton (cited)</td>
+<td>cited</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-011-FE-01</td>
+<td><code>frontend/src/app/(customer)/quiz/[number]/page.tsx</code></td>
+<td>QuizQuestionRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-02</td>
+<td><code>frontend/src/features/assessment/components/QuizQuestionPage/QuizQuestionPage.tsx</code></td>
+<td>QuizQuestionPage: render</td>
+<td>12-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-03</td>
+<td><code>frontend/src/features/assessment/components/QuestionPicture/QuestionPicture.tsx</code></td>
+<td>QuestionPicture: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-04</td>
+<td><code>frontend/src/features/assessment/components/OptionList/OptionList.tsx</code></td>
+<td>OptionList: render</td>
+<td>12-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-05</td>
+<td><code>frontend/src/features/assessment/components/QuestionProgress/QuestionProgress.tsx</code></td>
+<td>QuestionProgress: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-06</td>
+<td><code>frontend/src/features/assessment/hooks/useAttempt.ts</code></td>
+<td>useAttempt: query</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-07</td>
+<td><code>frontend/src/features/assessment/hooks/useSaveAnswer.ts</code></td>
+<td>useSaveAnswer: mutate</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-08</td>
+<td><code>frontend/src/features/assessment/schemas/answerSchema.ts</code></td>
+<td>answerSchema: parse</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-09</td>
+<td><code>frontend/src/features/assessment/store/quiz.store.ts</code></td>
+<td>QuizStore: setCurrent, setPending</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-011-FE-10</td>
+<td><code>frontend/src/features/assessment/services/assessment.service.ts</code></td>
+<td>assessmentService: getAttempt, saveAnswer</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>useSaveAnswer.mutate</td>
+<td>On Next or Skip call assessmentService.saveAnswer(attemptId, questionId, option or null) with a new Idempotency-Key; validate with answerSchema first; on failure keep the choice on screen and show the save error (offline handling is the offline queue of EPIC-CUS-02).</td>
+<td>answerSchema.parse, assessmentService.saveAnswer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-check-all-answers-and-submit-cus-13-us-cus06-012">Slice 12: Check all answers and submit (CUS-13) (US-CUS06-012)</h3>
+<p>Story: Customer checks all answers and submits. Type: FE. Size: Medium. Screens: CUS-13. Criteria served: 13-01 (AC-SEC-CUS-nn).</p>
+<p>HF screens and states: CUS-13 main view; All answered; Some skipped; Confirm dialog (4 states).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header, assistant line, Ask Mitra</td>
+<td>cited components</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Counts <code>8 Answered</code>, <code>2 Skipped</code> and the rule <code>Skipped questions count as wrong</code></td>
+<td>ReviewPage</td>
+<td>counts from the attempt</td>
+</tr>
+<tr>
+<td>List of questions with the chosen option or <code>Skipped</code></td>
+<td>ReviewAnswerRow</td>
+<td>tap opens question n (state Opened from the review)</td>
+</tr>
+<tr>
+<td>Submit button and confirm dialog (Submit anyway, Go back)</td>
+<td>SubmitConfirmDialog</td>
+<td>shown only when some are skipped; <span class="blue">HF words, not the epic's confirm and cancel</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-012-FE-01</td>
+<td><code>frontend/src/app/(customer)/quiz/review/page.tsx</code></td>
+<td>ReviewRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-012-FE-02</td>
+<td><code>frontend/src/features/assessment/components/ReviewPage/ReviewPage.tsx</code></td>
+<td>ReviewPage: render</td>
+<td>13-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-012-FE-03</td>
+<td><code>frontend/src/features/assessment/components/ReviewAnswerRow/ReviewAnswerRow.tsx</code></td>
+<td>ReviewAnswerRow: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-012-FE-04</td>
+<td><code>frontend/src/features/assessment/components/SubmitConfirmDialog/SubmitConfirmDialog.tsx</code></td>
+<td>SubmitConfirmDialog: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-012-FE-05</td>
+<td><code>frontend/src/features/assessment/hooks/useSubmitAttempt.ts</code></td>
+<td>useSubmitAttempt: mutate</td>
+<td>13-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-012-FE-06</td>
+<td><code>frontend/src/features/assessment/services/assessment.service.ts</code></td>
+<td>assessmentService: submit</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>useSubmitAttempt.mutate</td>
+<td>Keep one Idempotency-Key for the whole submit action and send it again unchanged after a network failure (<strong>control</strong>: the server scores once); the attempt stays IN_PROGRESS after a failure so the customer can submit again; on 409 ATTEMPT_CLOSED open the result.</td>
+<td>assessmentService.submit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-13-passed-result-and-the-way-to-the-certificate-cus-14-us-cus06-013">Slice 13: Passed result and the way to the certificate (CUS-14) (US-CUS06-013)</h3>
+<p>Story: Customer sees a passed result and the way to the certificate. Type: FE. Size: Medium. Screens: CUS-14. Criteria served: 14-04 (AC-SEC-CUS-nn).</p>
+<p>HF screens and states: CUS-14 main view; Opened without a quiz: sample result 80 percent (2 states; the sample is a review aid and is not built).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header and <code>Well done, &lt;first name&gt;! You passed.</code></td>
+<td>ResultPassedPage</td>
+<td>first name from the session profile</td>
+</tr>
+<tr>
+<td>Ring <code>80%</code>, <code>You passed</code>, <code>8 out of 10 correct</code>, pass mark line</td>
+<td>ScoreRing, ResultBreakdown</td>
+<td>percent worked out from the stored counts; never from the device (AC-SEC-CUS-14-04)</td>
+</tr>
+<tr>
+<td>Correct, Wrong, Skipped (counted as wrong)</td>
+<td>ResultBreakdown</td>
+<td>own number for skipped</td>
+</tr>
+<tr>
+<td>Lessons to revisit (Helmet tips, Hazard scenarios)</td>
+<td>LessonsToRevisitList</td>
+<td>shown on the passed result too, as the HF page does <span class="blue">(to confirm)</span></td>
+</tr>
+<tr>
+<td>Buttons: Get my certificate, Back to home</td>
+<td>ResultPassedPage</td>
+<td>Get my certificate opens the certificate screen of EPIC-CUS-07</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-013-FE-01</td>
+<td><code>frontend/src/app/(customer)/quiz/result/page.tsx</code></td>
+<td>ResultRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-013-FE-02</td>
+<td><code>frontend/src/features/assessment/components/ResultPassedPage/ResultPassedPage.tsx</code></td>
+<td>ResultPassedPage: render</td>
+<td>14-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-013-FE-03</td>
+<td><code>frontend/src/features/assessment/components/ScoreRing/ScoreRing.tsx</code></td>
+<td>ScoreRing: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-013-FE-04</td>
+<td><code>frontend/src/features/assessment/components/ResultBreakdown/ResultBreakdown.tsx</code></td>
+<td>ResultBreakdown: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-013-FE-05</td>
+<td><code>frontend/src/features/assessment/components/LessonsToRevisitList/LessonsToRevisitList.tsx</code></td>
+<td>LessonsToRevisitList: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-013-FE-06</td>
+<td><code>frontend/src/features/assessment/hooks/useResult.ts</code></td>
+<td>useResult: query</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-013-FE-07</td>
+<td><code>frontend/src/features/assessment/services/assessment.service.ts</code></td>
+<td>assessmentService: getResult</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-14-not-passed-result-lessons-to-look-at-again-try-again-cus-15-us-cus06-014">Slice 14: Not-passed result, lessons to look at again, try again (CUS-15) (US-CUS06-014)</h3>
+<p>Story: Customer sees a not-passed result, the lessons to look at again and tries again. Type: FE. Size: Medium. Screens: CUS-15. Criteria served: 15-01 (AC-SEC-CUS-nn).</p>
+<p>HF screens and states: CUS-15 main view; Opened without a quiz: sample result 50 percent; Retry limit reached (3 states).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Score <code>60%</code>, <code>Not passed yet</code>, <code>6 out of 10 correct</code></td>
+<td>ScoreRing, ResultBreakdown (shared with slice 13)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Assistant line <code>Not there yet ... but you are close</code></td>
+<td>AssistantCard (cited)</td>
+<td>kind wording, never a licence or a riding test (FR-029.3)</td>
+</tr>
+<tr>
+<td>Lessons to look at again with counts</td>
+<td>LessonsToRevisitList (shared)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Note <code>no limit and no waiting time</code></td>
+<td>ResultNotPassedPage</td>
+<td>shown only while no limit is set</td>
+</tr>
+<tr>
+<td>Try the quiz again</td>
+<td>ResultNotPassedPage</td>
+<td>calls useStartAttempt; hidden or off in the Retry limit reached state; <span class="blue">HF still lists it, this LLD switches it off</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-014-FE-01</td>
+<td><code>frontend/src/features/assessment/components/ResultNotPassedPage/ResultNotPassedPage.tsx</code></td>
+<td>ResultNotPassedPage: render</td>
+<td>15-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-014-FE-02</td>
+<td><code>frontend/src/app/(customer)/quiz/result/page.tsx</code></td>
+<td>ResultRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-15-30-day-awareness-message-only-with-consent-later-phase-tbd-future-us-cus06-015">Slice 15: 30-day awareness message, only with consent (later phase, TBD-Future) (US-CUS06-015)</h3>
+<p>Story: Platform sends the 30-day awareness check by message, only with consent (later phase). Type: INT. Size: Low. Screens: none. Criteria served: 06-X-06 (AC-SEC-CUS-nn).</p>
+<p>Later phase: no screen and no operation exist yet. The channel and sender are not agreed; the tenant's own connector is used (FR-052).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS06-015-BE-01</td>
+<td><code>backend/apps/background-worker/src/processors/awareness-message.processor.ts</code></td>
+<td>AwarenessMessageProcessor: handle</td>
+<td>06-X-06</td>
+<td>TBD-CUS06-14</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS06-015-BE-02</td>
+<td><code>backend/apps/background-worker/src/messages/awareness-message.message.ts</code></td>
+<td>AwarenessMessage: (message shape)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AwarenessMessageProcessor.handle</td>
+<td>1 AwarenessCheckService.dueMoment lists customers whose 30-day check is due. 2 ConsentReaderPort: skip those without a messages choice (<strong>control</strong>: only after consent). 3 Write one message job per customer through OutboxWriter.add with a link and no score or personal data. 4 OutboxDispatcher sends through TextMessagePort with OutsideCallClient (time limit, back-off, breaker). 5 After the stated number of failures the job goes to the dead-letter state and a security-event line is emitted.</td>
+<td>AwarenessCheckService.dueMoment, OutboxWriter.add, OutsideCallClient.call, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-ASM-01 Quiz introduction</td>
+<td>US-CUS06-001</td>
+<td>Controller method <code>getSummary</code>, service <code>AttemptSummaryService</code></td>
+</tr>
+<tr>
+<td>API-ASM-02 Start or retake</td>
+<td>US-CUS06-002</td>
+<td><code>startAttempt</code>, <code>QuizDrawService</code></td>
+</tr>
+<tr>
+<td>API-ASM-03 Attempt so far</td>
+<td>US-CUS06-003</td>
+<td><code>getAttempt</code>, <code>AttemptService.getForCustomer</code></td>
+</tr>
+<tr>
+<td>API-ASM-04 Save or skip an answer</td>
+<td>US-CUS06-004</td>
+<td><code>saveAnswer</code>, <code>AttemptService.saveAnswer</code></td>
+</tr>
+<tr>
+<td>API-ASM-05 Submit and score</td>
+<td>US-CUS06-005</td>
+<td><code>submitAttempt</code>, <code>SubmitAttemptService</code></td>
+</tr>
+<tr>
+<td>API-ASM-06 Result</td>
+<td>US-CUS06-006</td>
+<td><code>getResult</code>, <code>ResultService</code></td>
+</tr>
+<tr>
+<td>API-AUTH-03 sign-in session, API-AUTH-10 language</td>
+<td>US-CUS01-005, US-CUS01-006</td>
+<td>Session and language come from the session; nothing is redefined</td>
+</tr>
+<tr>
+<td>API-PRG-06 stage completion</td>
+<td>US-CUS03-006</td>
+<td>Read through <code>StageCompletionReaderPort</code></td>
+</tr>
+<tr>
+<td>Certificate issue</td>
+<td>US-CUS07-001</td>
+<td>Called through <code>CertificateIssuerPort</code> inside the submit transaction</td>
+</tr>
+<tr>
+<td>Hazard check and awareness check operations</td>
+<td>none yet (TBD-CUS06-07, TBD-CUS06-08)</td>
+<td>Classes designed behind ports; no controller</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 34 security criteria of the epic's stories are here. A code that does not apply shows N/A with its reason. Every row says <code>Reuse &lt;platform class&gt; (LLD-EPIC-PLT-01)</code> or <code>New</code>; the Class.method and sub-task are those of this epic's own slice that calls or configures the platform class.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Any assessment route - when it is called without the permission of the Customer role : it is refused with the standard error and a security-log entry is written; no route is open unless on the written list.</td>
+<td>US-CUS06-007</td>
+<td>AssessmentController.getSummary</td>
+<td>ST-CUS06-001-BE-01</td>
+<td>AC-SEC-CUS-06-X-01</td>
+<td>Reuse RouteGuard and RequirePermission (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Every read and write of attempts and answers - when it runs : it is limited to the signed-in customer's own tenant and own records.</td>
+<td>US-CUS06-007</td>
+<td>QuizAttemptRepository.findOwned</td>
+<td>ST-CUS06-007-BE-07</td>
+<td>AC-SEC-CUS-06-X-02</td>
+<td>Reuse BaseModel and TenantContext (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A request for the summary without a valid session - when API-ASM-01 is called : it is refused with the standard error and no quiz data is returned.</td>
+<td>US-CUS06-001</td>
+<td>AssessmentController.getSummary</td>
+<td>ST-CUS06-001-BE-01</td>
+<td>AC-SEC-CUS-11-01</td>
+<td>Reuse SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The introduction data - when it is returned : it holds counts, pass mark and attempt status only, never a question or an answer key.</td>
+<td>US-CUS06-001</td>
+<td>AttemptSummaryTransformer.toView</td>
+<td>ST-CUS06-001-BE-02</td>
+<td>AC-SEC-CUS-11-02</td>
+<td>Reuse ResponseMapper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An attempt - when the questions are returned (API-ASM-02, API-ASM-03) : the response holds the question text, picture and options only, never the correct answer, the reason or a score, before submit.</td>
+<td>US-CUS06-002</td>
+<td>AttemptTransformer.toAttemptView</td>
+<td>ST-CUS06-002-BE-04</td>
+<td>AC-SEC-CUS-12-01</td>
+<td>Reuse ResponseMapper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An attempt of customer A - when customer B calls API-ASM-03 or API-ASM-04 with that attemptId : the call is refused and nothing is returned or saved.</td>
+<td>US-CUS06-003</td>
+<td>AttemptService.getForCustomer</td>
+<td>ST-CUS06-003-BE-03</td>
+<td>AC-SEC-CUS-12-02</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A signed-in customer - when they save an answer for a questionId that is not part of the attempt : it is refused and nothing is saved.</td>
+<td>US-CUS06-004</td>
+<td>AttemptService.saveAnswer</td>
+<td>ST-CUS06-004-BE-04</td>
+<td>AC-SEC-CUS-12-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The picture of a question - when it is requested : it is served only to a signed-in customer through an address of the platform, not through an open address.</td>
+<td>US-CUS06-003</td>
+<td>QuestionPictureLinker.addressFor</td>
+<td>ST-CUS06-003-BE-04</td>
+<td>AC-SEC-CUS-12-07</td>
+<td>Reuse DownloadPermissionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A submit for an attempt of another customer - when it is sent : it is refused and the attempt is not changed.</td>
+<td>US-CUS06-005</td>
+<td>SubmitAttemptService.submit</td>
+<td>ST-CUS06-005-BE-03</td>
+<td>AC-SEC-CUS-13-05</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A result - when API-ASM-06 is called by a customer other than the owner of the attempt : it is refused and nothing is returned.</td>
+<td>US-CUS06-006</td>
+<td>ResultService.read</td>
+<td>ST-CUS06-006-BE-03</td>
+<td>AC-SEC-CUS-14-01</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The result response - when it is read : it holds counts, pass mark, passed flag and lessons to revisit only, never the answer key.</td>
+<td>US-CUS06-006</td>
+<td>ResultTransformer.toView</td>
+<td>ST-CUS06-006-BE-02</td>
+<td>AC-SEC-CUS-14-02</td>
+<td>Reuse ResponseMapper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A result of another customer's attempt - when it is requested : it is refused and nothing is returned.</td>
+<td>US-CUS06-006</td>
+<td>ResultService.read</td>
+<td>ST-CUS06-006-BE-03</td>
+<td>AC-SEC-CUS-15-02</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>The lessons to look at again - when they are returned : only lesson ids and titles are given, never the right answers of the questions.</td>
+<td>US-CUS06-006</td>
+<td>LessonRevisitBuilder.build</td>
+<td>ST-CUS06-005-BE-05</td>
+<td>AC-SEC-CUS-15-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The stored answer key of the questions - when any customer-facing response, log line or error is produced : it never contains the correct option.</td>
+<td>US-CUS06-006</td>
+<td>AnswerKeyLeakTest.assertNoKey</td>
+<td>ST-CUS06-006-BE-04</td>
+<td>AC-SEC-CUS-06-X-04</td>
+<td>Reuse LogMasker (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The later awareness message - when it is sent : it is sent only after consent and carries no score or personal data in the message text.</td>
+<td>US-CUS06-015</td>
+<td>AwarenessMessageProcessor.handle</td>
+<td>ST-CUS06-015-BE-01</td>
+<td>AC-SEC-CUS-06-X-06</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>A result - when it is returned : it tells browsers and proxies not to store it.</td>
+<td>US-CUS06-006</td>
+<td>AssessmentController.getResult</td>
+<td>ST-CUS06-006-BE-01</td>
+<td>AC-SEC-CUS-14-03</td>
+<td>Reuse NoStoreInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>An answer with a wrong type, an option number outside 1 to 3 or a missing field - when it is sent to API-ASM-04 : the server refuses it with the standard error naming the field.</td>
+<td>US-CUS06-004</td>
+<td>SaveAnswerDto.schema</td>
+<td>ST-CUS06-004-BE-02</td>
+<td>AC-SEC-CUS-12-04</td>
+<td>Reuse StrictValidationPipe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A question text that carries markup or script - when it is shown : it is shown as plain text and does not run.</td>
+<td>US-CUS06-011</td>
+<td>QuizQuestionPage.render</td>
+<td>ST-CUS06-011-FE-02</td>
+<td>AC-SEC-CUS-12-05</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A submit that lists a questionId not in the attempt, or an option outside 1 to 3 - when it is sent : it is refused and nothing is scored.</td>
+<td>US-CUS06-005</td>
+<td>SubmitAnswersDto.schema</td>
+<td>ST-CUS06-005-BE-02</td>
+<td>AC-SEC-CUS-13-04</td>
+<td>Reuse StrictValidationPipe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An attempt - when the status is changed : only the moves In progress to Submitted, and Submitted to Passed or Not passed, are accepted.</td>
+<td>US-CUS06-005</td>
+<td>AttemptTransitions.table</td>
+<td>ST-CUS06-007-BE-11</td>
+<td>AC-SEC-CUS-06-X-03</td>
+<td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The stored score and result - when a request tries to change them after submit : no route allows it; only the platform's scoring writes them.</td>
+<td>US-CUS06-005</td>
+<td>QuizAttemptRepository.markSubmitted</td>
+<td>ST-CUS06-007-BE-07</td>
+<td>AC-SEC-CUS-06-X-05</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A customer who taps Start the quiz twice quickly - when both calls arrive with the same Idempotency-Key : only one attempt is created.</td>
+<td>US-CUS06-002</td>
+<td>AssessmentController.startAttempt</td>
+<td>ST-CUS06-002-BE-01</td>
+<td>AC-SEC-CUS-11-03</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>More start calls than the stated rate - when the limit is passed : they are refused with the standard error.</td>
+<td>US-CUS06-002</td>
+<td>AssessmentController.startAttempt</td>
+<td>ST-CUS06-002-BE-01</td>
+<td>AC-SEC-CUS-11-04</td>
+<td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An attempt that is already submitted - when an answer is saved to it : the call is refused and the stored answers are unchanged.</td>
+<td>US-CUS06-004</td>
+<td>AttemptTransitions.table</td>
+<td>ST-CUS06-007-BE-11</td>
+<td>AC-SEC-CUS-12-06</td>
+<td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A submit sent twice (double tap or replay) with the same Idempotency-Key - when the second arrives : the attempt is scored once and the second call returns the stored result.</td>
+<td>US-CUS06-005</td>
+<td>AssessmentController.submitAttempt</td>
+<td>ST-CUS06-005-BE-01</td>
+<td>AC-SEC-CUS-13-01</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A submit sent twice at the same moment without a key - when both arrive : the attempt row is locked and only one scoring is stored.</td>
+<td>US-CUS06-005</td>
+<td>QuizAttemptRepository.lockOwned</td>
+<td>ST-CUS06-007-BE-07</td>
+<td>AC-SEC-CUS-13-02</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An attempt already Submitted - when a submit with another Idempotency-Key arrives : it is refused with the conflict error and the stored result is unchanged.</td>
+<td>US-CUS06-005</td>
+<td>SubmitAttemptService.submit</td>
+<td>ST-CUS06-005-BE-03</td>
+<td>AC-SEC-CUS-13-03</td>
+<td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A submit - when it is scored : the scoring, the stored result and the audit record are written in one transaction; if a step fails, none is kept.</td>
+<td>US-CUS06-005</td>
+<td>SubmitAttemptService.submit</td>
+<td>ST-CUS06-005-BE-03</td>
+<td>AC-SEC-CUS-13-06</td>
+<td>Reuse TransactionHelper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The score shown on screen - when the device or the request is changed by the customer : the stored result and the certificate do not change, because the score was worked out on the server.</td>
+<td>US-CUS06-005</td>
+<td>ScoringService.score</td>
+<td>ST-CUS06-005-BE-04</td>
+<td>AC-SEC-CUS-14-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The tenant has set a limit of tries and it is reached - when the customer calls API-ASM-02 directly : it is refused with the conflict error and no attempt is created.</td>
+<td>US-CUS06-002</td>
+<td>QuizDrawService.start</td>
+<td>ST-CUS06-002-BE-02</td>
+<td>AC-SEC-CUS-15-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Repeated retry calls in a short time beyond the stated rate - when the limit is passed : they are refused with the standard error.</td>
+<td>US-CUS06-002</td>
+<td>AssessmentController.startAttempt</td>
+<td>ST-CUS06-002-BE-01</td>
+<td>AC-SEC-CUS-15-04</td>
+<td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Any failure in an assessment call - when the server answers : the body is the standard failure body without stack, query, path or library names.</td>
+<td>US-CUS06-006</td>
+<td>AssessmentController.getResult</td>
+<td>ST-CUS06-006-BE-01</td>
+<td>AC-SEC-CUS-06-X-07</td>
+<td>Reuse StandardErrorFilter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no new library is added by this epic; the dependency checks run in the build for the whole project (LLD-EPIC-PLT-01) and no criterion of the stories names one</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>An answer request without a valid session - when it is sent : it is refused and the refusal is written to the security log.</td>
+<td>US-CUS06-003</td>
+<td>AssessmentController.getAttempt</td>
+<td>ST-CUS06-003-BE-01</td>
+<td>AC-SEC-CUS-12-08</td>
+<td>Reuse SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Integrity of files, updates and data in transit</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no file upload and no signed update in this epic; question pictures are delivered by the file services of the files epic</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A submit - when it is stored : an audit entry with who, what, when and result is written.</td>
+<td>US-CUS06-005</td>
+<td>SubmitAttemptService.submit</td>
+<td>ST-CUS06-005-BE-03</td>
+<td>AC-SEC-CUS-13-07</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses made on a user's behalf</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no call to another address on a customer's behalf in phase 1; the later awareness message uses OutsideCallClient (LLD-EPIC-PLT-01) and no criterion of the stories names it</td>
+</tr>
+</tbody>
+</table>
+<p>The classes of the rows above that read Reuse are those of the platform register (section 3.5). Rows that say New are listed in section 3.7 or in the slice that adds them.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tenant quiz settings (number, pass mark, tries, vehicle types)</td>
+<td>TBD-Future (settings screens phase 2, TBD-CUS06-02); the reader is written: <code>TenantSettingsReader</code>, LLD-EPIC-TEN-01 (ST-TEN01-001-BE-07)</td>
+<td>Slice 7</td>
+<td><code>TenantSettingsReader</code></td>
+<td><code>InMemoryTenantSettings</code></td>
+</tr>
+<tr>
+<td>Published questions and their right options</td>
+<td>Written: LLD-EPIC-CNT-02 (<code>PublishedQuestionReader</code>, ST-CNT02-003-BE-06)</td>
+<td>Slices 1, 2, 3, 5</td>
+<td><code>QuestionReaderPort</code></td>
+<td><code>AssessmentPortStandIns.questionReader</code></td>
+</tr>
+<tr>
+<td>Stage completion (API-PRG-06)</td>
+<td>Written: LLD-EPIC-CUS-03 (<code>StageUnlockPolicy.openStages</code>, ST-CUS03-002-BE-02); binding class not named</td>
+<td>Slice 5</td>
+<td><code>StageCompletionReaderPort</code></td>
+<td><code>AssessmentPortStandIns.stageCompletion</code></td>
+</tr>
+<tr>
+<td>Lesson titles</td>
+<td>Written: LLD-EPIC-CNT-01 (<code>LessonVersionStore.titlesFor</code>, ST-CNT01-003-BE-02); binding class not named</td>
+<td>Slices 5, 6</td>
+<td><code>LessonTitleReaderPort</code></td>
+<td><code>AssessmentPortStandIns.lessonTitles</code></td>
+</tr>
+<tr>
+<td>Certificate issue (US-CUS07-001)</td>
+<td>Written: LLD-EPIC-CUS-07 (<code>CertificateIssueService</code>, ST-CUS07-001-BE-13)</td>
+<td>Slice 5</td>
+<td><code>CertificateIssuerPort</code></td>
+<td><code>AssessmentPortStandIns.certificateIssuer</code></td>
+</tr>
+<tr>
+<td>Question picture address (API-FIL-02/03)</td>
+<td>Written: LLD-EPIC-CNT-01 (<code>SignedFileAddressAdapter</code>, ST-CNT01-005-BE-11); <span class="blue">TBD-CUS06-03 picture operation</span></td>
+<td>Slice 3</td>
+<td><code>FileAddressPort</code></td>
+<td><code>AssessmentPortStandIns.fileAddress</code></td>
+</tr>
+<tr>
+<td>Session and language (API-AUTH-03, 10)</td>
+<td>Confirmed (CUS-01)</td>
+<td>All routes</td>
+<td><code>SessionGuard</code>, session claims</td>
+<td>Test session</td>
+</tr>
+<tr>
+<td>Consent and message connector</td>
+<td>Written: LLD-EPIC-CUS-01 (<code>ConsentService.isGiven</code>, ST-CUS01-002-BE-06; <code>TextMessagePort</code>, ST-CUS01-011-BE-02) and LLD-EPIC-INT-02 (<code>ConnectorTextMessage</code>, ST-INT02-006-BE-08)</td>
+<td>Slice 15</td>
+<td>ports</td>
+<td>Stand-ins that refuse</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>EPIC-CUS-07 (certificate) reads the stored result through <code>AttemptSummaryService.summarise</code> and receives the submit call through <code>CertificateIssuerPort</code>. EPIC-CUS-03 and the reports epic read results and awareness figures. EPIC-CUS-02 shows scores in the progress view (API-PRG-02) from the stored result. The question bank epic (CNT-02) implements <code>QuestionReaderPort</code>.</p>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The question bank port is not ready when the quiz is built</td>
+<td>Draw and score cannot be run against real questions</td>
+<td>Stand-in with seeded questions; contract test of the port written once for both sides</td>
+</tr>
+<tr>
+<td>Certificate issue fails inside the submit transaction</td>
+<td>A pass would not be stored</td>
+<td>By design the whole submit is rolled back and the customer submits again (AC-SEC-CUS-13-06); <span class="blue">to confirm with the tenant</span></td>
+</tr>
+<tr>
+<td>A customer double-taps Submit while offline</td>
+<td>Duplicate calls</td>
+<td>One Idempotency-Key per action and the row lock; the server scores once</td>
+</tr>
+<tr>
+<td>The HF page text and the epic text differ (question count, buttons)</td>
+<td>Rework at review</td>
+<td>Texts come from <code>resources/</code>; the open points of section 11 list each difference</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tables, models, repositories, settings reader, policies, status table, ports and stand-ins</td>
+<td>7</td>
+<td>LLD-EPIC-PLT-01 classes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Introduction and draw (back end)</td>
+<td>1, 2</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Attempt so far and save an answer</td>
+<td>3, 4</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Scoring, submit and result</td>
+<td>5, 6</td>
+<td>steps 2 and 3; CertificateIssuerPort stand-in</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Screens CUS-11 to CUS-15</td>
+<td>10, 11, 12, 13, 14</td>
+<td>steps 2 to 4 (screens can start on the contract and a mock server)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Later phase: hazard check, awareness check, 30-day message</td>
+<td>8, 9, 15</td>
+<td>step 1; no deadline</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 15 stories, 152 acceptance criteria of which 41 are security rows (34 distinct AC-SEC criteria). The security tests (S) come one per criterion from the table of section 7a. 92 files carry logic and get a unit test file.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> / <code>*.test.tsx</code> beside the class</td>
+<td>92 files</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>51 (one per non-security criterion of the back-end and integration stories)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against <code>docs/openapi</code></td>
+<td>6 (one per operation owned: request, response shape, error codes)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code></td>
+<td>34 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>frontend/tests/e2e</code></td>
+<td>5 journeys: pass first time, fail then retry, skip and review, tries limit reached, two-tap submit</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>frontend/tests/ux</code></td>
+<td>16 (one per HF screen and state of the stories)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>WF-W8 (quiz and certificate) and IT-ASM-CRT (submit issues the certificate)</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the criteria of section 7a; N: one per refusal row of the steps tables; F: the rate limits named in the stories</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Tries limit and waiting time between tries (K-D21)</td>
+<td>Unlimited retakes by default; a limit is a tenant setting, off for the first tenant until it answers</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>Pass mark and number of questions</td>
+<td>10 questions, 7 of 10 (70 percent) as tenant settings, from <code>AssessmentConfig.defaults</code> until the settings exist</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Keeping time of an unsubmitted attempt (P-9 of the stories)</td>
+<td>7 days; older attempts count as not started</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Option id as the position 1, 2, 3 (contract types it as a string)</td>
+<td>Accept: the position is the id; shuffling shows other positions but the stored right position is the one scored</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Submit body carries answers although each is saved on tap</td>
+<td>The server scores the stored answers and refuses a body naming a question or option not in the attempt</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Certificate issue failing rolls the submit back</td>
+<td>Accept; the customer submits again with the same key</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Where the ports are implemented (question bank, stage completion, lesson titles)</td>
+<td>By the owner epics as listed in section 3.4; a contract test written once</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Address of the quiz pages (<code>/quiz</code> group) and the place of the Hindi and English texts (<code>frontend/resources</code> or <code>src/resources</code>)</td>
+<td>Use <code>ROUTES</code> in <code>addressMap.ts</code> and <code>frontend/resources/&lt;language&gt;/assessment.ts</code>; the owner of the shell confirms</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Hazard check and awareness check have no contract and no screen</td>
+<td>Keep the classes behind ports; do not build the tables until the customer accepts FR-028 and FR-032</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>Question count text (40 on the HF page, 431 in the bank)</td>
+<td>Show the number set by the tenant, not a number typed in the page</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>27 Dec 2026</td>
+<td>First draft (pass 1)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

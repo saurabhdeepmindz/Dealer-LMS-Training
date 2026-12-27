@@ -1,0 +1,8577 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Suraksha Mitra merged contract for test data (generated, do not edit)",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/api/customer/v1/auth/register": {
+   "post": {
+    "operationId": "registerCustomer",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Register with name, mobile number and consent",
+    "description": "In plain words: the customer gives a name and mobile number and chooses what they agree to; nothing is stored as a customer until the code is checked. Records the consent choices. Public: no account exists yet; the signed dealer token fixes the tenant. Rate limited.",
+    "x-contract-id": "API-AUTH-01",
+    "x-frd": [
+     "FR-011",
+     "FR-015"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-02",
+     "WF-03"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegisterRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Registration started.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data"
+         ],
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "registrationId": {
+             "type": "string"
+            },
+            "alreadyRegistered": {
+             "type": "boolean"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/code/request": {
+   "post": {
+    "operationId": "requestCode",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Send the one-time code",
+    "description": "In plain words: sends a six-digit code by text message. Limits: {blue}5 requests an hour for a number, 30 seconds between requests (suggested){/blue}. Public: the customer has no session yet; rate limited and neutral answers.",
+    "x-contract-id": "API-AUTH-02",
+    "x-frd": [
+     "FR-011"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-04"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Code sent.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CodeRequested"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/code/verify": {
+   "post": {
+    "operationId": "verifyCode",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Check the code and start the session",
+    "description": "In plain words: checks the code (single use, {blue}valid 5 minutes, 5 tries (suggested){/blue}), creates the customer on first sign-in, sets the access and refresh cookies and starts the session. Public: this call creates the session.",
+    "x-contract-id": "API-AUTH-03",
+    "x-frd": [
+     "FR-011",
+     "FR-012",
+     "FR-013"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-04"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeVerify"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Signed in; cookies set.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/token/refresh": {
+   "post": {
+    "operationId": "refreshToken",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Renew the access token",
+    "description": "In plain words: swaps the one-time refresh value for a new pair; a value used twice ends the whole session.",
+    "x-contract-id": "API-AUTH-04",
+    "x-frd": [
+     "FR-009",
+     "FR-012"
+    ],
+    "x-status": "draft",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "refreshCookie": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "New cookies set."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/session/end": {
+   "post": {
+    "operationId": "endSession",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "End the session (Exit session)",
+    "description": "In plain words: ends the session on the server and removes it from the active list.",
+    "x-contract-id": "API-AUTH-05",
+    "x-frd": [
+     "FR-012"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-20",
+     "WF-21",
+     "WF-22"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Session ended."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/session": {
+   "get": {
+    "operationId": "getSession",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Session state and idle timers",
+    "description": "In plain words: who is signed in, the language and the idle and notice times for the \"Are you still there\" notice.",
+    "x-contract-id": "API-AUTH-06",
+    "x-frd": [
+     "FR-012",
+     "FR-013"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-21"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/consent/withdraw": {
+   "post": {
+    "operationId": "withdrawConsent",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Withdraw consent",
+    "description": "In plain words: the customer withdraws the optional choices (or all); the record keeps who, what and when.",
+    "x-contract-id": "API-AUTH-07",
+    "x-frd": [
+     "FR-015"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-20"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "messages": {
+          "type": "boolean"
+         },
+         "improveLessons": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/consent-notice": {
+   "get": {
+    "operationId": "getConsentNotice",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Consent text and choices",
+    "description": "In plain words: the short notice, the choices and the link to the full text, in the chosen language. Public: shown before any sign-in.",
+    "x-contract-id": "API-AUTH-08",
+    "x-frd": [
+     "FR-015"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-03"
+    ],
+    "parameters": [
+     {
+      "name": "language",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "en or hi"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/entry": {
+   "get": {
+    "operationId": "getEntry",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Resolve the QR code",
+    "description": "In plain words: reads the signed dealer token and returns the tenant look, the dealer name and the languages for the welcome screen. A deactivated dealer returns the dealer-inactive state. Public: the welcome screen is shown before sign-in.",
+    "x-contract-id": "API-AUTH-09",
+    "x-frd": [
+     "FR-003",
+     "FR-004",
+     "FR-007"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-01"
+    ],
+    "parameters": [
+     {
+      "name": "dealerToken",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "description": "Signed value from the QR-code address"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/auth/profile/language": {
+   "patch": {
+    "operationId": "setLanguage",
+    "tags": [
+     "Identity"
+    ],
+    "summary": "Choose the language",
+    "description": "In plain words: saves English or Hindi for this customer.",
+    "x-contract-id": "API-AUTH-10",
+    "x-frd": [
+     "FR-004",
+     "FR-011"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-01",
+     "WF-20"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "language"
+        ],
+        "properties": {
+         "language": {
+          "type": "string",
+          "enum": [
+           "en",
+           "hi"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/programme": {
+   "get": {
+    "operationId": "getProgramme",
+    "tags": [
+     "Programme"
+    ],
+    "summary": "The programme definition",
+    "description": "In plain words: the stages and lessons of the tenant with the allowed actions. Same for every customer of the tenant; cached by version and ETag. No customer state.",
+    "x-contract-id": "API-PRG-01",
+    "x-frd": [
+     "FR-022",
+     "FR-004"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-05"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/programme/progress": {
+   "get": {
+    "operationId": "getProgress",
+    "tags": [
+     "Programme"
+    ],
+    "summary": "My progress",
+    "description": "In plain words: done, open, locked and percent for this customer, and the next step. Computed on the server.",
+    "x-contract-id": "API-PRG-02",
+    "x-frd": [
+     "FR-013",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-05",
+     "WF-20"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/programme/lessons/{lessonId}": {
+   "get": {
+    "operationId": "getLesson",
+    "tags": [
+     "Programme"
+    ],
+    "summary": "Open a lesson",
+    "description": "In plain words: the tip with picture, text and clip in the chosen language; a missing clip falls back to the text read aloud.",
+    "x-contract-id": "API-PRG-03",
+    "x-frd": [
+     "FR-016",
+     "FR-017",
+     "FR-018",
+     "FR-019",
+     "FR-020",
+     "FR-021"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-06",
+     "WF-07"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/programme/lessons/{lessonId}/progress": {
+   "put": {
+    "operationId": "saveLessonProgress",
+    "tags": [
+     "Programme"
+    ],
+    "summary": "Save progress in a lesson",
+    "description": "In plain words: saves the tip the customer reached or that they skipped; works from any device.",
+    "x-contract-id": "API-PRG-04",
+    "x-frd": [
+     "FR-013",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-06",
+     "WF-07",
+     "WF-08"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "state"
+        ],
+        "properties": {
+         "state": {
+          "type": "string",
+          "enum": [
+           "seen",
+           "skipped",
+           "done"
+          ]
+         },
+         "tipIndex": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/programme/vehicle-models": {
+   "get": {
+    "operationId": "listVehicleModels",
+    "tags": [
+     "Programme"
+    ],
+    "summary": "Models for the vehicle tip",
+    "description": "In plain words: the models the tenant covers, for the model chooser; a model not covered returns the general tips.",
+    "x-contract-id": "API-PRG-05",
+    "x-frd": [
+     "FR-018",
+     "FR-047"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-07"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/programme/stages/{stageId}/completion": {
+   "get": {
+    "operationId": "getStageCompletion",
+    "tags": [
+     "Programme"
+    ],
+    "summary": "Stage complete summary",
+    "description": "In plain words: what the customer finished in the stage and what comes next.",
+    "x-contract-id": "API-PRG-06",
+    "x-frd": [
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-08"
+    ],
+    "parameters": [
+     {
+      "name": "stageId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assistant/window": {
+   "post": {
+    "operationId": "startAssistantWindow",
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Open the conversation window",
+    "description": "In plain words: returns the welcome message, the first suggested questions and the limits for typing and speaking.",
+    "x-contract-id": "API-AST-01",
+    "x-frd": [
+     "FR-054",
+     "FR-023"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-09",
+     "WF-10",
+     "WF-47"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assistant/questions": {
+   "get": {
+    "operationId": "listSuggestedQuestions",
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "More suggested questions",
+    "description": "In plain words: the rest of the suggested questions with search and topics.",
+    "x-contract-id": "API-AST-02",
+    "x-frd": [
+     "FR-054"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-10"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "topic",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assistant/ask/text": {
+   "post": {
+    "operationId": "askByText",
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Ask by typing",
+    "description": "In plain words: checks the text (empty, too long, unreadable, rude, outside the guardrails), then answers from approved answers, or from the language model when the tenant allows it.",
+    "x-contract-id": "API-AST-03",
+    "x-frd": [
+     "FR-024",
+     "FR-026",
+     "FR-056"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-10"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskText"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssistantAnswer"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assistant/ask/speech": {
+   "post": {
+    "operationId": "askBySpeech",
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Ask by speaking",
+    "description": "In plain words: a speech clip of at most 30 seconds is turned into text, goes through the same checks as typed text and is then discarded; no audio is stored.",
+    "x-contract-id": "API-AST-04",
+    "x-frd": [
+     "FR-025",
+     "FR-056"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-10"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AssistantAnswer"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "413": {
+      "$ref": "#/components/responses/PayloadTooLarge"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assistant/answers/{answerId}/video": {
+   "get": {
+    "operationId": "getAnswerVideo",
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Answer video address",
+    "description": "In plain words: a signed, time-limited address of the recorded answer video.",
+    "x-contract-id": "API-AST-05",
+    "x-frd": [
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-10"
+    ],
+    "parameters": [
+     {
+      "name": "answerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assistant/messages": {
+   "get": {
+    "operationId": "getAssistantMessages",
+    "tags": [
+     "Assistant"
+    ],
+    "summary": "Waiting, guardrail and fallback messages",
+    "description": "In plain words: the tenant messages for each situation in both languages.",
+    "x-contract-id": "API-AST-06",
+    "x-frd": [
+     "FR-056",
+     "FR-004"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-10",
+     "WF-47"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assessment/summary": {
+   "get": {
+    "operationId": "getAssessmentSummary",
+    "tags": [
+     "Assessment"
+    ],
+    "summary": "Quiz introduction",
+    "description": "In plain words: whether the quiz is not started, in progress or already passed, the number of questions and the pass mark.",
+    "x-contract-id": "API-ASM-01",
+    "x-frd": [
+     "FR-027",
+     "FR-029"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-11"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assessment/attempts": {
+   "post": {
+    "operationId": "startAttempt",
+    "tags": [
+     "Assessment"
+    ],
+    "summary": "Start or retake the quiz",
+    "description": "In plain words: draws the questions at random from the published questions of the tenant and starts an attempt. The correct answers are never sent.",
+    "x-contract-id": "API-ASM-02",
+    "x-frd": [
+     "FR-027"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-11",
+     "WF-12"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Attempt started.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assessment/attempts/{attemptId}": {
+   "get": {
+    "operationId": "getAttempt",
+    "tags": [
+     "Assessment"
+    ],
+    "summary": "The attempt so far",
+    "description": "In plain words: the questions, the answers given and the skipped ones, for the review screen.",
+    "x-contract-id": "API-ASM-03",
+    "x-frd": [
+     "FR-027"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-12",
+     "WF-13"
+    ],
+    "parameters": [
+     {
+      "name": "attemptId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assessment/attempts/{attemptId}/answers/{questionId}": {
+   "put": {
+    "operationId": "saveAnswer",
+    "tags": [
+     "Assessment"
+    ],
+    "summary": "Save or skip an answer",
+    "description": "In plain words: saves the chosen option, or null to skip.",
+    "x-contract-id": "API-ASM-04",
+    "x-frd": [
+     "FR-027"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-12"
+    ],
+    "parameters": [
+     {
+      "name": "attemptId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "questionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "optionId"
+        ],
+        "properties": {
+         "optionId": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assessment/attempts/{attemptId}/submit": {
+   "post": {
+    "operationId": "submitAttempt",
+    "tags": [
+     "Assessment"
+    ],
+    "summary": "Submit the quiz",
+    "description": "In plain words: scores on the server in one step (skipped counts as wrong). If the customer passes and all stages are complete, the certificate is issued in the same step. A double tap scores once.",
+    "x-contract-id": "API-ASM-05",
+    "x-frd": [
+     "FR-029",
+     "FR-030"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-13",
+     "WF-14",
+     "WF-15"
+    ],
+    "parameters": [
+     {
+      "name": "attemptId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubmitRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuizResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/assessment/attempts/{attemptId}/result": {
+   "get": {
+    "operationId": "getAttemptResult",
+    "tags": [
+     "Assessment"
+    ],
+    "summary": "The result",
+    "description": "In plain words: the result of a submitted attempt.",
+    "x-contract-id": "API-ASM-06",
+    "x-frd": [
+     "FR-029"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-14",
+     "WF-15"
+    ],
+    "parameters": [
+     {
+      "name": "attemptId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuizResult"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/certificates/current": {
+   "get": {
+    "operationId": "getMyCertificate",
+    "tags": [
+     "Certificate"
+    ],
+    "summary": "My certificate",
+    "description": "In plain words: the certificate of this customer, or the not-yet-earned state with what is missing.",
+    "x-contract-id": "API-CRT-01",
+    "x-frd": [
+     "FR-030"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-16",
+     "WF-17",
+     "WF-19"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/certificates/{certificateId}/pdf": {
+   "get": {
+    "operationId": "getCertificatePdf",
+    "tags": [
+     "Certificate"
+    ],
+    "summary": "Certificate PDF address",
+    "description": "In plain words: a signed, time-limited address of the PDF; the file is made by a background job, so it may answer \"being prepared\".",
+    "x-contract-id": "API-CRT-02",
+    "x-frd": [
+     "FR-030"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-17"
+    ],
+    "parameters": [
+     {
+      "name": "certificateId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/customer/v1/certificates/{certificateId}/share": {
+   "post": {
+    "operationId": "shareCertificate",
+    "tags": [
+     "Certificate"
+    ],
+    "summary": "Share the certificate",
+    "description": "In plain words: returns the share text, the picture and the public check link.",
+    "x-contract-id": "API-CRT-03",
+    "x-frd": [
+     "FR-031"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-18"
+    ],
+    "parameters": [
+     {
+      "name": "certificateId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/sign-in": {
+   "post": {
+    "operationId": "staffSignIn",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Staff sign-in",
+    "description": "In plain words: user name and password. {blue}Five failed attempts lock the account for 15 minutes (suggested){/blue}. When a second step is on, the answer says so and the next call is the second step. Public: this call creates the session.",
+    "x-contract-id": "API-STA-01",
+    "x-frd": [
+     "FR-014",
+     "FR-001"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-25",
+     "WF-41"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignInRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "data"
+         ],
+         "properties": {
+          "data": {
+           "type": "object",
+           "properties": {
+            "secondStepRequired": {
+             "type": "boolean"
+            },
+            "role": {
+             "type": "string"
+            },
+            "passwordExpired": {
+             "type": "boolean"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/second-step": {
+   "post": {
+    "operationId": "staffSecondStep",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Second step (authenticator code)",
+    "description": "In plain words: the code from the authenticator app for Platform and Tenant Administrators (D-12, to confirm). Public: part of sign-in; needs the proof from the first step.",
+    "x-contract-id": "API-STA-02",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-25",
+     "WF-41"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "code"
+        ],
+        "properties": {
+         "code": {
+          "type": "string",
+          "pattern": "^[0-9]{6}$"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/token/refresh": {
+   "post": {
+    "operationId": "staffRefreshToken",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Renew the access token",
+    "description": "In plain words: as for the customer API; a reused value ends the session family.",
+    "x-contract-id": "API-STA-03",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "refreshCookie": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "New cookies set."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/sign-out": {
+   "post": {
+    "operationId": "staffSignOut",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Staff sign-out",
+    "description": "In plain words: ends the session on the server.",
+    "x-contract-id": "API-STA-04",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Signed out."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/password/forgot": {
+   "post": {
+    "operationId": "forgotPassword",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Ask for a password reset",
+    "description": "In plain words: sends a single-use link valid for {blue}24 hours (suggested){/blue}. The answer is the same whether or not the e-mail is known. Public: the user cannot sign in. Rate limited; neutral answer.",
+    "x-contract-id": "API-STA-05",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-25"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email"
+        ],
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "If the address is known, a link was sent.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/password/reset": {
+   "post": {
+    "operationId": "resetPassword",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Set a new password",
+    "description": "In plain words: uses the single-use link and sets a password that follows the policy (12 characters or more, not on the common list). Public: the link is the proof.",
+    "x-contract-id": "API-STA-06",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-25"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "token",
+         "newPassword"
+        ],
+        "properties": {
+         "token": {
+          "type": "string"
+         },
+         "newPassword": {
+          "type": "string",
+          "minLength": 12
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/invitations/accept": {
+   "post": {
+    "operationId": "acceptInvitation",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Accept an invitation",
+    "description": "In plain words: a new staff user opens the invitation link and chooses a password; an expired link returns the invitation-expired error. Public: the invitation link is the proof.",
+    "x-contract-id": "API-STA-07",
+    "x-frd": [
+     "FR-014",
+     "FR-001"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-25"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "token",
+         "password"
+        ],
+        "properties": {
+         "token": {
+          "type": "string"
+         },
+         "password": {
+          "type": "string",
+          "minLength": 12
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/auth/me": {
+   "get": {
+    "operationId": "getMe",
+    "tags": [
+     "Staff sign-in"
+    ],
+    "summary": "Who am I",
+    "description": "In plain words: the signed-in staff user, role, tenant look and the menu items the role may see.",
+    "x-contract-id": "API-STA-08",
+    "x-frd": [
+     "FR-014",
+     "FR-004"
+    ],
+    "x-status": "draft",
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/settings/branding": {
+   "get": {
+    "operationId": "getBranding",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Branding",
+    "description": "In plain words: name, logo and colours of the tenant.",
+    "x-contract-id": "API-SET-01",
+    "x-frd": [
+     "FR-004"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-33"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "saveBranding",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Save branding",
+    "description": "In plain words: saves the name, logo, colours and certificate wording; a colour that fails the contrast rule is refused.",
+    "x-contract-id": "API-SET-02",
+    "x-frd": [
+     "FR-004"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-33"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/settings/programme": {
+   "get": {
+    "operationId": "getProgrammeSettings",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Programme settings",
+    "description": "In plain words: pass mark, whether questions can be skipped, stage order and the other programme rules.",
+    "x-contract-id": "API-SET-03",
+    "x-frd": [
+     "FR-004",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-34"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "saveProgrammeSettings",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Save programme settings",
+    "description": "In plain words: saves the programme rules; a wrong value is named by field.",
+    "x-contract-id": "API-SET-04",
+    "x-frd": [
+     "FR-004",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-34"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/settings/assistant": {
+   "get": {
+    "operationId": "getAssistantSettings",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Assistant settings",
+    "description": "In plain words: the assistant name, picture, labels, the on-off switch and the fallback setting.",
+    "x-contract-id": "API-SET-05",
+    "x-frd": [
+     "FR-004",
+     "FR-005",
+     "FR-026"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-31"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "saveAssistantSettings",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Save assistant settings",
+    "description": "In plain words: saves the assistant settings.",
+    "x-contract-id": "API-SET-06",
+    "x-frd": [
+     "FR-004",
+     "FR-005",
+     "FR-026"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-31"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/settings/messages": {
+   "get": {
+    "operationId": "getMessageSettings",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Messages and limits of the window",
+    "description": "In plain words: the editable waiting and guardrail messages per language and the typed and spoken limits.",
+    "x-contract-id": "API-SET-07",
+    "x-frd": [
+     "FR-004",
+     "FR-056"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-34"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "put": {
+    "operationId": "saveMessageSettings",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Save messages and limits",
+    "description": "In plain words: saves the messages and limits; typed limit default 300 characters, spoken limit 30 seconds.",
+    "x-contract-id": "API-SET-08",
+    "x-frd": [
+     "FR-004",
+     "FR-056"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-34"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/settings/limit-change-requests": {
+   "post": {
+    "operationId": "requestLimitChange",
+    "tags": [
+     "Settings"
+    ],
+    "summary": "Ask the platform for a higher limit",
+    "description": "In plain words: sends a request to the platform administrator.",
+    "x-contract-id": "API-SET-09",
+    "x-frd": [
+     "FR-006"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-38"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "limit",
+         "reason"
+        ],
+        "properties": {
+         "limit": {
+          "type": "string"
+         },
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Request sent.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/stages": {
+   "get": {
+    "operationId": "listStages",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Stages with their lessons",
+    "description": "In plain words: the stages in order with lessons and status.",
+    "x-contract-id": "API-CNT-01",
+    "x-frd": [
+     "FR-045",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createStage",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Add a stage",
+    "description": "In plain words: adds a stage at the end.",
+    "x-contract-id": "API-CNT-02",
+    "x-frd": [
+     "FR-045",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "name"
+        ],
+        "properties": {
+         "name": {
+          "type": "object",
+          "description": "Name per language."
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/stages/{stageId}": {
+   "patch": {
+    "operationId": "updateStage",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Rename or move a stage",
+    "description": "In plain words: changes the name or the order.",
+    "x-contract-id": "API-CNT-03",
+    "x-frd": [
+     "FR-045",
+     "FR-022"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "parameters": [
+     {
+      "name": "stageId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteStage",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Delete an empty stage",
+    "description": "In plain words: refused while the stage still has lessons.",
+    "x-contract-id": "API-CNT-04",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "parameters": [
+     {
+      "name": "stageId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/lessons": {
+   "get": {
+    "operationId": "listLessons",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Lessons",
+    "description": "In plain words: lessons with search and stage and status filters.",
+    "x-contract-id": "API-CNT-05",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "stage",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createLesson",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Add a lesson",
+    "description": "In plain words: creates a draft lesson.",
+    "x-contract-id": "API-CNT-06",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/lessons/{lessonId}": {
+   "get": {
+    "operationId": "getLessonForEdit",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Open a lesson to edit",
+    "description": "In plain words: both languages, picture, status and versions.",
+    "x-contract-id": "API-CNT-07",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "updateLesson",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Save a lesson",
+    "description": "In plain words: saves the text, picture and stage; a lesson cannot be published with the Hindi text missing.",
+    "x-contract-id": "API-CNT-08",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteLesson",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Delete a lesson",
+    "description": "In plain words: removes a draft lesson; a published one is unpublished first.",
+    "x-contract-id": "API-CNT-09",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/lessons/{lessonId}/publish": {
+   "post": {
+    "operationId": "publishLesson",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Review and publish a lesson",
+    "description": "In plain words: one person reviews and publishes (C-D2, to confirm); a new version replaces the old one for customers.",
+    "x-contract-id": "API-CNT-10",
+    "x-frd": [
+     "FR-048"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/lessons/{lessonId}/unpublish": {
+   "post": {
+    "operationId": "unpublishLesson",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Unpublish a lesson",
+    "description": "In plain words: hides the lesson from customers.",
+    "x-contract-id": "API-CNT-11",
+    "x-frd": [
+     "FR-048"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-27"
+    ],
+    "parameters": [
+     {
+      "name": "lessonId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/questions": {
+   "get": {
+    "operationId": "listQuestions",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Quiz question bank",
+    "description": "In plain words: questions with search, status and topic filters and the counts.",
+    "x-contract-id": "API-CNT-12",
+    "x-frd": [
+     "FR-045",
+     "FR-027"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-29"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "topic",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "language",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createQuestion",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Add a question",
+    "description": "In plain words: creates a draft question with four options and one correct option, in both languages.",
+    "x-contract-id": "API-CNT-13",
+    "x-frd": [
+     "FR-045",
+     "FR-027"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-30"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/questions/{questionId}": {
+   "get": {
+    "operationId": "getQuestion",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Open a question",
+    "description": "In plain words: the question with options and status.",
+    "x-contract-id": "API-CNT-14",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-30"
+    ],
+    "parameters": [
+     {
+      "name": "questionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "patch": {
+    "operationId": "updateQuestion",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Save a question",
+    "description": "In plain words: refused when no correct option is chosen or two options are the same.",
+    "x-contract-id": "API-CNT-15",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-30"
+    ],
+    "parameters": [
+     {
+      "name": "questionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/questions/{questionId}/publish": {
+   "post": {
+    "operationId": "publishQuestion",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Publish a question",
+    "description": "In plain words: only published questions are drawn for quizzes.",
+    "x-contract-id": "API-CNT-16",
+    "x-frd": [
+     "FR-048"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-30"
+    ],
+    "parameters": [
+     {
+      "name": "questionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/questions/{questionId}/archive": {
+   "post": {
+    "operationId": "archiveQuestion",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Archive a question",
+    "description": "In plain words: takes the question out of the draw and keeps it.",
+    "x-contract-id": "API-CNT-17",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-29"
+    ],
+    "parameters": [
+     {
+      "name": "questionId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/answers": {
+   "get": {
+    "operationId": "listApprovedAnswers",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Approved answers",
+    "description": "In plain words: the approved answers the assistant uses first.",
+    "x-contract-id": "API-CNT-18",
+    "x-frd": [
+     "FR-046"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-31",
+     "WF-32"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createApprovedAnswer",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Add an approved answer",
+    "description": "In plain words: adds an answer with its question wording in both languages.",
+    "x-contract-id": "API-CNT-19",
+    "x-frd": [
+     "FR-046"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-31",
+     "WF-32"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/answers/{answerId}": {
+   "patch": {
+    "operationId": "updateApprovedAnswer",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Edit an approved answer",
+    "description": "In plain words: edits the text; a Hindi text can be added later.",
+    "x-contract-id": "API-CNT-20",
+    "x-frd": [
+     "FR-046"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-32"
+    ],
+    "parameters": [
+     {
+      "name": "answerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteApprovedAnswer",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Remove an approved answer",
+    "description": "In plain words: removes the answer from use.",
+    "x-contract-id": "API-CNT-21",
+    "x-frd": [
+     "FR-046"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-31"
+    ],
+    "parameters": [
+     {
+      "name": "answerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/unanswered": {
+   "get": {
+    "operationId": "listUnanswered",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Unanswered and model answers",
+    "description": "In plain words: questions that had no approved answer and the ones the language model answered, with how often they were asked.",
+    "x-contract-id": "API-CNT-22",
+    "x-frd": [
+     "FR-026",
+     "FR-040"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-32"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "dealer",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "days",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "tab",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/unanswered/{itemId}/resolve": {
+   "post": {
+    "operationId": "resolveUnanswered",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Add an answer or mark not relevant",
+    "description": "In plain words: turns the question into an approved answer, or marks it not relevant.",
+    "x-contract-id": "API-CNT-23",
+    "x-frd": [
+     "FR-026",
+     "FR-046"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-32"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "action"
+        ],
+        "properties": {
+         "action": {
+          "type": "string",
+          "enum": [
+           "add-answer",
+           "not-relevant"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/unanswered/{itemId}/flag": {
+   "post": {
+    "operationId": "flagForSafetyReview",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Flag for safety review",
+    "description": "In plain words: marks a model answer for safety review; it stays in the list and no e-mail is sent (C-D7, to confirm).",
+    "x-contract-id": "API-CNT-24",
+    "x-frd": [
+     "FR-026"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-32"
+    ],
+    "parameters": [
+     {
+      "name": "itemId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/videos": {
+   "get": {
+    "operationId": "listAnswerVideos",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Answer videos",
+    "description": "In plain words: the recorded videos with language, length and status, and the order of the first suggested questions.",
+    "x-contract-id": "API-CNT-25",
+    "x-frd": [
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-48"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "registerAnswerVideo",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Register an uploaded video",
+    "description": "In plain words: links a finished upload to an approved answer; length {blue}36 to 60 seconds (C-D9, to confirm){/blue}.",
+    "x-contract-id": "API-CNT-26",
+    "x-frd": [
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/videos/{videoId}": {
+   "patch": {
+    "operationId": "updateAnswerVideo",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Edit a video record",
+    "description": "In plain words: changes the linked answer, the language or the publish state.",
+    "x-contract-id": "API-CNT-27",
+    "x-frd": [
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "name": "videoId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "delete": {
+    "operationId": "deleteAnswerVideo",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Remove a video",
+    "description": "In plain words: removes the video; the answer falls back to text read aloud.",
+    "x-contract-id": "API-CNT-28",
+    "x-frd": [
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "name": "videoId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Done."
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/videos/shown-first": {
+   "put": {
+    "operationId": "setVideosShownFirst",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Order of the first suggested questions",
+    "description": "In plain words: sets up to 8 videos shown first.",
+    "x-contract-id": "API-CNT-29",
+    "x-frd": [
+     "FR-055",
+     "FR-054"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/imports": {
+   "post": {
+    "operationId": "startImportCheck",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Check a question-bank file",
+    "description": "In plain words: starts the check of an uploaded spreadsheet and reports rows found, errors, warnings and pictures named. Nothing is loaded yet.",
+    "x-contract-id": "API-CNT-30",
+    "x-frd": [
+     "FR-045",
+     "FR-053"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-40"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "x-async": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Accepted; the work runs in the background.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "413": {
+      "$ref": "#/components/responses/PayloadTooLarge"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/imports/{importId}": {
+   "get": {
+    "operationId": "getImportReport",
+    "tags": [
+     "Content"
+    ],
+    "summary": "The import report",
+    "description": "In plain words: the report of the check or of the load.",
+    "x-contract-id": "API-CNT-31",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-40"
+    ],
+    "parameters": [
+     {
+      "name": "importId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/imports/{importId}/load": {
+   "post": {
+    "operationId": "loadImport",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Load the checked file",
+    "description": "In plain words: loads the rows that passed; a duplicate can be skipped or loaded as chosen.",
+    "x-contract-id": "API-CNT-32",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-40"
+    ],
+    "parameters": [
+     {
+      "name": "importId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "x-async": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "duplicates": {
+          "type": "string",
+          "enum": [
+           "skip",
+           "load-both"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Accepted; the work runs in the background.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/content/import-template": {
+   "get": {
+    "operationId": "getImportTemplate",
+    "tags": [
+     "Content"
+    ],
+    "summary": "Download the import template",
+    "description": "In plain words: an address for the empty spreadsheet template.",
+    "x-contract-id": "API-CNT-33",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-40"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/dealers": {
+   "get": {
+    "operationId": "listDealers",
+    "tags": [
+     "Network"
+    ],
+    "summary": "Dealers",
+    "description": "In plain words: dealers with search, city, group and status filters.",
+    "x-contract-id": "API-NET-01",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "city",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "group",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createDealer",
+    "tags": [
+     "Network"
+    ],
+    "summary": "Add a dealer",
+    "description": "In plain words: adds a dealer; the code format is checked.",
+    "x-contract-id": "API-NET-02",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/dealers/{dealerId}": {
+   "patch": {
+    "operationId": "updateDealer",
+    "tags": [
+     "Network"
+    ],
+    "summary": "Edit a dealer",
+    "description": "In plain words: edits the name, city and group.",
+    "x-contract-id": "API-NET-03",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "parameters": [
+     {
+      "name": "dealerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/dealers/{dealerId}/deactivate": {
+   "post": {
+    "operationId": "deactivateDealer",
+    "tags": [
+     "Network"
+    ],
+    "summary": "Deactivate a dealer",
+    "description": "In plain words: a customer who scans the dealer QR code then sees the dealer-inactive message.",
+    "x-contract-id": "API-NET-04",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "parameters": [
+     {
+      "name": "dealerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/dealers/{dealerId}/activate": {
+   "post": {
+    "operationId": "activateDealer",
+    "tags": [
+     "Network"
+    ],
+    "summary": "Activate a dealer",
+    "description": "In plain words: switches the dealer back on.",
+    "x-contract-id": "API-NET-05",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "parameters": [
+     {
+      "name": "dealerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/dealers/{dealerId}/qr-code": {
+   "get": {
+    "operationId": "getDealerQrCode",
+    "tags": [
+     "Network"
+    ],
+    "summary": "QR code of a dealer",
+    "description": "In plain words: an address of the printable QR code that carries the signed dealer token.",
+    "x-contract-id": "API-NET-06",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "parameters": [
+     {
+      "name": "dealerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/dealers/imports": {
+   "post": {
+    "operationId": "importDealers",
+    "tags": [
+     "Network"
+    ],
+    "summary": "Upload many dealers",
+    "description": "In plain words: loads a spreadsheet of dealers in the background and returns the report.",
+    "x-contract-id": "API-NET-07",
+    "x-frd": [
+     "FR-003"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-35"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "x-async": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Accepted; the work runs in the background.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "413": {
+      "$ref": "#/components/responses/PayloadTooLarge"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users": {
+   "get": {
+    "operationId": "listUsers",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Staff users",
+    "description": "In plain words: the staff of the tenant with role and status.",
+    "x-contract-id": "API-ACC-01",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "role",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users/invitations": {
+   "post": {
+    "operationId": "inviteUser",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Invite a user",
+    "description": "In plain words: sends an invitation by e-mail; a user can invite only within their own level.",
+    "x-contract-id": "API-ACC-02",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "email",
+         "role"
+        ],
+        "properties": {
+         "email": {
+          "type": "string",
+          "format": "email"
+         },
+         "role": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users/{userId}/invitation/resend": {
+   "post": {
+    "operationId": "resendInvitation",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Send the invitation again",
+    "description": "In plain words: sends a fresh link when the first expired.",
+    "x-contract-id": "API-ACC-03",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users/{userId}/role": {
+   "patch": {
+    "operationId": "changeUserRole",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Change a role",
+    "description": "In plain words: the new rights apply at the next request and the change is audited.",
+    "x-contract-id": "API-ACC-04",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "role"
+        ],
+        "properties": {
+         "role": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users/{userId}/deactivate": {
+   "post": {
+    "operationId": "deactivateUser",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Deactivate a user",
+    "description": "In plain words: ends the sessions of the user; refused for the last administrator.",
+    "x-contract-id": "API-ACC-05",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users/{userId}/reactivate": {
+   "post": {
+    "operationId": "reactivateUser",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Reactivate a user",
+    "description": "In plain words: switches the user back on.",
+    "x-contract-id": "API-ACC-06",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "parameters": [
+     {
+      "name": "userId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/users/roles": {
+   "get": {
+    "operationId": "listRoles",
+    "tags": [
+     "Access"
+    ],
+    "summary": "Roles and what they can do",
+    "description": "In plain words: the roles of this tenant with a plain description.",
+    "x-contract-id": "API-ACC-07",
+    "x-frd": [
+     "FR-014"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-39"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/dashboard": {
+   "get": {
+    "operationId": "getDashboard",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Programme dashboard",
+    "description": "In plain words: registered, learning now, completed, certificates and pass rate, and progress by dealer, for a chosen period.",
+    "x-contract-id": "API-RES-01",
+    "x-frd": [
+     "FR-042",
+     "FR-043"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-26"
+    ],
+    "parameters": [
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "programme, month or week"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/customers": {
+   "get": {
+    "operationId": "listCustomersReport",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Customers and progress",
+    "description": "In plain words: customers with stage, progress and dealer; the mobile number is masked (T-D10).",
+    "x-contract-id": "API-RES-02",
+    "x-frd": [
+     "FR-043",
+     "FR-044"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-36"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "dealer",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "stage",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/customers/{customerId}": {
+   "get": {
+    "operationId": "getCustomerRecord",
+    "tags": [
+     "Results"
+    ],
+    "summary": "A customer record",
+    "description": "In plain words: the progress and answers of one customer, including skipped questions.",
+    "x-contract-id": "API-RES-03",
+    "x-frd": [
+     "FR-044"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-36"
+    ],
+    "parameters": [
+     {
+      "name": "customerId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/certificates": {
+   "get": {
+    "operationId": "listCertificates",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Certificates register",
+    "description": "In plain words: certificates with serial, holder, dealer, date and status.",
+    "x-contract-id": "API-RES-04",
+    "x-frd": [
+     "FR-043"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-37"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "status",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     },
+     {
+      "name": "dealer",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/certificates/{certificateId}/revoke": {
+   "post": {
+    "operationId": "revokeCertificate",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Revoke a certificate",
+    "description": "In plain words: the tenant administrator revokes with a written reason; the public check then shows it as revoked (T-D11, to confirm).",
+    "x-contract-id": "API-RES-05",
+    "x-frd": [
+     "FR-030"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-37"
+    ],
+    "parameters": [
+     {
+      "name": "certificateId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string",
+          "minLength": 5
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/usage": {
+   "get": {
+    "operationId": "getUsage",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Usage and limits",
+    "description": "In plain words: assistant questions, language-model calls and speech minutes against the tenant limits.",
+    "x-contract-id": "API-RES-06",
+    "x-frd": [
+     "FR-006"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-38"
+    ],
+    "parameters": [
+     {
+      "name": "period",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      },
+      "description": "month"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/exports": {
+   "post": {
+    "operationId": "startExport",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Start an export",
+    "description": "In plain words: starts a background export (customers or certificates); the file has no mobile number.",
+    "x-contract-id": "API-RES-07",
+    "x-frd": [
+     "FR-043"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-36",
+     "WF-37"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "x-async": true,
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "report"
+        ],
+        "properties": {
+         "report": {
+          "type": "string",
+          "enum": [
+           "customers",
+           "certificates"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Accepted; the work runs in the background.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/reports/exports/{exportId}": {
+   "get": {
+    "operationId": "getExport",
+    "tags": [
+     "Results"
+    ],
+    "summary": "Export status and address",
+    "description": "In plain words: the status and, when ready, a signed address of the file.",
+    "x-contract-id": "API-RES-08",
+    "x-frd": [
+     "FR-043"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-36",
+     "WF-37"
+    ],
+    "parameters": [
+     {
+      "name": "exportId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/files/uploads": {
+   "post": {
+    "operationId": "createUpload",
+    "tags": [
+     "Files"
+    ],
+    "summary": "Start an upload",
+    "description": "In plain words: returns a signed upload address after checking type and size.",
+    "x-contract-id": "API-FIL-01",
+    "x-frd": [
+     "FR-045",
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28",
+     "WF-30",
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "purpose",
+         "fileName",
+         "size"
+        ],
+        "properties": {
+         "purpose": {
+          "type": "string"
+         },
+         "fileName": {
+          "type": "string"
+         },
+         "size": {
+          "type": "integer"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     },
+     "413": {
+      "$ref": "#/components/responses/PayloadTooLarge"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/files/uploads/{uploadId}/complete": {
+   "post": {
+    "operationId": "completeUpload",
+    "tags": [
+     "Files"
+    ],
+    "summary": "Finish an upload",
+    "description": "In plain words: tells the server the file arrived; it is checked by content and its checksum is stored.",
+    "x-contract-id": "API-FIL-02",
+    "x-frd": [
+     "FR-045",
+     "FR-055"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28",
+     "WF-30",
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "name": "uploadId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/files/{fileId}/address": {
+   "get": {
+    "operationId": "getFileAddress",
+    "tags": [
+     "Files"
+    ],
+    "summary": "Signed address of a file",
+    "description": "In plain words: a time-limited address after a permission check.",
+    "x-contract-id": "API-FIL-03",
+    "x-frd": [
+     "FR-045"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-28",
+     "WF-48"
+    ],
+    "parameters": [
+     {
+      "name": "fileId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants": {
+   "get": {
+    "operationId": "listTenants",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Tenants",
+    "description": "In plain words: all tenants with state, dealers and customers. Platform Administrator only.",
+    "x-contract-id": "API-PLT-01",
+    "x-frd": [
+     "FR-001",
+     "FR-002"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-42"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     },
+     {
+      "name": "state",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      },
+      "description": "Filter."
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   },
+   "post": {
+    "operationId": "createTenant",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Create a tenant",
+    "description": "In plain words: creates the tenant, its first administrator invitation and the default programme.",
+    "x-contract-id": "API-PLT-02",
+    "x-frd": [
+     "FR-001"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-43"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants/{tenantId}": {
+   "get": {
+    "operationId": "getTenant",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Tenant details and history",
+    "description": "In plain words: details, models, limits and the lifecycle history.",
+    "x-contract-id": "API-PLT-03",
+    "x-frd": [
+     "FR-001",
+     "FR-002"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-44"
+    ],
+    "parameters": [
+     {
+      "name": "tenantId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants/{tenantId}/suspend": {
+   "post": {
+    "operationId": "suspendTenant",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Suspend a tenant",
+    "description": "In plain words: nothing is deleted; the tenant gets a clear message at sign-in.",
+    "x-contract-id": "API-PLT-04",
+    "x-frd": [
+     "FR-002"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-42",
+     "WF-44"
+    ],
+    "parameters": [
+     {
+      "name": "tenantId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "reason"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants/{tenantId}/reactivate": {
+   "post": {
+    "operationId": "reactivateTenant",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Reactivate a tenant",
+    "description": "In plain words: switches the tenant back on.",
+    "x-contract-id": "API-PLT-05",
+    "x-frd": [
+     "FR-002"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-42",
+     "WF-44"
+    ],
+    "parameters": [
+     {
+      "name": "tenantId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants/{tenantId}/offboard": {
+   "post": {
+    "operationId": "offboardTenant",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Offboard a tenant",
+    "description": "In plain words: ends the tenant; asks for a reason and the tenant code. Retention of the records is open (Q-020).",
+    "x-contract-id": "API-PLT-06",
+    "x-frd": [
+     "FR-002"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-44"
+    ],
+    "parameters": [
+     {
+      "name": "tenantId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "reason",
+         "tenantCode"
+        ],
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "tenantCode": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/models": {
+   "get": {
+    "operationId": "getModelCatalogue",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Models and avatar defaults",
+    "description": "In plain words: the engines, speech services and avatars on offer and the platform default.",
+    "x-contract-id": "API-PLT-07",
+    "x-frd": [
+     "FR-005"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-45"
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/models/default": {
+   "put": {
+    "operationId": "saveDefaultModels",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Save the platform default",
+    "description": "In plain words: saves the default set and the voice length (30 to 1800 seconds).",
+    "x-contract-id": "API-PLT-08",
+    "x-frd": [
+     "FR-005"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-45"
+    ],
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants/{tenantId}/models": {
+   "put": {
+    "operationId": "saveTenantModels",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Map models to a tenant",
+    "description": "In plain words: sets the tenant to the default or its own set.",
+    "x-contract-id": "API-PLT-09",
+    "x-frd": [
+     "FR-005"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-45"
+    ],
+    "parameters": [
+     {
+      "name": "tenantId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/limits": {
+   "get": {
+    "operationId": "listLimitsAndUsage",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Limits and usage of all tenants",
+    "description": "In plain words: usage against limits for every tenant, with the over-100-percent cases.",
+    "x-contract-id": "API-PLT-10",
+    "x-frd": [
+     "FR-006"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-46"
+    ],
+    "x-list": true,
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/Limit"
+     },
+     {
+      "$ref": "#/components/parameters/Cursor"
+     },
+     {
+      "$ref": "#/components/parameters/Search"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/admin/v1/platform/tenants/{tenantId}/limits": {
+   "put": {
+    "operationId": "saveTenantLimits",
+    "tags": [
+     "Platform"
+    ],
+    "summary": "Set the limits of a tenant",
+    "description": "In plain words: sets or clears the limits.",
+    "x-contract-id": "API-PLT-11",
+    "x-frd": [
+     "FR-006"
+    ],
+    "x-status": "draft",
+    "x-screens": [
+     "WF-46"
+    ],
+    "parameters": [
+     {
+      "name": "tenantId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/IdempotencyKey"
+     }
+    ],
+    "security": [
+     {
+      "cookieAuth": []
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/BadRequest"
+     },
+     "401": {
+      "$ref": "#/components/responses/Unauthorized"
+     },
+     "403": {
+      "$ref": "#/components/responses/Forbidden"
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "422": {
+      "$ref": "#/components/responses/ValidationFailed"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "409": {
+      "$ref": "#/components/responses/Conflict"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/api/public/v1/certificates/{serial}": {
+   "get": {
+    "operationId": "checkCertificate",
+    "tags": [
+     "Public check"
+    ],
+    "summary": "Is this certificate genuine",
+    "description": "In plain words: answers whether a serial number is a genuine certificate and shows only the first name and last initial, the date and the issuer. Public: anyone with a certificate must be able to check it. Rate limited; an unknown serial and a mistyped one give the same answer.",
+    "x-contract-id": "API-PUB-01",
+    "x-frd": [
+     "FR-030"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-24"
+    ],
+    "parameters": [
+     {
+      "name": "serial",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicCertificate"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/health/live": {
+   "get": {
+    "operationId": "getLiveness",
+    "tags": [
+     "Health"
+    ],
+    "summary": "Is the program running",
+    "description": "In plain words: answers 200 while the program runs; used by the load balancer. Returns nothing about the system. Public: used by the load balancer and monitoring; it returns no data.",
+    "x-contract-id": "API-HLT-01",
+    "x-frd": [
+     "FR-010"
+    ],
+    "x-status": "draft",
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "503": {
+      "$ref": "#/components/responses/ServiceUnavailable"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/health/ready": {
+   "get": {
+    "operationId": "getReadiness",
+    "tags": [
+     "Health"
+    ],
+    "summary": "Is the program ready",
+    "description": "In plain words: answers 200 when the database and queue can be reached; 503 otherwise. Public: used by the load balancer and monitoring; it returns no data.",
+    "x-contract-id": "API-HLT-02",
+    "x-frd": [
+     "FR-010"
+    ],
+    "x-status": "draft",
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "503": {
+      "$ref": "#/components/responses/ServiceUnavailable"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  }
+ }
+}

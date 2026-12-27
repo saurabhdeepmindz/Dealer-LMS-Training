@@ -1,0 +1,208 @@
+{
+ "summary": "This epic gives the Content Owner the quiz question bank and the way to load it. The owner lists, searches and filters the questions, edits one question with its options and correct answer, archives a question, and loads a whole bank from a spreadsheet that is checked before anything is saved. Loaded questions start as drafts and reach customers only after review and publishing. The APIs (API-CNT-12 to API-CNT-17, API-CNT-30 to API-CNT-33) are built first in phase 1; the screens CNT-29, CNT-30 and CNT-40 follow in phase 2.",
+ "business_context": "FR-048 (Review, Approval and Publishing) says content moves through Draft, In review, Approved and Published and can be Retired, only a content owner approves and publishes, every question loaded from a customer file is reviewed by the tenant first, every step is recorded and the earlier published version is kept. CNT-29 - Quiz question bank shows all questions with counts and filters (for Hero: 431 in total, 95 with a picture, 5 numbers missing). CNT-30 - Question editor edits one question with three options and one correct answer. CNT-40 - Import a question bank checks a spreadsheet and loads it as drafts. FR-045.6 to FR-045.10 (library rules for the question bank) are tested in this epic too, because these screens carry them. Hero's bank is English only; the Hindi version is to come (Q-030).",
+ "actors": [
+  ["Content Owner", "Adds, edits, archives, reviews and publishes questions; imports a question bank; reads the check report."],
+  ["Reviewer (named person)", "Checks questions before they are published, where the tenant names a reviewer apart from the Content Owner (open point P-9)."],
+  ["Tenant Administrator", "May use the same operations in own tenant where the role allows."],
+  ["Customer (indirect)", "Gets quiz questions drawn only from Published questions of the tenant, in the chosen language."]
+ ],
+ "flow": "The Content Owner opens CNT-29 and sees the counts and the question list (API-CNT-12). She narrows the list by words, status, topic, picture and vehicle types. To import, she chooses Import question bank, downloads the template if needed (API-CNT-33), chooses the spreadsheet and starts the check (API-CNT-30). The report lists rows found, errors, warnings and the pictures named (API-CNT-31). Errors stop the load. If there are none, she chooses Load as drafts and confirms (API-CNT-32); every question is stored as Draft with the customer's number kept, and she returns to CNT-29. She opens a question in CNT-30 (API-CNT-14), checks the text in both languages, three options and the one correct answer, saves (API-CNT-13 or API-CNT-15), sends it for review, and publishes it (API-CNT-16). She can archive a question (API-CNT-17). Only Published questions are drawn for the customer quiz.",
+ "prereq": "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02); tenant and its programme settings, including which vehicle types the quiz draws from (EPIC-TEN settings); the stages and lessons epic EPIC-CNT-01; file operations (API-FIL-01 to API-FIL-03); platform controls of EPIC-PLT-01 (role guard, tenant isolation, audit log, upload checks, all-or-nothing writes).",
+ "trigger": "The Content Owner opens Content - Quiz questions, or chooses Import question bank, or the Platform Administrator loads a tenant's bank before the release after 10 January.",
+ "features_note": "In scope: review and publishing rules of FR-048.1 to FR-048.4 for questions (status steps, named owner, 48-hour target, steps recorded, versions kept, tenant-only effect), and the question bank screens with the library rules of FR-045.6 to FR-045.10 (spreadsheet check and load, question fields, kept numbers, filters, missing-question rows). Not in scope: the customer quiz itself (EPIC-CUS), approved answers and videos (EPIC-CNT-03), the Hindi translation work, the review queue screen (not drawn), bulk publish and the Hindi-missing filter (not drawn). Phase: APIs phase 1; screens phase 2.",
+ "edge_cases": [
+  "The file has an answer of 4 or a blank option: the check shows an error and Load as drafts is not offered.",
+  "The same question appears twice in the file: the check reports it and the owner chooses to skip or load both (API-CNT-32).",
+  "A number is missing from the file (278, 400, 423, 425, 433 in Hero's file): the load keeps a Missing question row for each; these are warnings, not errors.",
+  "Question 343 has no picture file: the question loads with a Picture missing note.",
+  "All pictures in the file are narrow (under 150 pixels): the check shows a warning for each.",
+  "Pictures arrive in a separate zip file: the check matches picture names to files in the zip (open point P-7).",
+  "The same file is loaded twice, or the load is retried: the second request has no second effect.",
+  "A load fails half way: nothing of that load stays.",
+  "Two staff edit the same question: the second save is refused with a conflict message.",
+  "A question is archived while a customer quiz is open: the open quiz is not changed; the next quiz does not draw it.",
+  "The owner opens CNT-29 when the tenant has no questions: the empty message and the Import button show."
+ ],
+ "package": "backend libs/content (questions, import, review and publishing); backend libs/files (spreadsheet and picture intake); backend libs/audit; frontend features/admin-content (question bank, question editor, import) in phase 2",
+ "classes": [
+  {"name": "QuestionService", "where": "backend libs/content", "purpose": "Creates, saves, publishes and archives questions; checks options and the correct answer; keeps versions.", "state": "New", "security": "reuses the status-change guard and audit log of EPIC-PLT-01"},
+  {"name": "QuestionFilterQuery", "where": "backend libs/content", "purpose": "Returns the question list and the counts with combined filters, including Missing question rows.", "state": "New", "security": "reuses the filter allow-list of EPIC-PLT-01"},
+  {"name": "QuestionImportChecker", "where": "backend libs/content", "purpose": "Reads an uploaded spreadsheet, finds errors and warnings and builds the report; saves nothing.", "state": "New", "security": "reuses the upload checks of EPIC-PLT-01"},
+  {"name": "QuestionImportLoader", "where": "backend libs/content", "purpose": "Loads the checked rows as drafts in one all-or-nothing step, keeps the customer's numbers and creates Missing question rows.", "state": "New", "security": "reuses the all-or-nothing write rule and idempotency of EPIC-PLT-01"},
+  {"name": "ReviewStepRecorder", "where": "backend libs/content", "purpose": "Records each step (draft, in review, approved, published, retired) with who and when and keeps the earlier published version.", "state": "New", "security": "reuses the audit log of EPIC-PLT-01"},
+  {"name": "QuestionBankPage, QuestionEditorPage, ImportPage", "where": "frontend features/admin-content", "purpose": "CNT-29, CNT-30 and CNT-40 (phase 2).", "state": "New", "security": ""}
+ ],
+ "integrations": [
+  ["Cloud file storage", "INTERNAL-CONFIRMED", "Spreadsheet, zip file and pictures are received and stored with checks (API-FIL-01, API-FIL-02)."],
+  ["Customer quiz (customer app)", "INTERNAL-CONFIRMED", "The quiz draws only Published, non-archived questions of its tenant; Missing question rows are never drawn."],
+  ["Programme settings", "INTERNAL-CONFIRMED", "Decide which vehicle types the quiz draws from and whether a reason is shown after an answer."],
+  ["Hero's question file (431 questions)", "EXTERNAL-CONFIRMED", "Supplied by the customer; loaded by the template for the MVP."]
+ ],
+ "screens": {
+  "29": {
+   "ac": [
+    {"t": "Given a Content Owner of the tenant, when the question list is requested (API-CNT-12), then the answer holds the counts (total, with a picture, numbers missing, questions missing Hindi) and the questions of that tenant only, in pages.", "frd": ["FR-045.9", "FR-045.10"], "state": "main", "part": "API"},
+    {"t": "Given Hero's bank, when CNT-29 opens, then the tiles show 431 total, 95 with a picture and 5 numbers missing, and a tile for questions still missing Hindi.", "frd": ["FR-045.10"], "state": "main", "part": "Screen"},
+    {"t": "Given questions of the tenant, when the filter by vehicle type is sent with several types, then questions of any of the chosen types are returned (Generic, Two-wheeler, Car and light vehicle, Goods and heavy vehicle, Bus, taxi and autorickshaw, Tractor and towing).", "frd": ["FR-045.9"], "state": "main", "part": "API"},
+    {"t": "Given a list request, when a search word or number, a status, a topic, a picture filter and a vehicle type are sent together, then only the questions that meet all of them are returned.", "frd": ["FR-045.9"], "state": "main", "part": "API"},
+    {"t": "Given a list request with the missing-numbers filter or the Missing question type switched off, when the list is built, then Missing question rows are included or left out as asked; the quiz draw never takes a Missing question row.", "frd": ["FR-045.10"], "state": "main", "part": "API"},
+    {"t": "Given the search box and the Status, Topic and Picture dropdowns, when the Content Owner changes them, then the list shows the matching questions and the filters stay combined.", "frd": ["FR-045.9"], "state": "main", "part": "Screen"},
+    {"t": "Given the type switch buttons, when several are on at once and the Content Owner switches some off, then those types are skipped in the list; the In quiz mark shows which types the quiz draws from (set in Programme settings).", "frd": ["FR-045.9"], "state": "main", "part": "Screen"},
+    {"t": "Given numbers missing from the customer's file (for Hero 278, 400, 423, 425, 433), when the list shows them, then each appears as a Missing question row and is skipped by the filters.", "frd": ["FR-045.10"], "state": "main", "part": "Screen"},
+    {"t": "Given question 343 has no picture, when the list shows it, then the row carries a Picture missing label.", "frd": ["FR-045.6", "FR-045.10"], "state": "main", "part": "Screen"},
+    {"t": "Given a question, when it is stored, then its customer number is kept as given in the file, shown in the list and searchable.", "frd": ["FR-045.8"], "state": "main", "part": "API"},
+    {"t": "Given the question list, when the Publishing rule note shows, then it says that a question reaches customers only after review and publishing and that everything loaded from the customer's file is a draft first.", "frd": ["FR-048.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a question row, when the Content Owner chooses archive from the row menu (API-CNT-17), then the question is taken out of the quiz draw, kept with its versions, and shown under the archived filter.", "frd": ["FR-048.1", "FR-048.3"], "state": "archived-questions", "part": "API"},
+    {"t": "Given the Archived filter, when it is chosen, then CNT-29 shows the archived questions with their status Retired and no publish action.", "frd": ["FR-048.1"], "state": "archived-questions", "part": "Screen"},
+    {"t": "Given the tenant has no questions, when CNT-29 opens, then it says there are no questions yet and offers Add question and Import question bank.", "frd": ["FR-045.6"], "state": "no-questions-yet", "part": "Screen"},
+    {"t": "Given filters that match nothing, when the list is empty, then CNT-29 says no question matches and offers to clear the filters.", "frd": ["FR-045.9"], "state": "no-match-for-the-filters", "part": "Screen"},
+    {"t": "Given the Add question button, a row click or Edit, and the Import question bank button, when each is chosen, then CNT-30 opens empty, CNT-30 opens with that question, and CNT-40 opens.", "frd": ["FR-045.6"], "state": "main", "part": "Screen"},
+    {"t": "Given a question that is published, when a customer quiz is drawn, then the draw uses only Published questions of the tenant for the vehicle types chosen in Programme settings (FR-048.4).", "frd": ["FR-048.4"], "state": "main", "part": "API"},
+    {"t": "Given a question published by tenant A, when a customer of tenant B asks for a quiz, then the question is never returned.", "frd": ["FR-048.4"], "state": "main", "part": "API"}
+   ],
+   "sec": [
+    {"t": "Given a caller without the content role, when they call a question operation (API-CNT-12 to API-CNT-17), then the call is refused with the standard error and a security-log entry, even if the button is hidden.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"},
+    {"t": "Given an id of a question of another tenant, when it is sent to any question operation, then nothing is returned or changed.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-02, FR-045.2"},
+    {"t": "Given a sort or filter name that is not on the list (status, topic, picture, vehicle type, language, number), when it is sent, then it is refused; search words with quotes or script are treated as plain text.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-17, AC-SEC-PLT-14"},
+    {"t": "Given a question text with markup or script, when it is shown in the list or the customer quiz, then it is shown as text and does not run.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-15"},
+    {"t": "Given a status change that is not an allowed step (for example archive of an archived question, or publish of an archived question), when it is asked, then it is refused and the status stays; a repeated request has no second effect.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-20, AC-SEC-PLT-21"},
+    {"t": "Given a question archived, published or retired, when it happens, then an audit entry with who, what, when and the tenant is written and cannot be changed afterwards.", "part": "API", "owasp": "A09", "serves": "AC-SEC-PLT-55, AC-SEC-PLT-50, FR-048.3"},
+    {"t": "Given a list request above the page size or the rate limit, when it is sent, then it is limited with the standard error.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-22"}
+   ]
+  },
+  "30": {
+   "ac": [
+    {"t": "Given a new question, when CNT-30 opens from Add question, then the form is empty, there is no correct answer chosen and the status is Draft.", "frd": ["FR-048.1"], "state": "new-question-empty-form", "part": "Screen"},
+    {"t": "Given a question to save (API-CNT-13, API-CNT-15), when the English question text is empty, then the save is refused and the message names the English text.", "frd": ["FR-045.7"], "state": "new-question-empty-form", "part": "API"},
+    {"t": "Given a question to publish (API-CNT-16), when the Hindi question text or a Hindi option is empty, then the publish is refused with a message that names the field; a Draft may be saved with Hindi empty (open point P-10).", "frd": ["FR-045.7", "FR-048.1"], "state": "main", "part": "API"},
+    {"t": "Given a question to save, when any of the three options is empty in English, then the save is refused and the message names the option.", "frd": ["FR-045.7"], "state": "main", "part": "API"},
+    {"t": "Given a question to save, when two options are the same in a language, then the save is refused and the message says that no two options may be the same.", "frd": ["FR-045.7"], "state": "duplicate-options", "part": "API"},
+    {"t": "Given the editor shows two equal options, when the Content Owner chooses Save question, then the equal options are marked and the message says that options must differ.", "frd": ["FR-045.7"], "state": "duplicate-options", "part": "Screen"},
+    {"t": "Given a question to save, when no correct option is chosen, then the save is refused; when a correct option is outside 1 to 3, it is refused; the correct option is kept as 1, 2 or 3 as in the customer's file (open point P-1).", "frd": ["FR-045.6", "FR-045.7"], "state": "no-correct-answer-chosen", "part": "API"},
+    {"t": "Given no correct answer is chosen, when the Content Owner chooses Save question, then the page shows an error beside the round buttons and keeps the typed text.", "frd": ["FR-045.7"], "state": "no-correct-answer-chosen", "part": "Screen"},
+    {"t": "Given the Correct answer control, when the Content Owner chooses one round button, then exactly one option is marked correct and the others are cleared.", "frd": ["FR-045.7"], "state": "main", "part": "Screen"},
+    {"t": "Given a question, when it is stored, then it has a language, an optional picture, a vehicle type, an optional topic and an optional reason (shown after an answer only when the tenant switches it on) (open point P-8).", "frd": ["FR-045.7"], "state": "main", "part": "API"},
+    {"t": "Given a question that is scored, when a customer answers, then the result is scored from the stored correct option.", "frd": ["FR-045.7"], "state": "main", "part": "API"},
+    {"t": "Given the Picture control, when the Content Owner adds, replaces or removes the picture, then the preview shows the change and the note reminds the owner to use at least 400 pixels (open point P-6).", "frd": ["FR-045.7"], "state": "main", "part": "Screen"},
+    {"t": "Given a question that is a Missing question row or has a missing picture, when CNT-30 opens, then the Gap note shows, and says that the answer key of the customer's file is followed as supplied and that a note records where our reading differs.", "frd": ["FR-045.10"], "state": "main", "part": "Screen"},
+    {"t": "Given the Status dropdown, when it is used, then it offers Draft, In review and Published (open point P-2) and only a Published question is drawn in the customer quiz.", "frd": ["FR-048.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a question in Draft, when it is sent for review, then its status becomes In review and the step is recorded with who and when.", "frd": ["FR-048.1", "FR-048.3"], "state": "main", "part": "API"},
+    {"t": "Given a question In review, when a Content Owner approves and publishes it (API-CNT-16), then its status becomes Published and it is available to the tenant's customers only.", "frd": ["FR-048.1", "FR-048.4"], "state": "main", "part": "API"},
+    {"t": "Given a caller who is not a content owner, when they try to approve or publish a question, then the request is refused and logged.", "frd": ["FR-048.1"], "state": "main", "part": "API"},
+    {"t": "Given a question that was loaded from a customer file, when it is still a Draft, then it cannot be published without a recorded review by the tenant.", "frd": ["FR-048.1"], "state": "main", "part": "API"},
+    {"t": "Given a tenant, when the content owner is named, then the tenant has exactly one named content owner who holds the approval right, and a tenant without one cannot publish a question.", "frd": ["FR-048.2"], "state": "main", "part": "API"},
+    {"t": "Given a question that waits for review, when 48 hours have passed since it was sent, then it is marked as late in the review list and in the owner's report; the 48 hours is a target and not a block ({blue}).", "frd": ["FR-048.2"], "state": "main", "part": "API"},
+    {"t": "Given a question saved or published again, when the change is stored, then a new version is made and the earlier published version is kept; each step has who and when.", "frd": ["FR-048.3"], "state": "main", "part": "API"},
+    {"t": "Given a valid question, when the Content Owner chooses Save question, then it is saved and CNT-29 shows again with that row highlighted.", "frd": ["FR-048.1"], "state": "main", "part": "Screen"},
+    {"t": "Given unsaved changes, when the Content Owner chooses Back to questions, then the page asks first with Stay and Leave without saving.", "frd": ["FR-048.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a question that is pulled back (retired) after publishing, when it is retired, then customers no longer see it from the next quiz and the version history keeps it.", "frd": ["FR-048.1", "FR-048.3"], "state": "main", "part": "API"}
+   ],
+   "sec": [
+    {"t": "Given a caller without the content role, when they open, save, publish or archive a question (API-CNT-13 to API-CNT-17), then the call is refused and a security-log entry is written.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"},
+    {"t": "Given the approval of a question, when a person who is not the named approver tries it, then it is refused and logged.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-04"},
+    {"t": "Given a question id of another tenant, when it is opened or saved, then nothing is returned or changed.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-02, FR-048.4"},
+    {"t": "Given a field of the wrong type, too long or out of range (correct option outside 1 to 3, a vehicle type not on the list), when it is sent, then the server refuses it and names the field.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-13"},
+    {"t": "Given question or option text with script or markup, when it is saved and shown in the editor or in the customer quiz, then it shows as text and does not run.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-15"},
+    {"t": "Given a picture with the wrong type by its content, too large, with an unsafe name or damaged, when it is uploaded, then it is refused.", "part": "API", "owasp": "A08", "serves": "AC-SEC-PLT-16"},
+    {"t": "Given a publish or a save sent twice, when the second request arrives, then it has no second effect, and a status step that is not allowed is refused.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-21, AC-SEC-PLT-20"},
+    {"t": "Given a save that writes the question, a version and an audit entry, when one write fails, then none of them stays.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-25"},
+    {"t": "Given a question created, saved, sent for review, approved, published, retired or archived, when it happens, then an audit entry with who, what, when and the question number is written.", "part": "API", "owasp": "A09", "serves": "AC-SEC-PLT-55, FR-048.3"}
+   ]
+  },
+  "40": {
+   "ac": [
+    {"t": "Given the import page, when it opens, then it offers Choose the file, Download the template and shows the columns: number, question, option 1, option 2, option 3, the correct option (1, 2 or 3) and the picture file name.", "frd": ["FR-045.6"], "state": "main", "part": "Screen"},
+    {"t": "Given the Template button, when it is chosen (API-CNT-33), then an address for the empty spreadsheet template is returned and it downloads.", "frd": ["FR-045.6"], "state": "main", "part": "API"},
+    {"t": "Given a spreadsheet is sent (API-CNT-30), when it is accepted, then the check starts, nothing is saved to the question bank, and an import id is returned; the check runs in the background and its report is read with API-CNT-31.", "frd": ["FR-045.6"], "state": "main", "part": "API"},
+    {"t": "Given a checked file, when the report is read (API-CNT-31), then it gives rows found, errors, warnings and the picture names found, and the report does not change the question bank.", "frd": ["FR-045.6"], "state": "main", "part": "API"},
+    {"t": "Given a file with a question number missing from the sequence, when it is checked, then the report lists the missing numbers (for Hero 278, 400, 423, 425, 433) as warnings (open point P-5).", "frd": ["FR-045.6", "FR-045.10"], "state": "main", "part": "API"},
+    {"t": "Given a row whose correct option is not 1, 2 or 3 (for example 4), or whose option is empty, when it is checked, then the report gives an error for that row naming the row, the field and the reason.", "frd": ["FR-045.6"], "state": "file-with-errors-answer-4-empty-option", "part": "API"},
+    {"t": "Given a row that names a picture that is not in the files sent, when it is checked, then the report gives a warning for that row (for Hero question 343), and the question loads with a Picture missing note.", "frd": ["FR-045.6", "FR-045.10"], "state": "main", "part": "API"},
+    {"t": "Given a file that has the same question twice, when it is checked, then the report names both rows and the state shows Same question twice.", "frd": ["FR-045.6"], "state": "same-question-twice", "part": "API"},
+    {"t": "Given a checked file with errors, when the report is shown, then the counts of errors and warnings are shown, each error is listed with its row, and Load as drafts is not offered.", "frd": ["FR-045.6"], "state": "file-with-errors-answer-4-empty-option", "part": "Screen"},
+    {"t": "Given the report for Hero's file, when it is shown, then it shows no errors, five missing numbers, question 343 without its picture and a warning that all pictures are under 150 pixels wide, and Load as drafts is offered.", "frd": ["FR-045.6", "FR-045.10"], "state": "main", "part": "Screen"},
+    {"t": "Given a file with repeated questions, when the report is shown, then the page asks how to treat them (skip or load both) before Load as drafts can be used (open point P-4).", "frd": ["FR-045.6"], "state": "same-question-twice", "part": "Screen"},
+    {"t": "Given the pictures come in a separate zip file, when the report is shown, then the page says that the pictures are matched by name and lists the names not found (open point P-7).", "frd": ["FR-045.6"], "state": "pictures-in-a-separate-zip-file", "part": "Screen"},
+    {"t": "Given a checked file without errors, when the Content Owner chooses Load as drafts, then the page asks for a confirmation that says nothing reaches customers until each question is reviewed and published.", "frd": ["FR-048.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a confirmed load (API-CNT-32) of a file that passed the check, when it is done, then every question is stored as Draft, with the customer's number, the vehicle type, the picture and the language of the file, and the Content Owner returns to CNT-29.", "frd": ["FR-045.6", "FR-045.8", "FR-048.1"], "state": "main", "part": "API"},
+    {"t": "Given a file with errors, when a load of that import is requested, then it is refused and nothing is saved.", "frd": ["FR-045.6"], "state": "file-with-errors-answer-4-empty-option", "part": "API"},
+    {"t": "Given the load option for repeated questions (skip or load-both in API-CNT-32), when skip is chosen, then the repeat is not loaded and the report says so; when load-both is chosen, both are loaded as Draft.", "frd": ["FR-045.6"], "state": "same-question-twice", "part": "API"},
+    {"t": "Given a customer's file with a number missing, when it is loaded, then a Missing question row is kept for that number and is never drawn in a quiz.", "frd": ["FR-045.10"], "state": "main", "part": "API"},
+    {"t": "Given a question loaded from the customer's file, when it is published, then the correct option is the one the file gave, as supplied; a note field records any difference in our reading.", "frd": ["FR-048.1"], "state": "main", "part": "API"},
+    {"t": "Given a load that is sent again with the same idempotency key, when it arrives, then no question is stored twice.", "frd": ["FR-045.6"], "state": "main", "part": "API"},
+    {"t": "Given a load that fails part way, when the failure happens, then all questions of that load are undone and the import shows the failure.", "frd": ["FR-045.6"], "state": "main", "part": "API"},
+    {"t": "Given questions of a loaded bank, when they are Draft, then no customer sees them, and only the tenant's own customers see them after publishing.", "frd": ["FR-048.1", "FR-048.4"], "state": "main", "part": "API"},
+    {"t": "Given Back to questions, when it is chosen, then CNT-29 opens with no change to the question bank.", "frd": ["FR-045.6"], "state": "main", "part": "Screen"}
+   ],
+   "sec": [
+    {"t": "Given a caller without the content role, when they start, read or load an import or ask for the template (API-CNT-30 to API-CNT-33), then the call is refused and logged.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"},
+    {"t": "Given the import id of another tenant, when it is read or loaded, then nothing is returned or changed.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-02"},
+    {"t": "Given a file that is not a spreadsheet by its content, too large, has an unsafe name or is damaged, when it is sent, then it is refused with the standard error and nothing is stored.", "part": "API", "owasp": "A08", "serves": "AC-SEC-PLT-16"},
+    {"t": "Given a cell that starts with a formula sign or holds a script, when it is read and later exported or shown, then it is kept as plain text and no formula or script runs.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-14, AC-SEC-PLT-15"},
+    {"t": "Given a zip file with pictures, when it is read, then paths that point outside the intake area, files that are too many or too large and nested zip files are refused.", "part": "API", "owasp": "A08", "serves": "AC-SEC-PLT-16, AC-SEC-PLT-53"},
+    {"t": "Given the stored spreadsheet and pictures, when they are read again, then their checksum is checked and a changed file is refused.", "part": "API", "owasp": "A08", "serves": "AC-SEC-PLT-49"},
+    {"t": "Given a load sent twice or a check sent twice, when the second arrives, then it has no second effect.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-21"},
+    {"t": "Given a load of many rows, when one write fails, then every earlier write of that load is undone.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-25"},
+    {"t": "Given an import started, loaded or refused, when it happens, then an audit entry with who, when, the file name, the counts and the result is written.", "part": "API", "owasp": "A09", "serves": "AC-SEC-PLT-55, FR-048.3"},
+    {"t": "Given a file that is bigger than the limit or many files sent quickly, when they arrive, then they are limited with the standard error.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-22"}
+   ]
+  }
+ },
+ "ac_other": [
+  {"t": "Given the content owner named for the tenant, when a question has waited more than 48 hours in review, then the late items are listed for the tenant's staff by the list request (API-CNT-12) with a status filter.", "frd": ["FR-048.2"], "part": "API"},
+  {"t": "Given the Review Queue (item, state, action, history), when it is asked for, then the list of items that wait shows each with its state (draft, in review, approved, published) and its history of who did what and when; the screen for it is not drawn (open point P-9).", "frd": ["FR-048.3"], "part": "API"}
+ ],
+ "sec_other": [
+  {"t": "Given a tenant that is suspended or offboarded, when its staff call a question or import operation, then the call is refused with the standard error.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-02"},
+  {"t": "Given the history of a question, when a past entry is changed or removed, then the change is detected.", "part": "API", "owasp": "A09", "serves": "AC-SEC-PLT-50"}
+ ],
+ "nfrs": [
+  ["Import file size", "{blue} up to 10 MB for the spreadsheet and 200 MB for a zip of pictures", "Requires Customer Input (open point P-7)"],
+  ["Import check time", "{blue} the check of 431 rows finishes in under 30 seconds", "Suggested by the team"],
+  ["Review target", "48 hours from sending to publishing", "FR-048.2"],
+  ["Question bank size", "At least 431 questions per tenant; list in pages of {blue} 50", "FR-045.5, FR-045.13"],
+  ["Versions kept", "All versions, none removed", "FR-048.3, FR-045.4"],
+  ["Languages", "English and Hindi; Hero's bank is English only for now", "FR-045.7, Q-030"],
+  ["Audit", "Every step recorded with who and when", "FR-048.3, AC-SEC-PLT-55"],
+  ["Tenant isolation", "Published questions reach the tenant's customers only", "FR-048.4"]
+ ],
+ "value": "The tenant loads a large question bank in one step, sees every problem in the file before anything is saved, and keeps full control over what reaches its customers. Because every question is reviewed and published by a named person, and every step is recorded, the quiz can be trusted by the manufacturer.",
+ "dependencies": [
+  ["EPIC-PLT-01", "Role guard, tenant isolation, audit log, upload checks, all-or-nothing writes", "INTERNAL-CONFIRMED"],
+  ["EPIC-STF-01", "Staff sign-in", "INTERNAL-CONFIRMED"],
+  ["EPIC-STF-02", "Roles of the Content Owner and Reviewer", "INTERNAL-CONFIRMED"],
+  ["EPIC-CNT-01", "Stages and lessons library and file rules", "INTERNAL-CONFIRMED"],
+  ["EPIC-TEN-01", "Programme settings: vehicle types the quiz draws from, reason switch, pass mark", "INTERNAL-CONFIRMED"],
+  ["EPIC-CUS-05", "The customer quiz that draws the questions", "INTERNAL-CONFIRMED"]
+ ],
+ "out_of_scope": [
+  "The conversation chat (separate code base).",
+  "Bulk publish and the Hindi-missing filter (not drawn).",
+  "Which stage a question belongs to in the final quiz (not drawn).",
+  "Preview of a question as the customer sees it (not drawn).",
+  "The review queue screen (not drawn).",
+  "Hindi translation of Hero's bank (Q-030).",
+  "Choosing how to treat questions that already exist in the bank (not drawn; open point P-4)."
+ ],
+ "risks": [
+  ["Hero's bank is English only", "No question can be published while Hindi is required", "Decide the Hindi rule (open point P-10) and get the Hindi version (Q-030)"],
+  ["The answer key in the file may be wrong", "Customers are scored wrongly", "Follow the file as supplied, record our reading in a note and have the tenant review every question"],
+  ["Large images or zip files", "Slow check or a refused file", "Set limits and show a clear message"],
+  ["Screens arrive in phase 2", "The bank is loaded by the API only until then", "Test every rule on the API first with test files"]
+ ],
+ "open_points": [
+  ["P-1", "Number of options: FR-045.6, CNT-30 and CNT-40 say three options and a correct option of 1 to 3, but the contract text of API-CNT-13 says four options, and the CNT-40 state is named 'answer 4'.", "Three options everywhere; change the contract text of API-CNT-13 to three."],
+  ["P-2", "Status steps: FR-048.1 gives Draft, In review, Approved, Published and Retired; CNT-30 shows Draft, In review and Published; API-CNT-16 publishes in one step; the archive operation is called Retired in the FRD and archive on CNT-29.", "Show Draft, In review, Published and Archived (Retired); the Content Owner approves and publishes in one step (C-D2); the owner confirms."],
+  ["P-3", "Counts: CNT-29 shows 431 questions for Hero, the sample data holds a question bank of 40, and FR-045.5 says Hero's 431-question bank is loaded at the MVP.", "Use 431 for Hero; keep the 40-question set as test data."],
+  ["P-4", "Repeated questions: FR-045.6 says repeats are reported; API-CNT-32 lets the owner skip or load both; CNT-40 does not draw how to treat questions that already exist in the bank.", "Default is skip; the page offers skip or load both for repeats in the file and for questions already in the bank."],
+  ["P-5", "What is an error and what is a warning: FR-045.6 says missing numbers, answers other than 1 to 3, missing pictures and repeats are reported; CNT-40 shows missing numbers and a missing picture as warnings and a wrong answer or empty option as errors; the repeat is not classed.", "Errors: answer not 1 to 3, empty question or option, number used twice. Warnings: missing numbers, missing picture, repeated question, small picture."],
+  ["P-6", "Picture size: CNT-40 warns at 150 pixels wide; the CNT-30 note asks for at least 400 pixels.", "{blue} Warn under 400 pixels in both places."],
+  ["P-7", "Pictures supplied with the file (a folder or a zip) are not drawn, and API-CNT-30 takes a single file; limits of file size are not given.", "Accept a spreadsheet and an optional zip of pictures; {blue} 10 MB and 200 MB; add the zip part to API-CNT-30."],
+  ["P-8", "FR-045.7 gives each question a vehicle type, a topic and an optional reason, but CNT-30 has no field for vehicle type, topic or reason; the list request API-CNT-12 has status, topic and language filters only, and FR-045.9 adds vehicle type, picture and missing numbers.", "Add vehicle type, topic and reason to CNT-30 and the filters vehicle type, picture and missing to API-CNT-12."],
+  ["P-9", "FR-048.2 names a content owner and a 48-hour review; the Review Queue table is in the FRD but has no screen; the contract says one person reviews and publishes (C-D2); the roles list has no reviewer.", "One Content Owner reviews and publishes; show the review queue as a filter on CNT-29 (status In review, late after 48 hours)."],
+  ["P-10", "Hindi: CNT-30 requires the Hindi text before publish, but Hero's bank is English only and the Hindi version is to come (Q-030); FR-045.7 says the bank is English only.", "{blue} A tenant setting 'Hindi required before publish', on by default; Hero may switch it off until Q-030 is done."],
+  ["P-11", "The answer key: CNT-30 item 7 says Hero's key is followed as supplied and a note records where our reading differs; no field for this note exists.", "Add a 'reading note' text field kept with the question and shown in the editor."],
+  ["P-12", "Missing question rows: FR-045.10 keeps a row for each missing number, but the contract has no field or filter for it and the rule that finds a missing number (a gap in the numbers up to the highest) is not stated.", "A gap in the numbers from 1 to the highest number in the file creates a Missing question row; add the filter to API-CNT-12."]
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "summary": "This epic gives the Content Owner the library for the programme's stages and lessons. The owner lists the stages and their lessons, adds, edits, orders, publishes and unpublishes a lesson, and writes each lesson in English and Hindi. The back-end operations (API-CNT-01 to API-CNT-11, API-FIL-01 to API-FIL-03) are built first in phase 1; the two screens (CNT-27, CNT-28) follow in phase 2. Content belongs to the tenant and is kept apart from every other tenant.",
+ "business_context": "FR-045 (Learning Content Library) says the tenant's videos, story cards, scenarios, questions and lessons are kept and managed in one library; the tenant supplies the content and Deepmindz supplies none (FR-045.2). CNT-27 - Stages and lessons list shows the stages (Awareness, Education, Assessment for Hero's Suraksha Mitra programme) and the lessons in each, with a status of Draft, In review or Published. CNT-28 - Lesson editor edits one lesson in English and Hindi side by side. Customers see only Published lessons (FR-048.4). FR-045.5 says that until the release after 10 January the content is loaded into the database from a template that Deepmindz provides. The library parts for questions (FR-045.6 to FR-045.10) are built in EPIC-CNT-02, and the answer videos in the approved-answers epic; their requirement ids are listed here only where this epic gives the rule that they depend on.",
+ "actors": [
+  ["Content Owner", "Adds stages and lessons, writes the text in English and Hindi, adds a picture, orders lessons, sends a lesson for review, publishes and unpublishes it."],
+  ["Tenant Administrator", "Can use the same content operations in own tenant where the role allows it (role rights are set in the staff roles epic)."],
+  ["Platform Administrator", "Loads the starting content from the template for a new tenant until the release after 10 January; does not edit tenant content day to day."],
+  ["Customer (indirect)", "Sees only Published lessons, in the chosen language, in the order set here."]
+ ],
+ "flow": "The Content Owner opens CNT-27 (API-CNT-01 and API-CNT-05) and sees every stage with its lessons and their status. She adds a stage, renames it or moves it up or down (API-CNT-02, API-CNT-03), and removes a stage that has no lessons (API-CNT-04). She chooses Add lesson in a stage, which opens CNT-28. She fills in the title, the English text and, if she wants, the Hindi text and a picture (API-FIL-01, API-FIL-02), chooses the stage and a status, and saves (API-CNT-06 for a new lesson, API-CNT-08 for a change). A lesson may be saved as Draft with Hindi empty. To publish, the Hindi text must be present (API-CNT-10). The list returns with the row highlighted. A published lesson can be unpublished (API-CNT-11) and a lesson can be deleted after a question asks for confirmation (API-CNT-09). A change to a published lesson makes a new version; the old version is kept (FR-045.4).",
+ "prereq": "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02); a tenant that exists (EPIC-TNT-01); the platform security controls of EPIC-PLT-01 (role guard, tenant isolation, audit log, upload checks, standard error body); the file operations API-FIL-01 to API-FIL-03; the stage list of the tenant (FR-004, FR-022).",
+ "trigger": "The Content Owner opens Content - Stages and lessons, or the Platform Administrator loads the starting content for a tenant.",
+ "features_note": "In scope: stages and lessons of FR-045 (list, add, edit, order, publish, unpublish, delete, two languages, one picture per lesson, versions kept, tenant isolation, storage and delivery of images, lesson in one stage of the tenant's list, usable with many stages and lessons). Rules for video and question items that FR-045 also names are given as API criteria so that every FR-045 requirement has a test; the question screens are in EPIC-CNT-02 and the answer videos in their own epic. Not in scope: the review queue screen, version history screen, rich text, picture crop, preview as the customer, drag and drop (all listed as not drawn). Phase: the APIs are phase 1; the screens CNT-27 and CNT-28 are phase 2.",
+ "edge_cases": [
+  "A stage with no lessons shows the empty message and the Add lesson button; it can be removed.",
+  "A search or filter that finds no lesson shows the no-match message and a way to clear the filter.",
+  "A lesson is Published and its Hindi text is removed: the save is refused and the lesson stays as it was.",
+  "A lesson is open in two browser windows by two staff: the second save is refused with a conflict message and nothing is lost.",
+  "The Content Owner leaves the editor with unsaved changes: the page asks first.",
+  "A picture upload fails or is refused (wrong type, too large): the lesson keeps its old picture and the page says why.",
+  "Delete is chosen for a Published lesson: the lesson is unpublished first, the page asks to confirm, and the versions are kept (open point P-7).",
+  "The stage list changes while a lesson is being edited and the chosen stage no longer exists: the save is refused with a clear message.",
+  "Hindi text pasted with markup or script: shown as plain text, never run."
+ ],
+ "package": "backend libs/content (stages, lessons, versions, publishing); backend libs/files (uploads, signed addresses); backend libs/audit; frontend features/admin-content (stages and lessons list, lesson editor) in phase 2",
+ "classes": [
+  {"name": "StageService", "where": "backend libs/content", "purpose": "Creates, renames, orders and deletes stages for one tenant; refuses to delete a stage that still has lessons.", "state": "New", "security": "reuses the role guard and tenant isolation of EPIC-PLT-01"},
+  {"name": "LessonService", "where": "backend libs/content", "purpose": "Creates, saves, orders, publishes, unpublishes and deletes lessons; checks the English title and text, and the Hindi text before publishing.", "state": "New", "security": "reuses the status-change guard and audit log of EPIC-PLT-01"},
+  {"name": "LessonVersionStore", "where": "backend libs/content", "purpose": "Keeps every saved version of a lesson and never removes one; customers read the latest published version.", "state": "New", "security": "reuses the audit log of EPIC-PLT-01"},
+  {"name": "ContentFileService", "where": "backend libs/files", "purpose": "Issues upload addresses, checks the picture type and size, stores it and gives a delivery address through the content delivery network.", "state": "New", "security": "reuses the upload checks of EPIC-PLT-01"},
+  {"name": "ContentImportLoader", "where": "backend libs/content", "purpose": "Loads the starting stages and lessons for a tenant from the Deepmindz template until the release after 10 January.", "state": "New", "security": "reuses the all-or-nothing write rule of EPIC-PLT-01"},
+  {"name": "StagesLessonsPage", "where": "frontend features/admin-content", "purpose": "CNT-27: expandable stage panels, status label, reorder arrows, row menu, add stage panel (phase 2).", "state": "New", "security": ""},
+  {"name": "LessonEditorPage", "where": "frontend features/admin-content", "purpose": "CNT-28: title, English and Hindi text, picture, stage, status, save, unsaved-changes warning (phase 2).", "state": "New", "security": ""}
+ ],
+ "integrations": [
+  ["Cloud file storage and content delivery network", "INTERNAL-CONFIRMED", "Pictures and videos are stored in cloud storage and delivered through a content delivery network (FR-045.3)."],
+  ["Staff sign-in and roles", "INTERNAL-CONFIRMED", "The role of the caller decides who may use each operation (EPIC-STF-01, EPIC-STF-02)."],
+  ["Customer lessons (customer app)", "INTERNAL-CONFIRMED", "The customer app reads only Published lessons of its own tenant."],
+  ["Approved answers and answer videos", "INTERNAL-TBD-Future", "A video can be linked to a lesson (FR-045.12); the video screens come in the approved-answers epic."]
+ ],
+ "screens": {
+  "27": {
+   "ac": [
+    {"t": "Given a Content Owner of the tenant, when the stage list is requested (API-CNT-01), then the answer holds every stage of the tenant in order, each with its lessons in the order customers see them, and each lesson with its status Draft, In review or Published.", "frd": ["FR-045.13"], "state": "main", "part": "API"},
+    {"t": "Given the tenant has stages, when CNT-27 opens, then each stage shows as a panel (Awareness, Education, Assessment for Suraksha Mitra) that opens to show its lessons, each row with a status label.", "frd": ["FR-045.13"], "state": "main", "part": "Screen"},
+    {"t": "Given a Content Owner adds a stage with a name (API-CNT-02), when the name is valid, then the stage is added at the end of the tenant's list and the list shows it; no fixed number of stages applies.", "frd": ["FR-045.13"], "state": "main", "part": "API"},
+    {"t": "Given a stage, when the Content Owner renames it or moves it up or down (API-CNT-03), then the new name or order is stored and the customer app shows the new order; the stage keeps its lessons.", "frd": ["FR-045.13"], "state": "main", "part": "API"},
+    {"t": "Given a stage that still has lessons, when its deletion is requested (API-CNT-04), then the request is refused with the standard error and the stage and its lessons stay; given a stage with no lessons, the request removes it.", "frd": ["FR-045.13"], "state": "no-lessons-in-a-stage", "part": "API"},
+    {"t": "Given a lesson, when it is created or saved, then it belongs to exactly one stage of the tenant's list; a stage that is not in the tenant's list is refused.", "frd": ["FR-045.13"], "state": "main", "part": "API"},
+    {"t": "Given a lesson in a stage, when the Content Owner moves it up or down with the arrow buttons, then the new position inside the stage is stored and the list and the customer app show that order (open point P-6 for the operation).", "frd": ["FR-045.13"], "state": "main", "part": "API"},
+    {"t": "Given a lesson row, when the Content Owner opens the row menu, then the menu offers Edit, Send for review, Publish, Unpublish and Delete; the entries that the status does not allow are not offered.", "frd": ["FR-045.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a lesson in Draft, when the Content Owner sends it for review, then its status becomes In review; given a lesson In review or Draft, when the Content Owner publishes it (API-CNT-10), then its status becomes Published and customers of that tenant see it on the next refresh.", "frd": ["FR-045.1"], "state": "main", "part": "API"},
+    {"t": "Given a Published lesson, when the Content Owner unpublishes it (API-CNT-11), then customers no longer see it, its status shows Draft, and every version is kept.", "frd": ["FR-045.1", "FR-045.4"], "state": "main", "part": "API"},
+    {"t": "Given a lesson row, when the Content Owner chooses Delete, then the page asks first; after the confirmation the delete request is sent (API-CNT-09) and the row is removed from the list.", "frd": ["FR-045.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a lesson, when it is deleted (API-CNT-09), then it no longer appears in the list or to customers, and its earlier versions are kept for the record (open point P-7).", "frd": ["FR-045.1", "FR-045.4"], "state": "main", "part": "API"},
+    {"t": "Given the lesson list request (API-CNT-05), when a search word, a stage or a status is sent, then only matching lessons of the tenant are returned, in pages.", "frd": ["FR-045.13"], "state": "filter-with-no-match", "part": "API"},
+    {"t": "Given the Content Owner searches or filters and nothing matches, when the result is empty, then CNT-27 shows the no-match message and a way to clear the filter.", "frd": ["FR-045.13"], "state": "filter-with-no-match", "part": "Screen"},
+    {"t": "Given a stage with no lessons, when CNT-27 shows that stage, then the panel says there are no lessons and offers Add lesson for that stage.", "frd": ["FR-045.13"], "state": "no-lessons-in-a-stage", "part": "Screen"},
+    {"t": "Given the Add lesson button of a stage, when it is chosen, then CNT-28 opens with an empty form and that stage already selected; the Question bank link opens CNT-29.", "frd": ["FR-045.13"], "state": "main", "part": "Screen"},
+    {"t": "Given the stage list is long, when many stages, lessons, videos or items exist (for example 200 lessons), then the list is returned in pages and with search and filter and stays under the time limit in the non-functional requirements.", "frd": ["FR-045.13"], "state": "main", "part": "API"},
+    {"t": "Given the Status flow note, when the page shows it, then it says that the Draft, In review, Published flow is a proposal that the customer has to confirm (open point P-2).", "frd": ["FR-045.1"], "state": "main", "part": "Screen"}
+   ],
+   "sec": [
+    {"t": "Given a caller whose role is not Content Owner or Tenant Administrator (for example a Customer or a role of another area), when they call any stage or lesson operation (API-CNT-01 to API-CNT-11), then the call is refused with the standard error and a security-log entry is written, even if the button is hidden.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"},
+    {"t": "Given a Content Owner of tenant A, when they send the id of a stage or lesson of tenant B to any operation, then nothing of tenant B is returned or changed and the answer is the same as for an id that does not exist.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-02, FR-045.2"},
+    {"t": "Given a lesson in a status, when a change that is not an allowed step is asked (for example publish of a deleted lesson, or publish of a lesson with no Hindi text), then it is refused and the status stays.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-20"},
+    {"t": "Given a double click or a retry of publish, delete or add stage with the same idempotency key, when the second request arrives, then it has no second effect.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-21"},
+    {"t": "Given a stage name or a search word with quote marks or script, when it is sent, then it is stored and searched as plain text, and shown on CNT-27 as text that does not run.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-14, AC-SEC-PLT-15"},
+    {"t": "Given a sort or filter name that is not on the list for API-CNT-05, when it is sent, then it is refused.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-17"},
+    {"t": "Given a stage added, renamed, moved or deleted, or a lesson created, changed, ordered, published, unpublished or deleted, when it happens, then an audit entry with who, what, when and the tenant is written and cannot be changed afterwards.", "part": "API", "owasp": "A09", "serves": "AC-SEC-PLT-55, AC-SEC-PLT-50, FR-048.3"},
+    {"t": "Given a request over the page size or the rate limit, when it is sent, then it is limited with the standard error.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-22"}
+   ]
+  },
+  "28": {
+   "ac": [
+    {"t": "Given a new lesson, when the Content Owner opens CNT-28 from Add lesson, then the form is empty, the stage is the one chosen, the status is Draft and the title, English text and Hindi text fields are empty.", "frd": ["FR-045.1"], "state": "new-lesson-empty-form", "part": "Screen"},
+    {"t": "Given the lesson editor, when it opens an existing lesson (API-CNT-07), then it shows the title, the English and Hindi text, the picture, the stage and the status as saved.", "frd": ["FR-045.1"], "state": "main", "part": "Screen"},
+    {"t": "Given a lesson to save (API-CNT-06, API-CNT-08), when the title is empty or longer than {blue} 60 characters, then the save is refused and the message names the Title field.", "frd": ["FR-045.1"], "state": "main", "part": "API"},
+    {"t": "Given a lesson to save, when the English text is empty, then the save is refused and the message names the English text field, whatever the status.", "frd": ["FR-045.1"], "state": "new-lesson-empty-form", "part": "API"},
+    {"t": "Given a lesson whose status is Draft or In review, when it is saved with the Hindi text empty, then the save succeeds.", "frd": ["FR-045.1"], "state": "main", "part": "API"},
+    {"t": "Given a lesson that is Published or is being published (API-CNT-08, API-CNT-10), when the Hindi text is empty, then the request is refused with a message that names the Hindi text field and the status is unchanged.", "frd": ["FR-045.1"], "state": "hindi-missing-on-a-published-lesson", "part": "API"},
+    {"t": "Given the Hindi text is missing on a Published lesson, when the editor shows the error, then the Hindi text area is marked, the message says Hindi is required to publish, and the typed English text is kept.", "frd": ["FR-045.1"], "state": "hindi-missing-on-a-published-lesson", "part": "Screen"},
+    {"t": "Given a lesson, when it is saved, then each language is stored with its language code (English, Hindi) so the customer app shows the text in the language the customer chose.", "frd": ["FR-045.1"], "state": "main", "part": "API"},
+    {"t": "Given the picture control, when the Content Owner chooses, replaces or removes the one picture of a lesson, then the editor shows a preview, and only one picture is kept per lesson.", "frd": ["FR-045.3"], "state": "main", "part": "Screen"},
+    {"t": "Given a picture file, when it is sent (API-FIL-01, API-FIL-02), then its type, size and name are checked before it is saved; a refused file gives a message and the lesson keeps its old picture (limits are open point P-11).", "frd": ["FR-045.3"], "state": "main", "part": "API"},
+    {"t": "Given a stored picture, when a customer lesson uses it, then it is delivered from the content delivery network through a signed address (API-FIL-03) and not from the database.", "frd": ["FR-045.3"], "state": "main", "part": "API"},
+    {"t": "Given the stage and status dropdowns, when the editor opens, then the stage lists the tenant's stages (Awareness, Education, Assessment for Suraksha Mitra) and the status lists Draft, In review and Published.", "frd": ["FR-045.13"], "state": "main", "part": "Screen"},
+    {"t": "Given a lesson that is saved a second time, when the text, picture, stage or status changes (API-CNT-08), then a new version is stored with who and when, and the earlier version is kept and is never removed.", "frd": ["FR-045.4"], "state": "main", "part": "API"},
+    {"t": "Given a Published lesson with a newer saved version, when a customer opens the lesson, then the customer sees the version that was last published, not an unpublished edit.", "frd": ["FR-045.4"], "state": "main", "part": "API"},
+    {"t": "Given a valid lesson, when the Content Owner chooses Save lesson, then the lesson is saved and CNT-27 shows again with that row highlighted.", "frd": ["FR-045.1"], "state": "main", "part": "Screen"},
+    {"t": "Given unsaved changes, when the Content Owner chooses Back to lessons, then the page asks first with Stay and Leave without saving; Stay keeps the form, Leave returns to CNT-27 and drops the changes.", "frd": ["FR-045.1"], "state": "unsaved-changes-warning", "part": "Screen"},
+    {"t": "Given two saves of the same lesson from two windows, when the second one is based on an older version, then it is refused with a conflict message and the first save stays.", "frd": ["FR-045.4"], "state": "main", "part": "API"}
+   ],
+   "sec": [
+    {"t": "Given a caller without the content role, when they open or save a lesson (API-CNT-06 to API-CNT-08) or ask for a picture upload, then the call is refused with the standard error and a security-log entry.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"},
+    {"t": "Given the id of a lesson or a stored picture of another tenant, when it is sent to the lesson or file operations, then nothing is returned or changed.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-02, FR-045.2"},
+    {"t": "Given a title or text with script or markup, when it is saved and later shown in the editor, the list or the customer app, then it is shown as text and does not run.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-14, AC-SEC-PLT-15"},
+    {"t": "Given a field that is too long, of the wrong type or outside the allowed range, when it is sent, then the server refuses it and the message names the field.", "part": "API", "owasp": "A03", "serves": "AC-SEC-PLT-13"},
+    {"t": "Given a picture with the wrong type by its content (not by its name), too large, with an unsafe name or damaged, when it is uploaded, then it is refused; an accepted picture is stored with a checksum and a changed file is refused when read.", "part": "API", "owasp": "A08", "serves": "AC-SEC-PLT-16, AC-SEC-PLT-49"},
+    {"t": "Given a status change to Published or Unpublished, when it is asked by a role that may not do it or as a step that is not allowed, then it is refused and the status stays.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-20, AC-SEC-PLT-03"},
+    {"t": "Given a save that writes the lesson, a version and an audit entry, when one write fails, then none of them stays.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-25"},
+    {"t": "Given a lesson saved, published, unpublished or deleted, when it happens, then an audit entry with who, what, when, the tenant and the lesson id is written.", "part": "API", "owasp": "A09", "serves": "AC-SEC-PLT-55, FR-048.3"},
+    {"t": "Given the editor after a failure, when the server answers, then the body is the standard failure body without stack, path or library names.", "part": "API", "owasp": "A05", "serves": "AC-SEC-PLT-30"}
+   ]
+  }
+ },
+ "ac_other": [
+  {"t": "Given content of any kind (lessons, videos, story cards, scenarios, questions, approved answers), when it is stored, then it carries the tenant id, and every read and write is limited to the tenant of the signed-in staff member; Deepmindz supplies no content to a tenant.", "frd": ["FR-045.2"], "part": "API"},
+  {"t": "Given a tenant that is set up before the release after 10 January, when the starting content is loaded from the Deepmindz template, then the stages, lessons, questions and approved answers appear in that tenant's library only, as Draft, and the load is all-or-nothing.", "frd": ["FR-045.5"], "part": "API"},
+  {"t": "Given Hero's tenant at the MVP, when its content is loaded, then Hero's 431-question bank and sample lessons are present, and all other content is marked as sample until Hero sends its own (details of the question load are in EPIC-CNT-02).", "frd": ["FR-045.5"], "part": "API"},
+  {"t": "Given the Content Owner, when a question is added, edited, archived or versioned (API-CNT-12 to API-CNT-17), then each question has a language and the old versions are kept; the screens are described in EPIC-CNT-02.", "frd": ["FR-045.1", "FR-045.4"], "part": "API"},
+  {"t": "Given a spreadsheet with questions, when it is checked and loaded (API-CNT-30 to API-CNT-32), then missing numbers, answers other than 1 to 3, missing pictures and repeated questions are reported before anything is saved and loaded questions start as Draft (the full criteria are in EPIC-CNT-02).", "frd": ["FR-045.6"], "part": "API"},
+  {"t": "Given a question, when it is stored, then it has a language, an optional picture, a vehicle type (Generic, Two-wheeler, Car and light vehicle, Goods and heavy vehicle, Bus, taxi and autorickshaw, Tractor and towing), an optional topic and an optional reason; the tenant confirms the types and topics {blue}.", "frd": ["FR-045.7"], "part": "API"},
+  {"t": "Given a question loaded with a number from the customer's file, when it is stored, then that number is kept and can be found, so that a later correction from the customer is matched to the same question.", "frd": ["FR-045.8"], "part": "API"},
+  {"t": "Given the question list request (API-CNT-12), when filters by several vehicle types, topic, picture, status and missing numbers are combined, then only questions that meet all of them are returned.", "frd": ["FR-045.9"], "part": "API"},
+  {"t": "Given a number missing from a customer's file, when the file is loaded, then it is kept as a Missing question row; filters can skip these rows and the quiz never draws them.", "frd": ["FR-045.10"], "part": "API"},
+  {"t": "Given answer videos or documents sent one by one or many at a time (API-CNT-26, API-FIL-01, API-FIL-02), when each file is checked for type, size, language and name, then nothing is saved for a refused file, and the report lists the files accepted and the files refused with the reason; no fixed limit on the number of files is applied to a tenant.", "frd": ["FR-045.11"], "part": "API"},
+  {"t": "Given a video, when it is registered or changed (API-CNT-26, API-CNT-27), then it has a language, a category (frequently asked question, awareness, education, assessment), a length and a status (draft, in review, published, retired), and it is linked to an approved answer or to a lesson.", "frd": ["FR-045.12"], "part": "API"},
+  {"t": "Given a video with no linked approved answer, when the avatar asks for a video for a question, then this video is never given to it.", "frd": ["FR-045.12"], "part": "API"}
+ ],
+ "sec_other": [
+  {"t": "Given a tenant that is suspended or offboarded, when its staff call a content operation, then the call is refused with the standard error.", "part": "API", "owasp": "A01", "serves": "AC-SEC-PLT-01, AC-SEC-PLT-02"},
+  {"t": "Given the starting-content load, when a row or file is wrong, then the whole load is undone and nothing half-loaded stays.", "part": "API", "owasp": "A04", "serves": "AC-SEC-PLT-25"},
+  {"t": "Given a bulk file upload, when files are sent in one batch, then each file is checked on its own by its content and a harmful or damaged file is refused without stopping the others.", "part": "API", "owasp": "A08", "serves": "AC-SEC-PLT-16"}
+ ],
+ "nfrs": [
+  ["Stage and lesson list answer time", "{blue} 95 percent of list requests under 1 second for 200 lessons", "Requires Customer Input; suggested by the team for FR-045.13"],
+  ["Picture size and type", "{blue} JPEG or PNG, up to 5 MB per picture", "Requires Customer Input (open point P-11)"],
+  ["Lesson title length", "{blue} 60 characters", "CNT-28 wireframe item 1"],
+  ["Versions kept", "All versions, none removed", "FR-045.4"],
+  ["Languages", "English and Hindi", "CNT-28 wireframe; K-D decisions in the mock-up brief"],
+  ["Content delivery", "Pictures and videos from cloud storage through a content delivery network", "FR-045.3"],
+  ["Tenant isolation", "No content of one tenant is visible to another", "FR-045.2, HLD v3 and EPIC-PLT-01"],
+  ["Audit", "Every content change is recorded with who and when", "FR-048.3, AC-SEC-PLT-55"]
+ ],
+ "value": "The tenant controls what its programme teaches, in two languages, and customers see only what the Content Owner has published. Versions are kept, so a change can be traced and a mistake can be pulled back. The same library will carry the next tenant's content without change to the platform.",
+ "dependencies": [
+  ["EPIC-PLT-01", "Role guard, tenant isolation, audit log, upload checks, standard error body", "INTERNAL-CONFIRMED"],
+  ["EPIC-STF-01", "Staff sign-in for the Content Owner", "INTERNAL-CONFIRMED"],
+  ["EPIC-STF-02", "Roles and rights of the Content Owner and Tenant Administrator", "INTERNAL-CONFIRMED"],
+  ["EPIC-TNT-01", "The tenant and its stage list exist", "INTERNAL-CONFIRMED"],
+  ["EPIC-CNT-02", "Question bank and import (the question rules of FR-045.6 to FR-045.10)", "INTERNAL-CONFIRMED"],
+  ["EPIC-CNT-03", "Approved answers and answer videos (FR-045.11, FR-045.12)", "INTERNAL-TBD-Future"],
+  ["EPIC-CUS-03", "The customer app that shows the Published lessons", "INTERNAL-CONFIRMED"]
+ ],
+ "out_of_scope": [
+  "The conversation chat (separate code base).",
+  "Rich text (bold, lists), picture crop and alternative text (listed as not drawn).",
+  "Drag and drop reorder and preview as the customer (not drawn).",
+  "A version history screen and the name of who approved a lesson (not drawn); the versions are kept by the API.",
+  "The review queue screen of FR-048 (Review Queue table): it is not drawn in the wireframes.",
+  "Real upload in the mock-up; real upload is built with the API in phase 1.",
+  "Hindi translation of the content itself: the tenant or its agency supplies it."
+ ],
+ "risks": [
+  ["Content arrives late from the customer", "The customer app shows only sample lessons at the release", "Mark sample content clearly (FR-045.5) and load the customer's content by the template when it arrives"],
+  ["Hindi text is missing for many lessons", "Lessons cannot be published", "Show the missing Hindi in the list and keep Draft working with English only"],
+  ["A published lesson is changed by mistake", "Customers see wrong content", "Keep versions, allow unpublish at once, record who and when"],
+  ["The screens come in phase 2", "Content is loaded by the template only until then", "Test every rule on the API first with test data"]
+ ],
+ "open_points": [
+  ["P-1", "Stage choice: the CNT-28 dropdown lists Awareness, Education and Assessment, while FR-045.13 and CNT-27 item 6 say a tenant may have any number of stages and add, order and remove them (FR-004).", "The dropdown lists the tenant's own stages; Awareness, Education and Assessment are the starting list for Suraksha Mitra."],
+  ["P-2", "Status flow: FR-048.1 says Draft, In review, Approved, Published and Retired, the screens show Draft, In review and Published, and the contract note for API-CNT-10 says one person reviews and publishes (C-D2, to confirm). CNT-27 item 5 calls the flow a proposal.", "Use Draft, In review, Published and Retired (shown as Unpublished); the Content Owner approves and publishes in one step (C-D2); the owner confirms."],
+  ["P-3", "FR-045.1 and FR-045.12 speak of videos, story cards and scenarios linked to a lesson, but CNT-28 has only a title, two texts and one picture, with no field for a video or a story card.", "Phase 2 first builds text and picture only; a video link field is added to CNT-28 when the owner confirms it."],
+  ["P-4", "FR-045.4 keeps all old versions, and API-CNT-07 says it returns versions, but no screen shows version history and no operation lists or restores a version.", "Keep versions in phase 1; add a list-versions and restore operation to the contract and a screen later."],
+  ["P-5", "FR-045.11 asks for bulk upload of videos and documents with a report of files accepted and refused; the contract has one-by-one registration (API-CNT-26) and no bulk operation, and no screen of this epic shows it.", "Treat bulk as many single calls with one report in phase 1; confirm the screen in the approved-answers epic."],
+  ["P-6", "The contract has no operation to move a lesson up or down; API-CNT-03 moves a stage only and API-CNT-08 saves text, picture and stage.", "Add a position field to API-CNT-08 or add a reorder operation to the contract."],
+  ["P-7", "The row menu offers Delete, the contract says delete removes a draft and a Published lesson is unpublished first, and FR-045.4 says old versions are never removed.", "Delete retires the lesson from the list and keeps its versions; the page asks first."],
+  ["P-8", "CNT-27 shows a no-match state but no search or filter control is listed in its elements, while API-CNT-05 has search, stage and status.", "Add a search box and a status filter to CNT-27."],
+  ["P-9", "The lesson title limit is 60 characters in the wireframe; the FRD gives no limit for the title or the text.", "{blue} Keep 60 characters for the title and 5,000 characters per language for the text; the owner confirms."],
+  ["P-10", "Lessons need a stage of the tenant's list (FR-045.13), but the list of stages is set in tenant settings (FR-004) and also here (CNT-27 item 6).", "Stages are edited only on CNT-27; tenant settings only read them."],
+  ["P-11", "No picture type or size limit is given for lesson pictures (FR-045.3, CNT-28 item 3); question pictures warn at 150 pixels in CNT-40 and ask for 400 pixels in CNT-30.", "{blue} JPEG or PNG, up to 5 MB, at least 400 pixels wide; the owner confirms."],
+  ["P-12", "Release date: FR-045 says after 10 January; until then content is loaded from the template, and the sample data shows a question bank of 40 questions while Hero's bank has 431.", "Use the template load for the MVP and show 431 as the real count; keep the 40-question set as test data."]
+ ]
+}

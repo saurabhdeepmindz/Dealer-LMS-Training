@@ -1,0 +1,1157 @@
+{
+ "summary": "The customer sees the programme as stages on the home screen (CUS-05), works through short lesson tips one at a time (CUS-06 Awareness, CUS-07 Education: know your bike), and sees a stage-complete screen (CUS-08) that opens the next stage. Progress, skipped tips, unlock order and completion are kept by the server per customer. Helmet, family, hazard and reaction-time lessons have no screen of their own; they are content shown in the lesson-tip screens.",
+ "business_context": "A customer who has registered (CUS-02 Register, CUS-03 Consent and code) lands on CUS-05 Home and must always see the next step (FR-022.4). Lessons are short so a customer can finish Awareness in about 5 minutes. Stages, lessons and their text and pictures are tenant data, not fixed in the platform (FR-022.5, HLD v3 appendix A.5); the first tenant's content (Hero MotoCorp, programme Suraksha Mitra) is supplied by the tenant. Completion feeds the dealer and tenant reports (FR-022.3, FR-042). The assistant guide card on these screens belongs to the conversation chat, which comes from a separate code base and is not built here.",
+ "actors": [
+  [
+   "Customer",
+   "Opens the home screen, reads lesson tips, taps Continue or Skip, taps points on the vehicle picture, picks a vehicle model, switches language, opens the next stage."
+  ],
+  [
+   "Tenant (content owner, tenant administrator)",
+   "Supplies the stages, lessons, tips, pictures, vehicle data and the unlock setting. Admin screens are phase 2; content is loaded as data in phase 1."
+  ],
+  [
+   "Platform (server)",
+   "Computes the stage states, percent, next step and completion; saves tip progress; enforces unlock order."
+  ]
+ ],
+ "flow": "Signed-in customer opens CUS-05 Home -> sees the stage cards with time and state (done, open, locked) and one primary button for the next step -> opens the Awareness stage -> CUS-06 shows one tip at a time with a segmented progress bar; Continue marks the tip seen, Skip marks it skipped -> on the last tip, if tips were skipped, the customer is offered to go back to them; when every tip is seen, Finish opens CUS-08 -> CUS-08 shows the three stages with their state and a button to the next stage -> Education opens CUS-07 (Know your bike) with the customer's vehicle and tappable points -> after the last Education item CUS-08 shows again -> after Assessment the result is shown instead of the stage-complete summary.",
+ "prereq": "Customer signed in with a valid session and a language (EPIC-CUS-01, EPIC-CUS-02). Tenant programme loaded: stages, lessons, tips, pictures and vehicle models (FR-045, FR-047 content owner work). Tenant setting for unlock order (FR-004). Contract operations API-PRG-01 to API-PRG-06 detailed (all are draft now) and API-AUTH-10 for language. Platform security controls of EPIC-PLT-01.",
+ "trigger": "A signed-in customer opens the home screen, or taps a stage card, Continue, Next or Skip.",
+ "features_note": "In scope for the MVP: FR-016 Safety Tips, FR-017 Helmet Tips, FR-018 My Vehicle's Safety, FR-019 Family and Children's Safety Story and FR-022 stages, progress and completion, all as text and pictures; screens CUS-05 to CUS-08. FR-020 Hazard Scenarios and FR-021 Reaction Time and Stopping Distance are later-phase features: their requirements are written as content and data rules so the stage list and completion work when they are switched on, but nothing is built for them in the MVP. Video tips are a later feature. Points, badges and reward tiers are not in the MVP (FR-033 later).",
+ "edge_cases": [
+  "Customer skips every tip in a stage: the stage stays open and the customer is offered the skipped tips again.",
+  "Customer closes the app half-way through a stage and returns on another device: progress is where they left it (API-PRG-04 works from any device).",
+  "Customer taps Continue twice quickly: the tip is saved once and the customer moves one tip only.",
+  "Customer opens a locked stage by link or by changing the lesson id: the server refuses and the home screen is shown.",
+  "Picture is slow or missing: the tip text and audio are shown and the picture area shows a loading note; the customer can continue.",
+  "Clip missing for a tip: the text read aloud is used (API-PRG-03).",
+  "Customer's vehicle model is not one of the covered models: general vehicle tips are shown with a note, and the customer may pick another model.",
+  "Customer changes language in the middle of a stage: the same tip is shown in the other language, progress is kept.",
+  "A tenant has more than four stages: the home screen folds finished stages and shows the next stage in full.",
+  "A tenant turns unlock order off: all stages are open and the home screen still offers the next step.",
+  "Tenant switches a later-phase module (hazard, reaction time) off: it is not listed and does not block stage completion.",
+  "Customer has finished everything: the home screen shows all stages done and offers the certificate."
+ ],
+ "package": "Back end: libs/learning (stages, lessons shown, progress, completion), libs/content (lesson content read), controllers/programme in apps/customer-api, libs/security (guards), libs/audit. Front end: features/programme in frontend (customer shell), components/shared (StageList, guide card from the conversation chat).",
+ "classes": [
+  {
+   "name": "ProgrammeController",
+   "where": "backend controllers/programme (customer-api)",
+   "purpose": "Serves the programme definition, the customer's progress, one lesson, tip progress saves, vehicle models and the stage-complete summary (API-PRG-01 to API-PRG-06).",
+   "state": "New",
+   "security": "reuses route guards and tenant filter of EPIC-PLT-01 (AC-SEC-PLT-01, 02, 03)"
+  },
+  {
+   "name": "StageProgressService",
+   "where": "backend libs/learning",
+   "purpose": "Computes done, open, locked, percent and next step per customer and recalculates when a lesson changes.",
+   "state": "New",
+   "security": "reuses transaction helper and status-transition tables (AC-SEC-PLT-20, 25)"
+  },
+  {
+   "name": "LessonProgressService",
+   "where": "backend libs/learning",
+   "purpose": "Saves seen, skipped and done per tip; keeps a skipped tip 'not seen' until seen; ignores a repeated save.",
+   "state": "New",
+   "security": "reuses idempotency keys (AC-SEC-PLT-21)"
+  },
+  {
+   "name": "StageUnlockPolicy",
+   "where": "backend libs/learning",
+   "purpose": "Decides if a stage can be opened: in order, or all open when the tenant setting says so.",
+   "state": "New",
+   "security": "reuses fail-closed guard behaviour (AC-SEC-PLT-24)"
+  },
+  {
+   "name": "LessonContentReader",
+   "where": "backend libs/content",
+   "purpose": "Returns the published tip (picture with alternative text, heading, text, optional clip) in the customer's language, with signed time-limited media addresses.",
+   "state": "New",
+   "security": "reuses signed file addresses and checksum check of apps/file-services (AC-SEC-PLT-16, 49)"
+  },
+  {
+   "name": "VehicleModelCatalogue",
+   "where": "backend libs/learning",
+   "purpose": "Lists the models the tenant covers and the tappable points; returns general tips for a model not covered.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "StageList",
+   "where": "frontend components/shared",
+   "purpose": "Stage cards (up to four), folded list beyond four, state tick, play sign or lock.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "HomePage / HomeRoute",
+   "where": "frontend features/programme",
+   "purpose": "CUS-05: greeting, guide card slot, stage list, next-step button.",
+   "state": "New",
+   "security": "reuses output encoding of EPIC-PLT-01 (AC-SEC-PLT-15)"
+  },
+  {
+   "name": "LessonTipPage / LessonTipRoute",
+   "where": "frontend features/programme",
+   "purpose": "CUS-06 and CUS-07: one tip at a time, segmented progress bar, Continue and Skip, skipped-tips prompt.",
+   "state": "New",
+   "security": "reuses output encoding (AC-SEC-PLT-15)"
+  },
+  {
+   "name": "VehiclePicker and HotspotPicture",
+   "where": "frontend features/programme",
+   "purpose": "Model chooser and the picture with tappable points.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "StageCompletePage",
+   "where": "frontend features/programme",
+   "purpose": "CUS-08: summary, three stages with state, next-stage button; shows the quiz result when Assessment is done.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "AssistantGuideCard adapter",
+   "where": "frontend components/shared (platform side only)",
+   "purpose": "Slot that hosts the guide card from the conversation chat on these screens; the platform passes session, language and the tip text; the chat is not built here.",
+   "state": "New",
+   "security": ""
+  }
+ ],
+ "integrations": [
+  [
+   "Conversation chat (assistant guide card, Ask button)",
+   "INTERNAL-TBD-Future",
+   "Separate code base, not developed in this project. Platform gives session, language, tip text and tenant settings; the card reads the tip aloud with subtitles."
+  ],
+  [
+   "Assessment (CUS-08 result state, Assessment stage)",
+   "INTERNAL-CONFIRMED",
+   "API-ASM-01 and API-ASM-06 give the quiz result shown on CUS-08 when Assessment is complete; owned by the assessment epic."
+  ],
+  [
+   "Certificate (all-stages-done button)",
+   "INTERNAL-CONFIRMED",
+   "API-CRT-01 for the certificate button on CUS-05; owned by the certificate epic."
+  ],
+  [
+   "Tenant customer file with vehicle model",
+   "INTERNAL-TBD-Future",
+   "HLD v3 interface I04 (daily customer file, phase 2). In phase 1 the model is chosen by the customer."
+  ],
+  [
+   "Reports (completion feed)",
+   "INTERNAL-TBD-Future",
+   "FR-042 dealer and tenant reports read the stage progress; reports are a later epic."
+  ]
+ ],
+ "screens": {
+  "05": {
+   "ac": [
+    {
+     "t": "Given a signed-in customer, when CUS-05 Home opens, then the heading reads 'Hello' followed by the name given at registration and never 'Guest'.",
+     "frd": [
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant's three stages, when CUS-05 Home opens (API-PRG-01, API-PRG-02), then one card per stage shows the stage name, its parts, its time and its state: a tick for done, a play sign or progress ring for open, a lock for locked.",
+     "frd": [
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given Awareness is open and Education and Assessment are locked, when the home screen opens, then the Awareness card is highlighted and the other two cards show a lock.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant keeps the default unlock order, when the customer taps a locked stage card, then the stage does not open and the customer stays on CUS-05.",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has turned unlock order off, when CUS-05 opens, then no stage shows a lock and every stage card can be opened.",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer has progress, when CUS-05 opens, then the primary button at the bottom names the next step (for example 'Continue: Safety tips') and opens the next lesson.",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a stage with skipped tips, when the customer looks at its card, then the stage is not shown as done.",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has up to four stages, when CUS-05 opens, then every stage is shown as a card. {blue}",
+     "frd": [
+      "FR-022.6"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has more than four stages, when CUS-05 opens, then the next stage is shown in full, finished stages are folded into one line, later stages are short rows, and a control 'show all' opens the full list. {blue}",
+     "frd": [
+      "FR-022.5",
+      "FR-022.6"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tenant that renamed, added or reordered stages, when CUS-05 opens, then the cards follow the tenant's names and order without a change to the platform, and no stage name is fixed in the screen's code.",
+     "frd": [
+      "FR-022.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the language switch on CUS-05 shows English and Hindi, when the customer switches to Hindi (API-AUTH-10), then the greeting, stage names, parts and buttons show in Hindi and progress is unchanged.",
+     "frd": [
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer has just registered and has no progress, when CUS-05 opens, then Awareness is the only open stage, the guide card welcomes the customer by name and says the stages are short, and the primary button reads 'Start' followed by the first lesson name.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4"
+     ],
+     "state": "first-visit"
+    },
+    {
+     "t": "Given the first visit, when the customer taps the Awareness card or the primary button, then the first Awareness tip (CUS-06) opens.",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "first-visit"
+    },
+    {
+     "t": "Given the customer has finished every stage and passed the quiz, when CUS-05 opens, then all stage cards show a tick and the guide card says the certificate is ready.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4"
+     ],
+     "state": "all-stages-done"
+    },
+    {
+     "t": "Given all stages are done, when the screen shows its next step, then the primary button opens the certificate screen and a second button lets the customer take the quiz again (retakes are unlimited by default, K-D21).",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "all-stages-done"
+    },
+    {
+     "t": "Given a finished stage, when the customer taps its card, then the stage opens for review and its progress does not change.",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "all-stages-done"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a request for the programme or the progress without a valid session, when it reaches the server, then it is refused with the standard error and a security-log entry is written; no stage or progress is returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01"
+    },
+    {
+     "t": "Given a signed-in customer, when they change an identifier in a request to read another customer's progress or another tenant's programme, then nothing of the other record is returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a stage that is locked for this customer, when the customer's app calls the stage or its lessons directly on the API, then the server refuses it, because the lock is not only a screen rule.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-03; FR-022.4"
+    },
+    {
+     "t": "Given the greeting name, when it contains markup or script characters, then it is shown as plain text and nothing runs.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given the progress response, when it is read, then it carries no mobile number and no other personal field, and the response tells browsers and proxies not to store it.",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10, AC-SEC-PLT-11"
+    },
+    {
+     "t": "Given the permission or tenant-setting lookup fails inside the server, when the home screen data is requested, then the request is refused and no stage is shown as open by default.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-24"
+    },
+    {
+     "t": "Given a customer idle for 90 seconds, when the 20-second notice passes, then the session ends and the next request is refused. {blue}",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-41; FR-012.3"
+    }
+   ]
+  },
+  "06": {
+   "ac": [
+    {
+     "t": "Given the customer opens the first Awareness tip, when CUS-06 shows, then it shows the stage name 'Awareness' with a back arrow, the guide card, a segmented progress bar with 'Tip 1 of N' (N is the number of tips the tenant has), a picture, a heading and short text, and the buttons Continue and Skip.",
+     "frd": [
+      "FR-016.1",
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer is on a tip, when the progress bar is read, then the current tip is red, tips seen are pink and tips skipped are amber, and each colour also has a text label so colour is not the only signal.",
+     "frd": [
+      "FR-016.1",
+      "FR-016.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer is within the stage and not on the last tip, when the screen shows its primary button, then it reads 'Continue'.",
+     "frd": [
+      "FR-016.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer is on the last tip and every tip is seen, when the screen shows its primary button, then it reads 'Finish'.",
+     "frd": [
+      "FR-016.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tip, when the customer taps Continue, then the tip is saved as seen (API-PRG-04) and the next tip opens.",
+     "frd": [
+      "FR-016.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tip, when the customer taps Skip, then the tip is saved as skipped, its segment turns amber and the next tip opens.",
+     "frd": [
+      "FR-016.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a skipped tip, when the customer has not gone back to it, then it stays 'not seen' and is not counted as seen in the summary.",
+     "frd": [
+      "FR-016.3",
+      "FR-022.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer is on the first tip, when they tap the back arrow, then the home screen (CUS-05) opens.",
+     "frd": [
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer is on a later tip, when they tap the back arrow, then the previous tip opens.",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tip whose picture was made by AI, when it is shown, then the picture carries the label 'AI-generated picture'.",
+     "frd": [
+      "FR-016.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tip whose picture was not made by AI, when it is shown, then no 'AI-generated picture' label is shown.",
+     "frd": [
+      "FR-016.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given every picture, when it is shown, then it has alternative text from the content version.",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the guide card, when the customer taps its sound switch, then the tip is read aloud or muted, and subtitles are always on.",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer taps the expand control on the guide card, when it is tapped, then the guide and transcript open, and closing them returns to the same tip.",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer finishes the last tip with every tip seen, when they tap Finish, then the module is marked complete for this customer and CUS-08 opens.",
+     "frd": [
+      "FR-016.3",
+      "FR-022.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tip has text, when the customer has the tenant's inspection guide messages, then the tips shown are those of the tenant's own inspection guide and safety messages (for the first tenant: brakes, tyres, lamps and horn, mirrors, chain).",
+     "frd": [
+      "FR-016.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer's language is Hindi, when a tip opens, then the heading, text, guide card text, subtitles and buttons show in Hindi, and the tip number and progress stay the same.",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "hindi-text"
+    },
+    {
+     "t": "Given a tip that has no Hindi text, when the customer's language is Hindi, then the tip is shown in the tenant's default language and the customer is not blocked. {blue}",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "hindi-text"
+    },
+    {
+     "t": "Given a slow network, when the picture has not loaded, then the picture area shows a note that the picture is loading, and the tip text and audio are already shown.",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "picture-slow-to-load"
+    },
+    {
+     "t": "Given the picture has not loaded, when the customer taps Continue or Skip, then the action works and the next tip opens.",
+     "frd": [
+      "FR-016.3"
+     ],
+     "state": "picture-slow-to-load"
+    },
+    {
+     "t": "Given a tip has a clip that is not available, when the tip opens, then the text read aloud is used instead (API-PRG-03).",
+     "frd": [
+      "FR-016.1"
+     ],
+     "state": "picture-slow-to-load"
+    },
+    {
+     "t": "Given the customer reaches the last tip and 2 or more tips were skipped, when the last step shows, then a notice names the skipped tips (for example 'You skipped 2 tips: 2, 4') and asks whether to go back to them.",
+     "frd": [
+      "FR-016.3",
+      "FR-022.2"
+     ],
+     "state": "skipped-tips-offered-again"
+    },
+    {
+     "t": "Given the skipped-tips notice, when the customer taps 'Go back to skipped tips', then the first skipped tip opens and the progress bar keeps the other tips' colours.",
+     "frd": [
+      "FR-016.3"
+     ],
+     "state": "skipped-tips-offered-again"
+    },
+    {
+     "t": "Given the skipped-tips notice, when the customer taps 'Not now', then the home screen opens and Awareness stays open, not done.",
+     "frd": [
+      "FR-016.3",
+      "FR-022.2"
+     ],
+     "state": "skipped-tips-offered-again"
+    },
+    {
+     "t": "Given the customer goes back to a skipped tip and taps Continue, when it is saved, then the tip changes from skipped to seen and the segment turns pink.",
+     "frd": [
+      "FR-016.3"
+     ],
+     "state": "skipped-tips-offered-again"
+    },
+    {
+     "t": "Given every skipped tip is now seen, when the customer finishes the last one, then the stage is marked complete and CUS-08 opens.",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "skipped-tips-offered-again"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a customer who has not unlocked this stage, when they request the lesson by its identifier (API-PRG-03), then the server refuses it and returns no tip content.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-03; FR-022.4"
+    },
+    {
+     "t": "Given a lesson identifier that belongs to another tenant, when a signed-in customer requests it, then the server returns not found and the content is not returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a progress save with a wrong state or a tip number outside the lesson (API-PRG-04), when it is sent, then the server refuses it with the standard error naming the field and nothing is saved.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a tip heading or text that contains markup or script, when it is shown, then it is shown as text and does not run.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a progress save sent twice (double tap or retry), when the second arrives, then it has no second effect and the customer moves one tip only.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given a tip already seen, when a save tries to change it to an invalid state, then it is refused and the state is unchanged.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given a picture or clip address, when it is used after its time limit, then the file is not served; and when a stored file's checksum has changed, then the file is refused.",
+     "owasp": "A08",
+     "serves": "AC-SEC-PLT-16, AC-SEC-PLT-49"
+    },
+    {
+     "t": "Given repeated progress saves beyond the stated rate from one customer, when the limit is passed, then they are limited with the standard error.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-22"
+    }
+   ]
+  },
+  "07": {
+   "ac": [
+    {
+     "t": "Given the customer opens the Education lesson 'Know your bike' and the model is known, when CUS-07 shows, then it shows 'Education: know your bike' with a back arrow, the guide card, the customer's vehicle model in a picker, the progress bar, the vehicle picture with red points, a heading, short text, and Continue and Skip.",
+     "frd": [
+      "FR-018.1",
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has a vehicle model for this customer, when CUS-07 opens, then that model is selected (for example 'Hero Splendor+').",
+     "frd": [
+      "FR-018.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given no model is known for this customer, when CUS-07 opens, then the model chooser lists the covered models (API-PRG-05) and the customer picks one.",
+     "frd": [
+      "FR-018.1",
+      "FR-018.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a covered model is selected, when the customer taps a red point on the picture, then a short note about that part of the vehicle opens (for example the side-stand engine cut-off).",
+     "frd": [
+      "FR-018.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a note is open, when the customer taps elsewhere or closes it, then the note closes and the same tip stays.",
+     "frd": [
+      "FR-018.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer picks another covered model in the picker, when the choice is made, then the picture, points and tips change to that model.",
+     "frd": [
+      "FR-018.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tip on CUS-07, when the customer taps Continue, then it is saved as seen and the next tip opens; when they tap Skip, then it is saved as skipped and offered again before the stage is finished.",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer is on the first tip of the lesson, when they tap the back arrow, then the stage-complete screen of the stage before (CUS-08) opens; on a later tip it opens the previous tip.",
+     "frd": [
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tips of this lesson, when they are shown in the MVP, then they are text and pictures only.",
+     "frd": [
+      "FR-018.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer's model is not one of the models the tenant covers, when CUS-07 opens, then a notice says 'We do not have tips for your model yet' and general vehicle safety tips are shown. {blue}",
+     "frd": [
+      "FR-018.3"
+     ],
+     "state": "model-not-covered-general-tips"
+    },
+    {
+     "t": "Given the notice shows, when the customer opens the picker, then the covered models are listed and the notice asks them to pick another model if they ride one of them.",
+     "frd": [
+      "FR-018.1",
+      "FR-018.3"
+     ],
+     "state": "model-not-covered-general-tips"
+    },
+    {
+     "t": "Given general tips are shown, when the customer taps Continue through them, then the lesson can be completed and counts towards the stage.",
+     "frd": [
+      "FR-018.3",
+      "FR-022.2"
+     ],
+     "state": "model-not-covered-general-tips"
+    },
+    {
+     "t": "Given the customer's language is Hindi, when a tip or a point note opens, then the heading, text, notes and buttons show in Hindi.",
+     "frd": [
+      "FR-018.1"
+     ],
+     "state": "hindi-text"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a model identifier that is not in the tenant's list, when it is sent with a save or a picker choice, then the server refuses it with the standard error and nothing is saved.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given the vehicle model of a customer, when the response or a log line is produced, then it holds the model only and no other personal field.",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+    },
+    {
+     "t": "Given the vehicle-model list is requested with a page size or filter that is not allowed (API-PRG-05), when it is sent, then it is refused.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-17, AC-SEC-PLT-22"
+    },
+    {
+     "t": "Given point notes and tip text that contain markup, when they are shown, then they are shown as text and do not run.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a locked stage, when the Education lesson is requested directly, then it is refused.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-03; FR-022.4"
+    }
+   ]
+  },
+  "08": {
+   "ac": [
+    {
+     "t": "Given the customer has seen every tip in a stage, when CUS-08 opens (API-PRG-06), then a heading 'Stage n complete' with a tick shows.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the stage is complete, when CUS-08 shows, then a summary reads how many tips were seen in the stage (for example 'all 5 of 5 tips'); skipped tips are not counted as seen.",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the stage is complete, when CUS-08 shows, then the guide card congratulates the customer by name and says what is next.",
+     "frd": [
+      "FR-022.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-08 shows, when the three stages list is read, then each stage shows its state: done, open now or locked.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant keeps the unlock order, when a stage is completed, then the next stage opens and the primary button names it.",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-08 shows, when the customer taps 'Back to home', then CUS-05 opens.",
+     "frd": [
+      "FR-022.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a stage is complete, when the dealer and tenant reports are built, then the completion is available to them (FR-042 later); reward tiers are not part of the MVP (FR-033).",
+     "frd": [
+      "FR-022.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the MVP, when CUS-08 shows, then no points or badges are shown.",
+     "frd": [
+      "FR-022.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given Awareness is complete, when CUS-08 shows, then it reads 'Stage 1 complete', Awareness is done, Education is open now, Assessment is locked, and the primary button reads 'Next: Education'.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4",
+      "FR-016.5"
+     ],
+     "state": "awareness-complete"
+    },
+    {
+     "t": "Given 'Next: Education' is tapped, when the button is tapped, then the first Education tip (CUS-07) opens.",
+     "frd": [
+      "FR-016.5",
+      "FR-022.4"
+     ],
+     "state": "awareness-complete"
+    },
+    {
+     "t": "Given Awareness still has skipped tips, when the customer reaches CUS-08, then it is not shown and Awareness is offered to be completed first.",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "awareness-complete"
+    },
+    {
+     "t": "Given Education is complete, when CUS-08 shows, then it reads 'Stage 2 complete', Awareness and Education are done, Assessment is open now, and the primary button leads to the quiz.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4"
+     ],
+     "state": "education-complete"
+    },
+    {
+     "t": "Given the stage list in Education includes a module that is not switched on for the tenant, when completion is worked out, then that module is not counted and does not hold the stage open.",
+     "frd": [
+      "FR-022.2",
+      "FR-022.5"
+     ],
+     "state": "education-complete"
+    },
+    {
+     "t": "Given the Assessment stage is finished, when the customer comes to the end, then the quiz result is shown straight away instead of this summary (CQ-13, K-D14), with the score, the pass mark and a 'See my result' button, and the three stages show done.",
+     "frd": [
+      "FR-022.1",
+      "FR-022.4"
+     ],
+     "state": "assessment-complete-shown-with-the-result-instead"
+    },
+    {
+     "t": "Given the customer has not passed the quiz, when the result is shown, then the Assessment stage is not shown as done and retakes remain open (K-D21).",
+     "frd": [
+      "FR-022.2"
+     ],
+     "state": "assessment-complete-shown-with-the-result-instead"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a stage-complete request for a stage the customer has not completed (API-PRG-06), when it is sent, then the server returns no completion and no next stage is opened.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20; FR-022.2"
+    },
+    {
+     "t": "Given a stage-complete request for another customer's progress or another tenant's stage, when it is sent, then nothing is returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a stage becomes complete and the next stage opens, when a database step fails, then neither the completion nor the unlock is saved and the customer receives the standard error.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25"
+    },
+    {
+     "t": "Given a stage is completed, when the completion is saved, then an entry with who, what, when and result is written to the audit log.",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given the customer's name on the guide message, when it is logged or sent in a response, then it appears only where the screen needs it and is masked in logs.",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given a tenant's programme, when the content owner loads the Awareness tips, then every tip has a picture, a heading and short text in each language the tenant has switched on, and videos are not part of the MVP.",
+   "frd": [
+    "FR-016.1",
+    "FR-016.2"
+   ]
+  },
+  {
+   "t": "Given the Awareness stage, when the tips are read, then the Safety Tips module is complete for a customer only when all its tips are seen; a skipped tip does not count as seen.",
+   "frd": [
+    "FR-016.3"
+   ]
+  },
+  {
+   "t": "Content rule (helmet tips): Given the tenant's Awareness stage, when the helmet module is loaded, then it offers myth-or-fact items, a fit and strap check guide, and a spot-the-ISI-mark item, each as text and pictures.",
+   "frd": [
+    "FR-017.1",
+    "FR-017.4"
+   ]
+  },
+  {
+   "t": "Content rule (helmet tips): Given a myth-or-fact or ISI-mark item, when the customer chooses, then the item gives instant feedback and a short explanation. {blue}",
+   "frd": [
+    "FR-017.2"
+   ]
+  },
+  {
+   "t": "Content rule (helmet tips): Given the customer has seen or answered every helmet item, when the last is done, then the module is marked complete. {blue}",
+   "frd": [
+    "FR-017.3"
+   ]
+  },
+  {
+   "t": "Content rule (vehicle): Given the tenant supplies vehicle data and pictures for six models, when the vehicle module is loaded, then each model has a picture, points and a note for each point.",
+   "frd": [
+    "FR-018.2"
+   ]
+  },
+  {
+   "t": "Content rule (family story): Given the family story module, when the customer reads it, then each scene shows a picture and text and two or three choice buttons, and each choice leads to a result text.",
+   "frd": [
+    "FR-019.1"
+   ]
+  },
+  {
+   "t": "Content rule (family story): Given the customer makes a choice in the family story, when it is saved, then only the module progress is kept; no information about any child or any choice is collected or kept.",
+   "frd": [
+    "FR-019.2"
+   ]
+  },
+  {
+   "t": "Content rule (family story): Given the tenant supplies a child-helmet offer, when the story ends, then the offer is shown as a reward link; when the tenant supplies none, then no link is shown.",
+   "frd": [
+    "FR-019.3"
+   ]
+  },
+  {
+   "t": "Content rule (family story): Given the MVP, when the family story is shown, then it is text and pictures inside the Education stage; other formats are a later feature.",
+   "frd": [
+    "FR-019.4",
+    "FR-017.4",
+    "FR-018.4"
+   ]
+  },
+  {
+   "t": "Later phase (hazard scenarios): Given the tenant has switched hazard scenarios on, when a clip plays, then it pauses for a choice and then shows the result with a short explanation.",
+   "frd": [
+    "FR-020.1"
+   ]
+  },
+  {
+   "t": "Later phase (hazard scenarios): Given scenario clips and answers, when they are loaded, then they are supplied or approved by the tenant (FR-045).",
+   "frd": [
+    "FR-020.2"
+   ]
+  },
+  {
+   "t": "Later phase (hazard scenarios): Given a customer completes the scenarios, when completion is recorded, then it counts towards the second reward (reward tiers later, FR-033).",
+   "frd": [
+    "FR-020.3"
+   ]
+  },
+  {
+   "t": "Given the MVP, when the stage list is shown, then hazard scenarios are not offered; they are a later feature.",
+   "frd": [
+    "FR-020.4"
+   ]
+  },
+  {
+   "t": "Later phase (reaction time): Given the customer opens the tap test, when a signal appears at a random moment and the customer taps, then the reaction time is measured and the reaction distance and stopping distance are shown at the speed chosen on the slider.",
+   "frd": [
+    "FR-021.1"
+   ]
+  },
+  {
+   "t": "Later phase (reaction time): Given the result is shown, when it is explained, then the words are plain and the result is never used to pass or fail the customer.",
+   "frd": [
+    "FR-021.2"
+   ]
+  },
+  {
+   "t": "Later phase (reaction time): Given the session ends, when the reaction time is not asked to be kept by the tenant, then it is not stored after the session. {blue}",
+   "frd": [
+    "FR-021.3"
+   ]
+  },
+  {
+   "t": "Given the MVP, when the stage list is shown, then the reaction-time module is not offered; it is a later feature.",
+   "frd": [
+    "FR-021.4"
+   ]
+  },
+  {
+   "t": "Given a customer's progress, when it is saved from one device, then it is shown the same on another device (API-PRG-04, API-PRG-02).",
+   "frd": [
+    "FR-022.1"
+   ]
+  },
+  {
+   "t": "Given a lesson changes (a tip is seen or skipped), when it is saved, then the stage status and percent are recalculated on the server, not typed in content.",
+   "frd": [
+    "FR-022.1",
+    "FR-022.2"
+   ]
+  },
+  {
+   "t": "Given a customer's progress, when the dealer and tenant report data is read, then stage completion per customer is available (FR-042).",
+   "frd": [
+    "FR-022.3"
+   ]
+  },
+  {
+   "t": "Given the tenant adds a stage, renames one or changes the order, when the customer next opens the home screen, then the new stage list shows without a platform change; a stage with lessons can be hidden but not deleted.",
+   "frd": [
+    "FR-022.5"
+   ]
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given a stage or lesson list that grows, when the list is requested, then page size and sort are limited to the contract's allowed values.",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-17, AC-SEC-PLT-22"
+  },
+  {
+   "t": "Given a failure on any programme call, when the server answers, then the body is the standard failure body without stack, query or library names.",
+   "owasp": "A05",
+   "serves": "AC-SEC-PLT-30"
+  },
+  {
+   "t": "Given the programme definition is the same for every customer of a tenant, when it is cached by version and ETag, then no customer state is inside it.",
+   "owasp": "A01",
+   "serves": "HLD v3 s5.5; AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given a customer's progress and a vehicle model, when the tenant retention rule is set (Q-009), then no new personal data field is added by this epic: only the stage and lesson state, the vehicle model and the language are kept.",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-10; HLD v3 s19.8"
+  },
+  {
+   "t": "Given the family story and the reaction-time test, when they run, then no child data and no reaction time is written to any log.",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-56; FR-019.2"
+  }
+ ],
+ "nfrs": [
+  [
+   "Screen response",
+   "About 2 seconds for normal screen actions; API p95 below 500 ms for reads and 800 ms for writes at 300 customers at once {blue}",
+   "FRD FR-010.1; HLD v3 section 11 [S]"
+  ],
+  [
+   "Customer idle time",
+   "90 seconds idle, 20-second notice, longest session 8 hours {blue}",
+   "SECURITY-BASELINE section 7; FR-012.3"
+  ],
+  [
+   "Touch targets",
+   "48 px on phone, 72 px on kiosk",
+   "HLD v3 section 15; FR-007.6"
+  ],
+  [
+   "Accessibility",
+   "WCAG 2.1 AA; colour is never the only signal (amber and red also carry a label) {blue}",
+   "HLD v3 section 15, C-18"
+  ],
+  [
+   "Languages",
+   "English and Hindi on every screen of this epic",
+   "FRD FR-016.1; SAMPLE-DATA"
+  ],
+  [
+   "Mobile first",
+   "Works at 390 px wide and on a kiosk touch screen",
+   "HF brief rule 8"
+  ],
+  [
+   "Programme definition cache",
+   "Cached by version and ETag; customer state is a separate call",
+   "HLD v3 section 5.5, appendix E.2"
+  ],
+  [
+   "Number of stages",
+   "Not fixed; up to four as cards, more as folded list {blue}",
+   "FR-022.5, FR-022.6"
+  ],
+  [
+   "Content volume (tips, pictures, vehicle models)",
+   "Requires Customer Input",
+   "Tenant supplies content (Q-027)"
+  ]
+ ],
+ "value": "The customer always sees where they are and what to do next, so more customers finish the programme and reach the quiz and the certificate. Short, skippable tips in the customer's language keep the lesson light, and skipped tips are offered again so learning is not missed. Stages are data, so another tenant or a later phase can add stages without a platform change.",
+ "dependencies": [
+  [
+   "EPIC-CUS-01 / EPIC-CUS-02 (sign-in and registration)",
+   "A signed-in customer with a name and a language; vehicle model if captured at registration",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-04 / EPIC-CUS-05 (conversation chat)",
+   "Guide card, Ask button and sound switch on these screens; separate code base",
+   "INTERNAL-TBD-Future"
+  ],
+  [
+   "Assessment epic (CUS quiz and result)",
+   "Quiz result shown on CUS-08 when Assessment ends; start of the quiz from the next-stage button",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Certificate epic",
+   "Certificate button on CUS-05 when all stages are done",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-PLT-01 Security Baseline",
+   "Route guards, tenant filter, validation, idempotency, audit, signed file addresses (AC-SEC-PLT-nn)",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Tenant content and settings (admin epics, phase 2)",
+   "Stages, lessons, tips, vehicle models, unlock setting; loaded as data in phase 1",
+   "INTERNAL-TBD-Future"
+  ],
+  [
+   "Reports epic (FR-042)",
+   "Reads stage completion",
+   "INTERNAL-TBD-Future"
+  ]
+ ],
+ "out_of_scope": [
+  "The conversation chat (guide card content, Ask button, answers) - separate code base.",
+  "Video tips, filmed hazard clips and the reaction-time tap test - later phase (FR-020, FR-021).",
+  "Points, badges and reward tiers (FR-033) - later phase.",
+  "Tenant admin screens to edit stages and lessons - phase 2.",
+  "The quiz, its result page and the certificate - other epics.",
+  "The menu (name, language, certificate, Exit session) - screen WF-20 not drawn yet.",
+  "Loading the vehicle model from the tenant's daily customer file (I04) - phase 2."
+ ],
+ "risks": [
+  [
+   "Real module titles, tips and vehicle data arrive late",
+   "Screens show placeholders; content not ready for launch",
+   "Content is data; launch with the first set; track dates (HLD v3 risk, Q-027)"
+  ],
+  [
+   "Number of tips and modules per stage unknown (5 on screen, 9 in FRD)",
+   "Progress counts and card text could be wrong",
+   "Counts come from the data, never typed on a screen (P-1)"
+  ],
+  [
+   "Later-phase modules shown but not built",
+   "Customer taps a module that is empty or blocks completion",
+   "Only modules the tenant has switched on are listed and counted (P-3)"
+  ],
+  [
+   "Vehicle model not known",
+   "Customer sees general tips and may lose interest",
+   "Picker lets the customer choose; general tips as fallback"
+  ],
+  [
+   "Slow network on kiosks and phones",
+   "Picture does not load, customer stops",
+   "Text and audio shown first; the picture does not block Continue"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "Tip count: FR-016.1 says 'Tip 1 of 9'; CUS-06 shows 'Tip 1 of 5' (five sample tips) and the screen note says about 9 tips; CUS-07 shows 'Tip 1 of 4' and, in one state, a second counter 'Tip 1 of 3'.",
+   "{blue}The count is the number of tips the tenant has loaded, shown by the server; one counter per lesson; the tenant confirms the real number."
+  ],
+  [
+   "P-2",
+   "Where the nine modules sit: FR-022.1 puts them in the first two stages; CUS-05 shows Awareness (Safety tips, Helmet tips, My vehicle's safety), Education (Family story, Hazard scenarios, Reaction and stopping distance) and Assessment (Quiz, Your result, Certificate). CUS-07 shows 'Education: know your bike' (the My Vehicle module) while CUS-05 lists it under Awareness. Module names are placeholders until the tenant sends them.",
+   "{blue}Module-to-stage placement is tenant data. For the first tenant confirm: My vehicle's safety in Education (CUS-07) or in Awareness (CUS-05)."
+  ],
+  [
+   "P-3",
+   "FR-020 Hazard Scenarios and FR-021 Reaction Time are later phase (not MVP), but CUS-05 lists them in the Education card and FR-022.2 says a stage is complete only when every item is seen.",
+   "{blue}Only modules the tenant has switched on are listed and counted; later-phase modules do not hold the stage open. The Education card in the MVP shows Family story and the vehicle lesson."
+  ],
+  [
+   "P-4",
+   "Vehicle models: FR-018.2 says six models; SAMPLE-DATA lists five models for lesson tips (Splendor+, HF Deluxe, Passion Pro, Glamour, Xtreme 160R).",
+   "{blue}Six is the target; the tenant supplies the list. Five are used for the demo until the sixth arrives."
+  ],
+  [
+   "P-5",
+   "Source of the customer's vehicle model: FR-018.1 says 'tenant's record or chosen by the customer'; the daily customer file (HLD I04) is phase 2, and registration (CUS-02) does not capture it in the pack.",
+   "{blue}Phase 1: the customer chooses the model in the picker, or it is taken from registration if EPIC-CUS-02 captures it. The record file is phase 2."
+  ],
+  [
+   "P-6",
+   "Helmet tips: FR-017.1 and FR-017.2 describe myth-or-fact items, a fit guide and a spot-the-ISI-mark exercise with instant feedback, while FR-017.4 says the MVP is text and pictures only. No screen is drawn for this lesson.",
+   "{blue}In the MVP the items are cards with the answer revealed on tap and a short explanation; no score; the interactive exercise stays as drawn later."
+  ],
+  [
+   "P-7",
+   "Button labels: FR-016.5 sets 'Continue', 'Next' and 'Finish'; CUS-05 and CUS-08 show 'Continue: Safety tips', 'Start: Safety tips' and 'Next: Education'; HLD v3 appendix E.2 says no stage name is written into a button.",
+   "{blue}Labels are translated once in the front end; the stage or lesson name is added from the tenant data (not hard-coded) after the word."
+  ],
+  [
+   "P-8",
+   "Progress states: API-PRG-04 accepts seen, skipped and done per tip (tipIndex); the HLD lesson table has NOT_STARTED, IN_PROGRESS, DONE, SKIPPED per lesson, and the screen keeps a skipped tip 'not seen'. API-PRG-01 to 06 are draft.",
+   "{blue}Keep seen or skipped per tip and derive lesson and stage status on the server; detail the contract (including 409) before build."
+  ],
+  [
+   "P-9",
+   "FR-021.3 points to Q-009 for keeping the reaction time, but in HLD v3 Q-009 is about how long progress and consent are kept.",
+   "{blue}Not kept after the session by default; open a separate query for the reaction time if the tenant wants it."
+  ],
+  [
+   "P-10",
+   "CUS-08 'Assessment complete' shows the result page instead (CQ-13, K-D14) and CUS-05 'all stages done' shows 'Take the quiz again' (K-D21); FR-022 has no text on either.",
+   "Treat both as hand-offs to the assessment and certificate epics; this epic only decides which screen shows after Assessment."
+  ],
+  [
+   "P-11",
+   "FR-016.1 says tips are shown in the languages the tenant switched on; the screens show English and Hindi only, and no rule says what happens when one language is missing for a tip.",
+   "{blue}Fall back to the tenant's default language; the content owner is warned that the tip is untranslated."
+  ]
+ ]
+}

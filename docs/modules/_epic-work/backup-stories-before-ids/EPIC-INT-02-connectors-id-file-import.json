@@ -1,0 +1,2037 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-INT-02-connectors-id-file-import-v0.1",
+  "title": "User Stories · EPIC-INT-02 Connector framework and customer ID file import",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Integrations, back end only (no screens), text message and speech and answer connectors MVP, other connectors and file import later phase · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-INT-02",
+  "module": "INT Integrations",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 6,
+  "fe_hours_per_screen": 0,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "0",
+    "14",
+    "84 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now. This epic has no screens, so the screen count is replaced by the number of capabilities chosen here (6: provider choice and settings, secrets, connection test, failure handling, file layouts, file import with result and history) at a back-end rate only. The set holds 12 stories; the import rules (match, refuse, never touch progress) are large and the allowance will need review once the workbook exists."
+ },
+ "contract_note": "No operation of this epic exists in docs/openapi yet (open points P-1 and P-2). API-SET-07 and API-SET-08 (message settings), API-NET-07 (dealer import) and API-FIL-01 to API-FIL-03 (file operations) exist as drafts and belong to other epics; they are named in the stories as patterns or hand-offs and are not owned or changed here. Every contract below is an assumed interface marked TBD-Future, under the admin base path /api/admin/v1, for the Tenant Administrator only (who may set up connectors is open point P-3); it carries no real operation id and no screen uses it, so all are marked internal. Paths, names and error codes are suggestions to be fixed when the operations are added. Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant always comes from the signed token. Secret values are never returned: they come back masked.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "TBD-INT02-C01",
+   "method": "GET",
+   "path": "/api/admin/v1/settings/connectors/providers",
+   "purpose": "TBD-Future: list the kinds of connector and the providers the platform offers for each",
+   "owner": "US-INT02-002",
+   "request": [],
+   "response": "{blue}200 `{data:[{kind, available, providers:[{providerKey, label, ownAllowed}]}]}`; WhatsApp and loyalty show available false in the MVP",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-1). API-SET-07 and API-SET-08 cover message settings only and are not reused."
+  },
+  {
+   "id": "TBD-INT02-C02",
+   "method": "GET",
+   "path": "/api/admin/v1/settings/connectors",
+   "purpose": "TBD-Future: read the connector settings of the tenant, secrets masked",
+   "owner": "US-INT02-002",
+   "request": [],
+   "response": "{blue}200 `{data:[{kind, providerKey, settings:{name: value}, secretFields:{name: masked}, lastTest:{result, at}}]}`; each secret comes back as 'set' or its last characters only",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-1)."
+  },
+  {
+   "id": "TBD-INT02-C03",
+   "method": "PUT",
+   "path": "/api/admin/v1/settings/connectors/{kind}",
+   "purpose": "TBD-Future: choose the provider and save the settings of one kind",
+   "owner": "US-INT02-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "kind (path)",
+     "textMessage | whatsapp | loyalty | speechAnswer",
+     "yes",
+     "One standard connector kind (the language-model connector is part of speechAnswer, open point P-12)"
+    ],
+    [
+     "providerKey",
+     "string, a provider on the platform list or an allowed own provider",
+     "yes",
+     "Others are refused"
+    ],
+    [
+     "settings",
+     "object of non-secret values by provider",
+     "yes",
+     "Wrong format refused naming the field"
+    ],
+    [
+     "secrets",
+     "object of secret values",
+     "no",
+     "An empty secret keeps the stored one; a new value replaces it"
+    ]
+   ],
+   "response": "{blue}200 `{data:{kind, providerKey, settings, secretFields}}` with secrets masked",
+   "errors": [
+    [
+     "409 CONNECTOR_NOT_AVAILABLE",
+     "{blue}WhatsApp or loyalty chosen before the connector is built"
+    ],
+    [
+     "422 PROVIDER_NOT_ALLOWED",
+     "{blue}Provider not on the list and not allowed as the tenant's own"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-1). The setting and its secret are written in one action."
+  },
+  {
+   "id": "TBD-INT02-C04",
+   "method": "POST",
+   "path": "/api/admin/v1/settings/connectors/{kind}/test",
+   "purpose": "TBD-Future: test the connection with the saved settings",
+   "owner": "US-INT02-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "kind (path)",
+     "textMessage | whatsapp | loyalty | speechAnswer",
+     "yes",
+     "One standard connector kind (the language-model connector is part of speechAnswer, open point P-12)"
+    ],
+    [
+     "testTarget",
+     "mobile number, text message kind only",
+     "no",
+     "{blue}Only if the provider needs a real message to test (P-5)"
+    ]
+   ],
+   "response": "{blue}200 `{data:{result: pass | fail, reason, testedAt}}`; the reason is safe text such as 'login refused' or 'no answer'",
+   "errors": [
+    [
+     "429 RATE_LIMITED",
+     "{blue}5 tests a minute for each tenant and kind"
+    ],
+    [
+     "409 CONNECTOR_NOT_SET",
+     "{blue}No settings saved for the kind"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-1, P-5). It never sends a real one-time code to a customer."
+  },
+  {
+   "id": "TBD-INT02-C05",
+   "method": "GET",
+   "path": "/api/admin/v1/customer-imports/layout",
+   "purpose": "TBD-Future: read the default layout (template and named columns) and the tenant's own layout",
+   "owner": "US-INT02-007",
+   "request": [
+    [
+     "layout (query)",
+     "default | own",
+     "no",
+     "Default is own if the tenant has one, else default"
+    ]
+   ],
+   "response": "{blue}200 `{data:{layout, format: csv, columns:[{name, required, rule}], templateFileId}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-2). Default is CSV with one header row (Q-006, to confirm)."
+  },
+  {
+   "id": "TBD-INT02-C06",
+   "method": "PUT",
+   "path": "/api/admin/v1/customer-imports/layout",
+   "purpose": "TBD-Future: save the tenant's own layout",
+   "owner": "US-INT02-007",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "columns",
+     "array of {name, source column, required}, covering Customer ID, name, phone number, vehicle model and dealer",
+     "yes",
+     "Wrong type, length or format refused naming the field"
+    ]
+   ],
+   "response": "{blue}200 `{data:{layout: own, columns}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-2). The epic says a tenant may have its own layout but not how it is set; this is a suggestion."
+  },
+  {
+   "id": "TBD-INT02-C07",
+   "method": "POST",
+   "path": "/api/admin/v1/customer-imports",
+   "purpose": "TBD-Future: send a customer file; the import starts as a job",
+   "owner": "US-INT02-008",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "file",
+     "multipart CSV or spreadsheet, at most 5 MB and 50,000 rows",
+     "yes",
+     "Type by content, not by name; stored outside the web path"
+    ],
+    [
+     "layout",
+     "default | own",
+     "no",
+     "The layout to read the file by"
+    ]
+   ],
+   "response": "{blue}202 `{data:{importId, state: running}}` at once; the result is read with C08",
+   "errors": [
+    [
+     "413 FILE_TOO_LARGE",
+     "{blue}Above 5 MB or 50,000 rows"
+    ],
+    [
+     "422 FILE_REFUSED",
+     "{blue}Wrong type, empty, damaged, or the first row lacks the layout columns (they are listed)"
+    ],
+    [
+     "409 IMPORT_OFF",
+     "{blue}The import is switched off for the tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-2, P-7). The file may instead be handed over through the file operations API-FIL-01 to API-FIL-03 as the quiz import does; not decided."
+  },
+  {
+   "id": "TBD-INT02-C08",
+   "method": "GET",
+   "path": "/api/admin/v1/customer-imports/{importId}",
+   "purpose": "TBD-Future: read the result of one import with its refused rows",
+   "owner": "US-INT02-011",
+   "request": [
+    [
+     "importId (path)",
+     "string",
+     "yes",
+     "An import of the tenant"
+    ],
+    [
+     "page, pageSize (query)",
+     "integer; pageSize at most 100",
+     "no",
+     "{blue}Default 20, for the refused rows"
+    ]
+   ],
+   "response": "{blue}200 `{data:{importId, state, added, updated, refused, refusedRows:[{row, customerId, field, reason}]}}`; names and phone numbers masked for staff who may not see them in full",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "{blue}No such import for this tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-2)."
+  },
+  {
+   "id": "TBD-INT02-C09",
+   "method": "GET",
+   "path": "/api/admin/v1/customer-imports",
+   "purpose": "TBD-Future: read the history of imports",
+   "owner": "US-INT02-011",
+   "request": [
+    [
+     "page, pageSize (query)",
+     "integer; pageSize at most 100",
+     "no",
+     "{blue}Default 20"
+    ],
+    [
+     "sort (query)",
+     "startedAt, optionally -",
+     "no",
+     "Names not on the list are refused"
+    ]
+   ],
+   "response": "{blue}200 `{data:[{importId, startedAt, layout, fileName, sentBy | 'scheduled', added, updated, refused, state}], meta:{total}}` newest first",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role or tenant)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "{blue}Assumed interface (TBD-Future, P-2, P-10): history kept 12 months."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-INT02-001",
+   "name": "Platform defines one standard connector per kind and uses the tenant's chosen one (MVP: text message, speech and answer)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-052.1",
+    "FR-052.3",
+    "FR-052.6"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Platform Administrator, I want one standard connector for each kind of outside service, chosen per tenant and called only through it, so that a provider can change without a change to the programme.",
+   "actor": "Platform Administrator",
+   "trigger": "A feature needs an outside service, or a provider is added to the list.",
+   "flow": [
+    "The registry lists the kinds: text message, WhatsApp, loyalty points and speech and answer (the language-model connector is part of the last).",
+    "The factory reads the tenant's chosen provider each time a service is needed and returns that provider's adapter behind the standard port.",
+    "If the tenant has chosen no connector for the kind, the feature reports that the service is not set up and the rest of the programme works.",
+    "In the MVP the text message connector and the speech and answer connectors work; WhatsApp and loyalty are not offered.",
+    "A provider added to the platform list can be chosen by a tenant with no change to the programme.",
+    "The tenant's own WhatsApp channel and loyalty system are the first connectors of their kind and must fit the standard without a change to it."
+   ],
+   "alt": [
+    "A feature calls a service directly, not through the connector: the code review and test refuse it.",
+    "A connector check inside the factory fails (permission lookup): the request is refused, never allowed."
+   ],
+   "states": "Connector kind: offered (MVP) | not yet available. Tenant kind: not set → set.",
+   "entities": [
+    "connector kind and provider list — read — kinds, providers, availability",
+    "tenant connector settings — read — chosen provider and a secret reference"
+   ],
+   "rules": [
+    "Calls go through the standard connector only.",
+    "{blue}Language-model connector (fallback answers) is treated as part of the speech and answer kind; FRD v0.9 should say so (open point P-12).",
+    "WhatsApp and loyalty connectors are later phase (the tenant's own channel and loyalty system are the first)."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Outside-call controls: timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service",
+    "Text message provider [EXTERNAL-CONFIRMED] — tenant provider and sender awaited (Q-003, D-09)",
+    "Speech and answer services [EXTERNAL-CONFIRMED] — provider pair and data region awaited (Q-026)",
+    "WhatsApp channel and loyalty system [INTERNAL-TBD-Future TBD-INT02-C03] — later phase; choosing them is refused in the MVP"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-001-01",
+     "AC-INT02-X-01",
+     "Given the platform, when a connector kind is listed, then there is one standard connector for each of text message, WhatsApp, loyalty points and speech and answer engine, and a service is always called through that connector and never directly (no operation for this in the contract: see P-1)."
+    ],
+    [
+     "AC-US-INT02-001-02",
+     "AC-INT02-X-02",
+     "Given a provider that the platform offers for a kind, when it is added to the list, then a tenant can choose it for that kind without any change to the programme itself."
+    ],
+    [
+     "AC-US-INT02-001-03",
+     "AC-INT02-X-05",
+     "Given a tenant that changes its provider for a kind, when the change is saved, then the next call uses the new provider, the old provider's secret is no longer used, and no programme data (customers, progress, results) changes."
+    ],
+    [
+     "AC-US-INT02-001-04",
+     "AC-INT02-X-08",
+     "Given a tenant that has chosen no connector for a kind, when a feature needs that kind, then the feature reports that the service is not set up and the rest of the programme keeps working."
+    ],
+    [
+     "AC-US-INT02-001-05",
+     "AC-INT02-X-09",
+     "Given a tenant that has chosen the tenant's WhatsApp channel or the tenant's loyalty system, when the connector is later built, then it fits the standard connector of its kind without a change to the standard (the two are the first WhatsApp and loyalty connectors)."
+    ],
+    [
+     "AC-US-INT02-001-06",
+     "AC-INT02-X-23",
+     "Given the MVP, when the platform is released, then the text message connector for one-time codes and the speech and answer connectors work for a tenant, and the WhatsApp and loyalty connectors are not offered."
+    ],
+    [
+     "AC-US-INT02-001-07",
+     "AC-SEC-INT02-X-20",
+     "Given a check inside a connector or import guard fails (permission lookup or token check), when the request is handled, then it is refused and never allowed."
+    ]
+   ],
+   "cls": "ConnectorRegistry and ConnectorFactory (backend libs/connectors)",
+   "owasp": {
+    "AC-SEC-INT02-X-20": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-INT02-C03"
+   ],
+   "errors": [
+    [
+     "ConnectorNotSetException",
+     "The tenant has no connector for the kind",
+     "The feature reports 'service not set up'; the rest works"
+    ],
+    [
+     "GuardFailedException",
+     "A permission lookup fails",
+     "Refused, never allowed"
+    ]
+   ],
+   "algo": [
+    "Hold the list of kinds and providers the platform offers.",
+    "When a service is needed, read the tenant's chosen provider for the kind.",
+    "Return the adapter behind the standard port, or report 'not set up'.",
+    "Call the adapter through the outside-call controls only.",
+    "If the guard cannot decide, refuse."
+   ]
+  },
+  {
+   "id": "US-INT02-002",
+   "name": "Tenant Administrator reads the providers and the connector settings, secrets masked",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-052.1",
+    "FR-052.4"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to see the providers I can choose and my saved settings with every secret masked, so that I know what is set without exposing a key.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator reads the providers or the settings.",
+   "flow": [
+    "The API checks the role and the tenant.",
+    "The provider list returns each kind, whether it is available and its providers.",
+    "The settings call returns the saved choice and values per kind; each secret field comes back masked ('set' or the last characters only) and never in full, whichever role reads it.",
+    "The new rights of a changed role apply at once on the next request."
+   ],
+   "alt": [
+    "A role other than Tenant Administrator (or Platform Administrator where agreed) calls it: refused with a security-log entry.",
+    "A kind or setting of another tenant is named: nothing is returned."
+   ],
+   "states": "Read: requested → returned (masked).",
+   "entities": [
+    "connector kind and provider list — read",
+    "tenant connector settings — read — provider, non-secret values, secret references"
+   ],
+   "rules": [
+    "No call can read a secret back.",
+    "{blue}Tenant Administrator configures its own connectors; Platform Administrator manages the provider list and may help on request, with an audit entry (open point P-3).",
+    "{blue}Existing API-SET-07 and API-SET-08 (message settings) are not reused: they cover message settings only (open point P-1)."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant isolation (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no key, secret or personal value reaches a log line"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-002-01",
+     "AC-INT02-X-12",
+     "Given settings have been saved, when a Tenant Administrator or any other role reads the connector settings, then each secret field comes back masked (for example only the last characters, or 'set') and never in full; a secret cannot be read back by any call."
+    ],
+    [
+     "AC-US-INT02-002-02",
+     "AC-SEC-INT02-X-01",
+     "Given a caller who is not a Tenant Administrator (or Platform Administrator where agreed) of the tenant, when they call any operation to read or change connectors, test a connection, send a customer file, or read an import result or history, then the call is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-INT02-002-03",
+     "AC-SEC-INT02-X-02",
+     "Given a Tenant Administrator of tenant A, when they change an ID in the request to a connector setting, an import, a layout or a customer of tenant B, then nothing of tenant B is returned or changed, and the import writes customers only to tenant A."
+    ],
+    [
+     "AC-US-INT02-002-04",
+     "AC-SEC-INT02-X-04",
+     "Given the role or permission of a Tenant Administrator is changed, when they make their next request to connectors or imports, then the new rights apply at once."
+    ],
+    [
+     "AC-US-INT02-002-05",
+     "AC-SEC-INT02-X-06",
+     "Given a response, a log line, a failure record, a test result or an audit entry of a connector, when it is produced, then no provider key, token, password or one-time code appears in it, and the settings call returns each secret only in masked form."
+    ]
+   ],
+   "cls": "TenantConnectorSettings and ConnectorSecretStore (backend libs/connectors)",
+   "owasp": {
+    "AC-SEC-INT02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-02": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-04": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-06": [
+     "A02"
+    ]
+   },
+   "owns": [
+    "TBD-INT02-C01",
+    "TBD-INT02-C02"
+   ],
+   "tbd": [
+    "TBD-INT02-C01",
+    "TBD-INT02-C02"
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403 and a security-log entry"
+    ]
+   ],
+   "algo": [
+    "Check the role and tenant on every call.",
+    "Read the provider list and the tenant's settings.",
+    "Replace each secret by its masked form before the answer is built.",
+    "Scan the answer so that no secret value can leave."
+   ]
+  },
+  {
+   "id": "US-INT02-003",
+   "name": "Tenant Administrator chooses a provider and saves the settings of a connector",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "High",
+   "frd": [
+    "FR-052.2",
+    "FR-052.3",
+    "FR-052.4"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to choose a provider for a kind, or give my own text message or WhatsApp provider, and save its settings, so that my tenant uses the service I pay for.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator saves the choice and settings of a kind.",
+   "flow": [
+    "The API checks the role, the tenant and the Idempotency-Key.",
+    "It checks the provider is on the platform list or an allowed own provider for the kind, and each setting for presence, type, length and format.",
+    "It refuses WhatsApp or loyalty in the MVP with the message that the connector is not yet available.",
+    "It checks any provider address against the allow list and refuses internal or private addresses.",
+    "It writes the secrets to the secrets store and the non-secret choice and reference to the database in one action, and writes an audit entry; if the secret cannot be stored the setting is not saved.",
+    "The next call uses the new provider; the old provider's secret is no longer used and no customer, progress or result changes.",
+    "An empty secret field keeps the stored secret; a new value replaces it."
+   ],
+   "alt": [
+    "Provider not allowed: refused and nothing saved.",
+    "A required setting is empty or malformed: refused naming the field.",
+    "A save sent twice: no second effect.",
+    "The tenant keeps its other connectors when a choice is refused."
+   ],
+   "states": "Tenant kind: not set | provider A → provider B.",
+   "entities": [
+    "tenant connector settings — write — provider, non-secret values, secret reference",
+    "secrets store — write — secret values by tenant path",
+    "audit_log — write — one entry per change"
+   ],
+   "rules": [
+    "Waiting jobs use the connector chosen when they run, and none is sent twice.",
+    "Only the Tenant Administrator of the tenant may change its connectors.",
+    "{blue}Hand-over of a changed provider is immediate; no migration of old messages."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant isolation (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Validation and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result; a change of an entry is detected",
+    "Secret handling and secrets store (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; secrets are never held in the repository, images or logs",
+    "Outside-address check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; only secure public addresses are called",
+    "Transaction rollback (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "WhatsApp and loyalty connectors [INTERNAL-TBD-Future TBD-INT02-C03] — later phase"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-003-01",
+     "AC-INT02-X-03",
+     "Given a Tenant Administrator of tenant A, when they choose a provider for a kind from the platform list and save valid settings, then tenant A uses that provider for that kind, the choice is stored for tenant A only and an audit entry records who, what and when (no operation in the contract: P-1)."
+    ],
+    [
+     "AC-US-INT02-003-02",
+     "AC-INT02-X-04",
+     "Given a Tenant Administrator, when they choose their own text message or WhatsApp provider and give its settings, then the platform accepts it for that tenant only, and other tenants are not affected."
+    ],
+    [
+     "AC-US-INT02-003-03",
+     "AC-INT02-X-05",
+     "Given a tenant that changes its provider for a kind, when the change is saved, then the next call uses the new provider, the old provider's secret is no longer used, and no programme data (customers, progress, results) changes."
+    ],
+    [
+     "AC-US-INT02-003-04",
+     "AC-INT02-X-06",
+     "Given a provider that is not on the platform list and not allowed as the tenant's own for that kind, when it is chosen, then it is refused with the standard error and nothing is saved."
+    ],
+    [
+     "AC-US-INT02-003-05",
+     "AC-INT02-X-07",
+     "Given a required setting is missing or has a wrong format (for example an empty key or a malformed address), when the settings are saved, then the request is refused with the standard error naming the field and nothing is saved."
+    ],
+    [
+     "AC-US-INT02-003-06",
+     "AC-INT02-X-10",
+     "Given a tenant that chooses WhatsApp or loyalty before those connectors are built, when the choice is saved, then it is refused with the message that the connector is not yet available, and the tenant keeps its other connectors."
+    ],
+    [
+     "AC-US-INT02-003-07",
+     "AC-INT02-X-13",
+     "Given a Tenant Administrator edits connector settings, when they leave a secret field empty, then the stored secret is kept; when they send a new value, then it replaces the old one and the old one is no longer used."
+    ],
+    [
+     "AC-US-INT02-003-08",
+     "AC-SEC-INT02-X-10",
+     "Given a request that sends connector settings or a file layout with a wrong type, length, format or range in a field, when it is sent, then it is refused with the standard error naming the field and nothing is saved."
+    ],
+    [
+     "AC-US-INT02-003-09",
+     "AC-SEC-INT02-X-16",
+     "Given a file sent twice or a Test or save pressed twice, when the second arrives with the same key, then it has no second effect."
+    ],
+    [
+     "AC-US-INT02-003-10",
+     "AC-SEC-INT02-X-19",
+     "Given an import has several writes, when a step fails, then every earlier write of that import is undone and the caller gets the standard error; the connector settings save and its secret write are also one action, and if the secret cannot be stored the setting is not saved."
+    ],
+    [
+     "AC-US-INT02-003-11",
+     "AC-SEC-INT02-X-21",
+     "Given a setting that holds an address (for example a provider address or a file transfer address), when the platform would call it, then only addresses on the platform's own provider list or configured allow list are called, and an address of an internal service or a private network is refused."
+    ],
+    [
+     "AC-US-INT02-003-12",
+     "AC-SEC-INT02-X-26",
+     "Given a connector change, a secret change, a Test, an import start, an import end or a refused call, when it happens, then an audit entry is written with who, what, tenant, when and result, and it contains no secret and no customer value."
+    ],
+    [
+     "AC-US-INT02-003-13",
+     "AC-SEC-INT02-X-27",
+     "Given an entry of the audit log, when a past entry is changed or removed, then the change is detected."
+    ]
+   ],
+   "cls": "TenantConnectorSettings (backend libs/connectors)",
+   "owasp": {
+    "AC-SEC-INT02-X-10": [
+     "A03"
+    ],
+    "AC-SEC-INT02-X-16": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-19": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-21": [
+     "A10"
+    ],
+    "AC-SEC-INT02-X-26": [
+     "A09"
+    ],
+    "AC-SEC-INT02-X-27": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "TBD-INT02-C03"
+   ],
+   "tbd": [
+    "TBD-INT02-C03"
+   ],
+   "vals": [
+    [
+     "providerKey",
+     "on the platform list or an allowed own provider",
+     "422 PROVIDER_NOT_ALLOWED"
+    ],
+    [
+     "required settings",
+     "present, correct type, length and format",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "provider address",
+     "on the allow list, not internal or private",
+     "422 with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ConnectorNotAvailableException",
+     "WhatsApp or loyalty in the MVP",
+     "409 with the 'not yet available' message"
+    ],
+    [
+     "SecretStoreFailedException",
+     "The secret cannot be stored",
+     "The setting is not saved; standard error"
+    ]
+   ],
+   "algo": [
+    "Check role, tenant and Idempotency-Key.",
+    "Validate the provider and each setting.",
+    "Write the secret to the secrets store; if it fails, stop.",
+    "Save the choice, the non-secret values and the secret reference in the same action.",
+    "Write the audit entry without any secret.",
+    "Return the settings with the secrets masked."
+   ]
+  },
+  {
+   "id": "US-INT02-004",
+   "name": "Connector secrets live in the secrets store and never appear anywhere else",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-052.4"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want my provider keys held in the secrets store under my tenant's own path and never shown, logged or kept in the code, so that a leak of the platform does not leak my provider account.",
+   "actor": "Tenant Administrator",
+   "trigger": "A connector secret is saved, read for a call, or the build and logs are scanned.",
+   "flow": [
+    "Secret values (keys, tokens, passwords) are written to the secrets store under the tenant's own path; the database keeps only a reference and the non-secret choice.",
+    "The store is encrypted with a key service and another tenant's service role cannot read a path.",
+    "The platform reads a secret only to make a call, never to return it.",
+    "A scan of the repository, build images, test data and logs finds no real key; tests use fake values and each environment reads its own settings.",
+    "No response, log line, failure record, test result or audit entry holds a key, token, password or one-time code."
+   ],
+   "alt": [
+    "A secret is found in a log or in test data: the scan fails the build.",
+    "A service role of another tenant asks for a path: refused."
+   ],
+   "states": "Secret: saved → stored (by reference) → read only to call.",
+   "entities": [
+    "secrets store — write and read — secrets by tenant path",
+    "tenant connector settings — read — reference only"
+   ],
+   "rules": [
+    "The database never holds a secret.",
+    "Each environment has its own settings and its own secrets."
+   ],
+   "integ": [
+    "Secret handling and secrets store (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; secrets are never held in the repository, images or logs",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no key, secret or personal value reaches a log line",
+    "Encryption with the key service (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it as it is"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-004-01",
+     "AC-INT02-X-11",
+     "Given connector settings are saved, when they are stored, then the secret values (keys, tokens, passwords) go to the secrets store under the tenant's own path, and the platform database keeps only a reference and the non-secret choice."
+    ],
+    [
+     "AC-US-INT02-004-02",
+     "AC-SEC-INT02-X-05",
+     "Given stored connector secrets, when the storage settings are read, then the secrets store is encrypted with a key service and each tenant's secrets are under its own path that another tenant's service role cannot read."
+    ],
+    [
+     "AC-US-INT02-004-03",
+     "AC-SEC-INT02-X-06",
+     "Given a response, a log line, a failure record, a test result or an audit entry of a connector, when it is produced, then no provider key, token, password or one-time code appears in it, and the settings call returns each secret only in masked form."
+    ],
+    [
+     "AC-US-INT02-004-04",
+     "AC-SEC-INT02-X-07",
+     "Given the repository, the build images, the test data and the logs, when they are scanned, then no real provider key, token or password is found; tests use fake values and each environment reads its own settings."
+    ]
+   ],
+   "cls": "ConnectorSecretStore (backend libs/connectors)",
+   "owasp": {
+    "AC-SEC-INT02-X-05": [
+     "A02"
+    ],
+    "AC-SEC-INT02-X-06": [
+     "A02"
+    ],
+    "AC-SEC-INT02-X-07": [
+     "A02"
+    ]
+   },
+   "platform": true,
+   "errors": [
+    [
+     "SecretLeakDetectedException",
+     "A real secret found by the scan",
+     "Build fails"
+    ]
+   ],
+   "algo": [
+    "Receive the secret value from the save call only.",
+    "Write it to the tenant's own path in the secrets store.",
+    "Keep a reference in the database.",
+    "On a call, read the secret by reference inside the connector and pass it to the adapter only.",
+    "Mask every secret pattern in logs, failure records and audit entries.",
+    "Run the repository and log scan in the build."
+   ]
+  },
+  {
+   "id": "US-INT02-005",
+   "name": "Tenant Administrator tests a connection without exposing a secret",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-052.2",
+    "FR-052.4",
+    "FR-052.5",
+    "FR-052.6"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to test the saved settings of a connector and get pass or fail with a safe reason, so that I know the service works before customers need it.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator presses Test for a kind.",
+   "flow": [
+    "The API checks the role, the tenant and the Idempotency-Key and the test limit.",
+    "It calls the provider through the connector with the saved settings and a time limit.",
+    "It returns pass, or fail with a safe reason ('login refused', 'no answer'); the settings stay as they were and no secret is shown.",
+    "It records who tested and when; the test of the text message connector does not send a real one-time code to a customer."
+   ],
+   "alt": [
+    "Wrong or expired credentials, or no answer in time: fail with a safe reason.",
+    "Test pressed again and again beyond 5 a minute for the tenant and kind: limited with the standard error.",
+    "No settings saved for the kind: refused."
+   ],
+   "states": "Test: requested → pass | fail.",
+   "entities": [
+    "tenant connector settings — read",
+    "audit_log — write — one entry per test"
+   ],
+   "rules": [
+    "{blue}What a text message test sends is not stated (open point P-5): suggested is a login and sender check without a message, else one message to a number the administrator gives.",
+    "{blue}5 tests a minute for each tenant and kind."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant isolation (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result",
+    "Outside-call controls: timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service",
+    "Text message and speech and answer providers [EXTERNAL-CONFIRMED] — called through the connector"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-005-01",
+     "AC-INT02-X-19",
+     "Given a Tenant Administrator presses Test for a kind with valid saved settings, when the check runs, then the platform calls the provider through the connector and returns pass, and the result is recorded with who tested and when (no operation in the contract: P-1)."
+    ],
+    [
+     "AC-US-INT02-005-02",
+     "AC-INT02-X-20",
+     "Given Test is run with wrong or expired credentials, or the provider does not answer in time, when the check ends, then the result is fail with a safe reason (for example 'login refused' or 'no answer'), the settings stay as they were and no secret is shown."
+    ],
+    [
+     "{blue}AC-US-INT02-005-03",
+     "AC-INT02-X-21",
+     "{blue}Given Test is pressed again and again, when the number of tests passes the limit, then further tests are limited with the standard error so that the provider is not flooded; the limit is 5 tests a minute for each tenant and kind."
+    ],
+    [
+     "AC-US-INT02-005-04",
+     "AC-INT02-X-22",
+     "Given the Test of a text message connector, when it runs, then it does not send a real one-time code to a customer; what it sends instead is stated before it is built (P-5)."
+    ],
+    [
+     "AC-US-INT02-005-05",
+     "AC-SEC-INT02-X-01",
+     "Given a caller who is not a Tenant Administrator (or Platform Administrator where agreed) of the tenant, when they call any operation to read or change connectors, test a connection, send a customer file, or read an import result or history, then the call is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-INT02-005-06",
+     "AC-SEC-INT02-X-16",
+     "Given a file sent twice or a Test or save pressed twice, when the second arrives with the same key, then it has no second effect."
+    ],
+    [
+     "AC-US-INT02-005-07",
+     "AC-SEC-INT02-X-17",
+     "Given a request beyond the stated file size, row count, page size or rate, when it is sent, then it is refused or limited with the standard error."
+    ],
+    [
+     "AC-US-INT02-005-08",
+     "AC-SEC-INT02-X-18",
+     "Given the import and connector flows, when the design is reviewed, then a short threat note exists with the abuse cases (file with hostile rows, secrets leaking, Test used to flood a provider) and the controls that answer them."
+    ],
+    [
+     "AC-US-INT02-005-09",
+     "AC-SEC-INT02-X-26",
+     "Given a connector change, a secret change, a Test, an import start, an import end or a refused call, when it happens, then an audit entry is written with who, what, tenant, when and result, and it contains no secret and no customer value."
+    ]
+   ],
+   "cls": "ConnectorTestService (backend libs/connectors)",
+   "owasp": {
+    "AC-SEC-INT02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-16": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-17": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-18": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-26": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "TBD-INT02-C04"
+   ],
+   "tbd": [
+    "TBD-INT02-C04"
+   ],
+   "errors": [
+    [
+     "TestLimitedException",
+     "More than 5 tests a minute for the tenant and kind",
+     "429 standard error"
+    ],
+    [
+     "ConnectorNotSetException",
+     "No saved settings",
+     "409"
+    ]
+   ],
+   "algo": [
+    "Check role, tenant, Idempotency-Key and the test limit.",
+    "Read the saved settings; read the secret only inside the adapter.",
+    "Run the provider check with a time limit.",
+    "Map the outcome to pass or fail with a safe reason.",
+    "Write the audit entry; return the result."
+   ]
+  },
+  {
+   "id": "US-INT02-006",
+   "name": "Platform calls the provider through the connector, records a failure and keeps the programme running",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-052.5",
+    "FR-052.6"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Customer, I want a failing text message or speech and answer service never to stop my learning, so that I can try again or carry on with typed questions and approved answers.",
+   "actor": "Customer",
+   "trigger": "The programme calls the text message or speech and answer connector and the call fails.",
+   "flow": [
+    "The adapter calls the provider with a time limit of 10 seconds; only addresses from the provider list or the allow list are called.",
+    "On a failure, the platform writes a failure record with tenant, kind, time and a safe reason, with no secret or personal value.",
+    "A failed one-time code request tells the customer to try again; customer data, progress and results are untouched.",
+    "Failed message jobs are retried 3 times with growing waits, then go to the dead letter queue, an alarm is raised and the record shows the attempts.",
+    "After repeated failures a breaker stops calls to that connector for a short time while other connectors and parts work.",
+    "A retry of a message that already succeeded makes no second message (a stored key with the result).",
+    "When the speech and answer connector fails or is not set up, typed questions and approved answers still work."
+   ],
+   "alt": [
+    "The provider is slow: the call times out and no provider or internal detail reaches the caller.",
+    "The provider is changed while jobs wait: waiting jobs use the connector chosen when they run, none sent twice.",
+    "The provider answer holds an internal address: refused."
+   ],
+   "states": "Call: sent → ok | failed (recorded) → retried → dead letter (alarm). Breaker: closed → open → closed.",
+   "entities": [
+    "connector failure record — write — tenant, kind, time, safe reason, attempts",
+    "queue message — read and write — send job state"
+   ],
+   "rules": [
+    "A connector failure never stops the rest of the programme.",
+    "{blue}Retries 3 with back-off and a time limit of 10 seconds (HLD v3 13.1 and 13.4, to confirm).",
+    "{blue}No screen reads the failure record in this epic: it is for alarms and support; a read operation is not assumed."
+   ],
+   "integ": [
+    "Outside-call controls: timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service",
+    "Outside-address check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; only secure public addresses are called",
+    "Queue service and background worker (EPIC-PLT-02) [INTERNAL-CONFIRMED] — uses them with retry and dead letter",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no key, secret or personal value reaches a log line",
+    "Text message provider [EXTERNAL-CONFIRMED] — tenant provider; sender and template registration awaited",
+    "Speech and answer services [EXTERNAL-CONFIRMED] — provider pair awaited",
+    "Code sign-in (EPIC-CUS-01) and assistant window (EPIC-CUS-04) [INTERNAL-CONFIRMED] — the callers of these connectors"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-006-01",
+     "AC-INT02-X-14",
+     "Given a connector call fails (provider error, timeout or refusal), when the failure happens, then a failure record is written with tenant, kind, time and a safe reason, and no secret or personal value is in it."
+    ],
+    [
+     "AC-US-INT02-006-02",
+     "AC-INT02-X-15",
+     "Given the text message connector fails while a customer asks for a one-time code, when the call fails, then the customer is told to try again, the failure is recorded, and customer data, progress and results are untouched (HLD v3 13.4)."
+    ],
+    [
+     "AC-US-INT02-006-03",
+     "AC-INT02-X-16",
+     "Given one connector of a tenant keeps failing, when calls fail repeatedly, then calls to it stop for a short time (circuit breaker) while all other parts of the programme and the other connectors of the tenant still work."
+    ],
+    [
+     "{blue}AC-US-INT02-006-04",
+     "AC-INT02-X-17",
+     "{blue}Given a failed message job, when it has been tried again the stated number of times with waits between tries, then it goes to the dead letter queue, an alarm is raised and the failure record shows the attempts; the number of tries is 3 with back-off (HLD v3 13.4, to confirm)."
+    ],
+    [
+     "AC-US-INT02-006-05",
+     "AC-INT02-X-18",
+     "Given a retry of a message or a points credit that already succeeded, when the same request arrives again, then no second message or credit is made (a stored key with the result)."
+    ],
+    [
+     "AC-US-INT02-006-06",
+     "AC-INT02-X-24",
+     "Given the speech and answer connector fails or is not set up, when a customer types a question, then typed questions and approved answers still work and the failure is recorded."
+    ],
+    [
+     "AC-US-INT02-006-07",
+     "AC-SEC-INT02-X-21",
+     "Given a setting that holds an address (for example a provider address or a file transfer address), when the platform would call it, then only addresses on the platform's own provider list or configured allow list are called, and an address of an internal service or a private network is refused."
+    ],
+    [
+     "AC-US-INT02-006-08",
+     "AC-SEC-INT02-X-22",
+     "Given a provider that is slow or fails, when the platform calls it through a connector, then the call times out, the failure is handled, and no provider detail or internal detail is returned to the caller."
+    ],
+    [
+     "AC-US-INT02-006-09",
+     "AC-SEC-INT02-X-23",
+     "Given a provider that keeps failing, when the platform calls it again and again, then retries wait longer each time and stop after a stated number, a breaker stops calls for a stated time, and the number of calls at once is capped."
+    ]
+   ],
+   "cls": "ConnectorFailureLog, TextMessageAdapter and SpeechAnswerAdapters (backend libs/connectors, libs/messaging, libs/speech, libs/language-model)",
+   "owasp": {
+    "AC-SEC-INT02-X-21": [
+     "A10"
+    ],
+    "AC-SEC-INT02-X-22": [
+     "A10"
+    ],
+    "AC-SEC-INT02-X-23": [
+     "A10"
+    ]
+   },
+   "tbd": [
+    "TBD-INT02-C03"
+   ],
+   "errors": [
+    [
+     "ProviderFailedException",
+     "Provider error, refusal or timeout",
+     "Failure record, retry, then dead letter and alarm"
+    ],
+    [
+     "BreakerOpenException",
+     "Repeated failures",
+     "Calls to that connector stop for a short time"
+    ]
+   ],
+   "algo": [
+    "Call the provider through the adapter with the time limit.",
+    "On failure write the failure record with a safe reason.",
+    "Retry with growing waits up to 3 times, using the stored key so that a success is never repeated.",
+    "After the last try move the job to the dead letter queue and raise the alarm.",
+    "Open the breaker after repeated failures and close it after a short time.",
+    "Return only a neutral message to the caller."
+   ]
+  },
+  {
+   "id": "US-INT02-007",
+   "name": "Tenant Administrator gets the default file layout and may use its own (Later phase)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-053.2",
+    "FR-053.1"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want a default layout I can use as it is, or my own layout, for the daily customer file, so that my file is read correctly.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator asks for the layout or saves an own layout.",
+   "flow": [
+    "The API checks the role and the tenant.",
+    "The layout read returns the default layout as a template with the named columns (Customer ID, name, phone number, vehicle model and dealer): CSV with one header row (to confirm, Q-006).",
+    "A save of an own layout validates each column definition (type, length, format) and covers the five fields; it applies to that tenant only.",
+    "A file is later read by the chosen layout and refused as a whole if it does not follow it."
+   ],
+   "alt": [
+    "A column definition has a wrong type or length: refused naming the field.",
+    "An own layout lacks one of the five fields: refused."
+   ],
+   "states": "Layout: default | own.",
+   "entities": [
+    "customer file layout — read and write — tenant, columns, format",
+    "default layout template — read"
+   ],
+   "rules": [
+    "{blue}Later phase; the customer file is not needed in the MVP because customers register themselves (FR-011).",
+    "{blue}The way an own layout is set is not in the FRD (open point P-2); the save call is a suggestion."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant isolation (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Validation and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Own layouts are tenant data (EPIC-PLT-01 tenant isolation) [INTERNAL-CONFIRMED] — uses it"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-007-01",
+     "AC-INT02-X-36",
+     "Given a Tenant Administrator who has no layout of their own, when they choose Layout, then the default layout is offered, it is the one given to the tenant as a template with the named columns, and the file can be sent in it as is."
+    ],
+    [
+     "AC-US-INT02-007-02",
+     "AC-INT02-X-37",
+     "Given the tenant has its own layout, when it is chosen for an import, then the file is read by that layout and a file that does not follow it is refused; the choice of layout applies to that tenant only."
+    ],
+    [
+     "AC-US-INT02-007-03",
+     "AC-INT02-X-38",
+     "Given the default layout, when it is read, then the default file format is CSV with one header row (HLD v3 I04, to confirm: Q-006)."
+    ],
+    [
+     "AC-US-INT02-007-04",
+     "AC-SEC-INT02-X-10",
+     "Given a request that sends connector settings or a file layout with a wrong type, length, format or range in a field, when it is sent, then it is refused with the standard error naming the field and nothing is saved."
+    ]
+   ],
+   "cls": "CustomerFileLayouts (backend libs/customer-import)",
+   "owasp": {
+    "AC-SEC-INT02-X-10": [
+     "A03"
+    ]
+   },
+   "owns": [
+    "TBD-INT02-C05",
+    "TBD-INT02-C06"
+   ],
+   "tbd": [
+    "TBD-INT02-C05",
+    "TBD-INT02-C06"
+   ],
+   "vals": [
+    [
+     "columns",
+     "five required fields, valid definitions",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, logged"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant.",
+    "Return the default template or the tenant's layout.",
+    "On save, validate each column and the five required fields.",
+    "Keep the layout for the tenant only."
+   ]
+  },
+  {
+   "id": "US-INT02-008",
+   "name": "Tenant Administrator sends a customer file and the import starts as a job (Later phase)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-053.1"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to send the daily customer file and have the platform check it and start the import at once, so that I do not wait for the rows to be handled.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator sends a file.",
+   "flow": [
+    "The API checks the role, the tenant, the Idempotency-Key and the rate limit.",
+    "It checks the file by content for type, size (5 MB, 50,000 rows), name and damage; a refused file changes no customer.",
+    "It checks the first row against the chosen layout and refuses the whole file listing the missing columns.",
+    "It stores the accepted file encrypted, outside the web path, with a checksum, and starts a job.",
+    "It answers at once with the import id and the state running; a repeat of the same request starts one import only.",
+    "An import state may change only by an allowed step; any other change is refused and the state is unchanged."
+   ],
+   "alt": [
+    "Wrong type, empty, damaged, too large or an unsafe name: whole file refused with the reason.",
+    "A column is missing, renamed or extra: refused with the list of missing columns.",
+    "The same upload is sent twice with the same key: one import.",
+    "The import is switched off for the tenant: refused."
+   ],
+   "states": "Import: accepted → running → finished | failed.",
+   "entities": [
+    "customer_import — write — tenant, layout, file name, sender, state, counts",
+    "stored file — write — encrypted, checksum, kept 30 days",
+    "audit_log — write — import start"
+   ],
+   "rules": [
+    "The file is read as plain data with a schema; no code or object type comes from the input.",
+    "Row-level checks and results are in US-INT02-009.",
+    "{blue}Direct upload is assumed; the file operations API-FIL-01 to API-FIL-03 are the alternative as for the quiz import (open point P-2).",
+    "{blue}Later phase; stored file kept 30 days (open point P-10)."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant isolation (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Validation and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "File checks (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for type by content, size and name",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result",
+    "Queue service and background worker (EPIC-PLT-02) [INTERNAL-CONFIRMED] — uses them with retry and dead letter",
+    "Threat note for the import and connector flows [INTERNAL-CONFIRMED] — written with the design, as AC-SEC-INT02-X-18 asks"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-008-01",
+     "AC-INT02-X-25",
+     "Given a customer file is sent by a Tenant Administrator of tenant A in the default layout with Customer ID, name, phone number, vehicle model and dealer, when the file is accepted for import, then the platform returns at once that the import is started (a job, not a wait for the result) and the rows are handled by the worker (no operation in the contract: P-2)."
+    ],
+    [
+     "{blue}AC-US-INT02-008-02",
+     "AC-INT02-X-34",
+     "{blue}Given a file with a wrong type (checked by content, not by name), an empty file, a damaged file, or a file larger than the limit, when it is sent, then the whole file is refused with the reason and no customer is changed; the limit is 5 MB and 50,000 rows (to confirm, P-7)."
+    ],
+    [
+     "AC-US-INT02-008-03",
+     "AC-INT02-X-35",
+     "Given a file whose first row does not carry the columns of the chosen layout (a column missing, renamed or extra), when it is sent, then the file is refused as a whole with the list of missing columns."
+    ],
+    [
+     "AC-US-INT02-008-04",
+     "AC-INT02-X-44",
+     "Given the same upload request is repeated by a double click or a retry, when the second arrives with the same key, then only one import is started."
+    ],
+    [
+     "AC-US-INT02-008-05",
+     "AC-SEC-INT02-X-01",
+     "Given a caller who is not a Tenant Administrator (or Platform Administrator where agreed) of the tenant, when they call any operation to read or change connectors, test a connection, send a customer file, or read an import result or history, then the call is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-INT02-008-06",
+     "AC-SEC-INT02-X-02",
+     "Given a Tenant Administrator of tenant A, when they change an ID in the request to a connector setting, an import, a layout or a customer of tenant B, then nothing of tenant B is returned or changed, and the import writes customers only to tenant A."
+    ],
+    [
+     "{blue}AC-US-INT02-008-07",
+     "AC-SEC-INT02-X-08",
+     "{blue}Given the customer file holds personal data (name and phone number), when the file is stored and when the report or history is produced, then the stored file is encrypted at rest, is kept only for 30 days after the import (to confirm, P-10), and phone numbers and names are masked in logs and in lists for staff who may not see them in full."
+    ],
+    [
+     "AC-US-INT02-008-08",
+     "AC-SEC-INT02-X-13",
+     "Given a customer file with a wrong type (by content, not name), too large, an unsafe name or damaged, when it is uploaded, then it is refused; an accepted file is stored outside the web path and read only after a permission check."
+    ],
+    [
+     "AC-US-INT02-008-09",
+     "AC-SEC-INT02-X-15",
+     "Given an import that is in a state (running, finished, failed), when a change that is not an allowed step is asked (for example repeating a finished import with a different tenant's file), then it is refused and the state is unchanged."
+    ],
+    [
+     "AC-US-INT02-008-10",
+     "AC-SEC-INT02-X-16",
+     "Given a file sent twice or a Test or save pressed twice, when the second arrives with the same key, then it has no second effect."
+    ],
+    [
+     "AC-US-INT02-008-11",
+     "AC-SEC-INT02-X-17",
+     "Given a request beyond the stated file size, row count, page size or rate, when it is sent, then it is refused or limited with the standard error."
+    ],
+    [
+     "AC-US-INT02-008-12",
+     "AC-SEC-INT02-X-18",
+     "Given the import and connector flows, when the design is reviewed, then a short threat note exists with the abuse cases (file with hostile rows, secrets leaking, Test used to flood a provider) and the controls that answer them."
+    ],
+    [
+     "AC-US-INT02-008-13",
+     "AC-SEC-INT02-X-20",
+     "Given a check inside a connector or import guard fails (permission lookup or token check), when the request is handled, then it is refused and never allowed."
+    ],
+    [
+     "AC-US-INT02-008-14",
+     "AC-SEC-INT02-X-24",
+     "Given a customer file or a connector payload, when it is read, then only plain data formats with a schema are accepted and no code or object type comes from the input."
+    ],
+    [
+     "AC-US-INT02-008-15",
+     "AC-SEC-INT02-X-26",
+     "Given a connector change, a secret change, a Test, an import start, an import end or a refused call, when it happens, then an audit entry is written with who, what, tenant, when and result, and it contains no secret and no customer value."
+    ]
+   ],
+   "cls": "CustomerFileCheck (backend libs/customer-import, libs/files)",
+   "owasp": {
+    "AC-SEC-INT02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-02": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-08": [
+     "A02"
+    ],
+    "AC-SEC-INT02-X-13": [
+     "A03"
+    ],
+    "AC-SEC-INT02-X-15": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-16": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-17": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-18": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-20": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-24": [
+     "A08"
+    ],
+    "AC-SEC-INT02-X-26": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "TBD-INT02-C07"
+   ],
+   "tbd": [
+    "TBD-INT02-C07"
+   ],
+   "vals": [
+    [
+     "file",
+     "type by content, at most 5 MB and 50,000 rows, safe name",
+     "422 FILE_REFUSED or 413 FILE_TOO_LARGE"
+    ],
+    [
+     "first row",
+     "has the layout columns",
+     "422 FILE_REFUSED with the missing columns"
+    ]
+   ],
+   "errors": [
+    [
+     "FileRefusedException",
+     "The file fails a check",
+     "Whole file refused, no customer changed"
+    ],
+    [
+     "ImportOffException",
+     "Import switched off for the tenant",
+     "409"
+    ]
+   ],
+   "algo": [
+    "Check role, tenant, Idempotency-Key and rate.",
+    "Check type by content, size, row count, name and damage.",
+    "Compare the first row with the layout.",
+    "Store the file encrypted with its checksum outside the web path.",
+    "Create the import record in state running and queue the job.",
+    "Return the import id at once."
+   ]
+  },
+  {
+   "id": "US-INT02-009",
+   "name": "Import job adds or updates customers row by row and never touches progress (Later phase)",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-053.1",
+    "FR-053.3",
+    "FR-053.5"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want each valid row to add or update a customer, bad rows to be refused with a reason, and a customer's progress to stay exactly as it was, so that a daily file never costs a customer their work.",
+   "actor": "Tenant Administrator",
+   "trigger": "The worker picks up an accepted import job.",
+   "flow": [
+    "The worker checks the file checksum; a changed file is refused.",
+    "It reads each row as plain text (a cell starting with =, +, - or @, markup or script is never run) and removes line breaks before any log line.",
+    "A valid row of a new Customer ID adds a customer with no progress and counts as added.",
+    "A valid row of a known Customer ID updates name, phone, vehicle model and dealer and counts as updated; stages, scores, attempts, certificate, consent and language are not changed.",
+    "A row is refused with the row number, field and reason for: bad phone number, missing Customer ID or name, too long a value, unknown or inactive dealer, model not in the tenant's list, a duplicate Customer ID in the file, or a phone number that belongs to another customer.",
+    "Good rows are handled; only bad rows are refused.",
+    "All writes of the import are one controlled step; if a step fails, every write is undone and the import is failed with a safe reason.",
+    "The same file sent again creates no duplicate and changes no progress; rows already loaded count as updated with no change."
+   ],
+   "alt": [
+    "Two rows carry the same Customer ID: the first valid one is used, the second is refused, and the report names both rows.",
+    "A customer who registered earlier matches the file row by the rule agreed in P-8 and keeps all progress.",
+    "A customer added by the file registers later with the same phone number: they are the existing customer and no second record is made.",
+    "The import fails half way: nothing half-written stays; it can be repeated."
+   ],
+   "states": "Row: read → added | updated | refused. Import: running → finished | failed.",
+   "entities": [
+    "customer — write — name, phone, vehicle model, dealer, tenant",
+    "customer_import — write — counts, state",
+    "refused row record — write — row, Customer ID, field, reason (masked)"
+   ],
+   "rules": [
+    "Never overwrite progress, results, certificates, consent or language.",
+    "{blue}Match by the tenant's Customer ID; if a customer registered by phone only, match by phone number and attach the file's Customer ID; refuse a row that would join two different customers (open point P-8).",
+    "{blue}Refuse an unknown dealer or model; never create them from the file (open point P-9).",
+    "{blue}A repeated file is allowed (open point P-6). Later phase; not needed in the MVP."
+   ],
+   "integ": [
+    "Transaction rollback (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "File checks (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for type by content, size and name",
+    "Validation and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no key, secret or personal value reaches a log line",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result",
+    "Dealers of the tenant (EPIC-TNT-02) [INTERNAL-CONFIRMED] — read to check a row's dealer",
+    "Customer registration (EPIC-CUS-01, FR-011) [INTERNAL-CONFIRMED] — customers who registered keep working; the match rule is open [INTERNAL-TBD-Future TBD-INT02-C07]"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-009-01",
+     "AC-INT02-X-26",
+     "Given a valid row of a new Customer ID, when the import runs, then a customer is added for tenant A with the name, phone, vehicle model and dealer of the row, with no progress, and the row counts as 'added'."
+    ],
+    [
+     "AC-US-INT02-009-02",
+     "AC-INT02-X-27",
+     "Given a valid row of a Customer ID that already exists for tenant A, when the import runs, then the name, phone, vehicle model and dealer are updated, the row counts as 'updated', and the customer's progress, results, certificates and consent are not changed."
+    ],
+    [
+     "AC-US-INT02-009-03",
+     "AC-INT02-X-28",
+     "Given a customer who has already finished stages or earned a certificate, when a file row for that customer is imported (even with different values), then the stages, scores, attempts, certificate and language of the customer are exactly as before the import."
+    ],
+    [
+     "AC-US-INT02-009-04",
+     "AC-INT02-X-29",
+     "Given a row with a phone number that is not a valid Indian mobile number, a missing Customer ID, a missing name, or a value that is too long, when the import runs, then only that row is refused with the row number, the field and the reason, and the other rows are handled."
+    ],
+    [
+     "AC-US-INT02-009-05",
+     "AC-INT02-X-30",
+     "Given a row that names a dealer which does not exist or is not active for tenant A, when the import runs, then the row is refused with the reason 'dealer not found' and no dealer is created from the file."
+    ],
+    [
+     "AC-US-INT02-009-06",
+     "AC-INT02-X-31",
+     "Given a row that names a vehicle model which is not in the tenant's model list, when the import runs, then the row is refused with the reason 'model not found' and no model is created from the file (to confirm, P-9)."
+    ],
+    [
+     "AC-US-INT02-009-07",
+     "AC-INT02-X-32",
+     "Given two rows with the same Customer ID in one file, when the import runs, then the first valid row is used and the second is refused as a duplicate, and the report names both row numbers."
+    ],
+    [
+     "AC-US-INT02-009-08",
+     "AC-INT02-X-33",
+     "Given a row whose phone number already belongs to a different customer of the tenant, when the import runs, then the row is refused with the reason 'phone number already used' and neither customer is changed (rule to confirm, P-8)."
+    ],
+    [
+     "AC-US-INT02-009-09",
+     "AC-INT02-X-42",
+     "Given an import fails half way (for example the database refuses a step), when the failure happens, then every write of that import is undone, the history shows the import as failed with a safe reason and the file can be sent again."
+    ],
+    [
+     "AC-US-INT02-009-10",
+     "AC-INT02-X-43",
+     "Given the same file is sent a second time, when the import runs, then no duplicate customers are made, rows already loaded count as 'updated' with no change, and progress is not changed (to confirm, P-6)."
+    ],
+    [
+     "AC-US-INT02-009-11",
+     "AC-INT02-X-48",
+     "Given a customer who registered themselves earlier, when a file later carries the same Customer ID or phone number, then the registered customer and the file row are matched by the rule agreed in P-8 and the customer's progress is kept."
+    ],
+    [
+     "AC-US-INT02-009-12",
+     "AC-INT02-X-49",
+     "Given a customer added by the file who has not yet signed in, when the customer registers or asks for a one-time code for the same phone number, then they are handled as the existing customer and get no second record (the rule for this is open: P-8)."
+    ],
+    [
+     "AC-US-INT02-009-13",
+     "AC-SEC-INT02-X-09",
+     "Given a log of an import or a connector call, when the logs of a test run are scanned, then no phone number, customer name or secret is found in them in full."
+    ],
+    [
+     "AC-US-INT02-009-14",
+     "AC-SEC-INT02-X-11",
+     "Given hostile strings (quotes, comments, statement separators) in a setting, a file cell or a search, when they are sent, then they are treated as plain text and no query is changed."
+    ],
+    [
+     "AC-US-INT02-009-15",
+     "AC-SEC-INT02-X-12",
+     "Given a customer file cell that starts with =, +, -, @ or holds markup or script, when it is read, shown in the result or put in a later export, then it is stored and shown as plain text and nothing runs."
+    ],
+    [
+     "AC-US-INT02-009-16",
+     "AC-SEC-INT02-X-14",
+     "Given a value with line-break characters in a connector setting or a file cell that is written to a log line or a header, when it is used, then the line breaks are removed or encoded and no extra log entry appears."
+    ],
+    [
+     "AC-US-INT02-009-17",
+     "AC-SEC-INT02-X-19",
+     "Given an import has several writes, when a step fails, then every earlier write of that import is undone and the caller gets the standard error; the connector settings save and its secret write are also one action, and if the secret cannot be stored the setting is not saved."
+    ],
+    [
+     "AC-US-INT02-009-18",
+     "AC-SEC-INT02-X-25",
+     "Given a stored customer file, when it is read for import, then its checksum is checked and a changed file is refused."
+    ],
+    [
+     "AC-US-INT02-009-19",
+     "AC-SEC-INT02-X-26",
+     "Given a connector change, a secret change, a Test, an import start, an import end or a refused call, when it happens, then an audit entry is written with who, what, tenant, when and result, and it contains no secret and no customer value."
+    ]
+   ],
+   "cls": "CustomerImportJob (backend worker background-worker)",
+   "owasp": {
+    "AC-SEC-INT02-X-09": [
+     "A09"
+    ],
+    "AC-SEC-INT02-X-11": [
+     "A03"
+    ],
+    "AC-SEC-INT02-X-12": [
+     "A03"
+    ],
+    "AC-SEC-INT02-X-14": [
+     "A03"
+    ],
+    "AC-SEC-INT02-X-19": [
+     "A04"
+    ],
+    "AC-SEC-INT02-X-25": [
+     "A08"
+    ],
+    "AC-SEC-INT02-X-26": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-INT02-C07"
+   ],
+   "vals": [
+    [
+     "phone number",
+     "valid Indian mobile number",
+     "Row refused: 'phone number not valid'"
+    ],
+    [
+     "Customer ID, name",
+     "present, within length",
+     "Row refused with the field"
+    ],
+    [
+     "dealer, vehicle model",
+     "exist and active for the tenant",
+     "Row refused: 'dealer not found' or 'model not found'"
+    ]
+   ],
+   "errors": [
+    [
+     "RowRefusedException",
+     "A row fails a check",
+     "That row refused with row, field and reason"
+    ],
+    [
+     "ChecksumMismatchException",
+     "The stored file changed",
+     "Whole import refused"
+    ],
+    [
+     "ImportFailedException",
+     "A write fails",
+     "All writes undone, import failed with a safe reason"
+    ]
+   ],
+   "algo": [
+    "Verify the file checksum.",
+    "Read the rows as plain text.",
+    "For each row, validate the fields and look up the dealer and model.",
+    "Match the row to a customer by the agreed rule; refuse a row that would join two customers.",
+    "Add or update the customer fields only; never touch progress, results, certificate, consent or language.",
+    "Collect the counts and refused rows; write all customer changes in one controlled step.",
+    "On any step failure undo every write and mark the import failed."
+   ]
+  },
+  {
+   "id": "US-INT02-010",
+   "name": "Daily customer file arrives by schedule and is handled like an upload (Later phase)",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-053.1",
+    "FR-053.4"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the daily file to arrive on a schedule and be imported like an upload, so that I do not send it by hand every day.",
+   "actor": "Tenant Administrator",
+   "trigger": "A scheduled file arrives from the tenant's system.",
+   "flow": [
+    "A sender that connects by file transfer proves who it is with a key or credential of the tenant.",
+    "It may write only to its own tenant's drop place.",
+    "The arrived file is checked and imported exactly like an upload (US-INT02-008 and US-INT02-009) and appears in History as 'scheduled'.",
+    "No live link to the tenant's dealer system exists in the first phase."
+   ],
+   "alt": [
+    "The sender cannot prove who it is: refused.",
+    "The sender writes outside its own drop place: refused."
+   ],
+   "states": "File: arrived → accepted → imported (as an upload).",
+   "entities": [
+    "customer_import — write — sender 'scheduled'",
+    "tenant drop place — read — arrived files"
+   ],
+   "rules": [
+    "{blue}Start with upload through the API; add a transfer drop place later when the tenant asks (open point P-4: the FRD says 'daily file', the HLD 'file upload or SFTP', the contract has neither).",
+    "The live link to the dealer system is deferred (FR-053.4)."
+   ],
+   "integ": [
+    "Tenant daily customer file (I04) [INTERNAL-TBD-Future TBD-INT02-C07] — later phase; file upload or SFTP, default CSV assumed (Q-006)",
+    "Queue service and background worker (EPIC-PLT-02) [INTERNAL-CONFIRMED] — uses them with retry and dead letter",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-010-01",
+     "AC-INT02-X-45",
+     "Given a daily file that is sent by the tenant on a schedule, when it arrives, then it is handled in the same way as an upload and appears in History as 'scheduled'; whether this uses an upload address or a file transfer is open (P-4)."
+    ],
+    [
+     "AC-US-INT02-010-02",
+     "AC-SEC-INT02-X-28",
+     "Given the daily file is sent by file transfer rather than by upload, when a sender connects, then it must prove who it is with a key or credential of the tenant and may write only to its own tenant's drop place (to confirm, P-4)."
+    ]
+   ],
+   "cls": "CustomerImportJob (backend worker background-worker)",
+   "owasp": {
+    "AC-SEC-INT02-X-28": [
+     "A07"
+    ]
+   },
+   "tbd": [
+    "TBD-INT02-C07"
+   ],
+   "errors": [
+    [
+     "SenderNotProvedException",
+     "No valid key or credential",
+     "Refused and logged"
+    ]
+   ],
+   "algo": [
+    "Authenticate the sender with the tenant's key or credential.",
+    "Allow writes only to the sender's tenant drop place.",
+    "Pick up the arrived file on the schedule.",
+    "Pass it to the same checks and job as an upload and mark the sender 'scheduled'."
+   ]
+  },
+  {
+   "id": "US-INT02-011",
+   "name": "Tenant Administrator reads the import result and the history (Later phase)",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-053.3"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to see how many rows were added, updated and refused, why each refused row failed, and the history of earlier imports, so that I can correct my file.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator reads a result or the history.",
+   "flow": [
+    "The API checks the role and the tenant.",
+    "The result returns the counts added, updated and refused and, for each refused row, the row number, Customer ID, field and reason.",
+    "Names and phone numbers in the refused rows follow the masking rule and are masked for staff roles that may not see them in full.",
+    "The history lists each earlier import newest first with date and time, layout, file name, sender (or 'scheduled'), counts and state, one page at a time.",
+    "Someone other than a Tenant Administrator of the tenant cannot read, cancel or repeat an import."
+   ],
+   "alt": [
+    "An import of another tenant is named: the answer is the same as for a missing one.",
+    "The stored file is older than 30 days: it is gone but counts and reasons stay in the history."
+   ],
+   "states": "Read: requested → returned.",
+   "entities": [
+    "customer_import — read — counts, state, sender",
+    "refused row record — read — row, field, reason (masked)"
+   ],
+   "rules": [
+    "{blue}History kept 12 months, stored file 30 days, refused rows masked (open point P-10).",
+    "Personal data masking is the platform rule (T-D10)."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant isolation (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Validation and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no key, secret or personal value reaches a log line"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-011-01",
+     "AC-INT02-X-39",
+     "Given an import has finished, when the Tenant Administrator reads its result, then they see the number of rows added, updated and refused and, for each refused row, the row number, the Customer ID, the field and the reason."
+    ],
+    [
+     "AC-US-INT02-011-02",
+     "AC-INT02-X-40",
+     "Given the import report is read by someone who may see customer details, when the refused rows are listed, then the name and phone number follow the masking rule of the platform and are masked for staff roles that may not see them in full (T-D10)."
+    ],
+    [
+     "AC-US-INT02-011-03",
+     "AC-INT02-X-41",
+     "Given several imports have run, when the Tenant Administrator reads History, then each earlier import is listed with date and time, the layout, the file name, who sent it (or 'scheduled'), the counts added, updated and refused, and its state (running, finished, failed), newest first, one page at a time."
+    ],
+    [
+     "AC-US-INT02-011-04",
+     "AC-SEC-INT02-X-03",
+     "Given an import that is still running or has finished, when someone other than a Tenant Administrator of that tenant tries to cancel, repeat or read it, then it is refused and logged."
+    ],
+    [
+     "{blue}AC-US-INT02-011-05",
+     "AC-SEC-INT02-X-08",
+     "{blue}Given the customer file holds personal data (name and phone number), when the file is stored and when the report or history is produced, then the stored file is encrypted at rest, is kept only for 30 days after the import (to confirm, P-10), and phone numbers and names are masked in logs and in lists for staff who may not see them in full."
+    ],
+    [
+     "AC-US-INT02-011-06",
+     "AC-SEC-INT02-X-09",
+     "Given a log of an import or a connector call, when the logs of a test run are scanned, then no phone number, customer name or secret is found in them in full."
+    ]
+   ],
+   "cls": "CustomerImportReport (backend libs/customer-import)",
+   "owasp": {
+    "AC-SEC-INT02-X-03": [
+     "A01"
+    ],
+    "AC-SEC-INT02-X-08": [
+     "A02"
+    ],
+    "AC-SEC-INT02-X-09": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "TBD-INT02-C08",
+    "TBD-INT02-C09"
+   ],
+   "tbd": [
+    "TBD-INT02-C08",
+    "TBD-INT02-C09"
+   ],
+   "vals": [
+    [
+     "page, pageSize, sort",
+     "pageSize at most 100, sort from a fixed list",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role other than Tenant Administrator",
+     "403 and a security-log entry"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant.",
+    "Read the import and its counts.",
+    "Read the refused rows page by page and mask names and phone numbers by the platform rule.",
+    "For the history, return the tenant's imports newest first, one page at a time."
+   ]
+  },
+  {
+   "id": "US-INT02-012",
+   "name": "File import is off in the MVP and no live link to the dealer system exists",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-053.4",
+    "FR-053.5"
+   ],
+   "workflow": "none (no workflow drawn for this epic; IA views V05 to V07)",
+   "wf_steps": "none",
+   "screens": [],
+   "goal": "As a Platform Administrator, I want the customer file import switched off for a tenant in the MVP and no live link to the dealer system, so that customers register themselves and the programme stays simple until the file is needed.",
+   "actor": "Platform Administrator",
+   "trigger": "A tenant is set up, or an import is asked for.",
+   "flow": [
+    "The import is off by default for a tenant; an import call is refused while it is off.",
+    "When it is switched on later, a customer who registered earlier keeps working in the same way.",
+    "No operation for a live link to the tenant's dealer system exists; the daily file is the only way to load customers."
+   ],
+   "alt": [
+    "An import is asked for while off: refused with the standard error.",
+    "A live link is asked for: there is no such operation."
+   ],
+   "states": "Import: off → on (later).",
+   "entities": [
+    "tenant setting — read — import switch"
+   ],
+   "rules": [
+    "Customers register themselves in the MVP (FR-011).",
+    "{blue}Where the switch is kept (tenant settings, EPIC-TNT-01) is not stated; it is assumed there."
+   ],
+   "integ": [
+    "Role guard and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Tenant Administrator",
+    "Tenant settings (EPIC-TNT-01) [INTERNAL-CONFIRMED] — hold the switch"
+   ],
+   "ac": [
+    [
+     "AC-US-INT02-012-01",
+     "AC-INT02-X-46",
+     "Given the live link to the tenant's dealer system, when the platform is released in the first phase, then there is no such link and no operation for it; the daily file is the only way to load customers."
+    ],
+    [
+     "AC-US-INT02-012-02",
+     "AC-INT02-X-47",
+     "Given the MVP, when customers register themselves (FR-011), then the customer file import is not needed, the import is switched off for the tenant and a customer who registers keeps working in the same way when the import is later switched on."
+    ]
+   ],
+   "cls": "CustomerFileCheck (backend libs/customer-import)",
+   "platform": true,
+   "sec_none": "It holds no input and returns no data; the switch is read from the tenant settings and the role guard of the platform protects the import calls.",
+   "errors": [
+    [
+     "ImportOffException",
+     "Import asked for while off",
+     "409 standard error"
+    ]
+   ],
+   "algo": [
+    "Read the import switch of the tenant.",
+    "If off, refuse every import call.",
+    "Keep no operation for a live dealer-system link."
+   ]
+  }
+ ]
+}

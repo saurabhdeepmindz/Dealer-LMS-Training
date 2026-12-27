@@ -1,0 +1,2460 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-RWD-01-rewards-coupons-points-v0.1",
+  "title": "User Stories — EPIC-RWD-01 Rewards, coupons and loyalty points",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) — Rewards, later phase, back end only — Draft v0.1 — 28 Dec 2026 — HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-RWD-01",
+  "module": "RWD Rewards and coupons (later phase)",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation has been done for this project; no screens, so the count is the 8 capabilities of this epic",
+  "screens": 8,
+  "fe_hours_per_screen": 0,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no estimate yet)",
+    "0",
+    "14",
+    "112 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate. The epic has no screens, so the number in the 'screens' place is the number of capabilities chosen here: 8 (tier setup, tier grant, coupon definition, coupon issue with signed code, customer reads, check and redeem at the dealer, points credit with retry, connector and audit). The epic holds 12 stories with once-only and race rules, a signed code and an outside connector, so an allowance of 8 x 14 h will probably be too small once an estimate exists. Only the points mean anything now."
+ },
+ "contract_note": "Later-phase epic: no screen is drawn, so every story is Backend or Integration and no picture is shown. The contract files in docs/openapi have no rewards operations. Every contract below is TBD-Future: the method and path are the assumed interface (admin base /api/admin/v1, customer base /api/customer/v1, public base /api/public/v1), the contract id is a TBD reference and not an operation id, and the contract file is to be extended in the next contract round (open point P-1). Every POST and PUT carries an Idempotency-Key header. Tenant, dealer and staff member always come from the signed session, never from the request. Error codes other than VALIDATION_FAILED are suggested names. The conversation chat is a separate code base and is not developed here.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "TBD-RWD01-01",
+   "method": "GET",
+   "path": "/api/admin/v1/rewards/tiers",
+   "purpose": "Read the three reward tiers of the tenant (Tenant Administrator)",
+   "owner": "US-RWD01-001",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "no",
+     "The tenant comes from the session"
+    ]
+   ],
+   "response": "200 `{data:{tiers:[{tier:1|2|3, stage:'AWARENESS'|'EDUCATION'|'ASSESSMENT', rewardType, value, validityDays, fundingNote, set}]}}`; always exactly three entries; a tier the tenant has not set shows `set: false`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-02",
+   "method": "PUT",
+   "path": "/api/admin/v1/rewards/tiers/{tier}",
+   "purpose": "Save the reward of one tier (Tenant Administrator)",
+   "owner": "US-RWD01-001",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "tier (path)",
+     "integer 1 to 3",
+     "yes",
+     "Only the three tiers exist; a fourth cannot be made"
+    ],
+    [
+     "rewardType",
+     "points | discount | free_service | other",
+     "yes",
+     "Chosen by the tenant"
+    ],
+    [
+     "value",
+     "number, 0 or more",
+     "yes",
+     "Not built into the platform; with `other` it may be empty"
+    ],
+    [
+     "validityDays",
+     "integer 1 to 3650",
+     "no",
+     "{blue}Default 90 when not sent"
+    ],
+    [
+     "fundingNote",
+     "string up to 500",
+     "no",
+     "Plain text; the tenant's note only, the platform pays nothing"
+    ],
+    [
+     "otherDescription",
+     "string up to 200",
+     "no",
+     "{blue}Needed when rewardType is `other` (open point P-9)"
+    ]
+   ],
+   "response": "200 `{data:{tier, rewardType, value, validityDays, fundingNote}}`",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "The tier is not 1, 2 or 3, or belongs to another tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-03",
+   "method": "EVENT",
+   "path": "internal: stage.completed -> RewardTierService.grant (no public route)",
+   "purpose": "Grant a tier once when a stage is completed (internal hand-off from the programme)",
+   "owner": "US-RWD01-002",
+   "request": [
+    [
+     "customerId",
+     "string",
+     "yes",
+     "From the programme record, not typed by anyone"
+    ],
+    [
+     "stage",
+     "AWARENESS | EDUCATION | ASSESSMENT",
+     "yes",
+     "The stage just completed"
+    ],
+    [
+     "eventKey",
+     "string",
+     "yes",
+     "Stable per customer and stage so that a repeat is harmless"
+    ]
+   ],
+   "response": "Internal result `{granted: boolean, tier, couponId?, creditId?}`; nothing is returned to a caller outside the platform",
+   "errors": [
+    [
+     "TIER_NOT_EARNED",
+     "The condition of the tier is not met; nothing is created"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}API-PRG-06 only reads stage completion (GET); it is not an event. The programme epic (EPIC-CUS-03) is asked to raise this internal event."
+  },
+  {
+   "id": "TBD-RWD01-04",
+   "method": "GET",
+   "path": "/api/admin/v1/rewards/coupon-definitions",
+   "purpose": "List coupon definitions (Tenant Administrator: all of the tenant; Dealer Administrator: own dealer's)",
+   "owner": "US-RWD01-003",
+   "request": [
+    [
+     "status (query)",
+     "active | inactive",
+     "no",
+     "From an allowed list"
+    ],
+    [
+     "tier (query)",
+     "1 | 2 | 3",
+     "no",
+     "From an allowed list"
+    ],
+    [
+     "sort (query)",
+     "name | createdAt",
+     "no",
+     "A name not on the list is refused"
+    ],
+    [
+     "page, pageSize (query)",
+     "integers",
+     "no",
+     "Page size has a limit"
+    ]
+   ],
+   "response": "200 `{data:[{id, name, type, value, validityDays, limit, issued, tier, ownerDealerId|null, active}], page}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-05",
+   "method": "POST",
+   "path": "/api/admin/v1/rewards/coupon-definitions",
+   "purpose": "Create a coupon definition",
+   "owner": "US-RWD01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "name",
+     "string 2 to 80",
+     "yes",
+     "Plain text; shown to customers"
+    ],
+    [
+     "type",
+     "percent_off | amount_off | free_service",
+     "yes",
+     ""
+    ],
+    [
+     "value",
+     "number; percent 1 to 100",
+     "yes",
+     "Not negative"
+    ],
+    [
+     "validityDays",
+     "integer 1 to 3650",
+     "no",
+     "{blue}Default 90"
+    ],
+    [
+     "limit",
+     "integer 1 or more",
+     "yes",
+     "Number available"
+    ],
+    [
+     "tier",
+     "1 | 2 | 3",
+     "yes",
+     "The tier that grants it"
+    ]
+   ],
+   "response": "201 `{data:{id, ownerDealerId|null, ...}}`; the owner is the tenant for a Tenant Administrator and the signed-in dealer for a Dealer Administrator, whatever is sent",
+   "errors": [
+    [
+     "409 DEALER_COUPONS_OFF",
+     "{blue}The tenant setting 'dealers may define coupons' is off"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong, or the tier is not one the tenant allows dealers to use"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-06",
+   "method": "PATCH",
+   "path": "/api/admin/v1/rewards/coupon-definitions/{definitionId}",
+   "purpose": "Change a coupon definition (not coupons already issued)",
+   "owner": "US-RWD01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "definitionId (path)",
+     "string",
+     "yes",
+     "Of the caller's own scope"
+    ],
+    [
+     "name, value, validityDays, limit, tier",
+     "as in create",
+     "no",
+     "At least one"
+    ]
+   ],
+   "response": "200 `{data:{...}}`; coupons already issued keep the value and validity they were issued with",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Another tenant's or another dealer's definition"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-07",
+   "method": "POST",
+   "path": "/api/admin/v1/rewards/coupon-definitions/{definitionId}/deactivate",
+   "purpose": "Stop a definition from issuing new coupons",
+   "owner": "US-RWD01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "definitionId (path)",
+     "string",
+     "yes",
+     "Of the caller's own scope"
+    ]
+   ],
+   "response": "200 `{data:{id, active:false}}`; a repeat answers success",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Another scope's definition"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-08",
+   "method": "EVENT",
+   "path": "internal: tier.granted -> CouponIssueService.issue (no public route)",
+   "purpose": "Issue the one coupon of a tier, in the same transaction as the grant (internal)",
+   "owner": "US-RWD01-004",
+   "request": [
+    [
+     "customerId",
+     "string",
+     "yes",
+     "From the grant"
+    ],
+    [
+     "tier",
+     "1 | 2 | 3",
+     "yes",
+     "From the grant"
+    ],
+    [
+     "definitionId",
+     "string",
+     "yes",
+     "The definition linked to the tier"
+    ]
+   ],
+   "response": "Internal result `{couponId, code, expiresAt}` or `{shortfall: true}` when the limit is used up; no route creates a coupon",
+   "errors": [
+    [
+     "COUPON_LIMIT_REACHED",
+     "{blue}The limit is used up: no coupon, shortfall recorded, Tenant Administrator told (open point P-5)"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. A request to create a coupon through any public route is refused (AC-RWD01-X-23)."
+  },
+  {
+   "id": "TBD-RWD01-09",
+   "method": "GET",
+   "path": "/api/customer/v1/rewards",
+   "purpose": "Read the customer's own tier, rewards and points-credit status",
+   "owner": "US-RWD01-005",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "no",
+     "The customer comes from the session"
+    ]
+   ],
+   "response": "200 `{data:{tier, rewardValueAtEarning, validityAtEarning, credit:{status:'NONE'|'ON_ITS_WAY'|'DONE'|'FAILED_CONTACT_DEALER'}}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-10",
+   "method": "GET",
+   "path": "/api/customer/v1/rewards/coupons",
+   "purpose": "List the customer's own coupons",
+   "owner": "US-RWD01-005",
+   "request": [
+    [
+     "state (query)",
+     "valid | redeemed | expired",
+     "no",
+     "From an allowed list"
+    ],
+    [
+     "sort (query)",
+     "expiresAt | name",
+     "no",
+     "A name not on the list is refused"
+    ]
+   ],
+   "response": "200 `{data:[{id, name, value, state, expiresAt, code}]}` own coupons only; the code is shown to its owner for the counter",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-11",
+   "method": "POST",
+   "path": "/api/admin/v1/rewards/coupons/check",
+   "purpose": "Check a coupon code at the dealer without using it (Dealer Staff, Dealer Administrator)",
+   "owner": "US-RWD01-006",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "code",
+     "string, fixed pattern",
+     "yes",
+     "Typed or scanned"
+    ]
+   ],
+   "response": "200 `{data:{valid: boolean, reason?: NOT_GENUINE|EXPIRED|ALREADY_USED|NOT_VALID_HERE, usedAt?, valueToGive?, couponName?, customerName?}}`; exactly one reason when refused; dealer and staff member come from the session",
+   "errors": [
+    [
+     "429 RATE_LIMITED",
+     "{blue}More than 20 failed checks in 10 minutes from one session or address: limited, security-log entry"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}The customer's name is shown for the staff member to compare (open point P-7)."
+  },
+  {
+   "id": "TBD-RWD01-12",
+   "method": "POST",
+   "path": "/api/admin/v1/rewards/coupons/redeem",
+   "purpose": "Use a coupon once at the dealer (Dealer Staff, Dealer Administrator)",
+   "owner": "US-RWD01-007",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "code",
+     "string, fixed pattern",
+     "yes",
+     "The same code that was checked"
+    ]
+   ],
+   "response": "200 `{data:{redeemed:true, redeemedAt, dealerId, staffId, valueToGive}}`; one success only for one code, also when two requests arrive together",
+   "errors": [
+    [
+     "409 ALREADY_USED",
+     "The code was used first by another request; the date is given"
+    ],
+    [
+     "422 NOT_VALID",
+     "{blue}Not genuine, expired or not valid at this dealer (one reason is named)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-13",
+   "method": "EVENT",
+   "path": "internal: tier.granted (points) -> LoyaltyPort.queueCredit (no public route)",
+   "purpose": "Store one points-credit request in the grant transaction (internal)",
+   "owner": "US-RWD01-008",
+   "request": [
+    [
+     "customerId",
+     "string",
+     "yes",
+     "From the grant"
+    ],
+    [
+     "points",
+     "integer 1 or more",
+     "yes",
+     "From the tier's value at earning"
+    ],
+    [
+     "creditKey",
+     "string",
+     "yes",
+     "Unique per customer and tier; used on every retry"
+    ]
+   ],
+   "response": "Internal result `{creditId, status: PENDING}`",
+   "errors": [
+    [
+     "NO_CONNECTOR",
+     "The tenant has no loyalty connector: the credit stays PENDING and the Tenant Administrator is told"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-14",
+   "method": "GET",
+   "path": "/api/admin/v1/rewards/credits",
+   "purpose": "Read the status of points credits (Tenant Administrator)",
+   "owner": "US-RWD01-008",
+   "request": [
+    [
+     "status (query)",
+     "pending | done | failed",
+     "no",
+     "From an allowed list"
+    ],
+    [
+     "page, pageSize (query)",
+     "integers",
+     "no",
+     "Page size has a limit"
+    ]
+   ],
+   "response": "200 `{data:[{creditId, customerRef, points, status, tries, lastTryAt}]}`; no phone number or full loyalty identifier",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-15",
+   "method": "JOB",
+   "path": "internal: PointsCreditJob (worker, no public route)",
+   "purpose": "Retry pending points credits with the stored key (internal job)",
+   "owner": "US-RWD01-009",
+   "request": [
+    [
+     "creditId",
+     "string",
+     "yes",
+     "Read from the store, not typed"
+    ]
+   ],
+   "response": "Internal result: credit DONE, still PENDING with the next wait, or FAILED after {blue}5 tries",
+   "errors": [
+    [
+     "CONNECTOR_TIMEOUT",
+     "The loyalty system did not answer in time: stays pending"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-RWD01-16",
+   "method": "POST",
+   "path": "/api/public/v1/rewards/credits/callback",
+   "purpose": "Receive the loyalty system's confirmation of a credit (outside system, signed)",
+   "owner": "US-RWD01-010",
+   "request": [
+    [
+     "creditKey",
+     "string",
+     "yes",
+     "Identifies the credit"
+    ],
+    [
+     "result",
+     "applied | rejected",
+     "yes",
+     ""
+    ],
+    [
+     "signature (header)",
+     "string",
+     "yes",
+     "Without a valid signature the call is refused"
+    ],
+    [
+     "timestamp (header)",
+     "string",
+     "yes",
+     "An old one is refused as a replay"
+    ]
+   ],
+   "response": "200 `{data:{received:true}}`",
+   "errors": [
+    [
+     "401 SIGNATURE_INVALID",
+     "Missing or wrong signature, or a repeated old call: nothing changes"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}Assumes the loyalty system can call back (open point P-3 leaves service or file undecided); if a file is used instead, the same rule applies to each row."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-RWD01-001",
+   "name": "Tenant Administrator sets the three reward tiers",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-033.1",
+    "FR-033.2",
+    "FR-033.3",
+    "FR-034.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want to set the reward type, value, validity and funding note of each of the three tiers, so that what a tier gives is the tenant's choice and never fixed in the platform.",
+   "actor": "Tenant Administrator",
+   "trigger": "The Tenant Administrator reads or saves a tier.",
+   "flow": [
+    "The API checks the role and the tenant, then returns exactly three tiers (Tier 1 Awareness, Tier 2 Awareness and Education, Tier 3 all three pillars with the assessment passed).",
+    "On save it checks the reward type, value and validity of one tier.",
+    "It stores the values for the tenant only; with no validity typed it stores {blue}90 days.",
+    "It writes an audit entry."
+   ],
+   "alt": [
+    "A fourth tier or a change of the stage condition cannot be made: the route takes only tier 1, 2 or 3 and has no field for the condition.",
+    "A tier with no reward type, a negative or non-numeric value, or validity that is zero or not a whole number is refused with the field named and nothing stored.",
+    "A tier the tenant has not set is shown as not set; the platform never invents an offer."
+   ],
+   "states": "Tier: not set → set → changed (a change affects only customers who earn it later).",
+   "entities": [
+    "reward_tier — read and write — tenant, tier, reward type, value, validity days, funding note",
+    "tenant sample values — read — loaded as tenant configuration"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "The values are tenant configuration; no value is in the code. The sample values of the tenant (100 points; 10 percent off riding gear or 100 off membership; 500 off a child helmet) are loaded as the tenant's own proposal and are shown as such, never as platform defaults.",
+    "Funding is the tenant's note only; the platform sets, pays and funds nothing (also when the call is made by the platform provider's staff).",
+    "{blue}Reward type `other` carries a tenant-written description and no automatic value (open point P-9)."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-01] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-001-01",
+     "AC-RWD01-X-01",
+     "Given a tenant, when its tiers are read, then exactly three tiers exist (Tier 1 Awareness, Tier 2 Awareness and Education, Tier 3 all three pillars with the assessment passed) and a fourth tier or a changed stage condition cannot be created."
+    ],
+    [
+     "AC-US-RWD01-001-02",
+     "AC-RWD01-X-02",
+     "Given a Tenant Administrator, when they save a tier with reward type (points, discount, free service, other), value, validity in days and funding note, then the values are stored for their tenant only and nothing is built into the code."
+    ],
+    [
+     "AC-US-RWD01-001-03",
+     "AC-RWD01-X-03",
+     "Given a tier with no reward type, a negative or non-numeric value, or validity that is zero or not a whole number, when it is sent, then it is refused with the field named and nothing is stored."
+    ],
+    [
+     "{blue}AC-US-RWD01-001-04",
+     "AC-RWD01-X-04",
+     "{blue}Given a new tier with no validity typed, when it is saved, then the validity is 90 days."
+    ],
+    [
+     "AC-US-RWD01-001-05",
+     "AC-RWD01-X-06",
+     "Given the tenant's sample values, when they are loaded, then they are loaded as tenant configuration (100 points; 10 percent off riding gear or 100 off membership; 500 off a child helmet) and shown as the tenant's proposal, not as platform defaults."
+    ],
+    [
+     "AC-US-RWD01-001-06",
+     "AC-RWD01-X-07",
+     "Given a Tenant Administrator of tenant A, when they read or change tier values, then only tenant A's tiers are returned or changed and another tenant's tier id returns not found."
+    ],
+    [
+     "AC-US-RWD01-001-07",
+     "AC-RWD01-X-20",
+     "Given any tier, coupon or setting call made by the platform provider's staff, when it is made, then the platform provides the tool only: no default offer, value or funding is created or paid by the platform and funding stays the tenant's note."
+    ],
+    [
+     "AC-US-RWD01-001-08",
+     "AC-SEC-RWD01-X-01",
+     "Given a caller without the Tenant Administrator role, when they define a tier, then it is refused and a security-log entry is written."
+    ],
+    [
+     "AC-US-RWD01-001-09",
+     "AC-SEC-RWD01-X-02",
+     "Given a signed-in user of tenant A, when they send a tier id of tenant B, then the record is not returned or changed."
+    ],
+    [
+     "AC-US-RWD01-001-10",
+     "AC-SEC-RWD01-X-12",
+     "Given any field of a tier (wrong type, length, range, hostile text), when it is sent, then it is refused or stored as plain text."
+    ]
+   ],
+   "cls": "RewardTierService (backend libs/rewards)",
+   "vals": [
+    [
+     "tier",
+     "1 to 3",
+     "else 404"
+    ],
+    [
+     "rewardType",
+     "one of four",
+     "else 422"
+    ],
+    [
+     "value",
+     "number, not negative",
+     "else 422"
+    ],
+    [
+     "validityDays",
+     "whole number 1 or more",
+     "else 422"
+    ],
+    [
+     "fundingNote",
+     "plain text up to 500",
+     "else stored as text or 422"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Caller is not a Tenant Administrator",
+     "Refuse, security-log entry"
+    ],
+    [
+     "TierNotFoundException",
+     "Tier is not 1 to 3 or is another tenant's",
+     "404, nothing changed"
+    ],
+    [
+     "ValidationException",
+     "A field is wrong",
+     "422 with the field named"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant from the session.",
+    "Validate the tier and each field.",
+    "Store the values under the tenant id; if no validity was typed store the default.",
+    "Write the audit entry and return the tier."
+   ],
+   "owns": [
+    "TBD-RWD01-01",
+    "TBD-RWD01-02"
+   ],
+   "tbd": [
+    "TBD-RWD01-01"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-02": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-12": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-002",
+   "name": "Platform grants a tier once when a stage is completed",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-033.1",
+    "FR-033.2",
+    "FR-033.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want a customer to receive a tier once and only when earned, so that nobody gets a reward twice or without finishing the stage.",
+   "actor": "Tenant Administrator",
+   "trigger": "A customer completes a stage (the programme hands the event over) or the same event arrives again.",
+   "flow": [
+    "The programme raises the internal stage-completed event with the customer, the stage and an event key.",
+    "The platform checks the condition: Tier 1 needs Awareness finished, Tier 2 Awareness and Education, Tier 3 all three pillars with the assessment passed.",
+    "If the tier is earned and not yet held it writes the grant, the coupon (story 4) and the points-credit request (story 8) in one transaction.",
+    "If the tenant has not set the tier it grants the tier with no reward."
+   ],
+   "alt": [
+    "Stage not finished, or assessment not passed for Tier 3: refused, no coupon or points.",
+    "The same stage finished again, retried, sent twice or from two devices: no second grant, coupon or credit (the first result is kept).",
+    "The tenant changes the tier after the customer earned it: the customer's reward keeps the value and validity at the time of earning.",
+    "Retaking the assessment or finishing a stage again after the grant: no second grant."
+   ],
+   "states": "Tier grant for a customer: not earned → granted (once, final).",
+   "entities": [
+    "tier_grant — read and write — customer, tier, earned at, value and validity at earning",
+    "reward_tier — read",
+    "stage completion record — read (from the programme)"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "The condition of each tier is fixed by the platform; the reward is the tenant's.",
+    "A grant, its coupon and its credit request are one unit: none is kept if one fails.",
+    "A repeat is recognised by the stored grant (customer and tier), not by timing."
+   ],
+   "integ": [
+    "Calls to the tenant's other epics: stage completion (EPIC-CUS-03, API-PRG-06 (US-CUS03-006)), assessment pass (EPIC-CUS-06, API-ASM-05 (US-CUS06-005)), dealers and dealer staff roles (EPIC-TEN-02, EPIC-STF-01) [INTERNAL-CONFIRMED] — read only",
+    "Programme stage-completed event [INTERNAL-TBD-Future TBD-RWD01-03] — the programme epic raises it; assumed interface in the contract table (API-PRG-06 (US-CUS03-006) only reads completion)",
+    "Transaction helper (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-03] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-002-01",
+     "AC-RWD01-X-05",
+     "Given a tenant that has not set a tier, when a customer completes the stage, then the tier is granted without a reward and no coupon or points are created."
+    ],
+    [
+     "AC-US-RWD01-002-02",
+     "AC-RWD01-X-08",
+     "Given a customer who completes the stage for a tier, when the platform checks the condition, then the tier is granted: Tier 1 with Awareness finished, Tier 2 with Awareness and Education, Tier 3 with all three pillars and the assessment passed."
+    ],
+    [
+     "AC-US-RWD01-002-03",
+     "AC-RWD01-X-09",
+     "Given a customer who has not finished the stage, or has not passed the assessment for Tier 3, when a grant is attempted, then it is refused and no coupon or points are created."
+    ],
+    [
+     "AC-US-RWD01-002-04",
+     "AC-RWD01-X-10",
+     "Given a customer who already holds a tier, when the same stage is completed again, retried or sent twice, then no second grant, coupon or credit is made."
+    ],
+    [
+     "AC-US-RWD01-002-05",
+     "AC-RWD01-X-11",
+     "Given a tier changed by the tenant after a customer earned it, when the customer's reward is read, then it shows the value and validity at the time of earning."
+    ],
+    [
+     "AC-US-RWD01-002-06",
+     "AC-SEC-RWD01-X-10",
+     "Given a tier grant, coupon issue and credit request, when one step fails, then none of them is kept; a tier is never granted without its coupon or credit request."
+    ]
+   ],
+   "cls": "RewardTierService (backend libs/rewards)",
+   "vals": [
+    [
+     "customerId, stage, eventKey",
+     "from the programme, not typed",
+     "else refuse"
+    ],
+    [
+     "tier condition",
+     "met",
+     "else TIER_NOT_EARNED"
+    ]
+   ],
+   "errors": [
+    [
+     "TierNotEarnedException",
+     "Condition not met",
+     "Nothing created, entry written"
+    ],
+    [
+     "GrantFailedException",
+     "A step of the transaction failed",
+     "Roll back everything, retry later"
+    ]
+   ],
+   "algo": [
+    "Receive the event; read the customer's progress and the assessment result.",
+    "Look for an existing grant for the customer and tier; if present return it unchanged.",
+    "Open a transaction: write the grant, call the coupon issue and the credit request, commit.",
+    "On any failure roll back; the event can be sent again safely."
+   ],
+   "owns": [
+    "TBD-RWD01-03"
+   ],
+   "tbd": [
+    "TBD-RWD01-03"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-10": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-003",
+   "name": "Tenant and dealer administrators define coupons",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-034.1",
+    "FR-034.2",
+    "FR-034.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want to define coupons, and where the tenant allows it let a Dealer Administrator define coupons for the own dealership, so that offers are the tenant's and dealers add only what the tenant permits.",
+   "actor": "Tenant Administrator",
+   "trigger": "A Tenant Administrator or Dealer Administrator lists, creates, changes or deactivates a coupon definition.",
+   "flow": [
+    "The API checks role, tenant and, for a dealer user, the dealer from the session.",
+    "On create it checks name, type, value, validity, limit and tier.",
+    "For a Dealer Administrator it first reads the tenant setting 'dealers may define coupons'; if off it refuses.",
+    "It stores the definition: the tenant is the owner for a Tenant Administrator, the dealer for a Dealer Administrator.",
+    "It writes an audit entry."
+   ],
+   "alt": [
+    "A missing name, a percent above 100, a negative value, validity or limit that is not a whole number, or a tier other than 1, 2 or 3: refused with the field named.",
+    "A Dealer Administrator sends 'valid at' another dealer: ignored, valid only at the own dealer.",
+    "A Dealer Administrator sends the id of another dealer's or the tenant's coupon: refused or not found.",
+    "The setting is turned off after dealer coupons exist: issued coupons stay valid until they expire; no new dealer coupon can be defined."
+   ],
+   "states": "Definition: active → inactive. Dealer-coupon setting: on → off (and back).",
+   "entities": [
+    "coupon_definition — read and write — tenant, owner dealer (empty for the tenant), name, type, value, validity, limit, tier, active",
+    "tenant programme settings — read — 'dealers may define coupons'"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "The platform provider sets and funds no offer (the definition is the tenant's).",
+    "{blue}Dealers may link coupons to any tier the tenant allows (open point P-5).",
+    "{blue}The setting 'dealers may define coupons' is not in the programme settings yet; add it to API-SET-03 (US-TEN01-003) and API-SET-04 (US-TEN01-003) (open point P-2). Until then it is read as off.",
+    "A definition cannot be changed in a way that alters coupons already issued."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Tenant settings (EPIC-TEN-01, API-SET-03 (US-TEN01-003) and API-SET-04 (US-TEN01-003)) [INTERNAL-TBD-Future TBD-RWD01-04] — the field 'dealers may define coupons' is not listed there yet (P-2)",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-04] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-003-01",
+     "AC-RWD01-X-12",
+     "Given a Tenant Administrator, when they create a coupon with name, type (percent off, amount off, free service), value, validity in days, limit and the tier that grants it, then it is stored for their tenant and valid at all dealers."
+    ],
+    [
+     "AC-US-RWD01-003-02",
+     "AC-RWD01-X-13",
+     "Given a coupon with a missing name, a percent above 100, a negative value, validity or limit that is not a whole number, or a tier other than 1, 2 or 3, when it is sent, then it is refused with the field named."
+    ],
+    [
+     "AC-US-RWD01-003-03",
+     "AC-RWD01-X-15",
+     "Given a tenant that allows dealer coupons, when a Dealer Administrator creates a coupon, then it is stored with their dealer as owner and is valid only at that dealer, whatever 'valid at' value is sent."
+    ],
+    [
+     "AC-US-RWD01-003-04",
+     "AC-RWD01-X-16",
+     "Given a Dealer Administrator of dealer D1, when they list or change coupon definitions, then they see and change only coupons of D1 and ids of another dealer or of the tenant's own coupons return refused or not found."
+    ],
+    [
+     "{blue}AC-US-RWD01-003-05",
+     "AC-RWD01-X-17",
+     "{blue}Given a Dealer Administrator, when they create a coupon not linked to a tier or linked to a tier the tenant does not allow dealers to use, then it is refused."
+    ],
+    [
+     "AC-US-RWD01-003-06",
+     "AC-RWD01-X-18",
+     "Given the tenant setting 'dealers may define coupons' is off, when a Dealer Administrator creates a coupon, then it is refused and the refusal says dealer coupons are not allowed."
+    ],
+    [
+     "AC-US-RWD01-003-07",
+     "AC-RWD01-X-19",
+     "Given the setting is turned off after dealer coupons exist, when customers hold those coupons, then they stay valid until they expire and no new dealer coupon can be defined."
+    ],
+    [
+     "AC-US-RWD01-003-08",
+     "AC-SEC-RWD01-X-01",
+     "Given a Dealer Administrator, when they define a tenant coupon, or the tenant does not allow it, then it is refused and a security-log entry is written; a Dealer Administrator may define only dealer coupons, and only when the tenant allows it."
+    ],
+    [
+     "AC-US-RWD01-003-09",
+     "AC-SEC-RWD01-X-02",
+     "Given a signed-in user of tenant A, when they send a coupon definition id of tenant B, then the record is not returned or changed."
+    ],
+    [
+     "AC-US-RWD01-003-10",
+     "AC-SEC-RWD01-X-03",
+     "Given Dealer Staff of dealer D1, when they call a coupon definition route or ask for a record of dealer D2, then it is refused; staff can only check and redeem."
+    ],
+    [
+     "AC-US-RWD01-003-11",
+     "AC-SEC-RWD01-X-12",
+     "Given any field of a coupon (name, value, code; wrong type, length, range, hostile text), when it is sent, then it is refused or stored as plain text; a coupon name shown to customers cannot carry script."
+    ],
+    [
+     "AC-US-RWD01-003-12",
+     "AC-SEC-RWD01-X-13",
+     "Given a list with a sort or filter name that is not on the allowed list, when it is sent, then it is refused."
+    ]
+   ],
+   "cls": "CouponDefinitionService (backend libs/rewards)",
+   "vals": [
+    [
+     "name",
+     "2 to 80, plain text",
+     "else 422"
+    ],
+    [
+     "type",
+     "percent_off, amount_off or free_service",
+     "else 422"
+    ],
+    [
+     "percent value",
+     "1 to 100",
+     "else 422"
+    ],
+    [
+     "validityDays, limit",
+     "whole numbers 1 or more",
+     "else 422"
+    ],
+    [
+     "tier",
+     "1, 2 or 3 (and an allowed one for a dealer)",
+     "else 422"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role or scope not allowed",
+     "Refuse, security-log entry"
+    ],
+    [
+     "DealerCouponsOffException",
+     "Setting is off",
+     "409 with the reason"
+    ],
+    [
+     "ValidationException",
+     "A field is wrong",
+     "422 with the field named"
+    ]
+   ],
+   "algo": [
+    "Read role, tenant and dealer from the session.",
+    "If the caller is a Dealer Administrator read the setting and refuse when off.",
+    "Validate every field and the sort and filter names.",
+    "Store the definition with its owner (tenant or dealer) and write the audit entry."
+   ],
+   "owns": [
+    "TBD-RWD01-04",
+    "TBD-RWD01-05",
+    "TBD-RWD01-06",
+    "TBD-RWD01-07"
+   ],
+   "tbd": [
+    "TBD-RWD01-04"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-02": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-03": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-12": [
+     "A03"
+    ],
+    "AC-SEC-RWD01-X-13": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-004",
+   "name": "Platform issues one signed coupon per earned tier",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-035.1",
+    "FR-035.2",
+    "FR-035.3",
+    "FR-035.4",
+    "FR-034.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want each coupon issued once, with a code that cannot be forged and an expiry date, only by the platform, so that offers cannot be copied or made by hand.",
+   "actor": "Tenant Administrator",
+   "trigger": "A tier with a coupon is granted (story 2).",
+   "flow": [
+    "Inside the grant transaction the platform finds the coupon definition linked to the tier.",
+    "It checks the limit of the definition; if used up it records the shortfall and issues nothing.",
+    "It creates one coupon for the customer and tier with a unique code, signs the code, and sets the expiry to the issue time plus the validity of the tenant setting at that time.",
+    "The coupon belongs to the tenant if the tenant defined it, or to one dealer if the dealer defined it."
+   ],
+   "alt": [
+    "The issue is requested twice (retry, double event, two devices): no second coupon, the first is returned.",
+    "Anyone (customer, dealer, tenant administrator, the chat) tries to create a coupon directly: refused; no route creates a coupon.",
+    "The limit of N is used up: the next customer gets no coupon of that definition and the shortfall is recorded.",
+    "{blue}When the limit is reached the Tenant Administrator is told; what the customer sees is open (P-5)."
+   ],
+   "states": "Coupon: Valid → Redeemed | Expired (no other move; see story 5).",
+   "entities": [
+    "coupon — write — customer, tier, definition, owner (tenant or dealer), code, signature, issued at, expires at, state",
+    "coupon_definition — read — limit, issued count",
+    "shortfall record — write"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "One coupon per customer per tier; the code is unique across the platform and carries the platform's signature.",
+    "The expiry is fixed at issue; a later change of the tenant setting does not move it.",
+    "A code is built so that it cannot be guessed: it holds a random part and a signature, never a running number."
+   ],
+   "integ": [
+    "Signing function (EPIC-PLT-01, the one the certificate uses) [INTERNAL-CONFIRMED] — uses it to sign and to check a coupon code",
+    "Transaction helper (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Coupon issue hand-off [INTERNAL-TBD-Future TBD-RWD01-08] — internal call from the grant; no public route",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-08] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-004-01",
+     "AC-RWD01-X-14",
+     "Given a coupon limit of N, when N coupons of that definition have been issued, then the next customer who earns it gets no coupon of that definition and the shortfall is recorded; what the customer sees is open (P-5)."
+    ],
+    [
+     "AC-US-RWD01-004-02",
+     "AC-RWD01-X-21",
+     "Given a customer earns a tier that has a coupon, when the platform issues it, then exactly one coupon is created for that customer and that tier, in the same transaction as the tier grant."
+    ],
+    [
+     "AC-US-RWD01-004-03",
+     "AC-RWD01-X-22",
+     "Given the issue is requested twice (retry, double event, two devices), when the second arrives, then no second coupon is created and the first is returned."
+    ],
+    [
+     "AC-US-RWD01-004-04",
+     "AC-RWD01-X-23",
+     "Given a caller who is a customer, dealer, tenant administrator or the chat, when they try to create a coupon directly, then it is refused; only the platform issues coupons, on the earning of a tier."
+    ],
+    [
+     "AC-US-RWD01-004-05",
+     "AC-RWD01-X-24",
+     "Given two coupons issued, when their codes are compared, then each code is unique across the platform and carries the platform's signature."
+    ],
+    [
+     "{blue}AC-US-RWD01-004-06",
+     "AC-RWD01-X-26",
+     "{blue}Given a coupon issued with the tenant's validity (default 90 days), when the issue is stored, then the expiry date is the issue time plus the validity of the tenant setting at that time."
+    ],
+    [
+     "AC-US-RWD01-004-07",
+     "AC-RWD01-X-29",
+     "Given a coupon defined by the tenant, when it is issued, then it belongs to the tenant as a whole; given a coupon defined by a dealer, then it belongs to that dealer only."
+    ],
+    [
+     "AC-US-RWD01-004-08",
+     "AC-SEC-RWD01-X-05",
+     "Given a coupon code, when it is built, then it cannot be guessed or forged: a code with a changed character, a changed value or another tenant's signature fails the signature check."
+    ]
+   ],
+   "cls": "CouponIssueService and CouponCodeSigner (backend libs/rewards, libs/security)",
+   "vals": [
+    [
+     "definition limit",
+     "issued count below the limit",
+     "else shortfall"
+    ],
+    [
+     "customer, tier",
+     "no coupon yet",
+     "else return the first"
+    ],
+    [
+     "expiry",
+     "issue time + validity",
+     "set once"
+    ]
+   ],
+   "errors": [
+    [
+     "CouponLimitReachedException",
+     "Limit used up",
+     "No coupon, shortfall recorded, administrator told"
+    ],
+    [
+     "DuplicateIssueException",
+     "Coupon already exists for customer and tier",
+     "Return the first coupon"
+    ]
+   ],
+   "algo": [
+    "Look for an existing coupon for the customer and tier; if found return it.",
+    "Lock the definition row, compare issued count with the limit.",
+    "Create a random part, build the code, sign it, store the coupon with its expiry and owner.",
+    "Commit with the grant; never expose a route that creates a coupon."
+   ],
+   "owns": [
+    "TBD-RWD01-08"
+   ],
+   "tbd": [
+    "TBD-RWD01-08"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-05": [
+     "A08"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-005",
+   "name": "Customer reads own tier, coupons and credit status",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-035.1",
+    "FR-035.3",
+    "FR-035.4",
+    "FR-037.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Customer, I want to see my own tier, my coupons with their state and expiry and whether my points are on their way, so that I can show the code at the dealer and know what is coming.",
+   "actor": "Customer",
+   "trigger": "The customer's programme view asks for the rewards (a later screen; none drawn yet).",
+   "flow": [
+    "The API reads the customer from the session and returns the tier, the value and validity at the time of earning, the points-credit status, and the customer's own coupons.",
+    "Each coupon shows name, value, state, expiry and code.",
+    "A coupon past its expiry date that was not used is returned as Expired."
+   ],
+   "alt": [
+    "A coupon id or customer id of another customer is sent: not found.",
+    "A change of state to anything other than Redeemed or Expired from Valid is requested: refused, the state stays.",
+    "A sort or filter name not on the allowed list: refused.",
+    "The points credit is pending: the status says it is on its way."
+   ],
+   "states": "Coupon: Valid → Redeemed | Expired; Expired and Redeemed are final. Credit shown as none, on its way, done, or failed (contact the dealer).",
+   "entities": [
+    "coupon — read — own rows only",
+    "tier_grant — read",
+    "points_credit — read — status only"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "The state Expired is worked out from the expiry date on every read; it is never shown as Valid after expiry.",
+    "The customer sees the code of own coupon only.",
+    "{blue}'On its way' message: the API returns the status; the wording and any e-mail or text notice are open (P-6)."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session (role Customer)",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Status-transition guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that only the allowed state steps are accepted",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Customer session (EPIC-CUS-01) [INTERNAL-CONFIRMED] — the signed-in session comes from the code sign-in",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-09] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-005-01",
+     "AC-RWD01-X-27",
+     "Given an unused coupon past its expiry date, when it is read or presented, then its state is Expired and it cannot be redeemed."
+    ],
+    [
+     "AC-US-RWD01-005-02",
+     "AC-RWD01-X-28",
+     "Given a coupon is Valid, Redeemed or Expired, when a change is requested to any other state (for example Redeemed back to Valid, or Expired to Valid), then it is refused and the state stays."
+    ],
+    [
+     "AC-US-RWD01-005-03",
+     "AC-RWD01-X-30",
+     "Given a customer, when they list their coupons, then they see only their own, each with name, value, state, expiry and code; another customer's coupon id returns not found."
+    ],
+    [
+     "AC-US-RWD01-005-04",
+     "AC-SEC-RWD01-X-04",
+     "Given a customer, when they change the customer id or coupon id in a request, then they cannot read or present another customer's coupon."
+    ],
+    [
+     "AC-US-RWD01-005-05",
+     "AC-SEC-RWD01-X-11",
+     "Given a coupon in any state, when a change that is not an allowed move (Valid to Redeemed or Expired) is requested, then it is refused."
+    ],
+    [
+     "AC-US-RWD01-005-06",
+     "AC-SEC-RWD01-X-13",
+     "Given a list of coupons with a sort or filter name that is not on the allowed list, when it is sent, then it is refused."
+    ]
+   ],
+   "cls": "CouponQueryService (backend libs/rewards)",
+   "vals": [
+    [
+     "state, sort",
+     "from the allowed list",
+     "else 422"
+    ],
+    [
+     "customer",
+     "from the session only",
+     "ignore any sent id"
+    ]
+   ],
+   "errors": [
+    [
+     "NotFoundException",
+     "Coupon of another customer",
+     "404, nothing returned"
+    ],
+    [
+     "InvalidTransitionException",
+     "State change not allowed",
+     "Refuse, state stays"
+    ]
+   ],
+   "algo": [
+    "Read the customer from the session.",
+    "Load own coupons and the tier grant; compute Expired from the date.",
+    "Return the rows and the credit status; never take an id of a customer from the request."
+   ],
+   "owns": [
+    "TBD-RWD01-09",
+    "TBD-RWD01-10"
+   ],
+   "tbd": [
+    "TBD-RWD01-09"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-04": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-11": [
+     "A04"
+    ],
+    "AC-SEC-RWD01-X-13": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-006",
+   "name": "Dealer staff check a coupon code and see why it is refused",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-036.1",
+    "FR-036.2",
+    "FR-036.4",
+    "FR-035.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As Dealer Staff, I want to enter or scan a code and be told whether it is valid and, if not, the one reason, so that I give the offer only for a real, unused coupon.",
+   "actor": "Dealer Staff",
+   "trigger": "Dealer staff enter or scan a code in the dealer console.",
+   "flow": [
+    "The API reads the tenant, dealer and staff member from the session.",
+    "It checks the signature first; a forged or altered code is 'not genuine'.",
+    "It then checks expiry, use and where the coupon is valid.",
+    "It returns valid with the value to give, or exactly one reason; nothing is changed by a check.",
+    "Failed checks are counted for the limit."
+   ],
+   "alt": [
+    "Altered character, missing signature or another tenant's code: 'not genuine', nothing marked used.",
+    "Past expiry: 'expired'. Already redeemed by any dealer: 'already used' with the date.",
+    "A dealer coupon of D1 presented by staff of D2: 'not valid at this dealer'.",
+    "An error inside the signature check: refused, never treated as valid (safe on error).",
+    "More than {blue}20 failed checks in 10 minutes from one session or address: limited with a message and a security-log entry."
+   ],
+   "states": "Check result: valid | not genuine | expired | already used | not valid at this dealer (coupon state unchanged).",
+   "entities": [
+    "coupon — read",
+    "redemption — read — date of earlier use",
+    "failed_check counter — read and write"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}A tenant coupon is redeemable at any dealer of the tenant until Q-002 is decided; a dealer coupon only at its dealer; a coupon of another tenant is 'not genuine' (open point P-8).",
+    "{blue}The customer's name is shown so staff can compare it with the person at the counter; no stronger match is built (P-7).",
+    "Tenant, dealer and staff member come from the session, never from the body.",
+    "A suspended or offboarded tenant gets the standard refusal."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session (roles Dealer Staff and Dealer Administrator)",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Signing function (EPIC-PLT-01, the one the certificate uses) [INTERNAL-CONFIRMED] — uses it to sign and to check a coupon code",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Dealers and dealer staff roles (EPIC-TEN-02, EPIC-STF-01) [INTERNAL-CONFIRMED]",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-11] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-006-01",
+     "AC-RWD01-X-25",
+     "Given a code whose characters were changed, whose signature is missing, or that was signed for another tenant, when it is checked, then it is rejected as not genuine and nothing is marked used."
+    ],
+    [
+     "AC-US-RWD01-006-02",
+     "AC-RWD01-X-31",
+     "Given dealer staff of dealer D1, when they enter or scan a code, then the platform looks it up and returns the check result, valid or the reason it is refused, and the value to give."
+    ],
+    [
+     "AC-US-RWD01-006-03",
+     "AC-RWD01-X-32",
+     "Given a code that is forged or altered, when it is presented, then the answer says 'not valid' (not genuine) and nothing is changed."
+    ],
+    [
+     "AC-US-RWD01-006-04",
+     "AC-RWD01-X-33",
+     "Given a coupon past its expiry, when it is presented, then the answer says expired."
+    ],
+    [
+     "AC-US-RWD01-006-05",
+     "AC-RWD01-X-34",
+     "Given a coupon already redeemed, when it is presented again by any dealer, then the answer says already used, with the date."
+    ],
+    [
+     "AC-US-RWD01-006-06",
+     "AC-RWD01-X-35",
+     "Given a dealer coupon of dealer D1, when staff of dealer D2 present it, then the answer says not valid at this dealer."
+    ],
+    [
+     "AC-US-RWD01-006-07",
+     "AC-RWD01-X-36",
+     "Given a coupon is refused, when the answer is returned, then it names exactly one reason from: not genuine, expired, already used, not valid at this dealer; the coupon state stays unchanged."
+    ],
+    [
+     "{blue}AC-US-RWD01-006-08",
+     "AC-RWD01-X-40",
+     "{blue}Given a tenant coupon, when staff of any dealer of the tenant present it, then it is redeemable at any dealer of the tenant until Q-002 is decided; a coupon of another tenant is refused as not genuine."
+    ],
+    [
+     "AC-US-RWD01-006-09",
+     "AC-RWD01-X-41",
+     "Given staff of a dealer, when they check or redeem, then the tenant, dealer and staff member come from the signed-in session and not from the request body."
+    ],
+    [
+     "AC-US-RWD01-006-10",
+     "AC-SEC-RWD01-X-03",
+     "Given Dealer Staff of dealer D1, when they ask for a coupon or redemption record of dealer D2, then it is refused; staff can only check and redeem."
+    ],
+    [
+     "AC-US-RWD01-006-11",
+     "AC-SEC-RWD01-X-06",
+     "Given the signature check is slow or fails inside the platform, when a code is presented, then the coupon is refused and not treated as valid (safe on error)."
+    ],
+    [
+     "{blue}AC-US-RWD01-006-12",
+     "AC-SEC-RWD01-X-07",
+     "{blue}Given repeated wrong codes from one staff session or one address, when the limit of 20 failed checks in 10 minutes is passed, then further checks are limited with a clear message and a security-log entry is written."
+    ],
+    [
+     "AC-US-RWD01-006-13",
+     "AC-SEC-RWD01-X-17",
+     "Given a response or log line for a coupon, redemption or credit, when it is produced, then it carries no phone number, loyalty identifier or full code beyond what the actor needs; a code in a log is masked."
+    ],
+    [
+     "AC-US-RWD01-006-14",
+     "AC-SEC-RWD01-X-20",
+     "Given a suspended or offboarded tenant, when a coupon is presented or defined, then the call is refused with the standard message and nothing is changed."
+    ]
+   ],
+   "cls": "CouponRedemptionService (check part) and CouponCodeSigner (backend libs/rewards, libs/security)",
+   "vals": [
+    [
+     "code",
+     "fixed pattern, up to 64",
+     "else 422"
+    ],
+    [
+     "scope",
+     "tenant and dealer from the session",
+     "never from the body"
+    ]
+   ],
+   "errors": [
+    [
+     "NotGenuineException",
+     "Signature fails",
+     "Answer 'not valid', nothing changed"
+    ],
+    [
+     "RateLimitedException",
+     "Failed-check limit passed",
+     "429 with message, security-log entry"
+    ],
+    [
+     "SignatureCheckFailedException",
+     "Error inside the check",
+     "Refuse (safe on error)"
+    ]
+   ],
+   "algo": [
+    "Read tenant, dealer and staff from the session; check the limit counter.",
+    "Verify the signature; on failure return 'not genuine' and count the failure.",
+    "Load the coupon; test expiry, state and dealer scope in that order and return the first reason.",
+    "If all pass return valid with the value to give and the customer's name; write the audit entry."
+   ],
+   "owns": [
+    "TBD-RWD01-11"
+   ],
+   "tbd": [
+    "TBD-RWD01-11"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-03": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-06": [
+     "A04"
+    ],
+    "AC-SEC-RWD01-X-07": [
+     "A07"
+    ],
+    "AC-SEC-RWD01-X-17": [
+     "A02"
+    ],
+    "AC-SEC-RWD01-X-20": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-007",
+   "name": "Dealer staff redeem a coupon exactly once",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-036.3",
+    "FR-036.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As Dealer Staff, I want to redeem a valid coupon so that it can never be used twice, even if two dealers try at the same moment, and the use is recorded with dealer, staff member and time.",
+   "actor": "Dealer Staff",
+   "trigger": "Dealer staff confirm Redeem for a valid code.",
+   "flow": [
+    "The API repeats the checks of story 6 inside the redeem call.",
+    "It locks the coupon row, changes the state from Valid to Redeemed in one atomic step and writes the redemption record with dealer, staff member and time.",
+    "It returns the value to give.",
+    "A second request for the same code, by anyone, is refused as already used."
+   ],
+   "alt": [
+    "Two dealers redeem the same code at the same moment: exactly one succeeds, the other is told already used; one redemption record exists.",
+    "The same staff member sends the request twice (double click, retry with the same key): no second redemption, the first result is returned.",
+    "The dealer is deactivated: redemption is refused ({blue}the coupon stays stored, shown as not valid here; open point P-4).",
+    "A deactivated staff member cannot redeem."
+   ],
+   "states": "Coupon: Valid → Redeemed (final).",
+   "entities": [
+    "coupon — read and write — state",
+    "redemption — write — coupon, dealer, staff member, time"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Redemption is atomic: the state change and the redemption record are one unit.",
+    "Dealer, staff member and tenant come from the session.",
+    "{blue}A redemption at a dealer other than the owner of a tenant coupon is allowed (P-8); the record keeps where it was used."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session (roles Dealer Staff and Dealer Administrator)",
+    "Status-transition guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that only the allowed state steps are accepted",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Transaction helper (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Staff roles and dealer scope (EPIC-STF-01) [INTERNAL-CONFIRMED] — a role or dealer change applies on the next request",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-12] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-007-01",
+     "AC-RWD01-X-37",
+     "Given a valid coupon, when staff confirm Redeem, then its state becomes Redeemed and the record stores the dealer, the staff member and the time."
+    ],
+    [
+     "AC-US-RWD01-007-02",
+     "AC-RWD01-X-38",
+     "Given two dealers redeem the same valid code at the same moment, when both requests are handled, then exactly one succeeds and the other is refused as already used; one redemption record exists."
+    ],
+    [
+     "AC-US-RWD01-007-03",
+     "AC-RWD01-X-39",
+     "Given the redeem request is sent twice by the same staff member (double click, retry with the same key), when the second arrives, then no second redemption is made and the first result is returned."
+    ],
+    [
+     "AC-US-RWD01-007-04",
+     "AC-RWD01-X-41",
+     "Given staff of a dealer, when they redeem, then the tenant, dealer and staff member come from the signed-in session and not from the request body."
+    ],
+    [
+     "AC-US-RWD01-007-05",
+     "AC-SEC-RWD01-X-08",
+     "Given a coupon, when two redemptions arrive at the same moment, then the coupon is locked so that only one succeeds; the loser is refused as already used."
+    ],
+    [
+     "AC-US-RWD01-007-06",
+     "AC-SEC-RWD01-X-11",
+     "Given a coupon in any state, when a change that is not an allowed move (Valid to Redeemed or Expired) is requested, then it is refused."
+    ],
+    [
+     "AC-US-RWD01-007-07",
+     "AC-SEC-RWD01-X-19",
+     "Given a role or dealer assignment change for a staff member, when they make their next request, then the new rights apply and a deactivated staff member cannot redeem."
+    ]
+   ],
+   "cls": "CouponRedemptionService (backend libs/rewards)",
+   "vals": [
+    [
+     "code",
+     "fixed pattern",
+     "else 422"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64",
+     "else 400"
+    ]
+   ],
+   "errors": [
+    [
+     "AlreadyUsedException",
+     "Coupon redeemed first by another request",
+     "409 with the date"
+    ],
+    [
+     "InvalidTransitionException",
+     "State is not Valid",
+     "Refuse, state stays"
+    ]
+   ],
+   "algo": [
+    "Repeat the checks of the check story.",
+    "Begin a transaction and lock the coupon row.",
+    "If still Valid set Redeemed and write the redemption record; else answer already used.",
+    "Commit, write the audit entry and return the value; store the key so a repeat returns the first result."
+   ],
+   "owns": [
+    "TBD-RWD01-12"
+   ],
+   "tbd": [
+    "TBD-RWD01-12"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-08": [
+     "A04"
+    ],
+    "AC-SEC-RWD01-X-11": [
+     "A04"
+    ],
+    "AC-SEC-RWD01-X-19": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-008",
+   "name": "Platform stores a points credit and shows its status",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-037.1",
+    "FR-037.2",
+    "FR-037.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want a points reward stored as a credit request in the grant transaction and its status visible, so that no points are lost and I am told when a credit is stuck.",
+   "actor": "Tenant Administrator",
+   "trigger": "A customer earns a tier whose reward type is points, or the Tenant Administrator reads credit status.",
+   "flow": [
+    "In the grant transaction the platform stores one credit request (customer, points, unique credit key) with the status pending.",
+    "It hands the request to the connector (story 10) and the retry job (story 9).",
+    "If the tenant has no loyalty connector the credit stays pending and the Tenant Administrator is told.",
+    "The Tenant Administrator can read the credits by status."
+   ],
+   "alt": [
+    "The loyalty system fails or is slow: the call times out, the credit stays pending and the customer's view says it is on its way.",
+    "A credit marked done and the tier event arrives again: no second credit is created.",
+    "{blue}After the retry limit the credit is failed and the Tenant Administrator is told (story 9)."
+   ],
+   "states": "Credit: pending → done | failed (done and failed are final).",
+   "entities": [
+    "points_credit — read and write — customer, points, credit key, status, tries, last try",
+    "tenant connector settings — read"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "The credit key is unique per customer and tier and is stored before any call is made.",
+    "The status is readable without a phone number or the full loyalty identifier.",
+    "{blue}A reward that is points has no coupon; the customer's loyalty identifier is held by the connector settings of the tenant, not typed here (open point P-9 covers 'other')."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session (role Tenant Administrator for the status route)",
+    "Transaction helper (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Loyalty connector (tenant system) [EXTERNAL-CONFIRMED] — reached through the connector port of story 10",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-13] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-008-01",
+     "AC-RWD01-X-42",
+     "Given a customer earns a tier whose reward type is points, when the platform grants it, then one credit request for the customer's account in the tenant's loyalty programme is stored in the same transaction and sent through the connector."
+    ],
+    [
+     "AC-US-RWD01-008-02",
+     "AC-RWD01-X-43",
+     "Given a tenant without a loyalty connector, when a points tier is earned, then the credit is held as pending, not lost, and the missing connector is reported to the Tenant Administrator."
+    ],
+    [
+     "AC-US-RWD01-008-03",
+     "AC-RWD01-X-46",
+     "Given the loyalty system fails or is slow, when the credit is sent, then the call times out, the credit stays pending and the customer sees that it is on its way."
+    ],
+    [
+     "AC-US-RWD01-008-04",
+     "AC-RWD01-X-49",
+     "Given a credit marked done, when the tier event arrives again, then no second credit is created."
+    ],
+    [
+     "AC-US-RWD01-008-05",
+     "AC-SEC-RWD01-X-10",
+     "Given a tier grant, coupon issue and credit request, when one step fails, then none of them is kept; a tier is never granted without its coupon or credit request."
+    ],
+    [
+     "AC-US-RWD01-008-06",
+     "AC-SEC-RWD01-X-17",
+     "Given a response or log line for a credit, when it is produced, then it carries no phone number or loyalty identifier beyond what the actor needs."
+    ]
+   ],
+   "cls": "LoyaltyPort (backend libs/loyalty)",
+   "vals": [
+    [
+     "points",
+     "whole number 1 or more",
+     "else refuse the grant"
+    ],
+    [
+     "creditKey",
+     "unique per customer and tier",
+     "else return the first"
+    ]
+   ],
+   "errors": [
+    [
+     "NoConnectorException",
+     "Tenant has no loyalty connector",
+     "Stay pending, tell the Tenant Administrator"
+    ],
+    [
+     "DuplicateCreditException",
+     "Credit key exists",
+     "Return the first credit"
+    ]
+   ],
+   "algo": [
+    "In the grant transaction write the credit with the status pending and its key.",
+    "If a connector exists enqueue the send; else raise the notice.",
+    "On a repeated event find the credit by key and change nothing.",
+    "Serve the status list for the Tenant Administrator without personal data."
+   ],
+   "owns": [
+    "TBD-RWD01-13",
+    "TBD-RWD01-14"
+   ],
+   "tbd": [
+    "TBD-RWD01-13"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-10": [
+     "A04"
+    ],
+    "AC-SEC-RWD01-X-17": [
+     "A02"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-009",
+   "name": "Platform retries a pending points credit without crediting twice",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-037.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want a failed credit retried with the same key and never applied twice, so that customers are credited once even when answers are lost.",
+   "actor": "Tenant Administrator",
+   "trigger": "The retry job runs and finds pending credits.",
+   "flow": [
+    "The job reads each pending credit (never a value typed by anyone).",
+    "It sends it through the connector with the same credit key, with a time limit.",
+    "On success it marks the credit done; on failure it waits longer each time and tries again up to {blue}5 tries.",
+    "After the limit it marks the credit failed and tells the Tenant Administrator."
+   ],
+   "alt": [
+    "The loyalty system applied the credit but the answer was lost: the retry carries the same key, the points are applied once and the platform marks the credit done.",
+    "The job is started twice or the queue repeats a message: the stored key makes the repeat harmless.",
+    "The connector call is slow or down: it times out, waits grow, the platform stays available."
+   ],
+   "states": "Credit: pending (try n) → done | failed after the limit.",
+   "entities": [
+    "points_credit — read and write — status, tries, next try time"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}Up to 5 tries with growing waits (NFR of the epic).",
+    "A done credit is never sent again.",
+    "The job holds the credit key; it never creates one."
+   ],
+   "integ": [
+    "Repeatable job rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: a stored key, a run that can be repeated, a failed run that can be resumed",
+    "Outside-call timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service",
+    "Secrets store (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; keys are read per tenant and never held in the code, responses or logs",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Connector port of story 10 [INTERNAL-CONFIRMED] — the job calls it and does not know the provider",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-15] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-RWD01-009-01",
+     "AC-RWD01-X-47",
+     "{blue}Given a pending credit, when the retry runs, then it is sent again with the same credit key, with waits that grow between tries, up to a limit of 5 tries; after the limit it is marked failed and the Tenant Administrator is told."
+    ],
+    [
+     "AC-US-RWD01-009-02",
+     "AC-RWD01-X-48",
+     "Given the loyalty system already applied a credit but its answer was lost, when the retry is sent with the same key, then the points are applied once, and the platform marks the credit done."
+    ],
+    [
+     "AC-US-RWD01-009-03",
+     "AC-SEC-RWD01-X-09",
+     "Given a points credit sent twice (retry, replay, queue repeat), when the second is handled, then no second credit is applied; the stored credit key makes the repeat harmless."
+    ],
+    [
+     "AC-US-RWD01-009-04",
+     "AC-SEC-RWD01-X-14",
+     "Given a call to the loyalty system, when it is slow or down, then it times out, retries wait longer each time, and the platform stays available."
+    ]
+   ],
+   "cls": "PointsCreditJob (backend apps/worker)",
+   "vals": [
+    [
+     "tries",
+     "at most 5",
+     "then failed"
+    ],
+    [
+     "credit key",
+     "the stored one",
+     "never regenerated"
+    ]
+   ],
+   "errors": [
+    [
+     "ConnectorTimeoutException",
+     "No answer in time",
+     "Stay pending, longer wait"
+    ],
+    [
+     "RetryLimitReachedException",
+     "Tries used up",
+     "Mark failed, tell the Tenant Administrator"
+    ]
+   ],
+   "algo": [
+    "Select pending credits whose next try time has come.",
+    "Call the connector with the stored key and a time limit.",
+    "On applied mark done; on timeout increase the wait and count the try.",
+    "After the limit mark failed and raise the notice."
+   ],
+   "owns": [
+    "TBD-RWD01-15"
+   ],
+   "tbd": [
+    "TBD-RWD01-15"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-09": [
+     "A04"
+    ],
+    "AC-SEC-RWD01-X-14": [
+     "A10"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-010",
+   "name": "Loyalty connector port with a first adapter and a signed callback",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-037.2",
+    "FR-037.4",
+    "FR-037.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want points credited through a connector the tenant chooses, so that another loyalty programme can be added without changing the platform.",
+   "actor": "Tenant Administrator",
+   "trigger": "A credit is sent to the loyalty system, or the loyalty system calls back.",
+   "flow": [
+    "The port takes a credit (customer's loyalty identifier, points, unique credit key) and hands it to the adapter set for the tenant.",
+    "The first adapter is the tenant's loyalty programme; only the adapter changes if the contact is a service or a file.",
+    "A callback confirming a credit is accepted only with a valid signature and a fresh timestamp.",
+    "Only the address and keys the Tenant Administrator or the platform provider configured are used."
+   ],
+   "alt": [
+    "A second connector for another tenant is added: the code that grants tiers and credits points does not change.",
+    "A callback without a valid signature or repeating an old one: refused, nothing changes.",
+    "{blue}If only a file is possible, each row carries the same credit key and the customer sees 'on its way' until the next file is read (open point P-3).",
+    "A user-typed address is never fetched."
+   ],
+   "states": "Connector: not configured → configured (per tenant). Callback: received → accepted | refused.",
+   "entities": [
+    "tenant connector settings — read — address and key name (the key itself is in the secrets store)",
+    "points_credit — read and write — status"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "How the platform reaches the loyalty programme (service or file) is open (Q-005, P-3); the platform side is the same port.",
+    "The call carries the customer's loyalty identifier, the points and the credit key.",
+    "{blue}The loyalty programme is assumed able to call back with a signature; if it cannot, the status is read by the retry (stories 8, 9)."
+   ],
+   "integ": [
+    "Loyalty programme (tenant system; the first one is the tenant's own) [EXTERNAL-CONFIRMED] — access still awaited (Q-005)",
+    "Outside-call timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service",
+    "Secrets store (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; keys are read per tenant and never held in the code, responses or logs",
+    "Connector framework (EPIC-INT-02, FR-052) [INTERNAL-CONFIRMED] — the loyalty connector follows it",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Rewards operations in the contract [INTERNAL-TBD-Future TBD-RWD01-16] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-010-01",
+     "AC-RWD01-X-44",
+     "Given the connector port, when a second connector is added for another tenant, then the platform code that grants tiers and credits points does not change; the connector is chosen per tenant."
+    ],
+    [
+     "AC-US-RWD01-010-02",
+     "AC-RWD01-X-45",
+     "Given the tenant's loyalty connector, when a credit is sent, then the call carries the customer's loyalty identifier, the points and a unique credit key."
+    ],
+    [
+     "AC-US-RWD01-010-03",
+     "AC-RWD01-X-50",
+     "Given the contract between the platform and the loyalty system is undecided (service or file), when the connector is built, then the platform side is the same port; only the adapter changes (Q-005, P-3)."
+    ],
+    [
+     "AC-US-RWD01-010-04",
+     "AC-SEC-RWD01-X-15",
+     "Given the loyalty connector address and keys, when the platform calls out, then only the address the Tenant Administrator or the platform provider configured is used and a user-typed address is never fetched; the keys are held outside the code and never appear in responses or logs."
+    ],
+    [
+     "AC-US-RWD01-010-05",
+     "AC-SEC-RWD01-X-16",
+     "Given the loyalty system calls back to confirm a credit, when the call arrives without a valid signature or repeats an old one, then it is refused."
+    ]
+   ],
+   "cls": "LoyaltyPort and the first adapter (backend libs/loyalty)",
+   "vals": [
+    [
+     "callback signature",
+     "valid and fresh",
+     "else 401"
+    ],
+    [
+     "connector address",
+     "from tenant settings only",
+     "never from a request"
+    ]
+   ],
+   "errors": [
+    [
+     "SignatureInvalidException",
+     "Callback not signed or old",
+     "401, nothing changes"
+    ],
+    [
+     "ConnectorNotConfiguredException",
+     "No connector for the tenant",
+     "Credit stays pending, tell the Tenant Administrator"
+    ]
+   ],
+   "algo": [
+    "Choose the adapter by the tenant's connector setting.",
+    "Read the key from the secrets store; call with a time limit through the outside-call rules.",
+    "On a callback verify signature and timestamp, find the credit by key and mark it.",
+    "Never log the key, the identifier or the signature."
+   ],
+   "owns": [
+    "TBD-RWD01-16"
+   ],
+   "tbd": [
+    "TBD-RWD01-16"
+   ],
+   "owasp": {
+    "AC-SEC-RWD01-X-15": [
+     "A10"
+    ],
+    "AC-SEC-RWD01-X-16": [
+     "A08"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-011",
+   "name": "Reward events are written to the audit log",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-033.2",
+    "FR-035.1",
+    "FR-036.3",
+    "FR-037.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want every tier, coupon, redemption and credit event recorded, so that I can see who or what did it and when.",
+   "actor": "Tenant Administrator",
+   "trigger": "Any tier, coupon, redemption or credit event happens.",
+   "flow": [
+    "Each event calls the shared audit writer with who or what, tenant, dealer where there is one, object, result and time.",
+    "A refusal is recorded as well as a success.",
+    "The audit log itself protects past entries."
+   ],
+   "alt": [
+    "The audit writer fails: the action is not kept without its entry (same transaction where the action changes data).",
+    "{blue}A coupon code in an entry is masked."
+   ],
+   "states": "Audit entry: written (final).",
+   "entities": [
+    "audit_entry — write — actor, tenant, dealer, object, action, result, time"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Reuse, do not rebuild: the story adds the event names of this epic to the shared writer and tests only that they are written.",
+    "Events: tier created or changed, tier granted, coupon defined or changed, coupon issued, redeemed or refused, points credit sent, retried, done or failed."
+   ],
+   "integ": [
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Audit store with protected past entries (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-011-01",
+     "AC-RWD01-X-51",
+     "Given a tier or coupon is created, changed, granted, issued, redeemed or refused, or a points credit is sent, retried, done or failed, when it happens, then the audit log records who or what, tenant, dealer where there is one, object, result and time."
+    ],
+    [
+     "AC-US-RWD01-011-02",
+     "AC-SEC-RWD01-X-18",
+     "Given a tier, coupon, redemption or credit event, when it happens, then the audit log records it; a past entry cannot be changed or removed unnoticed."
+    ]
+   ],
+   "cls": "AuditWriter calls in the services of libs/rewards and libs/loyalty",
+   "vals": [
+    [
+     "event name",
+     "from the list of this epic",
+     "else the call is a defect"
+    ]
+   ],
+   "errors": [
+    [
+     "AuditWriteFailedException",
+     "The entry could not be written",
+     "The action is rolled back"
+    ]
+   ],
+   "algo": [
+    "Each service calls the shared writer with the event name and the fields.",
+    "Mask the coupon code and the loyalty identifier before writing.",
+    "Test that every event of the list produces one entry."
+   ],
+   "platform": true,
+   "owasp": {
+    "AC-SEC-RWD01-X-18": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-RWD01-012",
+   "name": "Rewards access-control and isolation test pack",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-034.2",
+    "FR-036.1",
+    "FR-035.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a QA engineer, I want one pack that proves who may call each rewards route and that tenants and dealers stay apart, so that a missed guard is found before release.",
+   "actor": "QA engineer",
+   "trigger": "The test pack runs against every route of the rewards stories.",
+   "flow": [
+    "For every route of stories 1 to 11 call it as each role (Tenant Administrator, Dealer Administrator, Dealer Staff, Customer, no session).",
+    "Call it with an id of another tenant, dealer or customer.",
+    "Call a coupon route with a suspended tenant and with a deactivated staff member after a role change.",
+    "Report any route that answers when it should refuse."
+   ],
+   "alt": [
+    "A new rewards route is added: it is added to the pack in the same change.",
+    "A role changes during a session: the next request uses the new rights."
+   ],
+   "states": "Pack result: pass | fail per route and role.",
+   "entities": [
+    "No database entity: the pack reads and writes only through the contracts of stories 1 to 11."
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Test-pack story: no build hours; its effort sits in the Testing line.",
+    "{blue}The pack is the proof for the shared platform controls reused here (role guard, tenant and dealer filter); it does not test them again in general."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Stories 1 to 11 of this epic [INTERNAL-CONFIRMED] — every route they own"
+   ],
+   "ac": [
+    [
+     "AC-US-RWD01-012-01",
+     "AC-SEC-RWD01-X-01",
+     "Given a caller without the Tenant Administrator role, when they define a tier or tenant coupon, then it is refused and a security-log entry is written; a Dealer Administrator may define only dealer coupons, and only when the tenant allows it."
+    ],
+    [
+     "AC-US-RWD01-012-02",
+     "AC-SEC-RWD01-X-02",
+     "Given a signed-in user of tenant A, when they send an id of tenant B (tier, coupon definition, coupon, redemption), then the record is not returned or changed."
+    ],
+    [
+     "AC-US-RWD01-012-03",
+     "AC-SEC-RWD01-X-03",
+     "Given Dealer Staff of dealer D1, when they ask for a coupon or redemption record of dealer D2 or call a coupon definition route, then it is refused; staff can only check and redeem."
+    ],
+    [
+     "AC-US-RWD01-012-04",
+     "AC-SEC-RWD01-X-04",
+     "Given a customer, when they change the customer id or coupon id in a request, then they cannot read or present another customer's coupon."
+    ],
+    [
+     "AC-US-RWD01-012-05",
+     "AC-SEC-RWD01-X-19",
+     "Given a role or dealer assignment change for a staff member, when they make their next request, then the new rights apply and a deactivated staff member cannot redeem."
+    ],
+    [
+     "AC-US-RWD01-012-06",
+     "AC-SEC-RWD01-X-20",
+     "Given a suspended or offboarded tenant, when a coupon is presented or defined, then the call is refused with the standard message and nothing is changed."
+    ]
+   ],
+   "cls": "Security test suite (docs/releases test-results, security)",
+   "vals": [
+    [
+     "role matrix",
+     "every route against every role",
+     "else the pack fails"
+    ]
+   ],
+   "errors": [
+    [
+     "GuardMissingFailure",
+     "A route answered when it should refuse",
+     "The pack reports the route"
+    ]
+   ],
+   "algo": [
+    "Build the matrix of routes by roles from the contract table.",
+    "Run each cell and compare with the expected refusal.",
+    "Run the cross-tenant, cross-dealer and cross-customer id cases."
+   ],
+   "test_pack": true,
+   "owasp": {
+    "AC-SEC-RWD01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-02": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-03": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-04": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-19": [
+     "A01"
+    ],
+    "AC-SEC-RWD01-X-20": [
+     "A01"
+    ]
+   }
+  }
+ ]
+}

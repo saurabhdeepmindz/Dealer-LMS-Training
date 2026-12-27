@@ -1,0 +1,1057 @@
+{
+ "summary": "This epic is the Assessment stage. The customer takes a 10-question road-safety quiz drawn at random from the tenant's question bank, reviews the answers, submits once, and sees a passed or not-passed result. The platform works out the score on the server and keeps it with the customer's record. The hazard perception check (FR-028) and the awareness check before, after and at 30 days (FR-032) are later features with no drawn screen; their requirements are written here as back-end criteria.",
+ "business_context": "The manufacturer wants proof that the customer has taken in the road-safety lessons before a Safety Ready certificate is given (FR-027, FR-029). The customer meets the quiz on CUS-11 - Assessment introduction, answers on CUS-12 - Quiz question, checks the answers on CUS-13 - Review before submit and sees the result on CUS-14 - Quiz result: passed or CUS-15 - Quiz result: not passed. A pass leads to the certificate (FR-030, EPIC-CUS-07); a fail leads back to the lessons and a retry. Scores guide the rider only; the platform never presents a score as a licence or a test of riding skill (FR-029.3). Hero MotoCorp, the first tenant, has sent a bank of 431 questions, 95 of them with a picture. The awareness check (FR-032) lets the manufacturer measure the gain per dealer and against control dealers (FR-043).",
+ "actors": [
+  [
+   "Customer",
+   "Reads the introduction, answers or skips the ten questions, reviews, submits once, reads the result, goes back to a lesson or retries, opens the certificate after a pass."
+  ],
+  [
+   "Platform (server)",
+   "Draws the questions, keeps the correct answers, computes the score and the pass or not-pass, stores the attempt and writes the audit record."
+  ],
+  [
+   "Tenant administrator (settings, phase 2 screens)",
+   "Sets the number of questions, the pass mark, the number of tries, the vehicle types, and whether the right answer is shown after each question. The settings screens are phase 2; the values are read by the customer APIs in phase 1."
+  ]
+ ],
+ "flow": "The customer opens the Assessment stage (CUS-11), sees the number of questions, that there is no timer and the pass mark, and taps Start the quiz (or Continue where I stopped). The server draws the questions (API-ASM-02) and the customer answers or skips one question at a time (CUS-12, API-ASM-04). After the last question the customer reaches the review (CUS-13), may open any question again, and taps Submit my answers, with a confirm dialog if some are skipped. The server scores the attempt once (API-ASM-05) and the customer lands on the passed result (CUS-14) with the way to the certificate, or on the not-passed result (CUS-15) with the lessons to look at again and Try the quiz again.",
+ "prereq": "Customer signed in with a valid session (EPIC-CUS-01/02). Programme stages Awareness and Education available (EPIC-CUS-03). Tenant settings (FR-004): number of questions, pass mark, tries, vehicle types, show-right-answer switch. The tenant's published question bank loaded (431 questions for Hero, received 26 Dec 2026). Platform security controls AC-SEC-PLT-nn of EPIC-PLT-01 in place (idempotency, tenant filter, audit log).",
+ "trigger": "The customer taps the Assessment stage on the programme home or on the stage list, or taps Try the quiz again on CUS-15.",
+ "features_note": "In scope for phase 1 (MVP): FR-027 Road-safety Quiz and FR-029 Scoring and Results, with screens CUS-11 to CUS-15 and operations API-ASM-01 to API-ASM-06. FR-028 Hazard Perception Check and FR-032 Awareness Check are later-phase features with no drawn screen; their requirements are covered by back-end criteria and listed as open points. The assistant (Ask button on each screen) comes from a separate code base and is not developed here; this epic only keeps the Ask button in view.",
+ "edge_cases": [
+  "The tenant's allowed vehicle types leave fewer than ten questions in the bank: the quiz cannot start with ten distinct questions; the customer sees a polite message and the problem is logged (the settings screen warns, phase 2).",
+  "The customer closes the app or loses the network in the middle of the quiz: the saved answers are kept and CUS-11 offers Continue where I stopped.",
+  "The customer taps Submit twice, or the request is sent again after a network failure: the attempt is scored once and the second call returns the same result.",
+  "The customer submits when some questions are skipped: the confirm dialog warns that skipped questions count as wrong.",
+  "A question picture fails to load or is only about 100 pixels wide: the question text and options stay usable; the picture area shows a plain placeholder.",
+  "The customer opens the result address without having taken a quiz (the 'Opened without a quiz' sample states): the screen shows the sample result and no score is stored.",
+  "The customer who has already passed opens CUS-11 again: the screen shows the passed state and leads to the certificate.",
+  "The customer opens an attempt that belongs to someone else, or one that is already submitted, for answering: the server refuses and nothing changes.",
+  "The tenant has set a limit of tries and the customer has used them all: CUS-15 shows the retry-limit-reached state and no new attempt starts."
+ ],
+ "package": "backend libs/assessment (quiz draw, attempt, scoring, pass-mark policy), libs/content (question bank), libs/tenants (settings), libs/audit; apps/customer-api (assessment routes); frontend features/assessment (CUS-11 to CUS-15)",
+ "classes": [
+  {
+   "name": "AssessmentController",
+   "where": "backend apps/customer-api, route group /api/customer/v1/assessment",
+   "purpose": "Receives the six assessment calls (API-ASM-01 to API-ASM-06), checks the session and the Idempotency-Key, and hands over to the service.",
+   "state": "New",
+   "security": "reuses the route guards, validation and idempotency of EPIC-PLT-01"
+  },
+  {
+   "name": "QuizDrawService",
+   "where": "backend libs/assessment",
+   "purpose": "Draws the questions at random from published questions of the tenant and the allowed vehicle types; prefers questions the customer has not seen on a retry; stores the question versions in the attempt.",
+   "state": "New",
+   "security": "reuses tenant filter of EPIC-PLT-01"
+  },
+  {
+   "name": "AttemptService",
+   "where": "backend libs/assessment",
+   "purpose": "Keeps the attempt states (In progress, Submitted, Passed, Not passed), saves and skips answers, enforces the tries rule, locks the attempt row on submit.",
+   "state": "New",
+   "security": "reuses status transition and idempotency controls of EPIC-PLT-01"
+  },
+  {
+   "name": "ScoringService and PassMarkPolicy",
+   "where": "backend libs/assessment (pass-mark.policy)",
+   "purpose": "Compares answers with the stored correct option on the server, counts correct, wrong and skipped, applies the pass mark copied at the start of the attempt, lists the lessons to revisit.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "QuizAttempt and QuizAnswer repositories",
+   "where": "backend libs/assessment (tables quiz_attempts, quiz_answers)",
+   "purpose": "Store attempts and answers with the question versions taken; answers are insert only.",
+   "state": "New",
+   "security": "reuses tenant filter and audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "AssessmentIntro, QuizQuestion, QuizReview, ResultPassed, ResultNotPassed",
+   "where": "frontend features/assessment",
+   "purpose": "The five screens CUS-11 to CUS-15; show server data only, never compute a score.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "AssessmentApiClient",
+   "where": "frontend features/assessment",
+   "purpose": "Calls the six operations and sends a new Idempotency-Key for each submit.",
+   "state": "New",
+   "security": "reuses the session cookie handling of EPIC-PLT-01"
+  }
+ ],
+ "integrations": [
+  [
+   "Certificate issue (libs/certificates)",
+   "INTERNAL-CONFIRMED",
+   "On a pass with all stages complete the certificate is issued in the same transaction as the submit (HLD v3 W8; API-ASM-05)."
+  ],
+  [
+   "Programme and lessons (libs/learning)",
+   "INTERNAL-CONFIRMED",
+   "The not-passed result links each topic to its lesson (WF-06, WF-07); stage completion is read before the certificate is issued."
+  ],
+  [
+   "Tenant settings (FR-004)",
+   "INTERNAL-CONFIRMED",
+   "Number of questions, pass mark, tries, vehicle types and the show-right-answer switch."
+  ],
+  [
+   "Audit log (libs/audit)",
+   "INTERNAL-CONFIRMED",
+   "A record for the start and the submit of each attempt."
+  ],
+  [
+   "Assistant (conversation chat)",
+   "INTERNAL-TBD-Future",
+   "The Ask button stays in view on CUS-11 to CUS-15; the assistant is a separate code base and is not part of this epic."
+  ],
+  [
+   "Message sending for the 30-day awareness check (FR-032.2)",
+   "INTERNAL-TBD-Future",
+   "Later phase; channel and consent wording are not yet agreed."
+  ]
+ ],
+ "screens": {
+  "11": {
+   "ac": [
+    {
+     "t": "Given a signed-in customer with no attempt, when CUS-11 opens, then the screen shows the number of questions (from the tenant setting, sample 10), that each has three options and one right answer, and that some questions have a picture (API-ASM-01).",
+     "frd": [
+      "FR-027.1",
+      "FR-027.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-11, when it opens, then it states that there is no timer and that a question can be skipped and answered later.",
+     "frd": [
+      "FR-027.2",
+      "FR-027.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-11, when it opens, then it shows the tenant's pass mark {blue}(sample 70 percent, 7 of 10).",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a customer with no attempt in progress, when they tap Start the quiz, then a new attempt starts (API-ASM-02), earlier answers of any unsubmitted attempt are cleared and question 1 of CUS-12 opens.",
+     "frd": [
+      "FR-027.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a customer with saved answers in an unsubmitted attempt, when CUS-11 opens, then the button Continue where I stopped is shown and the button Start the quiz reads Start again.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "quiz-in-progress"
+    },
+    {
+     "t": "Given a customer with saved answers, when they tap Continue where I stopped, then the quiz opens with all saved answers and skips kept (API-ASM-03).",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "quiz-in-progress"
+    },
+    {
+     "t": "Given a customer with saved answers, when they tap Start again, then the old unsubmitted attempt is closed, a new draw is made and question 1 opens with no answers.",
+     "frd": [
+      "FR-027.7"
+     ],
+     "state": "quiz-in-progress"
+    },
+    {
+     "t": "Given a customer who has already passed, when CUS-11 opens, then the screen shows that the quiz is passed and a way to the certificate. {blue}This state is not drawn; wording to be confirmed.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "quiz-already-passed"
+    },
+    {
+     "t": "Given the tenant has set a limit of tries and it is reached, when CUS-11 opens, then Start the quiz is not offered and the screen says so.",
+     "frd": [
+      "FR-027.4"
+     ],
+     "state": "main"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a request for the summary without a valid session, when API-ASM-01 is called, then it is refused with the standard error and no quiz data is returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01"
+    },
+    {
+     "t": "Given the introduction data, when it is returned, then it holds counts, pass mark and attempt status only, never a question or an answer key.",
+     "owasp": "A01",
+     "serves": "FR-029.2 and AC-SEC-PLT-10"
+    },
+    {
+     "t": "Given a customer who taps Start the quiz twice quickly, when both calls arrive with the same Idempotency-Key, then only one attempt is created.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given more start calls than the stated rate, when the limit is passed, then they are refused with the standard error.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-22"
+    }
+   ]
+  },
+  "12": {
+   "ac": [
+    {
+     "t": "Given an attempt in progress, when a question opens, then the heading shows the question number of the total, with one marker per question, dark when answered and light when open.",
+     "frd": [
+      "FR-027.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a question, when it is shown, then it has exactly three options and one can be chosen at a time.",
+     "frd": [
+      "FR-027.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a question with a picture (road sign, marking, dashboard symbol or traffic scene), when it is shown, then the picture sits above the options and is large enough to read on a phone.",
+     "frd": [
+      "FR-027.6"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a question without a picture, when it is shown, then no empty picture area is left above the options.",
+     "frd": [
+      "FR-027.6"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-12, when it opens, then a note says there is no timer and no countdown runs.",
+     "frd": [
+      "FR-027.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given no option is chosen, when the question is shown, then Next is switched off and Skip this question is available.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a customer taps an option, when it is chosen, then it is shown in dark grey, not green or red, and the answer is saved (API-ASM-04).",
+     "frd": [
+      "FR-027.3"
+     ],
+     "state": "answer-chosen"
+    },
+    {
+     "t": "Given an option is chosen and the tenant has not switched on the right-answer display, when the customer moves on, then no right or wrong message and no correct answer is shown.",
+     "frd": [
+      "FR-027.3"
+     ],
+     "state": "answer-chosen"
+    },
+    {
+     "t": "Given the tenant has switched on the right-answer display, when the customer checks an answer, then the screen shows whether it was right, the correct answer and, where the bank has one, a short reason; until it is checked the chosen option stays neutral. {blue}Behaviour of this setting on the screen is not drawn.",
+     "frd": [
+      "FR-027.3"
+     ],
+     "state": "answer-chosen"
+    },
+    {
+     "t": "Given an option is chosen, when the customer taps another option, then the first is cleared, the new one is selected and the saved answer is replaced.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "answer-chosen"
+    },
+    {
+     "t": "Given an option is chosen, when the customer taps Next, then the next question opens; on the last question the button reads Review my answers and opens CUS-13.",
+     "frd": [
+      "FR-027.1",
+      "FR-027.5"
+     ],
+     "state": "answer-chosen"
+    },
+    {
+     "t": "Given a question, when the customer taps Skip this question, then it is saved as skipped (answer empty), its marker stays light and the next question opens; on the last question CUS-13 opens.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "question-skipped"
+    },
+    {
+     "t": "Given a skipped question, when it is opened again, then the customer may still choose an option before Submit.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "question-skipped"
+    },
+    {
+     "t": "Given the customer opened this question from the review, when they change or choose an answer, then the answer is saved and the button Back to my answers returns to CUS-13 with the row updated.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "opened-from-the-review"
+    },
+    {
+     "t": "Given the first question, when the customer taps Back, then CUS-11 opens and the saved answers are kept.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a new attempt, when the questions are drawn, then no question appears twice in the same attempt and all come from published questions of the tenant and the vehicle types switched on.",
+     "frd": [
+      "FR-027.1",
+      "FR-027.7",
+      "FR-027.9"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a retry, when the questions are drawn, then questions the customer has not seen in earlier attempts are preferred. {blue}",
+     "frd": [
+      "FR-027.7"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has set the vehicle types (Hero suggestion: Generic and Two-wheeler, 361 of 431 questions), when a draw is made, then only questions of those types are used. {blue}",
+     "frd": [
+      "FR-027.9"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the correct answer is stored as the position of the option (1, 2 or 3), when a tenant later switches on shuffling of options, then the option marked right in the store is still the one scored as right. {blue}",
+     "frd": [
+      "FR-027.8"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer's language, when a question is shown, then the question and options appear in that language where the bank has it. {blue}Hindi text of the screens is not yet drawn.",
+     "frd": [
+      "FR-027.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant sets a number of questions other than 10, when an attempt starts, then that number is drawn and shown in the progress. {blue}",
+     "frd": [
+      "FR-027.2"
+     ],
+     "state": "main"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given an attempt, when the questions are returned (API-ASM-02, API-ASM-03), then the response holds the question text, picture and options only, never the correct answer, the reason or a score, before submit.",
+     "owasp": "A01",
+     "serves": "FR-029.1 and HLD v3 s5.6 (correct answer never sent before submit)"
+    },
+    {
+     "t": "Given an attempt of customer A, when customer B calls API-ASM-03 or API-ASM-04 with that attemptId, then the call is refused and nothing is returned or saved.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a signed-in customer, when they save an answer for a questionId that is not part of the attempt, then it is refused and nothing is saved.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given an answer with a wrong type, an option number outside 1 to 3 or a missing field, when it is sent to API-ASM-04, then the server refuses it with the standard error naming the field.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a question text that carries markup or script, when it is shown, then it is shown as plain text and does not run.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given an attempt that is already submitted, when an answer is saved to it, then the call is refused and the stored answers are unchanged.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given the picture of a question, when it is requested, then it is served only to a signed-in customer through an address of the platform, not through an open address.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01"
+    },
+    {
+     "t": "Given an answer request without a valid session, when it is sent, then it is refused and the refusal is written to the security log.",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-41"
+    }
+   ]
+  },
+  "13": {
+   "ac": [
+    {
+     "t": "Given an attempt in progress, when CUS-13 opens, then it lists all questions as rows, each with the question and either the chosen answer or the word Skipped.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given every question has an answer, when CUS-13 opens, then no Skipped row is shown and the button Answer the skipped ones is not shown.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "all-answered"
+    },
+    {
+     "t": "Given some questions are skipped, when CUS-13 opens, then those rows show Skipped, the button Answer the skipped ones is shown and a note says skipped questions count as wrong.",
+     "frd": [
+      "FR-027.5",
+      "FR-029.2"
+     ],
+     "state": "some-skipped"
+    },
+    {
+     "t": "Given a row, when the customer taps it, then that question opens on CUS-12 to answer or change.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given skipped questions, when the customer taps Answer the skipped ones, then the first skipped question opens on CUS-12.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "some-skipped"
+    },
+    {
+     "t": "Given every question answered, when the customer taps Submit my answers, then the attempt is submitted (API-ASM-05) without a confirm dialog.",
+     "frd": [
+      "FR-029.1"
+     ],
+     "state": "all-answered"
+    },
+    {
+     "t": "Given some questions are skipped, when the customer taps Submit my answers, then a confirm dialog asks whether to submit with skipped questions that count as wrong.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "confirm-dialog"
+    },
+    {
+     "t": "Given the confirm dialog, when the customer cancels, then the dialog closes, nothing is submitted and the review stays open.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "confirm-dialog"
+    },
+    {
+     "t": "Given the confirm dialog, when the customer confirms, then the attempt is submitted and the skipped questions are scored as wrong.",
+     "frd": [
+      "FR-027.5",
+      "FR-029.1"
+     ],
+     "state": "confirm-dialog"
+    },
+    {
+     "t": "Given a submitted attempt with a score at or above the pass mark, when the server has scored it, then CUS-14 opens; below the pass mark, CUS-15 opens.",
+     "frd": [
+      "FR-029.1",
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer taps Back on CUS-13, when the screen closes, then CUS-12 opens at the last question and the answers are kept.",
+     "frd": [
+      "FR-027.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the submit call fails (no network or server error), when the customer sees the error, then the answers stay saved, the attempt stays In progress and the customer can submit again.",
+     "frd": [
+      "FR-029.1"
+     ],
+     "state": "main"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a submit sent twice (double tap or replay) with the same Idempotency-Key, when the second arrives, then the attempt is scored once and the second call returns the stored result.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given a submit sent twice at the same moment without a key, when both arrive, then the attempt row is locked and only one scoring is stored.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21 and HLD v3 s18.8"
+    },
+    {
+     "t": "Given an attempt already Submitted, when a submit with another Idempotency-Key arrives, then it is refused with the conflict error and the stored result is unchanged.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given a submit that lists a questionId not in the attempt, or an option outside 1 to 3, when it is sent, then it is refused and nothing is scored.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a submit for an attempt of another customer, when it is sent, then it is refused and the attempt is not changed.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a submit, when it is scored, then the scoring, the stored result and the audit record are written in one transaction; if a step fails, none is kept.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25"
+    },
+    {
+     "t": "Given a submit, when it is stored, then an audit entry with who, what, when and result is written.",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    }
+   ]
+  },
+  "14": {
+   "ac": [
+    {
+     "t": "Given a submitted attempt at or above the pass mark, when CUS-14 opens (API-ASM-06), then it shows the score as a percentage in a ring and the number correct out of the total.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-14, when it opens, then it shows the tenant's pass mark that was used for this attempt (sample 70 percent).",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-14, when it opens, then the breakdown lists correct, wrong and skipped, and states that skipped counts as wrong.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-14, when it opens, then the badge says Passed.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a pass with all stages complete, when the customer taps Get my certificate, then the Safety Ready certificate opens (EPIC-CUS-07, FR-030).",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-14, when it opens, then a note says the result does not show the answer key and no question or right answer is listed.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-14, when it opens, then no wording presents the score as a licence or a test of riding skill.",
+     "frd": [
+      "FR-029.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a customer who opens the result without a quiz (the sample state), when CUS-14 opens, then it shows a sample result of 80 percent, clearly as a sample, and no score is stored.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "opened-without-a-quiz-sample-result-80-percent"
+    },
+    {
+     "t": "Given CUS-14 is open, when the stored score is below the pass mark, then CUS-15 opens instead.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer taps Back to home, when the screen closes, then the programme home opens.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a result, when API-ASM-06 is called by a customer other than the owner of the attempt, then it is refused and nothing is returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given the result response, when it is read, then it holds counts, pass mark, passed flag and lessons to revisit only, never the answer key.",
+     "owasp": "A01",
+     "serves": "FR-029 and HLD v3 s5.6"
+    },
+    {
+     "t": "Given a result, when it is returned, then it tells browsers and proxies not to store it.",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-11"
+    },
+    {
+     "t": "Given the score shown on screen, when the device or the request is changed by the customer, then the stored result and the certificate do not change, because the score was worked out on the server.",
+     "owasp": "A04",
+     "serves": "FR-029.1"
+    }
+   ]
+  },
+  "15": {
+   "ac": [
+    {
+     "t": "Given a submitted attempt below the pass mark, when CUS-15 opens, then it shows the score as a percentage and the number correct out of the total, in kind words and not as a failure message.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-15, when it opens, then it shows the pass mark needed (sample 70 percent) and the badge says not passed.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given wrong or skipped questions, when CUS-15 opens, then the list Lessons to look at again shows the topic of those questions with a count for each.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a topic in the list, when the customer taps it, then the lesson opens (Awareness lesson or Education lesson, WF-06 or WF-07).",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given tries are left, when the customer taps Try the quiz again, then a new attempt is drawn, earlier answers are cleared and question 1 of CUS-12 opens.",
+     "frd": [
+      "FR-027.4",
+      "FR-027.7"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has not set a limit {blue}(retakes are unlimited by default, K-D21), when the customer fails again, then Try the quiz again is offered every time.",
+     "frd": [
+      "FR-027.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given CUS-15, when it opens, then no wording presents the score as a licence or a test of riding skill.",
+     "frd": [
+      "FR-029.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a customer who opens the result without a quiz (the sample state), when CUS-15 opens, then it shows a sample result of 50 percent as a sample and no score is stored.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "opened-without-a-quiz-sample-result-50-percent"
+    },
+    {
+     "t": "Given the tenant has set a limit of tries and it is reached, when CUS-15 opens, then Try the quiz again is not offered and a message says no tries are left. {blue}Wording and next step (for example contact the dealer) are not drawn.",
+     "frd": [
+      "FR-027.4"
+     ],
+     "state": "retry-limit-reached"
+    },
+    {
+     "t": "Given the stored score is at or above the pass mark, when CUS-15 would open, then CUS-14 opens instead.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer taps Back to home, when the screen closes, then the programme home opens.",
+     "frd": [
+      "FR-029.2"
+     ],
+     "state": "main"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given the tenant has set a limit of tries and it is reached, when the customer calls API-ASM-02 directly, then it is refused with the conflict error and no attempt is created.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20 and FR-027.4"
+    },
+    {
+     "t": "Given a result of another customer's attempt, when it is requested, then it is refused and nothing is returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given the lessons to look at again, when they are returned, then only lesson ids and titles are given, never the right answers of the questions.",
+     "owasp": "A01",
+     "serves": "FR-029 and HLD v3 s5.6"
+    },
+    {
+     "t": "Given repeated retry calls in a short time beyond the stated rate, when the limit is passed, then they are refused with the standard error.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-22"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given an attempt is submitted, when the server scores it, then the score is the count of answers equal to the stored correct option; skipped and empty answers count as wrong; the score is computed and stored only on the server (API-ASM-05).",
+   "frd": [
+    "FR-029.1",
+    "FR-027.5"
+   ]
+  },
+  {
+   "t": "Given an attempt starts, when it is stored, then it keeps the question versions taken and the pass mark at that time, so that a later change of the bank or of the pass mark does not change an old result.",
+   "frd": [
+    "FR-029.1",
+    "FR-027.2"
+   ]
+  },
+  {
+   "t": "Given the pass mark is a tenant setting, when the score is at or above it, then the attempt becomes Passed; below it, Not passed.",
+   "frd": [
+    "FR-029.2",
+    "FR-027.2"
+   ]
+  },
+  {
+   "t": "Given the bank leaves fewer than the set number of questions for the vehicle types switched on, when an attempt is started, then the start is refused with a clear error and the tenant is warned on the settings screen (phase 2).",
+   "frd": [
+    "FR-027.9"
+   ]
+  },
+  {
+   "t": "Given a Passed attempt and all three stages (Awareness, Education, Assessment) complete, when the submit is stored, then the certificate is issued in the same transaction (HLD v3 W8, EPIC-CUS-07).",
+   "frd": [
+    "FR-029.2"
+   ]
+  },
+  {
+   "t": "Given the tenant has set a number of tries {blue}, when the customer has used them all, then no new attempt starts.",
+   "frd": [
+    "FR-027.4"
+   ]
+  },
+  {
+   "t": "Given the quiz result, when it is stored, then it is kept with the customer's record so that the dealer and the manufacturer can see it in their reports (FR-043).",
+   "frd": [
+    "FR-029.1"
+   ]
+  },
+  {
+   "t": "Given FR-028 is released in a later phase, when the hazard perception check is built, then it plays several clips and the customer taps when a hazard begins; an earlier tap scores more. {blue}Later phase, no drawn screen.",
+   "frd": [
+    "FR-028.1"
+   ]
+  },
+  {
+   "t": "Given a hazard clip, when the customer taps before any hazard has begun, then that tap scores nothing. {blue}",
+   "frd": [
+    "FR-028.2"
+   ]
+  },
+  {
+   "t": "Given the hazard check, when it scores, then the score depends on how early the hazard was noticed and never on the speed of riding.",
+   "frd": [
+    "FR-028.3"
+   ]
+  },
+  {
+   "t": "Given the tenant sets a hazard-check pass mark, when the customer has not reached it, then the Safety Ready certificate is not issued. Later phase.",
+   "frd": [
+    "FR-028.4"
+   ]
+  },
+  {
+   "t": "Given the hazard check is built, when the customer finishes a clip, then the score for that clip is shown after each clip and computed on the server. Later phase.",
+   "frd": [
+    "FR-028.1",
+    "FR-029.1"
+   ]
+  },
+  {
+   "t": "Given FR-032 is released in a later phase, when the customer starts the programme, after it, and 30 days after it, then the same five awareness questions are asked at each moment and the answers are kept for reports. Later phase, no drawn screen.",
+   "frd": [
+    "FR-032.1"
+   ]
+  },
+  {
+   "t": "Given the 30-day awareness check is due, when the customer has given consent, then a message is sent with a link that opens on the phone; without consent no message is sent. {blue}",
+   "frd": [
+    "FR-032.2"
+   ]
+  },
+  {
+   "t": "Given the awareness answers are stored, when the manufacturer reads the report, then results are given per dealer and, for comparison, against the control dealers (FR-043).",
+   "frd": [
+    "FR-032.3"
+   ]
+  },
+  {
+   "t": "Given FR-032 is not in the team's feature list, when scope is confirmed, then the analyst's addition is accepted or removed by the customer. {blue}",
+   "frd": [
+    "FR-032.4"
+   ]
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given any assessment route, when it is called without the permission of the Customer role, then it is refused with the standard error and a security-log entry is written; no route is open unless on the written list.",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+  },
+  {
+   "t": "Given every read and write of attempts and answers, when it runs, then it is limited to the signed-in customer's own tenant and own records.",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given an attempt, when the status is changed, then only the moves In progress to Submitted, and Submitted to Passed or Not passed, are accepted.",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-20"
+  },
+  {
+   "t": "Given the stored answer key of the questions, when any customer-facing response, log line or error is produced, then it never contains the correct option.",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+  },
+  {
+   "t": "Given the stored score and result, when a request tries to change them after submit, then no route allows it; only the platform's scoring writes them.",
+   "owasp": "A04",
+   "serves": "FR-029.1"
+  },
+  {
+   "t": "Given the later awareness message, when it is sent, then it is sent only after consent and carries no score or personal data in the message text.",
+   "owasp": "A02",
+   "serves": "FR-032.2 and AC-SEC-PLT-10"
+  },
+  {
+   "t": "Given any failure in an assessment call, when the server answers, then the body is the standard failure body without stack, query, path or library names.",
+   "owasp": "A05",
+   "serves": "AC-SEC-PLT-30"
+  }
+ ],
+ "nfrs": [
+  [
+   "Questions per attempt",
+   "{blue}10 (tenant setting)",
+   "FR-027.1, FR-027.2"
+  ],
+  [
+   "Pass mark",
+   "{blue}70 percent (7 of 10), tenant setting",
+   "FR-027.2, SAMPLE-DATA; Requires Customer Input"
+  ],
+  [
+   "Time limit",
+   "None in the MVP",
+   "FR-027.2"
+  ],
+  [
+   "Tries",
+   "Unlimited by default (K-D21); a limit is a tenant setting {blue}",
+   "FR-027.4, BRIEF K-D21"
+  ],
+  [
+   "Question bank",
+   "431 questions, 95 with a picture (Hero)",
+   "FR-027.1, FR-027.6, HLD v3"
+  ],
+  [
+   "Scoring place",
+   "Server only; submit locks the attempt row and uses an Idempotency-Key",
+   "FR-029.1, HLD v3 s18.8, AC-SEC-PLT-21"
+  ],
+  [
+   "Picture size",
+   "Readable on a phone; Hero's source pictures are about 100 pixels wide",
+   "FR-027.6; Requires Customer Input for better pictures"
+  ],
+  [
+   "Quiz screen response time",
+   "{blue}Under 2 seconds for a question or a save on a normal mobile connection",
+   "Requires Customer Input; to be set in the performance plan"
+  ],
+  [
+   "Concurrent use",
+   "Up to 300 customers at the same time at the busiest hour",
+   "HLD v3 capacity basis (assumed)"
+  ]
+ ],
+ "value": "The quiz gives the manufacturer a fair, server-computed measure that the customer took in the road-safety lessons, and gates the Safety Ready certificate. The saved results show dealers and the manufacturer how riders are doing. The awareness check, when added, shows the gain from the programme.",
+ "dependencies": [
+  [
+   "EPIC-CUS-03 (Programme and lessons)",
+   "Stage completion and lesson links for the lessons to look at again",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-07 (Certificate)",
+   "Certificate issue and the Get my certificate screen after a pass",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-01/02 (Sign-in)",
+   "Signed-in session and language",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-PLT-01 (Security baseline)",
+   "Idempotency, tenant filter, route guards, audit log, validation",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Tenant settings (FR-004), phase 2 screens",
+   "Number of questions, pass mark, tries, vehicle types, show-right-answer switch",
+   "INTERNAL-TBD-Future"
+  ],
+  [
+   "Reports (FR-043)",
+   "Results per dealer and against control dealers",
+   "INTERNAL-TBD-Future"
+  ]
+ ],
+ "out_of_scope": [
+  "The conversation assistant behind the Ask button (separate code base).",
+  "The hazard perception check screens and video clips (FR-028, later phase, not drawn).",
+  "The awareness check screens and the 30-day message (FR-032, later phase, not drawn).",
+  "Areas to improve linked to modules beyond the lesson list on CUS-15 (a later feature per FR-029.2).",
+  "A celebration animation on the passed result.",
+  "The settings screens for the quiz (phase 2); the values are read in phase 1.",
+  "Question bank import and editing (content administration, phase 2).",
+  "Any claim that the score is a licence or a riding test (FR-029.3)."
+ ],
+ "risks": [
+  [
+   "Hero's question pictures are only about 100 pixels wide",
+   "Signs look soft on a phone or a kiosk",
+   "Ask Hero for larger pictures; show them at a safe size and test on a phone."
+  ],
+  [
+   "The bank is a general driving-test bank",
+   "Some questions may not suit the programme",
+   "Tenant chooses the vehicle types; Hero reviews the published set before launch."
+  ],
+  [
+   "No waiting time or try limit has been agreed",
+   "A customer could repeat the quiz to guess the answers",
+   "Unlimited retakes by default (K-D21); a retry limit and wait time are tenant settings if Hero asks."
+  ],
+  [
+   "Leaving before submit is not drawn",
+   "A customer may lose progress",
+   "Answers are saved on each tap (API-ASM-04) and Continue where I stopped restores them."
+  ],
+  [
+   "A customer submits twice or tampers with the request",
+   "A wrong or double result",
+   "Server scoring, row lock and Idempotency-Key (AC-SEC-PLT-21)."
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "FR-027.4 (blue) says the number of tries is a tenant setting; BRIEF K-D21 says retakes are unlimited; CUS-15 draws a retry-limit-reached state and says a waiting time is not drawn until Hero answers.",
+   "Keep unlimited retakes as the default; keep the tries limit and any waiting time as tenant settings, off for Hero until Hero answers; draw the retry-limit wording when Hero asks."
+  ],
+  [
+   "P-2",
+   "Pass mark: FR-027.2 and FR-029.2 say a tenant setting; the screens and SAMPLE-DATA use 70 percent (7 of 10); FR-028.4 adds a separate hazard pass mark; the results screen shows both a quiz score and a hazard score.",
+   "Use 70 percent as a blue default for the quiz; leave the hazard pass mark for the later phase; hide the hazard score field until FR-028 is released."
+  ],
+  [
+   "P-3",
+   "FR-028 (hazard perception check) and FR-032 (awareness check) have no drawn screen and are later-phase features; FR-032.4 says it is not in the team feature list.",
+   "Keep them as back-end criteria only; confirm with the customer whether they are in the contract before any design."
+  ],
+  [
+   "P-4",
+   "The certificate needs a hazard pass (FR-028.4), but the hazard check is later and the contract and HLD v3 issue the certificate on a quiz pass with all three stages complete.",
+   "In the MVP issue the certificate on the quiz pass and stage completion only; add the hazard condition when FR-028 is released."
+  ],
+  [
+   "P-5",
+   "Quiz already passed (CUS-11) is not drawn as a final design: the pack says it should lead to the certificate but gives no wording or elements.",
+   "Show a passed badge and a Get my certificate button, with an option to take the quiz again only if the tenant allows; confirm with the customer."
+  ],
+  [
+   "P-6",
+   "CUS-14 shows Get my certificate whenever the quiz is passed, but HLD v3 W8 issues the certificate only if all three stages are complete.",
+   "If a stage is open, show the stage still to finish in place of Get my certificate; confirm the wording."
+  ],
+  [
+   "P-7",
+   "FR-027.3 (right answer after each question, tenant switch, off by default) is not drawn on CUS-12; the answer-chosen state shows only a neutral selection.",
+   "Treat the switch as off for Hero in the MVP and add the checked-answer view when a tenant turns it on."
+  ],
+  [
+   "P-8",
+   "The contract has no operation for the question picture and the HLD mentions a read-aloud clip per question (QUESTION block) that the FRD and screens do not cover.",
+   "Serve the picture inside API-ASM-02 and API-ASM-03 data with a platform address; leave the read-aloud clip out until the FRD asks for it."
+  ],
+  [
+   "P-9",
+   "Saving progress if the customer leaves before submitting is marked not drawn on CUS-13, while the contract has save answer (API-ASM-04) and get attempt (API-ASM-03) and CUS-11 has Continue where I stopped.",
+   "Save every answer on tap and restore it from API-ASM-03; confirm how long an unsubmitted attempt is kept {blue}(for example 7 days)."
+  ],
+  [
+   "P-10",
+   "The skipped rule is tagged FR-029 on CUS-13 but skipping is stated in FR-027.5.",
+   "Use the FRD stage names and the FR-027.5 reference."
+  ],
+  [
+   "P-11",
+   "The number of questions is 10 on the screens but a tenant setting in FR-027.2; the screens draw ten markers.",
+   "Show the number from the setting; keep 10 as the default {blue}; check the layout for other values."
+  ],
+  [
+   "P-12",
+   "Hindi text of all five screens is not yet drawn, and Hero's pictures are only about 100 pixels wide.",
+   "Add Hindi text to the screens before the build; ask Hero for larger pictures."
+  ],
+  [
+   "P-13",
+   "FR-032.2 (blue) sends the 30-day check by message with consent; the channel, the consent wording and the sender are not agreed.",
+   "Decide the channel and consent wording when FR-032 is confirmed."
+  ]
+ ]
+}

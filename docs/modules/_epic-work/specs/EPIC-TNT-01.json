@@ -1,0 +1,804 @@
+{
+ "summary": "The platform administrator at Deepmindz creates tenants (one per manufacturer), sees all of them with their state, and suspends, reactivates or offboards them. Every change is recorded with who, when and why. The back-end calls (phase 1) are built and tested first; the three console screens (phase 2) follow. Until the console exists, Deepmindz sets up the first tenant, Hero MotoCorp, directly.",
+ "business_context": "FR-001 (Tenancy Hierarchy and Tenant Onboarding) defines the levels platform owner, tenant, dealer and customer, and how a new manufacturer is given its own space. FR-002 (Tenant Lifecycle) defines Active, Suspended and Offboarded. Screen PLT-42 - Tenants lists every manufacturer with its state. PLT-43 - Create a tenant is a four-step form (Company, Programme, First administrator, Review). PLT-44 - Tenant details and lifecycle shows one tenant, its history, and the Suspend, Reactivate and Offboard actions. The FRD marks the create-tenant screens as a later release and FR-001.2 and FR-002 as suggestions to confirm. HLD v3 section 11 and the tenant state table give the allowed state changes.",
+ "actors": [
+  [
+   "Platform Administrator",
+   "Deepmindz staff. Creates tenants, sees all tenants, suspends, reactivates and offboards them. The only role that may do so."
+  ],
+  [
+   "First Tenant Administrator",
+   "Receives the invitation e-mail and sets a password (EPIC-STF-01)."
+  ],
+  [
+   "Tenant staff and customers",
+   "See a clear 'programme paused' message when their tenant is suspended."
+  ]
+ ],
+ "flow": "The platform administrator signs in (EPIC-STF-01) and lands on the Tenants list (PLT-42, API-PLT-01). They choose Create a tenant and fill four steps: company name, short code, region and language; programme name; first administrator name and e-mail; review (PLT-43). Create calls API-PLT-02: the tenant is created Active with its default programme, and the first administrator receives an invitation. The new tenant opens on its page (PLT-44, API-PLT-03). From the list or the page the administrator can Suspend with a reason (API-PLT-04) and Reactivate (API-PLT-05). Offboarding is done only on the tenant page: a reason, then the tenant code typed again (API-PLT-06). Every change is added to the tenant history.",
+ "prereq": "Platform sign-in for the Platform Administrator (EPIC-STF-01). Platform controls of EPIC-PLT-01: role guard, tenant filter, audit log, idempotency, session end. An e-mail sending service. The tenant-ready data model (every tenant-owned table carries the tenant id).",
+ "trigger": "A contract is signed with a new manufacturer, a contract pauses or ends, or the platform administrator opens the Tenants list.",
+ "features_note": "In scope: creating a tenant with company name, short code, primary contact, region, default language and programme name, and inviting its first administrator (FR-001.2); keeping tenant data apart and tying each request to one tenant (FR-001.1, FR-001.3); keeping everything specific to Hero as tenant configuration or content (FR-001.4); listing tenants with state, suspending, reactivating and offboarding with reasons and a history (FR-002.1 to FR-002.4). Screens PLT-42, PLT-43, PLT-44 are phase 2. Models and limits (PLT-45, PLT-46) are other epics; this epic only links to them.",
+ "edge_cases": [
+  "A short code that already exists (HERO in the sample data) is refused, case-insensitively.",
+  "The invitation e-mail cannot be sent: the tenant exists, the failure is shown, and the invitation can be sent again.",
+  "Create is sent twice by a double click: only one tenant is created.",
+  "Suspend or Offboard without a reason is refused.",
+  "Offboard with a wrong or differently typed tenant code is refused.",
+  "Reactivate on an Active tenant, Suspend on a Suspended tenant, or any change on an Offboarded tenant is refused and the state stays unchanged.",
+  "A Tenant Administrator calls a platform route with their token: refused.",
+  "The list is empty (no tenants yet) or slow (loading).",
+  "Suspension ends the sessions of the tenant's staff and customers at once; nothing is deleted.",
+  "Two platform administrators suspend the same tenant at the same moment: one succeeds and one history entry is written."
+ ],
+ "package": "backend libs/tenancy (tenant create, state, history); backend libs/identity (first-administrator invitation); backend libs/audit; backend apps/admin-api (platform routes); backend apps/jobs (offboarding-delete); frontend features/platform-tenants",
+ "classes": [
+  {
+   "name": "TenantService",
+   "where": "backend libs/tenancy",
+   "purpose": "Creates a tenant with its default programme, checks the short code, and starts the first-administrator invitation.",
+   "state": "New",
+   "security": "reuses role guard, idempotency and audit of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantLifecycleService",
+   "where": "backend libs/tenancy",
+   "purpose": "Holds the state table (Active, Suspended, Offboarded), applies a change with a reason and writes the history row.",
+   "state": "New",
+   "security": "reuses status transition table and audit of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantHistoryRepository",
+   "where": "backend libs/tenancy",
+   "purpose": "Stores every state change with who, when and why; kept after offboarding.",
+   "state": "New",
+   "security": "reuses append-only audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantSuspensionGuard",
+   "where": "backend libs/security",
+   "purpose": "Refuses sign-in and API access of a suspended or offboarded tenant with a clear message and ends its sessions.",
+   "state": "New",
+   "security": "reuses shared session-end function of EPIC-PLT-01"
+  },
+  {
+   "name": "OffboardingDeletionJob",
+   "where": "backend apps/jobs",
+   "purpose": "Deletes customer data and keys of an offboarded tenant after the agreed days and keeps the offboarding record.",
+   "state": "New",
+   "security": "reuses repeatable job rules of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantsListPage, CreateTenantWizard, TenantDetailPage",
+   "where": "frontend features/platform-tenants",
+   "purpose": "The three console screens with their states and dialogs.",
+   "state": "New",
+   "security": ""
+  }
+ ],
+ "integrations": [
+  [
+   "E-mail sending service (invitation to the first administrator)",
+   "INTERNAL-TBD-Future",
+   "Message text owned by this epic; provider chosen in the HLD."
+  ],
+  [
+   "Identity (EPIC-STF-01, API-ACC-02, API-STA-07)",
+   "INTERNAL-CONFIRMED",
+   "Invitation and password setting of the first administrator."
+  ],
+  [
+   "Audit log (EPIC-PLT-01)",
+   "INTERNAL-CONFIRMED",
+   "Every tenant change is recorded."
+  ],
+  [
+   "Models and limits (API-PLT-09, API-PLT-11)",
+   "INTERNAL-CONFIRMED",
+   "Summaries and links on the tenant page; owned by another epic."
+  ]
+ ],
+ "screens": {
+  "42": {
+   "ac": [
+    {
+     "t": "Given a Platform Administrator, when they call API-PLT-01, then it returns every tenant with name, short code, programme, number of dealers, number of customers and state (Active, Suspended or Offboarded).",
+     "frd": [
+      "FR-002.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the Tenants page, when it opens, then it shows the table with a search box, a state filter, the button Create a tenant, and for each row the state badge and the actions Open, Models, Limits and Suspend or Reactivate.",
+     "frd": [
+      "FR-002.1",
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a search text or a state filter, when it is sent to API-PLT-01, then only matching tenants are returned, sorted by a name on the allowed list.",
+     "frd": [
+      "FR-002.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant name in the table, when the person selects it, then the tenant page (PLT-44) opens.",
+     "frd": [
+      "FR-002.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given no tenant exists, when the page opens, then it shows an empty-state message and the button Create a tenant.",
+     "frd": [
+      "FR-002.1"
+     ],
+     "state": "no-tenants-yet",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the list is being fetched, when the page waits, then it shows a loading state and no half-filled rows.",
+     "frd": [
+      "FR-002.1"
+     ],
+     "state": "loading",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an Active tenant, when the person chooses Suspend, then the dialog 'Suspend <tenant>?' says that sign-in and API access stop at once, customers see 'programme paused', nothing is deleted and a reason is required, and the button Suspend stays off until a reason is typed.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "suspend-dialog",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an Active tenant and a reason, when API-PLT-04 is called, then the state becomes Suspended, the tenant's sessions end, sign-in and API calls of that tenant are refused with a clear message, no data is deleted, and a history row records who, when and why.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "suspend-dialog",
+     "part": "API"
+    },
+    {
+     "t": "Given a Suspend call without a reason, when API-PLT-04 is called, then it is refused with the standard error naming the field Reason and the state is unchanged.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "suspend-dialog",
+     "part": "API"
+    },
+    {
+     "t": "Given a Suspended tenant, when the person confirms Reactivate and API-PLT-05 is called, then the state becomes Active, sign-in and API access work again, and a history row is written.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant in a state that does not allow the change (for example Reactivate on Active), when the call is made, then it is refused and the state stays unchanged.",
+     "frd": [
+      "FR-002.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a row menu, when the person looks for Offboard, then it is not offered on the list; the page says that offboarding is done on the tenant page.",
+     "frd": [
+      "FR-002.3"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given Hero MotoCorp, when the platform is read, then its programme name, branding, safety line, vehicle models and reward values are found only in tenant configuration and content, not in shared code or shared tables.",
+     "frd": [
+      "FR-001.4"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a Tenant Administrator, Content Owner or customer token, when API-PLT-01 to API-PLT-06 are called, then each is refused and a security-log entry is written.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a button hidden for a role, when Suspend is called directly on the API as that role, then it is refused.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a sort or filter name that is not on the list, when it is sent to API-PLT-01, then it is refused; and given a page size beyond the limit, it is limited.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-17, AC-SEC-PLT-22"
+    },
+    {
+     "t": "Given hostile strings in the search box, when they are sent, then they are treated as plain text; and given tenant names with markup, when shown in the table, then they do not run.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-14, AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a Suspend or Reactivate sent twice, when the second arrives, then it has no second effect and writes no second history row.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20, AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given a state change, when it happens, then an audit entry with who, what, when, reason and result is written.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given a suspension, when it is saved, then the sessions of the tenant are revoked through the shared session-end function and none is left active.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-47"
+    }
+   ]
+  },
+  "43": {
+   "ac": [
+    {
+     "t": "Given the page, when it opens, then it shows the step indicator Company, Programme, First administrator, Review, and the buttons Next and Cancel; Next checks the step before moving on.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given step 1, when the person fills it, then Company name, Short code (3 to 6 letters), Region (India, the only value now) and Default language (English and Hindi) are asked, with the hint that the short code is used in reports and links.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a short code of 3 to 6 letters not used by any tenant, when it is checked, then it is accepted; given any other value, then API-PLT-02 refuses it with the standard error naming the field.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given step 2, when the person fills it, then Programme name (the name customers see) is required, and the page says logo and colours are set later by the tenant.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given step 3, when the person fills it, then the first administrator's name and e-mail are asked, and the page says this person receives the invitation to set a password.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given step 4, when it opens, then it shows every value entered and says the tenant starts Active, with the buttons Create tenant and Back.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a valid request, when API-PLT-02 is called, then the tenant is created Active with its company name, short code, primary contact, region, default language and programme name, a default programme is created, the first tenant administrator is invited, and a history row is written.",
+     "frd": [
+      "FR-001.2",
+      "FR-001.1",
+      "FR-002.4"
+     ],
+     "state": "created",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant that was created, when the page shows the result, then it says what happens next (the invitation was sent), offers Open the tenant and Back to tenants, and the new tenant appears in the list.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "created",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a short code that already exists, when API-PLT-02 is called, then it is refused with the duplicate error, no tenant is created, and the page shows 'This short code is already used' with the name of the tenant that has it, and the step Company is marked.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "duplicate-short-code",
+     "part": "API"
+    },
+    {
+     "t": "Given the duplicate error, when the page shows it, then the short code field is marked in error and the person can change it and go on.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "duplicate-short-code",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a tenant created but the invitation e-mail could not be sent, when API-PLT-02 answers, then the tenant exists, the failure is stated in the answer, and the invitation can be sent again (API-ACC-03).",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "invitation-email-could-not-be-sent",
+     "part": "API"
+    },
+    {
+     "t": "Given that failure, when the page shows it, then it says the tenant was created, the invitation was not sent, and offers Send again.",
+     "frd": [
+      "FR-001.2"
+     ],
+     "state": "invitation-email-could-not-be-sent",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the new tenant, when its data is stored, then every tenant-owned record carries the tenant id and cannot be read from another tenant.",
+     "frd": [
+      "FR-001.1",
+      "FR-001.3"
+     ],
+     "state": "created",
+     "part": "API"
+    },
+    {
+     "t": "Given any request, when it is handled, then the tenant is taken from the token or the API key and never from a value in the request body, path or query.",
+     "frd": [
+      "FR-001.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the platform, when the levels are read, then they are platform owner, tenant, dealer and customer, and one installation serves many tenants.",
+     "frd": [
+      "FR-001.1"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Platform Administrator, when API-PLT-02 is called, then it is refused and logged.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a wrong type, length, format or range in any field, when it is sent, then it is refused naming the field and nothing is saved.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given text with markup in the company or programme name, when it is shown on any screen or e-mail, then it is shown as text and does not run.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-14, AC-SEC-PLT-15, AC-SEC-PLT-18"
+    },
+    {
+     "t": "Given Create sent twice (double click or retry), when the second arrives, then only one tenant and one invitation exist.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given a step that fails inside Create, when it fails, then the tenant, the programme and the invitation are all undone, or the e-mail is sent only after the data is committed.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25, AC-SEC-PLT-26"
+    },
+    {
+     "t": "Given the first administrator's name and e-mail, when stored and logged, then the e-mail is masked in logs and shown only to platform administrators and that tenant's administrators.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+    },
+    {
+     "t": "Given the invitation link, when it is created, then it is unguessable, single use and expires.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-12, AC-SEC-PLT-40"
+    },
+    {
+     "t": "Given tenant 1 data, when a user of tenant 2 asks for it by changing an id, then nothing is returned.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a tenant is created, when it is saved, then an audit entry is written with who, what, when and result.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    }
+   ]
+  },
+  "44": {
+   "ac": [
+    {
+     "t": "Given a tenant id, when a Platform Administrator calls API-PLT-03, then the answer gives company, short code, programme, region, language, primary contact, number of dealers and customers, the model set, this month's usage against the limit, and the history.",
+     "frd": [
+      "FR-001.2",
+      "FR-002.1",
+      "FR-002.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the tenant page, when it opens, then it shows the details list, the actions that fit the state, the summary Models and avatar with its link, the summary Limits and usage with its link, and the History table.",
+     "frd": [
+      "FR-002.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an Active tenant, when the page opens, then it shows the badge Active and the buttons Suspend and (on this page only) Offboard.",
+     "frd": [
+      "FR-002.1",
+      "FR-002.2"
+     ],
+     "state": "active",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Suspended tenant, when the page opens, then it shows the badge Suspended, the buttons Reactivate and Offboard, and no Suspend.",
+     "frd": [
+      "FR-002.1",
+      "FR-002.2"
+     ],
+     "state": "suspended",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an Offboarded tenant, when the page opens, then it shows the badge Offboarded, no action button, and the history, which is kept.",
+     "frd": [
+      "FR-002.1",
+      "FR-002.3",
+      "FR-002.4"
+     ],
+     "state": "offboarded",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the Suspend dialog, when it opens on this page, then it asks for a reason and has the buttons Cancel and Suspend, with Suspend off until a reason is typed.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "suspend-dialog",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an Active tenant and a reason, when API-PLT-04 is called, then the tenant becomes Suspended, nothing is deleted, sign-in and API access stop, and the history shows who, when and why.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "suspend-dialog",
+     "part": "API"
+    },
+    {
+     "t": "Given a Suspended tenant, when API-PLT-05 is called, then the tenant becomes Active and service is restored with the same data.",
+     "frd": [
+      "FR-002.2",
+      "FR-002.4"
+     ],
+     "state": "suspended",
+     "part": "API"
+    },
+    {
+     "t": "Given Offboard step 1, when the dialog opens, then it warns that customer data and keys are removed for good, asks for a reason, and has Cancel and Continue, with Continue off until a reason is typed.",
+     "frd": [
+      "FR-002.3"
+     ],
+     "state": "offboard-dialog",
+     "part": "Screen"
+    },
+    {
+     "t": "Given Offboard step 2, when the dialog opens, then it asks the person to type the tenant code again, and the button Offboard stays off until the typed text equals the tenant code.",
+     "frd": [
+      "FR-002.3"
+     ],
+     "state": "offboard-confirm",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a reason and the tenant code, when API-PLT-06 is called, then the tenant becomes Offboarded, its sessions and API keys end, the deletion of customer data and keys is scheduled, an offboarding record is kept, and a history row is written.",
+     "frd": [
+      "FR-002.3",
+      "FR-002.4"
+     ],
+     "state": "offboard-confirm",
+     "part": "API"
+    },
+    {
+     "t": "Given a missing reason, or a tenant code that does not match, when API-PLT-06 is called, then it is refused with the standard error and nothing changes.",
+     "frd": [
+      "FR-002.3"
+     ],
+     "state": "offboard-dialog",
+     "part": "API"
+    },
+    {
+     "t": "Given an Offboarded tenant, when any change is called (Suspend, Reactivate, Offboard), then it is refused; Offboarded has no next state.",
+     "frd": [
+      "FR-002.3"
+     ],
+     "state": "offboarded",
+     "part": "API"
+    },
+    {
+     "t": "Given the deletion date reached, when the offboarding-delete job runs, then customer data and keys of the tenant are removed, the offboarding record and history are kept for {blue}the agreed period (90 days assumed, Q-020){/blue}, and a second run changes nothing.",
+     "frd": [
+      "FR-002.3"
+     ],
+     "state": "offboarded",
+     "part": "API"
+    },
+    {
+     "t": "Given any change of state, when the History table is read, then each row shows the change, when, who and why, newest first, and rows cannot be edited or removed.",
+     "frd": [
+      "FR-002.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the History table, when the page shows it, then it shows When, Who, Change and Reason for every row.",
+     "frd": [
+      "FR-002.4"
+     ],
+     "state": "main",
+     "part": "Screen"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Platform Administrator, when any call of this page is made, then it is refused and logged.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a tenant that is not allowed the change, when a state change is requested, then it is refused and the state is unchanged.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given a double click or a retry on Suspend, Reactivate or Offboard, when the second call arrives, then it has no second effect.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given Offboard, when a step fails (data, keys, sessions), then every earlier write of the action is undone and the caller gets the standard error.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25"
+    },
+    {
+     "t": "Given a reason with markup or line breaks, when it is stored and shown in History or logs, then it is shown as text and line breaks are removed from log lines.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15, AC-SEC-PLT-18"
+    },
+    {
+     "t": "Given an offboarded tenant, when its customer data is deleted, then keys are deleted too, and no personal data of customers remains in backups beyond the stated period.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-07, AC-SEC-PLT-10"
+    },
+    {
+     "t": "Given a suspension or offboarding, when it is saved, then the tenant's sessions are revoked through the shared session-end function.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-47"
+    },
+    {
+     "t": "Given the history, when a past entry is changed or removed, then the change is detected.",
+     "part": "API",
+     "owasp": "A08",
+     "serves": "AC-SEC-PLT-50"
+    },
+    {
+     "t": "Given a suspend, reactivate or offboard, when it happens, then an audit entry with who, what, when, reason and result is written; and given a tenant id of another path, then no cross-tenant read happens.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55, AC-SEC-PLT-02"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given a suspended tenant, when staff or customers of that tenant reach sign-in or any API, then the answer is a clear 'programme paused' message and nothing is deleted.",
+   "frd": [
+    "FR-002.2"
+   ],
+   "part": "API"
+  },
+  {
+   "t": "Given a tenant is created, when the Hero MotoCorp tenant is set up, then it is created by the same API-PLT-02 (or the same service call) as any other tenant.",
+   "frd": [
+    "FR-001.2",
+    "FR-001.4"
+   ],
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given an error inside the tenant or permission check, when the request is handled, then it is refused, never allowed.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-24"
+  },
+  {
+   "t": "Given tenant filters, when a query runs without the tenant filter, then the database refuses to return rows of another tenant.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-02"
+  }
+ ],
+ "nfrs": [
+  [
+   "Region",
+   "India only for now",
+   "PLT-43 screen note; FR-001.2"
+  ],
+  [
+   "Short code",
+   "{blue}3 to 6 letters, unique{/blue}",
+   "PLT-43; FR-001.2"
+  ],
+  [
+   "Days before deletion after offboarding",
+   "{blue}90 days (assumed){/blue}",
+   "FR-002.3; HLD v3 section 18; Q-020"
+  ],
+  [
+   "Audit log kept online",
+   "1 year",
+   "HLD v3 section 18"
+  ],
+  [
+   "Tenant states",
+   "Active, Suspended, Offboarded",
+   "FR-002; HLD v3 tenant state table"
+  ]
+ ],
+ "value": "Deepmindz can add, pause and close manufacturers safely and without a developer. Each tenant stays apart from the others, and every change leaves a record, so nobody has to guess what happened.",
+ "dependencies": [
+  [
+   "EPIC-PLT-01",
+   "Role guards, tenant filter, audit, idempotency, session end",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-STF-01",
+   "Platform administrator sign-in; first administrator invitation and acceptance",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TNT-02",
+   "Models and avatar mapping, limits and usage (the two links on the tenant page)",
+   "INTERNAL-CONFIRMED"
+  ]
+ ],
+ "out_of_scope": [
+  "Models and avatar mapping and limits (other epic; only the links and summaries are here).",
+  "Impersonating a tenant administrator (not drawn, not in the contract).",
+  "Regions other than India.",
+  "Branding upload at creation (the tenant sets branding later).",
+  "Pagination, filters by region and by date created (not drawn).",
+  "Billing and contracts."
+ ],
+ "risks": [
+  [
+   "Offboarding removes customer data by mistake",
+   "Permanent loss for a live tenant",
+   "Two steps: reason, then the tenant code typed; only on the tenant page; platform administrator only"
+  ],
+  [
+   "Suspension leaves sessions open",
+   "The tenant keeps working",
+   "End sessions through the shared session-end function and test it"
+  ],
+  [
+   "Retention period for the offboarding record is not decided",
+   "Cannot set the deletion date",
+   "Use 90 days as assumed and confirm Q-020"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "Offboarding timing: FR-002.3 says offboarding removes customer data and keys after the confirmation; HLD v3 (job offboarding-delete, Q-020) deletes them 90 days after offboarding. The screens do not say when the data goes.",
+   "Mark the tenant Offboarded at once (access ends) and delete data after the agreed days; confirm 90 days and tell the platform administrator the deletion date on the page."
+  ],
+  [
+   "P-2",
+   "How long the offboarding record is kept is not decided (Q-020; PLT-44 note).",
+   "Keep the record and history for {blue}at least 1 year, like the audit log{/blue}; owner to decide."
+  ],
+  [
+   "P-3",
+   "Tenant states: the sample data shows 'trial' and 'draft (setup in progress)' next to Active, while FR-002 and HLD v3 have only Active, Suspended and Offboarded. PLT-42 draws a Trial chip and a Setup in progress chip.",
+   "Keep three states; show Trial and Setup in progress only if they are separate tenant tags added to the contract; otherwise remove the chips."
+  ],
+  [
+   "P-4",
+   "Primary contact: FR-001.2 and the Create Tenant field table list a primary contact who receives the invitation; PLT-43 has First administrator (name and e-mail) and no separate contact.",
+   "Treat the first administrator as the primary contact."
+  ],
+  [
+   "P-5",
+   "FR-001.2 lists region and default language, PLT-43 fixes region to India and offers 'English and Hindi'; the field table says the dropdown holds where data is kept.",
+   "Keep India as the only value; store the choice so that more regions can be added later."
+  ],
+  [
+   "P-6",
+   "If the invitation e-mail cannot be sent, PLT-43 draws the state, but the contract (API-PLT-02) does not say whether the tenant is kept or undone.",
+   "Keep the tenant, report the failure, and let the administrator resend through API-ACC-03."
+  ],
+  [
+   "P-7",
+   "Short code rules: 3 to 6 letters and unique are on the screen; case, digits and reserved words are not stated.",
+   "{blue}Letters only, stored upper case, compared without case; a reserved list such as ADMIN is refused{/blue}."
+  ],
+  [
+   "P-8",
+   "The HLD says the tenant administrator is told when a tenant is suspended, reactivated or offboarded; no screen or FRD line describes the message or its text.",
+   "Send a short e-mail to the tenant administrators on each change; add the text to the message list."
+  ],
+  [
+   "P-9",
+   "PLT-42 shows four summary tiles (Active, Suspended, Offboarded, customers across tenants) that are not in the pack's element list and whose source is not named in API-PLT-01.",
+   "Add the counts to the API-PLT-01 answer."
+  ],
+  [
+   "P-10",
+   "The suspend dialog says customers see 'programme paused'; no customer screen or message is defined for it in the customer epics.",
+   "Add a paused-programme page and its Hindi text to the customer sign-in epic."
+  ],
+  [
+   "P-11",
+   "FR-001.2, FR-002.1 to FR-002.4 are marked blue (suggested) and the release is 'later phase'; the contract is draft. The first tenant is set up by Deepmindz until then.",
+   "Build the API first as planned; the owner confirms the suggestions with the screens."
+  ],
+  [
+   "P-12",
+   "Reactivation of an Offboarded tenant is not allowed by the tenant state table; the screen shows no action. Whether a mistaken offboarding can be reversed before the deletion date is not stated.",
+   "Offboarded is final; if the owner wants an undo window, add it before the deletion date."
+  ]
+ ]
+}

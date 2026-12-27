@@ -1,0 +1,665 @@
+{
+ "summary": "This interface epic covers what the platform keeps for the conversation assistant: the approved answers (about 150 in phase 1), the vehicle information for six models, and the list of questions the assistant could not answer. It also covers the two admin pages that manage them: Assistant settings (TEN-31) and Unanswered and language-model answers (CNT-32). The conversation chat itself comes from a separate code base and is not built here. Admin screens are phase 2; the APIs that keep and serve this content are phase 1.",
+ "business_context": "The assistant may say only what the tenant's safety team has approved (FR-046). TEN-31 - Assistant settings holds the assistant name, the two labels, the approved answers table, the language-model switch with its monthly limit and the waiting messages. CNT-32 - Unanswered and language-model answers lists the questions riders asked that had no approved answer, and the answers the language model gave, so the content owner can write new approved answers or flag a doubtful one (FR-046.3, FR-026). FR-047 keeps vehicle data (picture, hotspots, explanation text per language) for six models that the customer module My Vehicle's Safety shows. The workflow ends with the chat receiving only approved, published answers of its own tenant, and the platform receiving back the unanswered-question records (HLD v3 section 12).",
+ "actors": [
+  [
+   "Content Owner",
+   "Writes and edits approved answers and vehicle models, reviews unanswered questions and language-model answers, adds drafts, flags doubtful answers."
+  ],
+  [
+   "Tenant Administrator",
+   "Sets the assistant name, picture and labels, the language-model switch, the monthly limit and the waiting messages."
+  ],
+  [
+   "Platform Administrator",
+   "Sets the limits that the tenant cannot go beyond (API-PLT-11); receives limit-change requests (API-SET-09)."
+  ],
+  [
+   "Conversation chat (separate code base)",
+   "Reads approved answers and settings through the platform; sends back the answer given, the answer video id, the fallback flag and the unanswered-question record. Its own behaviour is out of scope."
+  ]
+ ],
+ "flow": "The Tenant Administrator opens TEN-31 (API-SET-05, API-CNT-18) and sets the name, labels, switch, limit and waiting messages (API-SET-06, API-SET-08). The Content Owner adds or edits approved answers in English and Hindi (API-CNT-19, API-CNT-20); an answer reaches the chat only when its state is approved. Riders' questions that find no approved answer arrive from the chat as unanswered-question records. On CNT-32 the Content Owner reads them (API-CNT-22), turns one into a draft approved answer or marks it not relevant (API-CNT-23), or flags a language-model answer for safety review (API-CNT-24). A draft goes live only after review. Vehicle models with picture, hotspots and text per language are kept by the Content Owner for the customer module.",
+ "prereq": "EPIC-PLT-01 (role guards, tenant isolation, audit log); the staff sign-in epic (a signed-in Tenant Administrator or Content Owner); the tenant exists with its languages (English, Hindi); the file upload operations API-FIL-01 and API-FIL-02 for the assistant picture and vehicle pictures; the customer-side chat interface epic (EPIC-CUS-04, EPIC-CUS-05) that consumes this content.",
+ "trigger": "A Tenant Administrator or Content Owner opens Assistant settings or Unanswered and language-model answers; or the chat sends an unanswered-question record; or a tenant is loaded with sample content before the release (FR-046.4).",
+ "features_note": "In scope: FR-046 approved answer base (question, short answer, languages, state, topic, video per language, suggested-question mark), the unanswered list that guides new answers, per-tenant loading of content, and FR-047 vehicle models with picture, hotspots and text per language. In scope as the pages that show them: TEN-31 and CNT-32. Out of scope: how the chat finds the closest answer, how the language model is called, and the chat window itself (separate code base). The release note says the content screens arrive after 10 January; until then content is loaded into the database.",
+ "edge_cases": [
+  "An approved answer has English text but no Hindi text: the draft can be saved; it cannot be published (screen note on CNT-32), and Hindi riders do not get it.",
+  "Two labels are the same ('AI assistant' on both): the save is refused.",
+  "The language-model switch is off: the limit field and its usage bar are greyed out and the assistant answers from approved answers only.",
+  "The monthly limit is reached: the page shows the reset date and the assistant answers from approved answers only (T-D5).",
+  "A tenant has no approved answers yet: the table shows an empty message and an Add answer button.",
+  "The unanswered list is empty for the chosen dealer and period: the page says Nothing waiting.",
+  "A question is flagged twice (double click): only one flag is stored.",
+  "The assistant name or a label contains markup: it is shown as plain text on every customer screen.",
+  "An approved answer is edited after it was published: the new text needs review again before customers see it (to confirm, P-2)."
+ ],
+ "package": "backend libs/assistant-knowledge (approved answers, unanswered records, vehicle models); backend libs/settings (assistant settings); backend libs/files; frontend features/admin-assistant (TEN-31); frontend features/admin-content-review (CNT-32)",
+ "classes": [
+  {
+   "name": "ApprovedAnswerService",
+   "where": "backend libs/assistant-knowledge",
+   "purpose": "Keeps approved answers per tenant with question, text per language, topic and state; serves only approved ones to the chat adapter.",
+   "state": "New",
+   "security": "reuses tenant isolation and role guard of EPIC-PLT-01"
+  },
+  {
+   "name": "UnansweredQuestionService",
+   "where": "backend libs/assistant-knowledge",
+   "purpose": "Stores unanswered-question records and language-model answer records, counts how often each was asked, supports add as draft, not relevant and flag.",
+   "state": "New",
+   "security": "reuses audit log and masking of EPIC-PLT-01"
+  },
+  {
+   "name": "VehicleModelService",
+   "where": "backend libs/assistant-knowledge",
+   "purpose": "Keeps vehicle models with picture, hotspots and text per language per tenant.",
+   "state": "New",
+   "security": "reuses file checks of EPIC-PLT-01"
+  },
+  {
+   "name": "AssistantSettingsService",
+   "where": "backend libs/settings",
+   "purpose": "Keeps assistant name, picture, labels, language-model switch, monthly limit and waiting messages per tenant.",
+   "state": "New",
+   "security": "reuses role guard and audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "ConversationAdapter (platform side)",
+   "where": "backend libs/assistant-knowledge",
+   "purpose": "The only door the chat uses: gives it session language, settings and approved answers; accepts answer, video id, fallback flag and unanswered record.",
+   "state": "New",
+   "security": "reuses signed-call checks and tenant isolation of EPIC-PLT-01"
+  },
+  {
+   "name": "AssistantSettingsPage and ApprovedAnswersPanel",
+   "where": "frontend features/admin-assistant",
+   "purpose": "TEN-31 page and the Add and edit answer side panel (phase 2).",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "UnansweredReviewPage",
+   "where": "frontend features/admin-content-review",
+   "purpose": "CNT-32 page with two tabs, filters and side panel (phase 2).",
+   "state": "New",
+   "security": ""
+  }
+ ],
+ "integrations": [
+  [
+   "Conversation chat (separate code base)",
+   "INTERNAL-TBD-Future",
+   "Reads approved answers and settings; returns unanswered records. Interface only; chat behaviour is out of scope."
+  ],
+  [
+   "File storage (API-FIL-01, API-FIL-02)",
+   "INTERNAL-CONFIRMED",
+   "Assistant picture and vehicle pictures."
+  ],
+  [
+   "Language-model connector",
+   "EXTERNAL-CONFIRMED",
+   "Provider awaiting customer input (HLD v3). Called by the chat, not by this epic."
+  ],
+  [
+   "Audit log (EPIC-PLT-01)",
+   "INTERNAL-CONFIRMED",
+   "Every change to answers, settings and flags is recorded."
+  ]
+ ],
+ "screens": {
+  "31": {
+   "ac": [
+    {
+     "t": "Given a signed-in Tenant Administrator, when the page loads (API-SET-05 and API-CNT-18), then the assistant name, picture, the two labels, the language-model switch, the monthly limit, the usage this month and the approved answers of that tenant only are returned.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the Approved answers table, when it is read, then each row shows the ID, the customer question, the answer text, the languages that have text, a status (Draft, In review, Approved or Published, Retired) and Edit and Delete actions; the status words are to be fixed (P-3).",
+     "frd": [
+      "FR-046.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a new approved answer, when it is created (API-CNT-19), then it needs a customer question, an English answer, and at least one language; it is stored for the caller's tenant with the state Draft or In review as chosen, and the person and date are recorded.",
+     "frd": [
+      "FR-046.1"
+     ],
+     "state": "add-answer",
+     "part": "API"
+    },
+    {
+     "t": "Given an answer text shorter than {blue}10 characters{/blue}, when it is saved, then the API refuses it and names the field.",
+     "frd": [
+      "FR-046.1"
+     ],
+     "state": "add-answer",
+     "part": "API"
+    },
+    {
+     "t": "Given the Add approved answer panel, when it opens, then it shows Customer question, Answer (English), Answer (Hindi) with the note 'Needed before the answer can be Published', Status, Cancel and Save answer.",
+     "frd": [
+      "FR-046.1"
+     ],
+     "state": "add-answer",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an answer with no Hindi text, when a user asks to publish it (API-CNT-20), then the API refuses with a message that the Hindi answer is missing; saving it as a draft is allowed.",
+     "frd": [
+      "FR-046.1",
+      "FR-046.2"
+     ],
+     "state": "add-answer",
+     "part": "API"
+    },
+    {
+     "t": "Given an answer in the state Draft, In review or Retired, when the chat adapter asks for answers, then that answer is not returned; only answers in the state Approved or Published of the same tenant are returned.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given two tenants, when the Tenant Administrator of one lists answers (API-CNT-18), then no answer of the other tenant is in the list or can be opened by its ID.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an approved answer, when a topic is chosen from the tenant's topic list (API-CNT-19, API-CNT-20), then the topic is stored with the answer; a topic that is not in the tenant's list is refused; the tenant can add a topic at any time.",
+     "frd": [
+      "FR-046.6"
+     ],
+     "state": "add-answer",
+     "part": "API"
+    },
+    {
+     "t": "Given the answer base, when it holds hundreds of answers, then the list is paged and can be searched and sorted by the API without the page failing (target: 150 in phase 1, growing to 400).",
+     "frd": [
+      "FR-046.1",
+      "FR-046.6"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an answer, when a video exists for a language, then the list shows which languages have a video; an answer with no video in a language is shown as such so the Content Owner can see the gap (API-CNT-18 with API-CNT-25).",
+     "frd": [
+      "FR-046.5"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an answer, when it is marked as a suggested question of the avatar window (API-CNT-29), then the mark is stored; the limit of 8 and the order are kept by EPIC-CNT-04.",
+     "frd": [
+      "FR-046.5"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a user deletes an answer (API-CNT-21), when it was used before, then it is retired so that the history of answers given stays readable; it is no longer returned to the chat (to confirm, P-4).",
+     "frd": [
+      "FR-046.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the tenant has no approved answers, when the page loads, then the table shows the 'No approved answers yet' state with an Add answer button and the assistant answers from the language model only if the switch is on.",
+     "frd": [
+      "FR-046.1"
+     ],
+     "state": "no-approved-answers-yet",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the language-model switch is turned off (API-SET-06), when it is saved, then the switch state is stored, the monthly limit is kept but not applied, and the chat adapter reports the fallback as off; the page shows the limit field and usage bar greyed out.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "switch-off",
+     "part": "API"
+    },
+    {
+     "t": "Given the switch is on and the monthly usage equals the limit, when the page loads, then it shows 'Monthly limit reached' with the reset date and the chat adapter reports that the fallback is not available until the reset.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "limit-reached",
+     "part": "API"
+    },
+    {
+     "t": "Given the two labels (approved answers and language-model answers), when they are the same text, then the save is refused with the message that the two labels must be different.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the monthly usage limit field, when a value outside {blue}100 to 100,000{/blue} or not a whole number is saved, then the API refuses it; the limit may not go above the limit that the Platform Administrator set for the tenant (API-PLT-11).",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a Content Owner or Tenant Administrator of tenant A, when they call any approved-answer or assistant-settings operation with an ID of tenant B, then the record is not returned or changed.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a role that is not Tenant Administrator or Content Owner (or a Dealer Administrator), when it calls API-SET-06 or API-CNT-19, then the call is refused and logged, even if the button is hidden.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a question or answer text with markup or script, when it is saved and shown in the table or the customer chat, then it is shown as plain text.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a wrong type, length or range in any field (name over {blue}20 characters{/blue}, limit not a number), when it is sent, then the API refuses it with the standard error.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a picture that is the wrong type by content, too large or damaged, when it is uploaded for the assistant, then it is refused (API-FIL-01, API-FIL-02).",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-16"
+    },
+    {
+     "t": "Given an answer in a state, when a change that is not an allowed step is asked (for example Retired to Published without review), then it is refused and the state is unchanged.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given a save sent twice by a double click, when the second arrives, then it has no second effect.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given any change to an answer, a label, the switch, the limit or a waiting message, when it is saved, then the audit log records who, what, when and the old and new value; no secret is in the entry.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55, AC-SEC-PLT-56"
+    }
+   ]
+  },
+  "32": {
+   "ac": [
+    {
+     "t": "Given a Content Owner, when the page loads (API-CNT-22), then the Unanswered tab lists, for the tenant only, each question that had no approved answer with how many times it was asked, the last date and the dealer, and shows the count on the tab.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the page, when the Language-model answers tab is opened, then it lists the question, the answer given, the date, the dealer and a status (To review or Flagged) of language-model answers of the tenant; customers saw these answers with the label 'Agent response'.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a record sent by the chat for a question with no approved answer, when the same question (after matching) arrives again, then the count of times asked goes up by one and the last date is updated; no second row is made.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the dealer and period filters, when a dealer or period is chosen, then only records of that dealer and period are returned (API-CNT-22); the default is all dealers and the last 30 days.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the filters return no record, when the page loads, then the tab shows 'Nothing waiting' with the text 'Change the dealer or the period' and the count is 0.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "filter-returns-nothing",
+     "part": "Screen"
+    },
+    {
+     "t": "Given there is no unanswered question and no model answer at all, when the page loads, then both tabs show 'Nothing waiting' and a count of 0.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "nothing-waiting",
+     "part": "Screen"
+    },
+    {
+     "t": "Given Add as approved answer, when the Content Owner saves English text of {blue}at least 10 characters{/blue} (API-CNT-23), then a draft approved answer is created, linked to the question, and it is not returned to the chat until it is reviewed and published.",
+     "frd": [
+      "FR-046.1",
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the side panel for a question with no Hindi text, when it opens, then it shows the warning 'Hindi answer missing' with the text that the draft can be saved but cannot go live without the Hindi answer.",
+     "frd": [
+      "FR-046.1",
+      "FR-046.2"
+     ],
+     "state": "hindi-answer-missing",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a draft with no Hindi text, when a user tries to publish it, then the API refuses it; Hindi riders do not receive the answer.",
+     "frd": [
+      "FR-046.2"
+     ],
+     "state": "hindi-answer-missing",
+     "part": "API"
+    },
+    {
+     "t": "Given Not relevant, when it is chosen for a question (API-CNT-23), then the record leaves the Unanswered list and stays stored with who and when.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given Flag for safety review on a language-model answer (API-CNT-24), when it is saved, then the answer is marked Flagged (shown in red), stays in the list and a Remove flag action is shown; no e-mail is sent in the first release (C-D7, to confirm, P-6).",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a language-model answer, when Add as approved answer is used, then the same draft is created as for an unanswered question.",
+     "frd": [
+      "FR-046.3"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a user from another tenant, when they list or act on unanswered items (API-CNT-22 to API-CNT-24), then they get nothing from this tenant.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a role that is not Content Owner, Tenant Administrator or Platform Administrator, when it calls API-CNT-23 or API-CNT-24, then the call is refused and logged.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a rider question that contains a phone number or name, when it is stored and shown in the list or the log, then the personal value is masked and no customer name is shown.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10"
+    },
+    {
+     "t": "Given question text with markup or script, when it is listed on the page, then it is shown as plain text.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a sort or filter name that is not on the allowed list, when it is sent, then it is refused.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-17"
+    },
+    {
+     "t": "Given an item already resolved or flagged, when the same action is sent again, then it has no second effect and the status does not change.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20, AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given add as answer, not relevant, flag or remove flag, when it is done, then the audit log records who, what and when.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given FR-046.4, when a tenant is set up, then all approved answers and vehicle data are per tenant, come from the customer or its agency through the loading template (API-CNT-33 for the question bank; the answer template is to be agreed, P-7) and the platform provider loads only sample content for the MVP.",
+   "frd": [
+    "FR-046.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a vehicle model is created (contract operation to be added, P-5), when it is saved, then it holds the model name, a main picture, hotspots (position and text) and explanation text in each language of the tenant, and the state Draft or Published.",
+   "frd": [
+    "FR-047.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a tenant in phase 1, when the vehicle models are loaded, then six models supplied by the tenant are kept; further models can be added later.",
+   "frd": [
+    "FR-047.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a model in the state Draft, when the customer module asks for models, then only Published models of the tenant are returned.",
+   "frd": [
+    "FR-047.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a customer, when the module matches their model, then the {blue}match uses the tenant's Customer ID file (FR-053, later) or the model the customer chooses{/blue}; until the file exists only the customer's choice is used.",
+   "frd": [
+    "FR-047.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the chat adapter asks for the signed-in session's content, when it is called, then it gets the session language, the assistant name and labels, the switch and limit state, and only approved answers of the session's tenant; and it can send back the answer text, the answer video id, the fallback flag and the unanswered-question record.",
+   "frd": [
+    "FR-046.2",
+    "FR-046.3"
+   ],
+   "state": "main",
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given a call from the chat to the platform adapter, when it has no valid signature or session of a tenant, then it is refused; an old or repeated call is refused.",
+   "part": "API",
+   "owasp": "A08",
+   "serves": "AC-SEC-PLT-54"
+  },
+  {
+   "t": "Given a picture file for a vehicle model, when it is uploaded, then type is checked by content, size is limited and an unsafe file is refused.",
+   "part": "API",
+   "owasp": "A03",
+   "serves": "AC-SEC-PLT-16"
+  }
+ ],
+ "nfrs": [
+  [
+   "Answer base size",
+   "About 150 answers in phase 1, growing to 400 (HLD v3); the list stays responsive for hundreds of answers",
+   "FR-046.6, HLD v3 section 12"
+  ],
+  [
+   "Languages",
+   "English and Hindi for every answer",
+   "FR-046.1"
+  ],
+  [
+   "Release",
+   "Content screens after 10 January; content loaded into the database until then",
+   "FRD FR-046 and FR-047 notes"
+  ],
+  [
+   "Admin response time",
+   "Requires Customer Input",
+   "-"
+  ]
+ ],
+ "value": "The assistant says only what the safety team has approved, and the list of unanswered questions shows what to write next, so the answer base grows from real rider questions. Vehicle data lets customers see their own bike with its safety points.",
+ "dependencies": [
+  [
+   "EPIC-PLT-01",
+   "Role guard, tenant isolation, audit, file checks, masking",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CNT-04",
+   "Answer videos and the suggested-question list",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-04, EPIC-CUS-05",
+   "Customer chat interface that reads this content",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Staff sign-in and roles epic",
+   "Signed-in Tenant Administrator and Content Owner",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Settings epics (branding and programme)",
+   "Shared settings storage and limits",
+   "INTERNAL-CONFIRMED"
+  ]
+ ],
+ "out_of_scope": [
+  "The conversation chat, its answer matching, the language-model call and the guardrail wording (separate code base).",
+  "The prompt-injection control for the language model (open for the chat team).",
+  "Picture upload and crop screen and import of answers from a file (not drawn).",
+  "Video review and approval screen (EPIC-CNT-04).",
+  "Sorting by times asked and reviewer name on a draft (not drawn)."
+ ],
+ "risks": [
+  [
+   "Who approves answers from the unanswered list is not agreed",
+   "Drafts may wait with no owner",
+   "Name the approver before release (P-2)"
+  ],
+  [
+   "An answer is published without Hindi",
+   "Hindi riders get no answer or text only",
+   "Block publishing without Hindi (P-8)"
+  ],
+  [
+   "Rider questions contain personal data",
+   "Personal data kept in the list",
+   "Mask on storage and show no customer name"
+  ],
+  [
+   "Contract lacks vehicle model operations",
+   "FR-047 cannot be tested through the contract",
+   "Add the operations before build (P-5)"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "Number of approved answers: FRD FR-046.1 says about 150 in phase 1; TEN-31 shows 'about 50 expected' (T-D6); HLD v3 says 150 growing to 400.",
+   "{blue}Use 150 as the target; the page reads the expected number from a tenant setting.{/blue}"
+  ],
+  [
+   "P-2",
+   "Who approves answers from CNT-32 is not agreed: the screen says the content owner approves (C-D6); FR-046 plain words say the safety team signs each answer off; FR-048 says named people.",
+   "{blue}Content Owner publishes; the safety team signs off through a named reviewer; a person cannot approve their own draft.{/blue}"
+  ],
+  [
+   "P-3",
+   "Answer states: FRD says Draft, in review, approved, retired; TEN-31 shows Draft, In review, Published (no Approved or Retired).",
+   "{blue}Use Draft, In review, Approved, Retired in the API and show Approved as Published to customers.{/blue}"
+  ],
+  [
+   "P-4",
+   "TEN-31 offers Delete; FRD has a retired state; API-CNT-21 'removes from use'. A hard delete would break the answer log.",
+   "{blue}Delete means retire; history kept.{/blue}"
+  ],
+  [
+   "P-5",
+   "FR-047 vehicle models have no admin operation in the contract and no screen in this epic (field reference only).",
+   "Add operations list, create, update, publish for models and hotspots; draw the screen in phase 2."
+  ],
+  [
+   "P-6",
+   "Flag for safety team: who the safety team is and how it is told is not defined; the contract says no e-mail is sent (C-D7, to confirm).",
+   "{blue}First release: flag stays in the list and shows on the dashboard; name a mailbox later.{/blue}"
+  ],
+  [
+   "P-7",
+   "FR-046.4 asks for a loading template; the contract has a template and check for the question bank only (API-CNT-30 to API-CNT-33), none for answers; import of answers is 'not drawn'.",
+   "Extend the import operations to answers and vehicle models."
+  ],
+  [
+   "P-8",
+   "TEN-31 shows A-02 as Published with 'Hindi answer missing', but CNT-32 says a draft cannot go live without Hindi.",
+   "{blue}Block publishing without Hindi; fix the sample row.{/blue}"
+  ],
+  [
+   "P-9",
+   "The monthly limit is edited on TEN-31 (Save limit) while the contract has a Platform Administrator operation (API-PLT-11) and a limit-change request (API-SET-09); the FRD limit range 100 to 100,000 and pilot 1,000 (T-D12) are not in the FRD.",
+   "{blue}Tenant Administrator may lower or raise within the ceiling set by the Platform Administrator; above it needs API-SET-09.{/blue}"
+  ],
+  [
+   "P-10",
+   "FR-046.5 says the Content Owner shall see answers with no video in a language, but TEN-31 shows only 'Hindi answer missing' (text), not missing video. Topic (FR-046.6) is not a field in the Add answer panel.",
+   "Add a 'No video' marker and a Topic field."
+  ],
+  [
+   "P-11",
+   "Waiting messages (FR-056) are edited on TEN-31 with API-SET-07/08 (messages) while the rest uses API-SET-05/06; the page shows one text per row though messages are per language.",
+   "{blue}Keep API-SET-07/08 and add a Hindi text per row.{/blue}"
+  ],
+  [
+   "P-12",
+   "The page has no real picture upload: 'Picture upload and crop' is not drawn.",
+   "Phase 2 detail; API accepts a square picture of {blue}at least 256 pixels{/blue}."
+  ]
+ ]
+}

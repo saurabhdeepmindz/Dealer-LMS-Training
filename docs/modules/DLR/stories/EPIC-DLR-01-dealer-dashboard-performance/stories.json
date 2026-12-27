@@ -1,0 +1,1992 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-DLR-01-dealer-dashboard-performance-v0.1",
+  "title": "User Stories — EPIC-DLR-01 Dealer dashboard, redemption tracking and performance",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) — Dealer console, later phase, back end only — Draft v0.1 — 28 Dec 2026 — HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-DLR-01",
+  "module": "DLR Dealer console (later phase)",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation has been done for this project; no screens, so the count is the 6 capabilities of this epic",
+  "screens": 6,
+  "fe_hours_per_screen": 0,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no estimate yet)",
+    "0",
+    "14",
+    "84 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate. The epic has no screens, so the number in the 'screens' place is the number of capabilities chosen here: 6 (dashboard and funnel, coupon tracking, coupon export, unanswered questions, monthly score with its formula, dealer scope and audit). The epic holds 11 stories with dealer isolation on every query and a monthly job, so an allowance of 6 x 14 h will probably be too small once an estimate exists. Only the points mean anything now."
+ },
+ "contract_note": "Later-phase epic: no screen is drawn, so every story is Backend or Integration and no picture is shown. The contract files in docs/openapi have no dealer-scoped operations (the tenant-wide reports API-RES-01 to API-RES-08 and the content review API-CNT-22 to API-CNT-24 are for the Tenant Administrator and Content Owner and belong to other epics). Every contract below is TBD-Future: the method and path are the assumed interface (admin base /api/admin/v1, group dealer-console), the contract id is a TBD reference and not an operation id, and the contract file is to be extended in the next contract round (open point P-1). Every POST, PUT and DELETE carries an Idempotency-Key header. Tenant, dealer and staff member always come from the signed session, never from the request. Error codes other than VALIDATION_FAILED are suggested names. The conversation chat is a separate code base and is not developed here; only the platform's list, mark and pass-on of unanswered questions are.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "TBD-DLR01-01",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/dashboard",
+   "purpose": "Read the own dealer's sign-ins, modules started and completed, funnel and recent activity (Dealer Administrator)",
+   "owner": "US-DLR01-001",
+   "request": [
+    [
+     "period (query)",
+     "this_month | last_month | custom",
+     "no",
+     "{blue}Default this_month; the answer states the period used"
+    ],
+    [
+     "from, to (query)",
+     "dates (YYYY-MM-DD)",
+     "no",
+     "Only with period=custom; start not after end; {blue}at most 366 days; both days included"
+    ]
+   ],
+   "response": "200 `{data:{period:{from,to}, signIns, modulesStarted, modulesCompleted, funnel:{signedIn, awareness, education, assessment}, recentActivity:[{customerName, at}]}}`; the dealer is the session's, no dealer id is accepted",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-02",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/coupons",
+   "purpose": "List the own dealer's coupons by state with totals and values (Dealer Administrator)",
+   "owner": "US-DLR01-002",
+   "request": [
+    [
+     "state (query)",
+     "valid | redeemed | expired",
+     "no",
+     "From an allowed list"
+    ],
+    [
+     "period (query)",
+     "this_month | last_month | custom",
+     "no",
+     "{blue}Default this_month; the answer states the period used"
+    ],
+    [
+     "from, to (query)",
+     "dates (YYYY-MM-DD)",
+     "no",
+     "Only with period=custom; start not after end; {blue}at most 366 days; both days included"
+    ],
+    [
+     "sort (query)",
+     "issuedAt | expiresAt | redeemedAt",
+     "no",
+     "A name not on the list is refused"
+    ],
+    [
+     "page, pageSize (query)",
+     "integers",
+     "no",
+     "Page size has a limit"
+    ]
+   ],
+   "response": "200 `{data:{rows:[{couponName, customerName, value, state, redeemedAt, redeemedByStaff}], totals:{issued:{count,value}, valid:{...}, redeemed:{...}, expired:{...}}}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}'Issued' is the total of the other three states, not a state of its own (epic criteria X-11 and X-12 name four states; see the observation in story 2)."
+  },
+  {
+   "id": "TBD-DLR01-03",
+   "method": "POST",
+   "path": "/api/admin/v1/dealer-console/coupons/exports",
+   "purpose": "Start an export of the coupon list (Dealer Administrator)",
+   "owner": "US-DLR01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "state, period, from, to",
+     "as in the list",
+     "no",
+     "The same filter as the list"
+    ]
+   ],
+   "response": "202 `{data:{exportId, status:'RUNNING'}}`; a background job builds the file",
+   "errors": [
+    [
+     "409 EXPORT_TOO_LARGE",
+     "{blue}More than 50,000 rows"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}CSV, Dealer Administrator only (open point P-8)."
+  },
+  {
+   "id": "TBD-DLR01-04",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/coupons/exports/{exportId}",
+   "purpose": "Read the export status and get the file address (Dealer Administrator)",
+   "owner": "US-DLR01-003",
+   "request": [
+    [
+     "exportId (path)",
+     "string",
+     "yes",
+     "Of the caller's own dealer"
+    ]
+   ],
+   "response": "200 `{data:{status:'RUNNING'|'READY'|'EXPIRED', fileAddress?}}`; the address works only for the requester and for a short time",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Another dealer's export, not ready or expired: no address is given"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-05",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/unanswered-questions",
+   "purpose": "List the own dealer's unanswered questions (Dealer Administrator, Dealer Staff)",
+   "owner": "US-DLR01-004",
+   "request": [
+    [
+     "period (query)",
+     "this_month | last_month | custom",
+     "no",
+     "{blue}Default this_month; the answer states the period used"
+    ],
+    [
+     "from, to (query)",
+     "dates (YYYY-MM-DD)",
+     "no",
+     "Only with period=custom; start not after end; {blue}at most 366 days; both days included"
+    ],
+    [
+     "handled (query)",
+     "true | false",
+     "no",
+     ""
+    ],
+    [
+     "sort (query)",
+     "lastAsked | timesAsked",
+     "no",
+     "From an allowed list"
+    ],
+    [
+     "page, pageSize (query)",
+     "integers",
+     "no",
+     "Page size has a limit"
+    ]
+   ],
+   "response": "200 `{data:[{questionId, text, timesAsked, lastAskedOn, handled, passedOn, outcome?}]}`; no name, phone number or other personal detail; text is plain",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-06",
+   "method": "PUT",
+   "path": "/api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled",
+   "purpose": "Mark a question handled (Dealer Staff, Dealer Administrator)",
+   "owner": "US-DLR01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "questionId (path)",
+     "string",
+     "yes",
+     "Of the own dealer"
+    ]
+   ],
+   "response": "200 `{data:{questionId, handled:true, by, at}}`; marking again changes nothing and gives no error",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-07",
+   "method": "DELETE",
+   "path": "/api/admin/v1/dealer-console/unanswered-questions/{questionId}/handled",
+   "purpose": "Clear the handled mark",
+   "owner": "US-DLR01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "questionId (path)",
+     "string",
+     "yes",
+     "Of the own dealer"
+    ]
+   ],
+   "response": "200 `{data:{questionId, handled:false}}`; the change is recorded",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-08",
+   "method": "POST",
+   "path": "/api/admin/v1/dealer-console/unanswered-questions/{questionId}/pass-on",
+   "purpose": "Pass a question to the content owner (Dealer Staff, Dealer Administrator)",
+   "owner": "US-DLR01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "questionId (path)",
+     "string",
+     "yes",
+     "Of the own dealer"
+    ]
+   ],
+   "response": "200 `{data:{questionId, passedOn:true}}`; one item reaches the content owner, with no staff name and no customer data; a second pass of the same question in the same period adds none",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}A pass-on is a mark with a dealer reference on the tenant's unanswered item (open point P-7); API-CNT-22 only lists, so it cannot receive an item."
+  },
+  {
+   "id": "TBD-DLR01-09",
+   "method": "JOB",
+   "path": "internal: DealerScoreJob (monthly, no public route)",
+   "purpose": "Compute each active dealer's safety score for a closed month (internal job)",
+   "owner": "US-DLR01-006",
+   "request": [
+    [
+     "month",
+     "YYYY-MM",
+     "yes",
+     "A closed month; set by the schedule, not typed"
+    ]
+   ],
+   "response": "Internal result: one stored score 0 to 100 (or 'no data') per active dealer and month, with its measures",
+   "errors": [
+    [
+     "FORMULA_NOT_SET",
+     "The tenant has no formula: no score is computed"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-10",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/score-formula",
+   "purpose": "Read the tenant's score formula (Tenant Administrator)",
+   "owner": "US-DLR01-007",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "no",
+     "The tenant comes from the session"
+    ]
+   ],
+   "response": "200 `{data:{measures:[{key, weight}], set}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-11",
+   "method": "PUT",
+   "path": "/api/admin/v1/dealer-console/score-formula",
+   "purpose": "Save the tenant's score formula (Tenant Administrator)",
+   "owner": "US-DLR01-007",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "measures",
+     "[{key: used | finished | assessed, weight: integer}]",
+     "yes",
+     "{blue}Keys from the list of three; weights add up to 100"
+    ]
+   ],
+   "response": "200 `{data:{measures}}`",
+   "errors": [
+    [
+     "422 WEIGHTS_INVALID",
+     "{blue}Weights do not add up to 100, or a measure is not on the list"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  },
+  {
+   "id": "TBD-DLR01-12",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/scores",
+   "purpose": "Read every dealer's score of a month (Tenant Administrator)",
+   "owner": "US-DLR01-007",
+   "request": [
+    [
+     "month (query)",
+     "YYYY-MM",
+     "yes",
+     ""
+    ],
+    [
+     "page, pageSize (query)",
+     "integers",
+     "no",
+     "Page size has a limit"
+    ]
+   ],
+   "response": "200 `{data:[{dealerId, dealerName, score|null, status}], tenantAverage}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. {blue}Recognition (for example a list of top dealers) is not built until the tenant decides (Q-017, P-4)."
+  },
+  {
+   "id": "TBD-DLR01-13",
+   "method": "GET",
+   "path": "/api/admin/v1/dealer-console/performance",
+   "purpose": "Read the own dealer's score, measures, trend and the tenant average (Dealer Administrator)",
+   "owner": "US-DLR01-008",
+   "request": [
+    [
+     "month (query)",
+     "YYYY-MM",
+     "no",
+     "{blue}Default the last closed month"
+    ]
+   ],
+   "response": "200 `{data:{month, status:'AVAILABLE'|'IN_PROGRESS'|'NOT_AVAILABLE'|'NOT_SET', score?, measures?, trend:[{month, score}], tenantAverage?}}`; no other dealer's name or score",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "Signed in but not allowed (role, dealer scope, tenant or suspended tenant); a security-log entry is written"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; try later"
+    ]
+   ],
+   "internal": true,
+   "notes": "[TBD-Future] The contract file has no such operation yet (open point P-1 of the epic); this is the assumed interface. "
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-DLR01-001",
+   "name": "Dealer Administrator reads the dealer dashboard and funnel",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-038.1",
+    "FR-038.2",
+    "FR-038.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Dealer Administrator, I want to see how many customers of my dealership signed in, started and finished modules and how far they got, for a period I choose, so that I can see whether the programme is used at my counter.",
+   "actor": "Dealer Administrator",
+   "trigger": "The Dealer Administrator opens the dealer console (a later screen; none drawn yet) and asks for the dashboard.",
+   "flow": [
+    "The API reads the tenant and the dealer from the session and takes the period (default {blue}this month).",
+    "It counts sign-ins, modules started, modules completed and the funnel Signed in, Awareness, Education, Assessment for customers whose dealer of entry is this dealer.",
+    "It lists recent activity with the customer's name only.",
+    "It returns the figures and the period used."
+   ],
+   "alt": [
+    "A dealer with no customers in the period: every count is zero and the funnel is empty, a normal answer.",
+    "A custom period whose start is after its end, longer than {blue}366 days, or not a date: refused with the field named, nothing counted.",
+    "A dealer id of another dealer or tenant in the request: refused or not found, ignored if only different from the session's.",
+    "A customer who entered through two dealers is counted for the dealer of first entry only."
+   ],
+   "states": "Dashboard request: received → answered | refused.",
+   "entities": [
+    "customer — read — dealer of entry, name",
+    "progress and assessment records — read — counts only (EPIC-CUS-03, EPIC-CUS-06)",
+    "sign-in events — read"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Each funnel step is a count of customers who reached it and no step is larger than the one before (sample: 120 signed in, 70 finished Awareness, 40 finished Education, 25 passed the assessment).",
+    "The start day and the end day are both included.",
+    "{blue}A customer is counted for the dealer of first entry; a later entry through another dealer does not move the customer (open point P-2).",
+    "{blue}Recent activity shows the name only, whatever the size of the dealer; the tenant may later hide names (open point P-3).",
+    "The counting rules are those of the tenant reports, so the dealers' figures add up to the tenant totals (EPIC-TEN-03)."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Progress and assessment data (EPIC-CUS-03, EPIC-CUS-06) and the dealer link of each customer (EPIC-TEN-02, from the QR entry) [INTERNAL-CONFIRMED] — read only",
+    "Tenant-wide results (EPIC-TEN-03) [INTERNAL-CONFIRMED] — the counting rules are shared",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-01] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-001-01",
+     "AC-DLR01-X-01",
+     "Given a Dealer Administrator, when they request the dashboard for a period, then the platform returns the number of sign-ins, modules started, modules completed and the funnel counts Signed in, Awareness, Education, Assessment, counting only customers of their own dealer."
+    ],
+    [
+     "AC-US-DLR01-001-02",
+     "AC-DLR01-X-02",
+     "Given sample figures of a dealer (120 signed in, 70 finished Awareness, 40 finished Education, 25 passed the assessment), when the funnel is read, then each step is a count of customers who reached it and no step is larger than the one before."
+    ],
+    [
+     "AC-US-DLR01-001-03",
+     "AC-DLR01-X-03",
+     "Given the dashboard, when recent activity is requested, then it lists the latest customers with name only, and no phone number, e-mail, vehicle or other personal detail."
+    ],
+    [
+     "AC-US-DLR01-001-04",
+     "AC-DLR01-X-04",
+     "Given a dealer with no customers in the period, when the dashboard is requested, then every count is zero and the funnel is empty with a normal answer."
+    ],
+    [
+     "AC-US-DLR01-001-05",
+     "AC-DLR01-X-05",
+     "Given a period of this month, last month or a custom start and end date, when it is sent, then only events inside the period are counted; the start day and the end day are included."
+    ],
+    [
+     "{blue}AC-US-DLR01-001-06",
+     "AC-DLR01-X-06",
+     "{blue}Given a custom period whose start is after its end, or longer than 366 days, or a date that is not a date, when it is sent, then it is refused with the field named and nothing is counted."
+    ],
+    [
+     "{blue}AC-US-DLR01-001-07",
+     "AC-DLR01-X-07",
+     "{blue}Given no period is sent, when the dashboard is requested, then this month is used and the answer states the period it used."
+    ],
+    [
+     "AC-US-DLR01-001-08",
+     "AC-DLR01-X-10",
+     "Given the sum of all dealers' figures of a tenant, when the dealer dashboards of two dealers are read, then each customer is counted for one dealer only (the dealer of entry)."
+    ],
+    [
+     "AC-US-DLR01-001-09",
+     "AC-SEC-DLR01-X-06",
+     "Given a recent-activity list, when it is returned, then it carries no phone number, e-mail, vehicle or other personal data beyond the customer name; the same holds in logs."
+    ],
+    [
+     "AC-US-DLR01-001-10",
+     "AC-SEC-DLR01-X-08",
+     "Given a period that is wrong in type, length or range or not on the allowed list, when it is sent, then it is refused with the field named."
+    ]
+   ],
+   "cls": "DealerDashboardQuery (backend libs/reports)",
+   "vals": [
+    [
+     "period",
+     "this_month, last_month or custom",
+     "else 422"
+    ],
+    [
+     "from, to",
+     "dates, start not after end, at most 366 days",
+     "else 422 with the field"
+    ],
+    [
+     "dealer",
+     "from the session only",
+     "ignore or refuse a sent id"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role is not Dealer Administrator",
+     "Refuse, security-log entry"
+    ],
+    [
+     "ValidationException",
+     "Period wrong",
+     "422 with the field named"
+    ]
+   ],
+   "algo": [
+    "Read tenant and dealer from the session; validate the period.",
+    "Count sign-ins, started and completed modules and each funnel step for customers of this dealer inside the period (both days included).",
+    "Read the latest customers (name only).",
+    "Write the audit entry and return the figures with the period used."
+   ],
+   "owns": [
+    "TBD-DLR01-01"
+   ],
+   "tbd": [
+    "TBD-DLR01-01"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-06": [
+     "A02"
+    ],
+    "AC-SEC-DLR01-X-08": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-002",
+   "name": "Dealer Administrator tracks the dealer's coupons",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-039.1",
+    "FR-039.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Dealer Administrator, I want to list my dealer's coupons by state with totals and values, and for each redeemed coupon the date and the staff member, so that I can follow what customers hold and what was used at my counter.",
+   "actor": "Dealer Administrator",
+   "trigger": "The Dealer Administrator asks for the coupon list with an optional state, period and sort.",
+   "flow": [
+    "The API reads the dealer from the session and reads coupons from the rewards records (EPIC-RWD-01).",
+    "It returns the coupons held by the dealer's customers and the redemptions made at the dealer.",
+    "Each row shows coupon name, customer, value and state; a redeemed row shows the redemption date and the staff member.",
+    "The answer carries the totals count and value per state."
+   ],
+   "alt": [
+    "A coupon past its expiry date that was not redeemed is Expired, never Valid.",
+    "A filter or sort name not on the allowed list: refused.",
+    "A valid or expired coupon: the redemption date and the staff member are empty.",
+    "A tenant coupon redeemed at another dealer: {blue}shown as 'Redeemed elsewhere' without that dealer's name (open point P-5, with Q-002)."
+   ],
+   "states": "Coupon states shown: Valid, Redeemed, Expired; 'Issued' is the total of all three.",
+   "entities": [
+    "coupon, redemption — read — from EPIC-RWD-01",
+    "staff member — read — name only"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}'Issued' is not a state: the epic lists four states (Issued, Redeemed, Valid, Expired) but its sample adds 14 + 20 + 4 = 38 issued; the story shows Issued as the total of the other three.",
+    "Each row is in exactly one state and the totals add up to the rows listed.",
+    "Dealer D1 sees coupons held by its own customers and redemptions made at D1, not those of other dealers.",
+    "Where the coupon data comes from is the rewards epic; this story reads it and writes nothing."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Coupons and redemptions (EPIC-RWD-01) [INTERNAL-TBD-Future TBD-DLR01-02] — read only; the source is a later-phase epic whose own operations are also TBD-Future (its stories US-RWD01-004, -006, -007)",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-02] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-DLR01-002-01",
+     "AC-DLR01-X-11",
+     "{blue}Given a Dealer Administrator, when they list the dealer's coupons, then each row shows coupon name, customer, value and state Issued, Redeemed, Valid or Expired, and the answer carries the totals count and value per state."
+    ],
+    [
+     "AC-US-DLR01-002-02",
+     "AC-DLR01-X-12",
+     "Given 38 coupons issued, 14 redeemed, 20 waiting and 4 expired (sample), when the totals are read, then they add up to the number of rows listed and each row is in exactly one state."
+    ],
+    [
+     "AC-US-DLR01-002-03",
+     "AC-DLR01-X-13",
+     "Given a coupon past its expiry date that was not redeemed, when the list is read, then its state is Expired and it is not counted as Valid."
+    ],
+    [
+     "{blue}AC-US-DLR01-002-04",
+     "AC-DLR01-X-14",
+     "{blue}Given the tenant owns some coupons and dealer D1 owns others, when D1 lists coupons, then it sees the coupons held by its own customers and redemptions made at D1, and not coupons or redemptions of other dealers."
+    ],
+    [
+     "AC-US-DLR01-002-05",
+     "AC-DLR01-X-15",
+     "Given a filter by state or period, when it is sent, then only matching rows and totals are returned; a filter or sort name not on the allowed list is refused."
+    ],
+    [
+     "AC-US-DLR01-002-06",
+     "AC-DLR01-X-16",
+     "Given a Redeemed coupon, when its row is read, then it shows the redemption date and the name of the staff member who made it."
+    ],
+    [
+     "AC-US-DLR01-002-07",
+     "AC-DLR01-X-17",
+     "Given a Valid or Expired coupon, when its row is read, then the redemption date and staff member are empty."
+    ],
+    [
+     "AC-US-DLR01-002-08",
+     "AC-SEC-DLR01-X-01",
+     "Given a caller without a Dealer Administrator or Dealer Staff role, when they call a dealer-console route, then it is refused and a security-log entry is written; Dealer Staff cannot read the coupon list, score or formula."
+    ],
+    [
+     "AC-US-DLR01-002-09",
+     "AC-SEC-DLR01-X-03",
+     "Given a Dealer Administrator, when they ask for a list or total, then the dealer filter is applied in the data layer on every query, including counts and totals; a direct call without the filter returns nothing."
+    ],
+    [
+     "AC-US-DLR01-002-10",
+     "AC-SEC-DLR01-X-09",
+     "Given a request for more rows than the page limit, when it is sent, then it is refused or limited with a clear message."
+    ]
+   ],
+   "cls": "DealerCouponReport (backend libs/reports)",
+   "vals": [
+    [
+     "state, period, sort",
+     "from the allowed list",
+     "else 422"
+    ],
+    [
+     "page size",
+     "up to the limit",
+     "else limited"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role or dealer scope not allowed",
+     "Refuse, security-log entry"
+    ],
+    [
+     "ValidationException",
+     "A filter or sort is wrong",
+     "422 with the field named"
+    ]
+   ],
+   "algo": [
+    "Read the dealer from the session; validate the filters.",
+    "Read the coupons and redemptions of this dealer from the rewards records, working out Expired from the date.",
+    "Group by state, add count and value, and add redeemer and date for redeemed rows.",
+    "Write the audit entry and return the rows with the totals."
+   ],
+   "owns": [
+    "TBD-DLR01-02"
+   ],
+   "tbd": [
+    "TBD-DLR01-02"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-03": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-09": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-003",
+   "name": "Dealer Administrator exports the coupon list",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-039.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Dealer Administrator, I want to export my coupon list to a file, so that I can keep or share it, with only my dealer's rows in it.",
+   "actor": "Dealer Administrator",
+   "trigger": "The Dealer Administrator asks for an export and then for its download.",
+   "flow": [
+    "The API accepts the export request with the same filter as the list and starts a background job.",
+    "The job builds the file with the same rows and totals as the list, only for the own dealer, up to {blue}50,000 rows.",
+    "The status call returns a short-lived file address once the file is ready."
+   ],
+   "alt": [
+    "An export that is not ready, expired, or asked for by another dealer's user: refused and no file address is given.",
+    "More rows than the limit: refused with a message to narrow the filter.",
+    "Many exports in a short time: limited with a clear message.",
+    "A cell starting with =, +, - or @ is written as text."
+   ],
+   "states": "Export: running → ready → expired | failed.",
+   "entities": [
+    "export_job — read and write — dealer, filter, status, file reference, expiry",
+    "coupon, redemption — read"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}CSV file, Dealer Administrator only, up to 50,000 rows (open point P-8).",
+    "The file holds only the requester's dealer rows; its address works only for the requester, expires after a short time and is not valid for another file.",
+    "The export is recorded in the audit log."
+   ],
+   "integ": [
+    "Export and file-address rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: text-safe cells, a short-lived file address that works only for the requester",
+    "Repeatable job rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: a stored key, a run that can be repeated, a failed run that can be resumed",
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Coupons and redemptions (EPIC-RWD-01) [INTERNAL-TBD-Future TBD-DLR01-02] — read only; the source is a later-phase epic whose own operations are also TBD-Future (its stories US-RWD01-004, -006, -007)",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-03] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-003-01",
+     "AC-DLR01-X-18",
+     "Given a Dealer Administrator, when they ask for an export of the coupon list, then a file with the same rows and totals as the list for the chosen filter is created for download and holds only their dealer's rows."
+    ],
+    [
+     "AC-US-DLR01-003-02",
+     "AC-DLR01-X-19",
+     "Given an export that is not ready, expired, or asked for by another dealer's user, when the download is requested, then it is refused and no file address is given."
+    ],
+    [
+     "AC-US-DLR01-003-03",
+     "AC-SEC-DLR01-X-07",
+     "Given a coupon export, when the file is created, then cells starting with =, +, - or @ are written as text, and the file address works only for the requesting dealer's user, expires after a short time, and is not valid for another file."
+    ],
+    [
+     "AC-US-DLR01-003-04",
+     "AC-SEC-DLR01-X-09",
+     "Given many exports in a short time, when they are sent, then they are refused or limited with a clear message."
+    ]
+   ],
+   "cls": "DealerExportJob (backend apps/jobs)",
+   "vals": [
+    [
+     "filter",
+     "as in the list",
+     "else 422"
+    ],
+    [
+     "rows",
+     "at most 50,000",
+     "else EXPORT_TOO_LARGE"
+    ],
+    [
+     "exportId",
+     "of the own dealer",
+     "else 404"
+    ]
+   ],
+   "errors": [
+    [
+     "ExportTooLargeException",
+     "More rows than the limit",
+     "409 with a message"
+    ],
+    [
+     "ExportNotFoundException",
+     "Export of another dealer, not ready or expired",
+     "404, no address"
+    ]
+   ],
+   "algo": [
+    "Store the export request with the dealer from the session and start the job.",
+    "Build the rows like the list; write text-safe cells; store the file with a short expiry.",
+    "On the status call check owner and expiry before giving the address."
+   ],
+   "owns": [
+    "TBD-DLR01-03",
+    "TBD-DLR01-04"
+   ],
+   "tbd": [
+    "TBD-DLR01-03"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-07": [
+     "A03"
+    ],
+    "AC-SEC-DLR01-X-09": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-004",
+   "name": "Dealer users read the dealer's unanswered questions",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-040.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As Dealer Staff, I want to see the questions the assistant could not answer at my dealer, how many times and when, with no personal details, so that I can act on them the same day.",
+   "actor": "Dealer Staff",
+   "trigger": "Dealer Staff or a Dealer Administrator ask for the list.",
+   "flow": [
+    "The API reads the dealer from the session and reads the unanswered-question records written by the platform when the chat reports a fallback (EPIC-CNT-03).",
+    "It groups the same question asked at this dealer in the period into one row with times asked and date.",
+    "It masks phone numbers, e-mail addresses and long digit strings and returns the text as plain text."
+   ],
+   "alt": [
+    "A question asked at another dealer is not in the list and its count is not added.",
+    "A question text that carries a personal detail: masked on display ({blue}and before it is stored, open point P-6).",
+    "Markup or script in a question: shown as plain text, nothing runs.",
+    "No questions in the period: an empty list."
+   ],
+   "states": "Question row: new → handled | passed on (see story 5).",
+   "entities": [
+    "unanswered_question — read — text, dealer, times asked, dates",
+    "handled and pass-on marks — read"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "No customer name, phone number or other personal detail is shown or logged.",
+    "{blue}The platform masks the text before storing or showing it; the chat sends only the question text (open point P-6).",
+    "The chat itself and how it decides that a question is unanswered are a separate code base; only the list is here."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Unanswered-question records (EPIC-CNT-03, API-CNT-22 (US-CNT03-004) to API-CNT-24 (US-CNT03-005)) [INTERNAL-CONFIRMED] — read only; the content review there is for the Tenant Administrator and Content Owner",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-05] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-004-01",
+     "AC-DLR01-X-20",
+     "Given a Dealer Administrator or Dealer Staff, when they list unanswered questions of their dealer, then each row shows the question as asked, the number of times asked in the period and the date, and no customer name, phone number or other personal detail."
+    ],
+    [
+     "AC-US-DLR01-004-02",
+     "AC-DLR01-X-21",
+     "Given the same question asked three times at the dealer in the period, when the list is read, then it shows one row with times asked 3."
+    ],
+    [
+     "AC-US-DLR01-004-03",
+     "AC-DLR01-X-22",
+     "Given a question asked at dealer D2, when D1 lists its questions, then it is not in the list and its count is not added to D1's."
+    ],
+    [
+     "{blue}AC-US-DLR01-004-04",
+     "AC-DLR01-X-23",
+     "{blue}Given a question text that carries a phone number, e-mail address or similar personal detail, when it is shown in the dealer list, then that detail is masked."
+    ],
+    [
+     "AC-US-DLR01-004-05",
+     "AC-SEC-DLR01-X-06",
+     "Given an unanswered list, when it is returned, then it carries no phone number, e-mail, vehicle or other personal data; the same holds in logs."
+    ],
+    [
+     "AC-US-DLR01-004-06",
+     "AC-SEC-DLR01-X-13",
+     "Given a question text typed by a customer, when it is shown in the dealer list, then it is shown as plain text and any markup or script in it does not run."
+    ]
+   ],
+   "cls": "DealerUnansweredQuery (backend libs/reports)",
+   "vals": [
+    [
+     "period, handled, sort",
+     "from the allowed list",
+     "else 422"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role or dealer scope not allowed",
+     "Refuse, security-log entry"
+    ]
+   ],
+   "algo": [
+    "Read the dealer from the session.",
+    "Select the dealer's questions in the period and group the same text.",
+    "Mask personal details; return the text as plain text with times asked and date."
+   ],
+   "owns": [
+    "TBD-DLR01-05"
+   ],
+   "tbd": [
+    "TBD-DLR01-05"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-06": [
+     "A02"
+    ],
+    "AC-SEC-DLR01-X-13": [
+     "A03"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-005",
+   "name": "Dealer staff mark a question handled or pass it to the content owner",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-040.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As Dealer Staff, I want to mark a question handled and to pass it to the content owner, so that nothing is lost and the content owner can improve the answers.",
+   "actor": "Dealer Staff",
+   "trigger": "Dealer Staff mark, clear or pass on a question.",
+   "flow": [
+    "The API checks the question belongs to the own dealer.",
+    "Mark handled: stores the mark, the staff member and the time for that dealer's row.",
+    "Clear: the question shows as not handled again and the change is recorded.",
+    "Pass on: adds one item to the tenant's unanswered-question review with no staff name or customer data; the content owner later resolves or flags it (API-CNT-23 (US-CNT03-005), API-CNT-24 (US-CNT03-005)) and the dealer's row shows the outcome where known."
+   ],
+   "alt": [
+    "Marking handled twice: one change, no error.",
+    "Passing on the same question twice in the same period: one item reaches the content owner.",
+    "A question of another dealer: not found.",
+    "Handled marks are not shared with other dealers."
+   ],
+   "states": "Question: not handled → handled → not handled; and not passed on → passed on (final for the period) → outcome shown.",
+   "entities": [
+    "unanswered_question — read and write — handled mark, passed-on mark",
+    "dealer mark — write — staff member, time"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}A pass-on is a mark with a dealer reference on the tenant's unanswered item; the content owner sees the dealer count (open point P-7).",
+    "The epic says the pass-on adds an item to the review listed by API-CNT-22 (US-CNT03-004); that operation only lists for the Tenant Administrator and Content Owner, so the item and the mark are the platform's own write (TBD-Future).",
+    "A repeat of the same mark or pass-on has no second effect."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Content review (EPIC-CNT-03, API-CNT-22 (US-CNT03-004) to API-CNT-24 (US-CNT03-005)) [INTERNAL-TBD-Future TBD-DLR01-08] — the dealer pass-on mark is not in the contract; the content owner resolves or flags with the existing operations",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-08] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-005-01",
+     "AC-DLR01-X-24",
+     "Given a staff member of the dealer, when they mark a question handled, then the mark, the staff member and the time are stored for that dealer's row; marking it again changes nothing and gives no error."
+    ],
+    [
+     "AC-US-DLR01-005-02",
+     "AC-DLR01-X-25",
+     "Given a handled question, when staff clear the mark, then it is shown as not handled again and the change is recorded."
+    ],
+    [
+     "{blue}AC-US-DLR01-005-03",
+     "AC-DLR01-X-26",
+     "{blue}Given a staff member of the dealer, when they pass a question to the content owner, then one item is added to the tenant's unanswered-question review with no dealer staff name or customer data; a second pass of the same question for the same period adds no second item."
+    ],
+    [
+     "AC-US-DLR01-005-04",
+     "AC-DLR01-X-27",
+     "Given a question passed on, when the Content Owner resolves or flags it, then the dealer's row shows that it was passed and, where known, its outcome."
+    ],
+    [
+     "AC-US-DLR01-005-05",
+     "AC-SEC-DLR01-X-10",
+     "Given the handled mark or the pass-on is sent twice (double click, retry), when the second arrives, then it has no second effect."
+    ]
+   ],
+   "cls": "DealerUnansweredQuery (backend libs/reports)",
+   "vals": [
+    [
+     "questionId",
+     "of the own dealer",
+     "else 404"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64",
+     "else 400"
+    ]
+   ],
+   "errors": [
+    [
+     "QuestionNotFoundException",
+     "Question of another dealer or unknown",
+     "404"
+    ]
+   ],
+   "algo": [
+    "Find the question for the session's dealer; if not found answer 404.",
+    "For mark and clear set or remove the mark with staff and time; a repeat changes nothing.",
+    "For pass-on find or create the single item for this question and period; add the dealer reference only.",
+    "Write the audit entry."
+   ],
+   "owns": [
+    "TBD-DLR01-06",
+    "TBD-DLR01-07",
+    "TBD-DLR01-08"
+   ],
+   "tbd": [
+    "TBD-DLR01-08"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-10": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-006",
+   "name": "Platform computes the monthly safety score of each dealer",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-041.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want a safety score from 0 to 100 computed for each active dealer after a month closes, using my formula, so that dealers can be compared fairly.",
+   "actor": "Tenant Administrator",
+   "trigger": "A month ends and the monthly job runs.",
+   "flow": [
+    "The job reads the tenant's formula; if none is set it computes no score.",
+    "For each active dealer it reads the measures (customers who used the programme, customers who finished it, customers who were assessed).",
+    "It computes one score from 0 to 100 and stores it with its measures; a dealer with no customers in the month is marked 'no data' and left out of the tenant average.",
+    "It computes the tenant average of all scored dealers."
+   ],
+   "alt": [
+    "The job runs twice for the same month: each dealer has one score for that month and the second run changes nothing unless the formula changed.",
+    "The job fails midway: no dealer is left with a partial score and none is scored twice when it is run again.",
+    "The month is not yet closed: it shows as in progress and is not ranked.",
+    "{blue}Computed after month end, ready by the 3rd day."
+   ],
+   "states": "Score for a dealer and month: not computed → scored | no data (re-run only when the formula changed).",
+   "entities": [
+    "dealer_score — read and write — dealer, month, score, measures, formula version",
+    "score_formula — read"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}Three measures (used, finished, assessed) with weights set by the tenant that add up to 100 (open point P-4).",
+    "The platform provider sets no formula.",
+    "The score is one per dealer per month and is idempotent for the same formula."
+   ],
+   "integ": [
+    "Repeatable job rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: a stored key, a run that can be repeated, a failed run that can be resumed",
+    "Transaction helper (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that the writes of one action are kept together or not at all",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Progress and assessment data (EPIC-CUS-03, EPIC-CUS-06) [INTERNAL-CONFIRMED] — read only",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-09] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-006-01",
+     "AC-DLR01-X-28",
+     "Given the tenant's formula and a month, when the month closes, then the platform computes one safety score from 0 to 100 for each active dealer from the agreed measures (customers who used the programme, customers who finished it, customers who were assessed) and stores it with its measures."
+    ],
+    [
+     "AC-US-DLR01-006-02",
+     "AC-DLR01-X-29",
+     "Given the job runs twice for the same month, when it finishes, then each dealer has one score for that month and the second run changes nothing unless the formula changed."
+    ],
+    [
+     "AC-US-DLR01-006-03",
+     "AC-DLR01-X-30",
+     "Given a dealer with no customers in the month, when the score is computed, then it is marked 'no data' and not 0, and it is left out of the tenant average."
+    ],
+    [
+     "AC-US-DLR01-006-04",
+     "AC-SEC-DLR01-X-11",
+     "Given the score job fails midway, when it is run again, then no dealer is left with a partial score and no dealer is scored twice."
+    ]
+   ],
+   "cls": "DealerScoreJob (backend apps/jobs)",
+   "vals": [
+    [
+     "month",
+     "closed month",
+     "else not computed"
+    ],
+    [
+     "formula",
+     "set for the tenant",
+     "else FORMULA_NOT_SET"
+    ]
+   ],
+   "errors": [
+    [
+     "FormulaNotSetException",
+     "Tenant has no formula",
+     "No score; the dealer sees 'not set'"
+    ],
+    [
+     "ScoreRunFailedException",
+     "Run failed midway",
+     "Roll back the month, re-run safely"
+    ]
+   ],
+   "algo": [
+    "Read the formula; stop with 'not set' if missing.",
+    "In one transaction per tenant and month read the measures per active dealer, compute and upsert the score (one row per dealer and month).",
+    "Mark dealers with no customers as no data; compute the average of the scored ones."
+   ],
+   "owns": [
+    "TBD-DLR01-09"
+   ],
+   "tbd": [
+    "TBD-DLR01-09"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-11": [
+     "A04"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-007",
+   "name": "Tenant Administrator sets the score formula and reads all dealers' scores",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-041.1",
+    "FR-041.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want to set the score measures and weights and read every dealer's score, so that the score follows the tenant's own rules.",
+   "actor": "Tenant Administrator",
+   "trigger": "The Tenant Administrator reads or saves the formula, or reads the dealers' scores of a month.",
+   "flow": [
+    "The API checks the role and the tenant.",
+    "On save it checks that the measures are on the list and the weights add up to 100, then stores the formula for the tenant.",
+    "The scores route returns every dealer's score of the month and the tenant average.",
+    "It writes an audit entry for a formula change."
+   ],
+   "alt": [
+    "Weights that do not add up to 100, or a measure not on the list: refused with the field named.",
+    "A Dealer Administrator, Dealer Staff or Content Owner calls these routes: refused unless the contract names that role.",
+    "Recognition (a list of top dealers) is not built until the tenant decides."
+   ],
+   "states": "Formula: not set → set → changed (the next job run uses it).",
+   "entities": [
+    "score_formula — read and write — tenant, measures, weights, version",
+    "dealer_score — read"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "{blue}Which measures and weights are allowed is open (Q-017, P-4); the story offers the three measures of the FRD.",
+    "How recognition works is not built (Q-017); the Tenant Administrator sees every dealer's score.",
+    "Tenant-wide reports stay on the tenant report routes."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-11] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-DLR01-007-01",
+     "AC-DLR01-X-31",
+     "{blue}Given a Tenant Administrator, when they save a formula with the measures and weights, then it is stored for their tenant only; weights that do not add to 100 or a measure not on the list are refused."
+    ],
+    [
+     "AC-US-DLR01-007-02",
+     "AC-DLR01-X-35",
+     "Given recognition (for example a list of top dealers) is wanted by the tenant, when the Tenant Administrator reads dealer scores, then they see every dealer's score; how recognition works is not built until the tenant decides (Q-017, P-4)."
+    ],
+    [
+     "AC-US-DLR01-007-03",
+     "AC-SEC-DLR01-X-01",
+     "Given a caller without the Tenant Administrator role, when they call the formula or all-scores route, then it is refused and a security-log entry is written."
+    ],
+    [
+     "AC-US-DLR01-007-04",
+     "AC-SEC-DLR01-X-04",
+     "Given a Tenant Administrator or Content Owner, when they call a dealer-console route meant for dealer users, then they are refused unless the contract names that role for the route; tenant-wide reports stay on the tenant report routes."
+    ]
+   ],
+   "cls": "ScoreFormulaSetting (backend libs/reports)",
+   "vals": [
+    [
+     "measures",
+     "keys from the list of three",
+     "else 422"
+    ],
+    [
+     "weights",
+     "whole numbers adding up to 100",
+     "else 422"
+    ],
+    [
+     "month",
+     "YYYY-MM",
+     "else 422"
+    ]
+   ],
+   "errors": [
+    [
+     "WeightsInvalidException",
+     "Weights do not add up to 100 or a key is unknown",
+     "422 with the field named"
+    ],
+    [
+     "ForbiddenException",
+     "Role not allowed",
+     "Refuse, security-log entry"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant.",
+    "Validate the measures and weights.",
+    "Store a new formula version for the tenant and write the audit entry.",
+    "For scores read the month's stored scores and the tenant average."
+   ],
+   "owns": [
+    "TBD-DLR01-10",
+    "TBD-DLR01-11",
+    "TBD-DLR01-12"
+   ],
+   "tbd": [
+    "TBD-DLR01-11"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-04": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-008",
+   "name": "Dealer Administrator reads the dealer's performance report",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-041.2",
+    "FR-038.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Dealer Administrator, I want to see my dealer's score, the measures behind it, the trend and the tenant average, so that I can see where I stand without seeing other dealers.",
+   "actor": "Dealer Administrator",
+   "trigger": "The Dealer Administrator asks for the performance report of a month.",
+   "flow": [
+    "The API reads the dealer from the session.",
+    "It returns the dealer's score, its measures, the scores of earlier months as a trend and the tenant average of the same month.",
+    "If the month is not closed or has no score it says the score is not yet available and gives no number."
+   ],
+   "alt": [
+    "The tenant has not set a formula: the answer says 'not set'.",
+    "The tenant average is the average of all scored dealers and no other dealer's name or score is given.",
+    "A month in progress is not ranked."
+   ],
+   "states": "Report for a month: available | in progress | not available | not set.",
+   "entities": [
+    "dealer_score — read — own dealer and tenant average only"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Dealer isolation: a dealer reads only its own score; the average carries no names.",
+    "{blue}A dealer reads the last closed month by default."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Monthly score job (story 6) [INTERNAL-CONFIRMED] — reads what it stored",
+    "Dealer console operations in the contract [INTERNAL-TBD-Future TBD-DLR01-13] — assumed interface in the contract table of this set; the contract file is extended in the next round (P-1)"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-008-01",
+     "AC-DLR01-X-32",
+     "Given a Dealer Administrator, when they read the performance report for a month, then they get their dealer's score, the measures behind it, the scores of earlier months as a trend and the tenant average of the same month."
+    ],
+    [
+     "AC-US-DLR01-008-02",
+     "AC-DLR01-X-33",
+     "Given a month that is not closed or has no score, when the report is read, then it says the score is not yet available and gives no number."
+    ],
+    [
+     "AC-US-DLR01-008-03",
+     "AC-DLR01-X-34",
+     "Given the tenant average, when it is shown to a dealer, then it is the average of all scored dealers of the tenant and no other dealer's name or score is given."
+    ],
+    [
+     "AC-US-DLR01-008-04",
+     "AC-SEC-DLR01-X-02",
+     "Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B, then the record is not returned or changed."
+    ],
+    [
+     "AC-US-DLR01-008-05",
+     "AC-SEC-DLR01-X-03",
+     "Given a Dealer Administrator, when they ask for a figure, then the dealer filter is applied in the data layer on every query, including the tenant average; a direct call without the filter returns nothing."
+    ]
+   ],
+   "cls": "DealerScoreJob read model (backend libs/reports)",
+   "vals": [
+    [
+     "month",
+     "YYYY-MM, not in the future",
+     "else 422"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role or scope not allowed",
+     "Refuse, security-log entry"
+    ]
+   ],
+   "algo": [
+    "Read the dealer from the session.",
+    "Load the dealer's stored score, measures and earlier scores; load the month's tenant average.",
+    "If missing or not closed return the status and no number."
+   ],
+   "owns": [
+    "TBD-DLR01-13"
+   ],
+   "tbd": [
+    "TBD-DLR01-13"
+   ],
+   "owasp": {
+    "AC-SEC-DLR01-X-02": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-03": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-009",
+   "name": "Dealer scope comes from the session on every dealer-console route",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-038.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Dealer Administrator, I want every figure, list and export to be limited to my own dealer by the platform, so that I never see another dealer's or another tenant's data and nobody can widen the scope by changing a request.",
+   "actor": "Dealer Administrator",
+   "trigger": "Any dealer-console route is called.",
+   "flow": [
+    "The shared guard reads tenant, dealer and role from the signed session.",
+    "It ignores or refuses a dealer id in the body, query or header that differs.",
+    "It applies the dealer filter in the data layer on every query, including counts, totals, the funnel and the tenant average.",
+    "If the permission or scope lookup fails, the request is refused."
+   ],
+   "alt": [
+    "A Dealer Administrator changes the dealer id in the request: refused, nothing returned.",
+    "A staff member whose dealer assignment changes or who is deactivated: the new rights apply on the next request.",
+    "A suspended or offboarded tenant: refused with the standard message and the session ends."
+   ],
+   "states": "Request: scoped → answered | refused.",
+   "entities": [
+    "No database entity of its own: the story applies the shared dealer filter to the entities of stories 1 to 8."
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Reuse, do not rebuild: the story adds the dealer-console routes to the shared role guard and dealer filter and tests only that they apply.",
+    "A route-by-route negative test is part of story 11."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in tenant",
+    "Staff sign-in and dealer roles (EPIC-STF-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-009-01",
+     "AC-DLR01-X-08",
+     "Given a Dealer Administrator of dealer D1, when they send the id of dealer D2 or of another tenant in any dashboard request, then it is refused or returns not found, and no figure of D2 is returned."
+    ],
+    [
+     "AC-US-DLR01-009-02",
+     "AC-DLR01-X-09",
+     "Given a Dealer Administrator, when they request the dashboard, then the dealer is taken from their signed-in session and not from the request body; a body or query dealer id that differs is ignored or refused."
+    ],
+    [
+     "AC-US-DLR01-009-03",
+     "AC-SEC-DLR01-X-01",
+     "Given a caller without a Dealer Administrator or Dealer Staff role, when they call a dealer-console route, then it is refused and a security-log entry is written."
+    ],
+    [
+     "AC-US-DLR01-009-04",
+     "AC-SEC-DLR01-X-02",
+     "Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B (a customer, coupon, question or export id), then the record is not returned or changed."
+    ],
+    [
+     "AC-US-DLR01-009-05",
+     "AC-SEC-DLR01-X-03",
+     "Given a Dealer Administrator, when they ask for a figure, list or export, then the dealer filter is applied in the data layer on every query; a direct call without the filter returns nothing."
+    ],
+    [
+     "AC-US-DLR01-009-06",
+     "AC-SEC-DLR01-X-05",
+     "Given a staff member whose dealer assignment is changed or who is deactivated, when they make their next request, then the new rights apply."
+    ],
+    [
+     "AC-US-DLR01-009-07",
+     "AC-SEC-DLR01-X-12",
+     "Given the dealer's id, when it is read for a request, then it comes from the signed session only; a different id in the body, query or header does not change the scope."
+    ],
+    [
+     "AC-US-DLR01-009-08",
+     "AC-SEC-DLR01-X-15",
+     "Given an error inside a permission or dealer-scope lookup, when the request is handled, then it is refused (safe on error) and no figure is returned."
+    ],
+    [
+     "AC-US-DLR01-009-09",
+     "AC-SEC-DLR01-X-16",
+     "Given a suspended or offboarded tenant, when a dealer user calls a dealer-console route, then the call is refused with the standard message and the session ends."
+    ]
+   ],
+   "cls": "Dealer filter and role guard (backend libs/security)",
+   "vals": [
+    [
+     "dealer",
+     "from the session only",
+     "ignore or refuse any other"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role, dealer or tenant not allowed",
+     "Refuse, security-log entry"
+    ],
+    [
+     "ScopeLookupFailedException",
+     "Error while reading permission or scope",
+     "Refuse (safe on error)"
+    ]
+   ],
+   "algo": [
+    "Take tenant, dealer and role from the session.",
+    "Add the dealer condition to every data query in the data layer.",
+    "Refuse when the lookup fails or the tenant is suspended."
+   ],
+   "platform": true,
+   "owasp": {
+    "AC-SEC-DLR01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-02": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-03": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-05": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-12": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-15": [
+     "A04"
+    ],
+    "AC-SEC-DLR01-X-16": [
+     "A01"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-010",
+   "name": "Dealer-console reads, exports and changes are audited and limited",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-038.1",
+    "FR-039.3",
+    "FR-040.2",
+    "FR-041.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a Tenant Administrator, I want every dealer-console read, export, handled mark, pass-on and formula change recorded, with paging and rate limits on lists, so that use can be traced and the console cannot be flooded.",
+   "actor": "Tenant Administrator",
+   "trigger": "Any dealer-console read, export, mark, pass-on or formula change happens.",
+   "flow": [
+    "Each action calls the shared audit writer with who, tenant, dealer, action, object and time.",
+    "Lists have a page-size limit and exports a rate limit, with a clear message when passed.",
+    "The audit log protects past entries."
+   ],
+   "alt": [
+    "A request for more rows than the page limit: refused or limited.",
+    "Many exports in a short time: limited.",
+    "The audit writer fails: the changing action is rolled back."
+   ],
+   "states": "Audit entry: written (final).",
+   "entities": [
+    "audit_entry — write — actor, tenant, dealer, action, object, time"
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Reuse, do not rebuild: the story adds the event names of this epic to the shared writer and the limiter and tests only that they apply.",
+    "Events: dashboard read, coupon list read, export started and downloaded, unanswered list read, handled mark and clear, pass-on, formula saved, score read."
+   ],
+   "integ": [
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, tenant, dealer, action, object, result and time",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no phone number, loyalty identifier or full coupon code reaches a log line",
+    "Audit store with protected past entries (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-010-01",
+     "AC-DLR01-X-36",
+     "Given any dealer-console read, export, handled mark, pass-on or formula change, when it happens, then the audit log records who, tenant, dealer, action, object and time."
+    ],
+    [
+     "AC-US-DLR01-010-02",
+     "AC-SEC-DLR01-X-09",
+     "Given a request for more rows than the page limit, or many exports in a short time, when it is sent, then it is refused or limited with a clear message."
+    ],
+    [
+     "AC-US-DLR01-010-03",
+     "AC-SEC-DLR01-X-14",
+     "Given the dealer-console read of any export, list or score, when it happens, then the audit log records it; an entry cannot be changed or removed unnoticed."
+    ]
+   ],
+   "cls": "AuditWriter calls and the shared limiter in libs/reports",
+   "vals": [
+    [
+     "page size",
+     "up to the limit",
+     "else limited"
+    ],
+    [
+     "event name",
+     "from the list of this epic",
+     "else the call is a defect"
+    ]
+   ],
+   "errors": [
+    [
+     "AuditWriteFailedException",
+     "The entry could not be written",
+     "The changing action is rolled back"
+    ],
+    [
+     "RateLimitedException",
+     "Limit passed",
+     "429 with a clear message"
+    ]
+   ],
+   "algo": [
+    "Each service calls the shared writer with the event name and the fields.",
+    "Apply the page limit and the export rate limit before reading.",
+    "Test that every event of the list produces one entry."
+   ],
+   "platform": true,
+   "owasp": {
+    "AC-SEC-DLR01-X-09": [
+     "A04"
+    ],
+    "AC-SEC-DLR01-X-14": [
+     "A09"
+    ]
+   }
+  },
+  {
+   "id": "US-DLR01-011",
+   "name": "Dealer isolation test pack",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "frd": [
+    "FR-038.3",
+    "FR-038.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Later phase",
+   "goal": "As a QA engineer, I want one pack that proves, route by route, that a dealer never reads another dealer's or tenant's data and that the dealers' figures add up to the tenant totals, so that a missed dealer filter is found before release.",
+   "actor": "QA engineer",
+   "trigger": "The test pack runs against every route of the dealer-console stories.",
+   "flow": [
+    "For every route of stories 1 to 10 call it as a Dealer Administrator, Dealer Staff, Tenant Administrator, Content Owner and with no session.",
+    "Call it with an id of another dealer and of another tenant.",
+    "Add the funnel counts of all dealers of a test tenant and compare with the tenant totals of EPIC-TEN-03.",
+    "Report any route that returns data it should not."
+   ],
+   "alt": [
+    "A new dealer-console route is added: it is added to the pack in the same change.",
+    "A customer entered through two dealers: counted once, for the first dealer."
+   ],
+   "states": "Pack result: pass | fail per route and role.",
+   "entities": [
+    "No database entity: the pack reads and writes only through the contracts of stories 1 to 10."
+   ],
+   "rules": [
+    "Phase: later phase (not needed from the start); this story is built when the later-phase scope is released.",
+    "Test-pack story: no build hours; its effort sits in the Testing line.",
+    "{blue}It is the proof of the shared dealer filter for this epic; the filter itself is story 9."
+   ],
+   "integ": [
+    "Role guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the dealer roles named in this story; the route needs the permission and the tenant of the signed-in session",
+    "Dealer filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it in the data layer so that a dealer user reads and changes only the own dealer's rows",
+    "Tenant-wide results (EPIC-TEN-03) [INTERNAL-CONFIRMED] — the totals the dealer figures must add up to",
+    "Stories 1 to 10 of this epic [INTERNAL-CONFIRMED] — every route they own"
+   ],
+   "ac": [
+    [
+     "AC-US-DLR01-011-01",
+     "AC-DLR01-X-10",
+     "Given the sum of all dealers' figures of a tenant, when the dealer dashboards of two dealers are read, then each customer is counted for one dealer only (the dealer of entry)."
+    ],
+    [
+     "AC-US-DLR01-011-02",
+     "AC-DLR01-X-08",
+     "Given a Dealer Administrator of dealer D1, when they send the id of dealer D2 or of another tenant in any request, then it is refused or returns not found, and no figure of D2 is returned."
+    ],
+    [
+     "AC-US-DLR01-011-03",
+     "AC-SEC-DLR01-X-02",
+     "Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B, then the record is not returned or changed."
+    ],
+    [
+     "AC-US-DLR01-011-04",
+     "AC-SEC-DLR01-X-03",
+     "Given a direct call to any dealer-console query without the dealer filter, when it is made, then it returns nothing."
+    ],
+    [
+     "AC-US-DLR01-011-05",
+     "AC-SEC-DLR01-X-04",
+     "Given a Tenant Administrator or Content Owner, when they call a dealer-console route, then they are refused unless the contract names that role for the route."
+    ]
+   ],
+   "cls": "Security test suite (docs/releases test-results, security)",
+   "vals": [
+    [
+     "route by role matrix",
+     "every route against every role",
+     "else the pack fails"
+    ]
+   ],
+   "errors": [
+    [
+     "GuardMissingFailure",
+     "A route returned data it should not",
+     "The pack reports the route"
+    ]
+   ],
+   "algo": [
+    "Build the matrix of routes by roles from the contract table.",
+    "Run each cell and compare with the expected refusal.",
+    "Run the cross-dealer and cross-tenant id cases and the sum check."
+   ],
+   "test_pack": true,
+   "owasp": {
+    "AC-SEC-DLR01-X-02": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-03": [
+     "A01"
+    ],
+    "AC-SEC-DLR01-X-04": [
+     "A01"
+    ]
+   }
+  }
+ ]
+}

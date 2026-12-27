@@ -1,0 +1,1069 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-CUS-05-assistant-engine-v0.1",
+  "title": "User Stories · EPIC-CUS-05 Assistant engine: speech, languages, answer safety rules and fallback (interface epic)",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Customer journey, Phase 1 · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-CUS-05",
+  "module": "CUS Customer journey",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation exists yet (the estimation workbook, step S07, is deferred)",
+  "screens": 0,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no estimation yet)",
+    "12",
+    "14",
+    "0 h (this epic has no screen)"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate, and the placeholder rate is counted per screen: this interface epic has no screen, so it shows 0 hours. Only the points are meaningful now (9 stories). The effort of a back-end-only epic has to come from the estimation when it exists (open point for the owner)."
+ },
+ "contract_note": "This epic owns no contract. The assistant operations API-AST-03 (ask by typing) and API-AST-04 (ask by speaking) are owned by the Backend stories of EPIC-CUS-04 (the window that shows the answers); the stories here describe what the platform does behind them and at the hand-off to the chat component, which is a separate code base and is not built here. The sign-in session comes from API-AUTH-03, owned by US-CUS01-005. The admin operations that show unanswered questions and flag fallback answers (API-CNT-22, API-CNT-23, API-CNT-24) and the assistant settings (API-SET-05 (US-TEN01-006), API-SET-06 (US-TEN01-006)) belong to the admin epics (phase 2); they are used here by name only. {blue}Gap for the contract owner (open point P-7): the contract answer of API-AST-03 has no answer id, fallback flag or unanswered-question record, and the language-model usage limit (FR-006) has no operation. Stories 005 and 002 assume them and mark them TBD-CUS05-01.",
+ "screens": {},
+ "contracts": [],
+ "stories": [
+  {
+   "id": "US-CUS05-001",
+   "name": "Platform gives the chat the tenant's assistant settings and wording",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-025.2",
+    "FR-025.5",
+    "FR-026.6",
+    "FR-026.7",
+    "FR-026.9"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 steps s6, s7",
+   "screens": [],
+   "goal": "As a tenant administrator, I want the assistant to use my own settings (fallback on or off, label, languages, voice length and wording), so that the assistant behaves the way my programme has decided and nothing is shared with other tenants.",
+   "actor": "Tenant administrator",
+   "trigger": "The chat component asks the platform for the settings of the tenant of the signed-in customer, or the tenant administrator changes a setting.",
+   "flow": [
+    "The provider reads the settings of the customer's tenant: fallback switch, usage limit, label of a fallback answer (default Agent response), label of the assistant (default AI assistant), list of languages with their wording and speech mapping, voice conversation length (default 5 minutes) and spoken question length (default 30 seconds).",
+    "It gives them to the chat component with every question; the chat never reads another tenant's values.",
+    "A language added later for one tenant appears in that tenant's list only, after its wording and speech mapping are set.",
+    "When a tenant is set up for the first tenant of the platform, the fallback is off until the owner records that the tenant accepts the fallback with its guardrails.",
+    "Every change of the switch, the limit or the label writes an audit entry."
+   ],
+   "alt": [
+    "No settings are found for the tenant: the fallback is treated as off and the assistant answers from approved answers only.",
+    "A setting value is out of range (for example a negative voice length): the change is refused with the standard error and the old value stays.",
+    "{blue}The label is empty: the default Agent response is used."
+   ],
+   "states": "Setting: default → changed by the tenant (audited); fallback: off → on only after the tenant's acceptance is recorded.",
+   "entities": [
+    "tenant_assistant_settings — read and write — fallback on/off, usage limit, fallback label, assistant label, voice length, spoken question length",
+    "tenant_language — read and write — language, wording, speech mapping",
+    "tenant — read — acceptance of the fallback (recorded date and person)",
+    "audit_log — write — one entry per setting change"
+   ],
+   "rules": [
+    "The values are tenant settings read through the tenant filter; another tenant's values are never returned.",
+    "Defaults: voice conversation 5 minutes, spoken question 30 seconds, fallback label Agent response, assistant label AI assistant.",
+    "{blue}The fallback stays off for the first tenant until its acceptance with the guardrails is recorded (FR-026.9, OI-009, Q-024; open point P-4).",
+    "The setting screens are phase 2; in phase 1 the values are loaded as tenant data (API-SET-05 (US-TEN01-006) and API-SET-06 (US-TEN01-006) are used by name only).",
+    "Hinglish is not a setting: {blue}it is a speech-input mode understood under Hindi or English, and the screen language stays en or hi (open point P-2)."
+   ],
+   "integ": [
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in customer's tenant and own records",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result",
+    "Route guards and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Customer role",
+    "Chat component (separate code base) [INTERNAL-TBD-Future TBD-CUS05-01] — receives the settings with each question; the interface is assumed until the chat team confirms it",
+    "Assistant settings screens (admin, phase 2) [INTERNAL-TBD-Future TBD-CUS05-03] — API-SET-05 (US-TEN01-006) and API-SET-06 (US-TEN01-006) of the admin epics"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-001-01",
+     "AC-CUS-05-X-03",
+     "Given a tenant's language list, when a language is added later, then the assistant offers it for that tenant after its wording and speech mapping are set, with no change for other tenants."
+    ],
+    [
+     "AC-US-CUS05-001-02",
+     "AC-CUS-05-X-06",
+     "Given the tenant's voice conversation length (5 minutes by default), when the customer has used the microphone for that time, then the platform stops accepting speech and typing still works; the length is a tenant setting."
+    ],
+    [
+     "AC-US-CUS05-001-03",
+     "AC-CUS-05-X-14",
+     "Given a fallback answer is shown, when the customer reads it, then it carries the tenant's label (Agent response by default, tenant can change it) and the assistant itself stays labelled AI assistant by default."
+    ],
+    [
+     "{blue}AC-US-CUS05-001-04",
+     "AC-CUS-05-X-18",
+     "{blue}Given the first tenant has not recorded that it accepts the fallback with its guardrails (OI-009, Q-024), when the tenant is set up, then the fallback stays off for that tenant."
+    ],
+    [
+     "AC-US-CUS05-001-05",
+     "AC-SEC-CUS-05-X-02",
+     "Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant."
+    ],
+    [
+     "AC-US-CUS05-001-06",
+     "AC-SEC-CUS-05-X-14",
+     "Given an answer, a fallback review or a setting change (switch, limit, label), when it happens, then an entry with who, what, when and result is written to the audit log."
+    ]
+   ],
+   "cls": "AssistantSettingsProvider (backend libs/settings)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-05-X-14": [
+     "A09"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CUS05-01",
+    "TBD-CUS05-03"
+   ],
+   "vals": [
+    [
+     "fallback limit",
+     "whole number, 0 or more",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "voice length (seconds)",
+     "whole number from 30 to 1800 {blue}(suggested range)",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "label",
+     "plain text, up to 40 characters {blue}(suggested)",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "SettingsNotFoundException",
+     "No settings row for the tenant",
+     "Fallback treated as off; assistant answers from approved answers only"
+    ],
+    [
+     "SettingInvalidException",
+     "A value is out of range",
+     "422 standard error, old value kept"
+    ]
+   ],
+   "algo": [
+    "Read the signed-in customer's tenant from the session, never from the request.",
+    "Read the tenant's assistant settings and language list through the tenant filter.",
+    "Fill the defaults for any value that is empty.",
+    "Return the settings to the chat component with the question.",
+    "On a change, validate it, save it and write the audit entry in one transaction."
+   ]
+  },
+  {
+   "id": "US-CUS05-002",
+   "name": "Platform decides whether the fallback answer may be used and counts its use per tenant",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-026.7"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s6",
+   "screens": [],
+   "goal": "As a tenant administrator, I want the language-model fallback used only while my switch is on and my usage limit is not reached, so that the cost and the risk stay under my control.",
+   "actor": "Tenant administrator",
+   "trigger": "A question has no approved answer and the chat component asks whether the fallback may be used.",
+   "flow": [
+    "The policy reads the tenant's fallback switch and usage limit (FR-006).",
+    "If the switch is off, it answers not allowed and no question goes to the language model.",
+    "If the usage count of the tenant has reached the limit, it answers not allowed.",
+    "Otherwise it answers allowed; when a fallback answer is then given, the platform adds one to the tenant's usage count.",
+    "The answer is only yes or no for this tenant; counts of other tenants are never read or changed."
+   ],
+   "alt": [
+    "The settings or the count cannot be read (an error): the answer is not allowed, the tenant's refusal message is shown and no unchecked answer is given.",
+    "Two questions arrive at the same moment at the last unit of the limit: only one is allowed.",
+    "{blue}The limit is reached during a session: the next question is answered only from approved answers and the session carries on."
+   ],
+   "states": "Fallback: allowed → used (count + 1) | not allowed (switch off, or limit reached, or error).",
+   "entities": [
+    "tenant_assistant_settings — read — fallback switch, usage limit",
+    "tenant_fallback_usage — read and write — count per tenant and period",
+    "audit_log — write — limit reached"
+   ],
+   "rules": [
+    "The count is per tenant and not shared.",
+    "Switch off or limit reached means the assistant answers only from approved answers (FR-026.7).",
+    "{blue}The period of the limit (day, month) is not stated in the FRD; the suggestion is one calendar month until the tenant says otherwise (TBD-CUS05-04).",
+    "{blue}The contract has no operation for the language-model usage limit (open point P-7); the policy is a platform service behind API-AST-03 (US-CUS04-003) and API-AST-04 (US-CUS04-004)."
+   ],
+   "integ": [
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in customer's tenant and own records",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Chat component (separate code base) [INTERNAL-TBD-Future TBD-CUS05-01] — asks the policy before it calls a language model",
+    "Usage limit operation [INTERNAL-TBD-Future TBD-CUS05-04] — not in the contract; the owner of the contract adds it (open point P-7)"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-002-01",
+     "AC-CUS-05-X-15",
+     "Given the tenant has switched the fallback off, when no approved answer fits, then no question goes to the language model and the customer is answered only from approved answers."
+    ],
+    [
+     "AC-US-CUS05-002-02",
+     "AC-CUS-05-X-16",
+     "Given the tenant's fallback usage limit (FR-006) is reached, when the next question has no approved answer, then no question goes to the language model; the usage count is per tenant and not shared with other tenants."
+    ],
+    [
+     "AC-US-CUS05-002-03",
+     "AC-SEC-CUS-05-X-10",
+     "Given a tenant's fallback usage limit and a request rate beyond the stated rate, when a question is sent, then the fallback is not called past the limit and the request is limited with the standard error."
+    ],
+    [
+     "AC-US-CUS05-002-04",
+     "AC-SEC-CUS-05-X-11",
+     "Given an error inside the answer check or the settings lookup, when the question is handled, then the fallback is not used and the tenant's refusal message is shown, never an unchecked answer."
+    ]
+   ],
+   "cls": "FallbackLimitPolicy (backend libs/assistant)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-10": [
+     "A04"
+    ],
+    "AC-SEC-CUS-05-X-11": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CUS05-01",
+    "TBD-CUS05-04"
+   ],
+   "vals": [
+    [
+     "tenant",
+     "from the session only",
+     "refuse the call"
+    ]
+   ],
+   "errors": [
+    [
+     "FallbackNotAllowedException",
+     "Switch off, limit reached or lookup failed",
+     "The chat is told not allowed; approved answers only, or the tenant's refusal message"
+    ]
+   ],
+   "algo": [
+    "Read the tenant's switch and limit through the tenant filter.",
+    "If the switch is off, answer not allowed.",
+    "Lock the tenant's count row and compare it with the limit; at the limit answer not allowed.",
+    "Otherwise answer allowed and add one when the fallback answer is given.",
+    "On any error answer not allowed and write the failure to the log without personal data."
+   ]
+  },
+  {
+   "id": "US-CUS05-003",
+   "name": "Platform turns a customer's speech into text and discards the clip",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-025.1",
+    "FR-025.3",
+    "FR-025.4",
+    "FR-025.5"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 steps s2, s3",
+   "screens": [],
+   "goal": "As a customer, I want to speak my question in English, Hindi or Hinglish and have it understood, and to type it when speech does not work, so that I can ask in my own way without losing my place.",
+   "actor": "Customer",
+   "trigger": "The customer sends a speech clip as a question (API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend story).",
+   "flow": [
+    "The platform checks the clip: type, length (spoken question length of the tenant, 30 seconds by default) and size.",
+    "It sends the clip to the speech service with the tenant's own keys and language mapping and receives the text.",
+    "It discards the clip as soon as the text is back, or when the call has failed; no voice recording is kept anywhere.",
+    "It passes the text to the same checks and the same chat hand-off as a typed question (story 005).",
+    "The answer is given back as text and as speech in the customer's language (text to speech through the same adapter).",
+    "When speech is not available (no keys, service down, no microphone) the platform answers with the state speech-not-available so the window offers typing; the session and the progress are kept."
+   ],
+   "alt": [
+    "The clip is empty or longer than the limit: nothing is sent as a question and the standard error is returned.",
+    "The clip is of the wrong type or too large: it is refused with the standard error and nothing is kept.",
+    "The speech service is slow or fails: the call times out and the customer is offered typing.",
+    "{blue}A Hinglish clip: it is sent to the speech service as Hindi or English according to the tenant's mapping; the answer language follows the screen language (open point P-2)."
+   ],
+   "states": "Clip: received → checked → sent → text returned → discarded | refused | failed (discarded).",
+   "entities": [
+    "No database entity holds the clip: it lives only in memory or in a temporary file that is removed when the call ends.",
+    "tenant_assistant_settings — read — spoken question length, speech mapping",
+    "audit_log — write — one entry per question, without the clip or the text of personal details"
+   ],
+   "rules": [
+    "No voice recording is stored after the question has been processed (FR-025.3).",
+    "The tenant's own speech keys are used; another tenant's keys are never used (story 004).",
+    "Typing always works; speech is an extra (FR-025.4, {blue}suggested requirement).",
+    "The voice conversation length is the tenant's setting (story 001); when it is used up, speech is refused and typing works.",
+    "The clip is not logged and its content is not copied to any other place."
+   ],
+   "integ": [
+    "Route guards and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the question needs a signed-in customer",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no name, mobile number or answer key reaches a log line",
+    "Speech service adapter (story 004) [INTERNAL-CONFIRMED] — turns the clip into text and text into speech",
+    "Chat hand-off (story 005) [INTERNAL-CONFIRMED] — receives the text",
+    "Speech provider choice [INTERNAL-TBD-Future TBD-CUS05-05] — the provider and its clip rules await customer input (OI-002); the adapter is written against a port"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-003-01",
+     "AC-CUS-05-X-01",
+     "Given the platform receives a speech clip in English, Hindi or Hinglish, when it is processed (API-AST-04 (US-CUS04-004)), then the platform returns the text and the answer is given back as text and speech in the customer's language (Hinglish handling: open point P-2)."
+    ],
+    [
+     "AC-US-CUS05-003-02",
+     "AC-CUS-05-X-04",
+     "Given a speech clip has been turned into text or the call has failed, when processing ends, then no voice recording is stored anywhere."
+    ],
+    [
+     "{blue}AC-US-CUS05-003-03",
+     "AC-CUS-05-X-05",
+     "{blue}Given speech is not available (no keys, service down, or no microphone), when the customer opens the assistant, then text input works and the customer loses no progress."
+    ],
+    [
+     "AC-US-CUS05-003-04",
+     "AC-CUS-05-X-06",
+     "Given the tenant's voice conversation length (5 minutes by default), when the customer has used the microphone for that time, then the platform stops accepting speech and typing still works; the length is a tenant setting."
+    ],
+    [
+     "AC-US-CUS05-003-05",
+     "AC-SEC-CUS-05-X-05",
+     "Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked."
+    ],
+    [
+     "AC-US-CUS05-003-06",
+     "AC-SEC-CUS-05-X-07",
+     "Given a speech clip that is of the wrong type, too long or too large, when it is sent, then it is refused with the standard error and nothing is kept."
+    ]
+   ],
+   "cls": "SpeechPort (backend libs/assistant)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-05": [
+     "A02"
+    ],
+    "AC-SEC-CUS-05-X-07": [
+     "A03"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CUS05-05"
+   ],
+   "vals": [
+    [
+     "clip type",
+     "audio types the speech service accepts {blue}(suggested: the types the window records)",
+     "422 VALIDATION_FAILED, nothing kept"
+    ],
+    [
+     "clip length",
+     "not longer than the tenant's spoken question length (30 s default)",
+     "422 VALIDATION_FAILED, nothing kept"
+    ],
+    [
+     "clip size",
+     "within the size limit of the route {blue}(suggested limit to be set with the speech provider)",
+     "413 standard error, nothing kept"
+    ]
+   ],
+   "errors": [
+    [
+     "SpeechUnavailableException",
+     "No keys, service down or time-out",
+     "State speech-not-available; typing offered"
+    ],
+    [
+     "ClipRefusedException",
+     "Wrong type, empty, too long or too large",
+     "422 or 413 standard error, clip removed"
+    ]
+   ],
+   "algo": [
+    "Check the clip type, length and size against the route and the tenant's limits.",
+    "Read the tenant's speech keys and mapping from the secrets store through the adapter.",
+    "Send the clip to the speech service with a time limit.",
+    "Remove the clip whatever the result was.",
+    "On success pass the text to the chat hand-off; on failure return the state speech-not-available.",
+    "Write the audit entry without the clip."
+   ]
+  },
+  {
+   "id": "US-CUS05-004",
+   "name": "Tenant's own speech service delivers speech to text and text to speech",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-025.1",
+    "FR-025.2"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s3",
+   "screens": [],
+   "goal": "As a tenant administrator, I want speech to run through the speech service I chose, with my own keys, so that my organisation pays for it and no other tenant uses my keys.",
+   "actor": "Tenant administrator",
+   "trigger": "A speech clip or an answer text has to be converted (stories 003 and 005).",
+   "flow": [
+    "The adapter finds the tenant's speech keys and language mapping in the secrets store.",
+    "It calls the tenant's speech service with a time limit: speech to text for a question, text to speech for an answer.",
+    "On success it returns the text or the audio to the platform.",
+    "On a failure it retries with growing waits within a limit; a breaker holds further calls while the service is down.",
+    "It never shows provider details to the customer."
+   ],
+   "alt": [
+    "The tenant has no speech keys: the adapter answers speech-not-available and no call is made.",
+    "The tenant switches to another speech service: calls go through it with no change to any screen.",
+    "The service is slow: the call times out and the customer is offered typing.",
+    "A language is added for a tenant: only that tenant's mapping changes."
+   ],
+   "states": "Call: prepared → sent → answered | retried → failed (breaker open).",
+   "entities": [
+    "tenant_speech_mapping — read — language to voice and recogniser",
+    "tenant keys — read from the secrets store only"
+   ],
+   "rules": [
+    "The speech service is paid for by the tenant with its own keys (FR-025.2).",
+    "Keys and settings are never in the repository, build images, logs or responses.",
+    "A slow or failing service must not stop the assistant: typing and approved answers still work.",
+    "The provider is not chosen yet (OI-002): the adapter hides the provider behind a port."
+   ],
+   "integ": [
+    "Speech service [EXTERNAL-CONFIRMED] — paid for by the tenant with its keys; provider awaiting customer input",
+    "Secrets store (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; keys are read per tenant and never held in the repository, images or logs",
+    "Outside-call timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-004-01",
+     "AC-CUS-05-X-02",
+     "Given the tenant has its own speech keys, when speech is used, then the platform uses that tenant's keys and its own speech mapping, and another tenant's keys are never used."
+    ],
+    [
+     "AC-US-CUS05-004-02",
+     "AC-SEC-CUS-05-X-06",
+     "Given the tenant's speech keys and language-model keys, when the repository, build images and logs are scanned, then no key is found; keys are read per tenant from the secrets store."
+    ],
+    [
+     "AC-US-CUS05-004-03",
+     "AC-SEC-CUS-05-X-12",
+     "Given a slow or failing speech service, language model or chat component, when the platform calls it, then the call times out, retries back off and stop, a breaker holds further calls, and no provider detail reaches the customer."
+    ]
+   ],
+   "cls": "SpeechAdapter (backend libs/assistant)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-06": [
+     "A02"
+    ],
+    "AC-SEC-CUS-05-X-12": [
+     "A10"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS05-05"
+   ],
+   "vals": [
+    [
+     "tenant keys",
+     "present for the tenant",
+     "answer speech-not-available, no call made"
+    ]
+   ],
+   "errors": [
+    [
+     "SpeechNotConfiguredException",
+     "No keys for the tenant",
+     "Speech-not-available state, typing works"
+    ],
+    [
+     "SpeechProviderFailedException",
+     "Provider error or time-out",
+     "Retry, then breaker; typing offered"
+    ]
+   ],
+   "algo": [
+    "Read the tenant's keys and mapping from the secrets store.",
+    "Call the service with a time limit and a back-off retry.",
+    "Return the text or audio to the caller.",
+    "When the breaker is open return speech-not-available at once.",
+    "Never write keys, clips or provider messages to a log."
+   ]
+  },
+  {
+   "id": "US-CUS05-005",
+   "name": "Platform hands the question to the chat component and takes back the answer",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-026.1",
+    "FR-026.5"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 steps s4, s5, s6, s7",
+   "screens": [],
+   "goal": "As a customer, I want an approved answer whenever there is one and an honest, labelled fallback or a polite refusal when there is not, so that I never get a guessed or unsafe answer.",
+   "actor": "Customer",
+   "trigger": "A typed question or the text of a spoken question reaches the platform (API-AST-03 (US-CUS04-003) or API-AST-04 (US-CUS04-004), owned by the EPIC-CUS-04 Backend stories).",
+   "flow": [
+    "The adapter sends the question text, the language, the tenant's settings (story 001), the answer of the fallback policy (story 002) and the tenant's approved content to the chat component, with a time limit.",
+    "The chat component returns one of: an approved answer with its answer video id; a labelled fallback answer; a refusal kind (outside road safety and the vehicle, cannot help); and an unanswered-question record when no approved answer fitted.",
+    "An approved answer exists: only the approved answer and its video id are returned, never a model answer.",
+    "No approved answer, fallback allowed: the language model answers only from the tenant's approved content, never guesses or invents safety advice, and says plainly when it cannot help; the answer carries the tenant's label.",
+    "Outside road safety and the vehicle: the chat returns a refusal and the platform shows the tenant's polite message.",
+    "The platform stores the answer log entry (story 007) and the unanswered record (story 006) and returns the result to the window (EPIC-CUS-04)."
+   ],
+   "alt": [
+    "The chat component is slow or fails: the call times out, a breaker holds further calls and the customer sees the tenant's refusal message, never an unchecked answer.",
+    "The chat returns something the platform cannot read: it is treated as an error, not shown.",
+    "The caller has no signed-in session: the operation is refused with the standard error and a security-log entry.",
+    "Two sends of the same question with the same Idempotency-Key: one answer log entry and one count increase."
+   ],
+   "states": "Question: received → sent to chat → answered (approved | fallback | refusal) | failed (refusal message).",
+   "entities": [
+    "No database entity of its own: the answer log (story 007) and the unanswered record (story 006) are written through their own stories.",
+    "tenant_assistant_settings — read — passed to the chat"
+   ],
+   "rules": [
+    "The chat's own matching, routing, prompts and guardrail logic are not built here; the platform only passes and receives (open point P-3).",
+    "{blue}The platform tests FR-026.1 and FR-026.5 through a stand-in chat and the answer audit (story 009); the chat team carries them as its own acceptance criteria (open point P-3).",
+    "{blue}The result needs an answer id, a fallback flag and the unanswered record that the contract does not yet return (open point P-7; TBD-CUS05-01).",
+    "A fallback answer carries the tenant's label; the assistant itself stays labelled AI assistant.",
+    "Prompt-injection and output checks are not a built control (gap G9, open point P-1).",
+    "{blue}The HLD places the input check, answer router and guardrails in the platform's assistant library; this epic treats the chat as a separate code base (open point P-6): the HLD is updated to match."
+   ],
+   "integ": [
+    "Route guards and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Customer role",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect",
+    "Outside-call timeout, retry rule and breaker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for every call to an outside service",
+    "Chat component (separate code base) [INTERNAL-TBD-Future TBD-CUS05-01] — interface only: what the platform gives (text, language, settings, fallback decision, approved content) and expects (answer text, answer video id, fallback flag, refusal kind, unanswered record)",
+    "Language model [EXTERNAL-CONFIRMED] — fallback only, behind the chat component; provider awaiting customer input (OI-002)",
+    "Prompt-injection and output check [INTERNAL-TBD-Future TBD-CUS05-02] — gap G9 (open point P-1): the security catalogue has no control for it; it is not a built criterion here and is added when the chat is connected"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-005-01",
+     "AC-CUS-05-X-07",
+     "Given an approved answer exists for the question, when the chat component answers, then it returns the approved answer and its video id and never a model answer."
+    ],
+    [
+     "AC-US-CUS05-005-02",
+     "AC-CUS-05-X-08",
+     "Given no approved answer exists and the tenant has switched the fallback on, when the chat component answers, then a language model may answer; it never guesses or invents safety advice, and when it cannot answer it says plainly that it cannot help."
+    ],
+    [
+     "AC-US-CUS05-005-03",
+     "AC-CUS-05-X-13",
+     "Given the chat component answers by language model, when the question is outside road safety and the vehicle, then the chat component returns a refusal and the platform shows the tenant's polite message; the model's answer uses only the tenant's approved content as its source, not its general knowledge."
+    ],
+    [
+     "AC-US-CUS05-005-04",
+     "AC-SEC-CUS-05-X-01",
+     "Given a caller without a signed-in session, when they call an assistant operation or read unanswered questions, then the server refuses with the standard error and writes a security-log entry."
+    ],
+    [
+     "AC-US-CUS05-005-05",
+     "AC-SEC-CUS-05-X-12",
+     "Given a slow or failing speech service, language model or chat component, when the platform calls it, then the call times out, retries back off and stop, a breaker holds further calls, and no provider detail reaches the customer."
+    ],
+    [
+     "AC-US-CUS05-005-06",
+     "AC-SEC-CUS-05-X-13",
+     "Given a failure, when the server answers, then the body is the standard failure body without stack, provider name or key."
+    ],
+    [
+     "AC-US-CUS05-005-07",
+     "AC-SEC-CUS-05-X-15",
+     "Given the assistant interface, when the design is reviewed, then a threat note for the assistant exists (gap G8)."
+    ]
+   ],
+   "cls": "ChatGatewayAdapter (backend libs/assistant)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-05-X-12": [
+     "A10"
+    ],
+    "AC-SEC-CUS-05-X-13": [
+     "A05"
+    ],
+    "AC-SEC-CUS-05-X-15": [
+     "A04"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS05-01",
+    "TBD-CUS05-02"
+   ],
+   "vals": [
+    [
+     "question text",
+     "plain text, up to 300 characters (as API-AST-03 (US-CUS04-003))",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "language",
+     "en or hi",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ChatUnavailableException",
+     "Time-out, breaker open or unreadable answer",
+     "The tenant's refusal message; nothing unchecked is shown"
+    ],
+    [
+     "QuestionRefusedException",
+     "Outside the guardrails",
+     "The tenant's polite message"
+    ]
+   ],
+   "algo": [
+    "Check the session and the form of the question.",
+    "Ask the fallback policy (story 002) and read the settings (story 001).",
+    "Call the chat component with a time limit.",
+    "Check the form of the returned answer; if it cannot be read treat it as a failure.",
+    "Hand the answer to the answer log and, when needed, to the unanswered recorder.",
+    "Return the result in the standard envelope or the standard error body."
+   ]
+  },
+  {
+   "id": "US-CUS05-006",
+   "name": "Platform records a question with no approved answer, without personal details",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-026.2"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s8",
+   "screens": [],
+   "goal": "As a content owner, I want every question without an approved answer saved with its count, dealer and date but without personal details, so that I can write the missing answers.",
+   "actor": "Content owner",
+   "trigger": "The chat component returns that no approved answer fitted, or a refusal.",
+   "flow": [
+    "The recorder takes the question text, the dealer and the date.",
+    "It removes personal details: numbers and names are masked before storage.",
+    "It groups the question with an earlier record of the same text and adds one to its count, or makes a new record.",
+    "The content owner reads the records of the tenant with their count and the action Create approved answer (admin screen, phase 2, API-CNT-22 (US-CNT03-004) and API-CNT-23 (US-CNT03-005) of the admin epics); the dealer console follows later (FR-040).",
+    "Only a signed-in role with permission reads the records, and only inside its tenant."
+   ],
+   "alt": [
+    "The question holds a name or a mobile number: the stored record has none.",
+    "The same question is asked many times: the one record counts it; no second record.",
+    "The question text carries markup or hostile strings: it is stored as plain text and nothing runs when it is shown.",
+    "The caller has no session: the read is refused and a security-log entry is written."
+   ],
+   "states": "Record: new (count 1) → counted again → answered (becomes an approved answer) | withdrawn.",
+   "entities": [
+    "unanswered_question — read and write — question text (masked), normalised text, count, dealer, first and last date, tenant",
+    "audit_log — write — record made or counted"
+   ],
+   "rules": [
+    "No personal details are kept (FR-026.2); the record has no customer id.",
+    "{blue}Grouping is by exact match after trimming and lower-casing (open point P-5); masking of numbers and names happens before storage.",
+    "The records are visible only inside the tenant.",
+    "The admin screens that show them are phase 2; this story gives them their data (API-CNT-22 (US-CNT03-004) owned by the content administration epic).",
+    "{blue}A fallback answer later marked unsafe is no longer shown as an answer for that question (story 008)."
+   ],
+   "integ": [
+    "Route guards and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Customer role",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in customer's tenant and own records",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no name, mobile number or answer key reaches a log line",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Unanswered questions screen (content owner, phase 2) [INTERNAL-TBD-Future TBD-CUS05-03] — API-CNT-22 (US-CNT03-004) and API-CNT-23 (US-CNT03-005) of the admin epics",
+    "Dealer console (FR-040) [INTERNAL-TBD-Future TBD-CUS05-06] — later"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-006-01",
+     "AC-CUS-05-X-09",
+     "Given a question has no approved answer, when the answer is given (or refused), then the platform stores one record with the question text, the dealer and the date and no personal details, and the content owner sees it with its count and the action Create approved answer (FR-046); the dealer console follows later (FR-040)."
+    ],
+    [
+     "AC-US-CUS05-006-02",
+     "AC-CUS-05-X-10",
+     "Given the same question text is asked again, when the record is stored, then the count of that record increases and no second record is made. (How questions are grouped: open point P-5.)"
+    ],
+    [
+     "AC-US-CUS05-006-03",
+     "AC-SEC-CUS-05-X-01",
+     "Given a caller without a signed-in session, when they call an assistant operation or read unanswered questions, then the server refuses with the standard error and writes a security-log entry."
+    ],
+    [
+     "AC-US-CUS05-006-04",
+     "AC-SEC-CUS-05-X-02",
+     "Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant."
+    ],
+    [
+     "AC-US-CUS05-006-05",
+     "AC-SEC-CUS-05-X-05",
+     "Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked."
+    ],
+    [
+     "AC-US-CUS05-006-06",
+     "AC-SEC-CUS-05-X-08",
+     "Given a question or label that contains hostile strings or markup, when it is stored, shown to the content owner or shown to the customer, then it is plain text and no query or script runs."
+    ]
+   ],
+   "cls": "UnansweredQuestionRecorder (backend libs/assistant)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-05-X-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-05-X-05": [
+     "A02"
+    ],
+    "AC-SEC-CUS-05-X-08": [
+     "A03"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CUS05-03",
+    "TBD-CUS05-06"
+   ],
+   "vals": [
+    [
+     "question text",
+     "plain text, up to 300 characters",
+     "422 VALIDATION_FAILED, nothing stored"
+    ]
+   ],
+   "errors": [
+    [
+     "RecordNotFoundException",
+     "Another tenant's or unknown record",
+     "404 standard error"
+    ],
+    [
+     "MaskingFailedException",
+     "Masking could not run",
+     "Nothing stored; the failure is logged without the text"
+    ]
+   ],
+   "algo": [
+    "Take the question text, dealer and date from the answered question.",
+    "Mask numbers and names; keep the question as plain text.",
+    "Normalise by trimming and lower-casing (suggested).",
+    "Find a record of the tenant with the same normalised text; add one, or insert a new record with count 1.",
+    "Write the audit entry; return nothing to the customer."
+   ]
+  },
+  {
+   "id": "US-CUS05-007",
+   "name": "Platform logs every answer with its source for audit",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-026.4"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 steps s5, s7",
+   "screens": [],
+   "goal": "As a safety reviewer, I want every answer logged with the question and the version of the approved answer or the model used, so that I can audit what the assistant said.",
+   "actor": "Safety reviewer",
+   "trigger": "An answer is given to a customer.",
+   "flow": [
+    "The log writer takes the question, the answer text, the kind of answer (approved, fallback, refusal), the version of the approved answer or the model used, the dealer and the time.",
+    "It masks personal details before writing.",
+    "It writes one entry for one answered question; a repeat with the same Idempotency-Key adds no second entry.",
+    "The safety reviewer reads the entries of the tenant for the answer audit (story 009) and the review queue (story 008)."
+   ],
+   "alt": [
+    "The log cannot be written: the failure is raised for the operators; the customer still gets the answer {blue}(suggested) and the gap is logged.",
+    "The question holds personal details: they are masked in the entry.",
+    "A repeat of the same question and key: one entry only."
+   ],
+   "states": "Entry: written once; never changed.",
+   "entities": [
+    "answer_log — read and write (insert only) — question (masked), answer kind, approved-answer version or model, tenant, dealer, time",
+    "audit_log — write"
+   ],
+   "rules": [
+    "Entries are insert only: no route changes or deletes them.",
+    "The entry holds no customer name, mobile number or voice recording.",
+    "The entries are visible only inside the tenant.",
+    "{blue}The entry also holds the answer id that the contract does not yet return (open point P-7)."
+   ],
+   "integ": [
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in customer's tenant and own records",
+    "Log masking (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that no name, mobile number or answer key reaches a log line",
+    "Idempotency keys (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; a repeat returns the first result with no second effect"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-007-01",
+     "AC-CUS-05-X-12",
+     "Given any answer is given, when it is shown, then the answer log holds the question, the version of the approved answer or the model used, and the time."
+    ],
+    [
+     "AC-US-CUS05-007-02",
+     "AC-SEC-CUS-05-X-02",
+     "Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant."
+    ],
+    [
+     "AC-US-CUS05-007-03",
+     "AC-SEC-CUS-05-X-05",
+     "Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked."
+    ],
+    [
+     "AC-US-CUS05-007-04",
+     "AC-SEC-CUS-05-X-09",
+     "Given the same question sent twice, when the second arrives, then it has no second effect: one answer log entry and one count increase."
+    ],
+    [
+     "AC-US-CUS05-007-05",
+     "AC-SEC-CUS-05-X-14",
+     "Given an answer, a fallback review or a setting change (switch, limit, label), when it happens, then an entry with who, what, when and result is written to the audit log."
+    ]
+   ],
+   "cls": "AssistantAnswerLog (backend libs/assistant, libs/audit)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-05-X-05": [
+     "A02"
+    ],
+    "AC-SEC-CUS-05-X-09": [
+     "A04"
+    ],
+    "AC-SEC-CUS-05-X-14": [
+     "A09"
+    ]
+   },
+   "platform": true,
+   "vals": [
+    [
+     "answer kind",
+     "approved, fallback or refusal",
+     "entry refused, failure logged"
+    ]
+   ],
+   "errors": [
+    [
+     "AnswerLogWriteException",
+     "The entry cannot be written",
+     "Raised for the operators; the answer is still given"
+    ]
+   ],
+   "algo": [
+    "Receive the answered question from the chat hand-off.",
+    "Mask personal details.",
+    "Check the idempotency key; if it was seen, return the first entry.",
+    "Insert one entry with the version of the approved answer or the model.",
+    "Write the audit entry."
+   ]
+  },
+  {
+   "id": "US-CUS05-008",
+   "name": "Safety team reviews fallback answers and marks them unsafe or approves them",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-026.8"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 step s7",
+   "screens": [],
+   "goal": "As a safety reviewer, I want each fallback answer flagged with its question, so that I can mark it unsafe or make it an approved answer.",
+   "actor": "Safety reviewer",
+   "trigger": "A fallback answer has been shown to a customer, or the reviewer acts on a flagged answer.",
+   "flow": [
+    "The review queue flags every fallback answer with its question and the model used.",
+    "The named reviewer opens it (admin screen, phase 2; API-CNT-24 (US-CNT03-005) flagForSafetyReview of the admin epics) and marks it unsafe, or makes it an approved answer (API-CNT-19 (US-CNT03-002) createApprovedAnswer of the admin epics).",
+    "An answer marked unsafe is no longer shown as an answer for that question; the next ask goes to the approved answers or the refusal.",
+    "Every review writes an audit entry."
+   ],
+   "alt": [
+    "A person without the role tries to mark an answer: it is refused and logged.",
+    "A person who is not the named reviewer tries to act on it: it is refused and logged.",
+    "The answer was already reviewed: a second decision with another key is refused with the conflict error.",
+    "{blue}A question that has no named reviewer yet: it waits in the queue as unassigned."
+   ],
+   "states": "Fallback answer: flagged → under review → unsafe | approved answer.",
+   "entities": [
+    "fallback_review — read and write — answer id, question, status, reviewer, decision, time",
+    "answer_log — read — the answer",
+    "audit_log — write — each review step"
+   ],
+   "rules": [
+    "The review moves only along the allowed steps.",
+    "The review is limited to the tenant's own answers.",
+    "{blue}Who the named reviewer is, and how an answer is assigned, is not stated in the FRD; the suggestion is the safety team of the tenant with one reviewer per answer (TBD-CUS05-03).",
+    "The admin screens and their operations belong to the content administration epics (phase 2); this story gives them the queue."
+   ],
+   "integ": [
+    "Route guards and session check (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; the route needs the permission of the Customer role",
+    "Workflow guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that only the named reviewer acts on an answer and only allowed steps are taken",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of who, what, when and result",
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in customer's tenant and own records",
+    "Content administration screens (phase 2) [INTERNAL-TBD-Future TBD-CUS05-03] — API-CNT-19 (US-CNT03-002) and API-CNT-24 (US-CNT03-005) of the admin epics"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-008-01",
+     "AC-CUS-05-X-17",
+     "Given a fallback answer has been shown, when the safety team looks, then it is flagged for review with its question; a reviewed answer can be marked unsafe or made an approved answer (admin screens: phase 2)."
+    ],
+    [
+     "AC-US-CUS05-008-02",
+     "AC-SEC-CUS-05-X-03",
+     "Given a content owner or safety reviewer action (mark unsafe, make approved answer), when someone without that role tries it, then it is refused and logged."
+    ],
+    [
+     "AC-US-CUS05-008-03",
+     "AC-SEC-CUS-05-X-04",
+     "Given a fallback answer waiting for review, when a person who is not the named reviewer tries to act on it, then it is refused and logged."
+    ]
+   ],
+   "cls": "FallbackReviewQueue (backend libs/assistant)",
+   "owasp": {
+    "AC-SEC-CUS-05-X-03": [
+     "A01"
+    ],
+    "AC-SEC-CUS-05-X-04": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CUS05-03"
+   ],
+   "vals": [
+    [
+     "decision",
+     "unsafe or approved-answer",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ReviewForbiddenException",
+     "Wrong role or not the named reviewer",
+     "403 standard error and a security-log entry"
+    ],
+    [
+     "ReviewClosedException",
+     "Already reviewed",
+     "409 standard error"
+    ]
+   ],
+   "algo": [
+    "Flag the fallback answer when it is given.",
+    "On a review check the role and that the person is the named reviewer.",
+    "Move the status along the allowed steps only.",
+    "On unsafe, stop showing the answer for that question.",
+    "Write the audit entry."
+   ]
+  },
+  {
+   "id": "US-CUS05-009",
+   "name": "Content owner and safety team audit the answers before launch",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-026.3"
+   ],
+   "workflow": "W7",
+   "wf_steps": "W7 steps s5, s7",
+   "screens": [],
+   "goal": "As a content owner, I want a sample of the answers, fallback ones included, checked before launch so that at least 98 percent are correct and none is unsafe.",
+   "actor": "Content owner",
+   "trigger": "The tenant prepares to go live.",
+   "flow": [
+    "The content owner draws a sample of answers from the answer log of the tenant (story 007) and marks each as correct or not, and unsafe or not.",
+    "The safety team signs the result.",
+    "The sample and the result are kept with the date.",
+    "If fewer than 98 percent are correct or any is unsafe, the launch is not approved and the fallback stays off until the content is fixed."
+   ],
+   "alt": [
+    "Not enough answers exist in the log yet: the audit uses test questions through the stand-in chat.",
+    "A sampled answer holds personal details: it is masked before the sheet is made."
+   ],
+   "states": "Audit: sampled → marked → signed (pass | fail).",
+   "entities": [
+    "answer_log — read",
+    "answer_audit — write — sample, marks, result, signer, date"
+   ],
+   "rules": [
+    "{blue}The content owner samples at least 100 answers, the safety team signs, and the tenant confirms the number (open point P-8).",
+    "The audit is run again when the content or the fallback changes materially.",
+    "The result is kept; it is not changed afterwards."
+   ],
+   "integ": [
+    "Tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it so that every read and write stays inside the signed-in customer's tenant and own records",
+    "Answer log (story 007) [INTERNAL-CONFIRMED] — the source of the sample",
+    "Answer audit sheet [INTERNAL-TBD-Future TBD-CUS05-07] — how the sample is drawn and signed is not stated (open point P-8)"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS05-009-01",
+     "AC-CUS-05-X-11",
+     "Given the answer audit before launch, when answers are sampled, including fallback answers, then at least 98 percent are correct and none is unsafe; the sample and the result are kept."
+    ]
+   ],
+   "cls": "AnswerAuditSample (backend libs/assistant)",
+   "tbd": [
+    "TBD-CUS05-07"
+   ],
+   "sec_none": "Reads the answer log through the tenant filter and role guard of EPIC-PLT-01 and adds no input from customers and no restricted customer action.",
+   "errors": [
+    [
+     "AuditNotPassedException",
+     "Below 98 percent or any unsafe answer",
+     "Launch not approved; fallback stays off"
+    ]
+   ],
+   "algo": [
+    "Draw the sample from the answer log, masked.",
+    "Record the mark of each answer.",
+    "Compute the share of correct answers and the number of unsafe ones.",
+    "Keep the sample, the result, the signer and the date."
+   ]
+  }
+ ]
+}

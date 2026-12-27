@@ -1,0 +1,1800 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-TEN-01-branding-programme-settings-v0.1",
+  "title": "User Stories · EPIC-TEN-01 Branding and programme settings",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Tenant administration · Administration · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-TEN-01",
+  "module": "TEN Tenant administration",
+  "revision": "v0.1 - 28 Dec 2026 - first draft",
+  "phase_note": "Build order: the administration APIs are phase 1 (built and tested first); the administration screens are phase 2. Backend and Integration stories carry 'phase 1', Frontend stories carry 'phase 2'."
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 2,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "52 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. Two screens, six contracts and a shared version store; the allowance will need to be raised once the workbook exists."
+ },
+ "contract_note": "Paths follow docs/openapi/admin.v1.json (base path /api/admin/v1). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the role always come from the signed staff token, never from a field the administrator types; a tenant id sent in a body or address is ignored. The contract file is mostly draft: bodies are not detailed there, so request and response rows below are suggested shapes and error codes other than VALIDATION_FAILED are suggested names, fixed with the contract. API-SET-05 and API-SET-06 (assistant settings) are owned by EPIC-CNT-03 and API-CNT-01 to API-CNT-04 and API-FIL-01 to API-FIL-03 by EPIC-CNT-01: they are used and not listed as contracts of this set. The template load has no operation yet (TBD-Future).",
+ "screens": {
+  "TEN-33": {
+   "name": "Branding",
+   "image": "images/ten-33-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-33-branding.html#main"
+  },
+  "TEN-33-invalid": {
+   "name": "Branding, invalid colour code",
+   "image": "images/ten-33-invalid-colour-code.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-33-branding.html#invalid-colour-code"
+  },
+  "TEN-33-contrast": {
+   "name": "Branding, low contrast colour",
+   "image": "images/ten-33-low-contrast-colour.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-33-branding.html#low-contrast-colour"
+  },
+  "TEN-33-nologo": {
+   "name": "Branding, no logo",
+   "image": "images/ten-33-no-logo.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-33-branding.html#no-logo"
+  },
+  "TEN-34": {
+   "name": "Programme settings",
+   "image": "images/ten-34-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-34-programme-settings.html#main"
+  },
+  "TEN-34-unsaved": {
+   "name": "Programme settings, unsaved changes",
+   "image": "images/ten-34-unsaved-changes.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-34-programme-settings.html#unsaved-changes"
+  },
+  "TEN-34-error": {
+   "name": "Programme settings, a field in error",
+   "image": "images/ten-34-a-field-in-error.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-34-programme-settings.html#a-field-in-error"
+  },
+  "TEN-34-saved": {
+   "name": "Programme settings, saved",
+   "image": "images/ten-34-saved.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-34-programme-settings.html#saved"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-SET-01",
+   "method": "GET",
+   "path": "/api/admin/v1/settings/branding",
+   "purpose": "Read the branding of the own tenant",
+   "owner": "US-TEN01-002",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "-",
+     "The tenant comes from the token"
+    ]
+   ],
+   "response": "200 {data:{tenantName, programmeName, logoFileId, logoAddress, primaryColour, contrastRatio, certificateTitle, certificateWording, welcomeText:{en, hi}, languageFirst, customersMaySwitch, version, savedAt}} (suggested shape)",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No branding yet for the tenant (a tenant made by the template always has one)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-SET-02",
+   "method": "PUT",
+   "path": "/api/admin/v1/settings/branding",
+   "purpose": "Save the branding of the own tenant",
+   "owner": "US-TEN01-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "version",
+     "string",
+     "yes",
+     "{blue}The version the page read; a save with an older version is refused as a conflict (the contract has no field for it yet)"
+    ],
+    [
+     "tenantName, programmeName",
+     "string 2 to 80, required",
+     "yes",
+     "Plain text; shown in the customer header and on the certificate"
+    ],
+    [
+     "logoFileId",
+     "string or null",
+     "no",
+     "A file made by API-FIL-01 and API-FIL-02 (owner EPIC-CNT-01); null removes the logo"
+    ],
+    [
+     "primaryColour",
+     "string, # and six hex digits",
+     "yes",
+     "Contrast with white text at least 4.5 to 1 {blue}(open point P-6)"
+    ],
+    [
+     "certificateTitle, certificateWording",
+     "string, required",
+     "yes",
+     "Placeholders allowed: {name}, {programme}, {tenant}; any other placeholder is refused"
+    ],
+    [
+     "welcomeText",
+     "{en, hi}",
+     "no",
+     "{blue}Per language; not drawn on any page (open point P-1)"
+    ],
+    [
+     "languageFirst",
+     "en | hi",
+     "yes",
+     "Must be a language switched on"
+    ],
+    [
+     "customersMaySwitch",
+     "boolean",
+     "yes",
+     "English and Hindi"
+    ]
+   ],
+   "response": "200 {data:{tenantName, programmeName, logoFileId, logoAddress, primaryColour, contrastRatio, certificateTitle, certificateWording, welcomeText:{en, hi}, languageFirst, customersMaySwitch, version, savedAt}} (suggested shape); the earlier values are kept as a version",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}A newer version was saved first; the answer returns the newer values"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The contract body is empty in the draft file: the rows above are the epic's rules in a suggested shape. A low-contrast refusal is a 422 whose field message gives the measured ratio."
+  },
+  {
+   "id": "API-SET-03",
+   "method": "GET",
+   "path": "/api/admin/v1/settings/programme",
+   "purpose": "Read the programme settings of the own tenant",
+   "owner": "US-TEN01-003",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "-",
+     "The tenant comes from the token"
+    ]
+   ],
+   "response": "200 {data:{passMark, quizLength, showRightAnswer, idleSeconds, noticeSeconds, languages:{en, hi}, modules:[{key, on}], unlockOrder, certificateEnabled, quizTypes:[{type, on, count}], suggestedShown, voiceSeconds, limits:{typedChars, spokenSeconds, outsideInRow, rudeBeforeReset}, version, savedAt}} (suggested shape)",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No settings yet for the tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-SET-04",
+   "method": "PUT",
+   "path": "/api/admin/v1/settings/programme",
+   "purpose": "Save the programme settings of the own tenant",
+   "owner": "US-TEN01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "version",
+     "string",
+     "yes",
+     "{blue}The version the page read; a save with an older version is refused as a conflict (the contract has no field for it yet)"
+    ],
+    [
+     "passMark",
+     "integer 1 to 10",
+     "yes",
+     "Skipping counts as not correct"
+    ],
+    [
+     "quizLength",
+     "integer, default 10",
+     "no",
+     "{blue}Saved only if the chosen question types hold at least that many questions (open point P-2)"
+    ],
+    [
+     "showRightAnswer",
+     "boolean, default off",
+     "no",
+     "-"
+    ],
+    [
+     "idleSeconds, noticeSeconds",
+     "integers, default 90 and 20",
+     "yes",
+     "{blue}The HF page asks for 30 to 600 and a notice shorter than the idle time; the epic says whole number above 0 (see the gap list)"
+    ],
+    [
+     "languages",
+     "{en, hi}",
+     "yes",
+     "At least one on; a language is on only when its lessons and questions are translated and approved"
+    ],
+    [
+     "modules",
+     "[{key, on}] (nine modules)",
+     "no",
+     "{blue}Not drawn on a page (open point P-7)"
+    ],
+    [
+     "unlockOrder",
+     "in-sequence | all-open",
+     "yes",
+     "Default in-sequence"
+    ],
+    [
+     "certificateEnabled",
+     "boolean",
+     "yes",
+     "Off: no new certificate from the next session"
+    ],
+    [
+     "quizTypes",
+     "[{type, on}]",
+     "yes",
+     "The chosen types must hold at least the quiz length"
+    ],
+    [
+     "suggestedShown",
+     "integer 3 to 8",
+     "yes",
+     "-"
+    ],
+    [
+     "voiceSeconds",
+     "integer 30 to 1800, default 300",
+     "yes",
+     "-"
+    ],
+    [
+     "limits",
+     "{typedChars 300, spokenSeconds 30, outsideInRow 2, rudeBeforeReset 3}",
+     "yes",
+     "Whole numbers above zero"
+    ]
+   ],
+   "response": "200 {data:{passMark, quizLength, showRightAnswer, idleSeconds, noticeSeconds, languages:{en, hi}, modules:[{key, on}], unlockOrder, certificateEnabled, quizTypes:[{type, on, count}], suggestedShown, voiceSeconds, limits:{typedChars, spokenSeconds, outsideInRow, rudeBeforeReset}, version, savedAt}} (suggested shape); all values are saved together or none",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}A newer version was saved first"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "Every wrong field is named; for the question types the message says how many questions the chosen types hold"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Gap: the contract title of API-SET-07 and API-SET-08 is 'Messages and limits of the window', but the epic puts the question limits in API-SET-03 and API-SET-04. This set follows the epic; the owner decides."
+  },
+  {
+   "id": "API-SET-07",
+   "method": "GET",
+   "path": "/api/admin/v1/settings/messages",
+   "purpose": "Read the fourteen avatar messages of the tenant",
+   "owner": "US-TEN01-004",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "-",
+     "The tenant comes from the token"
+    ]
+   ],
+   "response": "{blue}200 `{data:{messages:[{key, label, en, hi, standardEn, standardHi, changed}], version}}` (suggested shape)",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No messages for the tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-SET-08",
+   "method": "PUT",
+   "path": "/api/admin/v1/settings/messages",
+   "purpose": "Save the avatar messages, or restore the standard wording",
+   "owner": "US-TEN01-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "version",
+     "string",
+     "yes",
+     "{blue}The version the page read; a save with an older version is refused as a conflict (the contract has no field for it yet)"
+    ],
+    [
+     "messages",
+     "[{key, en, hi}]",
+     "yes",
+     "Plain text, not empty, one or two short sentences"
+    ],
+    [
+     "restore",
+     "[key]",
+     "no",
+     "{blue}Puts the standard wording back for the keys named (no field in the draft contract)"
+    ]
+   ],
+   "response": "200 `{data:{messages, version}}` {blue}(suggested shape)",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}A newer version was saved first"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-TEN01-001",
+   "name": "Platform keeps every settings save for one tenant, audited and versioned (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-004.4"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want every save of my settings to apply to my tenant only, to be recorded with who made it, and to keep the earlier values, so that a surprise can be explained and undone.",
+   "actor": "Tenant Administrator",
+   "trigger": "Any settings save (branding, programme settings, messages) reaches the server.",
+   "flow": [
+    "The shared save step takes the tenant and the user from the token, never from the request.",
+    "It checks that the version sent is the newest; an old version is refused as a conflict and the answer shows the newer values.",
+    "It writes the new values as a new version together with who, which fields, old and new values and when, in one transaction.",
+    "A repeat of the same save (same Idempotency-Key) gives the same answer and no second version or audit entry.",
+    "If one step fails no field is changed."
+   ],
+   "alt": [
+    "Two administrators save at the same moment: the second is refused as a conflict.",
+    "A save changes nothing: {blue}no new version is made.",
+    "The audit and version records cannot be edited; a change to a past entry is detected.",
+    "{blue}No operation shows the history of changes yet (not drawn, open points P-8 and P-10): the versions are kept for a later view."
+   ],
+   "states": "Save: received → saved as version n+1 | refused (conflict, invalid) | undone.",
+   "entities": [
+    "settings_version — write — tenant, area (branding, programme, messages), values, who, when, version number",
+    "audit_log — write — who, fields, old and new values, when, result"
+   ],
+   "rules": [
+    "Changes apply to this tenant only; no other tenant sees them.",
+    "Earlier values are kept for ever and are never edited.",
+    "Responses and logs of settings operations hold no customer personal data and no secret.",
+    "A new setting takes effect for each customer's next session or screen load; sessions already open keep the old values."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the replay answer, the conflict check (AC-SEC-PLT-20) and the all-or-nothing write (AC-SEC-PLT-25)",
+    "Logging and alarms (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the log scan so that no secret or unmasked value is written (AC-SEC-PLT-56)",
+    "History view of changes [INTERNAL-TBD-Future TBD-TEN01-01] — no screen and no operation yet; the versions are kept so that one can be added"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-001-01",
+     "AC-TEN01-33-12",
+     "Given an API-SET-02 save, then the change applies to this tenant only, the record holds who made it and when, and the earlier values are kept."
+    ],
+    [
+     "AC-US-TEN01-001-02",
+     "AC-TEN01-34-16",
+     "Given every field is valid, when API-SET-04 is called, then all values are saved together or none are, the response shows the saved values and the time, and an audit record keeps who and the earlier values."
+    ],
+    [
+     "AC-US-TEN01-001-03",
+     "AC-TEN01-34-17",
+     "Given a save, then the change applies to this tenant only and no other tenant's settings change."
+    ],
+    [
+     "AC-US-TEN01-001-04",
+     "AC-SEC-TEN01-33-06",
+     "Given a branding save, when it is stored, then the audit log shows who, which fields, old and new values, and when."
+    ],
+    [
+     "AC-US-TEN01-001-05",
+     "AC-SEC-TEN01-33-07",
+     "Given two saves at the same moment, when the second arrives with an old version, then it is refused as a conflict."
+    ],
+    [
+     "AC-US-TEN01-001-06",
+     "AC-SEC-TEN01-34-05",
+     "Given a save, when it is stored, then the audit log shows who, which fields, old and new values, and when; earlier values are kept and cannot be edited."
+    ],
+    [
+     "AC-US-TEN01-001-07",
+     "AC-SEC-TEN01-34-06",
+     "Given the same save sent twice, when the second arrives, then it gives the same result and one audit entry per real change."
+    ],
+    [
+     "AC-US-TEN01-001-08",
+     "AC-SEC-TEN01-34-07",
+     "Given two saves at the same moment, when the second arrives with an old version, then it is refused as a conflict."
+    ],
+    [
+     "AC-US-TEN01-001-09",
+     "AC-SEC-TEN01-34-08",
+     "Given a failure while saving several fields, when one step fails, then no field is changed."
+    ],
+    [
+     "AC-US-TEN01-001-10",
+     "AC-SEC-TEN01-X-02",
+     "Given any settings operation, when the response or log is written, then it holds no customer personal data and no secret."
+    ]
+   ],
+   "cls": "SettingsVersionStore (backend libs/audit); ProgrammeSettingsService (backend libs/tenant-settings)",
+   "owasp": {
+    "AC-SEC-TEN01-33-06": [
+     "A09"
+    ],
+    "AC-SEC-TEN01-33-07": [
+     "A04"
+    ],
+    "AC-SEC-TEN01-34-05": [
+     "A09"
+    ],
+    "AC-SEC-TEN01-34-06": [
+     "A04"
+    ],
+    "AC-SEC-TEN01-34-07": [
+     "A04"
+    ],
+    "AC-SEC-TEN01-34-08": [
+     "A04"
+    ],
+    "AC-SEC-TEN01-X-02": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-01"
+   ],
+   "platform": true,
+   "join_note": "Shared by API-SET-02, API-SET-04 and API-SET-08, which are owned by US-TEN01-002, -003 and -004; this story owns no contract of its own. The version field is a suggestion: the draft contract has none.",
+   "vals": [
+    [
+     "version",
+     "the newest version of the area",
+     "409 CONFLICT, newer values returned"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64 characters",
+     "first answer replayed"
+    ]
+   ],
+   "errors": [
+    [
+     "VersionConflictException",
+     "An older version was sent",
+     "409 CONFLICT with the newer values"
+    ],
+    [
+     "SaveFailedException",
+     "A step fails",
+     "Nothing changed, standard error"
+    ]
+   ],
+   "algo": [
+    "Take tenant and user from the token; check the version.",
+    "Validate (done by the calling story).",
+    "In one transaction: write the version row and the audit entry, then switch the active values.",
+    "Replay the first answer for a repeated key.",
+    "Return the saved values, the new version and the time."
+   ]
+  },
+  {
+   "id": "US-TEN01-002",
+   "name": "Platform reads and saves the branding of a tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-004.1",
+    "FR-004.2"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want my programme to show my names, logo, colour, welcome text and certificate wording on every customer screen and on the certificate, so that the programme looks like my own.",
+   "actor": "Tenant Administrator",
+   "trigger": "The branding page reads or saves the branding.",
+   "flow": [
+    "API-SET-01 returns the tenant name, programme name, logo, primary colour with its contrast ratio, certificate title and wording, welcome text, opening language and the English and Hindi switch of the own tenant.",
+    "API-SET-02 checks the role, the version and the Idempotency-Key, then validates every field.",
+    "A colour must be six hex digits, then must give at least 4.5 to 1 contrast with white text; the old colour stays on a refusal and the message gives the measured ratio.",
+    "A logo is a file already made through the file operations; clearing it removes the logo and the customer header shows the programme name.",
+    "Certificate wording may hold {name}, {programme} and {tenant} only; each certificate fills them in.",
+    "The shared save step (US-TEN01-001) stores the version and the audit entry."
+   ],
+   "alt": [
+    "Empty tenant name, programme name, certificate title or wording: refused with a field error, nothing saved.",
+    "An opening language that is not switched on is refused.",
+    "A placeholder that is not one of the three is refused.",
+    "A logo of the wrong type (by content), too large, with an unsafe name, damaged, or an SVG with a script: refused and not stored, or the script is removed.",
+    "{blue}A certificate Hindi title and wording field is needed (not drawn, open point P-9).",
+    "{blue}The welcome text is a field per tenant and language (open point P-1)."
+   ],
+   "states": "Branding: read → saved as a new version | refused.",
+   "entities": [
+    "branding — read and write — names, logo reference, colour, welcome text, certificate wording, opening language, switch",
+    "settings_version — write (US-TEN01-001)",
+    "file — read — logo reference"
+   ],
+   "rules": [
+    "The customer apps read the new values from each customer's next session or screen load.",
+    "Names and wording are plain text; markup or script is stored as text and shown as text everywhere, including the preview and the certificate.",
+    "{blue}Contrast is measured against white text only, as drawn (open point P-6).",
+    "A logo is shown through a short-lived file address of the own tenant only.",
+    "Dark logo variant and font choice are not drawn and not built."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for the type, size and name checks",
+    "File operations (EPIC-CNT-01, API-FIL-01 to API-FIL-03) [INTERNAL-CONFIRMED] — used, not owned: the logo is uploaded and its address read through them",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Settings versions (US-TEN01-001) [INTERNAL-CONFIRMED] — stores each save",
+    "Certificate in Hindi [INTERNAL-TBD-Future TBD-TEN01-02] — no Hindi title or wording is drawn; assumed: a Hindi title and wording field with the same placeholders (open point P-9)"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-002-01",
+     "AC-TEN01-33-01",
+     "Given a Tenant Administrator calls API-SET-01, then the tenant name, programme name, logo, primary colour, certificate title and wording, language shown first and the switch between English and Hindi are returned for their own tenant."
+    ],
+    [
+     "AC-US-TEN01-002-02",
+     "AC-TEN01-33-02",
+     "Given API-SET-02 with a tenant name and a programme name, then both are saved and the customer app header and the certificate show them."
+    ],
+    [
+     "AC-US-TEN01-002-03",
+     "AC-TEN01-33-03",
+     "Given API-SET-02 with an empty tenant name or programme name, then it is refused with a field error and nothing is saved."
+    ],
+    [
+     "{blue}AC-US-TEN01-002-04",
+     "AC-TEN01-33-04",
+     "{blue}Given a primary colour with a valid code that gives at least 4.5 to 1 contrast with white text, when API-SET-02 is called, then it is saved and used for the app header, the main button and the certificate."
+    ],
+    [
+     "AC-US-TEN01-002-05",
+     "AC-TEN01-33-05",
+     "Given a colour code that is not a valid six-digit hex code, when API-SET-02 is called, then it is refused with the field error on the colour code and the old colour stays."
+    ],
+    [
+     "{blue}AC-US-TEN01-002-06",
+     "AC-TEN01-33-06",
+     "{blue}Given a valid colour whose contrast with white text is below 4.5 to 1, when API-SET-02 is called, then it is refused, the message gives the measured ratio and says at least 4.5 to 1 is needed, and the old colour stays."
+    ],
+    [
+     "AC-US-TEN01-002-07",
+     "AC-TEN01-33-07",
+     "Given a logo uploaded through API-FIL-01 and API-FIL-02, when API-SET-02 refers to it, then the logo is saved and shown in the customer header."
+    ],
+    [
+     "AC-US-TEN01-002-08",
+     "AC-TEN01-33-08",
+     "Given API-SET-02 with the logo removed, then the logo is cleared and the customer header shows the programme name without a logo."
+    ],
+    [
+     "AC-US-TEN01-002-09",
+     "AC-TEN01-33-09",
+     "Given certificate wording that holds {name}, {programme} and {tenant}, when API-SET-02 is called, then it is saved and each certificate fills the three in; a placeholder that is not one of the three is refused."
+    ],
+    [
+     "AC-US-TEN01-002-10",
+     "AC-TEN01-33-10",
+     "Given an empty certificate title or empty wording, then API-SET-02 refuses it with a field error."
+    ],
+    [
+     "AC-US-TEN01-002-11",
+     "AC-TEN01-33-11",
+     "Given a language shown first and the switch 'customers can switch between English and Hindi', when API-SET-02 is called, then they are saved; a first language that is not switched on is refused."
+    ],
+    [
+     "{blue}AC-US-TEN01-002-12",
+     "AC-TEN01-X-07",
+     "{blue}Given the welcome text, then it is saved per tenant and language and shown on the customer welcome screen."
+    ],
+    [
+     "AC-US-TEN01-002-13",
+     "AC-SEC-TEN01-33-01",
+     "Given a caller who is not a Tenant Administrator (or the role allowed to edit branding) of this tenant, when they call API-SET-02, then it is refused with the standard error and a security-log entry."
+    ],
+    [
+     "AC-US-TEN01-002-14",
+     "AC-SEC-TEN01-33-02",
+     "Given a Tenant Administrator changes a tenant id in the request, when API-SET-01 or API-SET-02 is called, then only their own tenant's branding is read or saved."
+    ],
+    [
+     "AC-US-TEN01-002-15",
+     "AC-SEC-TEN01-33-03",
+     "Given a name, wording or colour of the wrong type, length or format, when it is sent, then it is refused with a field error."
+    ],
+    [
+     "AC-US-TEN01-002-16",
+     "AC-SEC-TEN01-33-04",
+     "Given a name or certificate wording that holds markup or script, when it is shown on any customer screen, the preview or the certificate, then it is shown as plain text."
+    ],
+    [
+     "AC-US-TEN01-002-17",
+     "AC-SEC-TEN01-33-05",
+     "Given a logo file of a wrong type (by content), too large, with an unsafe name or damaged, when it is uploaded, then it is refused and not stored. A script inside an SVG logo is removed or the file is refused."
+    ]
+   ],
+   "cls": "BrandingService, ContrastPolicy (backend libs/tenant-settings, libs/policy)",
+   "owasp": {
+    "AC-SEC-TEN01-33-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-33-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-33-03": [
+     "A03"
+    ],
+    "AC-SEC-TEN01-33-04": [
+     "A03"
+    ],
+    "AC-SEC-TEN01-33-05": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-02"
+   ],
+   "owns": [
+    "API-SET-01",
+    "API-SET-02"
+   ],
+   "vals": [
+    [
+     "tenantName, programmeName",
+     "2 to 80 characters, required, plain text",
+     "422 with the field"
+    ],
+    [
+     "primaryColour",
+     "# and six hex digits; contrast at least 4.5 to 1",
+     "422 on the colour field; the message gives the ratio"
+    ],
+    [
+     "certificateWording",
+     "only {name}, {programme}, {tenant}",
+     "422 on the field"
+    ],
+    [
+     "logoFileId",
+     "a checked file of the tenant, or null",
+     "422; unchecked file refused"
+    ],
+    [
+     "languageFirst",
+     "a language that is on",
+     "422 on the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ColourFormatException",
+     "Not six hex digits",
+     "422, field error on the colour, old colour stays"
+    ],
+    [
+     "LowContrastException",
+     "Ratio under 4.5 to 1",
+     "422 with the ratio, old colour stays"
+    ],
+    [
+     "VersionConflictException",
+     "Old version",
+     "409 CONFLICT"
+    ],
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Read: check guard, read the tenant's branding, return it with the contrast ratio and the version.",
+    "Save: check guard, key and version; validate every field; refuse the colour in two steps (format, then contrast).",
+    "Check the logo reference belongs to the tenant and passed the file checks.",
+    "Hand the values to the shared save step (US-TEN01-001).",
+    "Return the saved values."
+   ]
+  },
+  {
+   "id": "US-TEN01-003",
+   "name": "Platform reads and saves the programme settings of a tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-004.2",
+    "FR-004.3",
+    "FR-004.4",
+    "FR-004.7",
+    "FR-004.8",
+    "FR-004.9"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to set how strict and how long the programme is, so that the quiz, the sessions and the avatar window behave as my programme needs.",
+   "actor": "Tenant Administrator",
+   "trigger": "The programme settings page reads or saves the settings.",
+   "flow": [
+    "API-SET-03 returns pass mark, quiz length, right-answer switch, idle time, notice, languages, modules, unlock order, certificate switch, quiz types with counts, avatar window values and question limits of the own tenant.",
+    "API-SET-04 checks the role, the version and the key, then validates every field against its range; if every field is valid all values are saved together, otherwise none.",
+    "The question types chosen must hold at least the quiz length in the bank; if not the save is refused and the message says how many questions the types hold.",
+    "A language is accepted as on only when its lessons and questions are translated and approved; at least one language stays on.",
+    "The customer apps and the chat read the values from the next session."
+   ],
+   "alt": [
+    "Pass mark below 1, above 10 or not whole: refused.",
+    "Idle time or notice empty, not whole or below 1: refused; {blue}the HF page asks for 30 to 600 seconds and a notice shorter than the idle time (gap).",
+    "Suggested questions shown first outside 3 to 8, voice length outside 30 to 1800 seconds, or a limit that is not a whole number above zero: refused with a field error.",
+    "'All open' for the unlock order is saved only when chosen; 'in sequence' is the default.",
+    "Safety Ready certificate switched off: no new certificate is issued from the next session.",
+    "{blue}Quiz length stays 10 for the first release and the retake count is unlimited by default (open points P-2 and P-3)."
+   ],
+   "states": "Settings: read → saved as a new version | refused (every wrong field named).",
+   "entities": [
+    "programme_settings — read and write — all values above",
+    "question_bank — read — counts per question type",
+    "lesson and question translation status — read",
+    "settings_version — write (US-TEN01-001)"
+   ],
+   "rules": [
+    "Defaults: 10 questions, right answer off, 90 and 20 seconds, in sequence, certificate on, 300 characters, 30 seconds, 2 outside questions, 3 rude messages, 300 seconds voice.",
+    "Skipping a question counts as not correct: a fixed rule, not a setting.",
+    "{blue}Modules (nine toggles) and Hinglish for the assistant are not drawn; the values are saved when sent (open point P-7).",
+    "Counts come from the bank at run time, never from fixed numbers on a page (open point P-4).",
+    "Responses and logs hold no customer personal data and no secret."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Question bank and its types (EPIC-CNT-02) [INTERNAL-CONFIRMED] — read for the counts per type",
+    "Settings versions (US-TEN01-001) [INTERNAL-CONFIRMED] — stores each save",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-TEN01-03] — reads limits and values; its behaviour is not built here"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-003-01",
+     "AC-TEN01-34-01",
+     "Given a Tenant Administrator calls API-SET-03, then the pass mark, quiz length, right-answer switch, idle time, notice, languages, modules, unlock order, certificate switch, quiz vehicle types, avatar window values and question limits of their own tenant are returned."
+    ],
+    [
+     "AC-US-TEN01-003-02",
+     "AC-TEN01-34-02",
+     "Given API-SET-04 with a pass mark from 1 to 10, then it is saved; a value below 1, above 10 or not a whole number is refused with a field error."
+    ],
+    [
+     "{blue}AC-US-TEN01-003-03",
+     "AC-TEN01-34-03",
+     "{blue}Given the quiz length, then the default is 10 questions; a tenant's own number is saved only if the chosen question types hold at least that many questions."
+    ],
+    [
+     "AC-US-TEN01-003-04",
+     "AC-TEN01-34-04",
+     "Given the switch 'right answer after each question', then it is saved and is off by default."
+    ],
+    [
+     "{blue}AC-US-TEN01-003-05",
+     "AC-TEN01-34-05",
+     "{blue}Given the idle time and the notice in seconds, then the defaults are 90 and 20; a value that is empty, not a whole number or below 1 is refused with a field error."
+    ],
+    [
+     "AC-US-TEN01-003-06",
+     "AC-TEN01-34-06",
+     "Given the unlock order, then 'in sequence' is the default; 'all open' is saved only when chosen."
+    ],
+    [
+     "{blue}AC-US-TEN01-003-07",
+     "AC-TEN01-34-07",
+     "{blue}Given the switch 'Issue the Safety Ready certificate' is turned off, when API-SET-04 is saved, then no new certificate is issued for the tenant from the next session."
+    ],
+    [
+     "AC-US-TEN01-003-08",
+     "AC-TEN01-34-08",
+     "Given the question types switched on hold fewer than ten questions in total, when API-SET-04 is called, then it is refused with a message that says how many questions the chosen types hold."
+    ],
+    [
+     "{blue}AC-US-TEN01-003-09",
+     "AC-TEN01-34-09",
+     "{blue}Given API-SET-04 with languages, then English and Hindi can each be on or off, at least one must stay on, and a language is accepted only if its lessons and questions are translated and approved."
+    ],
+    [
+     "{blue}AC-US-TEN01-003-10",
+     "AC-TEN01-34-10",
+     "{blue}Given API-SET-04 with the modules switched on, then the nine modules are saved on or off and the customer app shows only those on."
+    ],
+    [
+     "AC-US-TEN01-003-11",
+     "AC-TEN01-34-11",
+     "Given suggested questions shown first, then a whole number from 3 to 8 is saved; a value outside the range is refused."
+    ],
+    [
+     "AC-US-TEN01-003-12",
+     "AC-TEN01-34-12",
+     "Given the voice conversation length, then a whole number from 30 to 1800 seconds is saved (default 300); a value outside the range is refused with 'From 30 to 1800'."
+    ],
+    [
+     "AC-US-TEN01-003-13",
+     "AC-TEN01-34-13",
+     "Given the longest typed question, the longest spoken question, the outside questions in a row before examples and the rude messages before the reset message, then they default to 300 characters, 30 seconds, 2 and 3 and are saved as whole numbers above zero; an invalid value is refused with a field error."
+    ],
+    [
+     "AC-US-TEN01-003-14",
+     "AC-SEC-TEN01-34-01",
+     "Given a caller who is not a Tenant Administrator (or the role allowed to edit settings) of this tenant, when they call API-SET-04 or API-SET-08, then it is refused with the standard error and a security-log entry."
+    ],
+    [
+     "AC-US-TEN01-003-15",
+     "AC-SEC-TEN01-34-02",
+     "Given a Tenant Administrator changes a tenant id in the request to API-SET-03, API-SET-04, API-SET-07 or API-SET-08, then only their own tenant's values are read or saved."
+    ],
+    [
+     "AC-US-TEN01-003-16",
+     "AC-SEC-TEN01-34-03",
+     "Given any value of the wrong type, length, format or range, when it is sent, then it is refused with a field error and nothing is saved."
+    ],
+    [
+     "AC-US-TEN01-003-17",
+     "AC-SEC-TEN01-34-09",
+     "Given a role changed to one that cannot edit settings, when the user makes the next save, then it is refused."
+    ],
+    [
+     "AC-US-TEN01-003-18",
+     "AC-SEC-TEN01-X-02",
+     "Given any settings operation, when the response or log is written, then it holds no customer personal data and no secret."
+    ]
+   ],
+   "cls": "ProgrammeSettingsService (backend libs/tenant-settings)",
+   "owasp": {
+    "AC-SEC-TEN01-34-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-34-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-34-03": [
+     "A03"
+    ],
+    "AC-SEC-TEN01-34-09": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-X-02": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-03"
+   ],
+   "owns": [
+    "API-SET-03",
+    "API-SET-04"
+   ],
+   "vals": [
+    [
+     "passMark",
+     "whole number 1 to 10",
+     "422 with the field"
+    ],
+    [
+     "idleSeconds, noticeSeconds",
+     "whole numbers above 0 {blue}(HF: 30 to 600; notice shorter than idle)",
+     "422 with the field"
+    ],
+    [
+     "suggestedShown",
+     "3 to 8",
+     "422 with the field"
+    ],
+    [
+     "voiceSeconds",
+     "30 to 1800",
+     "422 with the field"
+    ],
+    [
+     "limits",
+     "whole numbers above 0",
+     "422 with the field"
+    ],
+    [
+     "quizTypes",
+     "hold at least the quiz length",
+     "422 with the number held"
+    ],
+    [
+     "languages",
+     "one on at least; translated and approved",
+     "422 with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "QuestionCountException",
+     "Chosen types hold too few questions",
+     "422 saying how many they hold"
+    ],
+    [
+     "LanguageNotReadyException",
+     "Lessons or questions not approved",
+     "422 on the language"
+    ],
+    [
+     "VersionConflictException",
+     "Old version",
+     "409 CONFLICT"
+    ],
+    [
+     "ForbiddenException",
+     "Role may not edit settings",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Read: check guard; return the values with the counts of the question types and the version.",
+    "Save: check guard, key and version.",
+    "Validate every field; collect every wrong field; if any, refuse and save nothing.",
+    "Check the question count of the types and the translation status of the languages.",
+    "Hand the values to the shared save step (US-TEN01-001); return the saved values and the time.",
+    "A role changed to one that cannot edit is refused on the next save."
+   ]
+  },
+  {
+   "id": "US-TEN01-004",
+   "name": "Platform keeps the fourteen avatar messages and restores the standard wording (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-004.9"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [],
+   "goal": "As a Tenant Administrator (or the Content Owner for the wording), I want to read and change what the avatar says when it cannot answer, and to put the standard wording back, so that the messages fit my programme.",
+   "actor": "Tenant Administrator",
+   "trigger": "The programme settings page reads or saves the messages, or a Restore is requested.",
+   "flow": [
+    "API-SET-07 returns the fourteen messages with an English and a Hindi text, the standard wording and whether each was changed.",
+    "API-SET-08 checks the role and the version, then validates each text: not empty, plain text, short.",
+    "A Restore puts the standard wording of that message and language back.",
+    "The messages are spoken and shown as text and are never sent to the language model."
+   ],
+   "alt": [
+    "A message left empty is refused with a field error.",
+    "A message with markup or script is stored and shown as plain text.",
+    "{blue}The Content Owner may edit message wording and suggested questions only; the Tenant Administrator edits all (open point P-11).",
+    "{blue}The page draws four of the fourteen messages; the API holds all fourteen (open point P-5)."
+   ],
+   "states": "Message: standard → changed → restored (standard).",
+   "entities": [
+    "avatar_message — read and write — key, language, text, standard flag",
+    "settings_version — write (US-TEN01-001)"
+   ],
+   "rules": [
+    "Fourteen messages, each in English and in Hindi; the standard wording is kept by the platform.",
+    "A message is read aloud: it must be short; rude words are never repeated.",
+    "Messages are not approved answers and never reach the language model."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Settings versions (US-TEN01-001) [INTERNAL-CONFIRMED] — stores each save",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-TEN01-03] — reads the messages"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-004-01",
+     "AC-TEN01-34-14",
+     "Given API-SET-07 and API-SET-08, then the tenant reads and saves the avatar messages per language; an empty message is refused with a field error."
+    ],
+    [
+     "AC-US-TEN01-004-02",
+     "AC-TEN01-34-15",
+     "Given a changed message, when Restore is requested, then the standard wording of that message and language is put back."
+    ],
+    [
+     "AC-US-TEN01-004-03",
+     "AC-SEC-TEN01-34-01",
+     "Given a caller who is not a Tenant Administrator (or the role allowed to edit settings) of this tenant, when they call API-SET-04 or API-SET-08, then it is refused with the standard error and a security-log entry."
+    ],
+    [
+     "AC-US-TEN01-004-04",
+     "AC-SEC-TEN01-34-02",
+     "Given a Tenant Administrator changes a tenant id in the request to API-SET-03, API-SET-04, API-SET-07 or API-SET-08, then only their own tenant's values are read or saved."
+    ],
+    [
+     "AC-US-TEN01-004-05",
+     "AC-SEC-TEN01-34-04",
+     "Given a message that holds markup or script, when it is shown or spoken, then it is shown as plain text and is never sent to the language model."
+    ]
+   ],
+   "cls": "AvatarMessageService (backend libs/tenant-settings)",
+   "owasp": {
+    "AC-SEC-TEN01-34-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-34-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN01-34-04": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-03"
+   ],
+   "owns": [
+    "API-SET-07",
+    "API-SET-08"
+   ],
+   "vals": [
+    [
+     "messages[].en, hi",
+     "not empty, plain text, short",
+     "422 with the field"
+    ],
+    [
+     "restore",
+     "keys that exist",
+     "422 with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "EmptyMessageException",
+     "A text is empty",
+     "422 on the message field"
+    ],
+    [
+     "VersionConflictException",
+     "Old version",
+     "409 CONFLICT"
+    ],
+    [
+     "ForbiddenException",
+     "Role may not edit the messages",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Read: check guard; return all messages with the standard wording and the changed flag.",
+    "Save: check guard, key and version; validate each text.",
+    "Apply a restore by copying the standard wording for the key and language.",
+    "Hand the values to the shared save step (US-TEN01-001); return the messages."
+   ]
+  },
+  {
+   "id": "US-TEN01-005",
+   "name": "Platform administrator loads settings, branding and content from a template (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-004.5"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [],
+   "goal": "As a Platform Administrator, I want to load the settings, branding and content of a new tenant from the template the team supplies, so that the programme is ready before the settings screens exist.",
+   "actor": "Platform Administrator",
+   "trigger": "A new tenant exists and the template is loaded.",
+   "flow": [
+    "The load reads the template as plain data with a schema.",
+    "Every row is checked with the same rules as the screens (branding, programme settings, messages, content).",
+    "A row with an error is reported with the reason and is not loaded; good rows are saved as the first version of the tenant's settings.",
+    "No partial load remains if the load fails."
+   ],
+   "alt": [
+    "A file of a wrong type or size, or with a formula or macro: refused, nothing loaded.",
+    "{blue}A row for another tenant is refused: the tenant is the one the load is run for.",
+    "The load is run again after a fix: only the corrected rows change, each as a new version."
+   ],
+   "states": "Template load: received → checked → loaded | rows refused (report) | failed (nothing kept).",
+   "entities": [
+    "template_load — write — file reference, counts, rows refused",
+    "branding, programme_settings, avatar_message, content — write — first versions"
+   ],
+   "rules": [
+    "No operation for the template load or the settings history exists in the contract (open point P-10): none is invented here; the load runs as a platform job and is described as an import to be detailed.",
+    "The same checks as the screens apply to every row.",
+    "{blue}The load is run by the Platform Administrator for a tenant; the later screens replace it (FR-004.5)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for the type, size and name checks",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the all-or-nothing write for the load",
+    "Outbox and worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the background job",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Settings versions (US-TEN01-001) [INTERNAL-CONFIRMED] — stores the first versions",
+    "Settings template of the platform team [INTERNAL-CONFIRMED] — the file to load",
+    "Template load operation [INTERNAL-TBD-Future TBD-TEN01-04] — assumed: an import job like API-NET-07, to be added to the contract"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-005-01",
+     "AC-TEN01-X-01",
+     "Given a new tenant before the screens exist, when the settings template supplied by the platform team is loaded, then the settings, branding and content are written to that tenant's data with the same checks as the screens, and a row with an error is reported and not loaded."
+    ],
+    [
+     "AC-US-TEN01-005-02",
+     "AC-SEC-TEN01-X-01",
+     "Given the template load, when a file or row has a wrong type, size or content, then it is refused or reported and no partial load is saved."
+    ]
+   ],
+   "cls": "SettingsTemplateLoader (backend libs/tenant-settings)",
+   "owasp": {
+    "AC-SEC-TEN01-X-01": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-04"
+   ],
+   "platform": true,
+   "join_note": "No contract operation exists for the template load (open point P-10); the story states the assumed interface and invents no operation id.",
+   "vals": [
+    [
+     "template file",
+     "plain data with a schema, within the size limit",
+     "refused, nothing loaded"
+    ],
+    [
+     "each row",
+     "the rules of the screens",
+     "reported as refused with the reason"
+    ]
+   ],
+   "errors": [
+    [
+     "TemplateRefusedException",
+     "Wrong type, size or content",
+     "Refused, security log"
+    ],
+    [
+     "LoadFailedException",
+     "A step fails",
+     "Whole load undone, report returned"
+    ]
+   ],
+   "algo": [
+    "Check the role and that the file passed the file checks.",
+    "Read rows as plain data with the schema.",
+    "Validate every row with the rules of US-TEN01-002, -003 and -004.",
+    "Write the good rows in one transaction as first versions; list the refused rows.",
+    "On failure undo everything."
+   ]
+  },
+  {
+   "id": "US-TEN01-006",
+   "name": "Tenant settings that live on the assistant and content operations work for the tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-004.1",
+    "FR-004.6",
+    "FR-004.7",
+    "FR-004.8"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the assistant settings and the stage list of my programme to follow the rules of my settings epic, so that the avatar window, the language-model switch and the stages are mine to set.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator saves the assistant settings, or adds, renames, reorders or removes a stage.",
+   "flow": [
+    "Assistant settings are saved through API-SET-06 (owner EPIC-CNT-03): the language-model fallback switch and the tenant's own usage limit (EPIC-TNT-02), the suggested questions and their order, the count shown first, the picture, the name and labels, and the waiting messages per language.",
+    "Only approved answers that have a video can be chosen as suggested questions; their order and the count (3 to 8) are saved.",
+    "Until a picture is supplied the default friendly cartoon character is shown; the labels default to 'AI assistant' and 'Agent response'.",
+    "Stages are managed through API-CNT-01 to API-CNT-04 (owner EPIC-CNT-01): add, rename, reorder and remove; a stage with lessons cannot be removed."
+   ],
+   "alt": [
+    "A suggested question with no video, or an answer that is not approved, is refused.",
+    "Removing a stage that has lessons is refused.",
+    "{blue}The welcome text is saved through the branding save (US-TEN01-002), not through the assistant settings."
+   ],
+   "states": "Rule check across operations; no state of its own.",
+   "entities": [
+    "No new table: reads the assistant settings and stages written by the operations of other epics"
+   ],
+   "rules": [
+    "The operations are owned by EPIC-CNT-03 (API-SET-05, API-SET-06) and EPIC-CNT-01 (API-CNT-01 to API-CNT-04): they are used, not owned here, and are not listed as contracts of this set.",
+    "This story proves the rules of this epic on those operations: defaults, tenant-only change and the stage rule.",
+    "The assistant settings page itself belongs to EPIC-CNT-03."
+   ],
+   "integ": [
+    "Assistant settings (EPIC-CNT-03, API-SET-05 and API-SET-06) [INTERNAL-CONFIRMED] — used, not owned",
+    "Stages (EPIC-CNT-01, API-CNT-01 to API-CNT-04) [INTERNAL-CONFIRMED] — used, not owned",
+    "Limits and the language-model switch (EPIC-TNT-02) [INTERNAL-CONFIRMED] — the tenant's own usage limit",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-TEN01-03] — reads the switch; not built here"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-006-01",
+     "AC-TEN01-X-02",
+     "Given the tenant's assistant settings (API-SET-05 and API-SET-06), then the Tenant Administrator can switch the language-model fallback on or off, and the tenant has its own usage limit for it (EPIC-TNT-02)."
+    ],
+    [
+     "AC-US-TEN01-006-02",
+     "AC-TEN01-X-03",
+     "Given API-SET-06 with suggested questions, then only approved answers that have a video are accepted, their order is saved, and the count shown first (3 to 8) is saved."
+    ],
+    [
+     "AC-US-TEN01-006-03",
+     "AC-TEN01-X-04",
+     "Given API-SET-06 with the assistant's picture, then the picture is saved; until one is supplied, the default friendly cartoon character is shown."
+    ],
+    [
+     "AC-US-TEN01-006-04",
+     "AC-TEN01-X-05",
+     "Given API-SET-06 with the assistant name and the labels on answers, then they are saved; the defaults are 'AI assistant' and 'Agent response'."
+    ],
+    [
+     "AC-US-TEN01-006-05",
+     "AC-TEN01-X-06",
+     "Given API-SET-06 with the wording and timing of the waiting messages, then they are saved per language."
+    ],
+    [
+     "AC-US-TEN01-006-06",
+     "AC-TEN01-X-08",
+     "Given the stages of a tenant (API-CNT-01 to API-CNT-04), then a stage can be added, renamed, reordered and removed, and a stage that has lessons cannot be removed."
+    ]
+   ],
+   "cls": "No new class: end-to-end rule tests on SettingsService of EPIC-CNT-03 and the stage service of EPIC-CNT-01",
+   "tbd": [
+    "TBD-TEN01-03"
+   ],
+   "sec_none": "It is a rule check with no input or restricted action of its own: the guards, tenant filter and input checks of EPIC-PLT-01 are tested in the stories that own those operations.",
+   "algo": [
+    "Save assistant settings with the switch on and off; read them back.",
+    "Save suggested questions with an answer that has a video and one that has none; check the refusal.",
+    "Save the picture and the labels; read the defaults when none is set.",
+    "Add, rename, reorder a stage; try to remove a stage with lessons; check the refusal.",
+    "Check another tenant sees none of it."
+   ]
+  },
+  {
+   "id": "US-TEN01-007",
+   "name": "Tenant administrator edits the branding with a live preview (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-004.1",
+    "FR-004.2"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [
+    "TEN-33"
+   ],
+   "goal": "As a Tenant Administrator, I want to set my names, logo, colour and certificate wording and see the customer app and the certificate change as I type, so that I know how my programme looks before I save.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator opens Branding from the left menu.",
+   "flow": [
+    "The page shows the title Branding with 'How the customer app looks for your programme.', the buttons Discard changes and Save branding, and the sections Names and logo (Tenant name *, Programme name *, Logo with the file name, Replace logo, Remove and the note 'PNG or SVG with a transparent background.'), Primary colour (Pick, Colour code * and the line 'Contrast with white text 4.7:1'), Certificate wording (Certificate title *, the note that the tenant supplies the wording and can edit it here, and Wording (use {name}, {programme} and {tenant}) *) and Language (Language shown first, English or Hindi, and 'Customers can switch between English and Hindi').",
+    "The Live preview ('Updates as you type. Customer app header, button and certificate.') shows the header with logo and programme name, the sample greeting, the Get started button, and the Safety Ready certificate with a sample name.",
+    "Save branding sends API-SET-02 with the version read; on success the saved values stay.",
+    "Discard changes asks 'Discard changes?' with 'The form goes back to the last saved branding.' and the buttons Keep editing and Discard; Discard puts the saved values back and sends nothing."
+   ],
+   "alt": [
+    "Invalid colour code: the field is marked with 'Enter a colour like #E31B22: a hash sign and six letters or digits.' and 'Not a valid colour', and Save branding is blocked.",
+    "Low contrast: 'Hard to read. White text on this colour has a contrast of 1.9:1; at least 4.5:1 is needed. Choose a darker colour. Saving is blocked until then.'",
+    "No logo: 'No logo yet. Customers see the first letter of the tenant name in a coloured square until a logo is added.' with Choose logo; the preview shows the square.",
+    "A conflict (another administrator saved first): the page shows the newer values and asks to apply the changes again. {blue}Not drawn.",
+    "{blue}A 'Branding saved' message with the saved time (the page draws none; the settings page does)."
+   ],
+   "states": "Branding page: main | invalid colour code | low contrast colour | no logo | unsaved changes | discard question.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-SET-01, API-SET-02)."
+   ],
+   "rules": [
+    "Phase 2: built after the API stories US-TEN01-001 and US-TEN01-002 pass.",
+    "The HF page also shows the tenant logo, the sample greeting 'Namaste! Let us learn to ride safe together.' and the sample serial number in the preview: preview only.",
+    "The logo is chosen and replaced through the file operations of EPIC-CNT-01 (the mock-up draws a placeholder); the preview fetches it through a short-lived address of the own tenant.",
+    "{blue}Not drawn and not built here: a welcome-text field (open point P-1), a Hindi certificate wording (P-9), the dark logo variant and font choice. When the logo is missing the epic says the header shows the programme name, the HF page shows the first letter of the tenant name in a square: the HF page is followed in the preview and the owner decides (gap list)."
+   ],
+   "integ": [
+    "Branding (US-TEN01-002) [INTERNAL-CONFIRMED] — API-SET-01, API-SET-02",
+    "File operations (EPIC-CNT-01, API-FIL-01 to API-FIL-03) [INTERNAL-CONFIRMED] — used, not owned",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-007-01",
+     "AC-TEN01-33-13",
+     "Given the page opens, then it shows Tenant name and Programme name (required), Logo (file name, Replace logo, Remove), Primary colour (colour picker, code field), Certificate wording (title, text, placeholders explained), Language shown first with the switch, Discard changes and Save branding."
+    ],
+    [
+     "AC-US-TEN01-007-02",
+     "AC-TEN01-33-14",
+     "Given the administrator changes a name, colour or wording, then the live preview updates at once to show the app header, the main button and the Safety Ready certificate with a sample name."
+    ],
+    [
+     "{blue}AC-US-TEN01-007-03",
+     "AC-TEN01-33-15",
+     "{blue}Given an invalid colour code, then the code field is marked in error with the message 'Enter a six-digit colour code' and Save branding is blocked."
+    ],
+    [
+     "AC-US-TEN01-007-04",
+     "AC-TEN01-33-16",
+     "Given a colour of low contrast, then a warning 'Hard to read' shows the measured ratio, says at least 4.5 to 1 is needed and that saving is blocked until a darker colour is chosen."
+    ],
+    [
+     "AC-US-TEN01-007-05",
+     "AC-TEN01-33-17",
+     "Given no logo, then the Logo area shows an empty box with Choose logo, a note on the accepted files, and the preview shows the header without a logo."
+    ],
+    [
+     "AC-US-TEN01-007-06",
+     "AC-SEC-TEN01-33-08",
+     "Given the preview, when it shows the logo, then the logo is fetched through a short-lived file address of the own tenant only."
+    ]
+   ],
+   "cls": "BrandingPage (frontend features/tenant-admin)",
+   "owasp": {
+    "AC-SEC-TEN01-33-08": [
+     "A01"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-02"
+   ],
+   "pictures": [
+    "TEN-33",
+    "TEN-33-invalid",
+    "TEN-33-contrast",
+    "TEN-33-nologo"
+   ],
+   "uses": [
+    "API-SET-01",
+    "API-SET-02"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-33-branding.html",
+     "states": [
+      "main",
+      "invalid-colour-code",
+      "low-contrast-colour",
+      "no-logo",
+      "discard-changes (dialog)"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Tenant name, Programme name",
+     "Text, required",
+     "API-SET-02"
+    ],
+    [
+     "Logo",
+     "File choice with Replace logo and Remove",
+     "File operations then API-SET-02 logoFileId"
+    ],
+    [
+     "Primary colour",
+     "Colour picker and code field",
+     "API-SET-02 primaryColour"
+    ],
+    [
+     "Contrast line",
+     "Display",
+     "Measured on the page, checked again by API-SET-02"
+    ],
+    [
+     "Certificate title and wording",
+     "Text, required",
+     "API-SET-02"
+    ],
+    [
+     "Language shown first and the switch",
+     "List and switch",
+     "API-SET-02"
+    ],
+    [
+     "Live preview",
+     "Display",
+     "Values on the page"
+    ],
+    [
+     "Discard changes, Save branding",
+     "Buttons",
+     "API-SET-02"
+    ]
+   ],
+   "errors": [
+    [
+     "VALIDATION_FAILED on the colour",
+     "Format or contrast refused",
+     "The messages of the HF states, with the measured ratio from the answer"
+    ],
+    [
+     "CONFLICT",
+     "Newer version saved",
+     "Newer values shown"
+    ],
+    [
+     "FORBIDDEN",
+     "Role may not edit branding",
+     "A refusal message; the page is not offered to that role"
+    ]
+   ],
+   "join_note": "Shows every error of API-SET-02; the contrast is also measured on the page for comfort and again by the server."
+  },
+  {
+   "id": "US-TEN01-008",
+   "name": "Tenant administrator sets how the programme runs (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-004.2",
+    "FR-004.3",
+    "FR-004.4",
+    "FR-004.9"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s4",
+   "screens": [
+    "TEN-34"
+   ],
+   "goal": "As a Tenant Administrator, I want one page for the pass mark, the quiz types, the avatar window, the question limits, the messages, the idle session, the languages and the unlock order, so that I can tune the programme and know it is saved.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator opens Programme settings from the left menu.",
+   "flow": [
+    "The page shows the title Programme settings with 'How the programme runs for your customers.', Discard changes and Save settings at the top and at the bottom, and the sections Assessment, Avatar window, Questions the window accepts, Messages, Idle session, Languages, and Order and certificate.",
+    "Assessment: Pass mark (correct answers out of 10) *, 'Questions can be skipped: Yes. Fixed rule. A skipped question counts as not correct.', and Question types used in the quiz with the count of each type and 'The ten questions are drawn only from the types switched on.'",
+    "Avatar window: Suggested questions shown first * ('From 3 to 8. A phone shows the first 4; the others are under More questions.') and Voice conversation length (seconds) * ('Platform default 300 seconds (5 minutes).'). Questions the window accepts: the four limits, each with its platform default beside it.",
+    "Messages: one English and one Hindi box per message; a changed message shows 'Changed' and Restore. Idle session: Idle time before the notice (seconds) * and the 'Are you still there?' notice (seconds) *. Languages: English and Hindi with 'A language can be on only when all its lessons and questions are translated and approved.' Order and certificate: In sequence (Awareness, Education, Assessment) or All stages open, and Issue the 'Safety Ready' certificate.",
+    "A change shows 'You have unsaved changes. Save the settings to use them for new sessions, or discard the changes.' Save settings sends API-SET-04 (and API-SET-08 for the messages) with the version read; Discard changes puts the saved values back and sends nothing.",
+    "Branding settings are on their own page: a link opens Branding."
+   ],
+   "alt": [
+    "A field in error: 'Some settings need a change. See the messages in red below. Nothing is saved until every field is right.'; each wrong field shows its message ('Enter a whole number from 1 to 10.', 'Enter seconds from 30 to 600.', 'The notice must be shorter than the idle time.'), the page scrolls to the first one and saves nothing.",
+    "Saved: 'Programme settings saved. New sessions use them. Sessions already open keep the old settings until they end.' with the saved time; the values stay on the screen.",
+    "A message cleared shows 'A message cannot be empty'.",
+    "The chosen question types hold too few questions: the page shows the message of the server, with the number held.",
+    "{blue}A conflict (another administrator saved first) shows the newer values; not drawn."
+   ],
+   "states": "Page: main | unsaved changes | a field in error | saved.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-SET-03, API-SET-04, API-SET-07, API-SET-08)."
+   ],
+   "rules": [
+    "Phase 2: built after the API stories US-TEN01-001, -003 and -004 pass.",
+    "{blue}Not drawn and not built here: quiz length, right answer after each question, the module toggles, Hinglish, retakes (the page says 'Retakes: 3 in the sample data; T-D8 assumed unlimited. To be confirmed') and the history of changes (open points P-2, P-3, P-7, P-8). The values are saved by the API when sent.",
+    "The HF page shows four of the fourteen messages; the screen lists all fourteen from API-SET-07 (open point P-5). The sample counts on the HF page (32 and 8 questions) are replaced by the counts of the bank at run time (open point P-4).",
+    "{blue}The HF idle time range 30 to 600 and the rule that the notice is shorter than the idle time are asked of the API as well (gap list).",
+    "Messages are shown as plain text."
+   ],
+   "integ": [
+    "Programme settings (US-TEN01-003) [INTERNAL-CONFIRMED] — API-SET-03, API-SET-04",
+    "Avatar messages (US-TEN01-004) [INTERNAL-CONFIRMED] — API-SET-07, API-SET-08",
+    "Branding page (US-TEN01-007) [INTERNAL-CONFIRMED] — the link",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN01-008-01",
+     "AC-TEN01-34-18",
+     "Given the page opens, then it shows the sections Assessment (pass mark, skip rule, question types with counts), Avatar window, Questions the window accepts, Messages, Idle session, Languages, and Order and certificate, with Discard changes and Save settings at the top and bottom."
+    ],
+    [
+     "AC-US-TEN01-008-02",
+     "AC-TEN01-34-19",
+     "Given the administrator changes a field, then the page shows the unsaved-changes state and enables Save settings and Discard changes."
+    ],
+    [
+     "AC-US-TEN01-008-03",
+     "AC-TEN01-34-20",
+     "Given a changed message, then it shows a 'Changed' label and a Restore button; a message that is cleared shows the error 'A message cannot be empty'."
+    ],
+    [
+     "AC-US-TEN01-008-04",
+     "AC-TEN01-34-21",
+     "Given a field is invalid when Save settings is selected, then the page marks every invalid field with its message, scrolls to the first one and saves nothing."
+    ],
+    [
+     "AC-US-TEN01-008-05",
+     "AC-TEN01-34-22",
+     "Given a successful save, then the page shows 'Saved' with the saved time and the values stay on the screen."
+    ],
+    [
+     "AC-US-TEN01-008-06",
+     "AC-TEN01-34-23",
+     "Given Discard changes, then the saved values are put back and nothing is sent."
+    ],
+    [
+     "AC-US-TEN01-008-07",
+     "AC-TEN01-34-24",
+     "Given the page, then each field shows its default beside it (for example 'Platform default 300.'), and a link opens Branding."
+    ],
+    [
+     "AC-US-TEN01-008-08",
+     "AC-SEC-TEN01-34-10",
+     "Given a message shown on the page, when it holds markup or script, then it is shown as plain text."
+    ]
+   ],
+   "cls": "ProgrammeSettingsPage (frontend features/tenant-admin)",
+   "owasp": {
+    "AC-SEC-TEN01-34-10": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN01-03"
+   ],
+   "pictures": [
+    "TEN-34",
+    "TEN-34-unsaved",
+    "TEN-34-error",
+    "TEN-34-saved"
+   ],
+   "uses": [
+    "API-SET-03",
+    "API-SET-04",
+    "API-SET-07",
+    "API-SET-08"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-34-programme-settings.html",
+     "states": [
+      "main",
+      "unsaved-changes",
+      "a-field-in-error",
+      "saved"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Pass mark",
+     "Number 1 to 10",
+     "API-SET-04 passMark"
+    ],
+    [
+     "Question types",
+     "Switches with counts",
+     "API-SET-03 quizTypes"
+    ],
+    [
+     "Suggested questions shown first, Voice conversation length",
+     "Numbers",
+     "API-SET-04"
+    ],
+    [
+     "Longest typed question, longest spoken question, outside questions in a row, rude messages before the reset",
+     "Numbers with the default beside each",
+     "API-SET-04 limits"
+    ],
+    [
+     "Messages",
+     "English and Hindi box per message with Changed and Restore",
+     "API-SET-07, API-SET-08"
+    ],
+    [
+     "Idle time, notice",
+     "Numbers of seconds",
+     "API-SET-04"
+    ],
+    [
+     "English, Hindi",
+     "Switches",
+     "API-SET-04 languages"
+    ],
+    [
+     "Unlock order, Safety Ready certificate",
+     "Choice and switch",
+     "API-SET-04"
+    ],
+    [
+     "Discard changes, Save settings",
+     "Buttons at top and bottom",
+     "API-SET-04, API-SET-08"
+    ]
+   ],
+   "errors": [
+    [
+     "VALIDATION_FAILED",
+     "A field is wrong",
+     "The message on each field and the red banner"
+    ],
+    [
+     "CONFLICT",
+     "Newer version saved",
+     "Newer values shown"
+    ],
+    [
+     "FORBIDDEN",
+     "Role may not edit",
+     "A refusal message"
+    ]
+   ],
+   "join_note": "Saves API-SET-04 and API-SET-08 together; if either refuses, the page shows every wrong field and nothing is marked as saved."
+  }
+ ]
+}

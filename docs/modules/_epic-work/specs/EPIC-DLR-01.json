@@ -1,0 +1,675 @@
+{
+ "summary": "The dealer console shows a dealer, for its own dealership only, how many customers used the programme and how far they got, which coupons its customers hold, were redeemed or expired, which questions the assistant could not answer there, and a monthly safety score compared with the tenant average. This is a later-phase epic: no screens are drawn yet (D-D1), so all criteria are written for the back-end API. The conversation chat is a separate code base; this epic covers the platform side of the unanswered-question list only.",
+ "business_context": "FR-038 (Dealer Dashboard and Funnel), FR-039 (Coupon Redemption Tracking), FR-040 (Unanswered Questions Monitoring) and FR-041 (Dealer Performance and Safety Score) form module M007, all marked 'Release - Later phase'. HLD v3 section 20.1 defers M007 (reports, later), lists the roles Dealer Administrator (read dealer dashboard and coupons, own dealer) and Dealer Staff (redeem coupons; read unanswered questions, own dealer), and names the safety score formula as open (Q-017). The data comes from customer progress and assessment (EPIC-CUS-03, EPIC-CUS-06), coupons (EPIC-RWD-01) and unanswered questions (EPIC-CNT-03). The admin contract has tenant-wide reports (API-RES-01 to API-RES-08) but no dealer-scoped operation. There is no dealer screen, so no screen number.",
+ "actors": [
+  [
+   "Dealer Administrator",
+   "Reads the dashboard, coupon tracking and performance report of its own dealership; marks unanswered questions handled."
+  ],
+  [
+   "Dealer Staff",
+   "Reads unanswered questions of its own dealer; passes a question to the content owner."
+  ],
+  [
+   "Content Owner (tenant)",
+   "Receives questions passed on by dealers and uses them to improve approved answers (EPIC-CNT-03)."
+  ],
+  [
+   "Tenant Administrator",
+   "Sets the safety score formula and the recognition; sees all dealers' scores and the tenant average."
+  ],
+  [
+   "Platform Administrator",
+   "Provides the tool; sets no formula."
+  ]
+ ],
+ "flow": "A Dealer Administrator signs in (EPIC-STF-01) to the dealer console. The dashboard shows sign-ins, modules started and completed and the funnel Signed in, Awareness, Education, Assessment for the chosen period, for the dealer only (FR-038). The coupon list shows the dealer's coupons by state with totals and values, with redemption date and staff member, and can be exported (FR-039). The unanswered-questions list shows each question with times asked and date, no personal details; staff mark it handled or pass it to the content owner (FR-040). Once a month the platform computes each dealer's safety score from the tenant's formula; the dealer sees its score, trend, measures and the tenant average (FR-041).",
+ "prereq": "EPIC-PLT-01 controls (role guard, tenant and dealer filter, audit, export rules). Dealer-scoped roles from EPIC-STF-01. Customers linked to a dealer (entry by dealer QR code, EPIC-TEN-02, API-NET-06). Progress, assessment and coupon data (EPIC-CUS-03, EPIC-CUS-06, EPIC-RWD-01). Unanswered-question records written by the platform when the chat reports a fallback (EPIC-CNT-03, API-CNT-22). Dealer-scoped report operations do not exist in the contract yet (P-1).",
+ "trigger": "A dealer user opens the dealer console; a month ends and the platform computes the scores; staff handle or pass on an unanswered question.",
+ "features_note": "In scope: dealer-only dashboard with period filter and funnel (FR-038); coupon tracking with states, totals, values, redeemer, date and export (FR-039); unanswered-question list for the dealer with times asked, handled mark and pass-on to the content owner (FR-040); monthly safety score per dealer with the tenant's formula, trend and tenant average (FR-041). Out: any screen, the redemption action itself (EPIC-RWD-01), the chat, and the decision on formula and recognition.",
+ "edge_cases": [
+  "A dealer has no customers yet: the figures are zero and the funnel is empty, not an error.",
+  "A period with no data, or a custom period whose start is after its end or longer than the allowed length: refused with a clear message.",
+  "A Dealer Administrator changes the dealer id in the request to another dealer's: refused, nothing returned.",
+  "A dealer's numbers are small (for example 1 or 2 customers): shown as they are; names are shown only in the recent-activity list (P-3).",
+  "A customer who signed in at two dealers: counted for the dealer of entry (P-2).",
+  "A question was asked at a dealer and a similar question at another: each dealer sees only its own count.",
+  "A staff member marks a question handled twice: one change, no error.",
+  "A question is passed to the content owner twice: one item reaches the owner.",
+  "The score month is not yet closed: the current month shows as in progress and is not ranked.",
+  "The tenant has not set a formula: no score is computed and the dealer sees 'not set' (P-4).",
+  "An export of a large list: runs as a background job and is limited to the dealer's rows."
+ ],
+ "package": "backend libs/reports (dealer figures, funnel, coupon tracking, score); backend libs/rewards (read of coupon records); backend libs/security (dealer filter); backend libs/audit; backend apps/admin-api (dealer console routes, later); backend apps/jobs (monthly score, export); frontend features/dealer-console (later, no screens drawn)",
+ "classes": [
+  {
+   "name": "DealerDashboardQuery",
+   "where": "backend libs/reports",
+   "purpose": "Counts sign-ins, started and completed modules and the funnel for one dealer and a period.",
+   "state": "New",
+   "security": "reuses tenant and dealer filter and role guard of EPIC-PLT-01"
+  },
+  {
+   "name": "DealerCouponReport",
+   "where": "backend libs/reports",
+   "purpose": "Lists the dealer's coupons by state with totals and values, with redemption date and staff member.",
+   "state": "New",
+   "security": "reuses dealer filter and export rules of EPIC-PLT-01"
+  },
+  {
+   "name": "DealerUnansweredQuery",
+   "where": "backend libs/reports",
+   "purpose": "Lists unanswered questions for a dealer with count and date, without personal details; stores handled mark and pass-on.",
+   "state": "New",
+   "security": "reuses dealer filter, masking and audit of EPIC-PLT-01"
+  },
+  {
+   "name": "DealerScoreJob",
+   "where": "backend apps/jobs",
+   "purpose": "Computes the monthly safety score of each dealer from the tenant's formula and stores it with its measures.",
+   "state": "New",
+   "security": "reuses repeatable job rules of EPIC-PLT-01"
+  },
+  {
+   "name": "ScoreFormulaSetting",
+   "where": "backend libs/reports",
+   "purpose": "Holds the tenant's formula and weights.",
+   "state": "New",
+   "security": "reuses role guard and audit of EPIC-PLT-01"
+  },
+  {
+   "name": "DealerExportJob",
+   "where": "backend apps/jobs",
+   "purpose": "Creates the downloadable coupon list for a dealer.",
+   "state": "New",
+   "security": "reuses export and file-address rules of EPIC-PLT-01"
+  }
+ ],
+ "integrations": [
+  [
+   "Programme progress and assessment data (EPIC-CUS-03, EPIC-CUS-06)",
+   "INTERNAL-CONFIRMED",
+   "Source of sign-ins, started, completed and assessed counts."
+  ],
+  [
+   "Coupons and redemptions (EPIC-RWD-01)",
+   "INTERNAL-TBD-Future",
+   "Source of coupon states, values, redeemer and date."
+  ],
+  [
+   "Unanswered-question records (EPIC-CNT-03, API-CNT-22 to API-CNT-24)",
+   "INTERNAL-CONFIRMED",
+   "Written when the chat reports a fallback; the dealer view reads and marks them. The chat itself is not developed here."
+  ],
+  [
+   "Staff sign-in and dealer roles (EPIC-STF-01)",
+   "INTERNAL-CONFIRMED",
+   "Dealer Administrator and Dealer Staff."
+  ],
+  [
+   "Audit log and export files (EPIC-PLT-01)",
+   "INTERNAL-CONFIRMED",
+   "Reads, exports, handled marks and pass-ons are recorded."
+  ]
+ ],
+ "ac_other": [
+  {
+   "t": "Given a Dealer Administrator, when they request the dashboard for a period, then the platform returns the number of sign-ins, modules started, modules completed and the funnel counts Signed in, Awareness, Education, Assessment, counting only customers of their own dealer. The contract has no operation for this yet (P-1).",
+   "frd": [
+    "FR-038.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given Hero sample figures of a dealer (120 signed in, 70 finished Awareness, 40 finished Education, 25 passed the assessment), when the funnel is read, then each step is a count of customers who reached it and no step is larger than the one before.",
+   "frd": [
+    "FR-038.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the dashboard, when recent activity is requested, then it lists the latest customers with name only, and no phone number, e-mail, vehicle or other personal detail.",
+   "frd": [
+    "FR-038.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a dealer with no customers in the period, when the dashboard is requested, then every count is zero and the funnel is empty with a normal answer.",
+   "frd": [
+    "FR-038.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a period of this month, last month or a custom start and end date, when it is sent, then only events inside the period are counted; the start day and the end day are included.",
+   "frd": [
+    "FR-038.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a custom period whose start is after its end, or longer than {blue}366 days{/blue}, or a date that is not a date, when it is sent, then it is refused with the field named and nothing is counted.",
+   "frd": [
+    "FR-038.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given no period is sent, when the dashboard is requested, then {blue}this month{/blue} is used and the answer states the period it used.",
+   "frd": [
+    "FR-038.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Dealer Administrator of dealer D1, when they send the id of dealer D2 or of another tenant in any dashboard request, then it is refused or returns not found, and no figure of D2 is returned.",
+   "frd": [
+    "FR-038.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Dealer Administrator, when they request the dashboard, then the dealer is taken from their signed-in session and not from the request body; a body or query dealer id that differs is ignored or refused.",
+   "frd": [
+    "FR-038.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the sum of all dealers' figures of a tenant, when the dealer dashboards of two dealers are read, then each customer is counted for one dealer only (the dealer of entry).",
+   "frd": [
+    "FR-038.1",
+    "FR-038.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Dealer Administrator, when they list the dealer's coupons, then each row shows coupon name, customer, value and state Issued, Redeemed, Valid or Expired, and the answer carries the totals count and value per state. The contract has no operation for this yet (P-1).",
+   "frd": [
+    "FR-039.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given 38 coupons issued, 14 redeemed, 20 waiting and 4 expired (Hero sample), when the totals are read, then they add up to the number of rows listed and each row is in exactly one state.",
+   "frd": [
+    "FR-039.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a coupon past its expiry date that was not redeemed, when the list is read, then its state is Expired and it is not counted as Valid.",
+   "frd": [
+    "FR-039.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the tenant owns some coupons and dealer D1 owns others, when D1 lists coupons, then it sees the coupons held by its own customers and redemptions made at D1, and not coupons or redemptions of other dealers. What D1 sees of tenant coupons redeemed elsewhere is open (P-5).",
+   "frd": [
+    "FR-039.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a filter by state or period, when it is sent, then only matching rows and totals are returned; a filter or sort name not on the allowed list is refused.",
+   "frd": [
+    "FR-039.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Redeemed coupon, when its row is read, then it shows the redemption date and the name of the staff member who made it.",
+   "frd": [
+    "FR-039.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Valid or Expired coupon, when its row is read, then the redemption date and staff member are empty.",
+   "frd": [
+    "FR-039.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Dealer Administrator, when they ask for an export of the coupon list, then a file with the same rows and totals as the list for the chosen filter is created for download and holds only their dealer's rows. The contract has no operation for this yet (P-1).",
+   "frd": [
+    "FR-039.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given an export that is not ready, expired, or asked for by another dealer's user, when the download is requested, then it is refused and no file address is given.",
+   "frd": [
+    "FR-039.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Dealer Administrator or Dealer Staff, when they list unanswered questions of their dealer, then each row shows the question as asked, the number of times asked in the period and the date, and no customer name, phone number or other personal detail. The contract has no operation for this yet (P-1).",
+   "frd": [
+    "FR-040.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the same question asked three times at the dealer in the period, when the list is read, then it shows one row with times asked 3.",
+   "frd": [
+    "FR-040.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a question asked at dealer D2, when D1 lists its questions, then it is not in the list and its count is not added to D1's.",
+   "frd": [
+    "FR-040.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a question text that carries a phone number, e-mail address or similar personal detail, when it is shown in the dealer list, then that detail is masked. Whether the platform masks it when stored is open (P-6).",
+   "frd": [
+    "FR-040.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a staff member of the dealer, when they mark a question handled, then the mark, the staff member and the time are stored for that dealer's row; marking it again changes nothing and gives no error. Handled marks are not shared with other dealers.",
+   "frd": [
+    "FR-040.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a handled question, when staff clear the mark, then it is shown as not handled again and the change is recorded.",
+   "frd": [
+    "FR-040.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a staff member of the dealer, when they pass a question to the content owner, then one item is added to the tenant's unanswered-question review (API-CNT-22) with no dealer staff name or customer data; a second pass of the same question for the same period adds no second item.",
+   "frd": [
+    "FR-040.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a question passed on, when the Content Owner resolves or flags it (API-CNT-23, API-CNT-24), then the dealer's row shows that it was passed and, where known, its outcome.",
+   "frd": [
+    "FR-040.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the tenant's formula and a month, when the month closes, then the platform computes one safety score from 0 to 100 for each active dealer from the agreed measures (customers who used the programme, customers who finished it, customers who were assessed) and stores it with its measures. The contract has no operation for this yet (P-1).",
+   "frd": [
+    "FR-041.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the job runs twice for the same month, when it finishes, then each dealer has one score for that month and the second run changes nothing unless the formula changed (P-4).",
+   "frd": [
+    "FR-041.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a dealer with no customers in the month, when the score is computed, then it is marked 'no data' and not 0, and it is left out of the tenant average.",
+   "frd": [
+    "FR-041.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Tenant Administrator, when they save a formula with the measures and weights, then it is stored for their tenant only; weights that do not add to 100 or a measure not on the list are refused. Which measures and weights are allowed is open (P-4).",
+   "frd": [
+    "FR-041.1",
+    "FR-041.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a Dealer Administrator, when they read the performance report for a month, then they get their dealer's score, the measures behind it, the scores of earlier months as a trend and the tenant average of the same month.",
+   "frd": [
+    "FR-041.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a month that is not closed or has no score, when the report is read, then it says the score is not yet available and gives no number.",
+   "frd": [
+    "FR-041.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the tenant average, when it is shown to a dealer, then it is the average of all scored dealers of the tenant and no other dealer's name or score is given.",
+   "frd": [
+    "FR-041.2",
+    "FR-038.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given recognition (for example a list of top dealers) is wanted by the tenant, when the Tenant Administrator reads dealer scores, then they see every dealer's score; how recognition works is not built until the tenant decides (Q-017, P-4).",
+   "frd": [
+    "FR-041.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given any dealer-console read, export, handled mark, pass-on or formula change, when it happens, then the audit log records who, tenant, dealer, action, object and time.",
+   "frd": [
+    "FR-038.1",
+    "FR-039.3",
+    "FR-040.2",
+    "FR-041.3"
+   ],
+   "state": "main",
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given a caller without a Dealer Administrator or Dealer Staff role, when they call a dealer-console route, then it is refused and a security-log entry is written; Dealer Staff cannot read the coupon list, score or formula (HLD v3 section 11 role table).",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+  },
+  {
+   "t": "Given a signed-in dealer user of dealer D1 in tenant A, when they send an id of dealer D2 or of tenant B (a customer, coupon, question or export id), then the record is not returned or changed.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given a Dealer Administrator, when they ask for a figure, list or export, then the dealer filter is applied in the data layer on every query, including counts, totals, the funnel and the tenant average; a direct call without the filter returns nothing.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-02, AC-SEC-PLT-03"
+  },
+  {
+   "t": "Given a Tenant Administrator or Content Owner, when they call a dealer-console route, then they are refused unless the contract names that role for the route; tenant-wide reports stay on the tenant report routes.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-01"
+  },
+  {
+   "t": "Given a staff member whose dealer assignment is changed or who is deactivated, when they make their next request, then the new rights apply.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-05, AC-SEC-PLT-47"
+  },
+  {
+   "t": "Given a recent-activity or unanswered list, when it is returned, then it carries no phone number, e-mail, vehicle or other personal data beyond what the stated screen field names (customer name only on recent activity); the same holds in logs.",
+   "part": "API",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-10, AC-SEC-PLT-11"
+  },
+  {
+   "t": "Given a coupon export, when the file is created, then cells starting with =, +, - or @ are written as text, and the file address works only for the requesting dealer's user, expires after a short time, and is not valid for another file.",
+   "part": "API",
+   "owasp": "A03",
+   "serves": "AC-SEC-PLT-16, AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given a period, filter, sort or page size that is wrong in type, length or range or not on the allowed list, when it is sent, then it is refused with the field named.",
+   "part": "API",
+   "owasp": "A03",
+   "serves": "AC-SEC-PLT-13, AC-SEC-PLT-17"
+  },
+  {
+   "t": "Given a request for more rows than the page limit, or many exports in a short time, when it is sent, then it is refused or limited with a clear message.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-22"
+  },
+  {
+   "t": "Given the handled mark or the pass-on is sent twice (double click, retry), when the second arrives, then it has no second effect.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-21"
+  },
+  {
+   "t": "Given the score job fails midway, when it is run again, then no dealer is left with a partial score and no dealer is scored twice.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-25"
+  },
+  {
+   "t": "Given the dealer's id, when it is read for a request, then it comes from the signed session only; a different id in the body, query or header does not change the scope.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given a question text typed by a customer, when it is shown in the dealer list, then it is shown as plain text and any markup or script in it does not run.",
+   "part": "API",
+   "owasp": "A03",
+   "serves": "AC-SEC-PLT-15"
+  },
+  {
+   "t": "Given the dealer-console read of any export, list or score, when it happens, then the audit log records it; an entry cannot be changed or removed unnoticed.",
+   "part": "API",
+   "owasp": "A09",
+   "serves": "AC-SEC-PLT-55, AC-SEC-PLT-50"
+  },
+  {
+   "t": "Given an error inside a permission or dealer-scope lookup, when the request is handled, then it is refused (safe on error) and no figure is returned.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-24"
+  },
+  {
+   "t": "Given a suspended or offboarded tenant, when a dealer user calls a dealer-console route, then the call is refused with the standard message and the session ends.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-47"
+  }
+ ],
+ "nfrs": [
+  [
+   "Dealer isolation",
+   "A dealer never reads another dealer's or tenant's figures; the filter is in the data layer",
+   "FR-038.3, HLD v3 section 11, EPIC-PLT-01"
+  ],
+  [
+   "Dashboard response",
+   "{blue}95 percent within 3 seconds{/blue} for a month of data",
+   "Requires Customer Input"
+  ],
+  [
+   "Period limit",
+   "{blue}Custom period up to 366 days{/blue}",
+   "FR-038.2 (FRD blue), suggested limit"
+  ],
+  [
+   "Score timing",
+   "{blue}Computed after month end, ready by the 3rd day{/blue}",
+   "FR-041.1; Requires Customer Input"
+  ],
+  [
+   "Score range",
+   "0 to 100, one score per dealer per month",
+   "FR-041.1, FRD screen fields"
+  ],
+  [
+   "Export size",
+   "{blue}Up to 50,000 rows{/blue}, as a background job",
+   "FR-039.3; Requires Customer Input"
+  ],
+  [
+   "Personal data",
+   "Customer name only on recent activity; none in unanswered questions",
+   "FR-038.1 field table, FR-040.1"
+  ],
+  [
+   "Languages",
+   "English and Hindi for labels and messages; question text shown as asked",
+   "FRD languages"
+  ],
+  [
+   "Audit retention",
+   "{blue}90 days{/blue} online",
+   "EPIC-PLT-01 (G3)"
+  ]
+ ],
+ "value": "A dealer can see whether the programme is used at its counter, what coupons are waiting and what customers asked that the assistant could not answer, and can act the same day. The manufacturer gets a fair monthly score to recognise dealers that look after customers. Dealers never see each other's figures, so the data is safe to share.",
+ "dependencies": [
+  [
+   "EPIC-PLT-01",
+   "Role guard, tenant and dealer filter, export and file rules, audit",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-STF-01",
+   "Dealer Administrator and Dealer Staff roles and sign-in",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-02",
+   "Dealers and the dealer link of each customer (QR code entry)",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-03",
+   "Tenant-wide results that the dealer figures must add up to",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-03",
+   "Progress data for the funnel",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-06",
+   "Assessment data for the funnel and the score",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CNT-03",
+   "Unanswered-question records and the content owner's review",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-RWD-01",
+   "Coupons and redemptions",
+   "INTERNAL-TBD-Future"
+  ]
+ ],
+ "out_of_scope": [
+  "Any dealer console screen (later phase, decision D-D1).",
+  "The redemption action at the counter (EPIC-RWD-01).",
+  "The conversation chat and how it decides that a question is unanswered (separate code base); only the platform's list, mark and pass-on are here.",
+  "Choosing the score formula, weights or the recognition programme (tenant decision, Q-017).",
+  "Tenant-wide reports (EPIC-TEN-03)."
+ ],
+ "risks": [
+  [
+   "The score formula is not decided (Q-017)",
+   "The score cannot be built or tested",
+   "Build the job with a formula setting; use a test formula until the tenant decides"
+  ],
+  [
+   "Dealer filter missed on one query",
+   "A dealer sees another dealer's data",
+   "One shared dealer filter in the data layer; a negative test for every route"
+  ],
+  [
+   "Dealer figures do not add up to the tenant totals",
+   "Dealers distrust the numbers",
+   "Use the same counting rules as the tenant reports and test the sum"
+  ],
+  [
+   "The contract has no dealer-scoped report operations",
+   "Cannot test or build from the contract",
+   "Add them in the next contract round (P-1)"
+  ],
+  [
+   "Customer questions hold personal details",
+   "Personal data reaches dealer staff",
+   "Mask on display and decide on masking on storage (P-6)"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "The contract has tenant-wide reports (API-RES-01 to API-RES-08) and content review (API-CNT-22 to API-CNT-24), all for Tenant Administrator or Content Owner. It has no dealer-scoped operation for the dashboard and funnel, coupon list and export, unanswered list with handled mark and pass-on, or safety score and formula.",
+   "Add a Dealer console group to the contract: dashboard, coupons and coupon export, unanswered list with handled and pass-on, performance report; plus score formula get and save for the Tenant Administrator. Keep the criteria here as the test base."
+  ],
+  [
+   "P-2",
+   "FR-038 says 'the dealer's customers' but does not say how a customer is tied to a dealer (dealer of entry by QR code, API-NET-06) or what happens if a customer enters through more than one dealer.",
+   "{blue}Count a customer for the dealer of first entry; a later entry through another dealer does not move the customer.{/blue}"
+  ],
+  [
+   "P-3",
+   "FR-038.1 field table shows names in recent activity, while the FRD asks for no personal details beyond name. A single customer at a small dealer can be identified from the counts.",
+   "{blue}Show name only in recent activity, show counts of any size, and let the tenant decide if names should be hidden.{/blue}"
+  ],
+  [
+   "P-4",
+   "FR-041 (Q-017): the score formula, the measures, the weights, the time the score is final and how recognition works are open. HLD v3 open-items table also lists the formula as open.",
+   "{blue}Offer three measures as in the FRD (used, finished, assessed) with weights set by the tenant, summing to 100; compute after month end; recognition is a list of top dealers to be decided.{/blue}"
+  ],
+  [
+   "P-5",
+   "FR-039 says the dealer sees 'its' coupons, but FR-036.4 (Q-002) leaves open whether a tenant coupon can be redeemed at any dealer. If it can, a coupon held by D1's customer may be redeemed at D2.",
+   "{blue}D1 sees coupons held by its customers and redemptions made at D1; a redemption at another dealer shows as Redeemed elsewhere without that dealer's name.{/blue} Decide with Q-002."
+  ],
+  [
+   "P-6",
+   "FR-040.1 says no personal details, but a customer can type a phone number or name inside a question. Whether the platform removes these when it stores the question is not stated; the chat is a separate code base.",
+   "{blue}The platform masks phone numbers, e-mail addresses and long digit strings before storing or showing a question; the chat sends only the question text.{/blue}"
+  ],
+  [
+   "P-7",
+   "FR-040.2 'pass to the content owner' has no named place in the contract: API-CNT-22 lists unanswered questions for the whole tenant, and it is not said if the dealer's pass-on is a new item or a mark on the existing one.",
+   "{blue}A pass-on is a mark with a dealer reference on the tenant's unanswered item; the content owner sees the dealer count.{/blue}"
+  ],
+  [
+   "P-8",
+   "FR-039.3 export has no stated file type, size limit or who may export (Dealer Administrator only, or also Dealer Staff).",
+   "{blue}Dealer Administrator only; CSV; up to 50,000 rows.{/blue}"
+  ]
+ ]
+}

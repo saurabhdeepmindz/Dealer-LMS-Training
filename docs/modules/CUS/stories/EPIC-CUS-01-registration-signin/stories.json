@@ -1,0 +1,2176 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-CUS-01-registration-signin-v0.1",
+  "title": "User Stories · EPIC-CUS-01 Welcome, registration, consent and code sign-in",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Customer journey, Phase 1 · Draft v0.1 · 27 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-CUS-01",
+  "module": "CUS Customer journey",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "baseline": "placeholder rate: the estimation workbook (step S07) is deferred",
+  "screens": 4,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "104 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: the estimation workbook is deferred (S07). Only the points are meaningful now. The epic holds 11 stories for 4 screens, with the one-time code, session and consent rules on the server, so the allowance will probably need to be raised once the workbook exists.",
+  "mode": "no-estimate"
+ },
+ "contract_note": "Paths follow the contract files in docs/openapi (base path /api/customer/v1, group AUTH). Every POST and PATCH carries an Idempotency-Key header. The tenant always comes from the signed dealer token or from the session, never from a field the customer types. Error codes other than VALIDATION_FAILED are suggested names and are fixed with the contract. API-AUTH-04, -05 and -06 (token refresh, end session, read session) belong to the session epic and are not owned here.",
+ "screens": {
+  "CUS-01": {
+   "name": "Welcome",
+   "image": "images/cus-01-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-01-welcome.html#main"
+  },
+  "CUS-01-hindi": {
+   "name": "Welcome, Hindi text",
+   "image": "images/cus-01-hindi-text.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-01-welcome.html#hindi-text"
+  },
+  "CUS-01-kiosk": {
+   "name": "Welcome, kiosk with a dealer name from the QR",
+   "image": "images/cus-01-kiosk-with-a-dealer-name-from-the-qr.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-01-welcome.html#kiosk-with-a-dealer-name-from-the-qr"
+  },
+  "CUS-02": {
+   "name": "Registration (name and mobile number)",
+   "image": "images/cus-02-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-02-registration-name-and-mobile-number.html#main"
+  },
+  "CUS-02-registered": {
+   "name": "Registration, mobile number already registered",
+   "image": "images/cus-02-mobile-number-already-registered.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-02-registration-name-and-mobile-number.html#mobile-number-already-registered"
+  },
+  "CUS-02-sms-failed": {
+   "name": "Registration, text message could not be sent",
+   "image": "images/cus-02-text-message-could-not-be-sent.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-02-registration-name-and-mobile-number.html#text-message-could-not-be-sent"
+  },
+  "CUS-03": {
+   "name": "Consent",
+   "image": "images/cus-03-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-03-consent.html#main"
+  },
+  "CUS-03-hindi": {
+   "name": "Consent, Hindi text",
+   "image": "images/cus-03-hindi-text.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-03-consent.html#hindi-text"
+  },
+  "CUS-03-failed": {
+   "name": "Consent, full text failed to load",
+   "image": "images/cus-03-full-text-failed-to-load.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-03-consent.html#full-text-failed-to-load"
+  },
+  "CUS-04": {
+   "name": "Enter the code",
+   "image": "images/cus-04-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-04-enter-the-code.html#main"
+  },
+  "CUS-04-expired": {
+   "name": "Enter the code, code expired",
+   "image": "images/cus-04-code-expired.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-04-enter-the-code.html#code-expired"
+  },
+  "CUS-04-locked": {
+   "name": "Enter the code, too many wrong codes",
+   "image": "images/cus-04-too-many-wrong-codes.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/05-Customer/HF-CUS-04-enter-the-code.html#too-many-wrong-codes"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-AUTH-01",
+   "method": "POST",
+   "path": "/api/customer/v1/auth/register",
+   "purpose": "Register with name, mobile number and consent choices (public)",
+   "owner": "US-CUS01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "name",
+     "string 2 to 80",
+     "yes",
+     "Plain text; stored encrypted"
+    ],
+    [
+     "mobile",
+     "string, 10 digits, optional leading +91 (pattern ^\\+?[0-9]{10,13}$)",
+     "yes",
+     "Stored encrypted with a keyed hash for lookup"
+    ],
+    [
+     "dealerToken",
+     "string",
+     "yes",
+     "The signed value from the QR address; fixes tenant and dealer"
+    ],
+    [
+     "language",
+     "en | hi",
+     "no",
+     "The language the customer is using"
+    ],
+    [
+     "consent",
+     "{learningRecord: true, messages: boolean, improveLessons: boolean}",
+     "yes",
+     "learningRecord must be true"
+    ]
+   ],
+   "response": "201 `{data:{registrationId, alreadyRegistered}}`; nothing is made a customer until the code is checked (API-AUTH-03)",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}A repeat that is not allowed; an already registered number is not an error, it answers 201 with `alreadyRegistered: true`"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}Dealer token missing, of another tenant or of a deactivated dealer (written to the security log)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; the answer does not say whether the number has an account"
+    ]
+   ],
+   "notes": "{blue}Open point P-2 of the epic: the screen must not reveal more than its own states; the `alreadyRegistered` answer is the one place it does, and it is limited and neutral for any third party."
+  },
+  {
+   "id": "API-AUTH-02",
+   "method": "POST",
+   "path": "/api/customer/v1/auth/code/request",
+   "purpose": "Send the one-time code by text message (public)",
+   "owner": "US-CUS01-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "registrationId",
+     "string",
+     "yes",
+     "From API-AUTH-01"
+    ]
+   ],
+   "response": "200 `{data:{resendAfterSeconds, maskedMobile}}`, for example 30 and `+91 98XXXX4821`",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}The registration is unknown or already used up"
+    ],
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "{blue}No text message connector is set up for the tenant (an alarm is raised), or the hand-off failed"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; the answer does not say whether the number has an account"
+    ]
+   ],
+   "notes": "{blue}Limits: 5 requests an hour for a number and 30 seconds between requests; the screen also shows the wait left (`Retry-After`)."
+  },
+  {
+   "id": "API-AUTH-03",
+   "method": "POST",
+   "path": "/api/customer/v1/auth/code/verify",
+   "purpose": "Check the code and start the session (public)",
+   "owner": "US-CUS01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "registrationId",
+     "string",
+     "yes",
+     "From API-AUTH-01"
+    ],
+    [
+     "code",
+     "string, exactly 6 digits",
+     "yes",
+     "Single use"
+    ]
+   ],
+   "response": "200 `{data:{customerId, name, language, idleSeconds, noticeSeconds, returning}}`; access and refresh values are set as secure, http-only, same-site cookies; the answer is not cacheable",
+   "errors": [
+    [
+     "401 CODE_WRONG",
+     "{blue}Wrong or already used code: `triesLeft`"
+    ],
+    [
+     "410 CODE_EXPIRED",
+     "{blue}Older than 5 minutes: a new code can be asked for"
+    ],
+    [
+     "423 CODE_LOCKED",
+     "{blue}5 wrong tries: `lockedUntil` (15 minutes)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; the answer does not say whether the number has an account"
+    ]
+   ],
+   "notes": "{blue}The three code errors never say whether the number has an account. Customer and staff tokens have different audiences."
+  },
+  {
+   "id": "API-AUTH-07",
+   "method": "POST",
+   "path": "/api/customer/v1/auth/consent/withdraw",
+   "purpose": "Withdraw an optional consent choice (signed in)",
+   "owner": "US-CUS01-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "messages",
+     "boolean",
+     "no",
+     "true withdraws the choice"
+    ],
+    [
+     "improveLessons",
+     "boolean",
+     "no",
+     "true withdraws the choice"
+    ]
+   ],
+   "response": "200 `{data:{consent}}` with the choices now in force",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The record is another customer's"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}Not used: a repeat is answered as success"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; the answer does not say whether the number has an account"
+    ]
+   ],
+   "notes": "{blue}No screen uses it in this epic: the menu screen (WF-20) is not drawn yet (open point P-6), so it is marked internal.",
+   "internal": true
+  },
+  {
+   "id": "API-AUTH-08",
+   "method": "GET",
+   "path": "/api/customer/v1/auth/consent-notice",
+   "purpose": "Read the consent notice and choices (public)",
+   "owner": "US-CUS01-002",
+   "request": [
+    [
+     "language (query)",
+     "en | hi",
+     "no",
+     "Default is the tenant's first language"
+    ]
+   ],
+   "response": "{blue}200 `{data:{noticeVersion, language, summary, choices:[{key, required, label, text}], neverKept, fullText}}` (suggested shape); text is plain text",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No notice for this tenant or language"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "The language is not en or hi"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-AUTH-09",
+   "method": "GET",
+   "path": "/api/customer/v1/auth/entry",
+   "purpose": "Resolve the QR code: tenant look, dealer and languages (public)",
+   "owner": "US-CUS01-001",
+   "request": [
+    [
+     "dealerToken (query)",
+     "string",
+     "yes",
+     "The signed value from the QR address"
+    ]
+   ],
+   "response": "{blue}200 `{data:{state: ACTIVE | DEALER_INACTIVE, tenant:{programmeName, logo, assistantName, assistantLabel, languages}, dealer:{name}}}` (suggested shape); kiosk is registered against the dealer when the call comes from a kiosk",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Token missing, altered or unknown: the standard error, no tenant or dealer data"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "Token or language has an illegal character"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-AUTH-10",
+   "method": "PATCH",
+   "path": "/api/customer/v1/auth/profile/language",
+   "purpose": "Save the customer's language (signed in)",
+   "owner": "US-CUS01-006",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "language",
+     "en | hi",
+     "yes",
+     "The choice made on the screen"
+    ]
+   ],
+   "response": "200 `{data:{language}}`",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "404 NOT_FOUND",
+     "No profile for this session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed; the answer does not say whether the number has an account"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-CUS01-001",
+   "name": "Platform opens the welcome entry from a dealer QR code",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-011.1",
+    "FR-011.6"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s1",
+   "screens": [
+    "CUS-01"
+   ],
+   "goal": "As a customer who scanned a dealer's QR code, I want the platform to read the code and give the welcome screen the programme look and the dealer name, so that I start at the right dealer without choosing anything.",
+   "actor": "Customer",
+   "trigger": "The welcome screen asks for the entry with the signed dealer token from the QR address.",
+   "flow": [
+    "The API checks the rate limit and the form of the dealer token and the language.",
+    "It verifies the signature of the dealer token and reads the tenant and the dealer from it.",
+    "If the dealer is active it returns the tenant look (logo, programme name, assistant name and label, languages) and the dealer name.",
+    "If the call comes from a kiosk it registers the kiosk against that dealer.",
+    "If the dealer is deactivated it returns the state DEALER_INACTIVE and no registration can start from this link."
+   ],
+   "alt": [
+    "A token that is missing, altered or of an unknown dealer gives the standard 404 with no tenant or dealer data.",
+    "A token or language with script text or line breaks is refused or treated as plain text and never reaches a header or a log line as it came.",
+    "{blue}A repeat call from the same kiosk registers it once only."
+   ],
+   "states": "Entry: requested → resolved (active) | dealer-inactive | refused.",
+   "entities": [
+    "dealer — read — name, status, tenant",
+    "kiosk — read and write — dealer link, first seen time",
+    "tenant settings — read — look and languages"
+   ],
+   "rules": [
+    "The dealer is known only from the signed token; the customer never chooses it.",
+    "The route is on the public-route list; every other customer route needs a valid token.",
+    "No tenant or dealer data is returned for a bad token.",
+    "{blue}A deactivated dealer returns 200 with state DEALER_INACTIVE so the screen can show the message; the wording comes from the tenant (open point P-9)."
+   ],
+   "integ": [
+    "Public-route list and guards (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the written public-route list; no other customer route opens without a valid token",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Tenant settings (EPIC-PLT tenant settings) [INTERNAL-CONFIRMED] — logo, programme name, assistant name and label, languages, text message connector, dealer QR tokens; Text message connector is not touched here"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-001-01",
+     "AC-CUS-01-01",
+     "Given a valid QR link, when API-AUTH-09 is called, then it returns the tenant logo, programme name, assistant name and label, the languages and the dealer name."
+    ],
+    [
+     "AC-US-CUS01-001-02",
+     "AC-CUS-01-05",
+     "Given a kiosk call with a QR code of an active dealer, when the entry is resolved, then the dealer name is returned and the kiosk is registered against that dealer."
+    ],
+    [
+     "AC-US-CUS01-001-03",
+     "AC-CUS-01-06",
+     "Given a token that is missing, altered or of a deactivated dealer, when the entry is called, then the answer is 404 or the state DEALER_INACTIVE and no registration can start."
+    ],
+    [
+     "AC-US-CUS01-001-04",
+     "AC-SEC-CUS-01-01",
+     "Given the entry is requested without any session, when API-AUTH-09 is called, then it is served because it is on the written public-route list, and no other customer route opens without a valid token."
+    ],
+    [
+     "AC-US-CUS01-001-05",
+     "AC-SEC-CUS-01-02",
+     "Given a dealer token that was changed by hand, when the entry is requested, then no tenant or dealer data is returned and the answer is the standard error."
+    ],
+    [
+     "AC-US-CUS01-001-06",
+     "AC-SEC-CUS-01-03",
+     "Given a dealer token or language value with script text or line breaks, when the entry is requested, then it is treated as plain text and nothing runs or is added to a header."
+    ]
+   ],
+   "cls": "EntryResolver (backend libs/identity; apps/customer-api auth module)",
+   "owasp": {
+    "AC-SEC-CUS-01-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-01-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-01-03": [
+     "A03"
+    ]
+   },
+   "owns": [
+    "API-AUTH-09"
+   ],
+   "vals": [
+    [
+     "dealerToken",
+     "required, signed, plain characters only",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "language",
+     "en or hi",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "EntryNotFoundException",
+     "Token missing, altered or unknown",
+     "404 standard error, no data"
+    ],
+    [
+     "RateLimitedException",
+     "Limit passed",
+     "429, no statement about any account"
+    ]
+   ],
+   "algo": [
+    "Check the rate limit for the address.",
+    "Validate the token form and the language.",
+    "Verify the token signature; on failure answer 404 with the standard body.",
+    "Read the dealer and its tenant; if the dealer is deactivated return the state DEALER_INACTIVE.",
+    "Read the tenant look and languages from the tenant settings.",
+    "If the caller is a kiosk, register the kiosk against the dealer once.",
+    "Return the answer with the headers of the platform header set."
+   ]
+  },
+  {
+   "id": "US-CUS01-002",
+   "name": "Platform serves the consent notice and keeps the withdrawal of a choice",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-015.1",
+    "FR-015.2",
+    "FR-015.3",
+    "FR-015.4"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s2",
+   "screens": [
+    "CUS-03"
+   ],
+   "goal": "As a customer, I want to read what the programme keeps in my language and to withdraw an optional choice later, so that I stay in control of my data.",
+   "actor": "Customer",
+   "trigger": "The consent screen asks for the notice; a signed-in customer withdraws a choice.",
+   "flow": [
+    "API-AUTH-08 returns the short summary, the three choices (learning record needed, messages, improve the lessons), the note of what is never kept and the full text, in the chosen language, with the notice version.",
+    "API-AUTH-07 takes the choices to withdraw for the signed-in customer only, switches them off and records who, what and when.",
+    "From that moment no message is sent to the customer, or the answers are no longer used for improving the lessons.",
+    "A repeat of the same withdrawal has no second effect and gives no error."
+   ],
+   "alt": [
+    "The notice text of the tenant is returned as plain text; markup or script in it is shown as text.",
+    "A withdrawal sent for another customer's record is refused and nothing changes.",
+    "A withdrawal without a valid session is refused.",
+    "{blue}The learning record cannot be withdrawn: it is needed for the programme."
+   ],
+   "states": "Choice: given → withdrawn (messages, improve the lessons). The learning record stays given.",
+   "entities": [
+    "consent_notice — read — version, language, summary, choices, never-kept note, full text",
+    "consent_record — read and write — choice per item, notice version, language shown, time",
+    "audit_log — write — one entry per choice or withdrawal"
+   ],
+   "rules": [
+    "There is no field in any record for a child, an Aadhaar or other identity document number, or a face or voice recording.",
+    "One required choice and two optional ones; each is its own value.",
+    "{blue}The platform holds the consent record for the tenant and the tenant can read it (Q-009, open point P-5); the owner confirms.",
+    "The consent record is masked or left out of responses and logs unless the owner of the record asks for it."
+   ],
+   "integ": [
+    "Public-route list and guards (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the written public-route list; no other customer route opens without a valid token (API-AUTH-08 is public, API-AUTH-07 needs a session)",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; masks the mobile number in the entry",
+    "Consent wording [INTERNAL-TBD-Future TBD-CUS01-01] — the sample text stands until the tenant supplies the final wording; the notice version is stored with each record",
+    "Menu screen (WF-20) [INTERNAL-TBD-Future TBD-CUS01-02] — the screen that calls API-AUTH-07 is not drawn; the call is ready and marked internal"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-002-01",
+     "AC-CUS-03-01",
+     "Given the consent screen opens, when API-AUTH-08 is called, then it returns the short summary, the three choices, the never-kept note and the full text link in the customer's language."
+    ],
+    [
+     "AC-US-CUS01-002-02",
+     "AC-CUS-03-02",
+     "Given the choices, when the notice is returned, then the learning record is marked needed and cannot be switched off."
+    ],
+    [
+     "AC-US-CUS01-002-03",
+     "AC-CUS-03-04",
+     "Given the notice, when it is returned, then it says nothing is kept about children, no Aadhaar number and no face or voice recordings."
+    ],
+    [
+     "AC-US-CUS01-002-04",
+     "AC-CUS-03-06",
+     "Given a customer who ticked messages, when they withdraw that choice (API-AUTH-07), then no message is sent to them afterwards; when they withdraw improving the lessons, their answers are no longer used for it."
+    ],
+    [
+     "AC-US-CUS01-002-05",
+     "AC-CUS-03-11",
+     "Given the consent record is stored, when it is read, then it shows the choice per item, the notice version and language shown, and the time it was made."
+    ],
+    [
+     "AC-US-CUS01-002-06",
+     "AC-SEC-CUS-03-01",
+     "Given the consent text is requested before any sign-in, when API-AUTH-08 is called, then it is served because it is on the public-route list; a withdrawal (API-AUTH-07) without a valid session is refused."
+    ],
+    [
+     "AC-US-CUS01-002-07",
+     "AC-SEC-CUS-03-02",
+     "Given a withdrawal sent for another customer's record, when it is called, then it is refused and no record changes."
+    ],
+    [
+     "AC-US-CUS01-002-08",
+     "AC-SEC-CUS-03-03",
+     "Given a consent choice or its withdrawal, when it is made, then an audit entry records who, what, when and result and the entry cannot be changed afterwards."
+    ],
+    [
+     "AC-US-CUS01-002-09",
+     "AC-SEC-CUS-03-04",
+     "Given consent records, when a response or log line is produced, then the consent record is masked or left out unless the owner of the record asks for it."
+    ],
+    [
+     "AC-US-CUS01-002-10",
+     "AC-SEC-CUS-03-05",
+     "Given the withdrawal is sent twice, when the second call arrives, then it has no second effect and no error is shown to the customer."
+    ],
+    [
+     "AC-US-CUS01-002-11",
+     "AC-SEC-CUS-03-06",
+     "Given consent text from the tenant that contains markup or script, when it is returned, then it is plain text."
+    ]
+   ],
+   "cls": "ConsentService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-CUS-03-01": [
+     "A01"
+    ],
+    "AC-SEC-CUS-03-02": [
+     "A01"
+    ],
+    "AC-SEC-CUS-03-03": [
+     "A09"
+    ],
+    "AC-SEC-CUS-03-04": [
+     "A02"
+    ],
+    "AC-SEC-CUS-03-05": [
+     "A04"
+    ],
+    "AC-SEC-CUS-03-06": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS01-01",
+    "TBD-CUS01-02"
+   ],
+   "owns": [
+    "API-AUTH-08",
+    "API-AUTH-07"
+   ],
+   "vals": [
+    [
+     "language",
+     "en or hi",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "messages, improveLessons",
+     "boolean",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "NoticeNotFoundException",
+     "No notice for the tenant or language",
+     "404 standard error"
+    ],
+    [
+     "ForbiddenRecordException",
+     "Record of another customer",
+     "403, nothing changed, security log"
+    ]
+   ],
+   "algo": [
+    "Notice: read the notice of the tenant and language; return it as plain text with the version.",
+    "Withdrawal: require a valid customer token; take the customer from the token, never from the body.",
+    "Validate the two booleans; switch off the choices named; ignore a choice that is already off.",
+    "Write the choice change and the audit entry in one transaction.",
+    "Return the choices now in force."
+   ]
+  },
+  {
+   "id": "US-CUS01-003",
+   "name": "Platform registers a customer with name, number and consent",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-011.1",
+    "FR-011.4",
+    "FR-011.5",
+    "FR-011.6",
+    "FR-015.1",
+    "FR-015.2"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 steps s2, s6",
+   "screens": [
+    "CUS-02",
+    "CUS-03"
+   ],
+   "goal": "As a customer, I want to register with my name and mobile number and say what I agree to, so that the programme can send me a code and link me to my dealer.",
+   "actor": "Customer",
+   "trigger": "The registration screen sends Send code.",
+   "flow": [
+    "The API checks the signed dealer token, the rate limit and the Idempotency-Key.",
+    "It validates the name, the mobile number and that the learning record choice is true.",
+    "It looks the number up through its keyed hash.",
+    "For a new number it stores the registration (name and number encrypted), the consent choices and the dealer link, and returns a registrationId; no customer exists yet.",
+    "For a number that is already registered it makes no second registration and returns `alreadyRegistered: true` with a registrationId for sign-in.",
+    "It writes an audit entry with the masked number, the choices and the result."
+   ],
+   "alt": [
+    "A repeat with the same Idempotency-Key returns the first answer with no second registration.",
+    "A token of another tenant, or none, is refused and written to the security log.",
+    "Hostile strings in the name or number are refused or stored as plain text; no query changes.",
+    "{blue}If the second step of the Send code tap (API-AUTH-02) fails, the registration stays and the customer can try again with the same registrationId (open point P-7)."
+   ],
+   "states": "Registration: new → code requested → verified (customer created by US-CUS01-005); a registered number goes straight to sign-in.",
+   "entities": [
+    "registration — write — registrationId, name (encrypted), mobile (encrypted, keyed hash), dealer, tenant, language",
+    "consent_record — write — three choices, notice version, language, time",
+    "audit_log — write — one entry per registration"
+   ],
+   "rules": [
+    "The customer is linked to the dealer of the QR token and cannot pick another one.",
+    "The consent choices are recorded before the code is sent.",
+    "Name and mobile number are encrypted at rest and never appear in logs or error bodies.",
+    "No field exists for a child, an Aadhaar or other identity document number, or a face or voice recording.",
+    "{blue}Both writes (registration and consent) are one transaction; if one fails neither is kept."
+   ],
+   "integ": [
+    "Public-route list and guards (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the written public-route list; no other customer route opens without a valid token",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Secret and data encryption (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the field encryption and the keyed hash helper",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; masks the mobile number in the entry"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-003-01",
+     "AC-CUS-02-02",
+     "Given no name, when API-AUTH-01 is called, then it answers 422 VALIDATION_FAILED naming the name field and nothing is saved."
+    ],
+    [
+     "AC-US-CUS01-003-02",
+     "AC-CUS-02-03",
+     "Given a number that is not ten digits (a leading +91 is allowed), when it is called, then it answers 422 naming the mobile field and nothing is saved."
+    ],
+    [
+     "AC-US-CUS01-003-03",
+     "AC-CUS-02-04",
+     "Given the learning record choice is not true, when it is called, then the call is refused and nothing is saved."
+    ],
+    [
+     "AC-US-CUS01-003-04",
+     "AC-CUS-02-05",
+     "Given valid fields, when it is called, then the consent choices are recorded with the registration and a registrationId is returned before any code is sent."
+    ],
+    [
+     "AC-US-CUS01-003-05",
+     "AC-CUS-02-07",
+     "Given a signed dealer token, when the registration is stored, then the customer is linked to that dealer and the body cannot name another dealer."
+    ],
+    [
+     "AC-US-CUS01-003-06",
+     "AC-CUS-02-08",
+     "Given the mobile number is already registered, when it is called, then the answer is `alreadyRegistered: true` and no second Customer ID or registration is made."
+    ],
+    [
+     "AC-US-CUS01-003-07",
+     "AC-CUS-03-03",
+     "Given the optional choices, when the customer sends them ticked or unticked, then both are stored as sent and the customer may continue with either or both unticked."
+    ],
+    [
+     "AC-US-CUS01-003-08",
+     "AC-CUS-03-05",
+     "Given the registration is completed, when the data is read, then it holds no field for a child, an Aadhaar or other identity document number, or a face or voice recording."
+    ],
+    [
+     "AC-US-CUS01-003-09",
+     "AC-SEC-CUS-02-01",
+     "Given a name or number with hostile strings, when it is called, then the value is refused or treated as plain text, nothing is stored as code and no query changes."
+    ],
+    [
+     "AC-US-CUS01-003-10",
+     "AC-SEC-CUS-02-03",
+     "Given a registration stored, when the data store is read, then name and mobile number are encrypted with a keyed hash for lookup, and they do not appear in logs or error bodies."
+    ],
+    [
+     "AC-US-CUS01-003-11",
+     "AC-SEC-CUS-02-04",
+     "Given the register call is sent twice (double tap, retry), when the second arrives, then no second registration is made."
+    ],
+    [
+     "AC-US-CUS01-003-12",
+     "AC-SEC-CUS-02-05",
+     "Given valid fields, when it is sent without the signed dealer token or with a token of another tenant, then it is refused and the refusal is written to the security log."
+    ],
+    [
+     "AC-US-CUS01-003-13",
+     "AC-SEC-CUS-02-07",
+     "Given a registration, when it is made, then an audit entry records who (masked number), what (registration, consent choices), when and result."
+    ]
+   ],
+   "cls": "RegistrationService (backend libs/identity; apps/customer-api auth module)",
+   "owasp": {
+    "AC-SEC-CUS-02-01": [
+     "A03"
+    ],
+    "AC-SEC-CUS-02-03": [
+     "A02"
+    ],
+    "AC-SEC-CUS-02-04": [
+     "A04"
+    ],
+    "AC-SEC-CUS-02-05": [
+     "A01"
+    ],
+    "AC-SEC-CUS-02-07": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-AUTH-01"
+   ],
+   "vals": [
+    [
+     "name",
+     "2 to 80 characters",
+     "422 with the field"
+    ],
+    [
+     "mobile",
+     "10 digits, optional +91",
+     "422 with the field"
+    ],
+    [
+     "consent.learningRecord",
+     "must be true",
+     "422 with the field"
+    ],
+    [
+     "dealerToken",
+     "signed, of this tenant",
+     "403, security log"
+    ]
+   ],
+   "errors": [
+    [
+     "InvalidDealerTokenException",
+     "Token missing or of another tenant",
+     "403 and a security-log entry"
+    ],
+    [
+     "RateLimitedException",
+     "Limit passed",
+     "429, no statement about the number"
+    ]
+   ],
+   "algo": [
+    "Check the rate limit and the Idempotency-Key; return the first answer for a repeated key.",
+    "Verify the dealer token and take tenant and dealer from it.",
+    "Validate name, number and choices.",
+    "Look the number up by keyed hash.",
+    "If new: in one transaction store the registration, the consent record and the audit entry; if known: store nothing new and flag alreadyRegistered.",
+    "Return the registrationId and the flag."
+   ]
+  },
+  {
+   "id": "US-CUS01-004",
+   "name": "Platform sends a one-time code to a registered number",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-011.1",
+    "FR-011.2",
+    "FR-011.5"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 steps s3, s8",
+   "screens": [
+    "CUS-02",
+    "CUS-04"
+   ],
+   "goal": "As a customer, I want a six-digit code sent to my mobile number, so that I can prove the number is mine and sign in.",
+   "actor": "Customer",
+   "trigger": "The registration screen or the code screen asks for a code (Send code, Resend code, Send me a code to sign in, Send a new code).",
+   "flow": [
+    "The API checks the rate limits (per number and per address) and the registration.",
+    "It refuses a request that comes before the wait has passed or after the hourly limit.",
+    "It makes a six-digit code from the secure random source, stores only a keyed hash with its time and try counter, and makes any older code of this registration useless.",
+    "It writes the code record and a send job for the text message together (US-CUS01-011 sends it).",
+    "It returns the wait before resend and the masked number."
+   ],
+   "alt": [
+    "{blue}A request less than 30 seconds after the last one is refused with the wait left.",
+    "{blue}A sixth request in one hour for a number is refused with a wait message.",
+    "A registered number gets a code for sign-in, with the same answer as a new number.",
+    "A double tap with the same Idempotency-Key sends one text message only.",
+    "If no text message connector is set up for the tenant the request is refused with a clear error and an alarm is raised (US-CUS01-011).",
+    "If the hand-off fails the answer is a clear message and the registration stays so the customer can try again."
+   ],
+   "states": "Code: issued → verified (US-CUS01-005) | expired | superseded by a newer code | locked.",
+   "entities": [
+    "one_time_code — write — keyed hash, registration, issued time, tries, status",
+    "registration — read",
+    "outbox — write — one send job per code",
+    "audit_log — write — request, masked number, result"
+   ],
+   "rules": [
+    "{blue}Code: 6 digits, valid 5 minutes, single use, 5 tries; 30 seconds before resend; 5 requests an hour per number.",
+    "The numbers are read from typed central configuration, not written in the code.",
+    "The code is never in a response, a log line or an error body.",
+    "The answer never says whether the number has an account beyond the screen's own states.",
+    "A short threat note lists the abuse cases (code guessing, number harvesting, text message pumping) and the control for each (open requirement AC-SEC-CUS-01-X-03)."
+   ],
+   "integ": [
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Secure random helper (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the code",
+    "Outside-call client and outbox (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the outbox for the send job",
+    "Text message connector hand-off (US-CUS01-011) [INTERNAL-CONFIRMED]",
+    "Typed central configuration (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-004-01",
+     "AC-CUS-02-09",
+     "Given the mobile number is already registered, when a code is requested for sign-in, then a code is sent and the sign-in path continues."
+    ],
+    [
+     "AC-US-CUS01-004-02",
+     "AC-CUS-02-10",
+     "Given the hand-off to the text message provider fails, when API-AUTH-02 answers, then it returns a clear error and keeps the registration so the customer can try again."
+    ],
+    [
+     "{blue}AC-US-CUS01-004-03",
+     "AC-CUS-04-08",
+     "{blue}Given a code was sent less than 30 seconds ago, when another is requested, then it is refused with the wait left; after that time a new code is sent and the old one stops working."
+    ],
+    [
+     "{blue}AC-US-CUS01-004-04",
+     "AC-CUS-04-09",
+     "{blue}Given 5 code requests in an hour for one number, when a sixth is made, then it is refused with a wait message."
+    ],
+    [
+     "AC-US-CUS01-004-05",
+     "AC-SEC-CUS-02-02",
+     "Given a number of any state, when a code is requested, then the answer to a third party does not reveal more than the screen's own states and repeated requests are limited."
+    ],
+    [
+     "AC-US-CUS01-004-06",
+     "AC-SEC-CUS-04-01",
+     "Given a one-time code, when it is stored, then only a keyed hash is in the data store; it is made from the secure random source and is never in a response, a log line or an error body."
+    ],
+    [
+     "AC-US-CUS01-004-07",
+     "AC-SEC-CUS-04-02",
+     "Given repeated code requests over the limit, when another arrives, then it is limited with the standard error and the answer does not say whether the number has an account."
+    ],
+    [
+     "AC-US-CUS01-004-08",
+     "AC-SEC-CUS-01-X-02",
+     "Given the code numbers (life, tries, wait, requests per hour), when code needs them, then they are read from typed central configuration and not written in the code."
+    ],
+    [
+     "AC-US-CUS01-004-09",
+     "AC-SEC-CUS-01-X-03",
+     "Given the sign-in flow, when the design is reviewed, then a short threat note exists with abuse cases (code guessing, number harvesting, text message pumping) and the controls that answer them."
+    ]
+   ],
+   "cls": "OneTimeCodeService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-CUS-02-02": [
+     "A07"
+    ],
+    "AC-SEC-CUS-04-01": [
+     "A02"
+    ],
+    "AC-SEC-CUS-04-02": [
+     "A07"
+    ],
+    "AC-SEC-CUS-01-X-02": [
+     "A05"
+    ],
+    "AC-SEC-CUS-01-X-03": [
+     "A04"
+    ]
+   },
+   "owns": [
+    "API-AUTH-02"
+   ],
+   "vals": [
+    [
+     "registrationId",
+     "known, not used up",
+     "409 CONFLICT"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64 characters",
+     "422 with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "CodeRateLimitedException",
+     "Wait or hourly limit passed",
+     "429 with the wait left"
+    ],
+    [
+     "ConnectorNotConfiguredException",
+     "No connector for the tenant",
+     "503 and an alarm"
+    ]
+   ],
+   "algo": [
+    "Check the limits; return the first answer for a repeated Idempotency-Key.",
+    "Read the registration; refuse an unknown or used-up one.",
+    "Refuse when the wait or the hourly count is not satisfied.",
+    "Make the code, hash it with the key, mark older codes of this registration as superseded.",
+    "In one transaction write the code record and the send job; write the audit entry.",
+    "Return the wait and the masked number."
+   ]
+  },
+  {
+   "id": "US-CUS01-005",
+   "name": "Platform checks the code and starts the customer session",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-011.1",
+    "FR-011.2",
+    "FR-011.4",
+    "FR-011.5"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 steps s5, s6, s7, s9",
+   "screens": [
+    "CUS-04"
+   ],
+   "goal": "As a customer, I want my code checked and my session started, so that I reach the home screen with my own record on any device.",
+   "actor": "Customer",
+   "trigger": "The code screen sends Verify.",
+   "flow": [
+    "The API checks the rate limit, the Idempotency-Key and that the code has six digits.",
+    "It reads the latest code of the registration and checks its life, its status and its tries.",
+    "A good code is marked used in one step, so two calls with the same code cannot both succeed.",
+    "On the first good code for the number it creates the customer and the Customer ID, links the dealer and keeps the consent record with the customer; for a known number it finds the same customer.",
+    "It starts the session with the idle and longest-session times of the tenant, sets the access and refresh values as secure http-only cookies and returns the customer data with a no-store header.",
+    "It writes an audit entry for every success, failure and lock; repeated failures past the threshold raise an alert."
+   ],
+   "alt": [
+    "A wrong code counts a try and returns the tries left; a used code is answered as wrong.",
+    "{blue}A code older than 5 minutes answers CODE_EXPIRED and offers a new code.",
+    "{blue}5 wrong tries lock the code for 15 minutes with `lockedUntil` (open point P-1).",
+    "A permission or token check that fails inside the server refuses the request, never allows it.",
+    "A staff access token sent to a customer route is refused: customer and staff tokens have different audiences.",
+    "A new session value is issued on sign-in; an old one no longer works."
+   ],
+   "states": "Code: issued → used | expired | locked. Customer: none → created on first good code. Session: started → ended (platform session service).",
+   "entities": [
+    "one_time_code — read and write — status, tries, locked until",
+    "customer — write — Customer ID, name, mobile (encrypted), dealer, language",
+    "session — write — value, audience, times",
+    "audit_log — write — every sign-in outcome (masked number)"
+   ],
+   "rules": [
+    "The platform generates and keeps the Customer ID; no tenant file is needed at the pilot start (FR-053 is later).",
+    "The same number and a new code on another device or the kiosk gives the same Customer ID and progress.",
+    "{blue}Idle 90 seconds with a 20-second notice and 8 hours longest, read from the tenant settings and the shared session end function.",
+    "The three code errors never reveal the correct code or the account state beyond the screen's states.",
+    "The verify answer carries a header that tells browsers and proxies not to store it."
+   ],
+   "integ": [
+    "Public-route list and guards (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the written public-route list; no other customer route opens without a valid token",
+    "Session service and shared session end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only the start and the values it sets",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; masks the mobile number in the entry; repeated-failure alert (EPIC-PLT-01)",
+    "Secure random helper (EPIC-PLT-01) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-005-01",
+     "AC-CUS-04-03",
+     "Given a correct code within its life, when API-AUTH-03 is called, then the session starts and the customer data is returned."
+    ],
+    [
+     "AC-US-CUS01-005-02",
+     "AC-CUS-04-04",
+     "Given a first successful verify for this number, when the session starts, then the platform generates the Customer ID and keeps it; the customer is not asked for any ID."
+    ],
+    [
+     "AC-US-CUS01-005-03",
+     "AC-CUS-04-05",
+     "Given a returning customer, when they verify a new code for the same mobile number on another device or on the kiosk, then they get the same Customer ID and progress."
+    ],
+    [
+     "AC-US-CUS01-005-04",
+     "AC-CUS-04-06",
+     "Given a wrong code, when it is verified, then the answer is CODE_WRONG with the tries left and the count goes down."
+    ],
+    [
+     "AC-US-CUS01-005-05",
+     "AC-CUS-04-07",
+     "Given the code was used once, when the same code is sent again, then it is refused as a wrong code."
+    ],
+    [
+     "{blue}AC-US-CUS01-005-06",
+     "AC-CUS-04-10",
+     "{blue}Given a code older than 5 minutes, when it is verified, then the answer is CODE_EXPIRED and the code is refused."
+    ],
+    [
+     "{blue}AC-US-CUS01-005-07",
+     "AC-CUS-04-11",
+     "{blue}Given 5 wrong tries for one code, when another is tried, then the answer is CODE_LOCKED with `lockedUntil` and nothing is checked."
+    ],
+    [
+     "{blue}AC-US-CUS01-005-08",
+     "AC-CUS-04-13",
+     "{blue}Given the customer is signed in on the kiosk or the phone, when the session is used, then it follows the idle and longest-session rule set by the tenant (90 seconds with a 20-second notice; 8 hours)."
+    ],
+    [
+     "AC-US-CUS01-005-09",
+     "AC-CUS-01-X-02",
+     "Given the pilot start, when customers sign in, then no daily Customer ID file from the tenant is needed."
+    ],
+    [
+     "AC-US-CUS01-005-10",
+     "AC-SEC-CUS-04-03",
+     "Given a code that is wrong, expired, used or locked, when the customer is told, then the text does not reveal the correct code or the account state beyond the screen's own states."
+    ],
+    [
+     "AC-US-CUS01-005-11",
+     "AC-SEC-CUS-04-04",
+     "Given a successful verify, when the cookies are set, then the access and refresh values are http-only, secure and not sent on cross-site requests, and a new session value is issued; an old session value no longer works."
+    ],
+    [
+     "AC-US-CUS01-005-12",
+     "AC-SEC-CUS-04-05",
+     "Given two verify calls with the same code arrive at the same moment, when both are handled, then only one succeeds and one session is issued."
+    ],
+    [
+     "AC-US-CUS01-005-13",
+     "AC-SEC-CUS-04-06",
+     "Given the customer session ends (idle, longest time, exit), when it ends, then it is revoked, removed from the list of active sessions and an audit entry is written."
+    ],
+    [
+     "AC-US-CUS01-005-14",
+     "AC-SEC-CUS-04-07",
+     "Given the verify response, when it is returned, then it tells browsers and proxies not to store it."
+    ],
+    [
+     "AC-US-CUS01-005-15",
+     "AC-SEC-CUS-04-08",
+     "Given a code that is not six digits, when it is sent, then the server refuses it naming the field and nothing is checked."
+    ],
+    [
+     "AC-US-CUS01-005-16",
+     "AC-SEC-CUS-04-09",
+     "Given any sign-in success, failure or lock-out, when it happens, then an audit entry with who (masked number), what, when and result is written; repeated failures past the threshold raise an alert."
+    ],
+    [
+     "AC-US-CUS01-005-17",
+     "AC-SEC-CUS-04-10",
+     "Given the permission or token check fails inside the server, when a request is handled, then it is refused, never allowed."
+    ],
+    [
+     "AC-US-CUS01-005-18",
+     "AC-SEC-CUS-04-11",
+     "Given a staff access token, when it is sent to a customer route, then it is refused because the customer and staff tokens have different audiences."
+    ]
+   ],
+   "cls": "OneTimeCodeService and CustomerSessionService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-CUS-04-03": [
+     "A07"
+    ],
+    "AC-SEC-CUS-04-04": [
+     "A07"
+    ],
+    "AC-SEC-CUS-04-05": [
+     "A04"
+    ],
+    "AC-SEC-CUS-04-06": [
+     "A07"
+    ],
+    "AC-SEC-CUS-04-07": [
+     "A02"
+    ],
+    "AC-SEC-CUS-04-08": [
+     "A03"
+    ],
+    "AC-SEC-CUS-04-09": [
+     "A09"
+    ],
+    "AC-SEC-CUS-04-10": [
+     "A04"
+    ],
+    "AC-SEC-CUS-04-11": [
+     "A01"
+    ]
+   },
+   "owns": [
+    "API-AUTH-03"
+   ],
+   "vals": [
+    [
+     "code",
+     "exactly 6 digits",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "registrationId",
+     "known",
+     "409 CONFLICT"
+    ]
+   ],
+   "errors": [
+    [
+     "CodeWrongException",
+     "Wrong or used code",
+     "401 CODE_WRONG with triesLeft"
+    ],
+    [
+     "CodeExpiredException",
+     "Older than 5 minutes",
+     "410 CODE_EXPIRED"
+    ],
+    [
+     "CodeLockedException",
+     "5 wrong tries",
+     "423 CODE_LOCKED with lockedUntil"
+    ]
+   ],
+   "algo": [
+    "Check the rate limit and the Idempotency-Key.",
+    "Validate the six digits.",
+    "Read the latest code of the registration; refuse expired, used or locked ones with the matching error.",
+    "Compare the keyed hash; on a mismatch add one try and lock at the limit.",
+    "On a match mark the code used with a conditional write so only one caller wins.",
+    "Find or create the customer and the Customer ID in one transaction with the consent record link.",
+    "Start the session through the session service; set the cookies and the no-store header.",
+    "Write the audit entry and, past the threshold, the alert."
+   ]
+  },
+  {
+   "id": "US-CUS01-006",
+   "name": "Platform saves the customer's language",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Stated",
+   "size": "Low",
+   "frd": [
+    "FR-011.1"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s7",
+   "screens": [
+    "CUS-01"
+   ],
+   "goal": "As a customer, I want my chosen language kept in my profile, so that the next visit and the next device open in the same language.",
+   "actor": "Customer",
+   "trigger": "The welcome screen language switch is used after sign-in.",
+   "flow": [
+    "The API takes the customer from the session.",
+    "It validates the language (en or hi).",
+    "It saves it on the profile and returns it."
+   ],
+   "alt": [
+    "A repeat of the same value has no second effect.",
+    "Without a session the call is refused."
+   ],
+   "states": "Language: en ↔ hi.",
+   "entities": [
+    "customer — read and write — language"
+   ],
+   "rules": [
+    "The language chosen before sign-in is kept on the device and saved here once the customer signs in.",
+    "Only en and hi are accepted."
+   ],
+   "integ": [
+    "Guards and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-006-01",
+     "AC-CUS-01-04",
+     "Given a signed-in customer, when the language is changed, then API-AUTH-10 saves it to the profile and the next sign-in returns it."
+    ]
+   ],
+   "cls": "CustomerSessionService, profile update (backend libs/identity)",
+   "owns": [
+    "API-AUTH-10"
+   ],
+   "sec_none": "one field with two allowed values on an own record; it uses the platform guard and validator (AC-SEC-PLT-01, AC-SEC-PLT-13) and has no customer-specific security criterion in this epic",
+   "vals": [
+    [
+     "language",
+     "en or hi",
+     "422 VALIDATION_FAILED with the field"
+    ]
+   ],
+   "errors": [
+    [
+     "ProfileNotFoundException",
+     "No profile for the session",
+     "404 standard error"
+    ]
+   ],
+   "algo": [
+    "Read the customer from the session.",
+    "Validate the language.",
+    "Save it and return it."
+   ]
+  },
+  {
+   "id": "US-CUS01-007",
+   "name": "Customer sees the welcome screen and chooses how to start",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-011.1",
+    "FR-011.5",
+    "FR-011.6"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s1",
+   "screens": [
+    "CUS-01"
+   ],
+   "goal": "As a customer who scanned a dealer's QR code, I want a clear welcome in my language, so that I know where I am and how to start.",
+   "actor": "Customer",
+   "trigger": "The customer opens the dealer's QR link on a phone or the kiosk.",
+   "flow": [
+    "The screen reads the dealer token from the address and asks for the entry (API-AUTH-09).",
+    "It shows the tenant logo and programme name, the assistant card (name, label AI assistant and greeting), the EN / हिं switch, the heading Welcome to Suraksha Mitra, the line Learn road safety in three short stages and earn your Safety Ready certificate, and the three stage chips 1 Awareness, 2 Education, 3 Assessment.",
+    "On the kiosk it also shows \"You are at <dealer name> (from the QR code on the kiosk)\" and the line that the certificate stays with the programme, not the dealer.",
+    "Get started opens the registration screen (CUS-02).",
+    "I already registered opens the code screen for sign-in (CUS-04).",
+    "The EN / हिं switch changes every text at once; the choice is kept for the next screens and saved after sign-in (API-AUTH-10)."
+   ],
+   "alt": [
+    "Missing, altered or deactivated-dealer link: Get started is not offered; the screen says to ask the dealer for a new code.",
+    "The entry call fails or is slow: the logo and name areas show a retry and nothing breaks.",
+    "{blue}A returning customer has no registration held on this device: the code screen first asks for the mobile number (open point, TBD-CUS01-03)."
+   ],
+   "states": "Welcome: loading → main | kiosk with dealer | Hindi text | invalid link.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-AUTH-09 and API-AUTH-10)."
+   ],
+   "rules": [
+    "The language switch changes the page without reloading and without losing the dealer token.",
+    "Dealer name, programme name and assistant name are shown as text, never as markup.",
+    "Hindi text for every label of the HF page is covered here: nothing on the HF page is left out (logo, switch, heading, assistant card, stage chips, language note, both buttons, dealer line)."
+   ],
+   "integ": [
+    "Welcome entry (US-CUS01-001) [INTERNAL-CONFIRMED] — API-AUTH-09",
+    "Language save (US-CUS01-006) [INTERNAL-CONFIRMED] — API-AUTH-10 after sign-in",
+    "Conversation assistant [INTERNAL-TBD-Future TBD-CUS01-04] — greeting card only; the chat itself is a separate code base",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-007-01",
+     "AC-CUS-01-01",
+     "Given a valid QR link, when the welcome screen opens, then it shows the tenant logo, the programme name, the assistant greeting with its name and the label set by the tenant, the English / Hindi switch and the Get started button."
+    ],
+    [
+     "AC-US-CUS01-007-02",
+     "AC-CUS-01-02",
+     "Given the welcome screen, when the customer taps Get started, then the registration screen (CUS-02) opens."
+    ],
+    [
+     "AC-US-CUS01-007-03",
+     "AC-CUS-01-03",
+     "Given the welcome screen, when a returning customer taps I already registered, then the code screen (CUS-04) opens for sign-in with the same mobile number."
+    ],
+    [
+     "AC-US-CUS01-007-04",
+     "AC-CUS-01-04",
+     "Given the welcome screen in English, when the customer taps Hindi, then all text changes to Hindi at once, the choice is kept for the next screens and saved to the profile after sign-in."
+    ],
+    [
+     "AC-US-CUS01-007-05",
+     "AC-CUS-01-05",
+     "Given a QR code of a dealer, when the welcome screen opens on the kiosk, then the dealer name from the QR code is shown."
+    ],
+    [
+     "AC-US-CUS01-007-06",
+     "AC-CUS-01-06",
+     "Given a QR link that is missing, altered or of a deactivated dealer, when the welcome screen opens, then Get started is not offered and the customer sees a message to ask the dealer for a new code."
+    ],
+    [
+     "AC-US-CUS01-007-07",
+     "AC-SEC-CUS-01-03",
+     "Given a dealer token or language value with script text, when the welcome screen shows them, then they are shown as plain text and nothing runs."
+    ]
+   ],
+   "cls": "WelcomePage (frontend features/auth)",
+   "owasp": {
+    "AC-SEC-CUS-01-03": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS01-03",
+    "TBD-CUS01-04"
+   ],
+   "pictures": [
+    "CUS-01",
+    "CUS-01-hindi",
+    "CUS-01-kiosk"
+   ],
+   "uses": [
+    "API-AUTH-09",
+    "API-AUTH-10"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-01-welcome.html",
+     "states": [
+      "main",
+      "hindi-text",
+      "kiosk-with-a-dealer-name-from-the-qr"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Tenant logo and programme name",
+     "Header",
+     "API-AUTH-09 tenant"
+    ],
+    [
+     "Assistant card (name, AI assistant label, greeting)",
+     "Card",
+     "API-AUTH-09 tenant"
+    ],
+    [
+     "Language switch EN / हिं",
+     "Switch",
+     "Customer choice"
+    ],
+    [
+     "Stage chips 1 Awareness, 2 Education, 3 Assessment",
+     "Display",
+     "Programme stage names"
+    ],
+    [
+     "Dealer line (kiosk)",
+     "Read-only text",
+     "API-AUTH-09 dealer"
+    ],
+    [
+     "Get started",
+     "Primary button",
+     "Opens CUS-02"
+    ],
+    [
+     "I already registered",
+     "Secondary button",
+     "Opens CUS-04"
+    ]
+   ],
+   "errors": [
+    [
+     "Entry error",
+     "Call failed",
+     "Retry message, no crash"
+    ],
+    [
+     "DEALER_INACTIVE / 404",
+     "Bad or inactive link",
+     "Message to ask the dealer for a new code"
+    ]
+   ],
+   "join_note": "Shows the entry errors of API-AUTH-09 and saves the language through API-AUTH-10 only after sign-in."
+  },
+  {
+   "id": "US-CUS01-008",
+   "name": "Customer registers with name, number and agreement",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-011.1",
+    "FR-011.3",
+    "FR-011.5",
+    "FR-011.6",
+    "FR-015.1"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 steps s2, s3",
+   "screens": [
+    "CUS-02"
+   ],
+   "goal": "As a new customer, I want to give my name and mobile number and agree to the terms, so that I get a code and my profile is created.",
+   "actor": "Customer",
+   "trigger": "The customer taps Get started on the welcome screen.",
+   "flow": [
+    "The screen shows the heading Create your profile, the assistant line, the dealer line \"You are at <dealer> (from the QR code)\", the Your name field, the Mobile number field with +91, the agreement box with the link Read what you agree to, the note that the wording comes from the tenant, and the Send code button.",
+    "On Send code the screen checks the fields for comfort: the name shows Please enter your name., the number shows Enter a 10-digit mobile number. and an unticked box shows Please agree to continue.; nothing is sent.",
+    "With good fields it sends API-AUTH-01 and then API-AUTH-02 in order and opens the code screen (CUS-04).",
+    "Read what you agree to opens the consent screen; Back to registration returns with name, number and choices still filled in."
+   ],
+   "alt": [
+    "Already registered: the heading stays and the screen shows This mobile number is already registered. Sign in with a code instead. Your progress is saved., the button reads Send me a code to sign in and Use another number is offered; the first sends API-AUTH-02 and opens the code screen.",
+    "Text message not sent: the screen shows We could not send the text message. Check the number and your signal. You can try again, or ask the salesperson at the dealer for help. with Try again and Change the number; the fields stay filled in.",
+    "Double tap on Send code sends one registration and one code only.",
+    "{blue}If the second call fails after the first worked, Try again repeats the second call only (open point P-7)."
+   ],
+   "states": "Registration: main → sending → code screen | already registered | text message not sent.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-AUTH-01 and API-AUTH-02)."
+   ],
+   "rules": [
+    "The dealer line is read-only and comes from the QR code.",
+    "Hindi: labels, hints and errors are in Hindi.",
+    "Works on the kiosk touch screen and on a 390 pixel wide phone.",
+    "The screen shows only its own states; it never says more about a number than these three.",
+    "The HF page also shows the tenant logo, the EN / हिं switch and the assistant line: all covered here."
+   ],
+   "integ": [
+    "Register (US-CUS01-003) [INTERNAL-CONFIRMED] — API-AUTH-01",
+    "Send code (US-CUS01-004) [INTERNAL-CONFIRMED] — API-AUTH-02",
+    "Consent screen (US-CUS01-009) [INTERNAL-CONFIRMED]",
+    "Output encoding (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-008-01",
+     "AC-CUS-02-01",
+     "Given the registration screen, when it opens, then it shows the dealer line as read-only text, the Name field, the Mobile number field with +91, the agreement box with Read what you agree to, and the Send code button."
+    ],
+    [
+     "AC-US-CUS01-008-02",
+     "AC-CUS-02-02",
+     "Given no name is entered, when the customer taps Send code, then the Name field shows Please enter your name. and no code is sent."
+    ],
+    [
+     "AC-US-CUS01-008-03",
+     "AC-CUS-02-03",
+     "Given a number that is not ten digits (a leading +91 is allowed), when the customer taps Send code, then the Mobile number field shows Enter a 10-digit mobile number. and no code is sent."
+    ],
+    [
+     "AC-US-CUS01-008-04",
+     "AC-CUS-02-04",
+     "Given the box is not ticked, when the customer taps Send code, then the screen shows Please agree to continue. and no code is sent."
+    ],
+    [
+     "AC-US-CUS01-008-05",
+     "AC-CUS-02-05",
+     "Given valid fields and the box ticked, when the customer taps Send code, then the consent choices are recorded (API-AUTH-01), the code is requested (API-AUTH-02) and the code screen (CUS-04) opens."
+    ],
+    [
+     "AC-US-CUS01-008-06",
+     "AC-CUS-02-06",
+     "Given the customer taps Read what you agree to, when the consent screen opens and the customer returns with Back to registration, then name, number and chosen consent items are still filled in."
+    ],
+    [
+     "AC-US-CUS01-008-07",
+     "AC-CUS-02-07",
+     "Given the customer arrived through a dealer's QR code, when registering, then the dealer cannot be changed on this screen."
+    ],
+    [
+     "AC-US-CUS01-008-08",
+     "AC-CUS-02-08",
+     "Given the number is already registered, when the customer taps Send code, then the screen shows 'This mobile number is already registered. Sign in with a code instead. Your progress is saved.', the button reads Send me a code to sign in, Use another number is shown and no second Customer ID is created."
+    ],
+    [
+     "AC-US-CUS01-008-09",
+     "AC-CUS-02-09",
+     "Given the number is already registered, when the customer taps Send me a code to sign in, then a code is sent and the code screen opens for sign-in."
+    ],
+    [
+     "AC-US-CUS01-008-10",
+     "AC-CUS-02-10",
+     "Given the text message could not be sent, when the screen answers, then it shows We could not send the text message. with Try again and Change the number, keeps the fields filled in, and nothing is lost."
+    ],
+    [
+     "AC-US-CUS01-008-11",
+     "AC-CUS-02-13",
+     "Given the registration screen is opened in Hindi, when the customer reads it, then labels, hints and error messages are in Hindi."
+    ],
+    [
+     "AC-US-CUS01-008-12",
+     "AC-CUS-02-14",
+     "Given the kiosk touch screen and a 390 pixel wide phone, when the customer registers, then every field and button is usable on both."
+    ],
+    [
+     "AC-US-CUS01-008-13",
+     "AC-SEC-CUS-02-01",
+     "Given a name or number with hostile strings, when it is shown back or sent, then it is plain text and nothing runs."
+    ],
+    [
+     "AC-US-CUS01-008-14",
+     "AC-SEC-CUS-02-04",
+     "Given a double tap on Send code, when the second tap comes, then no second registration or second text message is made."
+    ]
+   ],
+   "cls": "RegistrationPage (frontend features/auth)",
+   "owasp": {
+    "AC-SEC-CUS-02-01": [
+     "A03"
+    ],
+    "AC-SEC-CUS-02-04": [
+     "A04"
+    ]
+   },
+   "pictures": [
+    "CUS-02",
+    "CUS-02-registered",
+    "CUS-02-sms-failed"
+   ],
+   "uses": [
+    "API-AUTH-01",
+    "API-AUTH-02"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-02-registration-name-and-mobile-number.html",
+     "states": [
+      "main",
+      "mobile-number-already-registered",
+      "text-message-could-not-be-sent"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Dealer line",
+     "Read-only text",
+     "QR code"
+    ],
+    [
+     "Your name",
+     "Text, 2 to 80",
+     "Customer"
+    ],
+    [
+     "Mobile number (+91)",
+     "Number, 10 digits",
+     "Customer"
+    ],
+    [
+     "I agree ... (tick box) and Read what you agree to",
+     "Tick box and link",
+     "Customer"
+    ],
+    [
+     "Send code",
+     "Primary button",
+     "Runs API-AUTH-01 then API-AUTH-02"
+    ]
+   ],
+   "errors": [
+    [
+     "VALIDATION_FAILED",
+     "Server refuses a field",
+     "The matching field message"
+    ],
+    [
+     "RATE_LIMITED / 503",
+     "Wait or hand-off failed",
+     "Wait message or the text-message-not-sent state"
+    ]
+   ],
+   "join_note": "The two calls run in order on one tap; the fields are kept on any failure."
+  },
+  {
+   "id": "US-CUS01-009",
+   "name": "Customer reads what the programme keeps and chooses",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-015.1",
+    "FR-015.2",
+    "FR-015.3"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s2",
+   "screens": [
+    "CUS-03"
+   ],
+   "goal": "As a customer, I want to read in a few lines what is kept and make my choices, so that I agree knowing what it means.",
+   "actor": "Customer",
+   "trigger": "The customer taps Read what you agree to on the registration screen.",
+   "flow": [
+    "The screen reads the notice (API-AUTH-08) in the customer's language and shows the heading What you agree to, the three choices My learning record (needed for the programme), Messages and Improve the lessons, and the line that nothing is kept about children, no Aadhaar number and no face or voice recordings.",
+    "Read the full text opens the full text (What we keep, Why we keep it, Messages, Learning from the programme, Changing your mind); Hide the full text closes it.",
+    "The note says the choices can be changed later from the menu.",
+    "Back to registration saves the choices and returns to registration, where the agreement box is ready to tick."
+   ],
+   "alt": [
+    "The full text does not load: the screen shows The full text did not load. Check your signal and try again. The short version above still applies. with Try again; summary and choices stay usable.",
+    "The customer may continue with either or both optional choices unticked.",
+    "The sample-content note stays until the tenant supplies the wording."
+   ],
+   "states": "Consent: main | full text open | full text failed | Hindi text.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-AUTH-08)."
+   ],
+   "rules": [
+    "The learning record is ticked and cannot be unticked.",
+    "One required choice and two optional ones, each its own tick box.",
+    "Notice text is shown as plain text.",
+    "The HF page also shows the tenant logo, the language switch and the assistant line: covered here; the withdrawal itself is not on this screen (menu, TBD-CUS01-02)."
+   ],
+   "integ": [
+    "Consent notice (US-CUS01-002) [INTERNAL-CONFIRMED] — API-AUTH-08",
+    "Registration screen (US-CUS01-008) [INTERNAL-CONFIRMED]",
+    "Menu screen (WF-20) [INTERNAL-TBD-Future TBD-CUS01-02] — withdrawal place, not drawn"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-009-01",
+     "AC-CUS-03-01",
+     "Given the consent screen opens, when it is shown, then it displays a short summary, the three choices, the note of what is never kept, the Read the full text link and the Back to registration button, in the customer's language."
+    ],
+    [
+     "AC-US-CUS01-009-02",
+     "AC-CUS-03-02",
+     "Given the learning record choice, when the customer looks at it, then it is ticked, marked as needed for the programme and cannot be unticked."
+    ],
+    [
+     "AC-US-CUS01-009-03",
+     "AC-CUS-03-03",
+     "Given the Messages and Improve the lessons choices, when the customer ticks or unticks them, then the choice is kept and returned to registration; the customer may continue with either or both unticked."
+    ],
+    [
+     "AC-US-CUS01-009-04",
+     "AC-CUS-03-04",
+     "Given the note on the screen, when the customer reads it, then it says nothing is kept about children, no Aadhaar number and no face or voice recordings."
+    ],
+    [
+     "AC-US-CUS01-009-05",
+     "AC-CUS-03-07",
+     "Given the note on changing choices later, when the customer reads it, then it says a choice can be withdrawn and the matching use stops; the place to do it is the menu (proposed)."
+    ],
+    [
+     "AC-US-CUS01-009-06",
+     "AC-CUS-03-08",
+     "Given the customer taps Back to registration or the back arrow, when the registration screen opens, then the choices are saved and the agreement box is available to tick."
+    ],
+    [
+     "AC-US-CUS01-009-07",
+     "AC-CUS-03-09",
+     "Given the language is Hindi, when the consent screen opens, then summary, choices, note and the full text link are in Hindi."
+    ],
+    [
+     "AC-US-CUS01-009-08",
+     "AC-CUS-03-10",
+     "Given the full text cannot be loaded, when the customer taps Read the full text, then a message says it could not be loaded, offers Try again, and the short summary and choices stay usable."
+    ],
+    [
+     "AC-US-CUS01-009-09",
+     "AC-SEC-CUS-03-06",
+     "Given consent text that contains markup or script, when it is shown, then it is shown as plain text."
+    ]
+   ],
+   "cls": "ConsentPage (frontend features/auth)",
+   "owasp": {
+    "AC-SEC-CUS-03-06": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS01-02"
+   ],
+   "pictures": [
+    "CUS-03",
+    "CUS-03-hindi",
+    "CUS-03-failed"
+   ],
+   "uses": [
+    "API-AUTH-08"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-03-consent.html",
+     "states": [
+      "main",
+      "hindi-text",
+      "full-text-failed-to-load"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "My learning record (needed)",
+     "Tick box, fixed on",
+     "API-AUTH-08"
+    ],
+    [
+     "Messages",
+     "Tick box",
+     "Customer"
+    ],
+    [
+     "Improve the lessons",
+     "Tick box",
+     "Customer"
+    ],
+    [
+     "Full text",
+     "Expandable text",
+     "API-AUTH-08"
+    ],
+    [
+     "Back to registration",
+     "Primary button",
+     "Returns to CUS-02"
+    ]
+   ],
+   "errors": [
+    [
+     "Notice not loaded",
+     "API-AUTH-08 failed or slow",
+     "Retry message; summary stays"
+    ]
+   ]
+  },
+  {
+   "id": "US-CUS01-010",
+   "name": "Customer enters the code and signs in",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-011.1",
+    "FR-011.2",
+    "FR-011.4",
+    "FR-011.5"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 steps s4, s7, s8",
+   "screens": [
+    "CUS-04"
+   ],
+   "goal": "As a customer, I want to type the code I received, so that I am signed in and reach my home screen.",
+   "actor": "Customer",
+   "trigger": "The registration screen or the welcome screen opens the code screen.",
+   "flow": [
+    "The screen shows Enter the code, the assistant line \"I have sent a 6-digit code by text message. Type it here.\", Code sent to +91 98XXXX4821, Change number, six single-digit boxes, Resend code with its countdown (Available after 30 seconds), and Verify.",
+    "Each digit moves the focus to the next box; a pasted six-digit code fills all boxes.",
+    "Verify sends API-AUTH-03; on success the home screen opens.",
+    "Resend code is available when the countdown ends and sends a new code (API-AUTH-02); the old code stops working.",
+    "Change number returns to registration with the name kept."
+   ],
+   "alt": [
+    "Wrong code: the screen shows That code is not right. Please try again., clears the boxes and counts down the tries left.",
+    "{blue}Expired code: This code has expired. A code works for 5 minutes. Ask for a new one and type it here. with Send a new code.",
+    "{blue}Too many wrong codes: Too many wrong codes. After 5 wrong tries we pause for 15 minutes ... Try again in a countdown, the boxes and Verify are disabled and Back to start is offered.",
+    "{blue}Too many code requests: a wait message; the HF page says 3 new codes today, the contract says 5 an hour: the owner decides (open point P-4)."
+   ],
+   "states": "Code screen: main | wrong | expired | locked | verified.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-AUTH-02 and API-AUTH-03)."
+   ],
+   "rules": [
+    "The screen shows only its own states and never the correct code.",
+    "Digits only; the field is sent as text, never in the address.",
+    "Double tap on Verify sends one call.",
+    "The HF page also shows the tenant logo, the language switch and the assistant line: covered here."
+   ],
+   "integ": [
+    "Send code (US-CUS01-004) [INTERNAL-CONFIRMED] — API-AUTH-02",
+    "Verify (US-CUS01-005) [INTERNAL-CONFIRMED] — API-AUTH-03",
+    "Home screen (EPIC-CUS-02) [INTERNAL-CONFIRMED] — opens after sign-in",
+    "Output encoding (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-010-01",
+     "AC-CUS-04-01",
+     "Given the code screen opens after Send code, when it is shown, then it displays six single-digit boxes, a Resend code link with a countdown, Verify, and Change number."
+    ],
+    [
+     "AC-US-CUS01-010-02",
+     "AC-CUS-04-02",
+     "Given the customer types digits, when each digit is typed, then the focus moves to the next box, and a pasted six-digit code fills all six boxes."
+    ],
+    [
+     "AC-US-CUS01-010-03",
+     "AC-CUS-04-03",
+     "Given a correct code within its life, when the customer taps Verify, then the session starts and the home screen opens."
+    ],
+    [
+     "AC-US-CUS01-010-04",
+     "AC-CUS-04-06",
+     "Given a wrong code, when the customer taps Verify, then a message says That code is not right. Please try again., the boxes are cleared and the tries left count goes down."
+    ],
+    [
+     "{blue}AC-US-CUS01-010-05",
+     "AC-CUS-04-08",
+     "{blue}Given Resend code, when less than 30 seconds have passed, then it shows the countdown and cannot be tapped; when the time has passed it can be tapped and a new code is sent."
+    ],
+    [
+     "{blue}AC-US-CUS01-010-06",
+     "AC-CUS-04-09",
+     "{blue}Given 5 code requests in an hour for one number, when a sixth is made, then the screen shows a wait message."
+    ],
+    [
+     "{blue}AC-US-CUS01-010-07",
+     "AC-CUS-04-10",
+     "{blue}Given a code older than 5 minutes, when the customer taps Verify, then the screen shows This code has expired. and offers Send a new code."
+    ],
+    [
+     "{blue}AC-US-CUS01-010-08",
+     "AC-CUS-04-11",
+     "{blue}Given 5 wrong tries, when another is tried, then the screen shows Too many wrong codes. with a countdown, the boxes and Verify are disabled and Back to start is offered."
+    ],
+    [
+     "AC-US-CUS01-010-09",
+     "AC-CUS-04-12",
+     "Given the customer taps Change number, when the registration screen opens, then the name is kept and the number can be edited and a new code is sent to the new number."
+    ],
+    [
+     "AC-US-CUS01-010-10",
+     "AC-SEC-CUS-04-03",
+     "Given a code that is wrong, expired, used or locked, when the customer is told, then the text does not reveal the correct code or the account state beyond the screen's own states."
+    ],
+    [
+     "AC-US-CUS01-010-11",
+     "AC-SEC-CUS-04-08",
+     "Given anything but digits is typed or pasted, when the code is sent, then only six digits are sent and a server refusal names the field."
+    ]
+   ],
+   "cls": "CodePage (frontend features/auth)",
+   "owasp": {
+    "AC-SEC-CUS-04-03": [
+     "A07"
+    ],
+    "AC-SEC-CUS-04-08": [
+     "A03"
+    ]
+   },
+   "pictures": [
+    "CUS-04",
+    "CUS-04-expired",
+    "CUS-04-locked"
+   ],
+   "uses": [
+    "API-AUTH-02",
+    "API-AUTH-03"
+   ],
+   "hf": [
+    {
+     "file": "HF-CUS-04-enter-the-code.html",
+     "states": [
+      "main",
+      "code-expired",
+      "too-many-wrong-codes"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Code boxes",
+     "6 single digits",
+     "Customer"
+    ],
+    [
+     "Code sent to",
+     "Masked number",
+     "API-AUTH-02"
+    ],
+    [
+     "Resend code and countdown",
+     "Link",
+     "resendAfterSeconds of API-AUTH-02"
+    ],
+    [
+     "Verify",
+     "Primary button",
+     "API-AUTH-03"
+    ],
+    [
+     "Change number",
+     "Link",
+     "Opens CUS-02"
+    ],
+    [
+     "Back to start",
+     "Button",
+     "Opens CUS-01 (locked state)"
+    ]
+   ],
+   "errors": [
+    [
+     "CODE_WRONG / CODE_EXPIRED / CODE_LOCKED",
+     "API-AUTH-03 refusals",
+     "The matching message and state"
+    ],
+    [
+     "RATE_LIMITED",
+     "Request limit",
+     "Wait message"
+    ]
+   ],
+   "join_note": "Shows every error of API-AUTH-02 and API-AUTH-03; the numbers (30 seconds, 5 minutes, 5 tries) come from the answers, not from the screen."
+  },
+  {
+   "id": "US-CUS01-011",
+   "name": "Text message provider delivers the one-time code",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-011.3"
+   ],
+   "workflow": "W5",
+   "wf_steps": "W5 step s3",
+   "screens": [],
+   "goal": "As a tenant administrator, I want the code sent through the text message provider my organisation chose, so that customers get their code and my organisation pays for it.",
+   "actor": "Tenant administrator",
+   "trigger": "A code record and its send job are written (US-CUS01-004).",
+   "flow": [
+    "The background worker reads the send job and finds the tenant's connector settings in the secret service.",
+    "It calls the tenant's text message connector with the code text for the customer's language.",
+    "On success it marks the job done; the code is never logged.",
+    "On a failure it retries with growing waits; after three failures the job goes to the dead-letter queue and an alarm is raised for one-time code send failures."
+   ],
+   "alt": [
+    "The tenant has not set up a connector: the code request is refused with a clear error and an alarm is raised for the tenant set-up.",
+    "The provider is slow: the call times out and nothing about the provider is shown to the customer.",
+    "The tenant switches to another connector: codes go through it with no change to any screen.",
+    "A step fails after the code record was written: the writes are undone or the job is retried so that no code exists that was never sent."
+   ],
+   "states": "Send job: queued → sent | retrying → dead-letter.",
+   "entities": [
+    "outbox — read and write — send job status",
+    "one_time_code — read",
+    "tenant connector settings — read (from the secret service)"
+   ],
+   "rules": [
+    "The provider is chosen, supplied and paid for by the tenant.",
+    "Connector settings and keys are held in the secret service and never appear in the repository, logs or responses.",
+    "Provider details never reach the customer.",
+    "{blue}Template and sender registration of the provider is needed before go-live (HLD risk 5): start it early."
+   ],
+   "integ": [
+    "Text message provider [EXTERNAL-CONFIRMED] — tenant connector port; the provider is the tenant's choice (FR-052)",
+    "Outside-call client, retry rule, breaker and dead-letter queue (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "Secret service (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the keys",
+    "Provider delivery receipts [INTERNAL-TBD-Future TBD-CUS01-05] — not used; delivery is assumed when the connector accepts the message"
+   ],
+   "ac": [
+    [
+     "AC-US-CUS01-011-01",
+     "AC-CUS-02-11",
+     "Given the text message provider fails, when the send job fails three times, then the job goes to the dead-letter queue and an alarm is raised for the one-time code send failures."
+    ],
+    [
+     "AC-US-CUS01-011-02",
+     "AC-CUS-02-12",
+     "Given the tenant has chosen another text message connector, when a code is requested, then it is sent through that connector with no change to the screens."
+    ],
+    [
+     "AC-US-CUS01-011-03",
+     "AC-CUS-01-X-01",
+     "Given the tenant has not provided a text message connector, when a code is requested, then the request is refused with a clear error and an alarm is raised for the tenant set-up."
+    ],
+    [
+     "AC-US-CUS01-011-04",
+     "AC-SEC-CUS-02-06",
+     "Given the text message provider is called, when it is slow or fails, then the call times out, is retried within the stated limit and the failure does not expose provider details to the customer."
+    ],
+    [
+     "AC-US-CUS01-011-05",
+     "AC-SEC-CUS-01-X-01",
+     "Given the connector settings and keys, when they are read, then they are held in the secret service and never appear in the repository, logs or responses."
+    ],
+    [
+     "AC-US-CUS01-011-06",
+     "AC-SEC-CUS-01-X-04",
+     "Given the send job, when a step fails after the code record was written, then the writes are undone or the job is retried so that no code exists that was never sent."
+    ]
+   ],
+   "cls": "SmsSendJob (backend libs/messaging)",
+   "owasp": {
+    "AC-SEC-CUS-02-06": [
+     "A10"
+    ],
+    "AC-SEC-CUS-01-X-01": [
+     "A05"
+    ],
+    "AC-SEC-CUS-01-X-04": [
+     "A04"
+    ]
+   },
+   "tbd": [
+    "TBD-CUS01-05"
+   ],
+   "vals": [
+    [
+     "connector settings",
+     "present for the tenant",
+     "refuse the request, raise an alarm"
+    ]
+   ],
+   "errors": [
+    [
+     "ConnectorNotConfiguredException",
+     "No connector for the tenant",
+     "Code request refused, alarm"
+    ],
+    [
+     "ProviderFailedException",
+     "Provider error or timeout",
+     "Retry, then dead-letter and alarm"
+    ]
+   ],
+   "algo": [
+    "Read the send job and the tenant's connector settings from the secret service.",
+    "Call the connector with a time limit.",
+    "On success mark the job done.",
+    "On failure retry with growing waits up to three times, then move the job to the dead-letter queue and raise the alarm.",
+    "Never write the code or provider details to a log."
+   ]
+  }
+ ]
+}

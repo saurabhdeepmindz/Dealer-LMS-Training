@@ -1,0 +1,3378 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-INT-02 Connector framework and customer ID file import</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-INT-02 Connector framework and customer ID file import</h1><p>Low-Level Design, pass 1, draft v0.1</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-platform-classes-reused-from-lld-epic-plt-01'>3.4 Platform classes reused (from LLD-EPIC-PLT-01)</a></li><li><a href='#35-classes-of-this-epic-that-other-epics-call-reuse-register-of-this-epic'>3.5 Classes of this epic that other epics call (reuse register of this epic)</a></li><li><a href='#36-classes-cited-from-other-epics-not-designed-here'>3.6 Classes cited from other epics (not designed here)</a></li><li><a href='#37-requests-to-the-platform-class-missing-or-to-extend'>3.7 Requests to the platform (class missing or to extend)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-import-life-the-one-lifecycle-of-this-epic'>4.2 Import life (the one lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-connector-registry-and-factory-one-standard-connector-per-kind-the-tenants-choice-at-call-time-us-int02-001'>Slice 1: Connector registry and factory: one standard connector per kind, the tenant&#x27;s choice at call time (US-INT02-001)</a></li><li><a href='#slice-2-tenant-administrator-reads-the-providers-and-the-settings-secrets-come-back-masked-us-int02-002'>Slice 2: Tenant Administrator reads the providers and the settings; secrets come back masked (US-INT02-002)</a></li><li><a href='#slice-3-tenant-administrator-chooses-a-provider-and-saves-the-settings-secret-and-choice-in-one-action-us-int02-003'>Slice 3: Tenant Administrator chooses a provider and saves the settings (secret and choice in one action) (US-INT02-003)</a></li><li><a href='#slice-4-connector-secrets-live-in-the-secrets-store-and-nowhere-else-us-int02-004'>Slice 4: Connector secrets live in the secrets store and nowhere else (US-INT02-004)</a></li><li><a href='#slice-5-tenant-administrator-tests-a-connection-without-exposing-a-secret-us-int02-005'>Slice 5: Tenant Administrator tests a connection without exposing a secret (US-INT02-005)</a></li><li><a href='#slice-6-the-platform-calls-the-provider-through-the-connector-records-a-failure-and-keeps-the-programme-running-us-int02-006'>Slice 6: The platform calls the provider through the connector, records a failure and keeps the programme running (US-INT02-006)</a></li><li><a href='#slice-7-tenant-administrator-gets-the-default-file-layout-and-may-use-its-own-us-int02-007'>Slice 7: Tenant Administrator gets the default file layout and may use its own (US-INT02-007)</a></li><li><a href='#slice-8-tenant-administrator-sends-a-customer-file-and-the-import-starts-as-a-job-us-int02-008'>Slice 8: Tenant Administrator sends a customer file and the import starts as a job (US-INT02-008)</a></li><li><a href='#slice-9-import-job-adds-or-updates-customers-row-by-row-and-never-touches-progress-us-int02-009'>Slice 9: Import job adds or updates customers row by row and never touches progress (US-INT02-009)</a></li><li><a href='#slice-10-daily-customer-file-arrives-by-schedule-and-is-handled-like-an-upload-us-int02-010'>Slice 10: Daily customer file arrives by schedule and is handled like an upload (US-INT02-010)</a></li><li><a href='#slice-11-tenant-administrator-reads-the-import-result-and-the-history-us-int02-011'>Slice 11: Tenant Administrator reads the import result and the history (US-INT02-011)</a></li><li><a href='#slice-12-file-import-is-off-in-the-mvp-and-no-live-link-to-the-dealer-system-exists-us-int02-012'>Slice 12: File import is off in the MVP and no live link to the dealer system exists (US-INT02-012)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-int-02-connector-framework-and-customer-id-file-import">LLD · EPIC-INT-02 Connector framework and customer ID file import</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-platform-classes-reused-from-lld-epic-plt-01">3.4 Platform classes reused (from LLD-EPIC-PLT-01)</a></li>
+<li><a href="#35-classes-of-this-epic-that-other-epics-call-reuse-register-of-this-epic">3.5 Classes of this epic that other epics call (reuse register of this epic)</a></li>
+<li><a href="#36-classes-cited-from-other-epics-not-designed-here">3.6 Classes cited from other epics (not designed here)</a></li>
+<li><a href="#37-requests-to-the-platform-class-missing-or-to-extend">3.7 Requests to the platform (class missing or to extend)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-import-life-the-one-lifecycle-of-this-epic">4.2 Import life (the one lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-connector-registry-and-factory-one-standard-connector-per-kind-the-tenants-choice-at-call-time-us-int02-001">Slice 1: Connector registry and factory: one standard connector per kind, the tenant's choice at call time (US-INT02-001)</a></li>
+<li><a href="#slice-2-tenant-administrator-reads-the-providers-and-the-settings-secrets-come-back-masked-us-int02-002">Slice 2: Tenant Administrator reads the providers and the settings; secrets come back masked (US-INT02-002)</a></li>
+<li><a href="#slice-3-tenant-administrator-chooses-a-provider-and-saves-the-settings-secret-and-choice-in-one-action-us-int02-003">Slice 3: Tenant Administrator chooses a provider and saves the settings (secret and choice in one action) (US-INT02-003)</a></li>
+<li><a href="#slice-4-connector-secrets-live-in-the-secrets-store-and-nowhere-else-us-int02-004">Slice 4: Connector secrets live in the secrets store and nowhere else (US-INT02-004)</a></li>
+<li><a href="#slice-5-tenant-administrator-tests-a-connection-without-exposing-a-secret-us-int02-005">Slice 5: Tenant Administrator tests a connection without exposing a secret (US-INT02-005)</a></li>
+<li><a href="#slice-6-the-platform-calls-the-provider-through-the-connector-records-a-failure-and-keeps-the-programme-running-us-int02-006">Slice 6: The platform calls the provider through the connector, records a failure and keeps the programme running (US-INT02-006)</a></li>
+<li><a href="#slice-7-tenant-administrator-gets-the-default-file-layout-and-may-use-its-own-us-int02-007">Slice 7: Tenant Administrator gets the default file layout and may use its own (US-INT02-007)</a></li>
+<li><a href="#slice-8-tenant-administrator-sends-a-customer-file-and-the-import-starts-as-a-job-us-int02-008">Slice 8: Tenant Administrator sends a customer file and the import starts as a job (US-INT02-008)</a></li>
+<li><a href="#slice-9-import-job-adds-or-updates-customers-row-by-row-and-never-touches-progress-us-int02-009">Slice 9: Import job adds or updates customers row by row and never touches progress (US-INT02-009)</a></li>
+<li><a href="#slice-10-daily-customer-file-arrives-by-schedule-and-is-handled-like-an-upload-us-int02-010">Slice 10: Daily customer file arrives by schedule and is handled like an upload (US-INT02-010)</a></li>
+<li><a href="#slice-11-tenant-administrator-reads-the-import-result-and-the-history-us-int02-011">Slice 11: Tenant Administrator reads the import result and the history (US-INT02-011)</a></li>
+<li><a href="#slice-12-file-import-is-off-in-the-mvp-and-no-live-link-to-the-dealer-system-exists-us-int02-012">Slice 12: File import is off in the MVP and no live link to the dealer system exists (US-INT02-012)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-INT-02</strong>. It designs (1) the <strong>connector framework</strong>: one standard connector per kind (text message, speech and answer; WhatsApp and loyalty later), the tenant's choice of provider, its settings and secrets, the connection test, and the failure handling that keeps the programme running; and (2) the <strong>customer ID file import</strong> (later phase): file layouts, the upload that starts a job, the job that adds or updates customers row by row and never touches progress, the daily file by schedule, the result and history, and the MVP switch that keeps the import off. Controls that exist in the platform security LLD (guards, validation, audit, outside-call client, file checks, outbox) are <strong>reused by name</strong> and never redesigned. The conversation chat is a separate code base; this epic gives it nothing except the platform-side ports and adapters.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>12 (US-INT02-001 to 012); all back end; 001 to 006 are the connector framework (the text message and the speech and answer connectors are MVP), 007 to 011 are the customer file import (later phase), 012 keeps the import off in the MVP</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>28 security criteria (AC-SEC-INT02-X-01 to 28), all placed in section 7a and in a slice; 2 catalogue codes (A05, A06) have no criterion in this epic and are shown as N/A with their reason</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>9 assumed interfaces, all TBD-Future (none is in the contract files yet); owned here, see section 7</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>None. This epic is back end only; there is no front-end slice</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its 12 stories; the platform security LLD (reuse register and section 7a); the project structure document v0.6 (rules B2 to B19, T1 to T6); the back-end starter (libs, apps, config, migrations); the HLD (section 13 outside services, I04 customer file); the contract register (API-SET-07, API-SET-08, API-NET-07, API-FIL-01 to 03 as patterns)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the trace tags and class block rules are those of the skill; (3) the data this epic needs is listed in the short table of section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code> (not used here), documents at <code>docs/</code> of the repository root. Path words in tables are written from <code>backend/</code> (for example <code>libs/integrations/src/...</code>).</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every guard, the validation pipe, idempotency, audit, outside-call client, file checks, transaction helper and outbox come from the platform security LLD (section 3.4). This epic writes only what is specific to connectors and the customer file.</li>
+<li><strong>One new library, <code>integrations</code>.</strong> The structure document plans a domain library <code>integrations</code> for module M010 and says a new FRD module gets a new library (rule B14). The stories name <code>libs/connectors</code>, <code>libs/customer-import</code>, <code>libs/files</code> and <code>libs/platform</code>; all of it goes in <code>libs/integrations</code> (point L-1).</li>
+<li><strong>Ports and adapters (T3).</strong> The standard port of each kind sits in the technical library of that kind (<code>messaging</code>, <code>speech</code>, <code>language-model</code>); the provider adapters sit there too. The domain library holds the registry, the factory that reads the tenant's choice, the settings and the secrets.</li>
+<li><strong>Thin controllers, small classes.</strong> One controller per operation group in <code>apps/admin-api/src/controllers/integrations/</code> (rule B15); a service does the work; a repository is the only code that touches the database (B5).</li>
+<li><strong>Secrets never travel.</strong> A secret goes from the save call to the secrets store and nowhere else; the database keeps a reference; every answer, log line, failure record and audit entry is masked (slice 2 and 4).</li>
+<li><strong>The import never touches progress.</strong> The import writes through <code>CustomerDirectoryPort</code>, which has no method that can change progress, results, certificate, consent or language. The rule is in the shape of the port, not only in a check.</li>
+<li><strong>Slow work is a job (B16).</strong> A customer file is checked at upload, stored encrypted with a checksum and queued; the worker reads, validates, matches and writes in one transaction.</li>
+<li><strong>Assume, never block.</strong> Owners are reached through a named port with a stand-in used as a test double (section 3.6 names the owner LLD and sub-task); only the answer-engine port and the import switch have no owner yet (TBD-Future).</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/messaging, libs/speech, libs/language-model</td>
+<td>Each has only <code>src/index.ts</code> and <code>src/module.ts</code> (empty)</td>
+<td>Keep, extend</td>
+<td>Adapters of the providers are added in <code>adapters/</code>; the ports are cited from the epics that own them (section 3.6)</td>
+</tr>
+<tr>
+<td>backend/libs/infrastructure</td>
+<td>Empty module in the technical layer; the LLD of the limits epic adds <code>SecretsStorePort</code> and its stand-in</td>
+<td>Extend</td>
+<td>One adapter of that port on the key service and the method <code>read</code> (request R-1, section 3.7)</td>
+</tr>
+<tr>
+<td>backend/libs/integrations</td>
+<td>Does not exist (the structure document plans it: part 3.3, rule B14)</td>
+<td>Add (new library)</td>
+<td>Business knowledge of module M010: connectors, settings, secrets, customer file import. Listed in <code>structure.config.json</code>, domain layer (point L-1)</td>
+</tr>
+<tr>
+<td>backend/structure.config.json</td>
+<td>Layers list the nine domain libraries; no <code>integrations</code></td>
+<td>Extend</td>
+<td>Add <code>integrations</code> to the domain layer (sub-task ST-INT02-001-IN-01)</td>
+</tr>
+<tr>
+<td>backend/apps/admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code>, folders with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>New <code>controllers/integrations/</code>, <code>dtos/integrations/</code>, <code>transformer/</code> files, one guard (<code>ImportSwitchGuard</code>)</td>
+</tr>
+<tr>
+<td>backend/apps/background-worker</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>New <code>processors/</code> and <code>messages/</code> folders (rule B11): connector send job, customer import job</td>
+</tr>
+<tr>
+<td>backend/apps/scheduler-job</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Expiry of stored customer files; pick-up of the daily file (later)</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>New <code>connectors.ts</code> (provider list and the call limits) and <code>customer-import.ts</code> (size, rows, retention); both read through <code>ConfigService</code> (B12)</td>
+</tr>
+<tr>
+<td>backend/migrations/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Six migrations of this epic (section 5)</td>
+</tr>
+<tr>
+<td>backend/resources/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td><code>customer-import/default-layout.csv</code>, the default template</td>
+</tr>
+<tr>
+<td>backend/tests/api, tests/tenancy</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>API tests, the tenancy probe entries, the secret scan</td>
+</tr>
+<tr>
+<td>docs/foundation/threat-notes/</td>
+<td>Folder named by the platform LLD (template)</td>
+<td>Extend</td>
+<td>One short threat note for the connector and import flows (criterion 18)</td>
+</tr>
+<tr>
+<td>frontend/</td>
+<td>Starter shell</td>
+<td>Keep, untouched</td>
+<td>No screen in this epic; admin screens are phase 2</td>
+</tr>
+<tr>
+<td>backend/src (sample Nest app), backend/services/</td>
+<td>Generator sample; folder for another code base</td>
+<td>Keep, outside this epic</td>
+<td>The conversation chat is a separate code base (B18); this epic adds only platform-side adapters</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p><strong>Platform</strong> (needed by every tenant and by other epics): the connector registry and factory, the provider adapters, the secrets store port, the failure log, the audit recorder. <strong>Domain, specific to the programme</strong>: the customer file layouts, the import service and job, the match rule and the refused-row report. No business rule of the customer or administrator modules is written here; the customer record itself is owned by the registration epic and is reached through a port.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes in their hints. Where this LLD uses another name or folder, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorRegistry and ConnectorFactory (libs/connectors)</td>
+<td>Same names in <code>libs/integrations</code></td>
+<td>One library for module M010 (rule B14, structure part 3); <code>libs/connectors</code> is not a structure library (point L-1)</td>
+</tr>
+<tr>
+<td>TenantConnectorSettings (libs/connectors)</td>
+<td>TenantConnectorSettingsReader (slice 2) and TenantConnectorSettingsWriter (slice 3)</td>
+<td>One class would read and write; the stories split read and save, and each class stays small</td>
+</tr>
+<tr>
+<td>ConnectorSecretStore (libs/connectors)</td>
+<td>ConnectorSecretStore in <code>libs/integrations</code>; it calls SecretsStorePort of LLD-EPIC-TNT-02 (not redesigned here)</td>
+<td>The port is owned by the limits epic LLD, which was written first (request R-1 adds <code>read</code>)</td>
+</tr>
+<tr>
+<td>ConnectorTestService, ConnectorFailureLog (libs/connectors)</td>
+<td>Same names</td>
+<td>No change</td>
+</tr>
+<tr>
+<td>TextMessageAdapter and SpeechAnswerAdapters (libs/messaging, libs/speech, libs/language-model)</td>
+<td>TextMessageProviderAdapter and TextMessageStubAdapter; SpeechProviderAdapter and SpeechStubAdapter; AnswerProviderAdapter and AnswerStubAdapter</td>
+<td>One adapter per provider (T3); the provider names are awaited (Q-003, Q-026) so the stub adapters are real classes, not placeholders</td>
+</tr>
+<tr>
+<td>CustomerFileLayouts, CustomerFileCheck, CustomerImportReport (libs/customer-import)</td>
+<td>Same names in <code>libs/integrations</code></td>
+<td>Same library decision</td>
+</tr>
+<tr>
+<td>CustomerFileCheck (libs/customer-import, libs/files)</td>
+<td>CustomerFileCheck (checks) and CustomerFileStore (storage)</td>
+<td>Rule B17: storage plumbing is <code>libs/infrastructure</code> (FileStore, platform); the epic adds only the tenant file rules on top</td>
+</tr>
+<tr>
+<td>CustomerImportJob (apps/background-worker)</td>
+<td>CustomerImportProcessor (the job runner) with CustomerImportApplier, CustomerMatchService, CustomerRowValidator in <code>libs/integrations</code></td>
+<td>Rule B11: runners of jobs are processors; the rules stay in the library</td>
+</tr>
+<tr>
+<td>CustomerImportJob for the daily file (apps/background-worker)</td>
+<td>ScheduledFilePickup (apps/scheduler-job), which starts the same import</td>
+<td>A timed job belongs to the scheduler app (B11)</td>
+</tr>
+<tr>
+<td>CustomerFileCheck as the import switch (US-INT02-012)</td>
+<td>ImportSwitchGuard (admin-api) and ImportSwitch (library)</td>
+<td>A switch is a guard on the route, not a file check</td>
+</tr>
+<tr>
+<td>libs/platform (tenant limits)</td>
+<td>No class here; TenantLimitPort is not needed by this epic</td>
+<td>Tenant limits are used by the keys epic only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-platform-classes-reused-from-lld-epic-plt-01">3.4 Platform classes reused (from LLD-EPIC-PLT-01)</h3>
+<p>Nothing below is redesigned. Names, folders and methods are those of the section 3 register of the platform security LLD; this epic only calls them or configures them.</p>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>Called by (this epic)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AddressAllowList</td>
+<td><code>backend/libs/messaging/src/policies/</code></td>
+<td>assertAllowed</td>
+<td>ConnectorAddressRules</td>
+</tr>
+<tr>
+<td>AuditChainVerifier</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>verify, verifyOnRead</td>
+<td>IntegrationAuditRecorder</td>
+</tr>
+<tr>
+<td>AuditContextBuilder</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>fromRequest</td>
+<td>IntegrationAuditRecorder</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>record, recordRefusal</td>
+<td>CustomerFileExpiry, CustomerImportApplier, IntegrationAuditRecorder</td>
+</tr>
+<tr>
+<td>BaseException</td>
+<td><code>backend/libs/common/src/errors/</code></td>
+<td>toBody</td>
+<td>ConnectorNotAvailableException, ConnectorNotSetUpException, ImportOffException, ProviderNotAllowedException</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td><code>backend/libs/database/src/models/</code></td>
+<td>forTenant, $beforeInsert</td>
+<td>ConnectorFailure, CustomerFileLayout, CustomerImport, CustomerImportReport, RefusedRow, TenantConnectorSetting, TenantConnectorSettingsReader</td>
+</tr>
+<tr>
+<td>ChecksumGuard</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>compute, verify</td>
+<td>CustomerFileReader, CustomerFileStore</td>
+</tr>
+<tr>
+<td>CircuitBreaker</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>allow, recordSuccess, recordFailure</td>
+<td>ConnectorCallService</td>
+</tr>
+<tr>
+<td>ConcurrencyCap</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>acquire, release</td>
+<td>ConnectorCallService</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>run</td>
+<td>ConnectorFactory, ImportSwitchGuard, ScheduledFilePickup</td>
+</tr>
+<tr>
+<td>FileChecker</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>check</td>
+<td>CustomerFileCheck</td>
+</tr>
+<tr>
+<td>FileRefusedException</td>
+<td><code>backend/libs/infrastructure/src/errors/</code></td>
+<td>(422 or 409)</td>
+<td>CustomerFileCheck</td>
+</tr>
+<tr>
+<td>FileStoragePort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>put, get, remove</td>
+<td>CustomerFileStore</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>put, get</td>
+<td>CustomerFileReader, CustomerFileStore</td>
+</tr>
+<tr>
+<td>HolderPolicy</td>
+<td><code>backend/libs/security/src/policies/</code></td>
+<td>assertHolder</td>
+<td>CustomerImportReportController</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td><code>backend/libs/core/src/interceptors/</code></td>
+<td>intercept</td>
+<td>ConnectorSettingsSaveController, ConnectorTestController, CustomerImportController, CustomerImportLayoutController</td>
+</tr>
+<tr>
+<td>IdempotencyRecordRepository</td>
+<td><code>backend/libs/core/src/repositories/idempotency-record/</code></td>
+<td>find, save, purgeOlderThan</td>
+<td>CustomerImportService</td>
+</tr>
+<tr>
+<td>IllegalTransitionException</td>
+<td><code>backend/libs/core/src/errors/</code></td>
+<td>(409)</td>
+<td>CustomerImportStatePolicy</td>
+</tr>
+<tr>
+<td>KeyServicePort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>getKey, currentKeyId</td>
+<td>CustomerFileStore, KeyServiceSecretsStoreAdapter</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>mask, maskLine</td>
+<td>CustomerImportReport, RefusedRowMasker, SecretMasker</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td><code>backend/libs/observability/src/services/</code></td>
+<td>log, warn, error</td>
+<td>ConnectorCallService, ConnectorFailureLog, ConnectorSecretScan, CustomerImportProcessor</td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td><code>backend/libs/security/src/interceptors/</code></td>
+<td>intercept</td>
+<td>ConnectorSettingsReadController</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td><code>backend/libs/database/src/services/</code></td>
+<td>add</td>
+<td>ConnectorSendPublisher, CustomerImportService</td>
+</tr>
+<tr>
+<td>OutsideAddresses</td>
+<td><code>backend/config/</code></td>
+<td>(constant)</td>
+<td>ConnectorAddressRules, ConnectorCatalogConfig</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>call</td>
+<td>AnswerProviderAdapter, ConnectorCallService, ConnectorTestService, SpeechProviderAdapter, TextMessageProviderAdapter</td>
+</tr>
+<tr>
+<td>OutsideCallFailedException</td>
+<td><code>backend/libs/messaging/src/errors/</code></td>
+<td>(standard error)</td>
+<td>ConnectorCallService</td>
+</tr>
+<tr>
+<td>PermissionResolver</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>resolve, has</td>
+<td>ConnectorSettingsReadController</td>
+</tr>
+<tr>
+<td>PipelineGates</td>
+<td><code>(named in section 7a of the platform LLD)</code></td>
+<td>branchRules</td>
+<td>ConnectorSecretScan</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>parse</td>
+<td>ConnectorSendMessage, CustomerFileCheck, CustomerImportMessage, CustomerImportProcessor</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>canActivate</td>
+<td>ConnectorTestController, CustomerImportController</td>
+</tr>
+<tr>
+<td>RateLimiter</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>hit, peek</td>
+<td>ConnectorTestLimit</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td><code>backend/libs/security/src/policies/</code></td>
+<td>assertWithin</td>
+<td>CustomerImportController, CustomerImportLimits</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td><code>backend/libs/security/src/decorators/</code></td>
+<td>forRoute</td>
+<td>ConnectorSettingsReadController, ConnectorSettingsSaveController, ConnectorTestController, CustomerImportController, CustomerImportLayoutController, CustomerImportReportController</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>map</td>
+<td>ConnectorSettingsTransformer, CustomerImportTransformer</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td><code>backend/libs/messaging/src/policies/</code></td>
+<td>nextDelay, canRetry</td>
+<td>ConnectorCallService</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>canActivate, readCaller</td>
+<td>ConnectorSettingsReadController, ConnectorSettingsSaveController, ConnectorTestController, CustomerImportController, CustomerImportLayoutController, CustomerImportReportController</td>
+</tr>
+<tr>
+<td>SafeHeaderValue</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>clean</td>
+<td>CellTextPolicy, ConnectorSettingsSchema</td>
+</tr>
+<tr>
+<td>SearchTerm</td>
+<td><code>backend/libs/database/src/utils/</code></td>
+<td>toLikePattern</td>
+<td>CustomerRowValidator</td>
+</tr>
+<tr>
+<td>SecurityConfig</td>
+<td><code>backend/config/</code></td>
+<td>lockout, session, cookie, limits, retry</td>
+<td>ConnectorCatalogConfig, CustomerImportLimits</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td><code>backend/libs/observability/src/services/</code></td>
+<td>emit</td>
+<td>ConnectorFailureLog, ConnectorSendProcessor, IntegrationAuditRecorder, ScheduledFilePickup</td>
+</tr>
+<tr>
+<td>SensitiveFieldList</td>
+<td><code>backend/libs/common/src/constants/</code></td>
+<td>(constant)</td>
+<td>RefusedRowMasker, SecretMasker</td>
+</tr>
+<tr>
+<td>SortFilterWhitelist</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>assertSort, assertFilter</td>
+<td>CustomerImportReportController, ImportHistoryFields</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy</td>
+<td><code>backend/libs/core/src/policies/</code></td>
+<td>assertAllowed</td>
+<td>CustomerImportStatePolicy</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td><code>backend/libs/core/src/pipes/</code></td>
+<td>transform</td>
+<td>ConnectorSettingsSaveController, ImportHistoryQueryDto, SaveConnectorSettingsDto, SaveLayoutDto, StartCustomerImportDto, TestConnectorDto</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td><code>backend/tests/tenancy/</code></td>
+<td>crossTenantRead, crossTenantWrite</td>
+<td>ConnectorsTenancyProbe</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td><code>backend/libs/database/src/</code></td>
+<td>run, current, requireTenant</td>
+<td>ConnectorFactory, ConnectorSecretStore, CustomerFileLayouts, CustomerImportReport, ImportSwitch, TenantConnectorSettingsReader, TenantConnectorSettingsWriter, TenantSecretPath</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td><code>backend/libs/database/src/utils/</code></td>
+<td>apply</td>
+<td>CreateConnectorFailureMigration, CreateCustomerFileLayoutMigration, CreateCustomerImportMigration, CreateRefusedRowMigration, CreateTenantConnectorSettingMigration</td>
+</tr>
+<tr>
+<td>ThreatNoteTemplate</td>
+<td><code>docs/foundation/threat-notes/</code></td>
+<td>(document)</td>
+<td>ConnectorImportThreatNote</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td><code>backend/libs/database/src/services/</code></td>
+<td>run, afterCommit</td>
+<td>ConnectorSendPublisher, ConnectorTestService, CustomerImportApplier, CustomerImportService, TenantConnectorSettingsWriter</td>
+</tr>
+<tr>
+<td>TransitionTable</td>
+<td><code>backend/libs/core/src/interfaces/</code></td>
+<td>(interface)</td>
+<td>CustomerImportStatePolicy</td>
+</tr>
+<tr>
+<td>ValidationFailedException</td>
+<td><code>backend/libs/core/src/errors/</code></td>
+<td>(422, fields)</td>
+<td>ConnectorSettingsSchema, LayoutSchemaPolicy, SaveConnectorSettingsDto</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-classes-of-this-epic-that-other-epics-call-reuse-register-of-this-epic">3.5 Classes of this epic that other epics call (reuse register of this epic)</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How an epic uses it</th>
+<th>Action</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorCatalogConfig</td>
+<td><code>config/</code></td>
+<td>list, limits</td>
+<td>Add a provider by adding a line (key, label, kind, address, own allowed); a provider added here is chosen by a setting, with no release.</td>
+<td>epic-specific</td>
+<td>ST-INT02-001-BE-02</td>
+</tr>
+<tr>
+<td>ProviderAdapter</td>
+<td><code>libs/integrations/src/interfaces/</code></td>
+<td>check</td>
+<td>Every provider adapter implements check(); it returns pass or fail with a safe reason.</td>
+<td>epic-specific</td>
+<td>ST-INT02-001-BE-04</td>
+</tr>
+<tr>
+<td>ConnectorRegistry</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>kinds, providersFor, isAvailable</td>
+<td>Ask which kinds and providers exist; WhatsApp and loyalty answer available false in the MVP.</td>
+<td>epic-specific</td>
+<td>ST-INT02-001-BE-05</td>
+</tr>
+<tr>
+<td>ConnectorFactory</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>forTenant, notSetUp</td>
+<td>Call forTenant(kind) each time a service is needed; it returns the adapter behind the standard port or throws ConnectorNotSetUpException. Never keep the adapter beyond the call.</td>
+<td>epic-specific</td>
+<td>ST-INT02-001-BE-06</td>
+</tr>
+<tr>
+<td>TenantConnectorSettingRepository</td>
+<td><code>libs/integrations/src/repositories/tenant-connector-setting/</code></td>
+<td>findByTenant, findByKind, upsert</td>
+<td>Not used by an epic; the factory and the services call it.</td>
+<td>epic-specific</td>
+<td>ST-INT02-002-BE-03</td>
+</tr>
+<tr>
+<td>IntegrationPermissions</td>
+<td><code>libs/integrations/src/constants/</code></td>
+<td>names</td>
+<td>The permission names (<code>connectors.manage</code>, <code>imports.manage</code>) the staff epic seeds for the Tenant Administrator (request R-4).</td>
+<td>epic-specific</td>
+<td>ST-INT02-002-BE-04</td>
+</tr>
+<tr>
+<td>SecretMasker</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>maskAll, maskOne</td>
+<td>Pass any connector value through maskOne before it reaches an answer, log, failure record or audit entry.</td>
+<td>epic-specific</td>
+<td>ST-INT02-002-BE-06</td>
+</tr>
+<tr>
+<td>ConnectorAddressRules</td>
+<td><code>libs/integrations/src/policies/</code></td>
+<td>assertAllowed</td>
+<td>Call assertAllowed(address) for any address that comes from a tenant setting before it is saved or called.</td>
+<td>epic-specific</td>
+<td>ST-INT02-003-BE-04</td>
+</tr>
+<tr>
+<td>IntegrationAuditRecorder</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>record</td>
+<td>Call record(kind, what, result) for a change, a test, an import start or end, a refused call; the secret and any personal value are removed first (request R-2).</td>
+<td>epic-specific</td>
+<td>ST-INT02-003-BE-06</td>
+</tr>
+<tr>
+<td>KeyServiceSecretsStoreAdapter</td>
+<td><code>libs/infrastructure/src/adapters/</code></td>
+<td>put, has, read, remove</td>
+<td>Adapter of SecretsStorePort on the key service (request R-1); an epic never calls it, it is bound in the module.</td>
+<td>add to platform</td>
+<td>ST-INT02-004-BE-01</td>
+</tr>
+<tr>
+<td>ConnectorSecretStore</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>put, read, referenceFor, remove</td>
+<td>Call put when a secret is saved and read only inside an adapter call; never return what read gives.</td>
+<td>epic-specific</td>
+<td>ST-INT02-004-BE-03</td>
+</tr>
+<tr>
+<td>TextMessageStubAdapter</td>
+<td><code>libs/messaging/src/adapters/</code></td>
+<td>send, isConfigured, check</td>
+<td>Stand-in provider for tests and development; always answers pass.</td>
+<td>epic-specific</td>
+<td>ST-INT02-006-BE-02</td>
+</tr>
+<tr>
+<td>ConnectorCallService</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>call</td>
+<td>Call call(kind, operation, payload) for any use of a provider; failure is neutral; breaker, cap and retries are those of the platform client.</td>
+<td>epic-specific</td>
+<td>ST-INT02-006-BE-07</td>
+</tr>
+<tr>
+<td>ConnectorTextMessage</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>isConfigured, send</td>
+<td>Bound to TextMessagePort in the module: the send job of the code sign-in (LLD-EPIC-CUS-01) sends through it without knowing the provider.</td>
+<td>epic-specific</td>
+<td>ST-INT02-006-BE-08</td>
+</tr>
+<tr>
+<td>ConnectorSendPublisher</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>enqueue</td>
+<td>Call enqueue(kind, payload) to send any other message as a job (notices, certificate message); written in the caller's transaction.</td>
+<td>epic-specific</td>
+<td>ST-INT02-006-BE-09</td>
+</tr>
+<tr>
+<td>ImportSwitchGuard</td>
+<td><code>apps/admin-api/src/guards/</code></td>
+<td>canActivate</td>
+<td>Put on every import route; refuses with ImportOffException when the tenant's switch is off (slice 12).</td>
+<td>epic-specific</td>
+<td>ST-INT02-008-BE-03</td>
+</tr>
+<tr>
+<td>CustomerImportLimits</td>
+<td><code>config/</code></td>
+<td>limits</td>
+<td>Size 5 MB, 50,000 rows, history page size, retention days: change here, not in code.</td>
+<td>epic-specific</td>
+<td>ST-INT02-008-BE-04</td>
+</tr>
+<tr>
+<td>CustomerImportService</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>start, markFinished, markFailed</td>
+<td>Call start(file, layout, sender) to begin an import; the upload and the daily file use the same method.</td>
+<td>epic-specific</td>
+<td>ST-INT02-008-BE-08</td>
+</tr>
+<tr>
+<td>CellTextPolicy</td>
+<td><code>libs/integrations/src/policies/</code></td>
+<td>asText, stripLineBreaks</td>
+<td>Run any cell of a file through asText before it is stored, shown or exported; a leading = + - @ stays text.</td>
+<td>epic-specific</td>
+<td>ST-INT02-009-BE-03</td>
+</tr>
+<tr>
+<td>CustomerDirectoryPort</td>
+<td><code>libs/integrations/src/ports/</code></td>
+<td>findByCustomerId, findByPhone, addContact, updateContact</td>
+<td>The only way the import reaches a customer; it has no method for progress, results, certificate, consent or language.</td>
+<td>epic-specific</td>
+<td>ST-INT02-009-BE-07</td>
+</tr>
+<tr>
+<td>InMemoryCustomerDirectory</td>
+<td><code>libs/integrations/src/ports/</code></td>
+<td>findByCustomerId, findByPhone, addContact, updateContact, seed</td>
+<td>Stand-in until the registration epic gives the adapter.</td>
+<td>epic-specific</td>
+<td>ST-INT02-009-BE-08</td>
+</tr>
+<tr>
+<td>CustomerDirectoryAdapter</td>
+<td><code>apps/background-worker/src/services/</code></td>
+<td>findByCustomerId, findByPhone, addContact, updateContact</td>
+<td>TBD-Future wiring: implements the port over CustomerRepository (request R-5); only wiring, no rule.</td>
+<td>epic-specific</td>
+<td>ST-INT02-009-BE-11</td>
+</tr>
+<tr>
+<td>ReferenceLookupAdapter</td>
+<td><code>apps/background-worker/src/services/</code></td>
+<td>dealerExists, modelExists</td>
+<td>TBD-Future wiring: dealerExists over DealerRepository.findByCode (LLD-EPIC-TEN-02), modelExists over VehicleModelCatalogue.resolve (LLD-EPIC-CUS-03).</td>
+<td>epic-specific</td>
+<td>ST-INT02-009-BE-12</td>
+</tr>
+<tr>
+<td>TenantDropPlacePort</td>
+<td><code>libs/integrations/src/ports/</code></td>
+<td>authenticateSender, listArrived, readFile, markPicked</td>
+<td>Implemented by the file-transfer adapter when the tenant asks (TBD-Future).</td>
+<td>epic-specific</td>
+<td>ST-INT02-010-BE-01</td>
+</tr>
+<tr>
+<td>ImportSwitchReaderPort</td>
+<td><code>libs/integrations/src/ports/</code></td>
+<td>isOn</td>
+<td>Implemented by the tenant settings; LLD-EPIC-TNT-01 (written) has no import switch, so the wiring stays TBD-Future (see section 3.6).</td>
+<td>epic-specific</td>
+<td>ST-INT02-012-BE-01</td>
+</tr>
+<tr>
+<td>InMemoryImportSwitch</td>
+<td><code>libs/integrations/src/ports/</code></td>
+<td>isOn, set</td>
+<td>Stand-in; off by default.</td>
+<td>epic-specific</td>
+<td>ST-INT02-012-BE-02</td>
+</tr>
+<tr>
+<td>ImportSwitch</td>
+<td><code>libs/integrations/src/services/</code></td>
+<td>assertOn</td>
+<td>Called by ImportSwitchGuard (slice 8); an epic never calls it.</td>
+<td>epic-specific</td>
+<td>ST-INT02-012-BE-03</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-classes-cited-from-other-epics-not-designed-here">3.6 Classes cited from other epics (not designed here)</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner (LLD)</th>
+<th>Used by</th>
+<th>Stand-in until the owner LLD exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SecretsStorePort (put, has, remove), InMemorySecretsStore</td>
+<td>LLD-EPIC-TNT-02 (ST-TNT02-002-BE-10, -11)</td>
+<td>ConnectorSecretStore, KeyServiceSecretsStoreAdapter</td>
+<td>InMemorySecretsStore (theirs). The port has no <code>read</code>: request R-1</td>
+</tr>
+<tr>
+<td>TextMessagePort (isConfigured, send) and InMemoryTextMessage</td>
+<td>LLD-EPIC-CUS-01 (ST-CUS01-011-BE-02)</td>
+<td>TextMessageProviderAdapter, TextMessageStubAdapter, ConnectorTextMessage (they implement it)</td>
+<td>InMemoryTextMessage (theirs)</td>
+</tr>
+<tr>
+<td>CustomerRepository (findByMobileHash, insert, findById, setLanguage) of the customer record</td>
+<td>LLD-EPIC-CUS-01 (ST-CUS01-003-BE-12)</td>
+<td>CustomerDirectoryAdapter (wiring only)</td>
+<td>InMemoryCustomerDirectory (ours, slice 9). The repository has no update of contact fields and no find by Customer ID: request R-5</td>
+</tr>
+<tr>
+<td>DealerRepository (findByCode) of the dealers library</td>
+<td>LLD-EPIC-TEN-02 (ST-TEN02-001-BE-04)</td>
+<td>ReferenceLookupAdapter (wiring only)</td>
+<td>InMemoryReferenceLookup (ours, slice 9)</td>
+</tr>
+<tr>
+<td>VehicleModelCatalogue (resolve)</td>
+<td>LLD-EPIC-CUS-03 (ST-CUS03-005-BE-05)</td>
+<td>ReferenceLookupAdapter (wiring only)</td>
+<td>InMemoryReferenceLookup</td>
+</tr>
+<tr>
+<td>JobConsumer (handler registered by message type), MessageEnvelope, MessageDedupe.claim, QueuePort.moveToDeadLetter, JobStatusService</td>
+<td>LLD-EPIC-PLT-02 (ST-PLT02-008-BE-01 to 14)</td>
+<td>ConnectorSendProcessor, CustomerImportProcessor, CustomerImportService</td>
+<td>The platform outbox and the in-memory queue adapter of that LLD</td>
+</tr>
+<tr>
+<td>SpeechPort (toText, toSpeech) and SpeechAdapter</td>
+<td>LLD-EPIC-CUS-05 (ST-CUS05-003-BE-01, ST-CUS05-003-BE-02); the outside call is made by SpeechCallRunner of LLD-EPIC-CUS-04</td>
+<td>SpeechProviderAdapter, SpeechStubAdapter (they implement it)</td>
+<td>Stub adapter (test double); the adapter methods of this epic must map to toText and toSpeech</td>
+</tr>
+<tr>
+<td>LanguageModelPort (answer engine and fallback)</td>
+<td>LLD-EPIC-CUS-05 (written) has no LanguageModelPort: its door is <code>ConversationPort.ask</code> (ST-CUS05-005-BE-01) and the answer engine is the separate chat code base; the port stays TBD-Future</td>
+<td>AnswerProviderAdapter, AnswerStubAdapter (they implement it)</td>
+<td>Stub adapter</td>
+</tr>
+<tr>
+<td>RoleCatalogue and StaffRolePermissionReader (permissions of the Tenant Administrator as data)</td>
+<td>LLD-EPIC-STF-01 (ST-STF01-009-BE-01)</td>
+<td>all controllers (through RouteGuard)</td>
+<td>InMemoryRolePermissionReader (platform). Request R-4: the permission names are seeded there</td>
+</tr>
+<tr>
+<td>Tenant setting that holds the import switch</td>
+<td>Not in LLD-EPIC-TNT-01 (written) nor in the settings reader of LLD-EPIC-TEN-01 (TenantSettingsReader, ST-TEN01-001-BE-07); no owner yet, TBD-Future</td>
+<td>ImportSwitch (through ImportSwitchReaderPort)</td>
+<td>InMemoryImportSwitch, off by default (slice 12)</td>
+</tr>
+<tr>
+<td>Callers of the connectors: code sign-in (CUS-01), the assistant window (CUS-04, CUS-05)</td>
+<td>LLD-EPIC-CUS-01, LLD-EPIC-CUS-04, LLD-EPIC-CUS-05</td>
+<td>ConnectorTextMessage, ConnectorFactory (they call these)</td>
+<td>Tests call the factory directly</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37-requests-to-the-platform-class-missing-or-to-extend">3.7 Requests to the platform (class missing or to extend)</h3>
+<p>The owner of the platform security LLD decides once whether the register grows. Until then the epic carries the class as written below.</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Why</th>
+<th>Suggested home</th>
+<th>Written here as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R-1 SecretsStorePort.read(path) and an adapter of the port on the key service</td>
+<td>LLD-EPIC-TNT-02 defines put, has and remove and says the key is never read back; a provider call must read the secret inside the adapter (criteria 05, 06). Also the adapter itself is asked for there but has no class</td>
+<td>Owner of LLD-EPIC-TNT-02 adds <code>read</code>; the adapter <code>KeyServiceSecretsStoreAdapter</code> is written in slice 4 of this LLD and moves to the platform if accepted</td>
+<td>Slice 4 (the adapter row); the port is cited, not copied</td>
+</tr>
+<tr>
+<td>R-2 IntegrationAuditRecorder (record) as a thin wrapper of AuditWriter.record</td>
+<td>Every connector and import change needs the same audit shape with the secret and the personal value removed first</td>
+<td>Stays in <code>libs/integrations</code> (epic-specific); promote only if another epic needs the wrapper</td>
+<td>IntegrationAuditRecorder in slice 3</td>
+</tr>
+<tr>
+<td>R-3 Threat note for the connector and import flows</td>
+<td>ThreatNoteTemplate is in the platform register; the note itself is a document</td>
+<td><code>docs/foundation/threat-notes/</code></td>
+<td>ConnectorImportThreatNote in slice 5 (kind IN)</td>
+</tr>
+<tr>
+<td>R-4 Permission names <code>connectors.manage</code> and <code>imports.manage</code> in the role rows</td>
+<td>RouteGuard reads a permission name; the roles are data in <code>staff_role</code> (LLD-EPIC-STF-01), changed by a migration</td>
+<td>Seed rows of LLD-EPIC-STF-01</td>
+<td><code>IntegrationPermissions</code> constant in slice 2</td>
+</tr>
+<tr>
+<td>R-5 CustomerRepository: <code>findByCustomerId</code> and <code>updateContact</code> (name, phone, vehicle model, dealer only)</td>
+<td>The import must find a customer by the tenant's Customer ID and change contact fields; the repository has neither and must never offer a way to change progress through the same method</td>
+<td>LLD-EPIC-CUS-01 (the owner), or a second small repository on the same table</td>
+<td><code>CustomerDirectoryPort</code> (ours) hides the choice; adapter in slice 9</td>
+</tr>
+<tr>
+<td>R-6 Home of the import switch</td>
+<td>The story says tenant settings of EPIC-TNT-01; the settings reader of EPIC-TEN-01 has no such value</td>
+<td>Owner decision (TNT-01 or TEN-01)</td>
+<td><code>ImportSwitchReaderPort</code> with a stand-in, off by default (slice 12)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps&quot;]
+    ADM[&quot;admin-api: controllers/integrations (7 controllers), ImportSwitchGuard&quot;]
+    BGW[&quot;background-worker: ConnectorSendProcessor, CustomerImportProcessor, CustomerDirectoryAdapter, ReferenceLookupAdapter&quot;]
+    SCH[&quot;scheduler-job: CustomerFileExpiry, ScheduledFilePickup (later)&quot;]
+  end
+  subgraph CORE[&quot;application core (platform, reused): RouteGuard, RateLimiter, StrictValidationPipe, IdempotencyInterceptor, StandardErrorFilter, FailClosedRunner, StatusTransitionPolicy&quot;]
+    PLAT[&quot;platform classes called by name (section 3.4)&quot;]
+  end
+  subgraph DOM[&quot;domain: libs/integrations&quot;]
+    CON[&quot;ConnectorRegistry, ConnectorFactory, TenantConnectorSettingsReader and Writer, ConnectorSecretStore, ConnectorTestService, ConnectorCallService, ConnectorSendPublisher, ConnectorFailureLog, ConnectorAddressRules, SecretMasker, IntegrationAuditRecorder&quot;]
+    IMP[&quot;CustomerFileLayouts, CustomerFileCheck, CustomerFileStore, CustomerImportService, CustomerFileReader, CustomerRowValidator, CustomerMatchService, CustomerImportApplier, CustomerImportReport, ImportSwitch&quot;]
+    PRT[&quot;ports: CustomerDirectoryPort, ReferenceLookupPort, ImportSwitchReaderPort, TenantDropPlacePort&quot;]
+  end
+  subgraph TECH[&quot;technical&quot;]
+    MSG[&quot;libs/messaging: TextMessageProviderAdapter, TextMessageStubAdapter, OutsideCallClient (platform)&quot;]
+    SPE[&quot;libs/speech and libs/language-model: provider and stub adapters&quot;]
+    INF[&quot;libs/infrastructure: SecretsStorePort (limits epic), KeyServiceSecretsStoreAdapter, FileChecker, FileStore (platform)&quot;]
+  end
+  subgraph BASE[&quot;base: libs/common&quot;]
+    CMN[&quot;LogMasker, SafeHeaderValue, BaseException (platform)&quot;]
+  end
+  ADM --&gt; CORE
+  ADM --&gt; DOM
+  BGW --&gt; DOM
+  SCH --&gt; DOM
+  CORE --&gt; DOM
+  DOM --&gt; TECH
+  TECH --&gt; BASE
+  DOM --&gt; BASE
+</pre>
+<p>An arrow means "may import". <code>integrations</code> sits in the domain layer, so it may use the technical libraries and <code>common</code>, never <code>core</code> or <code>security</code> (rule B3); the rate limit, role check and idempotency are guards and interceptors on the route, not calls inside the library. The provider adapters live in the technical libraries (T3), so a provider change is a new adapter file and a setting, not a release of the programme.</p>
+<h3 id="42-import-life-the-one-lifecycle-of-this-epic">4.2 Import life (the one lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Running: CustomerImportService.start (file accepted, job queued)
+  Running --&gt; Finished: CustomerImportApplier.apply (all rows handled, counts saved)
+  Running --&gt; Failed: any step fails, every write undone
+  Finished --&gt; [*]
+  Failed --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>None. The epic has no screen. Admin screens for these operations are phase 2 and will get their own slices in a later version of this LLD (they will call the operations of section 7 through the front-end service layer).</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> (T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code>.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tenant_connector_setting</td>
+<td>libs/integrations</td>
+<td>id, tenant_id, kind, provider_key, settings (json of non-secret values), secret_refs (json: name to reference), updated_by, updated_at, last_test_result, last_test_at</td>
+<td>One row per tenant and kind (unique); secrets are never stored here</td>
+<td>03, 06</td>
+</tr>
+<tr>
+<td>connector_failure</td>
+<td>libs/integrations</td>
+<td>id, tenant_id, kind, occurred_at, safe_reason, attempts, job_ref</td>
+<td>Written by the send job; reason text passes SecretMasker first; no read operation (alarms and support only)</td>
+<td>06, 22, 23</td>
+</tr>
+<tr>
+<td>customer_file_layout</td>
+<td>libs/integrations</td>
+<td>id, tenant_id, columns (json: name, header, required), format, updated_at</td>
+<td>One own layout per tenant; the default is the template file, not a row</td>
+<td>10</td>
+</tr>
+<tr>
+<td>customer_import</td>
+<td>libs/integrations</td>
+<td>id, tenant_id, layout_id, file_ref, file_name, checksum, job_ref (JobStatusService of LLD-EPIC-PLT-02), sender (user id or 'scheduled'), state (running, finished, failed), added, updated, refused, started_at, ended_at</td>
+<td>State changes only through CustomerImportStatePolicy; the stored file is deleted after 30 days {blue}(P-10 of the epic)</span></td>
+<td>08, 15, 25</td>
+</tr>
+<tr>
+<td>refused_row</td>
+<td>libs/integrations</td>
+<td>id, tenant_id, import_id, row_number, customer_id, field, reason, name_masked, phone_masked</td>
+<td>Written masked; read page by page</td>
+<td>08, 09</td>
+</tr>
+<tr>
+<td>audit_entry (platform)</td>
+<td>libs/audit</td>
+<td>see LLD-EPIC-PLT-01</td>
+<td>Written through AuditWriter by IntegrationAuditRecorder; append only</td>
+<td>26, 27</td>
+</tr>
+</tbody>
+</table>
+<p>{/blue}</p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>ConnectorCatalogConfig (settings); tenant_connector_setting (provider and secret reference)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>002</td>
+<td>tenant_connector_setting; the provider list</td>
+<td>none</td>
+</tr>
+<tr>
+<td>003</td>
+<td>tenant_connector_setting</td>
+<td>tenant_connector_setting, secrets store (by tenant path), audit_entry</td>
+</tr>
+<tr>
+<td>004</td>
+<td>secrets store, tenant_connector_setting (reference only)</td>
+<td>secrets store</td>
+</tr>
+<tr>
+<td>005</td>
+<td>tenant_connector_setting, secrets store (inside the adapter only)</td>
+<td>tenant_connector_setting (last test result), audit_entry</td>
+</tr>
+<tr>
+<td>006</td>
+<td>tenant_connector_setting, secrets store, outbox_entry</td>
+<td>connector_failure, outbox_entry</td>
+</tr>
+<tr>
+<td>007</td>
+<td>customer_file_layout, default template file</td>
+<td>customer_file_layout</td>
+</tr>
+<tr>
+<td>008</td>
+<td>customer_file_layout, tenant import switch, idempotency_record</td>
+<td>customer_import, stored file, outbox_entry, audit_entry</td>
+</tr>
+<tr>
+<td>009</td>
+<td>customer_import, stored file, customer (through the port), dealers and models (through the port)</td>
+<td>customer (name, phone, vehicle model, dealer only, through the port), customer_import, refused_row, audit_entry</td>
+</tr>
+<tr>
+<td>010</td>
+<td>tenant drop place (through the port)</td>
+<td>customer_import (sender scheduled)</td>
+</tr>
+<tr>
+<td>011</td>
+<td>customer_import, refused_row</td>
+<td>none</td>
+</tr>
+<tr>
+<td>012</td>
+<td>tenant setting (import switch, through the port)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>This epic has no screens, so a <strong>slice is one story</strong> with its classes. 12 slices, 99 files (sub-tasks), 99 classes. Sub-task kinds: <strong>BE</strong> back-end code (97), <strong>IN</strong> infrastructure, pipeline, rule and document items (2; <span class="blue">Suggested - to confirm: as in the platform LLD, IN is also used for items that are not application code</span>). A migration file is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines. Phases follow the story titles.</p>
+<h3 id="slice-1-connector-registry-and-factory-one-standard-connector-per-kind-the-tenants-choice-at-call-time-us-int02-001">Slice 1: Connector registry and factory: one standard connector per kind, the tenant's choice at call time (US-INT02-001)</h3>
+<p>Story: Platform defines one standard connector per kind and uses the tenant's chosen one (MVP: text message, speech and answer). Size: High. Security criteria of the story: 20 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 20. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP (text message, speech and answer). The adapters themselves are slice 6; the settings are slices 2 and 3.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-001-IN-01</td>
+<td><code>structure.config.json</code></td>
+<td>StructureConfigEntry: addLibrary</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-01</td>
+<td><code>libs/integrations/src/module.ts</code></td>
+<td>IntegrationsModule: register</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-02</td>
+<td><code>config/connectors.ts</code></td>
+<td>ConnectorCatalogConfig: list, limits</td>
+<td>-</td>
+<td>-</td>
+<td>OutsideAddresses, SecurityConfig</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-03</td>
+<td><code>libs/integrations/src/enums/connector-kind.enum.ts</code></td>
+<td>ConnectorKind: (enum: text message, speech and answer, whatsapp, loyalty)</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-04</td>
+<td><code>libs/integrations/src/interfaces/provider-adapter.interface.ts</code></td>
+<td>ProviderAdapter: check</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-05</td>
+<td><code>libs/integrations/src/services/connector-registry.service.ts</code></td>
+<td>ConnectorRegistry: kinds, providersFor, isAvailable</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-06</td>
+<td><code>libs/integrations/src/services/connector-factory.service.ts</code></td>
+<td>ConnectorFactory: forTenant, notSetUp</td>
+<td>20</td>
+<td>-</td>
+<td>FailClosedRunner, TenantContext</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-07</td>
+<td><code>libs/integrations/src/errors/connector-not-set-up.exception.ts</code></td>
+<td>ConnectorNotSetUpException: (409 CONNECTOR_NOT_SET_UP)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-08</td>
+<td><code>libs/integrations/src/errors/provider-not-allowed.exception.ts</code></td>
+<td>ProviderNotAllowedException: (422 PROVIDER_NOT_ALLOWED)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-001-BE-09</td>
+<td><code>libs/integrations/src/errors/connector-not-available.exception.ts</code></td>
+<td>ConnectorNotAvailableException: (422 CONNECTOR_NOT_AVAILABLE, later-phase kind)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseException</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorFactory.forTenant</td>
+<td>1 Read the tenant with TenantContext.requireTenant. 2 Read the tenant's setting for the kind (TenantConnectorSettingRepository.findByKind). 3 When none: throw ConnectorNotSetUpException so the feature says 'not set up' and the programme keeps working. 4 When the kind is later phase (WhatsApp, loyalty): throw ConnectorNotAvailableException. 5 Ask ConnectorRegistry.find for the adapter of the provider key. 6 <strong>Every step runs inside FailClosedRunner.run: if the lookup or the check cannot decide, the answer is refuse, never allow.</strong></td>
+<td>TenantContext.requireTenant, FailClosedRunner.run, TenantConnectorSettingRepository.findByKind, ConnectorRegistry.providersFor</td>
+</tr>
+<tr>
+<td>ConnectorRegistry.providersFor</td>
+<td>Read the provider list of ConnectorCatalogConfig for the kind; mark available false for WhatsApp and loyalty in the MVP.</td>
+<td>ConnectorCatalogConfig.list</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-tenant-administrator-reads-the-providers-and-the-settings-secrets-come-back-masked-us-int02-002">Slice 2: Tenant Administrator reads the providers and the settings; secrets come back masked (US-INT02-002)</h3>
+<p>Story: Tenant Administrator reads the providers and the connector settings, secrets masked. Size: Medium. Security criteria of the story: 01, 02, 04, 06 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 01, 02, 04, 06. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP. Contracts TBD-INT02-C01 and C02.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-002-BE-01</td>
+<td><code>migrations/YYYYMMDDHHmm_create_tenant_connector_setting.ts</code></td>
+<td>CreateTenantConnectorSettingMigration: up, down</td>
+<td>-</td>
+<td>-</td>
+<td>TenantPolicyBuilder</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-02</td>
+<td><code>libs/integrations/src/models/tenant-connector-setting.model.ts</code></td>
+<td>TenantConnectorSetting: (model)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseModel</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-03</td>
+<td><code>libs/integrations/src/repositories/tenant-connector-setting/contract.ts</code></td>
+<td>TenantConnectorSettingRepository: findByTenant, findByKind, upsert</td>
+<td>02</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-04</td>
+<td><code>libs/integrations/src/constants/integration-permissions.constant.ts</code></td>
+<td>IntegrationPermissions: names</td>
+<td>01</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-05</td>
+<td><code>libs/integrations/src/services/tenant-connector-settings-reader.service.ts</code></td>
+<td>TenantConnectorSettingsReader: read, readOne</td>
+<td>02</td>
+<td>-</td>
+<td>BaseModel, TenantContext</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-06</td>
+<td><code>libs/integrations/src/services/secret-masker.service.ts</code></td>
+<td>SecretMasker: maskAll, maskOne</td>
+<td>06</td>
+<td>-</td>
+<td>SensitiveFieldList, LogMasker</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-07</td>
+<td><code>apps/admin-api/src/controllers/integrations/connector-settings-read.controller.ts</code></td>
+<td>ConnectorSettingsReadController: listProviders, read</td>
+<td>01, 04</td>
+<td>TBD-INT02-C01, TBD-INT02-C02</td>
+<td>RouteGuard, RequirePermission, PermissionResolver, NoStoreInterceptor</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-08</td>
+<td><code>apps/admin-api/src/transformer/connector-settings.transformer.ts</code></td>
+<td>ConnectorSettingsTransformer: toView, toProviderList</td>
+<td>06</td>
+<td>-</td>
+<td>ResponseMapper</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-002-BE-09</td>
+<td><code>tests/tenancy/connectors-tenancy.spec.ts</code></td>
+<td>ConnectorsTenancyProbe: crossTenantRead, crossTenantWrite</td>
+<td>02</td>
+<td>-</td>
+<td>TenancyProbe</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorSettingsReadController.read</td>
+<td>1 <strong>Refuse when the caller does not hold the permission <code>connectors.manage</code> (RouteGuard through the decorator; written audit refusal).</strong> 2 Call TenantConnectorSettingsReader.read. 3 Shape the answer with ConnectorSettingsTransformer.toView. 4 <strong>The answer carries the no-store header.</strong></td>
+<td>RouteGuard.canActivate, TenantConnectorSettingsReader.read, ConnectorSettingsTransformer.toView, NoStoreInterceptor.intercept</td>
+</tr>
+<tr>
+<td>ConnectorSettingsReadController.listProviders</td>
+<td>1 <strong>The permission is read from the store on every request (PermissionResolver.resolve), so a changed role applies on the next request.</strong> 2 Return ConnectorRegistry kinds with their providers (WhatsApp and loyalty available false).</td>
+<td>PermissionResolver.resolve, ConnectorRegistry.providersFor</td>
+</tr>
+<tr>
+<td>SecretMasker.maskOne</td>
+<td>1 Take the value and its field name. 2 <strong>Return 'set' or the last 4 characters only; never the value.</strong> 3 For a name on SensitiveFieldList the value is dropped.</td>
+<td>SensitiveFieldList, LogMasker.mask</td>
+</tr>
+<tr>
+<td>TenantConnectorSettingsReader.read</td>
+<td>1 <strong>Read through the repository, which uses BaseModel.forTenant so another tenant's setting is never returned.</strong> 2 Replace each secret reference by SecretMasker.maskOne before the object leaves the service. 3 <strong>A scan over the built answer fails when any value matches a secret pattern.</strong></td>
+<td>TenantConnectorSettingRepository.findByTenant, SecretMasker.maskAll</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-tenant-administrator-chooses-a-provider-and-saves-the-settings-secret-and-choice-in-one-action-us-int02-003">Slice 3: Tenant Administrator chooses a provider and saves the settings (secret and choice in one action) (US-INT02-003)</h3>
+<p>Story: Tenant Administrator chooses a provider and saves the settings of a connector. Size: High. Security criteria of the story: 10, 16, 19, 21, 26, 27 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 10, 21, 26, 27. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP. Contract TBD-INT02-C03. The change of provider is immediate; waiting jobs use the connector chosen when they run.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-003-BE-01</td>
+<td><code>apps/admin-api/src/controllers/integrations/connector-settings-save.controller.ts</code></td>
+<td>ConnectorSettingsSaveController: save</td>
+<td>16</td>
+<td>TBD-INT02-C03</td>
+<td>RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-003-BE-02</td>
+<td><code>apps/admin-api/src/dtos/integrations/save-connector-settings.dto.ts</code></td>
+<td>SaveConnectorSettingsDto: schema</td>
+<td>10</td>
+<td>-</td>
+<td>StrictValidationPipe, ValidationFailedException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-003-BE-03</td>
+<td><code>libs/integrations/src/policies/connector-settings-schema.policy.ts</code></td>
+<td>ConnectorSettingsSchema: validate, stripLineBreaks</td>
+<td>10, 14</td>
+<td>-</td>
+<td>SafeHeaderValue, ValidationFailedException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-003-BE-04</td>
+<td><code>libs/integrations/src/policies/connector-address-rules.policy.ts</code></td>
+<td>ConnectorAddressRules: assertAllowed</td>
+<td>21</td>
+<td>-</td>
+<td>AddressAllowList, OutsideAddresses</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-003-BE-05</td>
+<td><code>libs/integrations/src/services/tenant-connector-settings-writer.service.ts</code></td>
+<td>TenantConnectorSettingsWriter: save, assertProviderAllowed</td>
+<td>19</td>
+<td>-</td>
+<td>TransactionHelper, TenantContext</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-003-BE-06</td>
+<td><code>libs/integrations/src/services/integration-audit-recorder.service.ts</code></td>
+<td>IntegrationAuditRecorder: record</td>
+<td>26, 27</td>
+<td>-</td>
+<td>AuditWriter, AuditChainVerifier, AuditContextBuilder, SecurityEventEmitter</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorSettingsSaveController.save</td>
+<td>1 <strong>Refuse without the permission (RouteGuard).</strong> 2 <strong>A repeat with the same Idempotency-Key returns the first result with no second effect (IdempotencyInterceptor); a repeat with another body is 409.</strong> 3 Validate the body with SaveConnectorSettingsDto. 4 Call TenantConnectorSettingsWriter.save. 5 Return the settings through ConnectorSettingsTransformer.toView (secrets masked).</td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, TenantConnectorSettingsWriter.save</td>
+</tr>
+<tr>
+<td>TenantConnectorSettingsWriter.save</td>
+<td>1 assertProviderAllowed: the provider key is on the platform list or an allowed own provider for the kind; WhatsApp and loyalty are refused in the MVP (ConnectorNotAvailableException). 2 ConnectorSettingsSchema.validate each setting (presence, type, length, format; line breaks removed). 3 <strong>ConnectorAddressRules.assertAllowed for any address in the settings (internal and private addresses refused).</strong> 4 <strong>TransactionHelper.run: ConnectorSecretStore.put for each secret, then upsert of the choice, the non-secret values and the references. If the secret write fails the whole action is undone and the old setting stays.</strong> 5 IntegrationAuditRecorder.record (no secret). 6 Return the saved view.</td>
+<td>ConnectorSettingsSchema.validate, ConnectorAddressRules.assertAllowed, TransactionHelper.run, ConnectorSecretStore.put, TenantConnectorSettingRepository.upsert, IntegrationAuditRecorder.record</td>
+</tr>
+<tr>
+<td>IntegrationAuditRecorder.record</td>
+<td>1 SecretMasker.maskAll over the change. 2 <strong>AuditWriter.record (who, what, tenant, when, result) in the same transaction as the change.</strong> 3 A later change or removal of an entry is found by AuditChainVerifier.verify.</td>
+<td>SecretMasker.maskAll, AuditWriter.record, AuditChainVerifier.verify</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of the save (secret first, one action):</p>
+<pre class="mermaid">sequenceDiagram
+  participant TA as Tenant Administrator
+  participant C as ConnectorSettingsSaveController
+  participant W as TenantConnectorSettingsWriter
+  participant X as TransactionHelper
+  participant SS as ConnectorSecretStore
+  participant R as TenantConnectorSettingRepository
+  participant A as IntegrationAuditRecorder
+  TA-&gt;&gt;C: PUT settings with Idempotency-Key
+  C-&gt;&gt;W: save (permission, key, body already checked)
+  W-&gt;&gt;W: provider allowed, settings valid, address allowed
+  W-&gt;&gt;X: run
+  X-&gt;&gt;SS: put each secret (tenant path)
+  X-&gt;&gt;R: upsert choice and references
+  X-&gt;&gt;A: record (masked)
+  X--&gt;&gt;W: commit
+  W--&gt;&gt;C: saved view
+  C--&gt;&gt;TA: 200 with secrets masked
+</pre>
+<h3 id="slice-4-connector-secrets-live-in-the-secrets-store-and-nowhere-else-us-int02-004">Slice 4: Connector secrets live in the secrets store and nowhere else (US-INT02-004)</h3>
+<p>Story: Connector secrets live in the secrets store and never appear anywhere else. Size: Medium. Security criteria of the story: 05, 06, 07 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 05, 07. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP. The port and its stand-in are cited from LLD-EPIC-TNT-02. The production secrets service is not chosen (<span class="blue">suggested: the cloud secrets store behind KeyServiceSecretsStoreAdapter, decided at dependency review</span>); until then InMemorySecretsStore in tests and a key-encrypted file store in development. TBD-Future.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-004-BE-01</td>
+<td><code>libs/infrastructure/src/adapters/key-service-secrets-store.adapter.ts</code></td>
+<td>KeyServiceSecretsStoreAdapter: put, has, read, remove</td>
+<td>05</td>
+<td>-</td>
+<td>KeyServicePort</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-004-BE-02</td>
+<td><code>libs/integrations/src/services/tenant-secret-path.service.ts</code></td>
+<td>TenantSecretPath: forTenant</td>
+<td>05</td>
+<td>-</td>
+<td>TenantContext</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-004-BE-03</td>
+<td><code>libs/integrations/src/services/connector-secret-store.service.ts</code></td>
+<td>ConnectorSecretStore: put, read, referenceFor, remove</td>
+<td>05, 06</td>
+<td>-</td>
+<td>TenantContext</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-004-BE-04</td>
+<td><code>tests/api/connector-secret-scan.spec.ts</code></td>
+<td>ConnectorSecretScan: run</td>
+<td>07</td>
+<td>-</td>
+<td>PipelineGates, MaskedLogger</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorSecretStore.put</td>
+<td>1 TenantSecretPath.forTenant(kind, name) builds <code>&lt;tenant&gt;/connectors/&lt;kind&gt;/&lt;name&gt;</code>; the tenant comes from TenantContext, never from the request. 2 <strong>SecretsStorePort.put (cited from LLD-EPIC-TNT-02) writes the value, encrypted with the key from KeyServicePort; a role of another tenant cannot read the path.</strong> 3 Return the reference (the path), never the value.</td>
+<td>TenantSecretPath.forTenant, SecretsStorePort.put (LLD-EPIC-TNT-02), KeyServicePort.getKey</td>
+</tr>
+<tr>
+<td>ConnectorSecretStore.read</td>
+<td>1 Allowed only from a provider adapter call inside ConnectorCallService or ConnectorTestService (the caller passes a token the class checks). 2 Return the value to the adapter; nothing is logged.</td>
+<td>SecretsStorePort.read (request R-1)</td>
+</tr>
+<tr>
+<td>ConnectorSecretScan.run</td>
+<td>1 Walk the repository files, build images' file lists, test data and the log files of a test run. 2 <strong>Fail when a string matches a provider key, token or password pattern; tests use fake values</strong> (the same scan step as PipelineGates.secretScan, run here with the connector patterns added).</td>
+<td>PipelineGates.secretScan, MaskedLogger.log</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-tenant-administrator-tests-a-connection-without-exposing-a-secret-us-int02-005">Slice 5: Tenant Administrator tests a connection without exposing a secret (US-INT02-005)</h3>
+<p>Story: Tenant Administrator tests a connection without exposing a secret. Size: Medium. Security criteria of the story: 01, 16, 17, 18, 26 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 18. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP. Contract TBD-INT02-C04. What Test sends for the text message connector is the epic's point P-5 (<span class="blue">suggested: check login and sender with the provider; where the provider cannot do that, one message to a number the administrator gives</span>).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-005-BE-01</td>
+<td><code>apps/admin-api/src/controllers/integrations/connector-test.controller.ts</code></td>
+<td>ConnectorTestController: test</td>
+<td>17</td>
+<td>TBD-INT02-C04</td>
+<td>RouteGuard, RequirePermission, IdempotencyInterceptor, RateLimitGuard</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-005-BE-02</td>
+<td><code>apps/admin-api/src/dtos/integrations/test-connector.dto.ts</code></td>
+<td>TestConnectorDto: schema</td>
+<td>10</td>
+<td>-</td>
+<td>StrictValidationPipe</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-005-BE-03</td>
+<td><code>libs/integrations/src/services/connector-test.service.ts</code></td>
+<td>ConnectorTestService: run, mapOutcome</td>
+<td>26</td>
+<td>-</td>
+<td>OutsideCallClient, TransactionHelper</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-005-BE-04</td>
+<td><code>libs/integrations/src/services/connector-test-limit.service.ts</code></td>
+<td>ConnectorTestLimit: hit</td>
+<td>17</td>
+<td>-</td>
+<td>RateLimiter</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-005-BE-05</td>
+<td><code>libs/integrations/src/constants/safe-reasons.constant.ts</code></td>
+<td>SafeReasons: forOutcome</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-005-IN-01</td>
+<td><code>docs/foundation/threat-notes/connector-and-import-flows.md</code></td>
+<td>ConnectorImportThreatNote: write</td>
+<td>18</td>
+<td>-</td>
+<td>ThreatNoteTemplate</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorTestController.test</td>
+<td>1 <strong>Refuse without the permission.</strong> 2 <strong>Idempotency-Key: a second press with the same key has no second effect (no second call to the provider).</strong> 3 <strong>ConnectorTestLimit.hit: more than the stated number of tests a minute per tenant is refused with the standard 429, so Test cannot be used to flood a provider.</strong> 4 Call ConnectorTestService.run. 5 Return pass or fail with the safe reason.</td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, ConnectorTestLimit.hit, ConnectorTestService.run</td>
+</tr>
+<tr>
+<td>ConnectorTestService.run</td>
+<td>1 Read the saved setting for the kind (reader); refuse when none. 2 ConnectorFactory.forTenant(kind) returns the adapter; the secret is read only inside the adapter (ConnectorSecretStore.read). 3 adapter.check() is called through OutsideCallClient.call with the time limit of the platform. 4 mapOutcome turns any outcome into pass or fail and a reason from SafeReasons (never the provider text). 5 Save the last result on the setting; <strong>IntegrationAuditRecorder.record (who, tenant, result, no secret)</strong>.</td>
+<td>TenantConnectorSettingsReader.readOne, ConnectorFactory.forTenant, OutsideCallClient.call, IntegrationAuditRecorder.record</td>
+</tr>
+<tr>
+<td>ConnectorImportThreatNote.write</td>
+<td>Copy the platform template and fill three abuse cases: a file with hostile rows, a secret leaking, Test used to flood a provider; for each name the control and the class (slices 2, 3, 5, 8, 9).</td>
+<td>ThreatNoteTemplate.copyFor</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-the-platform-calls-the-provider-through-the-connector-records-a-failure-and-keeps-the-programme-running-us-int02-006">Slice 6: The platform calls the provider through the connector, records a failure and keeps the programme running (US-INT02-006)</h3>
+<p>Story: Platform calls the provider through the connector, records a failure and keeps the programme running. Size: High. Security criteria of the story: 21, 22, 23 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 22, 23. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP (text message, speech and answer). The one-time code is sent by the send job of LLD-EPIC-CUS-01 through <code>ConnectorTextMessage</code> (it has its own retries and dead letter); <code>ConnectorSendPublisher</code> and <code>ConnectorSendProcessor</code> are for every other message job. The provider names, the sender and the data region are awaited (Q-003, Q-026): the provider adapters are written against the ports and tested with the stub adapters (TBD-Future). Contract TBD-INT02-C03 (no operation of its own; the failure record has no read operation).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-006-BE-01</td>
+<td><code>libs/messaging/src/adapters/text-message-provider.adapter.ts</code></td>
+<td>TextMessageProviderAdapter: send, isConfigured, check</td>
+<td>22</td>
+<td>-</td>
+<td>OutsideCallClient</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-02</td>
+<td><code>libs/messaging/src/adapters/text-message-stub.adapter.ts</code></td>
+<td>TextMessageStubAdapter: send, isConfigured, check</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-03</td>
+<td><code>libs/speech/src/adapters/speech-provider.adapter.ts</code></td>
+<td>SpeechProviderAdapter: check, recognise, synthesise</td>
+<td>22</td>
+<td>-</td>
+<td>OutsideCallClient</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-04</td>
+<td><code>libs/speech/src/adapters/speech-stub.adapter.ts</code></td>
+<td>SpeechStubAdapter: check, recognise, synthesise</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-05</td>
+<td><code>libs/language-model/src/adapters/answer-provider.adapter.ts</code></td>
+<td>AnswerProviderAdapter: check, answer</td>
+<td>22</td>
+<td>-</td>
+<td>OutsideCallClient</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-06</td>
+<td><code>libs/language-model/src/adapters/answer-stub.adapter.ts</code></td>
+<td>AnswerStubAdapter: check, answer</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-07</td>
+<td><code>libs/integrations/src/services/connector-call.service.ts</code></td>
+<td>ConnectorCallService: call</td>
+<td>22, 23</td>
+<td>-</td>
+<td>OutsideCallClient, OutsideCallFailedException, CircuitBreaker, ConcurrencyCap, RetryPolicy, MaskedLogger</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-08</td>
+<td><code>libs/integrations/src/services/connector-text-message.service.ts</code></td>
+<td>ConnectorTextMessage: isConfigured, send</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-09</td>
+<td><code>libs/integrations/src/services/connector-send-publisher.service.ts</code></td>
+<td>ConnectorSendPublisher: enqueue</td>
+<td>-</td>
+<td>-</td>
+<td>OutboxWriter, TransactionHelper</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-10</td>
+<td><code>libs/integrations/src/services/connector-failure-log.service.ts</code></td>
+<td>ConnectorFailureLog: record, countRecent</td>
+<td>06</td>
+<td>-</td>
+<td>MaskedLogger, SecurityEventEmitter</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-11</td>
+<td><code>libs/integrations/src/models/connector-failure.model.ts</code></td>
+<td>ConnectorFailure: (model)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseModel</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-12</td>
+<td><code>libs/integrations/src/repositories/connector-failure/contract.ts</code></td>
+<td>ConnectorFailureRepository: add, countRecent</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-13</td>
+<td><code>migrations/YYYYMMDDHHmm_create_connector_failure.ts</code></td>
+<td>CreateConnectorFailureMigration: up, down</td>
+<td>-</td>
+<td>-</td>
+<td>TenantPolicyBuilder</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-14</td>
+<td><code>apps/background-worker/src/messages/connector-send.message.ts</code></td>
+<td>ConnectorSendMessage: (schema: tenant, kind, operation, payload ref, send key)</td>
+<td>-</td>
+<td>-</td>
+<td>PlainDataReader</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-006-BE-15</td>
+<td><code>apps/background-worker/src/processors/connector-send.processor.ts</code></td>
+<td>ConnectorSendProcessor: handle, onDeadLetter</td>
+<td>-</td>
+<td>-</td>
+<td>SecurityEventEmitter</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ConnectorCallService.call</td>
+<td>1 ConnectorFactory.forTenant(kind) gives the adapter. 2 <strong>OutsideCallClient.call with the platform time limit (10 seconds suggested): the address is checked first (ConnectorAddressRules over AddressAllowList); inside the client CircuitBreaker.allow stops calls to a failing provider for a short time, ConcurrencyCap limits calls at once and RetryPolicy.nextDelay waits longer each time up to 3 tries. A failure becomes OutsideCallFailedException with no provider text.</strong> 3 On failure ConnectorFailureLog.record (safe reason, attempts). 4 Return only a neutral message to the caller; customer data, progress and results are untouched.</td>
+<td>ConnectorFactory.forTenant, ConnectorAddressRules.assertAllowed, OutsideCallClient.call, ConnectorFailureLog.record</td>
+</tr>
+<tr>
+<td>ConnectorTextMessage.send</td>
+<td>1 isConfigured: ConnectorFactory.forTenant(text message) without a setting answers false, so the caller reports 'not set up'. 2 send passes the message and the send key to ConnectorCallService.call; the key is the provider's idempotency key, so a success is never repeated by a retry.</td>
+<td>ConnectorFactory.forTenant, ConnectorCallService.call</td>
+</tr>
+<tr>
+<td>ConnectorSendProcessor.handle</td>
+<td>1 Registered with JobConsumer (LLD-EPIC-PLT-02) for the message type <code>connector.send</code>; the consumer opens the envelope, claims the key (MessageDedupe.claim) and retries with the platform waits. 2 PlainDataReader.parse the body (schema only). 3 ConnectorCallService.call with the send key.</td>
+<td>PlainDataReader.parse, ConnectorCallService.call</td>
+</tr>
+<tr>
+<td>ConnectorSendProcessor.onDeadLetter</td>
+<td>1 After the last try the consumer calls QueuePort.moveToDeadLetter (LLD-EPIC-PLT-02). 2 This method writes the failure record and <strong>SecurityEventEmitter.emit raises the alarm</strong>. 3 The record shows the attempts.</td>
+<td>ConnectorFailureLog.record, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>ConnectorFailureLog.record</td>
+<td>1 SecretMasker.maskOne over the reason. 2 Write the row (tenant, kind, time, safe reason, attempts). 3 No secret and no personal value reach the row or the log line (MaskedLogger).</td>
+<td>SecretMasker.maskOne, ConnectorFailureRepository.add</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of a message job with a failing provider:</p>
+<pre class="mermaid">sequenceDiagram
+  participant CL as Caller (notice or certificate message)
+  participant P as ConnectorSendPublisher
+  participant JC as JobConsumer (PLT-02)
+  participant W as ConnectorSendProcessor
+  participant CC as ConnectorCallService
+  participant F as ConnectorFactory
+  participant O as OutsideCallClient
+  participant L as ConnectorFailureLog
+  CL-&gt;&gt;P: enqueue(kind, payload)
+  P--&gt;&gt;CL: job written with the caller&#x27;s change (outbox)
+  JC-&gt;&gt;W: handle(message)
+  W-&gt;&gt;CC: call(kind, operation, payload)
+  CC-&gt;&gt;F: forTenant(kind)
+  F--&gt;&gt;CC: adapter
+  CC-&gt;&gt;O: call (address checked, breaker, cap, time limit)
+  O--&gt;&gt;CC: failure after its tries
+  CC-&gt;&gt;L: record(safe reason)
+  CC--&gt;&gt;W: neutral failure
+  JC-&gt;&gt;JC: retry with longer waits, up to 3 tries
+  JC-&gt;&gt;W: onDeadLetter (alarm), QueuePort.moveToDeadLetter
+</pre>
+<h3 id="slice-7-tenant-administrator-gets-the-default-file-layout-and-may-use-its-own-us-int02-007">Slice 7: Tenant Administrator gets the default file layout and may use its own (US-INT02-007)</h3>
+<p>Story: Tenant Administrator gets the default file layout and may use its own (Later phase). Size: Medium. Security criteria of the story: 10 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): none. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: later (the import). Contracts TBD-INT02-C05 and C06.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-007-BE-01</td>
+<td><code>apps/admin-api/src/controllers/integrations/customer-import-layout.controller.ts</code></td>
+<td>CustomerImportLayoutController: read, save</td>
+<td>-</td>
+<td>TBD-INT02-C05, TBD-INT02-C06</td>
+<td>RouteGuard, RequirePermission, IdempotencyInterceptor</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-02</td>
+<td><code>apps/admin-api/src/dtos/integrations/save-layout.dto.ts</code></td>
+<td>SaveLayoutDto: schema</td>
+<td>10</td>
+<td>-</td>
+<td>StrictValidationPipe</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-03</td>
+<td><code>libs/integrations/src/services/customer-file-layouts.service.ts</code></td>
+<td>CustomerFileLayouts: defaultLayout, forTenant, save</td>
+<td>-</td>
+<td>-</td>
+<td>TenantContext</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-04</td>
+<td><code>libs/integrations/src/policies/layout-schema.policy.ts</code></td>
+<td>LayoutSchemaPolicy: validate</td>
+<td>10</td>
+<td>-</td>
+<td>ValidationFailedException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-05</td>
+<td><code>libs/integrations/src/models/customer-file-layout.model.ts</code></td>
+<td>CustomerFileLayout: (model)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseModel</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-06</td>
+<td><code>libs/integrations/src/repositories/customer-file-layout/contract.ts</code></td>
+<td>CustomerFileLayoutRepository: findByTenant, upsert</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-07</td>
+<td><code>migrations/YYYYMMDDHHmm_create_customer_file_layout.ts</code></td>
+<td>CreateCustomerFileLayoutMigration: up, down</td>
+<td>-</td>
+<td>-</td>
+<td>TenantPolicyBuilder</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-007-BE-08</td>
+<td><code>resources/customer-import/default-layout.csv</code></td>
+<td>DefaultLayoutTemplate: read</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LayoutSchemaPolicy.validate</td>
+<td>1 Each column has a name, a header text and a required flag. 2 <strong>The five required fields (Customer ID, name, phone number, vehicle model, dealer) are present, the types and lengths are right and no column maps to progress, result, certificate, consent or language.</strong> 3 Collect every broken field into ValidationFailedException; save nothing.</td>
+<td>ValidationFailedException</td>
+</tr>
+<tr>
+<td>CustomerFileLayouts.forTenant</td>
+<td>Return the tenant's own layout (read through the repository with the tenant filter) or the default template when none.</td>
+<td>CustomerFileLayoutRepository.findByTenant, DefaultLayoutTemplate.read</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-tenant-administrator-sends-a-customer-file-and-the-import-starts-as-a-job-us-int02-008">Slice 8: Tenant Administrator sends a customer file and the import starts as a job (US-INT02-008)</h3>
+<p>Story: Tenant Administrator sends a customer file and the import starts as a job (Later phase). Size: High. Security criteria of the story: 01, 02, 08, 13, 15, 16, 17, 18, 20, 24, 26 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 08, 13, 15, 16, 17, 24. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: later. Contract TBD-INT02-C07 (also used by slices 9 and 10). The stored file is kept 30 days (<span class="blue">epic point P-10</span>). Direct upload is assumed; the file operations API-FIL-01 to 03 (owner US-CNT01-005) are the alternative as for the quiz import, not used here.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-008-BE-01</td>
+<td><code>apps/admin-api/src/controllers/integrations/customer-import.controller.ts</code></td>
+<td>CustomerImportController: start</td>
+<td>16, 17</td>
+<td>TBD-INT02-C07</td>
+<td>RouteGuard, RequirePermission, IdempotencyInterceptor, RequestLimitsPolicy, RateLimitGuard</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-02</td>
+<td><code>apps/admin-api/src/dtos/integrations/start-customer-import.dto.ts</code></td>
+<td>StartCustomerImportDto: schema</td>
+<td>-</td>
+<td>-</td>
+<td>StrictValidationPipe</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-03</td>
+<td><code>apps/admin-api/src/guards/import-switch.guard.ts</code></td>
+<td>ImportSwitchGuard: canActivate</td>
+<td>-</td>
+<td>-</td>
+<td>FailClosedRunner</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-04</td>
+<td><code>config/customer-import.ts</code></td>
+<td>CustomerImportLimits: limits</td>
+<td>17</td>
+<td>-</td>
+<td>SecurityConfig, RequestLimitsPolicy</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-05</td>
+<td><code>libs/integrations/src/services/customer-file-check.service.ts</code></td>
+<td>CustomerFileCheck: check, firstRowMatches, parsePlain</td>
+<td>13, 24</td>
+<td>-</td>
+<td>FileChecker, PlainDataReader, FileRefusedException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-06</td>
+<td><code>libs/integrations/src/services/customer-file-store.service.ts</code></td>
+<td>CustomerFileStore: put, get, expire</td>
+<td>08</td>
+<td>-</td>
+<td>FileStore, ChecksumGuard, FileStoragePort, KeyServicePort</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-07</td>
+<td><code>libs/integrations/src/policies/customer-import-state.policy.ts</code></td>
+<td>CustomerImportStatePolicy: assertAllowed</td>
+<td>15</td>
+<td>-</td>
+<td>StatusTransitionPolicy, TransitionTable, IllegalTransitionException</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-08</td>
+<td><code>libs/integrations/src/services/customer-import.service.ts</code></td>
+<td>CustomerImportService: start, markFinished, markFailed</td>
+<td>-</td>
+<td>-</td>
+<td>TransactionHelper, OutboxWriter, IdempotencyRecordRepository</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-09</td>
+<td><code>libs/integrations/src/models/customer-import.model.ts</code></td>
+<td>CustomerImport: (model)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseModel</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-10</td>
+<td><code>libs/integrations/src/repositories/customer-import/contract.ts</code></td>
+<td>CustomerImportRepository: insert, findById, updateState, listForTenant</td>
+<td>02</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-11</td>
+<td><code>migrations/YYYYMMDDHHmm_create_customer_import.ts</code></td>
+<td>CreateCustomerImportMigration: up, down</td>
+<td>-</td>
+<td>-</td>
+<td>TenantPolicyBuilder</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-12</td>
+<td><code>apps/background-worker/src/messages/customer-import.message.ts</code></td>
+<td>CustomerImportMessage: (schema: tenant, import id, file ref, checksum)</td>
+<td>24</td>
+<td>-</td>
+<td>PlainDataReader</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-13</td>
+<td><code>apps/scheduler-job/src/services/customer-file-expiry.service.ts</code></td>
+<td>CustomerFileExpiry: run</td>
+<td>08</td>
+<td>-</td>
+<td>AuditWriter</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-008-BE-14</td>
+<td><code>libs/integrations/src/errors/import-off.exception.ts</code></td>
+<td>ImportOffException: (409 IMPORT_OFF)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseException</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CustomerImportController.start</td>
+<td>1 <strong>Refuse without the permission (RouteGuard).</strong> 2 <strong>The tenant comes from the token; an import id or layout id of another tenant returns the same answer as a missing one (BaseModel.forTenant).</strong> 3 <strong>Idempotency-Key: the same file sent twice starts one import.</strong> 4 <strong>RequestLimitsPolicy.assertWithin (5 MB, 50,000 rows) and the rate limit of the route.</strong> 5 CustomerFileCheck.check, firstRowMatches. 6 CustomerImportService.start. 7 Return the import id and state running at once.</td>
+<td>RouteGuard.canActivate, IdempotencyInterceptor.intercept, RequestLimitsPolicy.assertWithin, CustomerFileCheck.check, CustomerImportService.start</td>
+</tr>
+<tr>
+<td>CustomerFileCheck.check</td>
+<td>1 <strong>FileChecker.check by content (not by name): type, size, safe name, damage, row count.</strong> 2 Refuse the whole file with FileRefusedException; no customer is changed. 3 <strong>parsePlain: PlainDataReader.parse reads rows as plain text with a schema; no code or object type comes from the input.</strong> 4 firstRowMatches compares the first row with the layout and lists the missing columns.</td>
+<td>FileChecker.check, PlainDataReader.parse, CustomerFileLayouts.forTenant</td>
+</tr>
+<tr>
+<td>CustomerFileStore.put</td>
+<td>1 <strong>FileStore.put stores the file encrypted outside the web path and ChecksumGuard.compute keeps the checksum.</strong> 2 Return the file reference. 3 The file is read only after a permission check (the job, with the tenant of the import). 4 expire (CustomerFileExpiry, scheduled) deletes files 30 days after the import.</td>
+<td>FileStore.put, ChecksumGuard.compute</td>
+</tr>
+<tr>
+<td>CustomerImportService.start</td>
+<td>1 <strong>TransactionHelper.run: insert customer_import in state running (CustomerImportStatePolicy allows none to running only), write the queue message with OutboxWriter.add in the same transaction, IntegrationAuditRecorder.record (import start).</strong> 2 JobStatusService.start(<code>customer-import</code>) gives the job id kept as job_ref (LLD-EPIC-PLT-02). 3 Return the id. 4 <strong>A change of state that is not an allowed step (for example finishing twice) is refused with IllegalTransitionException and the state is unchanged.</strong></td>
+<td>TransactionHelper.run, CustomerImportRepository.insert, OutboxWriter.add, CustomerImportStatePolicy.assertAllowed, IntegrationAuditRecorder.record, JobStatusService.start (LLD-EPIC-PLT-02)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-import-job-adds-or-updates-customers-row-by-row-and-never-touches-progress-us-int02-009">Slice 9: Import job adds or updates customers row by row and never touches progress (US-INT02-009)</h3>
+<p>Story: Import job adds or updates customers row by row and never touches progress (Later phase). Size: High. Security criteria of the story: 09, 11, 12, 14, 19, 25, 26 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 09, 11, 12, 14, 19, 25. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: later. A repeated file is allowed (<span class="blue">epic point P-6: known rows count as updated with no change; no duplicate customers</span>). The match rule and the unknown dealer and model rule are epic points P-8 and P-9 (suggested answers used here). TBD-Future: the adapter of <code>CustomerDirectoryPort</code> (registration epic), <code>ReferenceLookupPort</code> (dealers and models).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-009-BE-01</td>
+<td><code>apps/background-worker/src/processors/customer-import.processor.ts</code></td>
+<td>CustomerImportProcessor: handle</td>
+<td>-</td>
+<td>-</td>
+<td>PlainDataReader, MaskedLogger</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-02</td>
+<td><code>libs/integrations/src/services/customer-file-reader.service.ts</code></td>
+<td>CustomerFileReader: read, verifyChecksum</td>
+<td>25</td>
+<td>-</td>
+<td>ChecksumGuard, FileStore</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-03</td>
+<td><code>libs/integrations/src/policies/cell-text.policy.ts</code></td>
+<td>CellTextPolicy: asText, stripLineBreaks</td>
+<td>12, 14</td>
+<td>-</td>
+<td>SafeHeaderValue</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-04</td>
+<td><code>libs/integrations/src/services/customer-row-validator.service.ts</code></td>
+<td>CustomerRowValidator: validate</td>
+<td>11</td>
+<td>-</td>
+<td>SearchTerm</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-05</td>
+<td><code>libs/integrations/src/services/customer-match.service.ts</code></td>
+<td>CustomerMatchService: matchRow</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-06</td>
+<td><code>libs/integrations/src/services/customer-import-applier.service.ts</code></td>
+<td>CustomerImportApplier: apply, undoAll</td>
+<td>19</td>
+<td>-</td>
+<td>TransactionHelper, AuditWriter</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-07</td>
+<td><code>libs/integrations/src/ports/customer-directory.port.ts</code></td>
+<td>CustomerDirectoryPort: findByCustomerId, findByPhone, addContact, updateContact</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-08</td>
+<td><code>libs/integrations/src/ports/customer-directory.fakes.ts</code></td>
+<td>InMemoryCustomerDirectory: findByCustomerId, findByPhone, addContact, updateContact, seed</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-09</td>
+<td><code>libs/integrations/src/ports/reference-lookup.port.ts</code></td>
+<td>ReferenceLookupPort: dealerExists, modelExists</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-10</td>
+<td><code>libs/integrations/src/ports/reference-lookup.fakes.ts</code></td>
+<td>InMemoryReferenceLookup: dealerExists, modelExists, seed</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-11</td>
+<td><code>apps/background-worker/src/services/customer-directory.adapter.ts</code></td>
+<td>CustomerDirectoryAdapter: findByCustomerId, findByPhone, addContact, updateContact</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-12</td>
+<td><code>apps/background-worker/src/services/reference-lookup.adapter.ts</code></td>
+<td>ReferenceLookupAdapter: dealerExists, modelExists</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-13</td>
+<td><code>libs/integrations/src/services/refused-row-masker.service.ts</code></td>
+<td>RefusedRowMasker: mask</td>
+<td>09</td>
+<td>-</td>
+<td>LogMasker, SensitiveFieldList</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-14</td>
+<td><code>libs/integrations/src/models/refused-row.model.ts</code></td>
+<td>RefusedRow: (model)</td>
+<td>-</td>
+<td>-</td>
+<td>BaseModel</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-15</td>
+<td><code>libs/integrations/src/repositories/refused-row/contract.ts</code></td>
+<td>RefusedRowRepository: addMany, pageForImport</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-009-BE-16</td>
+<td><code>migrations/YYYYMMDDHHmm_create_refused_row.ts</code></td>
+<td>CreateRefusedRowMigration: up, down</td>
+<td>-</td>
+<td>-</td>
+<td>TenantPolicyBuilder</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CustomerImportProcessor.handle</td>
+<td>1 Registered with JobConsumer (LLD-EPIC-PLT-02) for the message type <code>customer.import</code>; the consumer claims the key so a message handled twice has one effect. PlainDataReader.parse the message. 2 CustomerFileReader.read (checksum first; a changed file fails the import). 3 For each row: CellTextPolicy.asText, CustomerRowValidator.validate, CustomerMatchService.matchRow; collect counts and refused rows. 4 CustomerImportApplier.apply once, with all good rows. 5 Save counts, state and the audit entry (import end). 6 <strong>On any failure: every write is undone and the import is marked failed (CustomerImportStatePolicy).</strong></td>
+<td>CustomerFileReader.read, CellTextPolicy.asText, CustomerRowValidator.validate, CustomerMatchService.matchRow, CustomerImportApplier.apply, CustomerImportService.markFinished, CustomerImportService.markFailed</td>
+</tr>
+<tr>
+<td>CustomerFileReader.verifyChecksum</td>
+<td>1 ChecksumGuard.compute over the stored bytes. 2 <strong>Compare with the checksum kept at upload; refuse a changed file.</strong></td>
+<td>ChecksumGuard.verify</td>
+</tr>
+<tr>
+<td>CustomerRowValidator.validate</td>
+<td>1 Phone number valid Indian mobile; Customer ID and name present and within length. 2 <strong>Dealer and vehicle model exist and are active for the tenant (ReferenceLookupPort); never created from the file.</strong> 3 <strong>Values are never joined into a query text: lookups use the repository parameters only; hostile strings stay plain text.</strong> 4 Return the row or a refusal with row number, field and reason.</td>
+<td>ReferenceLookupPort.dealerExists, ReferenceLookupPort.modelExists</td>
+</tr>
+<tr>
+<td>CustomerMatchService.matchRow</td>
+<td>1 Match by the tenant's Customer ID. 2 When none, match by phone number and attach the Customer ID (customer registered by phone only). 3 <strong>Refuse a row that would join two different customers.</strong></td>
+<td>CustomerDirectoryPort.findByCustomerId, CustomerDirectoryPort.findByPhone</td>
+</tr>
+<tr>
+<td>CustomerImportApplier.apply</td>
+<td>1 <strong>TransactionHelper.run: add the new customers and update name, phone, vehicle model and dealer of the known ones through CustomerDirectoryPort (it cannot touch progress, results, certificate, consent or language).</strong> 2 <strong>If any write fails the transaction is rolled back; nothing of this import remains.</strong> 3 RefusedRowRepository.addMany (names and phones masked by RefusedRowMasker). 4 Return the counts added, updated, refused.</td>
+<td>TransactionHelper.run, CustomerDirectoryPort.addContact, CustomerDirectoryPort.updateContact, RefusedRowMasker.mask, RefusedRowRepository.addMany</td>
+</tr>
+<tr>
+<td>CellTextPolicy.asText</td>
+<td>Treat every cell as text: keep a leading = + - or @ as a character (no formula is made), keep markup and script as text; the value is stored and shown as text and escaped again in any later export.</td>
+<td>OutputEncoder (front end, when a screen shows it)</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of the import job:</p>
+<pre class="mermaid">sequenceDiagram
+  participant W as CustomerImportProcessor
+  participant R as CustomerFileReader
+  participant V as CustomerRowValidator
+  participant M as CustomerMatchService
+  participant A as CustomerImportApplier
+  participant D as CustomerDirectoryPort
+  participant X as TransactionHelper
+  W-&gt;&gt;R: read (checksum first)
+  R--&gt;&gt;W: rows as plain text
+  loop each row
+    W-&gt;&gt;V: validate (fields, dealer, model)
+    V--&gt;&gt;W: row or refusal
+    W-&gt;&gt;M: matchRow (Customer ID, then phone)
+    M--&gt;&gt;W: add, update or refuse
+  end
+  W-&gt;&gt;A: apply(good rows)
+  A-&gt;&gt;X: run
+  X-&gt;&gt;D: addContact or updateContact (contact fields only)
+  X--&gt;&gt;A: commit, or roll back everything on any failure
+  A--&gt;&gt;W: counts and refused rows
+  W-&gt;&gt;W: save counts, state, audit entry
+</pre>
+<h3 id="slice-10-daily-customer-file-arrives-by-schedule-and-is-handled-like-an-upload-us-int02-010">Slice 10: Daily customer file arrives by schedule and is handled like an upload (US-INT02-010)</h3>
+<p>Story: Daily customer file arrives by schedule and is handled like an upload (Later phase). Size: Low. Security criteria of the story: 28 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 28. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: later, lowest priority. How the file arrives (upload or file transfer) is the epic's point P-4; <span class="blue">suggested: start with the upload and add the drop place when the tenant asks</span>. The class is designed behind a port with a stand-in (TBD-Future); no contract of its own (it uses TBD-INT02-C07).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-010-BE-01</td>
+<td><code>libs/integrations/src/ports/tenant-drop-place.port.ts</code></td>
+<td>TenantDropPlacePort: authenticateSender, listArrived, readFile, markPicked</td>
+<td>28</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-010-BE-02</td>
+<td><code>libs/integrations/src/ports/tenant-drop-place.fakes.ts</code></td>
+<td>InMemoryDropPlace: authenticateSender, listArrived, readFile, markPicked, seed</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-010-BE-03</td>
+<td><code>apps/scheduler-job/src/services/scheduled-file-pickup.service.ts</code></td>
+<td>ScheduledFilePickup: run</td>
+<td>28</td>
+<td>-</td>
+<td>FailClosedRunner, SecurityEventEmitter</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ScheduledFilePickup.run</td>
+<td>1 For each tenant with the switch on: TenantDropPlacePort.listArrived (only the tenant's own place). 2 <strong>authenticateSender: the sender proves who it is with a key or credential of the tenant; a place accepts writes from its own tenant's sender only.</strong> 3 CustomerFileCheck.check, then CustomerImportService.start with the sender 'scheduled' (same checks and job as an upload). 4 markPicked. 5 <strong>Any failure of the check refuses the file (FailClosedRunner).</strong></td>
+<td>TenantDropPlacePort.authenticateSender, TenantDropPlacePort.listArrived, CustomerFileCheck.check, CustomerImportService.start</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-tenant-administrator-reads-the-import-result-and-the-history-us-int02-011">Slice 11: Tenant Administrator reads the import result and the history (US-INT02-011)</h3>
+<p>Story: Tenant Administrator reads the import result and the history (Later phase). Size: Medium. Security criteria of the story: 03, 08, 09 (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): 03. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: later. Contracts TBD-INT02-C08 and C09. History kept 12 months (<span class="blue">epic point P-10</span>).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-011-BE-01</td>
+<td><code>apps/admin-api/src/controllers/integrations/customer-import-report.controller.ts</code></td>
+<td>CustomerImportReportController: readOne, history</td>
+<td>03</td>
+<td>TBD-INT02-C08, TBD-INT02-C09</td>
+<td>RouteGuard, RequirePermission, HolderPolicy, SortFilterWhitelist</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-011-BE-02</td>
+<td><code>apps/admin-api/src/dtos/integrations/import-history-query.dto.ts</code></td>
+<td>ImportHistoryQueryDto: schema</td>
+<td>-</td>
+<td>-</td>
+<td>StrictValidationPipe</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-011-BE-03</td>
+<td><code>apps/admin-api/src/transformer/customer-import.transformer.ts</code></td>
+<td>CustomerImportTransformer: toResult, toHistoryItem</td>
+<td>08</td>
+<td>-</td>
+<td>ResponseMapper</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-011-BE-04</td>
+<td><code>libs/integrations/src/constants/import-history-fields.constant.ts</code></td>
+<td>ImportHistoryFields: names</td>
+<td>-</td>
+<td>-</td>
+<td>SortFilterWhitelist</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-011-BE-05</td>
+<td><code>libs/integrations/src/services/customer-import-report.service.ts</code></td>
+<td>CustomerImportReport: forImport, history</td>
+<td>08, 09</td>
+<td>-</td>
+<td>BaseModel, TenantContext, LogMasker</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CustomerImportReportController.readOne</td>
+<td>1 <strong>Refuse when the caller is not a Tenant Administrator of the tenant (RouteGuard); an import of another tenant is the same answer as a missing one.</strong> 2 <strong>There is no operation to cancel or repeat an import in this epic, so none can be called; any such route would need the same permission and HolderPolicy.assertHolder.</strong> 3 CustomerImportReport.forImport. 4 Shape through the transformer.</td>
+<td>RouteGuard.canActivate, HolderPolicy.assertHolder, CustomerImportReport.forImport</td>
+</tr>
+<tr>
+<td>CustomerImportReport.forImport</td>
+<td>1 Read the import (tenant filter). 2 Read the refused rows page by page (RefusedRowRepository.pageForImport). 3 <strong>Names and phone numbers are masked by the platform rule for roles that may not see them in full; the counts and reasons are shown as stored.</strong></td>
+<td>CustomerImportRepository.findById, RefusedRowRepository.pageForImport, LogMasker.mask</td>
+</tr>
+<tr>
+<td>CustomerImportReport.history</td>
+<td>1 <strong>Sort and filter names are checked against ImportHistoryFields (SortFilterWhitelist.assertSort); page size at most 100.</strong> 2 Return the tenant's imports newest first, one page at a time, with the total.</td>
+<td>SortFilterWhitelist.assertSort, CustomerImportRepository.listForTenant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-file-import-is-off-in-the-mvp-and-no-live-link-to-the-dealer-system-exists-us-int02-012">Slice 12: File import is off in the MVP and no live link to the dealer system exists (US-INT02-012)</h3>
+<p>Story: File import is off in the MVP and no live link to the dealer system exists. Size: Low. Security criteria of the story: none (AC-SEC-INT02-X-nn). Controls placed in this slice (section 7a rows): none. The other criteria of the story are served by the class of the slice named in section 7a.</p>
+<p>Phase: MVP (import off). The story has no security criterion of its own; the guard is placed in slice 8 so that every import route carries it.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Calls (platform classes)</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-INT02-012-BE-01</td>
+<td><code>libs/integrations/src/ports/import-switch-reader.port.ts</code></td>
+<td>ImportSwitchReaderPort: isOn</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-012-BE-02</td>
+<td><code>libs/integrations/src/ports/import-switch-reader.fakes.ts</code></td>
+<td>InMemoryImportSwitch: isOn, set</td>
+<td>-</td>
+<td>-</td>
+<td>-</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-INT02-012-BE-03</td>
+<td><code>libs/integrations/src/services/import-switch.service.ts</code></td>
+<td>ImportSwitch: assertOn</td>
+<td>-</td>
+<td>-</td>
+<td>TenantContext</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ImportSwitch.assertOn</td>
+<td>1 Read the tenant's switch through ImportSwitchReaderPort (the tenant from TenantContext). 2 When off, or when the read fails (FailClosedRunner in the guard), throw ImportOffException (409). 3 No operation for a live link to the dealer system exists; none is designed.</td>
+<td>ImportSwitchReaderPort.isOn, ImportOffException</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<p>No operation of this epic is in <code>docs/openapi</code> yet. The nine operations below are assumed interfaces (TBD-Future) under <code>/api/admin/v1</code>, marked internal, for the Tenant Administrator. A story that owns a contract owns its controller and service, so the controller is written once, here. Every POST, PUT and PATCH carries an Idempotency-Key. The tenant always comes from the signed token.</p>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Operation</th>
+<th>Owner story</th>
+<th>Controller.method (this LLD)</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TBD-INT02-C01 (TBD-Future)</td>
+<td>GET <code>/api/admin/v1/settings/connectors/providers</code></td>
+<td>US-INT02-002</td>
+<td>ConnectorSettingsReadController.listProviders</td>
+<td>ST-INT02-002-BE-07</td>
+</tr>
+<tr>
+<td>TBD-INT02-C02 (TBD-Future)</td>
+<td>GET <code>/api/admin/v1/settings/connectors</code></td>
+<td>US-INT02-002</td>
+<td>ConnectorSettingsReadController.read</td>
+<td>ST-INT02-002-BE-07</td>
+</tr>
+<tr>
+<td>TBD-INT02-C03 (TBD-Future)</td>
+<td>PUT <code>/api/admin/v1/settings/connectors/{kind}</code></td>
+<td>US-INT02-003</td>
+<td>ConnectorSettingsSaveController.save</td>
+<td>ST-INT02-003-BE-01</td>
+</tr>
+<tr>
+<td>TBD-INT02-C04 (TBD-Future)</td>
+<td>POST <code>/api/admin/v1/settings/connectors/{kind}/test</code></td>
+<td>US-INT02-005</td>
+<td>ConnectorTestController.test</td>
+<td>ST-INT02-005-BE-01</td>
+</tr>
+<tr>
+<td>TBD-INT02-C05 (TBD-Future)</td>
+<td>GET <code>/api/admin/v1/customer-imports/layout</code></td>
+<td>US-INT02-007</td>
+<td>CustomerImportLayoutController.read</td>
+<td>ST-INT02-007-BE-01</td>
+</tr>
+<tr>
+<td>TBD-INT02-C06 (TBD-Future)</td>
+<td>PUT <code>/api/admin/v1/customer-imports/layout</code></td>
+<td>US-INT02-007</td>
+<td>CustomerImportLayoutController.save</td>
+<td>ST-INT02-007-BE-01</td>
+</tr>
+<tr>
+<td>TBD-INT02-C07 (TBD-Future)</td>
+<td>POST <code>/api/admin/v1/customer-imports</code></td>
+<td>US-INT02-008</td>
+<td>CustomerImportController.start</td>
+<td>ST-INT02-008-BE-01</td>
+</tr>
+<tr>
+<td>TBD-INT02-C08 (TBD-Future)</td>
+<td>GET <code>/api/admin/v1/customer-imports/{importId}</code></td>
+<td>US-INT02-011</td>
+<td>CustomerImportReportController.readOne</td>
+<td>ST-INT02-011-BE-01</td>
+</tr>
+<tr>
+<td>TBD-INT02-C09 (TBD-Future)</td>
+<td>GET <code>/api/admin/v1/customer-imports</code></td>
+<td>US-INT02-011</td>
+<td>CustomerImportReportController.history</td>
+<td>ST-INT02-011-BE-01</td>
+</tr>
+<tr>
+<td>API-SET-07, API-SET-08 (message settings)</td>
+<td>draft, other epic</td>
+<td>TEN-01 / STF (message settings)</td>
+<td>not used</td>
+<td>Pattern only; not reused, not changed</td>
+</tr>
+<tr>
+<td>API-NET-07 (dealer import)</td>
+<td>draft, other epic</td>
+<td>dealers epic</td>
+<td>not used</td>
+<td>Pattern only for the check, report, load shape</td>
+</tr>
+<tr>
+<td>API-FIL-01 to API-FIL-03 (file operations)</td>
+<td>draft</td>
+<td>US-CNT01-005</td>
+<td>not used</td>
+<td>The alternative to a direct upload; platform FileStore is used underneath</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 28 criteria of the epic are here; A05 and A06 are N/A with their reasons. The controls are mostly <strong>reused</strong> from the platform security LLD: the Class.method and sub-task columns are those of this epic's own class that calls or configures the platform class, and the last column names the platform class and method from the register. <code>New</code> is used for the two controls the platform does not give (12, 28); row 05 reuses the secrets store port written in LLD-EPIC-TNT-02.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only the Tenant Administrator of the tenant may read or change connectors; refusal logged</td>
+<td>US-INT02-002</td>
+<td>ConnectorSettingsReadController.read</td>
+<td>ST-INT02-002-BE-07</td>
+<td>AC-SEC-INT02-X-01</td>
+<td>Reuse RouteGuard.canActivate (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A setting, import, layout or customer of another tenant is never returned or changed</td>
+<td>US-INT02-002</td>
+<td>ConnectorsTenancyProbe.crossTenantRead</td>
+<td>ST-INT02-002-BE-09</td>
+<td>AC-SEC-INT02-X-02</td>
+<td>Reuse TenancyProbe.crossTenantRead (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>An import is read, cancelled or repeated only by a Tenant Administrator of its tenant; refusal logged</td>
+<td>US-INT02-011</td>
+<td>CustomerImportReportController.readOne</td>
+<td>ST-INT02-011-BE-01</td>
+<td>AC-SEC-INT02-X-03</td>
+<td>Reuse HolderPolicy.assertHolder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>New rights of the administrator apply on the next request</td>
+<td>US-INT02-002</td>
+<td>ConnectorSettingsReadController.listProviders</td>
+<td>ST-INT02-002-BE-07</td>
+<td>AC-SEC-INT02-X-04</td>
+<td>Reuse PermissionResolver.resolve (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Secrets stored encrypted with the key service, each tenant under its own path</td>
+<td>US-INT02-004</td>
+<td>ConnectorSecretStore.put</td>
+<td>ST-INT02-004-BE-03</td>
+<td>AC-SEC-INT02-X-05</td>
+<td>Reuse SecretsStorePort.put (LLD-EPIC-TNT-02; request R-1 adds read); key from KeyServicePort.getKey (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Secrets come back masked only; none in a response, log, failure record, test result or audit entry</td>
+<td>US-INT02-002</td>
+<td>SecretMasker.maskOne</td>
+<td>ST-INT02-002-BE-06</td>
+<td>AC-SEC-INT02-X-06</td>
+<td>Reuse ResponseMapper.map (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No real provider key in the repository, images, test data or logs</td>
+<td>US-INT02-004</td>
+<td>ConnectorSecretScan.run</td>
+<td>ST-INT02-004-BE-04</td>
+<td>AC-SEC-INT02-X-07</td>
+<td>Reuse PipelineGates.secretScan (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Customer file stored encrypted, kept 30 days; names and phone numbers masked in the report</td>
+<td>US-INT02-008</td>
+<td>CustomerFileStore.put</td>
+<td>ST-INT02-008-BE-06</td>
+<td>AC-SEC-INT02-X-08</td>
+<td>Reuse FileStore.put (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Settings and layouts with a wrong type, length, format or range are refused naming the field</td>
+<td>US-INT02-003</td>
+<td>SaveConnectorSettingsDto.schema</td>
+<td>ST-INT02-003-BE-02</td>
+<td>AC-SEC-INT02-X-10</td>
+<td>Reuse StrictValidationPipe.transform (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile strings in a setting, cell or search stay plain text; no query is changed</td>
+<td>US-INT02-009</td>
+<td>CustomerRowValidator.validate</td>
+<td>ST-INT02-009-BE-04</td>
+<td>AC-SEC-INT02-X-11</td>
+<td>Reuse SemgrepInputRules.noBuiltQuery (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A cell that starts with = + - @ or holds markup is stored and shown as text; nothing runs</td>
+<td>US-INT02-009</td>
+<td>CellTextPolicy.asText</td>
+<td>ST-INT02-009-BE-03</td>
+<td>AC-SEC-INT02-X-12</td>
+<td>New (epic-specific: file cells are specific to this epic)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>File of wrong type by content, too large, unsafe name or damaged is refused; accepted file stored outside the web path</td>
+<td>US-INT02-008</td>
+<td>CustomerFileCheck.check</td>
+<td>ST-INT02-008-BE-05</td>
+<td>AC-SEC-INT02-X-13</td>
+<td>Reuse FileChecker.check (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Line breaks removed or encoded before a value reaches a log line or header</td>
+<td>US-INT02-009</td>
+<td>CellTextPolicy.stripLineBreaks</td>
+<td>ST-INT02-009-BE-03</td>
+<td>AC-SEC-INT02-X-14</td>
+<td>Reuse SafeHeaderValue.clean (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An import changes state only by an allowed step</td>
+<td>US-INT02-008</td>
+<td>CustomerImportStatePolicy.assertAllowed</td>
+<td>ST-INT02-008-BE-07</td>
+<td>AC-SEC-INT02-X-15</td>
+<td>Reuse StatusTransitionPolicy.assertAllowed (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A file, Test or save sent twice with the same key has no second effect</td>
+<td>US-INT02-008</td>
+<td>CustomerImportController.start</td>
+<td>ST-INT02-008-BE-01</td>
+<td>AC-SEC-INT02-X-16</td>
+<td>Reuse IdempotencyInterceptor.intercept (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Size, row, page and rate limits refuse with the standard error</td>
+<td>US-INT02-008</td>
+<td>CustomerImportController.start</td>
+<td>ST-INT02-008-BE-01</td>
+<td>AC-SEC-INT02-X-17</td>
+<td>Reuse RequestLimitsPolicy.assertWithin (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A short threat note exists with the abuse cases and their controls</td>
+<td>US-INT02-005</td>
+<td>ConnectorImportThreatNote.write</td>
+<td>ST-INT02-005-IN-01</td>
+<td>AC-SEC-INT02-X-18</td>
+<td>Reuse ThreatNoteTemplate.copyFor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>All writes of an import (and the settings save with its secret write) are one action; a failure undoes all</td>
+<td>US-INT02-009</td>
+<td>CustomerImportApplier.apply</td>
+<td>ST-INT02-009-BE-06</td>
+<td>AC-SEC-INT02-X-19</td>
+<td>Reuse TransactionHelper.run (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failed check inside a connector or import guard means refuse</td>
+<td>US-INT02-001</td>
+<td>ConnectorFactory.forTenant</td>
+<td>ST-INT02-001-BE-06</td>
+<td>AC-SEC-INT02-X-20</td>
+<td>Reuse FailClosedRunner.run (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A sender of the daily file proves who it is and writes only to its own tenant's place</td>
+<td>US-INT02-010</td>
+<td>TenantDropPlacePort.authenticateSender</td>
+<td>ST-INT02-010-BE-01</td>
+<td>AC-SEC-INT02-X-28</td>
+<td>New (TBD-Future: file transfer not decided, epic point P-4); stand-in InMemoryDropPlace</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Only plain data formats with a schema are read; no code or object type from input</td>
+<td>US-INT02-008</td>
+<td>CustomerFileCheck.parsePlain</td>
+<td>ST-INT02-008-BE-05</td>
+<td>AC-SEC-INT02-X-24</td>
+<td>Reuse PlainDataReader.parse (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Checksum of the stored file checked before import; a changed file is refused</td>
+<td>US-INT02-009</td>
+<td>CustomerFileReader.verifyChecksum</td>
+<td>ST-INT02-009-BE-02</td>
+<td>AC-SEC-INT02-X-25</td>
+<td>Reuse ChecksumGuard.verify (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>No full phone number, name or secret in the logs of an import or connector call</td>
+<td>US-INT02-009</td>
+<td>RefusedRowMasker.mask</td>
+<td>ST-INT02-009-BE-13</td>
+<td>AC-SEC-INT02-X-09</td>
+<td>Reuse LogMasker.mask (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Audit entry for a connector or secret change, Test, import start or end, refused call; no secret, no customer data</td>
+<td>US-INT02-003</td>
+<td>IntegrationAuditRecorder.record</td>
+<td>ST-INT02-003-BE-06</td>
+<td>AC-SEC-INT02-X-26</td>
+<td>Reuse AuditWriter.record (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A change or removal of a past audit entry is detected</td>
+<td>US-INT02-003</td>
+<td>IntegrationAuditRecorder.record</td>
+<td>ST-INT02-003-BE-06</td>
+<td>AC-SEC-INT02-X-27</td>
+<td>Reuse AuditChainVerifier.verify (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Only addresses on the provider list or the configured allow list are called</td>
+<td>US-INT02-003</td>
+<td>ConnectorAddressRules.assertAllowed</td>
+<td>ST-INT02-003-BE-04</td>
+<td>AC-SEC-INT02-X-21</td>
+<td>Reuse AddressAllowList.assertAllowed (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Slow or failing provider: time limit, failure handled, no provider detail returned</td>
+<td>US-INT02-006</td>
+<td>ConnectorCallService.call</td>
+<td>ST-INT02-006-BE-07</td>
+<td>AC-SEC-INT02-X-22</td>
+<td>Reuse OutsideCallClient.call (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Retries wait longer and stop; breaker stops calls for a time; calls at once capped</td>
+<td>US-INT02-006</td>
+<td>ConnectorCallService.call</td>
+<td>ST-INT02-006-BE-07</td>
+<td>AC-SEC-INT02-X-23</td>
+<td>Reuse CircuitBreaker.allow (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Settings and defaults</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: the epic has no security criterion on headers, error detail or debug of its own; the header set, the standard error body and the production start-up check come from the platform for every route (LLD-EPIC-PLT-01 slices 3, 11, 14), and this epic reads its limits from <code>config/</code>.</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: this epic has no criterion of its own for libraries; the dependency audit, the locked versions and the component list are the platform gates of LLD-EPIC-PLT-01 (slice 15). A new provider kit is added only after that review.</td>
+</tr>
+</tbody>
+</table>
+<p>The platform classes named in the last column are not redesigned here; section 3.4 lists them with their folders. The two <code>New</code> rows are in the register of section 3.5 or the requests of section 3.7.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Customer record (find by Customer ID, update contact fields)</td>
+<td>Exists in LLD-EPIC-CUS-01 (CustomerRepository); two methods missing (request R-5)</td>
+<td>Slice 9</td>
+<td>Port <code>CustomerDirectoryPort</code>, adapter <code>CustomerDirectoryAdapter</code></td>
+<td>InMemoryCustomerDirectory</td>
+</tr>
+<tr>
+<td>Dealers and vehicle models of the tenant</td>
+<td>Exist in LLD-EPIC-TEN-02 (DealerRepository.findByCode) and LLD-EPIC-CUS-03 (VehicleModelCatalogue.resolve)</td>
+<td>Slice 9</td>
+<td>Port <code>ReferenceLookupPort</code>, adapter <code>ReferenceLookupAdapter</code></td>
+<td>InMemoryReferenceLookup</td>
+</tr>
+<tr>
+<td>Tenant setting for the import switch</td>
+<td>TBD-Future (EPIC-TNT-01; request R-6)</td>
+<td>Slices 8, 12</td>
+<td>Port <code>ImportSwitchReaderPort</code></td>
+<td>InMemoryImportSwitch (off)</td>
+</tr>
+<tr>
+<td>Queue service, consumer, dead letter, job status</td>
+<td>Exist in LLD-EPIC-PLT-02 (QueuePort, JobConsumer, MessageDedupe, JobStatusService)</td>
+<td>Slices 6, 8, 9</td>
+<td>Handlers registered by message type; producers write through OutboxWriter</td>
+<td>Platform in-memory queue adapter</td>
+</tr>
+<tr>
+<td>Role to permission mapping for the Tenant Administrator</td>
+<td>Exists in LLD-EPIC-STF-01 (RoleCatalogue, StaffRolePermissionReader); permission names to seed (request R-4)</td>
+<td>All controllers</td>
+<td>RolePermissionReaderPort (platform)</td>
+<td>InMemoryRolePermissionReader</td>
+</tr>
+<tr>
+<td>Secrets store port</td>
+<td>Exists in LLD-EPIC-TNT-02; <code>read</code> missing (request R-1)</td>
+<td>Slice 4</td>
+<td>SecretsStorePort, KeyServiceSecretsStoreAdapter</td>
+<td>InMemorySecretsStore</td>
+</tr>
+<tr>
+<td>Text message port</td>
+<td>Exists in LLD-EPIC-CUS-01 (TextMessagePort)</td>
+<td>Slice 6</td>
+<td>ConnectorTextMessage bound to the port</td>
+<td>InMemoryTextMessage</td>
+</tr>
+<tr>
+<td>Text message provider, sender and template registration</td>
+<td>External, awaited (Q-003, D-09)</td>
+<td>Slice 6</td>
+<td>TextMessageProviderAdapter</td>
+<td>TextMessageStubAdapter</td>
+</tr>
+<tr>
+<td>Speech and answer ports; provider pair and data region</td>
+<td>SpeechPort written in LLD-EPIC-CUS-05 (ST-CUS05-003-BE-01); answer-engine port TBD-Future (no LanguageModelPort in CUS-05); provider awaited (Q-026)</td>
+<td>Slice 6</td>
+<td>SpeechProviderAdapter, AnswerProviderAdapter</td>
+<td>Stub adapters</td>
+</tr>
+<tr>
+<td>Secrets service of the cloud</td>
+<td>External, not chosen <span class="blue">(suggested at dependency review)</span></td>
+<td>Slice 4</td>
+<td>KeyServiceSecretsStoreAdapter</td>
+<td>InMemorySecretsStore; key-encrypted file in development</td>
+</tr>
+<tr>
+<td>File transfer drop place for the daily file</td>
+<td>Open (epic point P-4)</td>
+<td>Slice 10</td>
+<td>TenantDropPlacePort</td>
+<td>InMemoryDropPlace</td>
+</tr>
+<tr>
+<td>WhatsApp channel and loyalty connector</td>
+<td>TBD-Future, later phase (own channel and loyalty system are the first)</td>
+<td>Slice 1</td>
+<td>ConnectorKind lists them; choosing them is refused</td>
+<td>None needed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>The code sign-in epic (EPIC-CUS-01) sends through <code>ConnectorTextMessage</code> (its <code>TextMessagePort</code>, slice 6); the assistant epics (EPIC-CUS-04, EPIC-CUS-05) call <code>ConnectorFactory.forTenant</code> (slice 1); any message job calls <code>ConnectorSendPublisher.enqueue</code> (slice 6). The keys and webhooks epic (EPIC-INT-01) cites <code>IntegrationAuditRecorder</code> (slice 3) and the adapter of the secrets store (slice 4). The tenant settings epic (EPIC-TNT-01) supplies the import switch. The registration epic supplies the adapter of <code>CustomerDirectoryPort</code>. Order: this epic before the keys and webhooks epic; slices 1 to 6 before the code sign-in is tested against a real provider.</p>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Provider names, sender and data region are not decided (Q-003, Q-026)</td>
+<td>The adapters cannot be tested with real services</td>
+<td>Adapters are written against the port and tested with the stub adapters; the real adapter is a new file when the provider is known</td>
+</tr>
+<tr>
+<td>A secret leaks through a log or an error message</td>
+<td>A tenant's provider account is misused</td>
+<td>SecretMasker in every path; ConnectorSecretScan; the masked-answer tests of slice 2</td>
+</tr>
+<tr>
+<td>A bad file overwrites customer data</td>
+<td>Wrong names or phones</td>
+<td>Row checks, the port that cannot touch progress, one transaction with rollback, the checksum</td>
+</tr>
+<tr>
+<td>The customer record owner (registration epic) names its methods differently</td>
+<td>Adapter work moves</td>
+<td><code>CustomerDirectoryPort</code> is ours and small (four methods); the owner writes the adapter</td>
+</tr>
+<tr>
+<td>Retries without a stored key send a message twice</td>
+<td>A customer gets two codes</td>
+<td>The send key is the provider's idempotency key; success is marked done in the outbox entry</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Library, enums, registry, factory, exceptions, config</td>
+<td>1</td>
+<td>platform guards and outbox (PLT-01 slices 1, 5, 6)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Secrets store port, stand-in, path, connector secret store, masker, audit recorder</td>
+<td>4, 2 (masker), 3 (audit)</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Settings: migration, repository, reader, writer, controllers, DTOs</td>
+<td>2, 3</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Provider adapters and stubs, call service, failure log, send publisher and processor</td>
+<td>6</td>
+<td>steps 1 to 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Test of a connection and the threat note</td>
+<td>5</td>
+<td>steps 3 and 4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Layouts, then upload, state policy, file store, import service</td>
+<td>7, 8, 12</td>
+<td>step 3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Import job, match, applier, ports, refused rows</td>
+<td>9</td>
+<td>step 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Result and history</td>
+<td>11</td>
+<td>step 7</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Daily file by schedule</td>
+<td>10</td>
+<td>step 6; the tenant's choice (later)</td>
+</tr>
+</tbody>
+</table>
+<p>The tenancy probe entries (slice 2) and the secret scan (slice 4) are written at step 3 and run in every later build. Slices 7 to 11 are later phase and wait; slices 1 to 6 and 12 are the MVP.</p>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 12 stories, 95 acceptance criteria, 45 of them security criteria (AC-SEC rows). The security tests (S) come one per criterion from the table of section 7a (28 controls plus 2 N/A). The story test plans are not in the stories file, so the counts below are planned from the slices.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>80 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>9 (one per operation: success, refusal, validation) plus the files named <code>tests/api/...</code> in the slices</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test of the API rules</td>
+<td>9 (shape of each answer and of the standard error body)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code></td>
+<td>28 (one per control row)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Static and configuration (S)</td>
+<td>secret scan, rule files, threat note</td>
+<td>3 (secret scan with the connector patterns, threat note, the structure check for the new library)</td>
+<td>pipeline reports</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>backend/tests/e2e</code></td>
+<td>0 here; the code sign-in journey of EPIC-CUS-01 exercises the connector through its own test</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>none</td>
+<td>0 (no screen)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>none counted here; the sign-in journey (one-time code through the connector) and the customer registration journey take part</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the 28 criteria; N: one per refusal row of the steps tables (file refused, provider not allowed, import off, repeated key); F: the 50,000-row file within 15 minutes</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed. Points are numbered L-n (this LLD); the epic's own open points keep their P-n numbers in the epic file.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-1</td>
+<td>The stories name five libraries (<code>connectors</code>, <code>customer-import</code>, <code>files</code>, <code>platform</code>, <code>api-contract</code>); the structure document has none of them and plans <code>integrations</code> for module M010</td>
+<td>One library <code>integrations</code> in the domain layer; add it to <code>structure.config.json</code> (sub-task ST-INT02-001-IN-01)</td>
+</tr>
+<tr>
+<td>L-2</td>
+<td>The secrets store port is written in LLD-EPIC-TNT-02 with put, has and remove only</td>
+<td>Add <code>read</code> (request R-1); the adapter on the key service is slice 4 here</td>
+</tr>
+<tr>
+<td>L-3</td>
+<td>The speech, answer and text-message ports belong to the epics that use them, not to this epic</td>
+<td>Cited from LLD-EPIC-CUS-01 (written, TextMessagePort ST-CUS01-011-BE-02) and LLD-EPIC-CUS-05 (written, SpeechPort ST-CUS05-003-BE-01, ConversationPort ST-CUS05-005-BE-01); the adapters here follow their method lists</td>
+</tr>
+<tr>
+<td>L-4</td>
+<td>The one-time code is sent by the send job of LLD-EPIC-CUS-01; the generic connector job here must not duplicate it</td>
+<td><code>ConnectorTextMessage</code> serves that job; <code>ConnectorSendProcessor</code> serves other message jobs only</td>
+</tr>
+<tr>
+<td>L-5</td>
+<td>Limits and numbers (10 seconds, 3 tries, 5 MB, 50,000 rows, 30 days, 12 months)</td>
+<td>Read from <code>config/connectors.ts</code> and <code>config/customer-import.ts</code>; values are the suggested ones of the epic</td>
+</tr>
+<tr>
+<td>L-6</td>
+<td>Two kinds of work in one epic (connectors MVP, import later phase)</td>
+<td>Slices 1 to 6 and 12 are built first; slices 7 to 11 wait; the build order of section 9 keeps them apart</td>
+</tr>
+<tr>
+<td>L-7</td>
+<td>Who may set up connectors: the Tenant Administrator only, or also the Platform Administrator (epic point P-3)</td>
+<td>Tenant Administrator in this LLD; adding the Platform Administrator is a permission change, not a code change</td>
+</tr>
+<tr>
+<td>L-8</td>
+<td>Admin screens for these operations</td>
+<td>Phase 2: front-end slices are added in a later version of this LLD; none exist now</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1)</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

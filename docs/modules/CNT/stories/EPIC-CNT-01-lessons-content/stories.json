@@ -1,0 +1,2286 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-CNT-01-lessons-content-v0.1",
+  "title": "User Stories · EPIC-CNT-01 Stages and lessons content",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Content Owner · Administration, API phase 1 and screens phase 2 · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-CNT-01",
+  "module": "CNT Content (administration)",
+  "revision": "v0.1 - 28 Dec 2026 - first draft",
+  "phases": "Backend stories carry phase 1 (the APIs are built and tested first); Frontend stories carry phase 2 (the screens follow after the customer journey is tested)."
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 2,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "52 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. The epic holds 9 stories for 2 screens; the shared file operations (API-FIL-01 to API-FIL-03) serve three other epics, so the allowance will probably need to be raised once the workbook exists."
+ },
+ "contract_note": "Paths follow docs/openapi/admin.v1.json (base path /api/admin/v1, group Content and Files). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the role always come from the signed staff session, never from a field the user types. The admin contract is a draft: request and response shapes are suggestions ({blue}) until the owner confirms them. Operations API-CNT-12 to API-CNT-17 and API-CNT-30 to API-CNT-33 are owned by the stories of EPIC-CNT-02, API-CNT-18 to API-CNT-24 by EPIC-CNT-03 and API-CNT-25 to API-CNT-29 by EPIC-CNT-04; this epic only cross-checks their library rules (US-CNT01-007). API-FIL-01 to API-FIL-03 are owned here (US-CNT01-005) and used by the other three epics.",
+ "screens": {
+  "CNT-27": {
+   "name": "Stages and lessons list",
+   "image": "images/cnt-27-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-27-stages-and-lessons-list.html#main"
+  },
+  "CNT-27-empty": {
+   "name": "Stages and lessons list, no lessons in a stage",
+   "image": "images/cnt-27-no-lessons-in-a-stage.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-27-stages-and-lessons-list.html#no-lessons-in-a-stage"
+  },
+  "CNT-27-nomatch": {
+   "name": "Stages and lessons list, filter with no match",
+   "image": "images/cnt-27-filter-with-no-match.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-27-stages-and-lessons-list.html#filter-with-no-match"
+  },
+  "CNT-28": {
+   "name": "Lesson editor (text, image, English and Hindi)",
+   "image": "images/cnt-28-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-28-lesson-editor-text-image-english-and-hin.html#main"
+  },
+  "CNT-28-new": {
+   "name": "Lesson editor, new lesson (empty form)",
+   "image": "images/cnt-28-new-lesson-empty-form.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-28-lesson-editor-text-image-english-and-hin.html#new-lesson-empty-form"
+  },
+  "CNT-28-hindi": {
+   "name": "Lesson editor, Hindi missing on a Published lesson",
+   "image": "images/cnt-28-hindi-missing-on-a-published-lesson.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-28-lesson-editor-text-image-english-and-hin.html#hindi-missing-on-a-published-lesson"
+  },
+  "CNT-28-leave": {
+   "name": "Lesson editor, unsaved changes warning",
+   "image": "images/cnt-28-unsaved-changes-warning.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/03-Content-Owner/HF-CNT-28-lesson-editor-text-image-english-and-hin.html#unsaved-changes-warning"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-CNT-01",
+   "method": "GET",
+   "path": "/api/admin/v1/content/stages",
+   "purpose": "Stages with their lessons (listStages)",
+   "owner": "US-CNT01-001",
+   "request": [],
+   "response": "200 `{data:{stages:[{stageId, name, position, lessons:[{lessonId, title, languages:[en, hi], status, position}]}]}}`; stages in order, lessons in the order customers see them",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}One call returns the whole tree for the list screen. Searching and filtering by status use API-CNT-05."
+  },
+  {
+   "id": "API-CNT-02",
+   "method": "POST",
+   "path": "/api/admin/v1/content/stages",
+   "purpose": "Add a stage (createStage)",
+   "owner": "US-CNT01-001",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "name",
+     "string 2 to 40",
+     "yes",
+     "{blue}Plain text; the tenant's own stage name, for example Awareness; no fixed number of stages"
+    ]
+   ],
+   "response": "201 `{data:{stageId, name, position}}`; added at the end of the tenant's list",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-CNT-03",
+   "method": "PATCH",
+   "path": "/api/admin/v1/content/stages/{stageId}",
+   "purpose": "Rename or move a stage (updateStage)",
+   "owner": "US-CNT01-001",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "stageId (path)",
+     "string",
+     "yes",
+     "A stage of the tenant"
+    ],
+    [
+     "name",
+     "string 2 to 40",
+     "no",
+     "New name"
+    ],
+    [
+     "move",
+     "up | down",
+     "no",
+     "{blue}One step in the tenant's list; name and move are not sent together"
+    ]
+   ],
+   "response": "200 `{data:{stageId, name, position}}`; the stage keeps its lessons",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-CNT-04",
+   "method": "DELETE",
+   "path": "/api/admin/v1/content/stages/{stageId}",
+   "purpose": "Delete an empty stage (deleteStage)",
+   "owner": "US-CNT01-001",
+   "request": [
+    [
+     "stageId (path)",
+     "string",
+     "yes",
+     "A stage of the tenant"
+    ]
+   ],
+   "response": "204 no content",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "409 CONFLICT while the stage still has lessons (the standard error; the stage and its lessons stay)."
+  },
+  {
+   "id": "API-CNT-05",
+   "method": "GET",
+   "path": "/api/admin/v1/content/lessons",
+   "purpose": "Lessons (listLessons)",
+   "owner": "US-CNT01-002",
+   "request": [
+    [
+     "limit (query)",
+     "integer 1 to 100",
+     "no",
+     "Page size; {blue}default 20 (50 on the question list), maximum 100"
+    ],
+    [
+     "cursor (query)",
+     "string",
+     "no",
+     "From the previous page"
+    ],
+    [
+     "search (query)",
+     "string up to 100",
+     "no",
+     "Plain text; quotes and script are treated as text"
+    ],
+    [
+     "stage (query)",
+     "string",
+     "no",
+     "Only lessons of this stage"
+    ],
+    [
+     "status (query)",
+     "draft | inReview | published",
+     "no",
+     "Only lessons with this status"
+    ],
+    [
+     "sort (query)",
+     "position | title | updatedAt",
+     "no",
+     "{blue}Only names on the allow-list; any other name is refused"
+    ]
+   ],
+   "response": "200 `{data:[{lessonId, stageId, title, languages, status, position, updatedAt}], meta:{nextCursor, total}}`",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The CNT-27 HF page has a search box and a status filter that are not in the epic's element table (open point P-8)."
+  },
+  {
+   "id": "API-CNT-06",
+   "method": "POST",
+   "path": "/api/admin/v1/content/lessons",
+   "purpose": "Add a lesson (createLesson)",
+   "owner": "US-CNT01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "stageId",
+     "string",
+     "yes",
+     "A stage of the tenant's list"
+    ],
+    [
+     "title",
+     "{en: string 1 to 60, hi: string 0 to 60}",
+     "yes",
+     "{blue}English required; the HF page has a Hindi title field, the epic one title (see notes)"
+    ],
+    [
+     "text",
+     "{en: string 20 to 5000, hi: string 0 to 5000}",
+     "yes",
+     "{blue}English required; limits from the HF page (20) and open point P-9 (5,000)"
+    ],
+    [
+     "pictureFileId",
+     "string",
+     "no",
+     "A finished upload (API-FIL-02)"
+    ]
+   ],
+   "response": "201 `{data:{lesson}}` with status draft and version 1",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}A new lesson always starts as a Draft."
+  },
+  {
+   "id": "API-CNT-07",
+   "method": "GET",
+   "path": "/api/admin/v1/content/lessons/{lessonId}",
+   "purpose": "Open a lesson to edit (getLessonForEdit)",
+   "owner": "US-CNT01-002",
+   "request": [
+    [
+     "lessonId (path)",
+     "string",
+     "yes",
+     "A lesson of the tenant"
+    ]
+   ],
+   "response": "200 `{data:{lesson, versions:[{version, savedAt, savedBy, status}]}}`; both languages, picture, status and versions",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-CNT-08",
+   "method": "PATCH",
+   "path": "/api/admin/v1/content/lessons/{lessonId}",
+   "purpose": "Save a lesson (updateLesson)",
+   "owner": "US-CNT01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "lessonId (path)",
+     "string",
+     "yes",
+     "A lesson of the tenant"
+    ],
+    [
+     "baseVersion",
+     "integer",
+     "yes",
+     "{blue}The version the editor opened; an older one is refused with 409"
+    ],
+    [
+     "title / text / stageId / pictureFileId",
+     "as API-CNT-06",
+     "no",
+     "Only the fields that change"
+    ],
+    [
+     "status",
+     "draft | inReview | published",
+     "no",
+     "{blue}draft and inReview move the lesson along; published only through API-CNT-10"
+    ],
+    [
+     "position",
+     "integer",
+     "no",
+     "{blue}Suggested way to move a lesson inside its stage (open point P-6, TBD-CNT01-01)"
+    ]
+   ],
+   "response": "200 `{data:{lesson}}` with the new version number",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-CNT-09",
+   "method": "DELETE",
+   "path": "/api/admin/v1/content/lessons/{lessonId}",
+   "purpose": "Delete a lesson (deleteLesson)",
+   "owner": "US-CNT01-004",
+   "request": [
+    [
+     "lessonId (path)",
+     "string",
+     "yes",
+     "A lesson of the tenant"
+    ]
+   ],
+   "response": "204 no content; the lesson leaves the list and the customer app; its versions are kept",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Open point P-7: delete retires the lesson and keeps every version; a Published lesson is unpublished first."
+  },
+  {
+   "id": "API-CNT-10",
+   "method": "POST",
+   "path": "/api/admin/v1/content/lessons/{lessonId}/publish",
+   "purpose": "Review and publish a lesson (publishLesson)",
+   "owner": "US-CNT01-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "lessonId (path)",
+     "string",
+     "yes",
+     "A lesson of the tenant"
+    ],
+    [
+     "baseVersion",
+     "integer",
+     "yes",
+     "{blue}The version being published"
+    ]
+   ],
+   "response": "200 `{data:{lesson}}` with status published",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}One person reviews and publishes (C-D2, open point P-2). 422 names the Hindi text field when it is empty."
+  },
+  {
+   "id": "API-CNT-11",
+   "method": "POST",
+   "path": "/api/admin/v1/content/lessons/{lessonId}/unpublish",
+   "purpose": "Unpublish a lesson (unpublishLesson)",
+   "owner": "US-CNT01-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "lessonId (path)",
+     "string",
+     "yes",
+     "A lesson of the tenant"
+    ]
+   ],
+   "response": "200 `{data:{lesson}}` with status draft; customers no longer see it",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-FIL-01",
+   "method": "POST",
+   "path": "/api/admin/v1/files/uploads",
+   "purpose": "Start an upload (createUpload)",
+   "owner": "US-CNT01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "purpose",
+     "lessonPicture | questionPicture | answerVideo | document | importFile | assistantPicture | vehiclePicture",
+     "yes",
+     "{blue}Decides the allowed types and size"
+    ],
+    [
+     "fileName",
+     "string up to 120",
+     "yes",
+     "Plain characters only; never used as a path"
+    ],
+    [
+     "contentType",
+     "string",
+     "yes",
+     "Checked again by content on API-FIL-02"
+    ],
+    [
+     "sizeBytes",
+     "integer",
+     "yes",
+     "{blue}Lesson picture: JPEG or PNG up to 5 MB (open point P-11; the HF page says 2 MB)"
+    ]
+   ],
+   "response": "201 `{data:{uploadId, uploadUrl, expiresAt}}`; a signed, short-lived address that fits this one file",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ],
+    [
+     "413 PAYLOAD_TOO_LARGE",
+     "{blue}The size is over the limit of the purpose"
+    ]
+   ]
+  },
+  {
+   "id": "API-FIL-02",
+   "method": "POST",
+   "path": "/api/admin/v1/files/uploads/{uploadId}/complete",
+   "purpose": "Finish an upload (completeUpload)",
+   "owner": "US-CNT01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "uploadId (path)",
+     "string",
+     "yes",
+     "From API-FIL-01"
+    ],
+    [
+     "checksum",
+     "string",
+     "no",
+     "{blue}Sent by the client to compare"
+    ]
+   ],
+   "response": "200 `{data:{fileId, contentType, sizeBytes, checksum}}`; the file is read by its content, its checksum is stored and the file is kept apart until this call succeeds",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The step is not allowed from the current state, or the record was changed by someone else"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-FIL-03",
+   "method": "GET",
+   "path": "/api/admin/v1/files/{fileId}/address",
+   "purpose": "Signed address of a file (getFileAddress)",
+   "owner": "US-CNT01-005",
+   "request": [
+    [
+     "fileId (path)",
+     "string",
+     "yes",
+     "A file of the tenant"
+    ]
+   ],
+   "response": "200 `{data:{url, expiresAt}}`; a time-limited address on the content delivery network",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not use this operation (security-log entry written)"
+    ],
+    [
+     "404 NOT_FOUND",
+     "The record does not exist or belongs to another tenant (the same answer for both)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "The permission check comes first; an error in the check returns no address."
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-CNT01-001",
+   "name": "Platform keeps the stages of a tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.1",
+    "FR-045.2",
+    "FR-045.13"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s1",
+   "screens": [
+    "CNT-27"
+   ],
+   "goal": "As a Content Owner, I want to list, add, rename, order and remove stages, so that the programme my customers see has the stages my tenant wants and no others.",
+   "actor": "Content Owner",
+   "trigger": "The stages and lessons list asks for the stage tree, or the Content Owner adds, renames, moves or removes a stage.",
+   "flow": [
+    "API-CNT-01 returns every stage of the tenant in order, each with its lessons in the order customers see them and each lesson with its status Draft, In review or Published.",
+    "API-CNT-02 checks the name and adds the stage at the end of the tenant's list; no fixed number of stages applies.",
+    "API-CNT-03 renames a stage or moves it one step up or down; the stage keeps its lessons and the customer app shows the new order.",
+    "API-CNT-04 removes a stage only when it has no lessons; with lessons it is refused with the standard error and nothing changes.",
+    "Each change is written to the audit log and the repeat of a change with the same idempotency key has no second effect."
+   ],
+   "alt": [
+    "A stage id of another tenant gets the same answer as an id that does not exist.",
+    "A caller whose role is not Content Owner or Tenant Administrator is refused and a security-log entry is written, even if the button is hidden.",
+    "A stage name with quote marks or script is stored and returned as plain text.",
+    "{blue}A name already used in the tenant's list is refused with a conflict (suggested).",
+    "A request over the rate limit is limited with the standard error."
+   ],
+   "states": "Stage: added → renamed | moved | removed (only while it has no lessons).",
+   "entities": [
+    "stage — read and write — tenant id, name, position",
+    "lesson — read — stage id, status, position (to build the tree)",
+    "audit_log — write — one entry per change"
+   ],
+   "rules": [
+    "A lesson belongs to exactly one stage of the tenant's own list.",
+    "Stages are edited only here; tenant settings only read them (open point P-10).",
+    "Awareness, Education and Assessment are the starting list for the tenant's programme; the tenant may use other names and any number of stages.",
+    "{blue}Stage name 2 to 40 characters (suggested; the FRD gives no limit)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Rate limiter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the page size and request limit of this story",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared idempotency store for add, rename, move and remove"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-001-01",
+     "AC-CNT01-27-01",
+     "Given a Content Owner of the tenant, when the stage list is requested (API-CNT-01), then the answer holds every stage of the tenant in order, each with its lessons in the order customers see them, and each lesson with its status Draft, In review or Published."
+    ],
+    [
+     "AC-US-CNT01-001-02",
+     "AC-CNT01-27-03",
+     "Given a Content Owner adds a stage with a name (API-CNT-02), when the name is valid, then the stage is added at the end of the tenant's list and the list shows it; no fixed number of stages applies."
+    ],
+    [
+     "AC-US-CNT01-001-03",
+     "AC-CNT01-27-04",
+     "Given a stage, when the Content Owner renames it or moves it up or down (API-CNT-03), then the new name or order is stored and the customer app shows the new order; the stage keeps its lessons."
+    ],
+    [
+     "AC-US-CNT01-001-04",
+     "AC-CNT01-27-05",
+     "Given a stage that still has lessons, when its deletion is requested (API-CNT-04), then the request is refused with the standard error and the stage and its lessons stay; given a stage with no lessons, the request removes it."
+    ],
+    [
+     "AC-US-CNT01-001-05",
+     "AC-SEC-CNT01-27-01",
+     "Given a caller whose role is not Content Owner or Tenant Administrator (for example a Customer or a role of another area), when they call any stage or lesson operation (API-CNT-01 to API-CNT-11), then the call is refused with the standard error and a security-log entry is written, even if the button is hidden."
+    ],
+    [
+     "AC-US-CNT01-001-06",
+     "AC-SEC-CNT01-27-02",
+     "Given a Content Owner of tenant A, when they send the id of a stage or lesson of tenant B to any operation, then nothing of tenant B is returned or changed and the answer is the same as for an id that does not exist."
+    ],
+    [
+     "AC-US-CNT01-001-07",
+     "AC-SEC-CNT01-27-05",
+     "Given a stage name or a search word with quote marks or script, when it is sent, then it is stored and searched as plain text, and shown on CNT-27 as text that does not run."
+    ],
+    [
+     "AC-US-CNT01-001-08",
+     "AC-SEC-CNT01-27-07",
+     "Given a stage added, renamed, moved or deleted, or a lesson created, changed, ordered, published, unpublished or deleted, when it happens, then an audit entry with who, what, when and the tenant is written and cannot be changed afterwards."
+    ]
+   ],
+   "cls": "StageService (backend libs/content)",
+   "owasp": {
+    "AC-SEC-CNT01-27-01": [
+     "A01"
+    ],
+    "AC-SEC-CNT01-27-02": [
+     "A01"
+    ],
+    "AC-SEC-CNT01-27-05": [
+     "A03"
+    ],
+    "AC-SEC-CNT01-27-07": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-CNT-01",
+    "API-CNT-02",
+    "API-CNT-03",
+    "API-CNT-04"
+   ],
+   "vals": [
+    [
+     "name",
+     "text 2 to 40, plain characters",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "move",
+     "up or down",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "stageId",
+     "a stage of the tenant",
+     "404 standard error"
+    ]
+   ],
+   "errors": [
+    [
+     "StageHasLessonsException",
+     "Removal asked while lessons exist",
+     "409 CONFLICT, nothing changes"
+    ],
+    [
+     "StageNotFoundException",
+     "Unknown id or id of another tenant",
+     "404 standard error (same for both)"
+    ],
+    [
+     "ForbiddenRoleException",
+     "Role may not use the operation",
+     "403 and a security-log entry"
+    ]
+   ],
+   "algo": [
+    "Check the role and read the tenant from the session.",
+    "Validate the fields (name, move).",
+    "Read or change the stage rows of the tenant only, in one transaction with the audit entry.",
+    "For removal count the lessons of the stage; refuse if any.",
+    "For a move swap the position with the neighbour and renumber.",
+    "Return the answer in the standard envelope."
+   ]
+  },
+  {
+   "id": "US-CNT01-002",
+   "name": "Platform lists and opens the lessons of a tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.1",
+    "FR-045.13"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-27",
+    "CNT-28"
+   ],
+   "goal": "As a Content Owner, I want to search and filter the lessons and open one with both languages and its versions, so that I find the right lesson in a library of hundreds.",
+   "actor": "Content Owner",
+   "trigger": "The list asks for lessons with a search word, a stage or a status, or the editor opens one lesson.",
+   "flow": [
+    "API-CNT-05 checks the page size, the sort name and the filter names against the allow-list.",
+    "It returns only the tenant's lessons that match the search word, the stage and the status, in pages with a cursor, for example 200 lessons without slowing the list.",
+    "API-CNT-07 returns one lesson of the tenant with the title and text in English and Hindi, the picture, the stage, the status and the list of saved versions."
+   ],
+   "alt": [
+    "A sort or filter name that is not on the list is refused.",
+    "A search word with quote marks or script is searched as plain text and never changes the query.",
+    "A page size above the maximum or a request over the rate limit is limited with the standard error.",
+    "An id of another tenant gets the same answer as an unknown id."
+   ],
+   "states": "List: requested → page returned | empty page (nothing matches) | refused.",
+   "entities": [
+    "lesson — read — title, languages, status, stage, position, updated time",
+    "lesson_version — read — version, saved by, saved at, status"
+   ],
+   "rules": [
+    "Search covers title and text in both languages.",
+    "{blue}95 percent of list requests under 1 second for 200 lessons (suggested NFR).",
+    "A lesson row shows 'EN + HI' or 'EN only' from the languages that hold text."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Rate limiter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it with the page size and request limit of this story",
+    "Filter allow-list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the sort and filter allow-list with the names of this story"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-002-01",
+     "AC-CNT01-27-13",
+     "Given the lesson list request (API-CNT-05), when a search word, a stage or a status is sent, then only matching lessons of the tenant are returned, in pages."
+    ],
+    [
+     "AC-US-CNT01-002-02",
+     "AC-CNT01-27-17",
+     "Given the stage list is long, when many stages, lessons, videos or items exist (for example 200 lessons), then the list is returned in pages and with search and filter and stays under the time limit in the non-functional requirements."
+    ],
+    [
+     "AC-US-CNT01-002-03",
+     "AC-SEC-CNT01-27-05",
+     "Given a stage name or a search word with quote marks or script, when it is sent, then it is stored and searched as plain text, and shown on CNT-27 as text that does not run."
+    ],
+    [
+     "AC-US-CNT01-002-04",
+     "AC-SEC-CNT01-27-06",
+     "Given a sort or filter name that is not on the list for API-CNT-05, when it is sent, then it is refused."
+    ],
+    [
+     "AC-US-CNT01-002-05",
+     "AC-SEC-CNT01-27-08",
+     "Given a request over the page size or the rate limit, when it is sent, then it is limited with the standard error."
+    ]
+   ],
+   "cls": "LessonService, LessonQuery (backend libs/content)",
+   "owasp": {
+    "AC-SEC-CNT01-27-05": [
+     "A03"
+    ],
+    "AC-SEC-CNT01-27-06": [
+     "A03"
+    ],
+    "AC-SEC-CNT01-27-08": [
+     "A04"
+    ]
+   },
+   "owns": [
+    "API-CNT-05",
+    "API-CNT-07"
+   ],
+   "vals": [
+    [
+     "search",
+     "text up to 100, plain",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "sort",
+     "allow-list: position, title, updatedAt",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "status",
+     "draft, inReview or published",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "limit",
+     "1 to 100",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "errors": [
+    [
+     "LessonNotFoundException",
+     "Unknown id or id of another tenant",
+     "404 standard error"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant.",
+    "Validate limit, sort, status and stage.",
+    "Build the query with bound values only, always with the tenant condition.",
+    "Return the page and the cursor.",
+    "For a single lesson read the lesson and its versions of the tenant."
+   ]
+  },
+  {
+   "id": "US-CNT01-003",
+   "name": "Platform creates and saves a lesson and keeps every version (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-045.1",
+    "FR-045.3",
+    "FR-045.4",
+    "FR-045.13"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-27",
+    "CNT-28"
+   ],
+   "goal": "As a Content Owner, I want to save a lesson in English and Hindi with one picture and have every earlier version kept, so that a change can always be traced and nothing is lost.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner saves a new lesson or a change, or moves a lesson up or down inside its stage.",
+   "flow": [
+    "API-CNT-06 or API-CNT-08 checks the title, the English text and the stage; Hindi may be empty while the status is Draft or In review.",
+    "The lesson, its new version and the audit entry are written in one all-or-nothing step; the earlier version stays.",
+    "Each language is stored with its language code so that the customer app shows the language the customer chose.",
+    "If the save is based on an older version than the stored one, it is refused with a conflict and the first save stays.",
+    "A move up or down inside the stage changes only the position and is shown to customers in the new order."
+   ],
+   "alt": [
+    "Title empty or over 60 characters: refused, the message names the Title field.",
+    "English text empty: refused whatever the status.",
+    "A lesson Published or being published with the Hindi text empty: refused, the message names the Hindi text field and the status stays.",
+    "A stage that is not in the tenant's list is refused; so is a stage removed while the editor was open.",
+    "Script or markup in the title or text is kept as text and never runs.",
+    "A save from a role without the content right is refused and logged."
+   ],
+   "states": "Lesson: new Draft → saved (new version) | In review; Published stays Published but the last published version is what customers see.",
+   "entities": [
+    "lesson — read and write — tenant id, stage id, position, status, current version",
+    "lesson_version — write — title, text and language, picture, saved by, saved at",
+    "file — read — the picture (API-FIL-02)",
+    "audit_log — write"
+   ],
+   "rules": [
+    "A lesson belongs to one stage.",
+    "One picture per lesson.",
+    "Customers read the last published version, not an unpublished edit (AC-CNT01-28-14 is proved in US-CNT01-004).",
+    "{blue}Title 60 characters and text up to 5,000 characters per language (open point P-9); the HF page also asks for at least 20 characters of English text.",
+    "{blue}The HF page has a Hindi title field next to the Hindi text; the epic lists one title: this story stores a title per language and asks for the Hindi title only for publishing (to confirm)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "All-or-nothing write (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the lesson, version and audit entry",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the repeat of a save",
+    "Move up or down inside a stage [INTERNAL-TBD-Future TBD-CNT01-01] — the contract has no operation for it; the position field of API-CNT-08 is suggested (open point P-6)"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-003-01",
+     "AC-CNT01-27-06",
+     "Given a lesson, when it is created or saved, then it belongs to exactly one stage of the tenant's list; a stage that is not in the tenant's list is refused."
+    ],
+    [
+     "AC-US-CNT01-003-02",
+     "AC-CNT01-27-07",
+     "Given a lesson in a stage, when the Content Owner moves it up or down with the arrow buttons, then the new position inside the stage is stored and the list and the customer app show that order (open point P-6 for the operation)."
+    ],
+    [
+     "{blue}AC-US-CNT01-003-03",
+     "AC-CNT01-28-03",
+     "{blue}Given a lesson to save (API-CNT-06, API-CNT-08), when the title is empty or longer than 60 characters, then the save is refused and the message names the Title field."
+    ],
+    [
+     "AC-US-CNT01-003-04",
+     "AC-CNT01-28-04",
+     "Given a lesson to save, when the English text is empty, then the save is refused and the message names the English text field, whatever the status."
+    ],
+    [
+     "AC-US-CNT01-003-05",
+     "AC-CNT01-28-05",
+     "Given a lesson whose status is Draft or In review, when it is saved with the Hindi text empty, then the save succeeds."
+    ],
+    [
+     "AC-US-CNT01-003-06",
+     "AC-CNT01-28-06",
+     "Given a lesson that is Published or is being published (API-CNT-08, API-CNT-10), when the Hindi text is empty, then the request is refused with a message that names the Hindi text field and the status is unchanged."
+    ],
+    [
+     "AC-US-CNT01-003-07",
+     "AC-CNT01-28-08",
+     "Given a lesson, when it is saved, then each language is stored with its language code (English, Hindi) so the customer app shows the text in the language the customer chose."
+    ],
+    [
+     "AC-US-CNT01-003-08",
+     "AC-CNT01-28-13",
+     "Given a lesson that is saved a second time, when the text, picture, stage or status changes (API-CNT-08), then a new version is stored with who and when, and the earlier version is kept and is never removed."
+    ],
+    [
+     "AC-US-CNT01-003-09",
+     "AC-CNT01-28-17",
+     "Given two saves of the same lesson from two windows, when the second one is based on an older version, then it is refused with a conflict message and the first save stays."
+    ],
+    [
+     "AC-US-CNT01-003-10",
+     "AC-SEC-CNT01-28-01",
+     "Given a caller without the content role, when they open or save a lesson (API-CNT-06 to API-CNT-08) or ask for a picture upload, then the call is refused with the standard error and a security-log entry."
+    ],
+    [
+     "AC-US-CNT01-003-11",
+     "AC-SEC-CNT01-28-02",
+     "Given the id of a lesson or a stored picture of another tenant, when it is sent to the lesson or file operations, then nothing is returned or changed."
+    ],
+    [
+     "AC-US-CNT01-003-12",
+     "AC-SEC-CNT01-28-03",
+     "Given a title or text with script or markup, when it is saved and later shown in the editor, the list or the customer app, then it is shown as text and does not run."
+    ],
+    [
+     "AC-US-CNT01-003-13",
+     "AC-SEC-CNT01-28-04",
+     "Given a field that is too long, of the wrong type or outside the allowed range, when it is sent, then the server refuses it and the message names the field."
+    ],
+    [
+     "AC-US-CNT01-003-14",
+     "AC-SEC-CNT01-28-07",
+     "Given a save that writes the lesson, a version and an audit entry, when one write fails, then none of them stays."
+    ],
+    [
+     "AC-US-CNT01-003-15",
+     "AC-SEC-CNT01-28-08",
+     "Given a lesson saved, published, unpublished or deleted, when it happens, then an audit entry with who, what, when, the tenant and the lesson id is written."
+    ],
+    [
+     "AC-US-CNT01-003-16",
+     "AC-SEC-CNT01-28-09",
+     "Given the editor after a failure, when the server answers, then the body is the standard failure body without stack, path or library names."
+    ]
+   ],
+   "cls": "LessonService, LessonVersionStore (backend libs/content)",
+   "owasp": {
+    "AC-SEC-CNT01-28-01": [
+     "A01"
+    ],
+    "AC-SEC-CNT01-28-02": [
+     "A01"
+    ],
+    "AC-SEC-CNT01-28-03": [
+     "A03"
+    ],
+    "AC-SEC-CNT01-28-04": [
+     "A03"
+    ],
+    "AC-SEC-CNT01-28-07": [
+     "A04"
+    ],
+    "AC-SEC-CNT01-28-08": [
+     "A09"
+    ],
+    "AC-SEC-CNT01-28-09": [
+     "A05"
+    ]
+   },
+   "owns": [
+    "API-CNT-06",
+    "API-CNT-08"
+   ],
+   "tbd": [
+    "TBD-CNT01-01"
+   ],
+   "vals": [
+    [
+     "title",
+     "1 to 60 characters per language, English required",
+     "422 VALIDATION_FAILED names the Title field"
+    ],
+    [
+     "text",
+     "English required, up to 5,000 characters per language",
+     "422 VALIDATION_FAILED names the field"
+    ],
+    [
+     "stageId",
+     "a stage of the tenant",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "baseVersion",
+     "integer equal to the stored version",
+     "409 CONFLICT"
+    ],
+    [
+     "pictureFileId",
+     "a finished upload of the tenant",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "errors": [
+    [
+     "HindiRequiredException",
+     "Hindi text empty on a Published lesson or on publish",
+     "422 with the Hindi text field named"
+    ],
+    [
+     "VersionConflictException",
+     "baseVersion older than the stored version",
+     "409 CONFLICT, first save stays"
+    ],
+    [
+     "StageNotInListException",
+     "Stage not in the tenant's list",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant; validate the fields.",
+    "Read the lesson with its current version (for a change).",
+    "Compare baseVersion with the stored version; refuse if older.",
+    "Check the Hindi rule for the new status.",
+    "In one transaction write the lesson, a new version row and the audit entry.",
+    "Return the lesson with the new version number."
+   ]
+  },
+  {
+   "id": "US-CNT01-004",
+   "name": "Platform publishes, unpublishes and deletes a lesson (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.1",
+    "FR-045.4"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s4",
+   "screens": [
+    "CNT-27",
+    "CNT-28"
+   ],
+   "goal": "As a Content Owner, I want to publish, unpublish and delete a lesson with only the allowed steps, so that customers see exactly what I have approved and I can pull a lesson back at once.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner publishes, unpublishes or deletes a lesson, or sends it for review.",
+   "flow": [
+    "Send for review changes the status from Draft to In review (through API-CNT-08).",
+    "API-CNT-10 publishes a lesson that is Draft or In review if the Hindi text is present; the published version becomes the one customers see on the next refresh.",
+    "API-CNT-11 hides a Published lesson from customers; its status shows Draft and every version is kept.",
+    "API-CNT-09 removes a lesson from the list and the customer app; a Published lesson is unpublished first and every earlier version is kept.",
+    "Every step is recorded with who and when; a repeat with the same idempotency key has no second effect."
+   ],
+   "alt": [
+    "Publish of a deleted lesson, publish of a lesson with no Hindi text, or any step the status does not allow is refused and the status stays.",
+    "A role that may not publish is refused and logged.",
+    "{blue}A save that arrives after the lesson was published is saved as a new unpublished version; customers keep the last published one."
+   ],
+   "states": "Lesson status: Draft → In review → Published → (unpublish) Draft; any state → deleted (versions kept).",
+   "entities": [
+    "lesson — read and write — status, published version",
+    "lesson_version — read — versions (never removed)",
+    "audit_log — write"
+   ],
+   "rules": [
+    "Customers read only Published lessons of their own tenant, in the language they chose.",
+    "{blue}Delete retires the lesson and keeps every version; the HF dialog says a Published lesson stays live until the change is published, which differs from the epic (open point P-7).",
+    "{blue}One person reviews and publishes in one step (C-D2, open point P-2)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Status-change guard (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; only the steps listed in this story are allowed",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for publish, unpublish and delete",
+    "Customer lessons (customer app) [INTERNAL-CONFIRMED] — reads the Published version of its own tenant (EPIC-CUS-03)",
+    "Review queue screen (not drawn) [INTERNAL-TBD-Future TBD-CNT01-02] — no screen shows the lessons waiting for review"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-004-01",
+     "AC-CNT01-27-09",
+     "Given a lesson in Draft, when the Content Owner sends it for review, then its status becomes In review; given a lesson In review or Draft, when the Content Owner publishes it (API-CNT-10), then its status becomes Published and customers of that tenant see it on the next refresh."
+    ],
+    [
+     "AC-US-CNT01-004-02",
+     "AC-CNT01-27-10",
+     "Given a Published lesson, when the Content Owner unpublishes it (API-CNT-11), then customers no longer see it, its status shows Draft, and every version is kept."
+    ],
+    [
+     "AC-US-CNT01-004-03",
+     "AC-CNT01-27-12",
+     "Given a lesson, when it is deleted (API-CNT-09), then it no longer appears in the list or to customers, and its earlier versions are kept for the record (open point P-7)."
+    ],
+    [
+     "AC-US-CNT01-004-04",
+     "AC-CNT01-28-06",
+     "Given a lesson that is Published or is being published (API-CNT-08, API-CNT-10), when the Hindi text is empty, then the request is refused with a message that names the Hindi text field and the status is unchanged."
+    ],
+    [
+     "AC-US-CNT01-004-05",
+     "AC-CNT01-28-14",
+     "Given a Published lesson with a newer saved version, when a customer opens the lesson, then the customer sees the version that was last published, not an unpublished edit."
+    ],
+    [
+     "AC-US-CNT01-004-06",
+     "AC-SEC-CNT01-27-03",
+     "Given a lesson in a status, when a change that is not an allowed step is asked (for example publish of a deleted lesson, or publish of a lesson with no Hindi text), then it is refused and the status stays."
+    ],
+    [
+     "AC-US-CNT01-004-07",
+     "AC-SEC-CNT01-27-04",
+     "Given a double click or a retry of publish, delete or add stage with the same idempotency key, when the second request arrives, then it has no second effect."
+    ],
+    [
+     "AC-US-CNT01-004-08",
+     "AC-SEC-CNT01-27-07",
+     "Given a stage added, renamed, moved or deleted, or a lesson created, changed, ordered, published, unpublished or deleted, when it happens, then an audit entry with who, what, when and the tenant is written and cannot be changed afterwards."
+    ],
+    [
+     "AC-US-CNT01-004-09",
+     "AC-SEC-CNT01-28-06",
+     "Given a status change to Published or Unpublished, when it is asked by a role that may not do it or as a step that is not allowed, then it is refused and the status stays."
+    ],
+    [
+     "AC-US-CNT01-004-10",
+     "AC-SEC-CNT01-28-08",
+     "Given a lesson saved, published, unpublished or deleted, when it happens, then an audit entry with who, what, when, the tenant and the lesson id is written."
+    ]
+   ],
+   "cls": "LessonService, LessonVersionStore (backend libs/content)",
+   "owasp": {
+    "AC-SEC-CNT01-27-03": [
+     "A04"
+    ],
+    "AC-SEC-CNT01-27-04": [
+     "A04"
+    ],
+    "AC-SEC-CNT01-27-07": [
+     "A09"
+    ],
+    "AC-SEC-CNT01-28-06": [
+     "A04"
+    ],
+    "AC-SEC-CNT01-28-08": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-CNT-09",
+    "API-CNT-10",
+    "API-CNT-11"
+   ],
+   "tbd": [
+    "TBD-CNT01-02"
+   ],
+   "vals": [
+    [
+     "lessonId",
+     "a lesson of the tenant",
+     "404 standard error"
+    ],
+    [
+     "baseVersion",
+     "integer equal to the stored version",
+     "409 CONFLICT"
+    ]
+   ],
+   "errors": [
+    [
+     "StepNotAllowedException",
+     "The status does not allow the step",
+     "409 CONFLICT, status stays"
+    ],
+    [
+     "HindiRequiredException",
+     "Publish without Hindi text",
+     "422 with the Hindi field named"
+    ],
+    [
+     "ForbiddenRoleException",
+     "Role may not publish",
+     "403 and a security-log entry"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant.",
+    "Read the lesson and its status.",
+    "Check the step against the allowed steps; check Hindi for publish.",
+    "In one transaction change the status, mark the published version and write the audit entry.",
+    "Return the lesson or 204 for a delete."
+   ]
+  },
+  {
+   "id": "US-CNT01-005",
+   "name": "Platform stores pictures and files and delivers them from the network (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-045.3",
+    "FR-045.11"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-28"
+   ],
+   "goal": "As a Content Owner, I want to upload a picture and have it checked, stored and delivered from the content delivery network, so that lessons load fast and no harmful file gets in.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner chooses a picture; the same operations serve pictures and videos of the other content epics.",
+   "flow": [
+    "API-FIL-01 checks the purpose, the type and the size and returns a signed upload address for this one file.",
+    "The file goes straight to cloud storage; API-FIL-02 then reads it by its content, stores its checksum and keeps it only if it passes.",
+    "A refused file gives the reason and the lesson keeps its old picture.",
+    "API-FIL-03 returns a time-limited address on the content delivery network after the permission check; the checksum is checked and a changed file is refused.",
+    "In a batch each file is checked on its own; a harmful or damaged file is refused without stopping the others."
+   ],
+   "alt": [
+    "Wrong type by content, too large, unsafe name or damaged file: refused.",
+    "A file or upload id of another tenant is not returned or changed.",
+    "An error in the permission check returns no address.",
+    "{blue}JPEG or PNG up to 5 MB and at least 400 pixels wide for a lesson picture (open point P-11); the HF page says up to 2 MB."
+   ],
+   "states": "Upload: started → sent → checked (accepted | refused). Address: issued → expired.",
+   "entities": [
+    "file — read and write — tenant id, purpose, type, size, checksum, storage key",
+    "upload — read and write — id, expiry, result"
+   ],
+   "rules": [
+    "Pictures and videos are kept in cloud storage and delivered through the content delivery network, never from the database.",
+    "The file name is never used as a path.",
+    "The same operations serve lesson pictures, question pictures, answer videos, documents and import files; the allowed types and size are set per purpose by the story that uses them."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; type is read from the content, not from the name",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Cloud file storage and content delivery network [INTERNAL-CONFIRMED] — FR-045.3"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-005-01",
+     "AC-CNT01-28-10",
+     "Given a picture file, when it is sent (API-FIL-01, API-FIL-02), then its type, size and name are checked before it is saved; a refused file gives a message and the lesson keeps its old picture (limits are open point P-11)."
+    ],
+    [
+     "AC-US-CNT01-005-02",
+     "AC-CNT01-28-11",
+     "Given a stored picture, when a customer lesson uses it, then it is delivered from the content delivery network through a signed address (API-FIL-03) and not from the database."
+    ],
+    [
+     "AC-US-CNT01-005-03",
+     "AC-SEC-CNT01-28-02",
+     "Given the id of a lesson or a stored picture of another tenant, when it is sent to the lesson or file operations, then nothing is returned or changed."
+    ],
+    [
+     "AC-US-CNT01-005-04",
+     "AC-SEC-CNT01-28-05",
+     "Given a picture with the wrong type by its content (not by its name), too large, with an unsafe name or damaged, when it is uploaded, then it is refused; an accepted picture is stored with a checksum and a changed file is refused when read."
+    ],
+    [
+     "AC-US-CNT01-005-05",
+     "AC-SEC-CNT01-X-03",
+     "Given a bulk file upload, when files are sent in one batch, then each file is checked on its own by its content and a harmful or damaged file is refused without stopping the others."
+    ]
+   ],
+   "cls": "ContentFileService (backend libs/files)",
+   "owasp": {
+    "AC-SEC-CNT01-28-02": [
+     "A01"
+    ],
+    "AC-SEC-CNT01-28-05": [
+     "A08"
+    ],
+    "AC-SEC-CNT01-X-03": [
+     "A08"
+    ]
+   },
+   "owns": [
+    "API-FIL-01",
+    "API-FIL-02",
+    "API-FIL-03"
+   ],
+   "vals": [
+    [
+     "purpose",
+     "one of the listed purposes",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "fileName",
+     "plain characters, up to 120",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "sizeBytes",
+     "within the limit of the purpose",
+     "413 PAYLOAD_TOO_LARGE"
+    ],
+    [
+     "content",
+     "type read from the content",
+     "422 with the reason"
+    ]
+   ],
+   "errors": [
+    [
+     "FileRefusedException",
+     "Wrong type, too large, unsafe name or damaged",
+     "422 with the reason; nothing stored"
+    ],
+    [
+     "ChecksumMismatchException",
+     "Stored file changed",
+     "The file is refused when read"
+    ],
+    [
+     "UploadNotFoundException",
+     "Unknown or other tenant's upload",
+     "404 standard error"
+    ]
+   ],
+   "algo": [
+    "Check role and tenant; validate purpose, name, type and size.",
+    "Create the upload record and a signed address that fits the file.",
+    "On completion read the file by content; check type, size and damage.",
+    "Store the checksum and mark the file accepted, or delete it and answer with the reason.",
+    "For delivery check the permission, check the checksum, sign a short-lived address on the network."
+   ]
+  },
+  {
+   "id": "US-CNT01-006",
+   "name": "Platform loads the starting content of a tenant from the template (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.2",
+    "FR-045.5"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s1",
+   "screens": [
+    "CNT-27"
+   ],
+   "goal": "As a Platform Administrator, I want to load the starting stages, lessons, questions and answers of a new tenant from the template, so that the programme is ready for review before the content screens exist.",
+   "actor": "Platform Administrator",
+   "trigger": "A tenant is set up before the release after 10 January and its content is loaded from the template.",
+   "flow": [
+    "The Platform Administrator hands the filled template for a tenant to the load.",
+    "The load checks every row first and writes nothing if any row or file is wrong.",
+    "If all rows pass, stages, lessons, questions and approved answers appear in that tenant's library only, as Draft.",
+    "For the MVP the 431-question bank and sample lessons of the first tenant are loaded; all other content is marked as sample until the tenant sends its own.",
+    "The load is recorded in the audit log with who, when, the file name and the counts."
+   ],
+   "alt": [
+    "A wrong row or file: the whole load is undone and nothing half-loaded stays.",
+    "A repeat of the same load has no second effect.",
+    "A tenant that is suspended or offboarded cannot be loaded."
+   ],
+   "states": "Load: received → checked → loaded (all) | refused (none).",
+   "entities": [
+    "stage, lesson, lesson_version, question, approved_answer — write — tenant id, status Draft, sample mark",
+    "audit_log — write"
+   ],
+   "rules": [
+    "Deepmindz supplies no content to a tenant; it loads only sample content for the MVP (FR-045.2, FR-045.5).",
+    "Content of one tenant is never visible to another.",
+    "Nothing is published by the load: every item starts as Draft.",
+    "{blue}The load uses a back-office step of the Platform Administrator until the screens exist; no operation of the admin contract loads lessons or answers (see integration)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "All-or-nothing write (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the whole load",
+    "Content load for lessons and answers [INTERNAL-TBD-Future TBD-CNT01-03] — the contract has the template and check for the question bank only (API-CNT-30 (US-CNT02-004) to API-CNT-33 (US-CNT02-004)); lessons, answers and models have none (EPIC-CNT-03 open point P-7)"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-006-01",
+     "AC-CNT01-X-02",
+     "Given a tenant that is set up before the release after 10 January, when the starting content is loaded from the Deepmindz template, then the stages, lessons, questions and approved answers appear in that tenant's library only, as Draft, and the load is all-or-nothing."
+    ],
+    [
+     "AC-US-CNT01-006-02",
+     "AC-CNT01-X-03",
+     "Given the first tenant at the MVP, when its content is loaded, then the tenant's 431-question bank and sample lessons are present, and all other content is marked as sample until the tenant sends its own (details of the question load are in EPIC-CNT-02)."
+    ],
+    [
+     "AC-US-CNT01-006-03",
+     "AC-SEC-CNT01-X-02",
+     "Given the starting-content load, when a row or file is wrong, then the whole load is undone and nothing half-loaded stays."
+    ]
+   ],
+   "cls": "ContentImportLoader (backend libs/content)",
+   "owasp": {
+    "AC-SEC-CNT01-X-02": [
+     "A04"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CNT01-03"
+   ],
+   "vals": [
+    [
+     "template file",
+     "readable rows with the agreed columns",
+     "the load is refused as a whole with the row and reason"
+    ],
+    [
+     "tenant",
+     "an active tenant",
+     "the load is refused"
+    ]
+   ],
+   "errors": [
+    [
+     "LoadRowException",
+     "A row or file is wrong",
+     "Whole load undone; report names the row"
+    ],
+    [
+     "TenantNotActiveException",
+     "Tenant suspended or offboarded",
+     "Load refused"
+    ]
+   ],
+   "algo": [
+    "Read the template and check every row.",
+    "If any row fails, stop and report; nothing is written.",
+    "Open one transaction for the tenant.",
+    "Write stages, lessons, questions and answers as Draft with the sample mark.",
+    "Write the audit entry and commit; on any failure roll back everything."
+   ]
+  },
+  {
+   "id": "US-CNT01-007",
+   "name": "Platform applies the shared rules of the content library (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.1",
+    "FR-045.2",
+    "FR-045.4",
+    "FR-045.6",
+    "FR-045.7",
+    "FR-045.8",
+    "FR-045.9",
+    "FR-045.10",
+    "FR-045.11",
+    "FR-045.12"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-27"
+   ],
+   "goal": "As a Content Owner, I want every kind of content (lessons, questions, answers, videos) to follow the same library rules, so that content is tenant-owned, versioned, tagged with a language and kept apart from other tenants.",
+   "actor": "Content Owner",
+   "trigger": "Any content item of any kind is stored, read or changed.",
+   "flow": [
+    "Every content item is stored with the tenant id; every read and write is limited to the tenant of the signed-in staff member.",
+    "Every item has a language and a status and keeps its earlier versions; none is removed.",
+    "The rules for questions (language, picture, vehicle type, topic, reason, kept customer numbers, filters, missing-question rows, spreadsheet check) are built and tested in the stories of EPIC-CNT-02; this story cross-checks them.",
+    "The rules for answer videos and documents (one by one or many, checked before saving, linked to an answer or a lesson, state, no link no use) are built in the stories of EPIC-CNT-04; this story cross-checks them.",
+    "A suspended or offboarded tenant is refused on every content operation."
+   ],
+   "alt": [
+    "A rule that a later story changes is changed in its owner story; this story holds only the cross-check.",
+    "A video with no linked approved answer is never given to the avatar."
+   ],
+   "states": "Item: created → versioned (kept) → retired; no state removes a version.",
+   "entities": [
+    "content item (lesson, question, answer, video) — read and write — tenant id, language, status",
+    "version history — write — every saved version"
+   ],
+   "rules": [
+    "Content is tenant-owned and isolated; the tenant supplies its content and Deepmindz supplies none (FR-045.2).",
+    "Where a criterion is proved by an operation owned in another epic, the owner story is named in the criterion.",
+    "Bulk upload of videos and documents has no operation yet: the files are treated as many single calls with one report (open point P-5; TBD-CNT04-01 in EPIC-CNT-04)."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the role guard; this story allows the Content Owner and the Tenant Administrator only",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write carries the tenant of the signed-in staff member",
+    "Audit writer (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; one entry for each change, with who, what, when and the tenant",
+    "Question operations [INTERNAL-CONFIRMED] — owner stories US-CNT02-002, US-CNT02-003, US-CNT02-001, US-CNT02-004, US-CNT02-005",
+    "Answer video operations [INTERNAL-CONFIRMED] — owner stories US-CNT04-002, US-CNT04-003, US-CNT04-005",
+    "Bulk upload check for videos and documents [INTERNAL-TBD-Future TBD-CNT01-04] — no operation in the contract (open point P-5)"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-007-01",
+     "AC-CNT01-X-01",
+     "Given content of any kind (lessons, videos, story cards, scenarios, questions, approved answers), when it is stored, then it carries the tenant id, and every read and write is limited to the tenant of the signed-in staff member; Deepmindz supplies no content to a tenant."
+    ],
+    [
+     "AC-US-CNT01-007-02",
+     "AC-CNT01-X-04",
+     "Given the Content Owner adds, edits, archives or versions a question (API-CNT-13 to API-CNT-17, owned by US-CNT02-002 and US-CNT02-003), when it is stored, then it has a language and the old versions are kept."
+    ],
+    [
+     "AC-US-CNT01-007-03",
+     "AC-CNT01-X-05",
+     "Given a spreadsheet with questions (API-CNT-30 to API-CNT-32, owned by US-CNT02-004 and US-CNT02-005), when it is checked and loaded, then missing numbers, answers other than 1 to 3, missing pictures and repeated questions are reported before anything is saved and loaded questions start as Draft."
+    ],
+    [
+     "AC-US-CNT01-007-04",
+     "AC-CNT01-X-06",
+     "Given a question is stored (US-CNT02-002), then it has a language, an optional picture, a vehicle type from the list, an optional topic and an optional reason; the tenant confirms the types and topics."
+    ],
+    [
+     "AC-US-CNT01-007-05",
+     "AC-CNT01-X-07",
+     "Given a question loaded with a number from the customer's file (US-CNT02-005), when it is stored, then that number is kept and can be found, so that a later correction is matched to the same question."
+    ],
+    [
+     "AC-US-CNT01-007-06",
+     "AC-CNT01-X-08",
+     "Given the question list request (API-CNT-12, owned by US-CNT02-001), when filters by several vehicle types, topic, picture, status and missing numbers are combined, then only questions that meet all of them are returned."
+    ],
+    [
+     "AC-US-CNT01-007-07",
+     "AC-CNT01-X-09",
+     "Given a number missing from a customer's file (US-CNT02-005), when the file is loaded, then it is kept as a Missing question row that filters can skip and the quiz never draws."
+    ],
+    [
+     "AC-US-CNT01-007-08",
+     "AC-CNT01-X-10",
+     "Given answer videos or documents sent one by one or many at a time (API-CNT-26, API-FIL-01, API-FIL-02; owned by US-CNT04-002 and US-CNT01-005), when each file is checked for type, size, language and name, then nothing is saved for a refused file, the report lists the files accepted and refused with the reason and no fixed limit on the number of files applies."
+    ],
+    [
+     "AC-US-CNT01-007-09",
+     "AC-CNT01-X-11",
+     "Given a video is registered or changed (API-CNT-26, API-CNT-27; owned by US-CNT04-002 and US-CNT04-003), then it has a language, a category, a length and a status and is linked to an approved answer or to a lesson."
+    ],
+    [
+     "AC-US-CNT01-007-10",
+     "AC-CNT01-X-12",
+     "Given a video with no linked approved answer (US-CNT04-007), when the avatar asks for a video for a question, then this video is never given to it."
+    ],
+    [
+     "AC-US-CNT01-007-11",
+     "AC-SEC-CNT01-X-01",
+     "Given a tenant that is suspended or offboarded, when its staff call a content operation, then the call is refused with the standard error."
+    ]
+   ],
+   "cls": "ContentLibraryRules, cross-check tests (backend libs/content)",
+   "owasp": {
+    "AC-SEC-CNT01-X-01": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "tbd": [
+    "TBD-CNT01-04"
+   ],
+   "vals": [
+    [
+     "tenant id",
+     "present on every item",
+     "the write is refused"
+    ]
+   ],
+   "errors": [
+    [
+     "TenantNotActiveException",
+     "Tenant suspended or offboarded",
+     "403 standard error"
+    ]
+   ],
+   "algo": [
+    "On every content operation read the tenant status.",
+    "Refuse if suspended or offboarded.",
+    "Run the cross-check scenarios against the owner operations of the other content epics.",
+    "Report each scenario with the owner story."
+   ]
+  },
+  {
+   "id": "US-CNT01-008",
+   "name": "Content Owner sees and orders the stages and lessons (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-045.1",
+    "FR-045.4",
+    "FR-045.13"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-27"
+   ],
+   "goal": "As a Content Owner, I want to see every stage with its lessons and status, and to add, move, publish and delete from one list, so that I can run the programme's content in one place.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner opens Content - Stages and lessons.",
+   "flow": [
+    "The page shows the title Stages and lessons and the line The programme the customer sees, in order, with a panel for each stage (Stage 1: Awareness, 3 lessons, 3 published) that opens to its lessons.",
+    "Each lesson row shows its number (L-01), title, EN + HI or EN only, the status and the actions for that status (Send for review, Approve and publish, Unpublish) with Edit and Delete.",
+    "Add stage opens the panel Add a stage with Stage name and the buttons Cancel and Add stage; Add lesson opens CNT-28 with an empty form and the stage chosen.",
+    "Delete asks first (Delete this lesson?) and, after Delete, removes the row; the status filter and the search narrow the list and Clear filters brings it back."
+   ],
+   "alt": [
+    "A stage with no lessons shows No lessons in Assessment yet with Customers do not see a stage until it has a published lesson. Add the first lesson. and an Add lesson button.",
+    "A search or status filter with no match shows No lessons match this search and status. in every stage and Clear filters.",
+    "The list fails to load: {blue}a message with Try again (suggested; not drawn)."
+   ],
+   "states": "CNT-27: main | no lessons in a stage | filter with no match.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-CNT-01 to API-CNT-05, API-CNT-09, API-CNT-10, API-CNT-11)."
+   ],
+   "rules": [
+    "The note says A lesson goes Draft, In review, Published and that this flow is a proposal the customer has to confirm; one person reviews and publishes (C-D2) and customers see only Published lessons.",
+    "{blue}The HF page differs from the epic in these places (open points in the report): stage panels carry Move up and Move down, the epic puts the arrows on lessons (P-6); the row action reads Approve and publish where the epic says Publish; there is a search box and a status filter (P-8); the Delete dialog says a Published lesson stays live until the change is published (P-7); there is no control to rename or remove a stage although API-CNT-03 and API-CNT-04 exist.",
+    "Also on the HF page and listed here: the link Quiz questions are managed in the question bank, the side menu, and the line Suraksha Mitra has three stages: Awareness, Education and Assessment.",
+    "Button names and messages are taken from the HF page; no new screen is invented."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Stages and their lessons [INTERNAL-CONFIRMED] — US-CNT01-001, US-CNT01-002",
+    "Publish, unpublish, delete [INTERNAL-CONFIRMED] — US-CNT01-004",
+    "Lesson editor (CNT-28) [INTERNAL-CONFIRMED] — US-CNT01-009",
+    "Move a lesson [INTERNAL-TBD-Future TBD-CNT01-01] — no operation in the contract"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-008-01",
+     "AC-CNT01-27-02",
+     "Given the tenant has stages, when CNT-27 opens, then each stage shows as a panel (Awareness, Education, Assessment for Suraksha Mitra) that opens to show its lessons, each row with a status label."
+    ],
+    [
+     "AC-US-CNT01-008-02",
+     "AC-CNT01-27-08",
+     "Given a lesson row, when the Content Owner opens the row menu, then the menu offers Edit, Send for review, Publish, Unpublish and Delete; the entries that the status does not allow are not offered."
+    ],
+    [
+     "AC-US-CNT01-008-03",
+     "AC-CNT01-27-11",
+     "Given a lesson row, when the Content Owner chooses Delete, then the page asks first; after the confirmation the delete request is sent (API-CNT-09) and the row is removed from the list."
+    ],
+    [
+     "AC-US-CNT01-008-04",
+     "AC-CNT01-27-14",
+     "Given the Content Owner searches or filters and nothing matches, when the result is empty, then CNT-27 shows the no-match message and a way to clear the filter."
+    ],
+    [
+     "AC-US-CNT01-008-05",
+     "AC-CNT01-27-15",
+     "Given a stage with no lessons, when CNT-27 shows that stage, then the panel says there are no lessons and offers Add lesson for that stage."
+    ],
+    [
+     "AC-US-CNT01-008-06",
+     "AC-CNT01-27-16",
+     "Given the Add lesson button of a stage, when it is chosen, then CNT-28 opens with an empty form and that stage already selected; the Question bank link opens CNT-29."
+    ],
+    [
+     "AC-US-CNT01-008-07",
+     "AC-CNT01-27-18",
+     "Given the Status flow note, when the page shows it, then it says that the Draft, In review, Published flow is a proposal that the customer has to confirm (open point P-2)."
+    ]
+   ],
+   "cls": "StagesLessonsPage (frontend features/admin-content)",
+   "sec_none": "the screen only shows and sends what the contracts allow; role, tenant, validation and plain-text output are enforced by the operations of the Backend stories (uses Access guards and Output encoding of EPIC-PLT-01); the security criteria of this epic are proved on the API",
+   "tbd": [
+    "TBD-CNT01-01"
+   ],
+   "pictures": [
+    "CNT-27",
+    "CNT-27-empty",
+    "CNT-27-nomatch"
+   ],
+   "uses": [
+    "API-CNT-01",
+    "API-CNT-02",
+    "API-CNT-03",
+    "API-CNT-04",
+    "API-CNT-05",
+    "API-CNT-09",
+    "API-CNT-10",
+    "API-CNT-11"
+   ],
+   "hf": [
+    {
+     "file": "HF-CNT-27-stages-and-lessons-list.html",
+     "states": [
+      "main",
+      "no-lessons-in-a-stage",
+      "filter-with-no-match"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Stage panel (name, N lessons, N published)",
+     "Expandable panel",
+     "API-CNT-01"
+    ],
+    [
+     "Move up / Move down (stage)",
+     "Buttons",
+     "API-CNT-03"
+    ],
+    [
+     "Rename or remove a stage",
+     "{blue}Not on the HF page; suggested row menu on the stage panel",
+     "API-CNT-03, API-CNT-04"
+    ],
+    [
+     "Add stage",
+     "Secondary button, side panel with Stage name",
+     "API-CNT-02 (owner US-CNT01-001)"
+    ],
+    [
+     "Add lesson",
+     "Primary button and one per stage",
+     "Opens CNT-28"
+    ],
+    [
+     "Search box and status filter (All statuses, Draft, In review, Published)",
+     "Text field, dropdown",
+     "API-CNT-05"
+    ],
+    [
+     "Lesson row (L-01, title, EN + HI, status)",
+     "Table row",
+     "API-CNT-01, API-CNT-05"
+    ],
+    [
+     "Row actions: Send for review, Approve and publish, Unpublish, Edit, Delete",
+     "Buttons",
+     "API-CNT-10, API-CNT-11, API-CNT-09"
+    ],
+    [
+     "Clear filters",
+     "Link button",
+     "Local"
+    ]
+   ],
+   "errors": [
+    [
+     "List not loaded",
+     "API-CNT-01 or API-CNT-05 failed",
+     "{blue}Message with Try again"
+    ],
+    [
+     "Step refused",
+     "409 or 422 from publish, unpublish or delete",
+     "The message of the standard error; the row keeps its status"
+    ]
+   ]
+  },
+  {
+   "id": "US-CNT01-009",
+   "name": "Content Owner writes a lesson in English and Hindi (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-045.1",
+    "FR-045.3",
+    "FR-045.13"
+   ],
+   "workflow": "W13",
+   "wf_steps": "W13 step s2",
+   "screens": [
+    "CNT-28"
+   ],
+   "goal": "As a Content Owner, I want to write one lesson in English and Hindi with a picture, a stage and a status, so that customers read it in the language they chose.",
+   "actor": "Content Owner",
+   "trigger": "The Content Owner chooses Add lesson or Edit.",
+   "flow": [
+    "The page shows Lesson editor with the title New lesson (a new lesson starts as a Draft) or Edit lesson L-01 and the line Lesson L-01 in the Awareness stage. English and Hindi are written here.",
+    "English holds Title (English) (up to 60 characters) and Lesson text (English); हिंदी (Hindi) holds Title (Hindi) and Lesson text (Hindi) marked Needed before the lesson is published; Picture offers Choose picture, Replace picture or remove; Stage and Status are dropdowns.",
+    "Save lesson saves and returns to CNT-27 with the row highlighted.",
+    "Back to lessons with unsaved changes asks Leave without saving? Your changes to this lesson will be lost. with Keep editing and Leave."
+   ],
+   "alt": [
+    "A Published lesson with the Hindi text missing: the banner This lesson is Published but the Hindi text is missing says a lesson cannot be published without Hindi and to add the Hindi title and text or set the status to Draft; the Hindi areas are marked and the typed English is kept.",
+    "A picture that is refused shows the reason and the lesson keeps its old picture.",
+    "Another person saved first: {blue}a message that the lesson was changed and nothing is lost (suggested wording)."
+   ],
+   "states": "CNT-28: main | new lesson | Hindi missing on a Published lesson | unsaved changes warning.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-CNT-06, API-CNT-07, API-CNT-08, API-FIL-01, API-FIL-02, API-FIL-03)."
+   ],
+   "rules": [
+    "Stage lists the tenant's own stages (Awareness, Education, Assessment for the programme) and Status lists Draft, In review and Published (open point P-1).",
+    "{blue}The HF page differs from the epic: it has a Hindi title field, the picture note says JPG or PNG up to 2 MB (the epic suggests 5 MB, P-11), the English text must be at least 20 characters, the buttons of the leave dialog are Keep editing and Leave (the epic says Stay and Leave without saving) and the page has a Preview as the customer button that the epic lists as not drawn.",
+    "Real upload of the picture is not in the mock-up; the page uses the file operations of US-CNT01-005.",
+    "Hindi may be empty while the lesson is a Draft or In review."
+   ],
+   "integ": [
+    "Staff sign-in and roles (EPIC-STF-01, EPIC-STF-02) [INTERNAL-CONFIRMED] — gives the signed-in role and tenant",
+    "Lesson operations [INTERNAL-CONFIRMED] — US-CNT01-002, US-CNT01-003",
+    "File operations [INTERNAL-CONFIRMED] — US-CNT01-005 (API-FIL-01, API-FIL-02)",
+    "Stages and lessons list (CNT-27) [INTERNAL-CONFIRMED] — US-CNT01-008"
+   ],
+   "ac": [
+    [
+     "AC-US-CNT01-009-01",
+     "AC-CNT01-28-01",
+     "Given a new lesson, when the Content Owner opens CNT-28 from Add lesson, then the form is empty, the stage is the one chosen, the status is Draft and the title, English text and Hindi text fields are empty."
+    ],
+    [
+     "AC-US-CNT01-009-02",
+     "AC-CNT01-28-02",
+     "Given the lesson editor, when it opens an existing lesson (API-CNT-07), then it shows the title, the English and Hindi text, the picture, the stage and the status as saved."
+    ],
+    [
+     "AC-US-CNT01-009-03",
+     "AC-CNT01-28-07",
+     "Given the Hindi text is missing on a Published lesson, when the editor shows the error, then the Hindi text area is marked, the message says Hindi is required to publish, and the typed English text is kept."
+    ],
+    [
+     "AC-US-CNT01-009-04",
+     "AC-CNT01-28-09",
+     "Given the picture control, when the Content Owner chooses, replaces or removes the one picture of a lesson, then the editor shows a preview, and only one picture is kept per lesson."
+    ],
+    [
+     "AC-US-CNT01-009-05",
+     "AC-CNT01-28-12",
+     "Given the stage and status dropdowns, when the editor opens, then the stage lists the tenant's stages (Awareness, Education, Assessment for Suraksha Mitra) and the status lists Draft, In review and Published."
+    ],
+    [
+     "AC-US-CNT01-009-06",
+     "AC-CNT01-28-15",
+     "Given a valid lesson, when the Content Owner chooses Save lesson, then the lesson is saved and CNT-27 shows again with that row highlighted."
+    ],
+    [
+     "AC-US-CNT01-009-07",
+     "AC-CNT01-28-16",
+     "Given unsaved changes, when the Content Owner chooses Back to lessons, then the page asks first with Stay and Leave without saving; Stay keeps the form, Leave returns to CNT-27 and drops the changes."
+    ]
+   ],
+   "cls": "LessonEditorPage (frontend features/admin-content)",
+   "sec_none": "the screen only shows and sends what the contracts allow; validation, plain-text output, upload checks and the version conflict are enforced by the operations of the Backend stories (uses Validation pipes, Output encoding and File checks of EPIC-PLT-01)",
+   "tbd": [
+    "TBD-CNT01-01"
+   ],
+   "pictures": [
+    "CNT-28",
+    "CNT-28-new",
+    "CNT-28-hindi",
+    "CNT-28-leave"
+   ],
+   "uses": [
+    "API-CNT-06",
+    "API-CNT-07",
+    "API-CNT-08",
+    "API-FIL-01",
+    "API-FIL-02",
+    "API-FIL-03"
+   ],
+   "hf": [
+    {
+     "file": "HF-CNT-28-lesson-editor-text-image-english-and-hin.html",
+     "states": [
+      "main",
+      "new-lesson-empty-form",
+      "hindi-missing-on-a-published-lesson",
+      "unsaved-changes-warning"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Title (English)*",
+     "Text field, up to 60 characters",
+     "API-CNT-06, API-CNT-08"
+    ],
+    [
+     "Lesson text (English)*",
+     "Text area",
+     "API-CNT-06, API-CNT-08"
+    ],
+    [
+     "Title (Hindi)",
+     "Text field",
+     "API-CNT-06, API-CNT-08"
+    ],
+    [
+     "Lesson text (Hindi)",
+     "Text area",
+     "API-CNT-06, API-CNT-08"
+    ],
+    [
+     "Picture (Choose picture, Replace picture)",
+     "Upload control with preview",
+     "API-FIL-01, API-FIL-02, API-FIL-03"
+    ],
+    [
+     "Stage",
+     "Dropdown",
+     "API-CNT-01 values"
+    ],
+    [
+     "Status",
+     "Dropdown (Draft, In review, Published)",
+     "API-CNT-08, API-CNT-10"
+    ],
+    [
+     "Save lesson / Back to lessons",
+     "Buttons",
+     "API-CNT-06 or API-CNT-08"
+    ]
+   ],
+   "errors": [
+    [
+     "Title or English text missing",
+     "422 VALIDATION_FAILED",
+     "Message beside the field named in error.fields"
+    ],
+    [
+     "Hindi text missing on Published",
+     "422 from API-CNT-08 or API-CNT-10",
+     "Banner and marked Hindi areas; English kept"
+    ],
+    [
+     "Picture refused",
+     "422 from API-FIL-02",
+     "Reason shown; old picture kept"
+    ],
+    [
+     "Lesson changed by someone else",
+     "409 CONFLICT",
+     "{blue}Conflict message; nothing lost"
+    ]
+   ]
+  }
+ ]
+}

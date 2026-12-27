@@ -1,0 +1,635 @@
+{
+ "summary": "The Tenant Administrator keeps the dealer list of the programme and gives each dealer its own QR code. A customer who scans the poster code reaches the programme with that dealer already chosen, on a phone or on the Drive Safe kiosk. This epic covers the dealer records and their groups, the QR code and web address of each dealer, what happens when an inactive dealer is scanned, and the access channels (kiosk and phone). The dealer APIs are phase 1; screen TEN-35 is phase 2.",
+ "business_context": "Hero MotoCorp sells through dealers, and the pilot has 25 dealers: 5 large with Drive Safe rooms, 15 small with a QR poster, and 5 control dealers that are only measured (FR-003, SAMPLE-DATA). TEN-35 - Dealers and QR codes lets the Tenant Administrator add a dealer, see its customers and status, deactivate or activate it, and open, download or print its QR code. FR-003.4 says a tenant sees only its own dealers and a dealer only its own customers. FR-007 says customers reach the programme on the kiosk or on their own phone through the dealer's QR code, with the same account and progress and English and Hindi. Until the screens exist, dealers and codes are loaded into the database (FRD note on FR-003); the APIs of this epic make that safe and repeatable.",
+ "actors": [
+  [
+   "Tenant Administrator",
+   "Adds, edits, activates, deactivates and groups dealers of the own tenant; opens, downloads and prints each dealer's QR code."
+  ],
+  [
+   "Customer",
+   "Scans a dealer's QR code and lands in the programme with that dealer chosen; meets the inactive-dealer message if the dealer is switched off."
+  ],
+  [
+   "Platform (API)",
+   "Checks role and tenant on every call, validates the dealer code, creates the signed dealer token and QR code, writes the audit entry."
+  ],
+  [
+   "Dealer Administrator (later)",
+   "Sees only the own dealer's customers and figures; the role is built later (baseline section 4)."
+  ]
+ ],
+ "flow": "The Tenant Administrator opens TEN-35 and the page reads the dealer list (API-NET-01). The administrator adds a dealer with name, city, dealer code and group (API-NET-02); on saving, the QR code shows at once (API-NET-06). The administrator can edit a dealer (API-NET-03), switch it off (API-NET-04) or on (API-NET-05), and open the QR code to download or print it. A customer scans the printed code; the address carries a signed dealer token that fixes the tenant and the dealer (HLD v3), and the welcome screen shows that dealer. If the dealer is inactive the customer sees the dealer-inactive message and nothing is registered. A spreadsheet of dealers can be loaded through API-NET-07; the button on the page is a placeholder in the first release.",
+ "prereq": "A tenant exists with its Tenant Administrator (EPIC-TNT-01, EPIC-STF-01); staff sign-in, role and tenant guards (EPIC-PLT-01); the dealer code format and the dealer list from Hero (CQ-53, T-D9); the customer welcome screen that reads the signed dealer token (customer epics).",
+ "trigger": "The Tenant Administrator opens Dealers and QR codes from the left menu, or a customer scans a dealer's QR code.",
+ "features_note": "In scope: dealer list with search and filters (FR-003.1, FR-003.2); add, edit, activate, deactivate (FR-003.1); dealer groups for reports (FR-003.2); one QR code and web address per dealer (FR-003.3); tenant and dealer data separation (FR-003.4); the inactive-dealer scan; the bulk-load API (FR-003.1); the access-channel rules that the platform owns: kiosk and phone use the same application, account and progress, in English and Hindi, with touch sizes and the approved look (FR-007.1 to FR-007.6). Not in scope: the customer screens themselves (customer epics), WhatsApp delivery (FR-031, later), the dealer-administrator role (later).",
+ "edge_cases": [
+  "The dealer code already exists in the tenant: the save is refused and the code field shows the reason.",
+  "The same dealer code exists in another tenant: it is allowed, because the code is unique only within a tenant.",
+  "The administrator presses Save and show QR code twice: one dealer is created.",
+  "A dealer is deactivated while customers are signed in: existing records stay; only new scans see the inactive message.",
+  "A dealer is deactivated twice, or activated while already active: the state does not change and no second audit entry is needed beyond the refusal.",
+  "The search matches nothing: the page shows No dealer found with Clear the search and Add this dealer.",
+  "A dealer id from another tenant is typed into the address: the dealer is not found, as if it did not exist.",
+  "The bulk file has some good and some bad rows: the report names each refused row and the reason (FR-003.1 field reference); see open point P-4.",
+  "The QR code is printed at a small size: it must still scan; see open point P-7.",
+  "The Hindi language is chosen on the kiosk: labels and the inactive message show in Hindi."
+ ],
+ "package": "backend libs/network (dealers, groups, QR token); backend libs/identity (guards); backend libs/audit; backend apps/background-worker (dealer import job); frontend features/dealers (TEN-35: list, add panel, QR panel); shared frontend components for the responsive and kiosk layout",
+ "classes": [
+  {
+   "name": "DealerService",
+   "where": "backend libs/network",
+   "purpose": "Creates, edits, lists, activates and deactivates dealers of one tenant; checks the unique code.",
+   "state": "New",
+   "security": "reuses tenant filter, role guards and audit of EPIC-PLT-01"
+  },
+  {
+   "name": "DealerGroupRule",
+   "where": "backend libs/network",
+   "purpose": "Keeps the group of each dealer (for example pilot, control, region) so reports can compare groups.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "DealerQrService",
+   "where": "backend libs/network",
+   "purpose": "Builds the signed dealer token, the web address and the QR picture (download and print) for a dealer.",
+   "state": "New",
+   "security": "reuses signed-token control of EPIC-PLT-01"
+  },
+  {
+   "name": "DealerImportJob",
+   "where": "backend apps/background-worker",
+   "purpose": "Checks and loads a sheet of dealers in the background and returns the accepted and refused rows.",
+   "state": "New",
+   "security": "reuses file and schema-checked import controls"
+  },
+  {
+   "name": "KioskRegistration",
+   "where": "backend libs/network",
+   "purpose": "Registers a kiosk against its dealer (FR-003.3). The contract has no operation yet; see open point P-3.",
+   "state": "New",
+   "security": "reuses role guards and audit"
+  },
+  {
+   "name": "DealersPage",
+   "where": "frontend features/dealers",
+   "purpose": "TEN-35: list, search and filters, add panel, QR panel, activate and deactivate.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "DealerInactiveNotice",
+   "where": "frontend features/welcome",
+   "purpose": "Customer message when the scanned dealer is inactive (English and Hindi).",
+   "state": "New",
+   "security": ""
+  }
+ ],
+ "integrations": [
+  [
+   "Customer welcome (signed dealer token)",
+   "INTERNAL-CONFIRMED",
+   "The QR address carries a signed token that fixes tenant and dealer; the welcome screen reads it."
+  ],
+  [
+   "Background worker (import)",
+   "INTERNAL-CONFIRMED",
+   "Bulk dealer sheets are checked and loaded in the background."
+  ],
+  [
+   "Audit log",
+   "INTERNAL-CONFIRMED",
+   "Every dealer change is written to the audit log."
+  ],
+  [
+   "Kiosk device registration",
+   "INTERNAL-TBD-Future",
+   "No contract operation yet; open point P-3."
+  ],
+  [
+   "WhatsApp channel",
+   "INTERNAL-TBD-Future",
+   "A later channel (FR-031, FR-044); not part of this epic."
+  ]
+ ],
+ "screens": {
+  "35": {
+   "ac": [
+    {
+     "t": "Given a signed-in Tenant Administrator, when the dealer list is requested (API-NET-01), then the answer lists only dealers of the own tenant, each with name, city, dealer code, group, number of customers registered and status Active or Inactive.",
+     "frd": [
+      "FR-003.4",
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given dealers of two tenants, when a Tenant Administrator of one tenant asks for the list or for any one dealer by id (API-NET-01, API-NET-03, API-NET-06), then no dealer of the other tenant is returned and an id of the other tenant answers as not found.",
+     "frd": [
+      "FR-003.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a request with search text, city, group or status (API-NET-01), when it is sent, then only dealers whose name, city or code match the text and that fit the chosen city, group and statusare returned.",
+     "frd": [
+      "FR-003.1",
+      "FR-003.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the pilot has 25 dealers in groups large, small and control, when the list is filtered by group (API-NET-01), then each group returns its own dealers so that reports can compare pilot and control groups.",
+     "frd": [
+      "FR-003.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a search that matches no dealer, when the list is requested, then the answer is an empty list with a total of zero and no error.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "no-dealer-found",
+     "part": "API"
+    },
+    {
+     "t": "Given a search that matches no dealer, when the page shows the result, then it shows 'No dealer found', the text 'No dealer matches' with the searched word, a Clear the search button and an Add this dealer button.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "no-dealer-found",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a name, city and a new dealer code, when the Tenant Administrator adds a dealer (API-NET-02), then the dealer is saved under the own tenant as Active, an audit entry is written, and the answer returns the dealer so the QR code can be shown at once.",
+     "frd": [
+      "FR-003.1",
+      "FR-003.3"
+     ],
+     "state": "add-dealer",
+     "part": "API"
+    },
+    {
+     "t": "Given a dealer code that already exists in the same tenant, when a dealer is added (API-NET-02), then the call is refused with a conflict error naming the dealer code field and nothing is saved.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "add-dealer",
+     "part": "API"
+    },
+    {
+     "t": "Given a dealer code that does not follow the code format, or a missing name, city or code, when a dealer is added (API-NET-02), then the call is refused with an error naming each wrong field and nothing is saved.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "add-dealer",
+     "part": "API"
+    },
+    {
+     "t": "Given the same add request is sent twice (double click or retry), when the second arrives, then no second dealer is created.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "add-dealer",
+     "part": "API"
+    },
+    {
+     "t": "Given the add panel is open, when it is shown, then it asks for Dealer name, City, Dealer code (with the sample format) and Group, marks name, city and code as required, and offers Cancel and Save and show QR code.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "add-dealer",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the add panel is saved successfully, when the dealer exists, then the QR code panel of that dealer opens at once.",
+     "frd": [
+      "FR-003.3"
+     ],
+     "state": "add-dealer",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an existing dealer, when its name, city or group is changed (API-NET-03), then the change is saved, the dealer code and the dealer's customers are unchanged, and an audit entry shows who changed what.",
+     "frd": [
+      "FR-003.1",
+      "FR-003.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an active dealer, when the Tenant Administrator deactivates it (API-NET-04), then its status becomes Inactive, its customers and records stay, and an audit entry is written.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an inactive dealer, when the Tenant Administrator activates it (API-NET-05), then its status becomes Active and its QR code works again.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a dealer already in the asked state, when the same deactivate or activate is requested, then the state does not change and the caller gets a clear conflict answer.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the list is shown, when the page loads, then each row shows Dealer, City, Dealer code, Group, Customers, Status, a QR code button and Deactivate (or Activate for an inactive dealer); the footer reads, for example, 'Showing 1 to 8 of 25 dealers (24 active, 1 inactive)'.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given an existing dealer, when its QR code is asked for (API-NET-06), then the answer gives the dealer's own printable QR code and web address, and the address carries a signed dealer token that fixes the tenant and the dealer.",
+     "frd": [
+      "FR-003.3"
+     ],
+     "state": "qr-code",
+     "part": "API"
+    },
+    {
+     "t": "Given the QR code of dealer A, when it is scanned, then the customer lands in the programme with dealer A already chosen and tenant look, and no other dealer is chosen.",
+     "frd": [
+      "FR-003.3",
+      "FR-007.2"
+     ],
+     "state": "qr-code",
+     "part": "API"
+    },
+    {
+     "t": "Given the QR code panel, when it is shown, then it shows the dealer name, city and code, the QR picture, the web address, and the buttons Print and Download.",
+     "frd": [
+      "FR-003.3"
+     ],
+     "state": "qr-code",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a dealer that is Inactive, when a customer scans its QR code, then the welcome screen answers with the dealer-inactive state, nothing is registered, and existing records of the dealer stay.",
+     "frd": [
+      "FR-003.1",
+      "FR-003.3"
+     ],
+     "state": "inactive-dealer-scanned-by-a-customer",
+     "part": "API"
+    },
+    {
+     "t": "Given the dealer-inactive state, when the customer's screen shows it, then it reads 'This dealer is not taking part right now' with the line 'Please ask at the showroom, or scan the code of another Hero dealer', and the same in Hindi.",
+     "frd": [
+      "FR-003.1",
+      "FR-007.3"
+     ],
+     "state": "inactive-dealer-scanned-by-a-customer",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Tenant Administrator opens the page for an inactive dealer, when the table shows it, then the row shows status Inactive and an Activate action, and the page explains that customers who scan it see a message instead of the programme.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "inactive-dealer-scanned-by-a-customer",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a spreadsheet of dealers, when it is sent (API-NET-07), then the job is accepted at once, each row is checked with the rules of API-NET-02, and the report lists accepted rows and refused rows with the reason for each.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the first release, when the Bulk upload button is shown, then it is a placeholder (bulk upload comes later, T-D9) and the dealers of the pilot are loaded into the database until it works.",
+     "frd": [
+      "FR-003.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Dealer Administrator (a later role), when they ask for customers, coupons or figures, then only those of their own dealer are returned.",
+     "frd": [
+      "FR-003.4"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given the tenant comes from the signed token, when a request body or address carries a different tenant id, then it is ignored.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02, HLD v3 s11"
+    },
+    {
+     "t": "Given a dealer name, city, code, search text or group with quote, comment or markup characters, when it is saved or searched, then it is treated as plain text, no query changes, and the page shows it as text.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13, AC-SEC-PLT-14, AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a sort or filter name that is not on the list (city, group, status), when the list is requested, then it is refused.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-17"
+    },
+    {
+     "t": "Given a request above the page size or the rate limit, when the list is asked for, then it is refused or limited with the standard error.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-22"
+    },
+    {
+     "t": "Given activate, deactivate or create is sent twice, when the second arrives, then it has no second effect.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21, AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given the QR address, when its token is changed by even one character, or made for another dealer, then the welcome screen refuses it and shows no dealer.",
+     "part": "API",
+     "owasp": "A08",
+     "serves": "AC-SEC-PLT-51, FR-003.3"
+    },
+    {
+     "t": "Given a bulk sheet with a wrong type, too large, damaged or a formula or macro in a cell, when it is sent, then it is refused or the row is treated as plain text, and only plain data with a schema is read.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-16, AC-SEC-PLT-53"
+    },
+    {
+     "t": "Given a bulk load in which one step fails, when the job ends, then no half-loaded batch remains and the standard error is given.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25"
+    },
+    {
+     "t": "Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given the customer count and city shown in the list, when the response is read, then it holds no customer name or mobile number.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10"
+    },
+    {
+     "t": "Given a dealer name that holds a script string, when the list or the QR panel shows it, then it is shown as text and does not run.",
+     "part": "Screen",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given the programme is opened by scanning a dealer's QR code on a phone, tablet or computer, when the page loads, then the responsive web application opens in the browser with no app to install and with the dealer chosen.",
+   "frd": [
+    "FR-007.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a kiosk of 1440 pixels width, when it opens the application, then it shows the same screens as the phone laid out for the large screen with larger buttons.",
+   "frd": [
+    "FR-007.1",
+    "FR-007.2"
+   ],
+   "state": "main",
+   "part": "Screen"
+  },
+  {
+   "t": "Given a large dealer, when its kiosk starts, then the kiosk application offers big-screen layout, voice and touch.",
+   "frd": [
+    "FR-007.1"
+   ],
+   "state": "main",
+   "part": "Screen"
+  },
+  {
+   "t": "Given a customer signs in on the kiosk and later on a phone with the same account, when progress is read, then the same progress is shown on both.",
+   "frd": [
+    "FR-007.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the language is English or Hindi, when a screen opens on the kiosk or the phone, then all labels and messages show in the chosen language.",
+   "frd": [
+    "FR-007.3"
+   ],
+   "state": "main",
+   "part": "Screen"
+  },
+  {
+   "t": "Given a certificate is finished, when the customer shares it, then the phone's own sharing options and a QR code are offered, and no WhatsApp delivery is offered in phase 1 (later, FR-031).",
+   "frd": [
+    "FR-007.4"
+   ],
+   "state": "main",
+   "part": "Screen"
+  },
+  {
+   "t": "Given any administration or customer screen, when it is built, then it follows the approved sample screens and the system design (red-and-white colours, Inter type, spacing and components).",
+   "frd": [
+    "FR-007.5"
+   ],
+   "state": "main",
+   "part": "Screen"
+  },
+  {
+   "t": "{blue} Given a phone or tablet screen, when a button or link is drawn, then its touch target is at least 48 pixels; on the kiosk at least 72 pixels; and the text is readable in English and Hindi.",
+   "frd": [
+    "FR-007.6"
+   ],
+   "state": "main",
+   "part": "Screen"
+  },
+  {
+   "t": "Given a kiosk is set up for a dealer, when it is registered against that dealer, then the dealer's customers and figures are linked to it. The contract has no operation for this yet; see open point P-3.",
+   "frd": [
+    "FR-003.3"
+   ],
+   "state": "main",
+   "part": "API"
+  }
+ ],
+ "sec_other": [],
+ "nfrs": [
+  [
+   "Dealers in the pilot",
+   "25 dealers (5 large, 15 small, 5 control), about 1,240 customers",
+   "FRD FR-003; baseline section 4"
+  ],
+  [
+   "Touch targets",
+   "{blue} 48 pixels phone and tablet; 72 pixels kiosk",
+   "FRD FR-007.6 (suggested)"
+  ],
+  [
+   "Kiosk screen width",
+   "1440 pixels",
+   "FRD FR-007.2"
+  ],
+  [
+   "Languages",
+   "English and Hindi in phase 1",
+   "FRD FR-007.3"
+  ],
+  [
+   "Tenant isolation",
+   "Every dealer read and write is limited to the signed-in tenant",
+   "FR-003.4; HLD v3 s11; EPIC-PLT-01"
+  ],
+  [
+   "Dealer code format",
+   "Requires Customer Input (sample HM-RJ-0142)",
+   "CQ-53, T-D9"
+  ]
+ ],
+ "value": "The dealer list is the base of every report: customers, results and comparisons of pilot and control dealers all hang on it. One QR code per dealer lets a customer start in seconds and lets Hero see which dealers bring customers. Safe, audited dealer changes keep the data fair for the comparison that the pilot depends on.",
+ "dependencies": [
+  [
+   "EPIC-STF-01",
+   "Staff sign-in, roles and the Tenant Administrator role",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TNT-01",
+   "The tenant record the dealers belong to",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-03",
+   "Customers and results are shown per dealer using this dealer list",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Customer welcome epics",
+   "Read the signed dealer token and show the dealer-inactive state",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-01",
+   "Branding and programme settings shown on the customer screens",
+   "INTERNAL-CONFIRMED"
+  ]
+ ],
+ "out_of_scope": [
+  "The customer sign-up and welcome screens themselves (customer epics).",
+  "WhatsApp delivery of certificates and summaries (FR-031, FR-044, later).",
+  "The Dealer Administrator role and its screens (later).",
+  "The conversation chat (separate code base).",
+  "Moving a dealer to another city and the real QR drawing in the mock-up (listed as not drawn)."
+ ],
+ "risks": [
+  [
+   "The dealer list and code format come late from Hero",
+   "Dealers cannot be loaded; codes may need to change",
+   "Use the sample format {blue} HM-RJ-0142 and keep the format in tenant settings; confirm with Hero (CQ-53)"
+  ],
+  [
+   "A printed QR code carries a wrong or old dealer",
+   "Customers are counted for the wrong dealer",
+   "Signed token per dealer; show dealer name beside the code; audit every change"
+  ],
+  [
+   "A dealer is deactivated by mistake",
+   "Customers at the showroom see the inactive message",
+   "Confirmation before deactivating (open point P-6) and a one-click Activate"
+  ],
+  [
+   "Control dealers are grouped wrongly",
+   "Pilot against control comparison becomes unfair",
+   "Group is saved in the dealer record and every change is audited"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "Dealer fields. FR-003.1 lists code, name, city, type (Drive Safe room, QR poster or comparison only) and group; the TEN-35 add panel has name, city, code and group only, and the group list shows Large and Small. The contract edits name, city and group only. Type and the dealer manager (FRD field reference) are not on the screen or in the contract.",
+   "{blue} Add Type and Dealer manager (name and email) to the add and edit panels and the contract, and keep Group for pilot, control and region as the FRD says."
+  ],
+  [
+   "P-2",
+   "Pilot and control groups. The FRD groups by city, region, pilot or control; the screen's Group column shows Large and Small, and control dealers are not visible as a group.",
+   "{blue} Keep two separate fields: size (large or small, from the type) and group (pilot or control)."
+  ],
+  [
+   "P-3",
+   "Kiosk registration. FR-003.3 says each kiosk is registered against its dealer; no screen item and no contract operation does this.",
+   "{blue} Add an operation to register and list kiosks for a dealer; screen later. Until then kiosks are set up by loading data."
+  ],
+  [
+   "P-4",
+   "Bulk upload. FR-003.1 and the contract (API-NET-07) include bulk load; the screen draws the button as a placeholder not in the first release (T-D9).",
+   "{blue} Build API-NET-07 in phase 1 for the data team and keep the button as a placeholder until phase 2."
+  ],
+  [
+   "P-5",
+   "The screen's QR address shows the plain dealer code (start?dealer=HM-RJ-0142), but the contract and HLD v3 say the address carries a signed dealer token.",
+   "Follow the contract: signed token; show the plain code beside the picture for the staff only."
+  ],
+  [
+   "P-6",
+   "Deactivating a dealer has no confirmation in the screen, but it stops all new customers at that dealer.",
+   "{blue} Ask for a confirmation before Deactivate."
+  ],
+  [
+   "P-7",
+   "Edit dealer, move a dealer to another city and a real QR picture are listed as not drawn; API-NET-03 exists. Download and print formats (picture type, size) are not stated.",
+   "{blue} Draw an Edit panel; QR download as PNG and print as a one-page sheet with dealer name; sizes to confirm."
+  ],
+  [
+   "P-8",
+   "Dealer manager and Dealer Administrator. FRD says the manager is invited as dealer administrator; the baseline marks the dealer roles as later and the contract has no dealer invitation.",
+   "{blue} Store the manager's name and email only in phase 1; invitation with the dealer role later."
+  ],
+  [
+   "P-9",
+   "Customers column on the list. The screen shows customers registered per dealer, but the contract has no stated field for it.",
+   "{blue} Return the customers count in API-NET-01."
+  ],
+  [
+   "P-10",
+   "Touch targets and the kiosk width are suggested (FR-007.6 is blue); the HLD does not state the kiosk hardware.",
+   "Confirm 48 and 72 pixels with Hero after the kiosk is chosen."
+  ]
+ ]
+}

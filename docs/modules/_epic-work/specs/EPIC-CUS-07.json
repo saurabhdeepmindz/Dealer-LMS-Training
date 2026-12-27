@@ -1,0 +1,208 @@
+{
+ "summary": "A customer who has completed all three stages and passed the assessment receives one Safety Ready certificate. It carries a serial number, a signed code and a QR code. The customer views it on the phone, saves it as a PDF and shares it through the phone's own share options. Anyone can scan the QR code and see on a public page, without signing in, whether the certificate is genuine.",
+ "business_context": "FR-030 and FR-031 (module M005, release MVP) give the customer proof of the programme and a way to show it to family and others. Screens: CUS-16 - Certificate, CUS-17 - Certificate full view, CUS-18 - Share the certificate, CUS-19 - Certificate not yet earned, CUS-24 - Certificate check page (public). The certificate is issued in the same step as the passed assessment (HLD v3, assessment and certificate flow; API-ASM-05). The PDF and the share image are made by a background job, so the screen may show 'preparing'. The name of the certificate is tenant data; for the first tenant it is 'Safety Ready' (Hero MotoCorp, programme Suraksha Mitra). Delivery through the tenant's WhatsApp channel is a later feature (FR-031.2).",
+ "actors": [
+  ["Customer", "Views the certificate, downloads the PDF, shares it, or sees what is still to do before it is earned."],
+  ["Anyone with the QR code or the serial number (public, not signed in)", "Opens the public check page and sees whether the certificate is genuine."],
+  ["Platform (system)", "Issues the certificate once, signs the code, prepares the PDF and share image, answers the public check."],
+  ["Tenant Administrator", "Sets the certificate name, wording, logo and design in tenant settings (settings screens are phase 2; settings are used here)."]
+ ],
+ "flow": "The customer passes the assessment and the certificate is issued once (CUS-16). The customer opens the full view (CUS-17) and downloads the PDF, or opens the share options (CUS-18) and sends the certificate through any app on the phone. The shared link and the QR code open the public check page (CUS-24), where anyone can check the serial number. If the certificate is not yet earned, CUS-19 shows the three stages and what is left, with a button to the assessment.",
+ "prereq": "EPIC-CUS-06 (assessment and result) gives the passed attempt; the programme stage completion (API-PRG-06) tells that all three stages are done. Tenant settings hold the certificate name, wording, logo and design. A signed session for the customer screens (API-AUTH-03). The signing key held in the key service (baseline SC-A08-04). Background job for the PDF and share image (HLD v3).",
+ "trigger": "The customer passes the assessment (issue), or opens the certificate from the home screen (view), or scans the QR code or types a serial number on the public page (check).",
+ "features_note": "In scope: FR-030 (issue once, signed code, serial number, QR code, tenant name and design, view, PDF download, not-yet-earned state) and FR-031 (share through the phone's own options and by QR code; download offered if sharing fails). Not in scope now: sending through the tenant's WhatsApp channel (FR-031.2, later, with the connector FR-052 and the customer's consent FR-015).",
+ "edge_cases": [
+  "The customer opens the certificate before passing: CUS-19 shows what is left; no certificate record exists.",
+  "The assessment result is sent twice (double tap, retry): only one certificate exists for the customer.",
+  "The PDF is not ready yet: CUS-17 shows 'Preparing the PDF' and the certificate stays valid.",
+  "The PDF download fails: a clear message and a way to try again.",
+  "The phone has no app to share with, or the customer closes the share sheet: the customer returns to the certificate with nothing lost.",
+  "The customer name is very long: it is shown in full on the certificate without hiding the date or the serial number.",
+  "The customer's language is Hindi: certificate text, labels and the PDF follow the language.",
+  "A serial number that does not exist, is typed with spaces or small letters, or is badly formed: the public page says 'not found' in the same way.",
+  "A signed code that was changed by hand: the check fails and the page says 'not found'.",
+  "Many checks from one address in a short time: the public page is limited with the standard error.",
+  "A certificate that was withdrawn (revoked in the admin area, API-RES-05): the screen for this is not drawn (open point P-6)."
+ ],
+ "package": "backend libs/certificates (serial, signed code, issue, status), libs/assessment (issue trigger), apps/customer-api (certificate and public check routes), apps/background-worker (certificate-render job), apps/file-services (PDF and image files); frontend features/certificate, features/public-check",
+ "classes": [
+  {"name": "CertificateService", "where": "backend libs/certificates", "purpose": "Issues the certificate once per customer when all three stages are complete and the assessment is passed; returns the customer's own certificate or the not-yet-earned state.", "state": "New", "security": "reuses transaction helper, idempotency keys and tenant filter of EPIC-PLT-01"},
+  {"name": "CertificateSigner", "where": "backend libs/certificates", "purpose": "Creates the signed code and the serial number; checks a code and refuses any code that was changed.", "state": "New", "security": "reuses certificate signing and key service of EPIC-PLT-01 (AC-SEC-PLT-51)"},
+  {"name": "CertificateController", "where": "backend apps/customer-api", "purpose": "Routes API-CRT-01, API-CRT-02, API-CRT-03 for the signed-in customer.", "state": "New", "security": "reuses route guards and own-record filter of EPIC-PLT-01"},
+  {"name": "PublicCertificateController", "where": "backend apps/customer-api", "purpose": "Route API-PUB-01: answers whether a serial number is valid and returns the minimum data (first name, last initial, date, issuer, programme).", "state": "New", "security": "reuses public-route list, rate limit and field masking of EPIC-PLT-01"},
+  {"name": "CertificateRenderJob", "where": "backend apps/background-worker", "purpose": "Makes the landscape A4 PDF and the share image from the tenant's design; a repeat of the same message does nothing new.", "state": "New", "security": "reuses file checksum and signed time-limited address of EPIC-PLT-01"},
+  {"name": "CertificateScreen, CertificateFullView, ShareCertificate, CertificateNotEarned", "where": "frontend features/certificate", "purpose": "Screens CUS-16 to CUS-19.", "state": "New", "security": "reuses output encoding of EPIC-PLT-01"},
+  {"name": "PublicCheckPage", "where": "frontend features/public-check", "purpose": "Screen CUS-24: serial field, Check button, result card.", "state": "New", "security": "reuses output encoding and security headers of EPIC-PLT-01"}
+ ],
+ "integrations": [
+  ["Phone share sheet (browser share function)", "INTERNAL-CONFIRMED", "The phone's own options; no outside service called by the platform (FR-031.1)."],
+  ["Tenant WhatsApp channel (connector FR-052)", "INTERNAL-TBD-Future", "Later feature; needs the tenant's channel details and the customer's consent (FR-031.2)."],
+  ["File storage for PDF and share image", "INTERNAL-CONFIRMED", "S3 through file-services; signed, time-limited address (API-CRT-02)."],
+  ["Key service for the signing key", "INTERNAL-CONFIRMED", "Holds the key for the signed code (SC-A08-04)."]
+ ],
+ "screens": {
+  "16": {
+   "ac": [
+    {"t": "Given a customer who has passed all three stages, when they open CUS-16 - Certificate, then the certificate card shows the tenant's logo and the programme name (default 'Safety Ready certificate') from tenant settings (API-CRT-01).", "frd": ["FR-030.3"], "state": "main"},
+    {"t": "Given the certificate is shown, when the customer reads the card, then it shows the name given at registration, the date issued and the dealer.", "frd": ["FR-030.3"], "state": "main"},
+    {"t": "Given the certificate is shown, when the customer reads the card, then it shows a unique serial number and a QR code that opens the public check page.", "frd": ["FR-030.2"], "state": "main"},
+    {"t": "Given the certificate is shown, when the customer taps 'View full certificate', then CUS-17 - Certificate full view opens.", "frd": ["FR-030.4"], "state": "main"},
+    {"t": "Given the certificate is shown, when the customer taps 'Share', then CUS-18 - Share the certificate opens.", "frd": ["FR-031.1"], "state": "main"},
+    {"t": "Given a customer who passed the assessment, when the result is saved, then exactly one certificate is issued for that customer (API-ASM-05) and opening CUS-16 shows it.", "frd": ["FR-030.1"], "state": "main"},
+    {"t": "Given a customer who has not completed all three stages or has not passed, when they open CUS-16, then no certificate is shown and CUS-19 - Certificate not yet earned opens.", "frd": ["FR-030.1", "FR-030.4"], "state": "main"},
+    {"t": "Given the customer's language is Hindi, when CUS-16 opens, then the labels and the certificate wording show in Hindi.", "frd": ["FR-030.3"], "state": "hindi-text"},
+    {"t": "Given the customer's name is very long, when CUS-16 opens, then the full name is shown (wrapped, not cut) and the date, serial number and QR code stay fully visible.", "frd": ["FR-030.3"], "state": "long-name"},
+    {"t": "Given the customer taps 'Back to home', when the tap is made, then the home screen opens.", "frd": ["FR-030.4"], "state": "main"}
+   ],
+   "sec": [
+    {"t": "Given a signed-in customer, when they change the certificate ID in the request to the ID of another customer's certificate (API-CRT-01 uses the signed session, API-CRT-02 and API-CRT-03 take an ID), then no certificate data is returned and the standard not-found error is shown.", "owasp": "A01", "serves": "AC-SEC-PLT-02; FR-030.4"},
+    {"t": "Given no valid session, when CUS-16 data (API-CRT-01) is requested, then the server refuses with the standard sign-in error and writes a security-log entry.", "owasp": "A01", "serves": "AC-SEC-PLT-01"},
+    {"t": "Given the certificate response, when it is read, then it holds the customer's name and certificate data but never the mobile number, and it is sent with the no-store setting.", "owasp": "A02", "serves": "AC-SEC-PLT-10, AC-SEC-PLT-11; FR-030.3"},
+    {"t": "Given a name that contains markup or script, when CUS-16 shows it, then it is shown as text and does not run.", "owasp": "A03", "serves": "AC-SEC-PLT-15"}
+   ]
+  },
+  "17": {
+   "ac": [
+    {"t": "Given a customer who earned the certificate, when CUS-17 - Certificate full view opens, then the full certificate is shown as a large card.", "frd": ["FR-030.4"], "state": "main"},
+    {"t": "Given CUS-17 is open, when the customer reads the note, then it says the serial number and QR code let anyone check the certificate.", "frd": ["FR-030.2"], "state": "main"},
+    {"t": "Given the PDF is ready, when the customer taps 'Download PDF', then a landscape A4 PDF in the customer's language is saved to the phone (API-CRT-02).", "frd": ["FR-030.4"], "state": "main"},
+    {"t": "Given the downloaded PDF, when it is opened, then it shows the certificate name, wording, logo and design from tenant settings, the customer's name, the completion date, the dealer, the serial number and the QR code.", "frd": ["FR-030.3", "FR-030.2"], "state": "main"},
+    {"t": "Given CUS-17 is open, when the customer taps 'Share', then CUS-18 - Share the certificate opens.", "frd": ["FR-031.1"], "state": "main"},
+    {"t": "Given the PDF is still being made by the background job, when the customer taps 'Download PDF', then 'Preparing the PDF' is shown, the certificate stays valid and viewable, and the download works once the file is ready.", "frd": ["FR-030.4"], "state": "preparing-the-pdf"},
+    {"t": "Given the PDF cannot be made or saved, when the customer taps 'Download PDF', then a failed-download message is shown with a way to try again, and the certificate is unchanged. Wording follows the error states (WF-23).", "frd": ["FR-030.4"], "state": "download-failed"},
+    {"t": "Given the customer taps Back, when the tap is made, then CUS-16 opens.", "frd": ["FR-030.4"], "state": "main"}
+   ],
+   "sec": [
+    {"t": "Given a signed-in customer, when they request the PDF address (API-CRT-02) of a certificate that is not theirs, then no address is returned and the standard not-found error is shown.", "owasp": "A01", "serves": "AC-SEC-PLT-02; FR-030.4"},
+    {"t": "Given a PDF address was returned, when it is opened after {blue}5 minutes{/blue}, then it is refused; an address made for one customer does not open another customer's file.", "owasp": "A03", "serves": "AC-SEC-PLT-16"},
+    {"t": "Given a stored certificate file whose content was changed, when it is read, then the checksum fails and the file is refused.", "owasp": "A08", "serves": "AC-SEC-PLT-49"},
+    {"t": "Given the Download PDF button is tapped twice, when the second request arrives, then no second certificate or second file is made.", "owasp": "A04", "serves": "AC-SEC-PLT-21"},
+    {"t": "Given a download, when it succeeds, then an audit entry with who, what and when is written.", "owasp": "A09", "serves": "AC-SEC-PLT-55"}
+   ]
+  },
+  "18": {
+   "ac": [
+    {"t": "Given a customer who earned the certificate, when CUS-18 - Share the certificate opens, then a preview of what will be shared is shown (API-CRT-03 returns share text, picture and check link).", "frd": ["FR-031.1"], "state": "main"},
+    {"t": "Given CUS-18 is open, when the customer chooses a share option, then the phone's own share sheet opens with the share text, the picture and the public check link.", "frd": ["FR-031.1"], "state": "main"},
+    {"t": "Given the certificate is shown on screen, when the customer shows the QR code to another person, then scanning it opens the public check page (CUS-24).", "frd": ["FR-031.1", "FR-030.2"], "state": "main"},
+    {"t": "Given the shared link, when anyone opens it, then the public check page opens and shows whether the certificate is genuine.", "frd": ["FR-030.2"], "state": "main"},
+    {"t": "Given the customer taps Close or Back, when the tap is made, then CUS-16 opens.", "frd": ["FR-031.1"], "state": "main"},
+    {"t": "Given the customer closes the phone's share sheet without choosing, when the sheet closes, then 'Sharing cancelled' is shown and the customer can share again or close.", "frd": ["FR-031.1"], "state": "sharing-cancelled"},
+    {"t": "Given the phone has no app to share with, when the customer taps a share option, then 'No app to share with' is shown and a download of the PDF is offered instead.", "frd": ["FR-031.3"], "state": "no-app-to-share-with"},
+    {"t": "Given a share attempt fails for any other reason, when the failure is shown, then the customer is offered a download of the PDF instead.", "frd": ["FR-031.3"], "state": "no-app-to-share-with"},
+    {"t": "Given the customer's WhatsApp consent is not given or the tenant's channel is not connected, when CUS-18 opens, then no 'send through the tenant's WhatsApp channel' option is shown. Sending through that channel is later (FR-031.2) and needs consent (FR-015).", "frd": ["FR-031.2"], "state": "main"}
+   ],
+   "sec": [
+    {"t": "Given a signed-in customer, when they call share (API-CRT-03) with another customer's certificate ID, then nothing is returned and the standard not-found error is shown.", "owasp": "A01", "serves": "AC-SEC-PLT-02; FR-031.1"},
+    {"t": "Given the share text, picture and link, when they are read, then they hold only the first name and last initial, the serial number, the certificate name and the check link; no mobile number, dealer or session value is in them.", "owasp": "A02", "serves": "AC-SEC-PLT-10; baseline section 7"},
+    {"t": "Given the share call is sent twice with the same idempotency key, when the second arrives, then the same answer is returned and nothing new is created.", "owasp": "A04", "serves": "AC-SEC-PLT-21"},
+    {"t": "Given a customer sends share requests faster than {blue}30 a minute{/blue}, when the limit is passed, then further calls are refused with the standard too-many-requests error.", "owasp": "A04", "serves": "AC-SEC-PLT-22"}
+   ]
+  },
+  "19": {
+   "ac": [
+    {"t": "Given a customer who has not earned the certificate, when CUS-19 - Certificate not yet earned opens, then it says plainly that the certificate is not earned yet (API-CRT-01 returns the not-yet-earned state with what is missing).", "frd": ["FR-030.4", "FR-030.1"], "state": "main"},
+    {"t": "Given CUS-19 is open, when the customer reads the step list, then the three stages (Awareness, Education, Assessment) are shown, each with its real state from the customer's progress (API-PRG-02).", "frd": ["FR-030.4"], "state": "main"},
+    {"t": "Given CUS-19 is open, when the customer taps 'Go to the quiz', then the assessment introduction opens.", "frd": ["FR-030.4"], "state": "main"},
+    {"t": "Given the customer has not taken the assessment, when CUS-19 opens, then the Assessment step shows as not started and the main button leads to the assessment introduction.", "frd": ["FR-030.4"], "state": "quiz-not-taken"},
+    {"t": "Given the customer took the assessment and did not pass, when CUS-19 opens, then the Assessment step shows as not passed and the customer can start again, because retakes are unlimited (K-D21).", "frd": ["FR-030.4", "FR-030.1"], "state": "quiz-not-passed"},
+    {"t": "Given the customer taps 'Back to home', when the tap is made, then the home screen opens.", "frd": ["FR-030.4"], "state": "main"}
+   ],
+   "sec": [
+    {"t": "Given a customer who has not earned the certificate, when they call any certificate route with a guessed or made-up certificate ID, then no certificate is returned and none is created.", "owasp": "A04", "serves": "AC-SEC-PLT-20; FR-030.1"},
+    {"t": "Given a customer sees the not-yet-earned state, when they change the progress or result values in the request, then the server ignores them and uses the stored progress and result.", "owasp": "A04", "serves": "AC-SEC-PLT-02; FR-030.1"}
+   ]
+  },
+  "24": {
+   "ac": [
+    {"t": "Given anyone who scans the QR code, when the page opens, then CUS-24 - Certificate check page shows the serial number already filled in and checks it, without any sign-in (API-PUB-01).", "frd": ["FR-030.2"], "state": "main"},
+    {"t": "Given anyone who opens the page without a code, when they type a serial number and tap 'Check', then the same check is made and the result is shown on the same screen.", "frd": ["FR-030.2"], "state": "main"},
+    {"t": "Given a serial number of an issued certificate with a correct signed code, when it is checked, then the result card says the certificate is genuine and shows the tenant, the holder as first name and last initial, the issue date and the serial number.", "frd": ["FR-030.2"], "state": "genuine"},
+    {"t": "Given a serial number that does not exist, when it is checked, then the result card says 'Not found'.", "frd": ["FR-030.2"], "state": "not-found"},
+    {"t": "Given a certificate whose signed code was altered or forged, when it is checked, then the result is the same 'Not found' as for an unknown serial number.", "frd": ["FR-030.2"], "state": "not-found"},
+    {"t": "Given a result is shown, when anyone reads the page, then the customer's mobile number and the dealer are never shown.", "frd": ["FR-030.2", "FR-030.3"], "state": "genuine"},
+    {"t": "Given the language of the page is Hindi, when CUS-24 opens, then the labels and the result texts show in Hindi.", "frd": ["FR-030.2"], "state": "hindi-text"},
+    {"t": "Given the review aid 'Switch example' exists in the mockup, when the real page is built, then no such button is shown.", "frd": ["FR-030.2"], "state": "main"}
+   ],
+   "sec": [
+    {"t": "Given a caller with no session, when the public check (API-PUB-01) is called, then it answers; and given the same caller with no session, when any other certificate route is called, then it is refused. Only the check is on the written public-route list.", "owasp": "A01", "serves": "AC-SEC-PLT-01; baseline section 7"},
+    {"t": "Given a genuine certificate, when the public check answers, then the body holds only valid, first name and last initial, issue date, issuer and programme; no mobile number, dealer, full name, customer ID or internal certificate ID.", "owasp": "A02", "serves": "AC-SEC-PLT-10; baseline section 7"},
+    {"t": "Given a serial number whose signed code was changed after signing, when it is checked, then the signature check fails and the page says 'Not found'.", "owasp": "A08", "serves": "AC-SEC-PLT-51; SC-A08-04"},
+    {"t": "Given an unknown serial number and a changed signed code, when each is checked, then the answer text and the response size are the same, so the caller cannot tell which case it was.", "owasp": "A07", "serves": "AC-SEC-PLT-42"},
+    {"t": "Given more than {blue}30 checks a minute{/blue} from one address, when the next check is sent, then it is refused with the standard too-many-requests error.", "owasp": "A04", "serves": "AC-SEC-PLT-22; baseline SC-A04-03"},
+    {"t": "Given a serial field that holds hostile strings, spaces, small letters or a very long text, when it is sent, then it is refused or treated as plain text, no query changes, and the page shows the same 'Not found' or a format message with nothing saved.", "owasp": "A03", "serves": "AC-SEC-PLT-13, AC-SEC-PLT-14"},
+    {"t": "Given a failure inside the check (database or signature service), when the request is handled, then the page does not say 'Genuine'; it shows the standard failure and no internal detail.", "owasp": "A04", "serves": "AC-SEC-PLT-24, AC-SEC-PLT-30"},
+    {"t": "Given serial numbers are issued in order, when someone tries serial numbers one after another, then the rate limit stops them and no response shows more than the minimum data.", "owasp": "A04", "serves": "AC-SEC-PLT-22; open point P-2"},
+    {"t": "Given many failed or limited checks, when the stated threshold is passed, then an alert is raised and the checks are in the log without personal data.", "owasp": "A09", "serves": "AC-SEC-PLT-57, AC-SEC-PLT-56"},
+    {"t": "Given the public page, when any response is read, then the security header set is present and the page is not allowed to be shown inside another site's frame.", "owasp": "A05", "serves": "AC-SEC-PLT-27"}
+   ]
+  }
+ },
+ "ac_other": [
+  {"t": "Given the assessment is passed and all three stages are complete, when the result is saved, then the platform issues the certificate with a serial number and a signed code in the same transaction (HLD v3).", "frd": ["FR-030.1", "FR-030.2"]},
+  {"t": "Given the assessment is passed but a stage is not complete, when the result is saved, then no certificate is issued.", "frd": ["FR-030.1"]},
+  {"t": "Given the assessment is not passed, when the result is saved, then no certificate is issued.", "frd": ["FR-030.1"]},
+  {"t": "Given a customer who already has a certificate, when they pass another attempt, then no second certificate is issued and the first one stays unchanged.", "frd": ["FR-030.1"]},
+  {"t": "Given a signed code is created, when it is checked later with no change, then the check succeeds; given any character of the code or of the data it covers was changed, then the check fails.", "frd": ["FR-030.2"]},
+  {"t": "Given a new certificate, when it is created, then its serial number is unique across the platform and cannot be changed afterwards.", "frd": ["FR-030.2"]},
+  {"t": "Given the QR code on the certificate, when it is scanned, then it opens the public check page of the same tenant for that serial number.", "frd": ["FR-030.2"]},
+  {"t": "Given the tenant changes the certificate name, wording, logo or design in settings, when a certificate is shown or made later, then the new values are used and an already issued serial number and signed code are unchanged.", "frd": ["FR-030.3"]},
+  {"t": "Given a tenant has not set a certificate name, when a certificate is shown, then the name is 'Safety Ready certificate'.", "frd": ["FR-030.3"]},
+  {"t": "Given a certificate is issued, when the background job runs, then the PDF and the share image are made once; a repeat of the same message makes nothing new; if the job fails, the certificate record stays valid and the screen shows 'preparing'.", "frd": ["FR-030.4"]},
+  {"t": "Given the later WhatsApp channel is built, when a message is sent, then it goes only through the tenant's connector (FR-052) and only for a customer who gave consent (FR-015); until then no message is sent by the platform.", "frd": ["FR-031.2"]},
+  {"t": "Given a later WhatsApp message fails, when the failure is known, then the customer is offered a download instead.", "frd": ["FR-031.3"]}
+ ],
+ "sec_other": [
+  {"t": "Given two pass results for the same customer arrive at the same moment, when both are handled, then only one certificate is created.", "owasp": "A04", "serves": "AC-SEC-PLT-21; FR-030.1"},
+  {"t": "Given a certificate status, when a change that is not an allowed step is requested (for example issued back to not earned), then it is refused and the status stays.", "owasp": "A04", "serves": "AC-SEC-PLT-20"},
+  {"t": "Given the issue of a certificate fails after a step, when the failure happens, then the pass result and the certificate are either both saved or both not saved.", "owasp": "A04", "serves": "AC-SEC-PLT-25"},
+  {"t": "Given a certificate is issued, shown for download or shared, when it happens, then an audit entry with who, what, when and result is written; the entry holds no mobile number.", "owasp": "A09", "serves": "AC-SEC-PLT-55, AC-SEC-PLT-56"},
+  {"t": "Given the signing key, when the repository, images and logs are scanned, then the key is not found; it is read only from the key service.", "owasp": "A02", "serves": "AC-SEC-PLT-09"},
+  {"t": "Given a certificate of tenant A, when a signed-in customer of tenant B asks for its ID or serial number on a customer route, then nothing is returned.", "owasp": "A01", "serves": "AC-SEC-PLT-02"},
+  {"t": "Given the tenant's logo or wording, when it is put on the PDF, then markup in it is printed as text and nothing runs.", "owasp": "A03", "serves": "AC-SEC-PLT-15"}
+ ],
+ "nfrs": [
+  ["Public check answer time", "{blue}Answer within 1 second for 95 percent of checks{/blue}", "Requires Customer Input (HLD v3 section 11 gives no figure)"],
+  ["Public check rate limit", "{blue}30 checks a minute from one address{/blue}", "Baseline SC-A04-03; number suggested, to confirm"],
+  ["PDF address validity", "{blue}5 minutes{/blue}", "Baseline SC-A03-04; number suggested, to confirm"],
+  ["PDF ready after issue", "{blue}Within 30 seconds of the pass result{/blue}", "Requires Customer Input"],
+  ["PDF format", "Landscape A4, in the customer's language", "Screen CUS-17 item 5"],
+  ["Certificate files kept", "Kept for the life of the programme", "Requires Customer Input (baseline G4)"],
+  ["Languages", "English and Hindi", "SAMPLE-DATA; screens CUS-16, CUS-24"],
+  ["Public page needs no sign-in", "Yes; shows first name and last initial only", "Baseline section 7"]
+ ],
+ "value": "The certificate is the visible proof that a rider completed the programme. A signed code and a public check page stop forged copies. Easy sharing carries the programme to family and friends.",
+ "dependencies": [
+  ["EPIC-CUS-06", "Passed attempt and result that trigger the issue (API-ASM-05)", "INTERNAL-CONFIRMED"],
+  ["EPIC-CUS-04", "Stage completion and progress shown on CUS-19 (API-PRG-02, API-PRG-06)", "INTERNAL-CONFIRMED"],
+  ["EPIC-PLT-01", "Signing, rate limit, idempotency, row-level filter, masking, headers (AC-SEC-PLT-nn)", "INTERNAL-CONFIRMED"],
+  ["Tenant settings epic (admin, phase 2)", "Screens to change the certificate name, wording, logo and design; until then values are loaded as tenant data", "INTERNAL-TBD-Future"],
+  ["Results epic (admin)", "Revoking a certificate (API-RES-05) and the public page showing it", "INTERNAL-TBD-Future"],
+  ["WhatsApp connector (FR-052) and consent (FR-015)", "Needed only for FR-031.2", "INTERNAL-TBD-Future"]
+ ],
+ "out_of_scope": [
+  "Sending the certificate through the tenant's WhatsApp channel (FR-031.2, later).",
+  "The conversation assistant (separate code base); the Ask button on these screens only opens it.",
+  "Admin screens: certificate design settings and the list and revoking of certificates (phase 2).",
+  "The final certificate design and wording (a placeholder until the tenant approves it).",
+  "Printing the certificate at the dealer."
+ ],
+ "risks": [
+  ["The serial format is not agreed (open point P-1)", "Serial numbers in the screens and in the sample data differ; guessable serials make checks easier to probe", "Agree the format and give the serial enough random part; rate limit the check"],
+  ["Public check used to find people", "A third party learns a name from a serial number", "Show only first name and last initial; no mobile number or dealer; limit the rate"],
+  ["PDF job is slow or fails", "Customer cannot download", "Show 'preparing', retry the job, offer to try again; the certificate stays valid"],
+  ["Design not approved", "Rework of the PDF and the card", "Keep the design as tenant data; approve before go-live"]
+ ],
+ "open_points": [
+  ["P-1", "Certificate serial format is not agreed (HFB-02). CUS-24 sample shows SM-2026-004217; the sample data shows SR-2027-000123.", "Decision pending (HFB-02). Suggest a prefix, the year, then a number with a random part, and that the signed code is carried in the QR link."],
+  ["P-2", "API-PUB-01 checks by {serial} only, and the screen lets people type the serial. The baseline says the check is by serial number; FR-030.2 speaks of a signed code. It is not stated how the signed code reaches the check.", "Suggest the QR link holds serial and signed code; a typed serial alone shows only valid or not found, and the rate limit applies to both."],
+  ["P-3", "Public result content differs. CUS-24 item 2 lists tenant, name, date and serial number; the baseline (section 7) and the contract allow first name and last initial only; the contract also returns issuer and programme.", "Show first name and last initial, date, tenant, programme and serial number; never the full name."],
+  ["P-4", "FR-030.3 says the certificate shows the dealer. CUS-24 item 3 says the dealer is never shown on the public page. CUS-16 item 2 lists only name and date.", "Show the dealer on the certificate and the PDF; never on the public page."],
+  ["P-5", "CUS-17 item 3 'Download PDF' shows only a sample message; the 'preparing' and 'failed' states are not drawn and the failed message belongs to the error states (WF-23).", "Use the shared error wording of WF-23; show 'preparing' when API-CRT-02 answers 'being prepared'."],
+  ["P-6", "A withdrawn certificate: API-RES-05 can revoke, but CUS-24 does not draw it and FR-030 has no requirement for it.", "Add a requirement and a third result 'Withdrawn' (valid false, no personal data); until then revoked shows as not found."],
+  ["P-7", "FR-031.3 (blue) says to offer a download if a message fails, but in the MVP no message is sent; CUS-18 states are about the phone's share sheet.", "Apply it to 'no app to share with' now and to the WhatsApp channel later."],
+  ["P-8", "CUS-19 items refer to FR-022 and FR-027 (stage list, quiz button), which belong to other epics.", "Keep the requirement ids with their own epics; CUS-19 only shows them."],
+  ["P-9", "Tenant sets 'name, wording, logo and design' (FR-030.3), but there is no tenant settings screen in the customer scope and the design is a placeholder.", "Load values as tenant data for now; approve the design with the tenant before go-live."],
+  ["P-10", "Rate limit, PDF address time and PDF ready time are not in the FRD or HLD v3.", "Use the blue values in this epic and confirm them."]
+ ]
+}

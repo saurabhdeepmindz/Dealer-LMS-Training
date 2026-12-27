@@ -1,0 +1,507 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Suraksha Mitra Public API",
+  "version": "1.0.0",
+  "description": "Calls that need no sign-in: the certificate check page and the health checks. The versioned API for outside systems (API keys, events) is added in the later phase."
+ },
+ "tags": [
+  {
+   "name": "Public check",
+   "description": "Certificate check page"
+  },
+  {
+   "name": "Health",
+   "description": "Liveness and readiness"
+  }
+ ],
+ "paths": {
+  "/api/public/v1/certificates/{serial}": {
+   "get": {
+    "operationId": "checkCertificate",
+    "tags": [
+     "Public check"
+    ],
+    "summary": "Is this certificate genuine",
+    "description": "In plain words: answers whether a serial number is a genuine certificate and shows only the first name and last initial, the date and the issuer. Public: anyone with a certificate must be able to check it. Rate limited; an unknown serial and a mistyped one give the same answer.",
+    "x-contract-id": "API-PUB-01",
+    "x-frd": [
+     "FR-030"
+    ],
+    "x-status": "detailed",
+    "x-screens": [
+     "WF-24"
+    ],
+    "parameters": [
+     {
+      "name": "serial",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PublicCertificate"
+        }
+       }
+      }
+     },
+     "404": {
+      "$ref": "#/components/responses/NotFound"
+     },
+     "429": {
+      "$ref": "#/components/responses/TooManyRequests"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/health/live": {
+   "get": {
+    "operationId": "getLiveness",
+    "tags": [
+     "Health"
+    ],
+    "summary": "Is the program running",
+    "description": "In plain words: answers 200 while the program runs; used by the load balancer. Returns nothing about the system. Public: used by the load balancer and monitoring; it returns no data.",
+    "x-contract-id": "API-HLT-01",
+    "x-frd": [
+     "FR-010"
+    ],
+    "x-status": "draft",
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "503": {
+      "$ref": "#/components/responses/ServiceUnavailable"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  },
+  "/health/ready": {
+   "get": {
+    "operationId": "getReadiness",
+    "tags": [
+     "Health"
+    ],
+    "summary": "Is the program ready",
+    "description": "In plain words: answers 200 when the database and queue can be reached; 503 otherwise. Public: used by the load balancer and monitoring; it returns no data.",
+    "x-contract-id": "API-HLT-02",
+    "x-frd": [
+     "FR-010"
+    ],
+    "x-status": "draft",
+    "security": [],
+    "x-public": true,
+    "responses": {
+     "200": {
+      "description": "Success.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Envelope"
+        }
+       }
+      }
+     },
+     "503": {
+      "$ref": "#/components/responses/ServiceUnavailable"
+     },
+     "default": {
+      "$ref": "#/components/responses/ServerError"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "cookieAuth": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "access_token",
+    "description": "Signed access token in a secure, http-only, SameSite cookie. No sign-in. The tenant is taken from the token, never from the path or the body."
+   },
+   "refreshCookie": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "refresh_token",
+    "description": "One-time refresh value in a secure, http-only cookie; each use issues a new pair."
+   }
+  },
+  "headers": {
+   "XRequestId": {
+    "description": "Same value as error.requestId; quote it when reporting a problem.",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "XRateLimitLimit": {
+    "description": "{blue}Requests allowed in the window (suggested header name){/blue}",
+    "schema": {
+     "type": "integer"
+    }
+   },
+   "XRateLimitRemaining": {
+    "description": "{blue}Requests left in the window (suggested header name){/blue}",
+    "schema": {
+     "type": "integer"
+    }
+   }
+  },
+  "parameters": {
+   "IdempotencyKey": {
+    "name": "Idempotency-Key",
+    "in": "header",
+    "required": true,
+    "description": "A new random value for each action. A repeat with the same value returns the first result and has no second effect. {blue}Kept for 24 hours (suggested){/blue}",
+    "schema": {
+     "type": "string",
+     "minLength": 16,
+     "maxLength": 64
+    }
+   },
+   "Limit": {
+    "name": "limit",
+    "in": "query",
+    "description": "Items per page. {blue}Default 20, maximum 100 (suggested){/blue}",
+    "schema": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 100,
+     "default": 20
+    }
+   },
+   "Cursor": {
+    "name": "cursor",
+    "in": "query",
+    "description": "Opaque value from meta.nextCursor of the previous page.",
+    "schema": {
+     "type": "string"
+    }
+   },
+   "Search": {
+    "name": "search",
+    "in": "query",
+    "description": "Search text; matches the fields named in the operation.",
+    "schema": {
+     "type": "string",
+     "maxLength": 100
+    }
+   }
+  },
+  "schemas": {
+   "Error": {
+    "type": "object",
+    "required": [
+     "error"
+    ],
+    "properties": {
+     "error": {
+      "type": "object",
+      "required": [
+       "code",
+       "message",
+       "requestId"
+      ],
+      "properties": {
+       "code": {
+        "type": "string",
+        "description": "A fixed code for each cause, upper snake case, for example VALIDATION_FAILED."
+       },
+       "message": {
+        "type": "string",
+        "description": "Plain language; never a stack, path, query or library name."
+       },
+       "requestId": {
+        "type": "string"
+       },
+       "fields": {
+        "type": "array",
+        "description": "On validation errors only.",
+        "items": {
+         "type": "object",
+         "required": [
+          "name",
+          "message"
+         ],
+         "properties": {
+          "name": {
+           "type": "string"
+          },
+          "message": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "Meta": {
+    "type": "object",
+    "properties": {
+     "requestId": {
+      "type": "string"
+     },
+     "nextCursor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "total": {
+      "type": "integer",
+      "description": "Total items for the current search and filters (lists only)."
+     }
+    }
+   },
+   "Envelope": {
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "properties": {
+     "data": {
+      "description": "The result; the shape is in the operation."
+     },
+     "meta": {
+      "$ref": "#/components/schemas/Meta"
+     }
+    }
+   },
+   "JobAccepted": {
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "properties": {
+     "data": {
+      "type": "object",
+      "required": [
+       "jobId"
+      ],
+      "properties": {
+       "jobId": {
+        "type": "string"
+       },
+       "statusPath": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   },
+   "PublicCertificate": {
+    "type": "object",
+    "required": [
+     "data"
+    ],
+    "properties": {
+     "data": {
+      "type": "object",
+      "required": [
+       "valid"
+      ],
+      "properties": {
+       "valid": {
+        "type": "boolean"
+       },
+       "holder": {
+        "type": "string",
+        "description": "First name and last initial only, for example Amit V."
+       },
+       "issuedOn": {
+        "type": "string",
+        "format": "date"
+       },
+       "issuer": {
+        "type": "string"
+       },
+       "programme": {
+        "type": "string"
+       }
+      }
+     }
+    }
+   }
+  },
+  "responses": {
+   "BadRequest": {
+    "description": "The request could not be read.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Unauthorized": {
+    "description": "Not signed in, or the token or code is not valid.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Forbidden": {
+    "description": "Signed in but not allowed (role, tenant, dealer or suspended tenant).",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "NotFound": {
+    "description": "Not found, or not visible to this caller.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "Conflict": {
+    "description": "The state does not allow this (for example a repeat that is not allowed).",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "PayloadTooLarge": {
+    "description": "The body or file is too large.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "ValidationFailed": {
+    "description": "A field is wrong; error.fields names each one and nothing is saved.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "TooManyRequests": {
+    "description": "A rate limit was passed; try later.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "ServerError": {
+    "description": "Something went wrong on our side; no detail is returned.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   },
+   "ServiceUnavailable": {
+    "description": "Not ready or a provider is not reachable.",
+    "headers": {
+     "X-Request-Id": {
+      "$ref": "#/components/headers/XRequestId"
+     }
+    },
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Error"
+      }
+     }
+    }
+   }
+  }
+ }
+}

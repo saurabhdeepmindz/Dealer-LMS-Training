@@ -1,0 +1,1438 @@
+{
+ "meta": {
+  "file_stem": "EPIC-CUS-05-assistant-engine",
+  "title": "EPIC-CUS-05 Assistant engine: speech, languages, answer safety rules and fallback (interface epic)",
+  "subtitle": "Dealer-LMS-Training (Suraksha Mitra) - customer journey",
+  "colour_note": "Blue text is a suggestion to confirm."
+ },
+ "header": [
+  [
+   "EPIC ID",
+   "EPIC-CUS-05"
+  ],
+  [
+   "Name",
+   "Assistant engine: speech, languages, answer safety rules and fallback (interface epic)"
+  ],
+  [
+   "Module",
+   "CUS (customer journey)"
+  ],
+  [
+   "Version",
+   "0.1 - 27 Dec 2026"
+  ],
+  [
+   "Phase",
+   "Phase 1 (customer screens and APIs first)"
+  ],
+  [
+   "Status",
+   "Draft for approval"
+  ],
+  [
+   "Screens",
+   "None"
+  ],
+  [
+   "FRD features",
+   "FR-025, FR-026"
+  ]
+ ],
+ "blocks": [
+  {
+   "t": "h3",
+   "text": "FRD features in this EPIC"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Requirement",
+    "Status"
+   ],
+   "rows": [
+    [
+     "FR-025.1",
+     "The platform shall provide speech-to-text and text-to-speech for English, Hindi and Hinglish in Phase 1.",
+     "Stated"
+    ],
+    [
+     "FR-025.2",
+     "Speech services shall be paid for by the tenant, with its keys, and mapped per tenant (FR-005); more languages shall be addable later.",
+     "Stated"
+    ],
+    [
+     "FR-025.3",
+     "No voice recording shall be stored after the question has been processed.",
+     "Stated"
+    ],
+    [
+     "{blue}FR-025.4",
+     "{blue}When speech is not available the customer shall be able to use text without losing progress.",
+     "Suggested (to confirm)"
+    ],
+    [
+     "FR-025.5",
+     "The length of one voice conversation shall be 5 minutes by default and a tenant setting (FR-054.10).",
+     "Stated"
+    ],
+    [
+     "FR-026.1",
+     "The assistant shall use the approved answer when there is one; when there is none and the tenant has switched the fallback on, a language model may answer, and it shall never guess or invent safety advice.",
+     "Stated"
+    ],
+    [
+     "FR-026.2",
+     "Every question without an approved answer shall be recorded, with the dealer and date but without personal details, and shown to the content owner (FR-046) and, later, the dealer console (FR-040).",
+     "Stated"
+    ],
+    [
+     "FR-026.3",
+     "An answer audit before launch shall check that at least 98 percent of sampled answers, including fallback answers, are correct and none is unsafe.",
+     "Stated"
+    ],
+    [
+     "FR-026.4",
+     "Each answer given shall be logged with the question, the version of the approved answer or the model used, for audit.",
+     "Stated"
+    ],
+    [
+     "FR-026.5",
+     "The language model shall answer only about road safety and the vehicle, use only the tenant's approved content as its source and not its general knowledge, and decline everything else.",
+     "Stated"
+    ],
+    [
+     "FR-026.6",
+     "A fallback answer shall carry a label, \"Agent response\" by default, that the tenant can change; the assistant itself stays labelled \"AI assistant\" by default.",
+     "Stated"
+    ],
+    [
+     "FR-026.7",
+     "The tenant shall be able to switch the fallback on or off, and a usage limit per tenant shall apply (FR-006); when it is off or the limit is reached the assistant shall answer only from approved answers.",
+     "Stated"
+    ],
+    [
+     "FR-026.8",
+     "Fallback answers shall be flagged for the safety team to review, and a reviewed answer can be marked unsafe or made an approved answer.",
+     "Stated"
+    ],
+    [
+     "FR-026.9",
+     "Hero's deck says the assistant never guesses; Hero has to accept the fallback with these guardrails (OI-009, Q-024).",
+     "Stated"
+    ]
+   ],
+   "widths": [
+    12,
+    70,
+    18
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Features: FR-025, FR-026. Requirements in this EPIC: 14. Every requirement is covered by at least one acceptance criterion in section 12 (and listed in Appendix A)."
+  },
+  {
+   "t": "h3",
+   "text": "Screens in this EPIC"
+  },
+  {
+   "t": "p",
+   "text": "None. This EPIC has no screen of its own; its criteria describe back-end behaviour and the interface."
+  },
+  {
+   "t": "h4",
+   "text": "Section 1 - EPIC Name"
+  },
+  {
+   "t": "p",
+   "text": "Assistant engine: speech, languages, answer safety rules and fallback (interface epic)"
+  },
+  {
+   "t": "h4",
+   "text": "Section 2 - Initiative Reference"
+  },
+  {
+   "t": "p",
+   "text": "Dealer-LMS-Training (programme Suraksha Mitra). FRD v0.8 features FR-025, FR-026. High-fidelity set IA 05 Customer. API contract docs/openapi (customer and public files). Secure coding baseline v0.1 and EPIC-PLT-01."
+  },
+  {
+   "t": "h4",
+   "text": "Section 3 - Summary"
+  },
+  {
+   "t": "p",
+   "text": "This epic is the platform side of the assistant engine: speech in and out for English, Hindi and Hinglish, the tenant's answer safety rules and settings, the language-model fallback switch and limit, the answer log, and the record of unanswered questions. The engine itself (choosing an answer, calling the language model, checking the answer) comes from a separate chat code base and is not built here. The platform gives the chat the session, language, tenant settings, limits and approved content, and expects back answer text, answer video id, fallback flag and an unanswered-question record."
+  },
+  {
+   "t": "h4",
+   "text": "Section 4 - Business Context"
+  },
+  {
+   "t": "p",
+   "text": "A safety assistant that guesses is dangerous (FR-026). The assistant uses an approved answer when there is one; when there is none and the tenant has switched the fallback on, a language model answers only from the tenant's approved content, marked 'Agent response'. Every question without an approved answer is saved without personal details so the content owner can add an answer (FR-046). Speech services are paid for by the tenant (FR-025). These rules sit behind CUS-10 - Avatar conversation window (EPIC-CUS-04), which shows the results. HLD v3 lists the AI layer (FR-024 to FR-026, FR-054 to FR-056) and the first tenant is Hero MotoCorp, whose acceptance of the fallback is still open (FR-026.9, OI-009, Q-024)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 5 - Key Actors"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Actor",
+    "Role in this EPIC"
+   ],
+   "rows": [
+    [
+     "Customer",
+     "Speaks or types a question and hears or reads the answer; sees the label on a fallback answer."
+    ],
+    [
+     "Chat component (separate code base)",
+     "Chooses the answer path, calls the language model, checks the answer and returns the result. Not built here."
+    ],
+    [
+     "Tenant Administrator",
+     "Switches the fallback on or off, sets the label, the limits and the speech keys (admin screens are phase 2)."
+    ],
+    [
+     "Content Owner",
+     "Sees unanswered questions and fallback answers, creates approved answers, marks a fallback answer unsafe (admin screens are phase 2)."
+    ]
+   ],
+   "widths": [
+    30,
+    70
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 6 - High-Level Flow"
+  },
+  {
+   "t": "p",
+   "text": "A question arrives as text or as a speech clip. If it is speech, the platform turns it into text with the tenant's speech service and discards the clip. The platform passes the text, the language, the tenant's settings and limits and the approved content to the chat component. The chat component returns an approved answer with its video id, a labelled fallback answer, or a refusal kind. The platform shows it (EPIC-CUS-04), writes the answer log entry, and stores an unanswered-question record when no approved answer fitted. The content owner later turns an unanswered question into an approved answer, or marks a fallback answer unsafe."
+  },
+  {
+   "t": "h4",
+   "text": "Section 7 - Pre-requisites"
+  },
+  {
+   "t": "p",
+   "text": "Tenant settings: fallback on or off, usage limit (FR-006), label, character and speech limits, speech keys (FR-004, FR-005). Approved answers (FR-046). Signed-in session (EPIC-CUS-01). The chat component and the security controls of EPIC-PLT-01."
+  },
+  {
+   "t": "h4",
+   "text": "Section 8 - Trigger"
+  },
+  {
+   "t": "p",
+   "text": "A question is sent through the assistant interface (API-AST-03 or API-AST-04)."
+  },
+  {
+   "t": "h4",
+   "text": "Section 9 - Scope"
+  },
+  {
+   "t": "h5",
+   "text": "9a Module"
+  },
+  {
+   "t": "p",
+   "text": "CUS (customer journey). Phase 1: customer screens and their APIs are built and tested first."
+  },
+  {
+   "t": "h5",
+   "text": "9b Features"
+  },
+  {
+   "t": "p",
+   "text": "In scope: speech to text and text to speech for English, Hindi and Hinglish through the tenant's own service keys; no voice recording kept; text when speech is not available; the voice conversation length; the fallback switch and usage limit; the label; the answer log; unanswered-question records; the answer audit before launch. Not in scope: the chat's own matching, routing and guardrail logic and its prompts. Where only the chat code base can meet a requirement, the criterion says 'the chat component returns ...' and an open point is listed."
+  },
+  {
+   "t": "h5",
+   "text": "9c Class and component inventory"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Class or component",
+    "Where",
+    "Purpose",
+    "State",
+    "Security"
+   ],
+   "rows": [
+    [
+     "SpeechPort and SpeechAdapter",
+     "backend libs/assistant",
+     "Turns a speech clip into text and text into speech with the tenant's own speech service keys; the clip is discarded after use.",
+     "New",
+     "[security] reuses the secrets store and outside-call timeout of EPIC-PLT-01"
+    ],
+    [
+     "AssistantSettingsProvider",
+     "backend libs/settings",
+     "Gives the chat the tenant's fallback switch, usage limit, label, languages, limits and wording.",
+     "New",
+     "[security] reuses the tenant filter of EPIC-PLT-01"
+    ],
+    [
+     "FallbackLimitPolicy",
+     "backend libs/assistant",
+     "Counts fallback answers per tenant and says whether the limit (FR-006) is reached.",
+     "New",
+     "-"
+    ],
+    [
+     "ChatGatewayAdapter",
+     "backend libs/assistant",
+     "Passes the question and settings to the chat component and receives answer text, answer video id, fallback flag and unanswered-question record.",
+     "New (shared with EPIC-CUS-04)",
+     "[security] reuses the outside-call timeout and breaker of EPIC-PLT-01"
+    ],
+    [
+     "UnansweredQuestionRecorder",
+     "backend libs/assistant",
+     "Stores question text, count, dealer and date without personal details.",
+     "New (shared with EPIC-CUS-04)",
+     "[security] reuses the log masking of EPIC-PLT-01"
+    ],
+    [
+     "AssistantAnswerLog",
+     "backend libs/assistant, libs/audit",
+     "Writes each answer with the question and the approved-answer version or the model used.",
+     "New (shared with EPIC-CUS-04)",
+     "[security] reuses the audit log of EPIC-PLT-01"
+    ],
+    [
+     "FallbackReviewQueue",
+     "backend libs/assistant",
+     "Flags each fallback answer for the safety team and keeps its review result (unsafe, or made an approved answer).",
+     "New",
+     "[security] reuses the workflow guard of EPIC-PLT-01"
+    ]
+   ],
+   "widths": [
+    22,
+    20,
+    34,
+    6,
+    18
+   ]
+  },
+  {
+   "t": "p",
+   "text": "Names are suggestions; the LLD fixes them. Every class traces to a sub-task later."
+  },
+  {
+   "t": "h5",
+   "text": "9d Edge cases"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The tenant has not supplied speech keys or the speech service is down: speech shows as not available and text works."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The tenant's fallback usage limit is reached during a session: the next question is answered only from approved answers."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A fallback answer is later marked unsafe: it is no longer shown as an answer for that question."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The same question is asked many times: the unanswered record counts it."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A question contains a name or a mobile number: the stored unanswered record has no personal details."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The speech clip is empty or longer than the limit: nothing is sent as a question."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "A language is added later for a tenant: only that tenant's list changes."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 10 - Module / Package Name"
+  },
+  {
+   "t": "p",
+   "text": "backend libs/assistant (platform adapters only), libs/settings, libs/audit; frontend features/assistant"
+  },
+  {
+   "t": "h4",
+   "text": "Section 11 - Integration Domains"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Integration",
+    "Status",
+    "Note"
+   ],
+   "rows": [
+    [
+     "Chat component (separate code base)",
+     "INTERNAL-TBD-Future",
+     "Interface only; the chat is provided separately."
+    ],
+    [
+     "Speech service",
+     "EXTERNAL-CONFIRMED",
+     "Paid for by the tenant with its keys, mapped per tenant (FR-025.2). Provider awaiting customer input."
+    ],
+    [
+     "Language model",
+     "EXTERNAL-CONFIRMED",
+     "Fallback only, behind the chat component. Provider awaiting customer input (OI-002)."
+    ],
+    [
+     "Content owner screens (unanswered questions, approved answers)",
+     "INTERNAL-TBD-Future",
+     "Phase 2 admin screens (FR-046); dealer console later (FR-040)."
+    ]
+   ],
+   "widths": [
+    30,
+    24,
+    46
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 12 - Acceptance Criteria"
+  },
+  {
+   "t": "p",
+   "text": "Given / When / Then. IDs: `AC-CUS-05-nn` per screen (nn = screen number then a running number) and `AC-SEC-CUS-05-nn` for security criteria. A security criterion reuses a shared control of EPIC-PLT-01 (`AC-SEC-PLT-nn`). OWASP codes are internal tags."
+  },
+  {
+   "t": "h5",
+   "text": "Criteria that belong to no single screen"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Given / When / Then",
+    "FRD",
+    "State"
+   ],
+   "rows": [
+    [
+     "AC-CUS-05-X-01",
+     "Given the platform receives a speech clip in English, Hindi or Hinglish, when it is processed (API-AST-04), then the platform returns the text and the answer is given back as text and speech in the customer's language (Hinglish handling: open point P-2).",
+     "FR-025.1",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-02",
+     "Given the tenant has its own speech keys, when speech is used, then the platform uses that tenant's keys and its own speech mapping, and another tenant's keys are never used.",
+     "FR-025.2",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-03",
+     "Given a tenant's language list, when a language is added later, then the assistant offers it for that tenant after its wording and speech mapping are set, with no change for other tenants.",
+     "FR-025.2",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-04",
+     "Given a speech clip has been turned into text or the call has failed, when processing ends, then no voice recording is stored anywhere.",
+     "FR-025.3",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-05",
+     "{blue}Given speech is not available (no keys, service down, or no microphone), when the customer opens the assistant, then text input works and the customer loses no progress.",
+     "FR-025.4",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-06",
+     "Given the tenant's voice conversation length (5 minutes by default), when the customer has used the microphone for that time, then the platform stops accepting speech and typing still works; the length is a tenant setting.",
+     "FR-025.5",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-07",
+     "Given an approved answer exists for the question, when the chat component answers, then it returns the approved answer and its video id and never a model answer.",
+     "FR-026.1",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-08",
+     "Given no approved answer exists and the tenant has switched the fallback on, when the chat component answers, then a language model may answer; it never guesses or invents safety advice, and when it cannot answer it says plainly that it cannot help.",
+     "FR-026.1, FR-026.5",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-09",
+     "Given a question has no approved answer, when the answer is given (or refused), then the platform stores one record with the question text, the dealer and the date and no personal details, and the content owner sees it with its count and the action 'Create approved answer' (FR-046); the dealer console follows later (FR-040).",
+     "FR-026.2",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-10",
+     "Given the same question text is asked again, when the record is stored, then the count of that record increases and no second record is made. (How questions are grouped: open point P-5.)",
+     "FR-026.2",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-11",
+     "Given the answer audit before launch, when answers are sampled, including fallback answers, then at least 98 percent are correct and none is unsafe; the sample and the result are kept.",
+     "FR-026.3",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-12",
+     "Given any answer is given, when it is shown, then the answer log holds the question, the version of the approved answer or the model used, and the time.",
+     "FR-026.4",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-13",
+     "Given the chat component answers by language model, when the question is outside road safety and the vehicle, then the chat component returns a refusal and the platform shows the tenant's polite message; the model's answer uses only the tenant's approved content as its source, not its general knowledge.",
+     "FR-026.5",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-14",
+     "Given a fallback answer is shown, when the customer reads it, then it carries the tenant's label ('Agent response' by default, tenant can change it) and the assistant itself stays labelled 'AI assistant' by default.",
+     "FR-026.6",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-15",
+     "Given the tenant has switched the fallback off, when no approved answer fits, then no question goes to the language model and the customer is answered only from approved answers.",
+     "FR-026.7",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-16",
+     "Given the tenant's fallback usage limit (FR-006) is reached, when the next question has no approved answer, then no question goes to the language model; the usage count is per tenant and not shared with other tenants.",
+     "FR-026.7",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-17",
+     "Given a fallback answer has been shown, when the safety team looks, then it is flagged for review with its question; a reviewed answer can be marked unsafe or made an approved answer (admin screens: phase 2).",
+     "FR-026.8",
+     ""
+    ],
+    [
+     "AC-CUS-05-X-18",
+     "{blue}Given Hero MotoCorp has not recorded that it accepts the fallback with its guardrails (OI-009, Q-024), when the tenant is set up, then the fallback stays off for that tenant.",
+     "FR-026.9",
+     ""
+    ]
+   ],
+   "widths": [
+    13,
+    62,
+    13,
+    12
+   ]
+  },
+  {
+   "t": "h5",
+   "text": "Security criteria that belong to no single screen"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "ID",
+    "Given / When / Then",
+    "OWASP",
+    "Serves"
+   ],
+   "rows": [
+    [
+     "AC-SEC-CUS-05-X-01",
+     "Given a caller without a signed-in session, when they call an assistant operation or read unanswered questions, then the server refuses with the standard error and writes a security-log entry.",
+     "A01",
+     "AC-SEC-PLT-01"
+    ],
+    [
+     "AC-SEC-CUS-05-X-02",
+     "Given a signed-in user of one tenant, when they change an id to another tenant's question record or answer, then it is not returned; unanswered questions and the answer log are visible only inside the tenant.",
+     "A01",
+     "AC-SEC-PLT-02"
+    ],
+    [
+     "AC-SEC-CUS-05-X-03",
+     "Given a content owner or safety reviewer action (mark unsafe, make approved answer), when someone without that role tries it, then it is refused and logged.",
+     "A01",
+     "AC-SEC-PLT-03"
+    ],
+    [
+     "AC-SEC-CUS-05-X-04",
+     "Given a fallback answer waiting for review, when a person who is not the named reviewer tries to act on it, then it is refused and logged.",
+     "A01",
+     "AC-SEC-PLT-04"
+    ],
+    [
+     "AC-SEC-CUS-05-X-05",
+     "Given a speech clip, a typed question or a stored record, when it is read from storage or from a log line, then no voice recording, name or mobile number is present and sensitive fields are masked.",
+     "A02",
+     "AC-SEC-PLT-10"
+    ],
+    [
+     "AC-SEC-CUS-05-X-06",
+     "Given the tenant's speech keys and language-model keys, when the repository, build images and logs are scanned, then no key is found; keys are read per tenant from the secrets store.",
+     "A02",
+     "AC-SEC-PLT-09"
+    ],
+    [
+     "AC-SEC-CUS-05-X-07",
+     "Given a speech clip that is of the wrong type, too long or too large, when it is sent, then it is refused with the standard error and nothing is kept.",
+     "A03",
+     "AC-SEC-PLT-16"
+    ],
+    [
+     "AC-SEC-CUS-05-X-08",
+     "Given a question or label that contains hostile strings or markup, when it is stored, shown to the content owner or shown to the customer, then it is plain text and no query or script runs.",
+     "A03",
+     "AC-SEC-PLT-14"
+    ],
+    [
+     "AC-SEC-CUS-05-X-09",
+     "Given the same question sent twice, when the second arrives, then it has no second effect: one answer log entry and one count increase.",
+     "A04",
+     "AC-SEC-PLT-21"
+    ],
+    [
+     "AC-SEC-CUS-05-X-10",
+     "Given a tenant's fallback usage limit and a request rate beyond the stated rate, when a question is sent, then the fallback is not called past the limit and the request is limited with the standard error.",
+     "A04",
+     "AC-SEC-PLT-22"
+    ],
+    [
+     "AC-SEC-CUS-05-X-11",
+     "Given an error inside the answer check or the settings lookup, when the question is handled, then the fallback is not used and the tenant's refusal message is shown, never an unchecked answer.",
+     "A04",
+     "AC-SEC-PLT-24"
+    ],
+    [
+     "AC-SEC-CUS-05-X-12",
+     "Given a slow or failing speech service, language model or chat component, when the platform calls it, then the call times out, retries back off and stop, a breaker holds further calls, and no provider detail reaches the customer.",
+     "A10",
+     "AC-SEC-PLT-62"
+    ],
+    [
+     "AC-SEC-CUS-05-X-13",
+     "Given a failure, when the server answers, then the body is the standard failure body without stack, provider name or key.",
+     "A05",
+     "AC-SEC-PLT-30"
+    ],
+    [
+     "AC-SEC-CUS-05-X-14",
+     "Given an answer, a fallback review or a setting change (switch, limit, label), when it happens, then an entry with who, what, when and result is written to the audit log.",
+     "A09",
+     "AC-SEC-PLT-55"
+    ],
+    [
+     "AC-SEC-CUS-05-X-15",
+     "Given the assistant interface, when the design is reviewed, then a threat note for the assistant exists (gap G8).",
+     "A04",
+     "AC-SEC-PLT-23"
+    ]
+   ],
+   "widths": [
+    15,
+    57,
+    8,
+    20
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 13 - NFRs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "NFR",
+    "Value",
+    "Source"
+   ],
+   "rows": [
+    [
+     "Languages for speech",
+     "English, Hindi, Hinglish in phase 1; more addable later",
+     "FR-025.1, FR-025.2"
+    ],
+    [
+     "Voice recording kept",
+     "None",
+     "FR-025.3"
+    ],
+    [
+     "Voice conversation length",
+     "5 minutes by default, tenant setting",
+     "FR-025.5"
+    ],
+    [
+     "Spoken question length",
+     "30 seconds by default, tenant setting",
+     "FR-056.13"
+    ],
+    [
+     "Answer audit before launch",
+     "At least 98 percent of sampled answers correct, none unsafe",
+     "FR-026.3"
+    ],
+    [
+     "Fallback usage",
+     "Limit per tenant, tenant can switch off",
+     "FR-026.7, FR-006"
+    ],
+    [
+     "Answer label",
+     "'Agent response' by default, tenant can change",
+     "FR-026.6"
+    ],
+    [
+     "Peak load",
+     "{blue}30 assistant questions a minute at peak (basis awaiting Q-025)",
+     "HLD v3 load basis"
+    ],
+    [
+     "Speech and language-model providers",
+     "Requires Customer Input",
+     "HLD v3 (OI-002)"
+    ]
+   ],
+   "widths": [
+    26,
+    46,
+    28
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 14 - Business Value"
+  },
+  {
+   "t": "p",
+   "text": "Customers can speak in their own way and get answers they can trust, and the manufacturer can see which questions it has not yet answered. The safety rules and limits are tenant settings, so no answer is ever guessed."
+  },
+  {
+   "t": "h4",
+   "text": "Section 15 - Integration with Other EPICs"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "EPIC",
+    "Relation",
+    "Status"
+   ],
+   "rows": [
+    [
+     "EPIC-PLT-01",
+     "Shared security controls reused (guards, validation, session, audit, error body, headers)",
+     "INTERNAL-CONFIRMED"
+    ],
+    [
+     "EPIC-PLT-01",
+     "Secrets store, tenant filter, audit log, masking, rate limits, outside-call rules",
+     "INTERNAL-CONFIRMED"
+    ],
+    [
+     "EPIC-CUS-04",
+     "The window that shows answers, labels and messages",
+     "INTERNAL-CONFIRMED"
+    ],
+    [
+     "EPIC-CUS-01",
+     "Signed-in session and language",
+     "INTERNAL-CONFIRMED"
+    ],
+    [
+     "Chat code base (separate)",
+     "Answer choice, language-model call and checks",
+     "INTERNAL-TBD-Future"
+    ],
+    [
+     "Content and settings admin epics",
+     "Approved answers, unanswered questions screen, fallback switch and limits (phase 2)",
+     "INTERNAL-TBD-Future"
+    ]
+   ],
+   "widths": [
+    22,
+    58,
+    20
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 16 - Out of Scope"
+  },
+  {
+   "t": "ul",
+   "items": [
+    "The chat's matching, routing, prompts and guardrail logic (separate code base)."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Prompt-injection and output checks as a built control (gap G9; open point P-1)."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Admin screens for settings, unanswered questions and reviews (phase 2)."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Choosing the speech and language-model providers (awaiting customer input)."
+   ]
+  },
+  {
+   "t": "ul",
+   "items": [
+    "Lip-synced speech for fallback answers."
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Section 17 - Risks"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "Risk",
+    "Effect",
+    "Answer"
+   ],
+   "rows": [
+    [
+     "Fallback answers are wrong or unsafe",
+     "Customers get unsafe advice",
+     "Answer audit before launch (FR-026.3), tenant switch and limit, review queue; fallback stays off until Hero accepts (P-4)."
+    ],
+    [
+     "The chat code base cannot meet the guardrail and output-check requirements",
+     "Rules in FR-056.3 to FR-056.5 are not met",
+     "Agree the interface and the chat's own acceptance criteria early (P-3)."
+    ],
+    [
+     "Personal details typed into a question reach the stored record",
+     "Privacy breach",
+     "Masking before storage and a check in the answer audit (P-5)."
+    ]
+   ],
+   "widths": [
+    34,
+    26,
+    40
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Appendix A - Traceability (RTM rows)"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "FRD ID",
+    "Source",
+    "IA workflow",
+    "Screen",
+    "EPIC",
+    "HLD ref",
+    "Acceptance criteria",
+    "OWASP",
+    "User story",
+    "LLD file",
+    "Sub-task",
+    "Test case",
+    "Sprint"
+   ],
+   "rows": [
+    [
+     "FR-025.1",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-01",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.2",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-02",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.2",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-03",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.3",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-04",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.4",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-05",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-025.5",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-06",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.1",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-07",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.1, FR-026.5",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-08",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.2",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-09",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.2",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-10",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.3",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-11",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.4",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-12",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.5",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-13",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.6",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-14",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.7",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-15",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.7",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-16",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.8",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-17",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "FR-026.9",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-CUS-05-X-18",
+     "-",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-01",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-01",
+     "A01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-02",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-02",
+     "A01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-03",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-03",
+     "A01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-04",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-04",
+     "A01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-10",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-05",
+     "A02",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-09",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-06",
+     "A02",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-16",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-07",
+     "A03",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-14",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-08",
+     "A03",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-21",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-09",
+     "A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-22",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-10",
+     "A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-24",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-11",
+     "A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-62",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-12",
+     "A10",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-30",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-13",
+     "A05",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-55",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-14",
+     "A09",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "AC-SEC-PLT-23",
+     "FRD v0.8",
+     "V09 Customer",
+     "-",
+     "EPIC-CUS-05",
+     "HLD v3",
+     "AC-SEC-CUS-05-X-15",
+     "A04",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  {
+   "t": "h4",
+   "text": "Appendix B - Open Points"
+  },
+  {
+   "t": "table",
+   "headers": [
+    "#",
+    "Gap or conflict",
+    "Suggested decision"
+   ],
+   "rows": [
+    [
+     "P-1",
+     "Gap G9: the security catalogue has no control for prompt injection and output checks, which HLD v3 lists under AI misuse. No platform control exists to reuse.",
+     "Add project control SC-A04-P01 (prompt-injection and output check, tested with a set of hostile questions) when the chat is connected, and tell the catalogue owner. It is not a built criterion here."
+    ],
+    [
+     "P-2",
+     "FR-025.1 names Hinglish, but the contract language is only en or hi and FR-056.11 names English and Hindi only.",
+     "Suggest Hinglish is a speech-input mode understood under Hindi or English; the screen language stays en or hi."
+    ],
+    [
+     "P-3",
+     "FR-026.1, FR-026.5, FR-056.3 to FR-056.5 and FR-056.14 can only be met by the separate chat code base; this project cannot test them.",
+     "Suggest the chat code base carries these as its own acceptance criteria; the platform tests them through a stub and the answer audit."
+    ],
+    [
+     "P-4",
+     "Hero has to accept the fallback with its guardrails (FR-026.9, OI-009, Q-024). Until then it is unknown whether the fallback is on.",
+     "Suggest the fallback is off by default for the first tenant until Hero records acceptance."
+    ],
+    [
+     "P-5",
+     "FR-026.2 says 'without personal details' and the screen table has Question text and Count, but not how repeated questions are grouped or how personal details typed into the text are removed.",
+     "Suggest exact-match after trimming and lower-casing for grouping, and masking of numbers and names before storage."
+    ],
+    [
+     "P-6",
+     "HLD v3 places the input check, answer router and guardrails in the platform's assistant library, with the conversation service optional; this project treats the chat as a separate code base.",
+     "Suggest the HLD is updated to match the interface in this epic."
+    ],
+    [
+     "P-7",
+     "The contract answer has no answer id, fallback flag or unanswered-question record (API-AST-03), and the language-model usage limit (FR-006) has no operation.",
+     "Suggest adding them to the contract before connecting the chat."
+    ],
+    [
+     "P-8",
+     "FR-026.3 asks for 98 percent correct, but who samples, how many answers and who signs the result is not stated.",
+     "Suggest the content owner samples at least 100 answers, the safety team signs the result, and Hero confirms the number."
+    ]
+   ],
+   "widths": [
+    8,
+    56,
+    36
+   ]
+  }
+ ]
+}

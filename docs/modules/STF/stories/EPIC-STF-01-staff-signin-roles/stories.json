@@ -1,0 +1,2714 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-STF-01-staff-signin-roles-v0.1",
+  "title": "User Stories · EPIC-STF-01 Staff sign-in, roles and permissions",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Administration · Back end phase 1, screens phase 2 · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-STF-01",
+  "module": "STF Administration",
+  "revision": "v0.1 - 28 Dec 2026 - first draft",
+  "phases": "Phase 1 (API, built and tested first): 001, 002, 003, 004, 005, 006, 007, 008, 009, 010. Phase 2 (screens, built after the customer journey): 011, 012, 013, 014, 015."
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 3,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "78 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. Back-end stories are built first (phase 1); screen stories follow in phase 2. The epic holds 15 stories for 3 screens, most of the weight is in sign-in security and the last-administrator rules on the server, so the allowance will probably need to be raised once the workbook exists."
+ },
+ "contract_note": "Paths follow the contract file docs/openapi/admin.v1.json (base path /api/admin/v1). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the role always come from the signed staff session token, never from a field the caller types (a Platform Administrator names the tenant in the path). Most operations of the admin contract are still draft (the request and response bodies are not written); the shapes below are suggested ({blue}) and are fixed by the owner story with the contract. Error codes other than the ones in the contract file are suggested names. This epic owns API-STA-01 to API-STA-08 and API-ACC-01 to API-ACC-07. No other epic's operation is used by a story of this set. API-STA-03 to API-STA-07 and API-ACC-06 have no screen in this epic, so they are marked internal.",
+ "screens": {
+  "PLT-41": {
+   "name": "Sign in (platform administrator)",
+   "image": "images/plt-41-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html#main"
+  },
+  "PLT-41-wrong": {
+   "name": "Sign in (platform administrator), wrong password or code",
+   "image": "images/plt-41-wrong-password-or-code.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html#wrong-password-or-code"
+  },
+  "PLT-41-locked": {
+   "name": "Sign in (platform administrator), locked account",
+   "image": "images/plt-41-locked-account.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html#locked-account"
+  },
+  "TEN-25": {
+   "name": "Sign in (tenant administrator)",
+   "image": "images/ten-25-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#main"
+  },
+  "TEN-25-wrong": {
+   "name": "Sign in (tenant administrator), wrong password",
+   "image": "images/ten-25-wrong-password.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#wrong-password"
+  },
+  "TEN-25-locked": {
+   "name": "Sign in (tenant administrator), locked account",
+   "image": "images/ten-25-locked-account.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#locked-account"
+  },
+  "TEN-25-expired": {
+   "name": "Sign in (tenant administrator), password expired",
+   "image": "images/ten-25-password-expired.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#password-expired"
+  },
+  "TEN-39": {
+   "name": "Users and roles",
+   "image": "images/ten-39-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#main"
+  },
+  "TEN-39-expired": {
+   "name": "Users and roles, invitation expired",
+   "image": "images/ten-39-invitation-expired.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#invitation-expired"
+  },
+  "TEN-39-last": {
+   "name": "Users and roles, only one administrator left",
+   "image": "images/ten-39-only-one-administrator-left.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#only-one-administrator-left"
+  },
+  "TEN-39-invite": {
+   "name": "Users and roles, invite user (dialog)",
+   "image": "images/ten-39-invite-user.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#invite-user"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-STA-01",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/sign-in",
+   "purpose": "Sign in with user name (work e-mail) and password (public)",
+   "owner": "US-STF01-001",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "email",
+     "string, e-mail format, up to 254",
+     "yes",
+     "Compared without case; the answer never says whether it exists"
+    ],
+    [
+     "password",
+     "string, 1 to 128 (the contract file says minLength 12: see the notes)",
+     "yes",
+     "Never written to a log or an audit entry"
+    ]
+   ],
+   "response": "200 `{data:{secondStepRequired, role, passwordExpired}}`. When no second step is needed and the password is not expired, the access and refresh values are set as secure, http-only, same-site cookies and the answer is not cacheable; when a second step is needed, only a short first-step proof cookie is set (no session yet).",
+   "errors": [
+    [
+     "401 CREDENTIALS_INVALID",
+     "{blue}Unknown user name, wrong password or deactivated user: one answer for all three, same delay"
+    ],
+    [
+     "423 ACCOUNT_LOCKED",
+     "{blue}Five failed tries: `lockedUntil`; also given for the right password until the lock ends"
+    ],
+    [
+     "403 TENANT_SUSPENDED",
+     "{blue}The tenant is suspended or offboarded (FR-002.2); given only after the password was right, so it tells nothing to a stranger"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}A repeat of a sign-in already answered is answered with the same result"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Gap with the contract file: it gives the password `minLength 12`. A length rule on sign-in would refuse old passwords and tell a stranger the policy; sign-in checks only 1 to 128 characters and the length rule belongs to API-STA-06 and API-STA-07. The contract says the password-expired state is a flag of the 200 answer (`passwordExpired`); the epic says an error: the flag is used here (open point P-5)."
+  },
+  {
+   "id": "API-STA-02",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/second-step",
+   "purpose": "Check the six-digit code of the authenticator app and start the session (public, needs the first-step proof)",
+   "owner": "US-STF01-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "code",
+     "string, exactly 6 digits (pattern ^[0-9]{6}$)",
+     "yes",
+     "Time-based code; a code already used is refused"
+    ]
+   ],
+   "response": "200 `{data:{role}}`; the access and refresh cookies are set now, the first-step proof is used up",
+   "errors": [
+    [
+     "401 CODE_INVALID",
+     "{blue}Wrong, reused or out-of-window code, or the first-step proof is missing or older than 5 minutes: one answer"
+    ],
+    [
+     "423 ACCOUNT_LOCKED",
+     "{blue}The failed tries of step one and step two count together"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The first-step proof is a single-use value kept 5 minutes. D-12 (second step for Platform and Tenant Administrators) is still to be confirmed (open point P-2)."
+  },
+  {
+   "id": "API-STA-03",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/token/refresh",
+   "purpose": "Renew the access value with the one-time refresh value (signed in)",
+   "owner": "US-STF01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ]
+   ],
+   "response": "204; new access and refresh cookies are set",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "The refresh value is missing, expired or already used; a second use ends the whole session family"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not do this, or the record is another tenant's"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "No screen calls it by hand: the browser shell does it before the 15-minute access value ends.",
+   "internal": true
+  },
+  {
+   "id": "API-STA-04",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/sign-out",
+   "purpose": "End the session on the server (signed in)",
+   "owner": "US-STF01-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ]
+   ],
+   "response": "204; the cookies are cleared and the session is revoked on the server",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session (the answer is still 204 for a session already ended)"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The sign-out control sits in the top bar of the console shell, which is not part of this epic's three pages (open point P-15); marked internal until that story exists.",
+   "internal": true
+  },
+  {
+   "id": "API-STA-05",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/password/forgot",
+   "purpose": "Ask for a password reset link (public)",
+   "owner": "US-STF01-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "email",
+     "string, e-mail format",
+     "yes",
+     "Known or unknown: the answer is the same"
+    ]
+   ],
+   "response": "202 `{data:{}}`; if the e-mail is known a single-use link valid 24 hours is sent, if not nothing is sent",
+   "errors": [
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The reset pages are not drawn (open point P-6); the link 'Forgot password?' of both sign-in pages needs them (TBD-Future TBD-STF01-03), so the contract is marked internal for now.",
+   "internal": true
+  },
+  {
+   "id": "API-STA-06",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/password/reset",
+   "purpose": "Set a new password with the single-use link (public)",
+   "owner": "US-STF01-004",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "token",
+     "string",
+     "yes",
+     "From the link; works once and for 24 hours"
+    ],
+    [
+     "newPassword",
+     "string, 12 to 128",
+     "yes",
+     "Not on the list of common or breached passwords; not one of the last passwords"
+    ]
+   ],
+   "response": "200 `{data:{}}`; every other session of the user is ended; the user signs in again",
+   "errors": [
+    [
+     "410 LINK_EXPIRED",
+     "{blue}The link is used or older than 24 hours"
+    ],
+    [
+     "422 PASSWORD_REFUSED",
+     "{blue}The password breaks the policy; the rule is stated in `error.fields`"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The same operation is used to set a new password after expiry (TBD-Future TBD-STF01-02): the expired-password page of TEN-25 needs a change-password operation for a person who is not holding a reset link.",
+   "internal": true
+  },
+  {
+   "id": "API-STA-07",
+   "method": "POST",
+   "path": "/api/admin/v1/auth/invitations/accept",
+   "purpose": "Open the invitation link and choose a password (public)",
+   "owner": "US-STF01-006",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "token",
+     "string",
+     "yes",
+     "From the invitation e-mail; works once"
+    ],
+    [
+     "password",
+     "string, 12 to 128",
+     "yes",
+     "Same password policy as a reset"
+    ]
+   ],
+   "response": "200 `{data:{role, tenantName}}`; the user is Active and can sign in",
+   "errors": [
+    [
+     "410 INVITATION_EXPIRED",
+     "{blue}The link is used or past its validity (7 days, open point P-11)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The page that opens the link is not drawn (the HF page of TEN-39 shows the expired state to the administrator only; TBD-Future TBD-STF01-04), so the contract is marked internal.",
+   "internal": true
+  },
+  {
+   "id": "API-STA-08",
+   "method": "GET",
+   "path": "/api/admin/v1/auth/me",
+   "purpose": "Who am I: the signed-in user, the role and the menu items of the role (signed in)",
+   "owner": "US-STF01-003",
+   "request": [],
+   "response": "{blue}200 `{data:{userId, name, email, role, tenant:{name, logo}, menu:[item], mustChangePassword}}` (suggested shape)",
+   "errors": [
+    [
+     "401 UNAUTHORIZED",
+     "No valid session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role may not do this, or the record is another tenant's"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "Platform Administrator: Tenants, Models and avatar, Limits and usage. Tenant Administrator: dashboard, dealers, customers, certificates, usage, settings and users. Content Owner: lessons, quiz questions, approved answers and review of assistant answers."
+  },
+  {
+   "id": "API-ACC-01",
+   "method": "GET",
+   "path": "/api/admin/v1/users",
+   "purpose": "List the staff of the caller's tenant (Tenant Administrator)",
+   "owner": "US-STF01-007",
+   "request": [
+    [
+     "limit (query)",
+     "integer 1 to 100",
+     "no",
+     "Default 20"
+    ],
+    [
+     "cursor (query)",
+     "string",
+     "no",
+     "From the last page"
+    ],
+    [
+     "search (query)",
+     "string up to 80",
+     "no",
+     "Name or e-mail, plain text"
+    ],
+    [
+     "role (query)",
+     "tenant_administrator | content_owner",
+     "no",
+     "On the allowed list only"
+    ],
+    [
+     "status (query)",
+     "invited | active | deactivated",
+     "no",
+     "On the allowed list only"
+    ]
+   ],
+   "response": "{blue}200 `{data:[{userId, name, email, role, status, invitationExpired, isYou}], meta:{total, nextCursor}}` (suggested shape); only the caller's own tenant",
+   "errors": [
+    [
+     "403 FORBIDDEN",
+     "A Content Owner or any other role"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-ACC-02",
+   "method": "POST",
+   "path": "/api/admin/v1/users/invitations",
+   "purpose": "Invite a new staff user (Tenant Administrator)",
+   "owner": "US-STF01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "name",
+     "string 2 to 80",
+     "yes",
+     "{blue}Not in the contract file; the HF page asks for 'Full name' (see the notes)"
+    ],
+    [
+     "email",
+     "string, e-mail format",
+     "yes",
+     "New: not used by any user"
+    ],
+    [
+     "role",
+     "tenant_administrator | content_owner",
+     "yes",
+     "At the caller's level or below"
+    ]
+   ],
+   "response": "201 `{data:{userId, status: invited, invitationSent: boolean}}`; an e-mail with a single-use link goes to the person",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}The e-mail already belongs to a user, or a repeat that is not allowed"
+    ],
+    [
+     "403 FORBIDDEN",
+     "The role asked for is Platform Administrator or of another level"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Gap: the contract file has only email and role; the epic and the HF page need the name. Add `name` (owner decision)."
+  },
+  {
+   "id": "API-ACC-03",
+   "method": "POST",
+   "path": "/api/admin/v1/users/{userId}/invitation/resend",
+   "purpose": "Send a fresh invitation (Tenant Administrator)",
+   "owner": "US-STF01-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "userId (path)",
+     "string",
+     "yes",
+     "A user of the caller's own tenant with status Invited"
+    ]
+   ],
+   "response": "200 `{data:{invitationSent}}`; the old link stops working",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such user in this tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "The user is already Active or Deactivated"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-ACC-04",
+   "method": "PATCH",
+   "path": "/api/admin/v1/users/{userId}/role",
+   "purpose": "Change the role of a user (Tenant Administrator)",
+   "owner": "US-STF01-008",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "userId (path)",
+     "string",
+     "yes",
+     "A user of the caller's own tenant"
+    ],
+    [
+     "role",
+     "tenant_administrator | content_owner",
+     "yes",
+     "At the caller's level or below"
+    ]
+   ],
+   "response": "200 `{data:{userId, role}}`; the new rights apply at the user's next request",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such user in this tenant (also for another tenant's user)"
+    ],
+    [
+     "409 LAST_ADMINISTRATOR",
+     "{blue}The user is the only active Tenant Administrator"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-ACC-05",
+   "method": "POST",
+   "path": "/api/admin/v1/users/{userId}/deactivate",
+   "purpose": "Remove (deactivate) a user (Tenant Administrator)",
+   "owner": "US-STF01-008",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "userId (path)",
+     "string",
+     "yes",
+     "A user of the caller's own tenant, not the caller"
+    ]
+   ],
+   "response": "200 `{data:{userId, status: deactivated}}`; the user's sessions end at once",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such user in this tenant"
+    ],
+    [
+     "409 LAST_ADMINISTRATOR",
+     "{blue}The user is the only active Tenant Administrator"
+    ],
+    [
+     "409 SELF_REMOVAL",
+     "{blue}The caller names themselves"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-ACC-06",
+   "method": "POST",
+   "path": "/api/admin/v1/users/{userId}/reactivate",
+   "purpose": "Reactivate a deactivated user (Tenant Administrator)",
+   "owner": "US-STF01-008",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "userId (path)",
+     "string",
+     "yes",
+     "A user of the caller's own tenant with status Deactivated"
+    ]
+   ],
+   "response": "200 `{data:{userId, status: active}}`; the user signs in again with the same role",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such user in this tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "The user is not Deactivated"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}No screen draws a Reactivate action yet (open point P-7: the HF page has no Deactivated view), so it is marked internal.",
+   "internal": true
+  },
+  {
+   "id": "API-ACC-07",
+   "method": "GET",
+   "path": "/api/admin/v1/users/roles",
+   "purpose": "List the roles with a plain description (Tenant Administrator)",
+   "owner": "US-STF01-007",
+   "request": [],
+   "response": "{blue}200 `{data:[{role, label, description, menu:[item], assignable}]}` (suggested shape); the five roles with their permissions, `assignable` only for the roles the caller may give",
+   "errors": [
+    [
+     "403 FORBIDDEN",
+     "A Content Owner or any other role"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-STF01-001",
+   "name": "Staff sign in with user name and password (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a staff member of the platform or of a tenant, I want to sign in with my work e-mail and password and receive a session that carries my role and my tenant, so that the platform shows me only what my job needs.",
+   "actor": "Platform Administrator, Tenant Administrator or Content Owner",
+   "trigger": "A sign-in page sends the user name and password to API-STA-01.",
+   "flow": [
+    "The API checks the rate limit, the form of the e-mail and the length of the password (1 to 128).",
+    "It looks up the user by e-mail without case, compares the password with the stored salted hash and spends the same time whether or not the user exists.",
+    "On a right password it checks the user is Active, the tenant (if any) is not suspended or offboarded and the account is not locked.",
+    "If the role needs a second step it sets a short first-step proof and answers `secondStepRequired: true`; no session is started.",
+    "Otherwise it starts the session: a signed access value (15 minutes) and a one-time refresh value as secure, http-only, same-site cookies, with role and tenant inside, and answers with the role."
+   ],
+   "alt": [
+    "Wrong password, unknown user name or deactivated user: the same 401 CREDENTIALS_INVALID and the same delay.",
+    "{blue}Five failed tries on one account (counted for step one and step two together) lock it for 15 minutes; during the lock even the right password is refused with 423 and `lockedUntil`; the lock ends by itself.",
+    "The password is past its allowed age: the answer carries `passwordExpired: true` and no session; only a password change is allowed (TBD-Future TBD-STF01-02).",
+    "The tenant is suspended: after a right password the answer is 403 TENANT_SUSPENDED with the 'programme paused' message; nothing is deleted and the session is not started.",
+    "A staff token sent to a customer route, or a customer token to a staff route, is refused (audience check)."
+   ],
+   "states": "Sign-in: asked → first-step proof (second step needed) | session started | refused (invalid, locked, suspended) | password expired.",
+   "entities": [
+    "staff user — read and write — e-mail, role, tenant id, password hash, failed-try count, lock time, password changed time, status",
+    "staff session — write — session family, refresh value hash, issued time",
+    "audit entry — write — who, what, when, result (never the password)"
+   ],
+   "rules": [
+    "Role and tenant are read from the stored user and written into the token; the caller can never choose them.",
+    "{blue}Lock after 5 failed tries for 15 minutes (HLD v3 section 11; to confirm); a lock by address as well as by account (risk in the epic).",
+    "{blue}The lock answer is given only for known accounts after the same count from one address has been reached for unknown names too, so it does not tell a stranger that an account exists (open point P-4; owner to decide).",
+    "Staff tokens have their own audience; the customer routes refuse them and the other way round (rule B10 of the HLD).",
+    "Only salted hashes of passwords are stored; a password never appears in a response or a log."
+   ],
+   "integ": [
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story (sign-in, second step and reset share the limiter)",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are — session start with cookie flags, no-store header and idle time-out",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written — sign-ins, failures and locks",
+    "Password policy and lock-out (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the lock-out and hashing controls; this story supplies the numbers",
+    "Password change after expiry [INTERNAL-TBD-Future TBD-STF01-02] — assumed: a change-password call for a person whose password has expired"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-001-01",
+     "AC-STF01-41-02",
+     "Given a Platform Administrator with the right password, when API-STA-01 is called, then the answer says a second step is needed and no token is issued until API-STA-02 succeeds; the token that follows carries the role Platform Administrator and no tenant."
+    ],
+    [
+     "AC-US-STF01-001-02",
+     "AC-STF01-41-05",
+     "Given a user name or password that is not accepted, when the person signs in, then the API refuses with one standard error that does not say which part was wrong and takes the same time for a known and an unknown user name."
+    ],
+    [
+     "{blue}AC-US-STF01-001-03",
+     "AC-STF01-41-07",
+     "{blue}Given five failed attempts on one account, when another attempt is made, then API-STA-01 refuses it with the lock-out error for 15 minutes even if the password is right, and the lock ends by itself."
+    ],
+    [
+     "AC-US-STF01-001-04",
+     "AC-STF01-25-02",
+     "Given a Tenant Administrator or Content Owner with the right password, when API-STA-01 is called, then the answer carries a session with their role and their tenant."
+    ],
+    [
+     "AC-US-STF01-001-05",
+     "AC-STF01-25-05",
+     "Given a wrong password or an unknown user name, when the person signs in, then the API refuses with the same standard error and names no part."
+    ],
+    [
+     "{blue}AC-US-STF01-001-06",
+     "AC-STF01-25-07",
+     "{blue}Given five failed attempts, when another attempt is made, then the account is locked for 15 minutes and the lock-out error is returned even with the right password."
+    ],
+    [
+     "{blue}AC-US-STF01-001-07",
+     "AC-STF01-25-09",
+     "{blue}Given a password that is past its allowed age, when the person signs in with it, then API-STA-01 answers `passwordExpired: true`, starts no session and allows only a password change."
+    ],
+    [
+     "AC-US-STF01-001-08",
+     "AC-STF01-25-13",
+     "Given a tenant that is suspended, when its staff sign in with the right password, then the API refuses with the 'programme paused' answer and nothing is deleted."
+    ],
+    [
+     "AC-US-STF01-001-09",
+     "AC-STF01-X-01",
+     "Given an access token, when any request arrives, then the platform checks role and tenant from the token, never from a value in the request."
+    ],
+    [
+     "AC-US-STF01-001-10",
+     "AC-SEC-STF01-41-01",
+     "Given many failed attempts on one account or from one address, when the rate limit is passed, then further sign-in, second-step and reset calls are limited, and the answer never says whether the account exists."
+    ],
+    [
+     "AC-US-STF01-001-11",
+     "AC-SEC-STF01-41-03",
+     "Given a staff token, when it is sent to a customer API route, or a customer token to a staff route, then the call is refused."
+    ],
+    [
+     "AC-US-STF01-001-12",
+     "AC-SEC-STF01-41-04",
+     "Given a sign-in, a failure, a lock or a second-step failure, when it happens, then an audit entry with who, what, when and result is written, and the password and code are never written."
+    ],
+    [
+     "AC-US-STF01-001-13",
+     "AC-SEC-STF01-41-05",
+     "Given the sign-in response, when it is returned, then it tells browsers and proxies not to store it, and the session value is not readable by page scripts."
+    ],
+    [
+     "AC-US-STF01-001-14",
+     "AC-SEC-STF01-25-04",
+     "Given the stored passwords, when the database is read, then only salted hashes are found, and no password appears in a response or log."
+    ],
+    [
+     "AC-US-STF01-001-15",
+     "AC-SEC-STF01-25-07",
+     "Given each sign-in outcome, when it happens, then an audit entry is written with who, when and result, without the password."
+    ]
+   ],
+   "cls": "StaffAuthService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-STF01-41-01": [
+     "A07"
+    ],
+    "AC-SEC-STF01-41-03": [
+     "A01"
+    ],
+    "AC-SEC-STF01-41-04": [
+     "A09"
+    ],
+    "AC-SEC-STF01-41-05": [
+     "A02"
+    ],
+    "AC-SEC-STF01-25-04": [
+     "A02"
+    ],
+    "AC-SEC-STF01-25-07": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-STA-01"
+   ],
+   "tbd": [
+    "TBD-STF01-02"
+   ],
+   "algo": [
+    "Check limit, then the form of the fields; refuse with the standard error if wrong.",
+    "Find the user by lower-cased e-mail; if none, hash a dummy value so the time is equal, then answer CREDENTIALS_INVALID.",
+    "If the account is locked, answer 423 whatever the password.",
+    "Compare the hash; on a miss add one failed try (lock at the fifth) and write the audit entry; on a hit reset the count.",
+    "Refuse a deactivated user (same answer as a miss) and a suspended or offboarded tenant (403 after a right password).",
+    "If the password is past its age set `passwordExpired`, issue no session.",
+    "If the role needs the second step issue the first-step proof; else issue the session cookies with the role and tenant, write the audit entry and answer."
+   ],
+   "vals": [
+    [
+     "email",
+     "e-mail format, up to 254",
+     "422 VALIDATION_FAILED naming email"
+    ],
+    [
+     "password",
+     "1 to 128 characters",
+     "422 VALIDATION_FAILED naming password"
+    ]
+   ],
+   "errors": [
+    [
+     "CREDENTIALS_INVALID (401)",
+     "Wrong password, unknown or deactivated user",
+     "One answer, equal delay, one audit entry"
+    ],
+    [
+     "ACCOUNT_LOCKED (423)",
+     "Five failed tries",
+     "Refused until `lockedUntil`, even for the right password"
+    ],
+    [
+     "TENANT_SUSPENDED (403)",
+     "Tenant not Active",
+     "'Programme paused' message, no session"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-002",
+   "name": "Platform and tenant administrators pass a second sign-in step (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-014.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a Platform Administrator (and, if the owner confirms, a Tenant Administrator), I want a second proof from my authenticator app before the platform gives me a session, so that a stolen password alone is not enough to control tenants.",
+   "actor": "Platform Administrator, Tenant Administrator",
+   "trigger": "API-STA-01 answered `secondStepRequired: true` and the page sends the six-digit code to API-STA-02.",
+   "flow": [
+    "The API checks the rate limit and that the code is exactly six digits.",
+    "It reads the first-step proof (single use, up to 5 minutes old) and finds the user.",
+    "It checks the code against the user's authenticator secret in the allowed time window and refuses a code already used.",
+    "It uses up the first-step proof and starts the session as in sign-in (cookies with role and tenant)."
+   ],
+   "alt": [
+    "Wrong, reused or late code, or a missing or old proof: one answer, counted with the failed tries of step one.",
+    "{blue}Which roles need the step is a setting per role: Platform Administrator always; Tenant Administrator switched on when D-12 is confirmed (open point P-2); Content Owner not.",
+    "The password alone never issues a token for a role that needs the step."
+   ],
+   "states": "Second step: waiting for the code → passed (session) | refused (invalid code, proof missing or old) | locked.",
+   "entities": [
+    "staff user — read — authenticator secret reference, role, lock state",
+    "used code — write — user id, time window (so a code works once)",
+    "audit entry — write — who, what, when, result (never the code)"
+   ],
+   "rules": [
+    "Platform Administrator: the second proof is required before any token is issued (AC-SEC-PLT-45).",
+    "{blue}Tenant Administrator: only when the owner confirms D-12; the step is a switch per role so no code change is needed.",
+    "The code is never written to a log or an audit entry.",
+    "An authenticator secret is kept encrypted; how a person first enrols the app is not drawn (TBD-Future TBD-STF01-05)."
+   ],
+   "integ": [
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules",
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written",
+    "Second-proof control (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the time-based code and the reuse check",
+    "Authenticator app [EXTERNAL-CONFIRMED] — any standard time-based code app; no outside service is called",
+    "Enrolment of the authenticator app [INTERNAL-TBD-Future TBD-STF01-05] — assumed: the platform shows a secret once at first sign-in; not drawn"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-002-01",
+     "AC-STF01-41-02",
+     "Given a Platform Administrator with the right password and a valid one-time code, when they call API-STA-01 and then API-STA-02, then the token carries role Platform Administrator and no tenant."
+    ],
+    [
+     "AC-US-STF01-002-02",
+     "AC-STF01-41-03",
+     "Given a Platform Administrator, when API-STA-01 succeeds on the password alone, then no token is issued until API-STA-02 succeeds."
+    ],
+    [
+     "AC-US-STF01-002-03",
+     "AC-STF01-41-05",
+     "Given a one-time code that is not accepted, when the person calls API-STA-02, then the API refuses with one standard error that does not say whether the user name, the password or the code was wrong."
+    ],
+    [
+     "{blue}AC-US-STF01-002-04",
+     "AC-STF01-25-03",
+     "{blue}Given a Tenant Administrator, when the second step is confirmed for this role, then API-STA-01 answers that a second step is needed and the token is issued only after API-STA-02 succeeds."
+    ],
+    [
+     "AC-US-STF01-002-05",
+     "AC-SEC-STF01-41-02",
+     "Given a person with the Platform Administrator role, when they sign in, then a second proof is required before any token is issued."
+    ],
+    [
+     "AC-US-STF01-002-06",
+     "AC-SEC-STF01-41-04",
+     "Given a second-step failure, when it happens, then an audit entry with who, what, when and result is written, and the code is never written."
+    ]
+   ],
+   "cls": "SecondStepService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-STF01-41-02": [
+     "A07"
+    ],
+    "AC-SEC-STF01-41-04": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-STA-02"
+   ],
+   "tbd": [
+    "TBD-STF01-05"
+   ],
+   "algo": [
+    "Check limit and the six-digit form.",
+    "Read and use up the first-step proof; refuse if absent, used or older than 5 minutes.",
+    "Check the code in the time window and against the used-code list; add a failed try on a miss.",
+    "On success write the used-code row, issue the session cookies with role and tenant, write the audit entry."
+   ],
+   "vals": [
+    [
+     "code",
+     "exactly 6 digits",
+     "422 VALIDATION_FAILED naming code"
+    ]
+   ],
+   "errors": [
+    [
+     "CODE_INVALID (401)",
+     "Wrong, reused or late code; proof missing",
+     "One answer; failed try counted"
+    ],
+    [
+     "ACCOUNT_LOCKED (423)",
+     "Failed tries reached",
+     "Refused until `lockedUntil`"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-003",
+   "name": "Session upkeep: renew, sign out and who am I (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.1",
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a signed-in staff member, I want my session to renew quietly, to end when I sign out or sit idle, and to tell the console who I am and which menu items my role may see, so that the console shows the right things and a left-open session cannot be used.",
+   "actor": "Platform Administrator, Tenant Administrator or Content Owner",
+   "trigger": "The console shell renews the access value, the person signs out, or a page asks who is signed in.",
+   "flow": [
+    "Who am I (API-STA-08): the API reads role and tenant from the token and returns the person, the tenant look and only the menu items of that role.",
+    "Renew (API-STA-03): the one-time refresh value is exchanged for a new pair; the old refresh value is marked used.",
+    "Sign out (API-STA-04): the session is revoked on the server and the cookies are cleared.",
+    "An idle or old session is refused at the next request."
+   ],
+   "alt": [
+    "A refresh value used twice (also two requests at the same moment) is refused and the whole session family ends.",
+    "A request after sign-out or idle time-out is refused with 401 and the session stays revoked.",
+    "A role removal or deactivation ends the sessions through the shared session-end function."
+   ],
+   "states": "Session: active → renewed | signed out | idle-ended | family ended (reuse).",
+   "entities": [
+    "staff session — read and write — family, refresh hash, used flag, last seen, revoked flag",
+    "role table — read — menu items per role"
+   ],
+   "rules": [
+    "Platform Administrator menu: Tenants, Models and avatar, Limits and usage. Tenant Administrator menu: dashboard, dealers, customers, certificates, usage, settings and users. Content Owner menu: lessons, quiz questions, approved answers and assistant answers to review.",
+    "{blue}Access value 15 minutes (HLD v3 section 11); idle and absolute session limits as the platform session service sets them.",
+    "The menu in the answer is a convenience; every route is checked again on the server."
+   ],
+   "integ": [
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are — renew, revoke, reuse detection, idle time-out",
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written — sign-out and reuse events",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-003-01",
+     "AC-STF01-41-10",
+     "Given a valid session, when the person calls API-STA-08 (who am I), then the answer gives the role and only the menu items the Platform Administrator role may see (Tenants, Models and avatar, Limits and usage)."
+    ],
+    [
+     "AC-US-STF01-003-02",
+     "AC-STF01-25-14",
+     "Given a signed-in Content Owner, when they call API-STA-08, then the answer lists only the menu items of that role (lessons, quiz questions, approved answers, assistant answers to review)."
+    ],
+    [
+     "AC-US-STF01-003-03",
+     "AC-STF01-X-04",
+     "Given a refresh value used twice, when the second use arrives, then it is refused and the whole session family ends (API-STA-03)."
+    ],
+    [
+     "AC-US-STF01-003-04",
+     "AC-SEC-STF01-41-06",
+     "Given a sign-out or an idle session, when the next request arrives, then it is refused and the session is revoked on the server (API-STA-04)."
+    ]
+   ],
+   "cls": "StaffAuthService and RoleCatalogue (backend libs/identity, libs/security)",
+   "owasp": {
+    "AC-SEC-STF01-41-06": [
+     "A07"
+    ]
+   },
+   "owns": [
+    "API-STA-03",
+    "API-STA-04",
+    "API-STA-08"
+   ],
+   "algo": [
+    "Who am I: read the token, load the user and the role's menu from the role table, return them.",
+    "Renew: lock the family row, refuse a used value (end the family), mark used, issue the new pair.",
+    "Sign out: revoke the session row and clear the cookies; a repeat is answered the same.",
+    "Idle check: at each request compare last-seen with the limit and refuse if over."
+   ],
+   "vals": [
+    [
+     "refresh value (cookie)",
+     "present, signed, not used",
+     "401 and family ended on reuse"
+    ]
+   ],
+   "errors": [
+    [
+     "UNAUTHORIZED (401)",
+     "No, old, used or revoked session",
+     "Refused; family ended on reuse"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-004",
+   "name": "Staff ask for a password reset and set a new password (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a staff member who forgot the password, I want a single-use reset link and a way to choose a new password that follows the policy, so that I can get back in without help and nobody can learn which e-mails are known.",
+   "actor": "Platform Administrator, Tenant Administrator or Content Owner",
+   "trigger": "The person chooses 'Forgot password?', or opens the link from the e-mail.",
+   "flow": [
+    "Ask (API-STA-05): the API checks the limit and the e-mail form, and answers 202 whether or not the e-mail is known.",
+    "If the e-mail is known, it creates an unguessable single-use value valid 24 hours and hands the e-mail to the e-mail connector.",
+    "Reset (API-STA-06): the API checks the value is unused and not older than 24 hours.",
+    "It checks the new password against the policy (12 characters or more, not on the common list, not a recent one), stores the salted hash, marks the link used and ends the user's other sessions."
+   ],
+   "alt": [
+    "An unknown e-mail: the same 202 and the same time; nothing is sent.",
+    "A link used twice or after 24 hours: 410 LINK_EXPIRED.",
+    "A password that breaks the policy: 422 with the rule stated; the link stays usable until it expires.",
+    "Many requests from one address or for one e-mail: limited, with the same neutral answer."
+   ],
+   "states": "Reset: requested → link sent (known only) → password set | link used or expired | password refused.",
+   "entities": [
+    "reset link — write — value hash, user id, expires, used flag",
+    "staff user — read and write — password hash, password changed time",
+    "common-password list — read"
+   ],
+   "rules": [
+    "The answer to a reset request never says whether the e-mail is known.",
+    "{blue}Link valid 24 hours, single use (HLD v3 section 11). Staff password: 12 characters or more and not on the common list (HLD v3 section 11); the sign-in pages say 8 and are changed (open point P-1).",
+    "A reset ends the user's other sessions and counts as a password change in the audit log."
+   ],
+   "integ": [
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written",
+    "Password policy, secure random values and single-use links (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "E-mail connector (US-STF01-010) [INTERNAL-TBD-Future TBD-STF01-01] — sends the reset message",
+    "Reset pages [INTERNAL-TBD-Future TBD-STF01-03] — not drawn; assumed: a request page and a new-password page"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-004-01",
+     "AC-STF01-41-09",
+     "Given a Platform Administrator who has lost the password, when they ask for a reset (API-STA-05), then the answer is the same for a known and an unknown e-mail and a single-use link is sent only to a known one."
+    ],
+    [
+     "{blue}AC-US-STF01-004-02",
+     "AC-STF01-25-11",
+     "{blue}Given a person who asks for a reset (API-STA-05), when the e-mail is known, then a single-use link valid for 24 hours is sent; when it is unknown, the same answer is returned and nothing is sent."
+    ],
+    [
+     "{blue}AC-US-STF01-004-03",
+     "AC-STF01-25-12",
+     "{blue}Given a reset link, when the person sets a password (API-STA-06), then the password must be 12 characters or more and not on the common list, and the link works once."
+    ],
+    [
+     "AC-US-STF01-004-04",
+     "AC-SEC-STF01-41-01",
+     "Given many reset requests from one address or for one account, when the rate limit is passed, then they are limited, and the answer never says whether the account exists."
+    ],
+    [
+     "AC-US-STF01-004-05",
+     "AC-SEC-STF01-25-01",
+     "Given repeated sign-in or reset requests, when the limit is passed, then they are limited and the answer does not say whether the account exists."
+    ],
+    [
+     "AC-US-STF01-004-06",
+     "AC-SEC-STF01-25-02",
+     "Given a new password that breaks the policy or is on the list of common passwords, when it is set, then it is refused with the standard error and the rule is stated."
+    ],
+    [
+     "AC-US-STF01-004-07",
+     "AC-SEC-STF01-25-05",
+     "Given a reset link, when it is used twice or after 24 hours, then the second use is refused."
+    ],
+    [
+     "AC-US-STF01-004-08",
+     "AC-SEC-STF01-25-04",
+     "Given a reset, when the new password is stored, then only a salted hash is written, and the password appears in no response or log."
+    ]
+   ],
+   "cls": "PasswordResetService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-STF01-41-01": [
+     "A07"
+    ],
+    "AC-SEC-STF01-25-01": [
+     "A07"
+    ],
+    "AC-SEC-STF01-25-02": [
+     "A07"
+    ],
+    "AC-SEC-STF01-25-05": [
+     "A07"
+    ],
+    "AC-SEC-STF01-25-04": [
+     "A02"
+    ]
+   },
+   "owns": [
+    "API-STA-05",
+    "API-STA-06"
+   ],
+   "tbd": [
+    "TBD-STF01-01",
+    "TBD-STF01-03"
+   ],
+   "algo": [
+    "Ask: check limit and form; look up the user; if found create the value, store its hash with the expiry, hand the e-mail to the connector; always answer 202 after the same pause.",
+    "Reset: look up the value hash, refuse if used or old; check the policy and the lists; write the new hash and the used flag in one step.",
+    "End the other sessions through the shared function; write the audit entry."
+   ],
+   "vals": [
+    [
+     "email",
+     "e-mail format",
+     "422 VALIDATION_FAILED"
+    ],
+    [
+     "newPassword",
+     "12 to 128 characters, not on the common list",
+     "422 PASSWORD_REFUSED naming the rule"
+    ]
+   ],
+   "errors": [
+    [
+     "LINK_EXPIRED (410)",
+     "Link used or older than 24 hours",
+     "Refused; a new link can be asked for"
+    ],
+    [
+     "PASSWORD_REFUSED (422)",
+     "Policy broken",
+     "Rule stated; nothing saved"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-005",
+   "name": "Tenant administrator invites a user and sends an invitation again (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-014.3",
+    "FR-014.1"
+   ],
+   "workflow": "W1",
+   "wf_steps": "W1 step 4 (the first administrator of a new tenant uses the same invitation)",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to invite a person with a name, an e-mail and a role and to send the invitation again if it expired, so that my own staff can start work without asking the platform owner.",
+   "actor": "Tenant Administrator",
+   "trigger": "A page sends API-ACC-02 to invite, or API-ACC-03 to send again.",
+   "flow": [
+    "Invite (API-ACC-02): the API checks the role of the caller, the fields and that the e-mail is new, and that the role asked for is at the caller's level or below.",
+    "It creates the user with status Invited, creates an unguessable single-use link and hands the e-mail to the connector, all in one transaction.",
+    "Resend (API-ACC-03): for a user of the caller's tenant with status Invited it creates a fresh link, the old link stops working, the row stays Invited.",
+    "Each action writes an audit entry."
+   ],
+   "alt": [
+    "An e-mail that is invalid or already used: 422 or 409 naming the field; nothing saved.",
+    "A Platform Administrator or a role of another level asked for: 403.",
+    "The same invite sent twice by a double click: one user and one invitation.",
+    "The e-mail cannot be sent: the user exists, `invitationSent: false` is returned and the invitation can be sent again.",
+    "A user id of another tenant: 404, nothing returned or changed."
+   ],
+   "states": "User: (none) → Invited → Active (US-STF01-006) | Invitation expired (the link ends) → Invited again by resend.",
+   "entities": [
+    "staff user — write — name, e-mail, role, tenant id, status Invited",
+    "invitation — write — value hash, user id, expires, used flag",
+    "audit entry — write"
+   ],
+   "rules": [
+    "A user may invite, re-role or deactivate only people at their own level or below, inside their own scope (a Tenant Administrator: Tenant Administrator or Content Owner of the own tenant).",
+    "{blue}An invitation is valid 7 days (not stated anywhere; open point P-11).",
+    "{blue}The name is a field of the request; the contract file lacks it (gap, see the contract notes).",
+    "Names and e-mails are plain text; hostile strings are stored and shown as text.",
+    "Roles in the first release: Tenant administrator and Content owner; dealer roles come later (open point P-12)."
+   ],
+   "integ": [
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared Idempotency-Key handling",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Transaction and rollback rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: all writes of the action are undone together; the e-mail is sent only after the data is saved",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written",
+    "Secure random values and single-use links (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for the link",
+    "E-mail connector (US-STF01-010) [INTERNAL-TBD-Future TBD-STF01-01] — sends the invitation message",
+    "Tenant creation (EPIC-TNT-01) [INTERNAL-CONFIRMED] — the first Tenant Administrator of a new tenant is invited by this same service"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-005-01",
+     "AC-STF01-39-05",
+     "Given a valid name, a valid e-mail not yet used by any user and a role at the caller's level or below, when API-ACC-02 is called, then the user is created with status Invited, an e-mail with a link to set a password is sent, and the user appears in the list."
+    ],
+    [
+     "AC-US-STF01-005-02",
+     "AC-STF01-39-06",
+     "Given an e-mail that is invalid or already used, when API-ACC-02 is called, then it is refused with the standard error naming the field and nothing is saved."
+    ],
+    [
+     "AC-US-STF01-005-03",
+     "AC-STF01-39-07",
+     "Given a Tenant Administrator, when they invite a Platform Administrator or a role of another level, then API-ACC-02 refuses it."
+    ],
+    [
+     "AC-US-STF01-005-04",
+     "AC-STF01-39-09",
+     "Given a user with status Invited, when a Tenant Administrator chooses Resend invitation (API-ACC-03), then a fresh link is sent, the old link stops working and the row stays Invited."
+    ],
+    [
+     "AC-US-STF01-005-05",
+     "AC-STF01-X-03",
+     "Given a user at one level, when they invite, then the target must be at their own level or below within their own scope."
+    ],
+    [
+     "AC-US-STF01-005-06",
+     "AC-SEC-STF01-39-02",
+     "Given a user id that belongs to another tenant, when a Tenant Administrator calls resend with it, then nothing is returned or changed and the answer is the standard not-found error."
+    ],
+    [
+     "AC-US-STF01-005-07",
+     "AC-SEC-STF01-39-04",
+     "Given a name or e-mail with hostile strings or markup, when it is sent, then it is treated as plain text and nothing runs."
+    ],
+    [
+     "AC-US-STF01-005-08",
+     "AC-SEC-STF01-39-05",
+     "Given an invitation sent twice by a double click, when the second request arrives, then no second invitation is created."
+    ],
+    [
+     "AC-US-STF01-005-09",
+     "AC-SEC-STF01-39-07",
+     "Given an invitation link, when it is created, then it is unguessable, works once and ends at its validity time."
+    ],
+    [
+     "AC-US-STF01-005-10",
+     "AC-SEC-STF01-39-10",
+     "Given an invitation or a resend, when it happens, then an audit entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "InvitationService and UserAdminService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-STF01-39-02": [
+     "A01"
+    ],
+    "AC-SEC-STF01-39-04": [
+     "A03"
+    ],
+    "AC-SEC-STF01-39-05": [
+     "A04"
+    ],
+    "AC-SEC-STF01-39-07": [
+     "A07"
+    ],
+    "AC-SEC-STF01-39-10": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-ACC-02",
+    "API-ACC-03"
+   ],
+   "tbd": [
+    "TBD-STF01-01"
+   ],
+   "algo": [
+    "Check the role of the caller and the level of the role asked for.",
+    "Check fields, lower-case the e-mail, refuse a used e-mail.",
+    "In one transaction write the user (Invited) and the invitation (hash, expiry); then hand the e-mail to the connector.",
+    "Resend: find the Invited user inside the caller's tenant, invalidate the old link, create the new one, send.",
+    "Write the audit entry; a repeat with the same Idempotency-Key returns the first answer."
+   ],
+   "vals": [
+    [
+     "name",
+     "2 to 80 characters, plain text",
+     "422 naming name"
+    ],
+    [
+     "email",
+     "e-mail format, not used",
+     "422 / 409 naming email"
+    ],
+    [
+     "role",
+     "on the assignable list",
+     "403 for a higher level"
+    ]
+   ],
+   "errors": [
+    [
+     "CONFLICT (409)",
+     "E-mail already a user; user not Invited",
+     "Nothing saved"
+    ],
+    [
+     "FORBIDDEN (403)",
+     "Role above the caller's level",
+     "Refused, security log"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-006",
+   "name": "Invited staff member opens the link and chooses a password (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.2",
+    "FR-014.3"
+   ],
+   "workflow": "W1",
+   "wf_steps": "W1 step 4",
+   "screens": [],
+   "goal": "As an invited staff member, I want to open my invitation link and choose a password, so that I can sign in; and if the link is old I want to be told so and to ask a tenant administrator for a new one.",
+   "actor": "Invited staff member",
+   "trigger": "The person opens the link from the invitation e-mail; the page sends the link value and the new password to API-STA-07.",
+   "flow": [
+    "The API checks the limit and the form.",
+    "It finds the invitation by the hash of the value and refuses a used or old one with the invitation-expired error.",
+    "It checks the password against the policy, stores the salted hash, sets the user Active and marks the invitation used, in one transaction.",
+    "It writes the audit entry; the person then signs in (API-STA-01)."
+   ],
+   "alt": [
+    "Link used or past its validity: 410 INVITATION_EXPIRED; the user stays Invited and a tenant administrator can send a new link (API-ACC-03).",
+    "Password breaks the policy: 422 with the rule; the link stays usable.",
+    "The user was deactivated in between: the link is refused like an expired one."
+   ],
+   "states": "Invitation: sent → accepted (user Active) | expired.",
+   "entities": [
+    "invitation — read and write — used flag",
+    "staff user — read and write — password hash, status Active"
+   ],
+   "rules": [
+    "{blue}The link is valid 7 days (open point P-11); it works once.",
+    "Password rules are the same as for a reset (12 characters or more, not on the common list).",
+    "The answer never shows the e-mail of the user in full."
+   ],
+   "integ": [
+    "Rate limits (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the limits of this story",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written",
+    "Password policy and single-use links (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "Invitation page [INTERNAL-TBD-Future TBD-STF01-04] — the page that opens the link is not drawn; assumed: one page with a new-password field"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-006-01",
+     "AC-STF01-39-08",
+     "Given an invitation link past its validity, when the person opens it, then API-STA-07 returns the invitation-expired error and the answer says a new one can be requested from a tenant administrator."
+    ],
+    [
+     "AC-US-STF01-006-02",
+     "AC-SEC-STF01-25-02",
+     "Given a new password that breaks the policy or is on the list of common passwords, when it is set, then it is refused with the standard error and the rule is stated."
+    ],
+    [
+     "AC-US-STF01-006-03",
+     "AC-SEC-STF01-39-07",
+     "Given an invitation link, when it is opened a second time or after its validity, then it is refused: it is unguessable, works once and ends at its validity time."
+    ]
+   ],
+   "cls": "InvitationService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-STF01-25-02": [
+     "A07"
+    ],
+    "AC-SEC-STF01-39-07": [
+     "A07"
+    ]
+   },
+   "owns": [
+    "API-STA-07"
+   ],
+   "tbd": [
+    "TBD-STF01-04"
+   ],
+   "algo": [
+    "Check limit and fields.",
+    "Look up the invitation by hash; refuse if used, old or its user deactivated.",
+    "Check the password policy; in one transaction store the hash, set Active, mark the invitation used.",
+    "Write the audit entry and answer."
+   ],
+   "vals": [
+    [
+     "token",
+     "present, string",
+     "422 naming token"
+    ],
+    [
+     "password",
+     "12 to 128, policy",
+     "422 PASSWORD_REFUSED"
+    ]
+   ],
+   "errors": [
+    [
+     "INVITATION_EXPIRED (410)",
+     "Link used, old or user deactivated",
+     "Refused; ask an administrator to resend"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-007",
+   "name": "Tenant administrator reads the user list and the roles (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.1",
+    "FR-014.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the list of my tenant's staff with their roles and status, and the list of roles with a plain description, so that I know who can do what.",
+   "actor": "Tenant Administrator",
+   "trigger": "The Users and roles page opens.",
+   "flow": [
+    "The API checks the caller is a Tenant Administrator and takes the tenant from the token.",
+    "List (API-ACC-01): returns only the staff of that tenant with name, e-mail, role, status (Invited, Active, Deactivated), whether the invitation has expired and whether the row is the caller; with a count, search, filters and a cursor.",
+    "Roles (API-ACC-07): returns the five roles with description and menu items and marks the ones the caller may assign (Tenant administrator, Content owner)."
+   ],
+   "alt": [
+    "A Content Owner or any other role calls either operation: 403 and a security-log entry.",
+    "A sort, filter or page size not on the allowed list: refused or limited.",
+    "Search text with hostile strings is treated as plain text."
+   ],
+   "states": "List: requested → returned | refused (role).",
+   "entities": [
+    "staff user — read — name, e-mail, role, status, invitation state, tenant id",
+    "role table — read"
+   ],
+   "rules": [
+    "The tenant comes from the token; a tenant id in the request is ignored.",
+    "{blue}A Deactivated user is returned with that status so the page can show it (open point P-7).",
+    "Names and e-mails go only to the tenant's own administrators and are masked in logs.",
+    "The Content Owner has no access to users routes and the menu item is not shown (API-STA-08)."
+   ],
+   "integ": [
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields — page size and sort or filter list",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written",
+    "Deactivated-user view [INTERNAL-TBD-Future TBD-STF01-06] — assumed: the list returns Deactivated users and `invitationExpired` on an Invited row; the HF page draws neither"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-007-01",
+     "AC-STF01-39-01",
+     "Given a Tenant Administrator, when they open Users and roles, then API-ACC-01 returns only the staff of their own tenant with name, e-mail, role and status (Active or Invited), with the count."
+    ],
+    [
+     "AC-US-STF01-007-02",
+     "AC-STF01-39-03",
+     "Given a Content Owner, when they call any users route, then the API refuses with the permission error."
+    ],
+    [
+     "AC-US-STF01-007-03",
+     "AC-STF01-39-17",
+     "Given the roles of the platform, when API-ACC-07 is called, then it returns the roles Platform Administrator, Tenant Administrator, Content Owner, Dealer Administrator and Dealer Staff with their permissions as in the role table of HLD v3, limited to the roles the caller may assign."
+    ],
+    [
+     "AC-US-STF01-007-04",
+     "AC-SEC-STF01-39-01",
+     "Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused."
+    ],
+    [
+     "AC-US-STF01-007-05",
+     "AC-SEC-STF01-39-09",
+     "Given the user list, when names and e-mails are returned, then they go only to the tenant's own administrators and are masked in logs."
+    ]
+   ],
+   "cls": "UserAdminService and RoleCatalogue (backend libs/identity, libs/security)",
+   "owasp": {
+    "AC-SEC-STF01-39-01": [
+     "A01"
+    ],
+    "AC-SEC-STF01-39-09": [
+     "A02"
+    ]
+   },
+   "owns": [
+    "API-ACC-01",
+    "API-ACC-07"
+   ],
+   "tbd": [
+    "TBD-STF01-06"
+   ],
+   "algo": [
+    "Check the role and read the tenant from the token.",
+    "Check the page size, sort and filter against the allowed lists.",
+    "Read the users of the tenant with the filters, count them, mark the caller's row, mark expired invitations.",
+    "Roles: read the role table and mark the assignable ones."
+   ],
+   "vals": [
+    [
+     "limit",
+     "1 to 100",
+     "Limited to 100"
+    ],
+    [
+     "role, status",
+     "on the allowed list",
+     "422 naming the field"
+    ]
+   ],
+   "errors": [
+    [
+     "FORBIDDEN (403)",
+     "Not a Tenant Administrator",
+     "Refused, security log"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-008",
+   "name": "Tenant administrator changes a role, removes and reactivates a user (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-014.3",
+    "FR-014.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to change a person's role, remove them and bring them back, without ever locking my tenant out of its own administration, so that access follows the job.",
+   "actor": "Tenant Administrator",
+   "trigger": "A page sends API-ACC-04, API-ACC-05 or API-ACC-06 for a user of the tenant.",
+   "flow": [
+    "The API checks the caller's role and that the user belongs to the caller's tenant (otherwise not found).",
+    "It checks the new role is at the caller's level or below.",
+    "It refuses to deactivate or re-role the caller themselves and the last active Tenant Administrator; the check and the write are one locked step.",
+    "Deactivate: status becomes Deactivated and the user's sessions end at once. Reactivate: the user can sign in again with the same role. Role change: the new rights apply at the user's next request.",
+    "Each action writes an audit entry with who, what, when and result."
+   ],
+   "alt": [
+    "Two administrators remove each other at the same moment: one succeeds, the other is refused, one Tenant Administrator always remains.",
+    "A user id of another tenant: 404; nothing changes.",
+    "A repeat call: no second effect and no second audit entry.",
+    "A role change for a signed-in person: their next request is judged with the new role."
+   ],
+   "states": "User: Invited | Active ⇄ Deactivated; role: Tenant administrator ⇄ Content owner.",
+   "entities": [
+    "staff user — read and write — role, status, tenant id",
+    "staff session — write — revoked flag",
+    "audit entry — write — old and new role"
+   ],
+   "rules": [
+    "The last active Tenant Administrator cannot be deactivated or re-roled, and nobody can remove themselves (the epic and the HF page apply both to deactivate and to change role; the contract names only deactivate: open point P-9).",
+    "{blue}'Remove' on the HF page is Deactivate; Reactivate has no screen yet (open point P-7).",
+    "A role change takes effect at the next request without a new sign-in.",
+    "A deactivation or role removal revokes the person's sessions."
+   ],
+   "integ": [
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules",
+    "Idempotency (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared Idempotency-Key handling",
+    "Validation pipes and standard error body (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own fields",
+    "Transaction and rollback rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them: all writes of the action are undone together — the last-administrator check and the write are one step",
+    "Session service and shared session-end function (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are — sessions of a deactivated user end",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-008-01",
+     "AC-STF01-39-10",
+     "Given a user, when a Tenant Administrator changes the role (API-ACC-04), then the new role applies at that user's next request and the change is audited with who, what and when."
+    ],
+    [
+     "AC-US-STF01-008-02",
+     "AC-STF01-39-11",
+     "Given a Tenant Administrator, when they deactivate a user (API-ACC-05), then the user's sessions end at once, the status is Deactivated and the user cannot sign in."
+    ],
+    [
+     "AC-US-STF01-008-03",
+     "AC-STF01-39-12",
+     "Given a deactivated user, when a Tenant Administrator reactivates them (API-ACC-06), then the user can sign in again with the same role."
+    ],
+    [
+     "AC-US-STF01-008-04",
+     "AC-STF01-39-13",
+     "Given a Tenant Administrator, when they try to remove themselves, then the API refuses it."
+    ],
+    [
+     "AC-US-STF01-008-05",
+     "AC-STF01-39-14",
+     "Given only one active Tenant Administrator in the tenant, when anyone tries to deactivate that person or change that person's role, then the API refuses it with the standard error."
+    ],
+    [
+     "AC-US-STF01-008-06",
+     "AC-STF01-X-03",
+     "Given a user at one level, when they deactivate or re-role, then the target must be at their own level or below within their own scope."
+    ],
+    [
+     "AC-US-STF01-008-07",
+     "AC-SEC-STF01-39-01",
+     "Given a button hidden for a role, when change role, remove or reactivate is called directly on the API as that role, then it is refused."
+    ],
+    [
+     "AC-US-STF01-008-08",
+     "AC-SEC-STF01-39-02",
+     "Given a user id that belongs to another tenant, when a Tenant Administrator calls role change or deactivate with it, then nothing is returned or changed and the answer is the standard not-found error."
+    ],
+    [
+     "AC-US-STF01-008-09",
+     "AC-SEC-STF01-39-03",
+     "Given a role change, when the person makes the next request, then the new rights apply, and the audit entry shows who changed what and when."
+    ],
+    [
+     "AC-US-STF01-008-10",
+     "AC-SEC-STF01-39-06",
+     "Given two administrators who deactivate each other at the same moment, when both calls arrive, then at least one tenant administrator remains and the other call is refused."
+    ],
+    [
+     "AC-US-STF01-008-11",
+     "AC-SEC-STF01-39-08",
+     "Given a deactivation or role removal, when it happens, then the person's sessions are revoked and removed from the active list."
+    ],
+    [
+     "AC-US-STF01-008-12",
+     "AC-SEC-STF01-39-10",
+     "Given a role change, a deactivation or a reactivation, when it happens, then an audit entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "UserAdminService (backend libs/identity)",
+   "owasp": {
+    "AC-SEC-STF01-39-01": [
+     "A01"
+    ],
+    "AC-SEC-STF01-39-02": [
+     "A01"
+    ],
+    "AC-SEC-STF01-39-03": [
+     "A01"
+    ],
+    "AC-SEC-STF01-39-06": [
+     "A04"
+    ],
+    "AC-SEC-STF01-39-08": [
+     "A07"
+    ],
+    "AC-SEC-STF01-39-10": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-ACC-04",
+    "API-ACC-05",
+    "API-ACC-06"
+   ],
+   "algo": [
+    "Check role and tenant of the target (not found if another tenant's).",
+    "Start a transaction and lock the tenant's administrator rows.",
+    "Refuse self-removal and the last active administrator; refuse a role above the caller's level.",
+    "Write the new role or status; revoke sessions for a deactivation or a role removal through the shared function.",
+    "Commit, then write the audit entry; a repeat with the same Idempotency-Key returns the first answer."
+   ],
+   "vals": [
+    [
+     "role",
+     "on the assignable list",
+     "403 / 422"
+    ],
+    [
+     "userId",
+     "a user of the caller's tenant",
+     "404 otherwise"
+    ]
+   ],
+   "errors": [
+    [
+     "LAST_ADMINISTRATOR (409)",
+     "Only one active Tenant Administrator",
+     "Refused; state unchanged"
+    ],
+    [
+     "SELF_REMOVAL (409)",
+     "Caller names themselves",
+     "Refused"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-009",
+   "name": "Platform checks role, level and tenant on every request (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.1",
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [],
+   "goal": "As a Platform Administrator, I want the five roles with their permissions held in one table and every request checked against it, so that nobody sees or does more than the job needs and a mistake in a check never opens a door.",
+   "actor": "Platform Administrator",
+   "trigger": "Any request reaches a protected admin route.",
+   "flow": [
+    "The role guard reads the role and tenant from the signed token and looks up the permission for the route in the role table.",
+    "It filters every read and write to the caller's tenant (or the caller's dealer, for the dealer roles).",
+    "It refuses a call without the permission with the standard error and writes a security-log entry.",
+    "A route that is not on the written public list and has no valid token is refused."
+   ],
+   "alt": [
+    "An error inside the permission or token check refuses the call, never allows it.",
+    "A token of tenant A used on a record of tenant B: nothing is returned or changed.",
+    "A role change made while the person is signed in applies at the next request.",
+    "A button hidden for a role does not protect an action: the API refuses the direct call."
+   ],
+   "states": "Request: received → allowed | refused (no token, no permission, other tenant).",
+   "entities": [
+    "role table — read — role, scope, permitted routes, menu items",
+    "security-log entry — write"
+   ],
+   "rules": [
+    "Platform Administrator acts at platform scope; Tenant Administrator and Content Owner in their own tenant; Dealer Administrator and Dealer Staff in their own dealer (HLD v3 role table).",
+    "Role and tenant never come from a value in the request body, path or query (a Platform Administrator names the tenant in a platform path).",
+    "A user may invite, deactivate or re-role only at their own level or below.",
+    "The sign-in and management of the dealer roles come in a later phase; the roles exist in the table now."
+   ],
+   "integ": [
+    "Role guard and tenant filter (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are; this story tests only its own rules — this story supplies the role table they read",
+    "Public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the written list",
+    "Security log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — refusals are written"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-009-01",
+     "AC-STF01-X-02",
+     "Given the five roles, when the permission table is read, then Platform Administrator acts at platform scope, Tenant Administrator and Content Owner in their own tenant, Dealer Administrator and Dealer Staff in their own dealer, as in the HLD v3 role table."
+    ],
+    [
+     "AC-US-STF01-009-02",
+     "AC-STF01-X-01",
+     "Given an access token, when any request arrives, then the platform checks role and tenant from the token, never from a value in the request."
+    ],
+    [
+     "AC-US-STF01-009-03",
+     "AC-STF01-X-03",
+     "Given a user at one level, when they invite, deactivate or re-role, then the target must be at their own level or below within their own scope."
+    ],
+    [
+     "AC-US-STF01-009-04",
+     "AC-SEC-STF01-X-01",
+     "Given a route that is not on the written public list, when it is called without a valid token, then it is refused and a security-log entry is written."
+    ],
+    [
+     "AC-US-STF01-009-05",
+     "AC-SEC-STF01-X-02",
+     "Given an error inside the permission or token check, when the request is handled, then it is refused, never allowed."
+    ],
+    [
+     "AC-US-STF01-009-06",
+     "AC-SEC-STF01-25-03",
+     "Given a token from tenant A, when it is used on a record of tenant B, then the record is not returned or changed."
+    ],
+    [
+     "AC-US-STF01-009-07",
+     "AC-SEC-STF01-39-01",
+     "Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused."
+    ]
+   ],
+   "cls": "RoleCatalogue (backend libs/security)",
+   "owasp": {
+    "AC-SEC-STF01-X-01": [
+     "A01"
+    ],
+    "AC-SEC-STF01-X-02": [
+     "A04"
+    ],
+    "AC-SEC-STF01-25-03": [
+     "A01"
+    ],
+    "AC-SEC-STF01-39-01": [
+     "A01"
+    ]
+   },
+   "platform": true,
+   "algo": [
+    "Load the role table once and cache it; refresh it when a role is changed.",
+    "For each request read role and tenant from the token and match the route to a permission.",
+    "Add the tenant filter to the data call; refuse if the filter is missing.",
+    "On any error in these steps answer the standard refusal and write the security-log entry."
+   ],
+   "vals": [
+    [
+     "token",
+     "valid signature, staff audience, not revoked",
+     "401"
+    ]
+   ],
+   "errors": [
+    [
+     "FORBIDDEN (403)",
+     "No permission or other tenant",
+     "Standard error, security log"
+    ]
+   ]
+  },
+  {
+   "id": "US-STF01-010",
+   "name": "Invitation and reset e-mails are handed to the e-mail service (phase 1)",
+   "phase": "phase 1",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-014.2",
+    "FR-014.3"
+   ],
+   "workflow": "W1",
+   "wf_steps": "W1 step 4",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the invitation and reset messages to leave the platform reliably and to say clearly what to do, so that new staff and people who forgot a password can reach the console.",
+   "actor": "Tenant Administrator",
+   "trigger": "An invitation, a resend or a reset request has been saved.",
+   "flow": [
+    "After the data is saved, the platform builds the message (plain text and the single-use link) in the person's language (English in the first release).",
+    "It hands the message to the e-mail connector with a time-out and a retry that waits longer each time.",
+    "It records whether the hand-off worked and tells the calling story (`invitationSent`).",
+    "It never writes the link or the full e-mail address to a log."
+   ],
+   "alt": [
+    "The connector fails or is slow: the call ends at the time-out, the failure is handled, the user stays Invited and the invitation can be sent again.",
+    "The connector is not set up for the tenant: an alarm is raised and the failure is returned as `invitationSent: false`."
+   ],
+   "states": "Message: built → handed over | failed (kept for a resend).",
+   "entities": [
+    "message record — write — type, user id, time, result (no link, no body)"
+   ],
+   "rules": [
+    "The message text is owned by this epic (invitation and reset); the provider is chosen in the HLD.",
+    "{blue}The text says who invited the person, which programme, the link, how long it is valid (7 days for an invitation, 24 hours for a reset) and what to do if it expired.",
+    "A link is created by the invitation or reset story; this story only carries it."
+   ],
+   "integ": [
+    "E-mail sending service [INTERNAL-TBD-Future TBD-STF01-01] — assumed interface: send(to, subject, text) returning accepted or failed; provider chosen in the HLD",
+    "Time-out and retry rules for outside calls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them",
+    "Audit log (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the audit writer; no secret or full e-mail address is written"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-010-01",
+     "AC-STF01-39-05",
+     "Given a valid invitation that was saved, when the hand-off runs, then an e-mail with a link to set a password is handed to the e-mail service and the result is returned to the caller."
+    ],
+    [
+     "{blue}AC-US-STF01-010-02",
+     "AC-STF01-25-11",
+     "{blue}Given a reset request for a known e-mail, when the hand-off runs, then the single-use link is handed to the e-mail service; for an unknown e-mail nothing is handed over."
+    ]
+   ],
+   "cls": "InvitationService and PasswordResetService hand-off (backend libs/identity)",
+   "tbd": [
+    "TBD-STF01-01"
+   ],
+   "algo": [
+    "Build the message from the template, the link and the validity.",
+    "Call the connector with the time-out; retry with growing waits.",
+    "Record accepted or failed; return the result to the calling story.",
+    "On failure keep the user Invited so that a resend works."
+   ],
+   "sec_none": "the hand-off carries a link already created by the invitation and reset stories (their security criteria cover the link, rate limits and audit); it uses the time-out and retry rules, the audit log and the masking of e-mail addresses of EPIC-PLT-01 and holds no restricted action of its own."
+  },
+  {
+   "id": "US-STF01-011",
+   "name": "Platform administrator signs in with password and one-time code (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [
+    "PLT-41"
+   ],
+   "goal": "As a Platform Administrator, I want one page where I enter my user name, password and one-time code, so that I reach the Tenants list.",
+   "actor": "Platform Administrator",
+   "trigger": "The person opens the platform console address.",
+   "flow": [
+    "The page shows the title 'Platform administrator' and the line 'Sign in with your password and a one-time code.'",
+    "The person fills User name (work email), Password and One-time code ('From your authenticator app.') and presses Sign in.",
+    "The page checks the three fields, sends API-STA-01 and then API-STA-02, and opens the Tenants list."
+   ],
+   "alt": [
+    "Wrong user name, password or code: the message 'The user name, password or code is not right' with 'Check them and try again.'; the user name stays and the password and code are cleared.",
+    "Locked: the message 'Sign-in is locked for a time' with 'Too many wrong passwords or codes. Try again later. Nothing else about your account has changed.'",
+    "An empty or malformed field shows an error under it and sends nothing."
+   ],
+   "states": "Sign-in (platform): main → wrong password or code | locked account → Tenants list.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-STA-01, API-STA-02)."
+   ],
+   "rules": [
+    "The page keeps one message for a wrong password or code and never says which was wrong.",
+    "{blue}The HF page shows a two-step flow on one page (open point P-2); the page sends API-STA-01 and API-STA-02 in sequence behind one Sign in button.",
+    "{blue}The HF wrong-code message ends 'Two tries are left before sign-in is locked for a time'; the API gives no count of tries left (a count would tell a stranger the account exists, open point P-4): the sentence is kept only if the owner confirms a neutral count.",
+    "HF items listed here so none is left out: logo, 'Dealer-LMS Platform' and 'Platform console' header line, title and subtitle, the three fields and the hint, Sign in, the link Forgot password? (opens the reset pages, TBD-Future TBD-STF01-03), the note that the console is separate from the tenant sign-in and where the person lands.",
+    "The note about control-panel commands until the console is released is a project note for the tester and is not shown to users."
+   ],
+   "integ": [
+    "Staff sign-in (US-STF01-001) [INTERNAL-CONFIRMED] — API-STA-01",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; text is shown as text",
+    "Console shell (EPIC-TEN-01 and EPIC-TNT-01 menus) [INTERNAL-CONFIRMED] — the page after sign-in"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-011-01",
+     "AC-STF01-41-01",
+     "Given the platform console sign-in page, when it opens, then it shows the title 'Platform administrator', the fields User name (work email), Password and One-time code (with the hint 'From your authenticator app'), the button Sign in and the link Forgot password?."
+    ],
+    [
+     "AC-US-STF01-011-02",
+     "AC-STF01-41-04",
+     "Given an empty or malformed user name, an empty password or a code that is not six digits, when the person presses Sign in, then the page shows an error under that field and sends nothing."
+    ],
+    [
+     "AC-US-STF01-011-03",
+     "AC-STF01-41-06",
+     "Given the refusal, when the page shows it, then the person sees one message for a wrong password or code, the fields keep the user name and are cleared of password and code."
+    ],
+    [
+     "AC-US-STF01-011-04",
+     "AC-STF01-41-08",
+     "Given a locked account, when the page shows the lock, then it displays 'Sign-in is locked for a time. Too many wrong passwords or codes. Try again later. Nothing else about your account has changed.'"
+    ]
+   ],
+   "cls": "StaffSignInPage (frontend features/auth-staff)",
+   "pictures": [
+    "PLT-41",
+    "PLT-41-wrong",
+    "PLT-41-locked"
+   ],
+   "hf": [
+    {
+     "file": "HF-PLT-41-sign-in-platform-administrator.html",
+     "states": [
+      "main",
+      "wrong-password-or-code",
+      "locked-account"
+     ]
+    }
+   ],
+   "uses": [
+    "API-STA-01",
+    "API-STA-02"
+   ],
+   "fields": [
+    [
+     "Logo and header line",
+     "Display",
+     "Console look"
+    ],
+    [
+     "User name (work email)",
+     "Text field, required",
+     "Sent as email"
+    ],
+    [
+     "Password",
+     "Password field, required",
+     "Sent as password; never shown"
+    ],
+    [
+     "One-time code",
+     "Six-digit field, required; hint 'From your authenticator app.'",
+     "Sent as code"
+    ],
+    [
+     "Sign in",
+     "Primary button",
+     "API-STA-01, then API-STA-02"
+    ],
+    [
+     "Forgot password?",
+     "Link",
+     "TBD-STF01-03"
+    ]
+   ],
+   "tbd": [
+    "TBD-STF01-03"
+   ],
+   "sec_none": "display and input only; the refusal, lock, rate limit and audit rules are enforced and tested in the back-end stories (US-STF01-001 and US-STF01-002); the page uses the output encoding of EPIC-PLT-01 and never shows a password.",
+   "join_note": "Shows every error of API-STA-01 and API-STA-02 as the one message of the HF page and never decides itself."
+  },
+  {
+   "id": "US-STF01-012",
+   "name": "Tenant staff sign in with user name and password (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [
+    "TEN-25"
+   ],
+   "goal": "As a Tenant Administrator or Content Owner, I want a simple sign-in page for the programme console, so that I reach the pages my role allows.",
+   "actor": "Tenant Administrator, Content Owner",
+   "trigger": "The person opens the tenant console address.",
+   "flow": [
+    "The page shows the programme name and logo of the tenant, the title 'Sign in' and the line 'Staff of the programme: tenant administrators, content owners and dealer staff (T-D1).'",
+    "The person fills User name (work email) and Password ('At least 8 characters.') and presses Sign in.",
+    "The page sends API-STA-01 (and API-STA-02 if the second step is on) and opens the dashboard."
+   ],
+   "alt": [
+    "Wrong: the message 'Email or password is not right' with 'Check them and try again.'; the user name stays and the password is cleared.",
+    "Locked: the message 'This account is locked' with 'Five wrong tries in a row. It unlocks by itself in 14 minutes (15 minutes in all, T-D4). A tenant administrator can unlock it sooner.'",
+    "Suspended tenant: the message that the programme is paused; nothing is deleted.",
+    "Password expired: the page of US-STF01-013 opens."
+   ],
+   "states": "Sign-in (tenant): main → wrong password | locked account | tenant paused | password expired → dashboard.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-STA-01, API-STA-02)."
+   ],
+   "rules": [
+    "{blue}The HF hint 'At least 8 characters.' and the sample note 'any work email and a password of 8 or more characters signs in' are changed: staff passwords are 12 characters or more (open point P-1); the sign-in itself checks only that a password is typed.",
+    "{blue}'4 tries left before the account is locked for 15 minutes' and 'unlocks by itself in 14 minutes': the API gives no tries-left count and an exact time (open points P-3, P-4); the page shows the lock message with the time only if the owner confirms. 'A tenant administrator can unlock it sooner' has no operation in the contract (TBD-Future TBD-STF01-07).",
+    "{blue}HF text mentions dealer staff and a one-time code 'later' (T-D1, T-D4); dealer staff sign-in is out of scope for this release (epic section 16) and the second step for tenant administrators waits for the decision D-12 (open point P-2): a code field appears after the password step if the API answers `secondStepRequired`.",
+    "HF items listed here so none is left out: client logo and programme line, title and subtitle, both fields and the hint, Sign in, Forgot password? (TBD-Future TBD-STF01-03), the sample note, and the four states."
+   ],
+   "integ": [
+    "Staff sign-in (US-STF01-001) [INTERNAL-CONFIRMED] — API-STA-01",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; text is shown as text",
+    "Console shell (EPIC-TEN-01 and EPIC-TNT-01 menus) [INTERNAL-CONFIRMED] — the page after sign-in",
+    "Tenant look before sign-in [INTERNAL-TBD-Future TBD-STF01-08] — assumed: the page reads the logo and programme name from the tenant address; no public operation for it is in the admin contract"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-012-01",
+     "AC-STF01-25-01",
+     "Given the tenant sign-in page, when it opens, then it shows the fields User name and Password, the button Sign in, the link Forgot password? and a note on the sign-in rules."
+    ],
+    [
+     "AC-US-STF01-012-02",
+     "AC-STF01-25-04",
+     "Given an empty or malformed user name or an empty password, when the person presses Sign in, then the page shows an error under the field and sends nothing."
+    ],
+    [
+     "AC-US-STF01-012-03",
+     "AC-STF01-25-06",
+     "Given a wrong password, when the page shows the message, then the user name stays and the password field is cleared."
+    ],
+    [
+     "AC-US-STF01-012-04",
+     "AC-STF01-25-08",
+     "Given a locked account, when the page shows the lock, then it displays the lock message and no password hint."
+    ],
+    [
+     "AC-US-STF01-012-05",
+     "AC-STF01-25-13",
+     "Given a tenant that is suspended, when its staff sign in, then the page shows a clear message that the programme is paused; nothing is deleted."
+    ],
+    [
+     "{blue}AC-US-STF01-012-06",
+     "AC-STF01-25-03",
+     "{blue}Given the answer `secondStepRequired`, when the person has typed the right password, then the page asks for the six-digit code and calls API-STA-02."
+    ],
+    [
+     "AC-US-STF01-012-07",
+     "AC-SEC-STF01-25-06",
+     "Given text with markup in the user name field, when it is shown back, then it is shown as text and does not run."
+    ]
+   ],
+   "cls": "StaffSignInPage (frontend features/auth-staff)",
+   "owasp": {
+    "AC-SEC-STF01-25-06": [
+     "A03"
+    ]
+   },
+   "pictures": [
+    "TEN-25",
+    "TEN-25-wrong",
+    "TEN-25-locked"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-25-sign-in-tenant-administrator.html",
+     "states": [
+      "main",
+      "wrong-password",
+      "locked-account"
+     ]
+    }
+   ],
+   "uses": [
+    "API-STA-01",
+    "API-STA-02"
+   ],
+   "fields": [
+    [
+     "Programme logo and name",
+     "Display",
+     "Tenant look (shown before sign-in from the address)"
+    ],
+    [
+     "User name (work email)",
+     "Text field, required",
+     "Sent as email"
+    ],
+    [
+     "Password",
+     "Password field, required",
+     "Sent as password; never shown"
+    ],
+    [
+     "Sign in",
+     "Primary button",
+     "API-STA-01"
+    ],
+    [
+     "Forgot password?",
+     "Link",
+     "TBD-STF01-03"
+    ],
+    [
+     "Sign-in rules note",
+     "Note",
+     "Text of the HF page"
+    ]
+   ],
+   "tbd": [
+    "TBD-STF01-03",
+    "TBD-STF01-07",
+    "TBD-STF01-08"
+   ],
+   "join_note": "Shows the errors of API-STA-01 as the messages of the HF page; the tenant look before sign-in is a gap (see TBD-Future TBD-STF01-08)."
+  },
+  {
+   "id": "US-STF01-013",
+   "name": "Staff set a new password when theirs has expired (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Low",
+   "frd": [
+    "FR-014.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [
+    "TEN-25"
+   ],
+   "goal": "As a Tenant Administrator whose password is past its allowed age, I want to be told and to choose a new one, so that I can carry on.",
+   "actor": "Tenant Administrator, Content Owner",
+   "trigger": "API-STA-01 answered `passwordExpired: true`.",
+   "flow": [
+    "The page shows the title 'Set a new password' and 'Your password has expired. Choose a new password to continue. You are signed in as <user name>.'",
+    "The person types New password (hint 'At least 8 characters. Not the same as the old one.') and Confirm new password and presses Save and sign in.",
+    "The page sends the new password to the change operation and opens the dashboard."
+   ],
+   "alt": [
+    "The two passwords differ or the password breaks the policy: an error under the field and nothing is sent or the rule is shown.",
+    "The link 'Back to sign in' returns to the sign-in page."
+   ],
+   "states": "Password expired: shown → saved and signed in | back to sign in.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (none yet: TBD-Future TBD-STF01-02)."
+   ],
+   "rules": [
+    "{blue}The epic offers only 'a password reset' for an expired password; the HF page draws a form that sets the new password at once. No operation in the contract does this for a person who is not holding a reset link, and the FRD, HLD and contract have no password age (open point P-5). The page is built when the owner decides the age rule; until then the state shows the explanation and the reset link.",
+    "{blue}The HF hint says 8 characters; the rule is 12 characters or more (open point P-1).",
+    "HF items listed here: title, the explanation, both fields and hints, Save and sign in, Back to sign in, and the note that the validity period is not agreed (open point CQ-32) which is not shown to users."
+   ],
+   "integ": [
+    "Password change operation [INTERNAL-TBD-Future TBD-STF01-02] — assumed: a signed-in-with-expired-password call that takes the new password and returns a normal session",
+    "Staff sign-in (US-STF01-001) [INTERNAL-CONFIRMED] — API-STA-01 `passwordExpired`",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; text is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-013-01",
+     "AC-STF01-25-10",
+     "Given the password-expired answer, when the page shows it, then it explains that a new password is needed and offers the reset link."
+    ]
+   ],
+   "cls": "ExpiredPasswordPage (frontend features/auth-staff)",
+   "pictures": [
+    "TEN-25-expired"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-25-sign-in-tenant-administrator.html",
+     "states": [
+      "password-expired"
+     ]
+    }
+   ],
+   "tbd": [
+    "TBD-STF01-02",
+    "TBD-STF01-03"
+   ],
+   "ui_only": true,
+   "fields": [
+    [
+     "Title and explanation",
+     "Display",
+     "Text of the HF page"
+    ],
+    [
+     "New password",
+     "Password field, required",
+     "Policy: 12 characters or more"
+    ],
+    [
+     "Confirm new password",
+     "Password field, required",
+     "Must equal the first"
+    ],
+    [
+     "Save and sign in",
+     "Primary button",
+     "TBD-STF01-02"
+    ],
+    [
+     "Back to sign in",
+     "Link",
+     "Opens TEN-25"
+    ]
+   ],
+   "sec_none": "display and input only; the password policy, the hash storage and the audit entry are enforced by the back-end stories (US-STF01-004) and the platform password policy; the page never shows a password.",
+   "join_note": "No contract is used: the operation that saves the new password is not in the contract (TBD-Future TBD-STF01-02)."
+  },
+  {
+   "id": "US-STF01-014",
+   "name": "Tenant administrator sees the staff of the tenant and what each role can do (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.1",
+    "FR-014.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [
+    "TEN-39"
+   ],
+   "goal": "As a Tenant Administrator, I want a list of my staff with role and status and a note on what each role can do, so that I can see who has access and keep at least one administrator.",
+   "actor": "Tenant Administrator",
+   "trigger": "The person opens Users and roles from the menu.",
+   "flow": [
+    "The page shows the title 'Users and roles', the line 'Staff who run the programme for <the tenant>.', the button Invite user and the heading 'Users (n)'.",
+    "The table shows Name, Email, Role, Status and Actions; the signed-in person is marked '(you)'; Invited rows offer Resend invitation; every row offers Change role and Remove.",
+    "The box 'What each role can do' lists Tenant administrator and Content owner with their plain description."
+   ],
+   "alt": [
+    "Invitation expired: the notice 'An invitation has expired' says the invitation was sent on a date and not used; the row status is 'Invitation expired' and the action is 'Send a new invitation'.",
+    "Only one administrator left: the notice 'Only one tenant administrator left' names the person; 'removing or changing this role is switched off until a second administrator is added'.",
+    "A Content Owner never sees this menu item."
+   ],
+   "states": "Users and roles: loading → main | invitation expired | only one administrator left.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-ACC-01, API-ACC-07, API-STA-08)."
+   ],
+   "rules": [
+    "Names and e-mails are shown as text, never as markup (AC-SEC-STF01-39-04).",
+    "{blue}A Deactivated user and a Reactivate action are not drawn; the status list in the FRD is Invited, Active, Deactivated (open point P-7): the page adds a 'Deactivated' badge and a Reactivate action as a suggestion.",
+    "{blue}'Two roles for the first release; the tenant may later need more, for example a read-only viewer (T-D13)' is shown as drawn; the dealer roles wait for a later phase (open point P-12).",
+    "HF items listed here so none is left out: title, subtitle, Invite user, count, five columns, '(you)', row actions, the role box with its note and both role descriptions, the two notices.",
+    "Change role has no dialog drawn (open point P-8): the dialog is part of story US-STF01-015 as a suggestion."
+   ],
+   "integ": [
+    "User list and roles (US-STF01-007) [INTERNAL-CONFIRMED] — API-ACC-01, API-ACC-07",
+    "Who am I (US-STF01-003) [INTERNAL-CONFIRMED] — API-STA-08 for the '(you)' marker and the menu",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; text is shown as text",
+    "Dashboard and menu (EPIC-TEN-01) [INTERNAL-CONFIRMED] — the menu item opens this page",
+    "Deactivated-user view [INTERNAL-TBD-Future TBD-STF01-06] — badge and Reactivate action are not drawn"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-014-01",
+     "AC-STF01-39-02",
+     "Given the page, when it opens, then the signed-in person is marked '(you)' and a box 'What each role can do' lists Tenant administrator and Content owner with a plain description from API-ACC-07."
+    ],
+    [
+     "AC-US-STF01-014-02",
+     "AC-STF01-39-01",
+     "Given a Tenant Administrator, when they open Users and roles, then the table shows Name, Email, Role and Status (Active or Invited), with the count in the heading 'Users (n)'."
+    ],
+    [
+     "AC-US-STF01-014-03",
+     "AC-STF01-39-03",
+     "Given a Content Owner, when they sign in, then the menu item Users and roles is not shown."
+    ],
+    [
+     "AC-US-STF01-014-04",
+     "AC-STF01-39-08",
+     "Given an invitation past its validity, when the list shows it, then the page shows the notice 'An invitation has expired' and offers 'Send a new invitation' on that row."
+    ],
+    [
+     "AC-US-STF01-014-05",
+     "AC-STF01-39-15",
+     "Given only one Tenant Administrator left, when the page opens, then it shows the notice 'Only one tenant administrator left', names the person, and switches off Remove and Change role for that row until a second administrator is added."
+    ],
+    [
+     "AC-US-STF01-014-06",
+     "AC-SEC-STF01-39-04",
+     "Given a name or e-mail with hostile strings or markup, when it is shown in the table, then it is treated as plain text and nothing runs."
+    ]
+   ],
+   "cls": "UsersRolesPage (frontend features/users-roles)",
+   "owasp": {
+    "AC-SEC-STF01-39-04": [
+     "A03"
+    ]
+   },
+   "pictures": [
+    "TEN-39",
+    "TEN-39-expired",
+    "TEN-39-last"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-39-users-and-roles.html",
+     "states": [
+      "main",
+      "invitation-expired",
+      "only-one-administrator-left"
+     ]
+    }
+   ],
+   "tbd": [
+    "TBD-STF01-06"
+   ],
+   "uses": [
+    "API-ACC-01",
+    "API-ACC-07",
+    "API-STA-08"
+   ],
+   "fields": [
+    [
+     "Users table",
+     "Table",
+     "API-ACC-01"
+    ],
+    [
+     "Count in the heading",
+     "Text",
+     "API-ACC-01 meta total"
+    ],
+    [
+     "Role box 'What each role can do'",
+     "Card",
+     "API-ACC-07"
+    ],
+    [
+     "Invite user",
+     "Button",
+     "Opens US-STF01-015"
+    ],
+    [
+     "Notices",
+     "Banners",
+     "API-ACC-01 flags"
+    ]
+   ],
+   "join_note": "Shows the errors of API-ACC-01 and API-ACC-07; the 'Invitation expired' row state comes from `invitationExpired` ({blue} suggested field)."
+  },
+  {
+   "id": "US-STF01-015",
+   "name": "Tenant administrator invites, resends, changes a role and removes a user (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-014.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none (the FRD draws no staff sign-in workflow; open point P-14)",
+   "screens": [
+    "TEN-39"
+   ],
+   "goal": "As a Tenant Administrator, I want a side panel to invite a person and a row menu to resend, change a role or remove, with a confirmation before anything is removed, so that I make no mistake that locks someone out.",
+   "actor": "Tenant Administrator",
+   "trigger": "The person presses Invite user, or opens the actions of a row.",
+   "flow": [
+    "Invite user opens a panel titled 'Invite user' with 'They get an email to set a password.' and the fields Full name, Email address and Role (Tenant administrator, Content owner) with the role's description ('Can edit lessons, questions and answers. Cannot change settings or users.' for Content owner).",
+    "Send invitation calls API-ACC-02, closes the panel and adds the row as Invited.",
+    "Resend invitation calls API-ACC-03. Change role calls API-ACC-04.",
+    "Remove asks 'Remove this user?' with '<name> loses access at once. Content they created stays.' and the buttons Cancel and Remove, then calls API-ACC-05."
+   ],
+   "alt": [
+    "An e-mail that is invalid or already used: the field shows the error and nothing is sent or saved.",
+    "A refusal for the last administrator or for self-removal: the page shows the standard message and the list stays as it was.",
+    "Cancel closes the panel or the dialog and changes nothing."
+   ],
+   "states": "Invite panel: closed → open → sent | error. Remove dialog: closed → asked → done | cancelled.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-ACC-02, API-ACC-03, API-ACC-04, API-ACC-05)."
+   ],
+   "rules": [
+    "The page checks input for comfort only; the API decides and the page shows its error.",
+    "A person cannot remove themselves or the last Tenant Administrator: the button is off and the API still refuses a direct call.",
+    "{blue}Change role has no dialog in the HF set (open point P-8); a small panel with the two roles and the same last-administrator rule is suggested.",
+    "{blue}The 'Remove' action calls Deactivate; the dialog says the person loses access at once and content they created stays (open point P-7).",
+    "HF items listed here: the panel title, the line under it, the three fields with their hints, the role description, Cancel and Send invitation, and the remove dialog with its text."
+   ],
+   "integ": [
+    "Invite, resend, role and remove (US-STF01-005, US-STF01-008) [INTERNAL-CONFIRMED] — API-ACC-02, API-ACC-03, API-ACC-04, API-ACC-05",
+    "Output encoding and security header set (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; text is shown as text",
+    "Change-role panel [INTERNAL-TBD-Future TBD-STF01-06] — not drawn; assumed a small panel with the two roles"
+   ],
+   "ac": [
+    [
+     "AC-US-STF01-015-01",
+     "AC-STF01-39-04",
+     "Given the Invite user panel, when it opens, then it asks for Name, Email and Role, with Role offering Tenant administrator and Content owner."
+    ],
+    [
+     "AC-US-STF01-015-02",
+     "AC-STF01-39-05",
+     "Given a valid name, e-mail and role, when the person presses Send invitation, then the panel closes and the user appears in the list as Invited."
+    ],
+    [
+     "AC-US-STF01-015-03",
+     "AC-STF01-39-06",
+     "Given an e-mail that is invalid or already used, when the person presses Send invitation, then the field shows the error naming it and nothing is saved."
+    ],
+    [
+     "AC-US-STF01-015-04",
+     "AC-STF01-39-09",
+     "Given a row with status Invited, when the person chooses Resend invitation, then the page confirms that a fresh link was sent."
+    ],
+    [
+     "AC-US-STF01-015-05",
+     "AC-STF01-39-16",
+     "Given the Remove action, when the person chooses it, then the page asks 'Remove this user?' with the user's name before the call is sent."
+    ]
+   ],
+   "cls": "InviteUserPanel and RowMenu (frontend features/users-roles)",
+   "pictures": [
+    "TEN-39-invite"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-39-users-and-roles.html",
+     "states": [
+      "invite-user"
+     ]
+    }
+   ],
+   "tbd": [
+    "TBD-STF01-06"
+   ],
+   "uses": [
+    "API-ACC-02",
+    "API-ACC-03",
+    "API-ACC-04",
+    "API-ACC-05"
+   ],
+   "fields": [
+    [
+     "Full name",
+     "Text field, required",
+     "name"
+    ],
+    [
+     "Email address",
+     "Text field, required",
+     "email"
+    ],
+    [
+     "Role",
+     "Drop-down, required",
+     "role"
+    ],
+    [
+     "Send invitation",
+     "Primary button",
+     "API-ACC-02"
+    ],
+    [
+     "Resend invitation",
+     "Row action",
+     "API-ACC-03"
+    ],
+    [
+     "Change role",
+     "Row action",
+     "API-ACC-04"
+    ],
+    [
+     "Remove",
+     "Row action with confirmation",
+     "API-ACC-05"
+    ]
+   ],
+   "sec_none": "display and input only; the role, level, tenant, last-administrator, idempotency and audit rules are enforced and tested in the back-end stories (US-STF01-005 and US-STF01-008); the page uses the output encoding of EPIC-PLT-01.",
+   "join_note": "Shows the refusals of API-ACC-02 to API-ACC-05; the name field needs the contract change of API-ACC-02."
+  }
+ ]
+}

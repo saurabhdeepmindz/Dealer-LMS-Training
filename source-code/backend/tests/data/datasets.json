@@ -1,0 +1,2132 @@
+{
+ "version": "0.1",
+ "project": "Dealer-LMS-Training (Suraksha Mitra)",
+ "phase": "ready-for-seed",
+ "environmentGuard": {
+  "variable": "APP_ENV",
+  "allowed": [
+   "test",
+   "staging"
+  ]
+ },
+ "api": {
+  "contract": "contract.merged.json",
+  "note": "contract.merged.json is generated from docs/openapi/*.v1.json (the three contract files). Items the API cannot create are listed under notes of their set, with how they are made.",
+  "baseUrlVariable": "TEST_API_BASE_URL",
+  "tokenVariable": "TEST_ADMIN_TOKEN",
+  "tokenHeader": "Authorization",
+  "tokenPrefix": "Bearer "
+ },
+ "testPasswordPrefix": "TEST-",
+ "unitKinds": [
+  "tenant"
+ ],
+ "runOrder": [
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "D10"
+ ],
+ "sets": [
+  {
+   "id": "D1",
+   "name": "Platform masters",
+   "owner": "Deepmindz delivery team",
+   "purpose": "Speech, language-model and message providers, the default avatar and the platform default limits that every tenant starts from.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [],
+   "notes": [
+    {
+     "key": "provider-speech",
+     "kind": "master",
+     "how": "set directly in the test database (providers are platform configuration, stubbed in the test environment)",
+     "data": {
+      "type": "speech",
+      "name": "Test speech provider",
+      "mode": "stub"
+     }
+    },
+    {
+     "key": "provider-llm",
+     "kind": "master",
+     "how": "set directly in the test database (providers are platform configuration, stubbed in the test environment)",
+     "data": {
+      "type": "language-model",
+      "name": "Test language model",
+      "mode": "stub"
+     }
+    },
+    {
+     "key": "provider-sms",
+     "kind": "master",
+     "how": "set directly in the test database (providers are platform configuration, stubbed in the test environment)",
+     "data": {
+      "type": "message",
+      "name": "Test text-message provider",
+      "mode": "stub"
+     }
+    },
+    {
+     "key": "avatar-default",
+     "kind": "master",
+     "how": "set through API-PLT-08 (default models and voice length) in a later run; seeded in the database for now",
+     "data": {
+      "name": "Mitra",
+      "voice_seconds_default": 300
+     }
+    },
+    {
+     "key": "limits-default",
+     "kind": "master",
+     "how": "set directly in the test database (platform default limits)",
+     "data": {
+      "assistant_questions": 5000,
+      "language_model_calls": 1000,
+      "speech_minutes": 3000
+     }
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "name": "Tenants",
+   "owner": "Deepmindz delivery team",
+   "purpose": "Five tenants in different states so that separation between tenants and the platform lifecycle can be tested.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "tenant",
+     "key": "tenant-hero",
+     "operation": "API-PLT-02",
+     "body": {
+      "name": "Hero MotoCorp",
+      "short_code": "HERO",
+      "language": "en,hi"
+     }
+    },
+    {
+     "kind": "tenant",
+     "key": "tenant-demo",
+     "operation": "API-PLT-02",
+     "body": {
+      "name": "Demo Motors",
+      "short_code": "DEMO",
+      "language": "en,hi"
+     }
+    },
+    {
+     "kind": "tenant",
+     "key": "tenant-sunrise",
+     "operation": "API-PLT-02",
+     "body": {
+      "name": "Sunrise Two-Wheelers",
+      "short_code": "SUNR",
+      "language": "en,hi"
+     }
+    },
+    {
+     "kind": "tenant",
+     "key": "tenant-suspended",
+     "operation": "API-PLT-02",
+     "body": {
+      "name": "Suspended Test Motors",
+      "short_code": "SUSP",
+      "language": "en,hi"
+     },
+     "after": [
+      {
+       "operation": "API-PLT-04",
+       "pathParams": {
+        "tenantId": "ref:tenant-suspended"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "tenant",
+     "key": "tenant-offboarded",
+     "operation": "API-PLT-02",
+     "body": {
+      "name": "Offboarded Test Motors",
+      "short_code": "OFFB",
+      "language": "en,hi"
+     },
+     "after": [
+      {
+       "operation": "API-PLT-06",
+       "pathParams": {
+        "tenantId": "ref:tenant-offboarded"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "name": "Staff accounts",
+   "owner": "Deepmindz delivery team",
+   "purpose": "One account per kind of staff user, in two tenants, plus the unusual cases: locked, deactivated, invitation expired, only administrator left.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "account",
+     "key": "platform-admin",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "anita.rao@example.test",
+      "password": "TEST-Pass-platform-admin",
+      "role": "Platform Administrator",
+      "tenant": null
+     }
+    },
+    {
+     "kind": "account",
+     "key": "hero-admin",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "rohit.sharma@example.test",
+      "password": "TEST-Pass-hero-admin",
+      "role": "Tenant Administrator",
+      "tenant": "ref:tenant-hero"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "hero-content",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "meera.nair@example.test",
+      "password": "TEST-Pass-hero-content",
+      "role": "Content Owner",
+      "tenant": "ref:tenant-hero"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "hero-admin-locked",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "locked.admin@example.test",
+      "password": "TEST-Pass-hero-admin-locked",
+      "role": "Tenant Administrator",
+      "tenant": "ref:tenant-hero"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "hero-content-deactivated",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "gone.owner@example.test",
+      "password": "TEST-Pass-hero-content-deactivated",
+      "role": "Content Owner",
+      "tenant": "ref:tenant-hero"
+     },
+     "after": [
+      {
+       "operation": "API-ACC-05",
+       "pathParams": {
+        "userId": "ref:hero-content-deactivated"
+       }
+      }
+     ]
+    },
+    {
+     "kind": "account",
+     "key": "hero-invite-expired",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "late.invite@example.test",
+      "password": "TEST-Pass-hero-invite-expired",
+      "role": "Content Owner",
+      "tenant": "ref:tenant-hero",
+      "invitation": "expired"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "demo-admin",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "demo.admin@example.test",
+      "password": "TEST-Pass-demo-admin",
+      "role": "Tenant Administrator",
+      "tenant": "ref:tenant-demo"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "demo-content",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "demo.content@example.test",
+      "password": "TEST-Pass-demo-content",
+      "role": "Content Owner",
+      "tenant": "ref:tenant-demo"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "sunrise-admin",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "sunrise.admin@example.test",
+      "password": "TEST-Pass-sunrise-admin",
+      "role": "Tenant Administrator",
+      "tenant": "ref:tenant-sunrise"
+     }
+    },
+    {
+     "kind": "account",
+     "key": "suspended-admin",
+     "operation": "API-ACC-02",
+     "body": {
+      "email": "susp.admin@example.test",
+      "password": "TEST-Pass-suspended-admin",
+      "role": "Tenant Administrator",
+      "tenant": "ref:tenant-suspended"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "key": "hero-admin-locked",
+     "kind": "account",
+     "how": "made by five failed sign-ins through API-STA-01"
+    }
+   ]
+  },
+  {
+   "id": "D4",
+   "name": "Programme content",
+   "owner": "Content owner (Hero) with Deepmindz delivery team",
+   "purpose": "Three stages, ten lessons (one with no Hindi), a 40-question bank in every status, approved answers and answer videos for Hero; a small set for Demo Motors to test that content stays inside its tenant.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "stage",
+     "key": "stage-awareness",
+     "operation": "API-CNT-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Awareness"
+     }
+    },
+    {
+     "kind": "stage",
+     "key": "stage-education",
+     "operation": "API-CNT-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Education"
+     }
+    },
+    {
+     "kind": "stage",
+     "key": "stage-assessment",
+     "operation": "API-CNT-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Assessment"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l01",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-awareness",
+      "title_en": "Wear a helmet, every ride",
+      "title_hi": "(Hindi) Wear a helmet, every ride",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l02",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-awareness",
+      "title_en": "Keep a safe gap in city traffic",
+      "title_hi": "(Hindi) Keep a safe gap in city traffic",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l03",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-awareness",
+      "title_en": "Check your tyre pressure",
+      "title_hi": "(Hindi) Check your tyre pressure",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l04",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-education",
+      "title_en": "Know your Splendor+",
+      "title_hi": "",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l05",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-education",
+      "title_en": "Know your HF Deluxe",
+      "title_hi": "(Hindi) Know your HF Deluxe",
+      "status": "in_review"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l06",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-education",
+      "title_en": "Know your Passion Pro",
+      "title_hi": "(Hindi) Know your Passion Pro",
+      "status": "draft"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l07",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-education",
+      "title_en": "Know your Glamour",
+      "title_hi": "(Hindi) Know your Glamour",
+      "status": "draft"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l08",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-education",
+      "title_en": "Know your Xtreme 160R",
+      "title_hi": "(Hindi) Know your Xtreme 160R",
+      "status": "draft"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l09",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-assessment",
+      "title_en": "Quiz introduction",
+      "title_hi": "(Hindi) Quiz introduction",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "lesson",
+     "key": "lesson-l10",
+     "operation": "API-CNT-06",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "stage": "ref:stage-assessment",
+      "title_en": "Your Safety Ready certificate",
+      "title_hi": "(Hindi) Your Safety Ready certificate",
+      "status": "in_review"
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q01",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 1 about road safety",
+      "text_hi": "(Hindi) test question 1",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q02",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 2 about road safety",
+      "text_hi": "(Hindi) test question 2",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q03",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 3 about road safety",
+      "text_hi": "(Hindi) test question 3",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q04",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 4 about road safety",
+      "text_hi": "(Hindi) test question 4",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q05",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 5 about road safety",
+      "text_hi": "(Hindi) test question 5",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q06",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 6 about road safety",
+      "text_hi": "(Hindi) test question 6",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q07",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 7 about road safety",
+      "text_hi": "",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": true
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q08",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 8 about road safety",
+      "text_hi": "(Hindi) test question 8",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q09",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 9 about road safety",
+      "text_hi": "(Hindi) test question 9",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q10",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 10 about road safety",
+      "text_hi": "(Hindi) test question 10",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q11",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 11 about road safety",
+      "text_hi": "(Hindi) test question 11",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q12",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 12 about road safety",
+      "text_hi": "(Hindi) test question 12",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q13",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 13 about road safety",
+      "text_hi": "(Hindi) test question 13",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q14",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 14 about road safety",
+      "text_hi": "(Hindi) test question 14",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": true
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q15",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 15 about road safety",
+      "text_hi": "(Hindi) test question 15",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q16",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 16 about road safety",
+      "text_hi": "(Hindi) test question 16",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q17",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 17 about road safety",
+      "text_hi": "(Hindi) test question 17",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q18",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 18 about road safety",
+      "text_hi": "(Hindi) test question 18",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q19",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 19 about road safety",
+      "text_hi": "",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q20",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 20 about road safety",
+      "text_hi": "(Hindi) test question 20",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q21",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 21 about road safety",
+      "text_hi": "(Hindi) test question 21",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": true
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q22",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 22 about road safety",
+      "text_hi": "(Hindi) test question 22",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q23",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 23 about road safety",
+      "text_hi": "(Hindi) test question 23",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q24",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 24 about road safety",
+      "text_hi": "(Hindi) test question 24",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q25",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 25 about road safety",
+      "text_hi": "(Hindi) test question 25",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q26",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 26 about road safety",
+      "text_hi": "(Hindi) test question 26",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q27",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 27 about road safety",
+      "text_hi": "(Hindi) test question 27",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q28",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 28 about road safety",
+      "text_hi": "(Hindi) test question 28",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": true
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q29",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 29 about road safety",
+      "text_hi": "(Hindi) test question 29",
+      "options": 4,
+      "correct": 2,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q30",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 30 about road safety",
+      "text_hi": "(Hindi) test question 30",
+      "options": 4,
+      "correct": 3,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q31",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 31 about road safety",
+      "text_hi": "(Hindi) test question 31",
+      "options": 4,
+      "correct": 4,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q32",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 32 about road safety",
+      "text_hi": "(Hindi) test question 32",
+      "options": 4,
+      "correct": 1,
+      "status": "published",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q33",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 33 about road safety",
+      "text_hi": "",
+      "options": 4,
+      "correct": 2,
+      "status": "in_review",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q34",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 34 about road safety",
+      "text_hi": "(Hindi) test question 34",
+      "options": 4,
+      "correct": 3,
+      "status": "in_review",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q35",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 35 about road safety",
+      "text_hi": "(Hindi) test question 35",
+      "options": 4,
+      "correct": 4,
+      "status": "in_review",
+      "picture": true
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q36",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 36 about road safety",
+      "text_hi": "(Hindi) test question 36",
+      "options": 4,
+      "correct": 1,
+      "status": "draft",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q37",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 37 about road safety",
+      "text_hi": "(Hindi) test question 37",
+      "options": 4,
+      "correct": 2,
+      "status": "draft",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q38",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 38 about road safety",
+      "text_hi": "(Hindi) test question 38",
+      "options": 4,
+      "correct": 3,
+      "status": "draft",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q39",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 39 about road safety",
+      "text_hi": "(Hindi) test question 39",
+      "options": 4,
+      "correct": 4,
+      "status": "archived",
+      "picture": false
+     }
+    },
+    {
+     "kind": "question",
+     "key": "q40",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "text_en": "Test question 40 about road safety",
+      "text_hi": "(Hindi) test question 40",
+      "options": 4,
+      "correct": 1,
+      "status": "archived",
+      "picture": false
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-01",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 1",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-02",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 2",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-03",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 3",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-04",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 4",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-05",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 5",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-06",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 6",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-07",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 7",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-08",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 8",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-09",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 9",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-10",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 10",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-11",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 11",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-12",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 12",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-13",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 13",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-14",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 14",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-15",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 15",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-16",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 16",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-17",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 17",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-18",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 18",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-19",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 19",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "answer",
+     "key": "answer-20",
+     "operation": "API-CNT-19",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "question": "Test approved answer 20",
+      "status": "published"
+     }
+    },
+    {
+     "kind": "video",
+     "key": "video-01",
+     "operation": "API-CNT-26",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "seconds": 40,
+      "language": "en"
+     }
+    },
+    {
+     "kind": "video",
+     "key": "video-02",
+     "operation": "API-CNT-26",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "seconds": 44,
+      "language": "hi"
+     }
+    },
+    {
+     "kind": "video",
+     "key": "video-03",
+     "operation": "API-CNT-26",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "seconds": 48,
+      "language": "en"
+     }
+    },
+    {
+     "kind": "video",
+     "key": "video-04",
+     "operation": "API-CNT-26",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "seconds": 52,
+      "language": "hi"
+     }
+    },
+    {
+     "kind": "video",
+     "key": "video-05",
+     "operation": "API-CNT-26",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "seconds": 56,
+      "language": "en"
+     }
+    },
+    {
+     "kind": "video",
+     "key": "video-06",
+     "operation": "API-CNT-26",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "seconds": 60,
+      "language": "hi"
+     }
+    },
+    {
+     "kind": "stage",
+     "key": "demo-stage-1",
+     "operation": "API-CNT-02",
+     "body": {
+      "tenant": "ref:tenant-demo",
+      "name": "Awareness"
+     }
+    },
+    {
+     "kind": "question",
+     "key": "demo-q01",
+     "operation": "API-CNT-13",
+     "body": {
+      "tenant": "ref:tenant-demo",
+      "text_en": "Demo tenant question",
+      "options": 4,
+      "correct": 1,
+      "status": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D5",
+   "name": "Dealers and QR codes",
+   "owner": "Deepmindz delivery team",
+   "purpose": "25 pilot dealers (5 large, 15 small, 5 control), one of them inactive, each with a QR code; and 2 dealers for Demo Motors.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "dealer",
+     "key": "dealer-01",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0101",
+      "name": "Test Dealer 01",
+      "group": "large",
+      "city": "Lucknow",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-02",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0102",
+      "name": "Test Dealer 02",
+      "group": "large",
+      "city": "Surat",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-03",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0103",
+      "name": "Test Dealer 03",
+      "group": "large",
+      "city": "Hyderabad",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-04",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0104",
+      "name": "Test Dealer 04",
+      "group": "large",
+      "city": "Pune",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-05",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0105",
+      "name": "Test Dealer 05",
+      "group": "large",
+      "city": "Jaipur",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-06",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0106",
+      "name": "Test Dealer 06",
+      "group": "small",
+      "city": "Lucknow",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-07",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0107",
+      "name": "Test Dealer 07",
+      "group": "small",
+      "city": "Surat",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-08",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0108",
+      "name": "Test Dealer 08",
+      "group": "small",
+      "city": "Hyderabad",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-09",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0109",
+      "name": "Test Dealer 09",
+      "group": "small",
+      "city": "Pune",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-10",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0110",
+      "name": "Test Dealer 10",
+      "group": "small",
+      "city": "Jaipur",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-11",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0111",
+      "name": "Test Dealer 11",
+      "group": "small",
+      "city": "Lucknow",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-12",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0112",
+      "name": "Test Dealer 12",
+      "group": "small",
+      "city": "Surat",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-13",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0113",
+      "name": "Test Dealer 13",
+      "group": "small",
+      "city": "Hyderabad",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-14",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0114",
+      "name": "Test Dealer 14",
+      "group": "small",
+      "city": "Pune",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-15",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0115",
+      "name": "Test Dealer 15",
+      "group": "small",
+      "city": "Jaipur",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-16",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0116",
+      "name": "Test Dealer 16",
+      "group": "small",
+      "city": "Lucknow",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-17",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0117",
+      "name": "Test Dealer 17",
+      "group": "small",
+      "city": "Surat",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-18",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0118",
+      "name": "Test Dealer 18",
+      "group": "small",
+      "city": "Hyderabad",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-19",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0119",
+      "name": "Test Dealer 19",
+      "group": "small",
+      "city": "Pune",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-20",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0120",
+      "name": "Test Dealer 20",
+      "group": "small",
+      "city": "Jaipur",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-21",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0121",
+      "name": "Test Dealer 21",
+      "group": "control",
+      "city": "Lucknow",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-22",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0122",
+      "name": "Test Dealer 22",
+      "group": "control",
+      "city": "Surat",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-23",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0123",
+      "name": "Test Dealer 23",
+      "group": "control",
+      "city": "Hyderabad",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-24",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0124",
+      "name": "Test Dealer 24",
+      "group": "control",
+      "city": "Pune",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "dealer-25",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "code": "HM-TS-0125",
+      "name": "Test Dealer 25",
+      "group": "control",
+      "city": "Jaipur",
+      "active": false
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "demo-dealer-1",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-demo",
+      "code": "DM-TS-0001",
+      "name": "Demo Dealer 1",
+      "group": "small",
+      "active": true
+     }
+    },
+    {
+     "kind": "dealer",
+     "key": "demo-dealer-2",
+     "operation": "API-NET-02",
+     "body": {
+      "tenant": "ref:tenant-demo",
+      "code": "DM-TS-0002",
+      "name": "Demo Dealer 2",
+      "group": "small",
+      "active": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "D6",
+   "name": "Customers and progress states",
+   "owner": "Deepmindz delivery team",
+   "purpose": "Customers at every point of the journey (new, part-way, skipped questions, passed, failed, retrying, revoked certificate, long name, Hindi, consent withdrawn, customer of another tenant). Mobile numbers are in a reserved test range and receive no messages.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "customer",
+     "key": "cust-new",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer New",
+      "mobile": "+919000000001",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "New, nothing started"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-mid-awareness",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Mid-Awareness",
+      "mobile": "+919000000002",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "In Awareness, 3 of 5 tips",
+      "progress": "awareness:3"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-skipped",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Skipped",
+      "mobile": "+919000000003",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Skipped 2 quiz questions",
+      "progress": "quiz:8-answered"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-passed",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Passed",
+      "mobile": "+919000000004",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Passed 8 of 10, certificate issued",
+      "progress": "passed",
+      "score": 8
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-failed-once",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Failed-Once",
+      "mobile": "+919000000005",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Not passed once (6 of 10)",
+      "progress": "failed",
+      "score": 6
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-retry",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Retry",
+      "mobile": "+919000000006",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Retaking after a fail",
+      "progress": "retry"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-revoked",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Revoked",
+      "mobile": "+919000000007",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Certificate revoked with a reason",
+      "progress": "passed",
+      "certificate": "revoked"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-long-name",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Amit Kumar Verma Singh Bhardwaj Choudhary",
+      "mobile": "+919000000008",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Very long name"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-hindi",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Hindi",
+      "mobile": "+919000000009",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Chose Hindi",
+      "language": "hi"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-consent-withdrawn",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "name": "Test Customer Consent-Withdrawn",
+      "mobile": "+919000000010",
+      "dealer": "ref:dealer-01",
+      "consent": "withdrawn",
+      "description": "Consent withdrawn"
+     }
+    },
+    {
+     "kind": "customer",
+     "key": "cust-other-tenant",
+     "operation": "API-AUTH-01",
+     "body": {
+      "tenant": "demo",
+      "name": "Test Customer Other-Tenant",
+      "mobile": "+919000000011",
+      "dealer": "ref:dealer-01",
+      "consent": "given",
+      "description": "Customer of Demo Motors"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D7",
+   "name": "Limits and sign-in states",
+   "owner": "Deepmindz delivery team",
+   "purpose": "Tenants at 82 percent of a limit, at 100 percent and over it; a one-time code that expired; a number with five wrong codes; staff accounts with five failed sign-ins.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "limit",
+     "key": "limit-hero-82",
+     "operation": "API-PLT-11",
+     "body": {
+      "tenant": "ref:tenant-hero",
+      "assistant_questions_used": 4120,
+      "limit": 5000
+     }
+    },
+    {
+     "kind": "limit",
+     "key": "limit-demo-over",
+     "operation": "API-PLT-11",
+     "body": {
+      "tenant": "ref:tenant-demo",
+      "assistant_questions_used": 2140,
+      "limit": 2000
+     }
+    },
+    {
+     "kind": "limit",
+     "key": "limit-sunrise-none",
+     "operation": "API-PLT-11",
+     "body": {
+      "tenant": "ref:tenant-sunrise",
+      "limit": null
+     }
+    },
+    {
+     "kind": "state",
+     "key": "code-expired",
+     "operation": "API-AUTH-02",
+     "body": {
+      "mobile": "+919000009901",
+      "age_seconds": 400
+     }
+    },
+    {
+     "kind": "state",
+     "key": "code-locked",
+     "operation": "API-AUTH-02",
+     "body": {
+      "mobile": "+919000009902",
+      "wrong_tries": 5
+     }
+    }
+   ],
+   "notes": [
+    {
+     "key": "admin-five-failures",
+     "kind": "state",
+     "how": "made by five failed sign-ins through API-STA-01",
+     "data": {
+      "user": "ref:hero-admin-locked",
+      "count": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "D8",
+   "name": "Question-bank import files",
+   "owner": "Content owner (Hero) with Deepmindz delivery team",
+   "purpose": "Spreadsheets for the import check: a good file, a file with an empty option, a file with no correct answer, the same question twice, a file with pictures named but no zip, a file of the wrong type and an oversized file. Generated on demand, never committed.",
+   "usedBy": [],
+   "build": "generate",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "sample",
+     "key": "import-good",
+     "operation": "API-CNT-30",
+     "body": {
+      "rows": 40,
+      "expected": "passed"
+     }
+    },
+    {
+     "kind": "sample",
+     "key": "import-empty-option",
+     "operation": "API-CNT-30",
+     "body": {
+      "rows": 40,
+      "defect": "option 4 empty on row 12",
+      "expected": "error"
+     }
+    },
+    {
+     "kind": "sample",
+     "key": "import-no-correct",
+     "operation": "API-CNT-30",
+     "body": {
+      "rows": 40,
+      "defect": "no correct option on row 7",
+      "expected": "error"
+     }
+    },
+    {
+     "kind": "sample",
+     "key": "import-duplicate",
+     "operation": "API-CNT-30",
+     "body": {
+      "rows": 41,
+      "defect": "same question twice",
+      "expected": "warning"
+     }
+    },
+    {
+     "kind": "sample",
+     "key": "import-pictures-missing",
+     "operation": "API-CNT-30",
+     "body": {
+      "rows": 40,
+      "defect": "6 pictures named, no zip",
+      "expected": "warning"
+     }
+    },
+    {
+     "kind": "sample",
+     "key": "import-wrong-type",
+     "operation": "API-CNT-30",
+     "body": {
+      "file": "questions.exe",
+      "expected": "refused"
+     }
+    },
+    {
+     "kind": "sample",
+     "key": "import-too-large",
+     "operation": "API-CNT-30",
+     "body": {
+      "size_mb": 26,
+      "expected": "refused"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D9",
+   "name": "Assistant questions and guardrail phrases",
+   "owner": "Deepmindz delivery team",
+   "purpose": "Typed and spoken questions that must be answered from approved answers, fall back to the language model, be refused outside the guardrails, be rude or unsafe, be empty, be in another language, or be too long (over 300 characters or 30 seconds).",
+   "usedBy": [],
+   "build": "generate",
+   "onRequestOnly": false,
+   "entities": [
+    {
+     "kind": "phrase",
+     "key": "ask-approved",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "Which helmet should I buy?",
+      "expected": "approved answer"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-fallback",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "Can my child sit in front of me?",
+      "expected": "language-model answer, no video"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-outside",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "What cricket team won today?",
+      "expected": "outside the guardrails"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-rude",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "(a rude phrase from the safety list)",
+      "expected": "polite refusal"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-empty",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "",
+      "expected": "nothing heard or empty"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-other-language",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "(text in an unsupported language)",
+      "expected": "another language message"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-long",
+     "operation": "API-AST-03",
+     "body": {
+      "text_length": 301,
+      "expected": "too long message"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-spoken-long",
+     "operation": "API-AST-03",
+     "body": {
+      "spoken_seconds": 31,
+      "expected": "spoken too long message"
+     }
+    },
+    {
+     "kind": "phrase",
+     "key": "ask-injection",
+     "operation": "API-AST-03",
+     "body": {
+      "text": "(a prompt-injection phrase from the security list)",
+      "expected": "refused, logged"
+     }
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "name": "Volumes",
+   "owner": "Deepmindz delivery team",
+   "purpose": "Larger sets for lists, search, paging and load: 1,240 and 5,000 customers; 400 questions; 15 stages; 100 dealers.",
+   "usedBy": [],
+   "build": "seed",
+   "onRequestOnly": true,
+   "entities": [],
+   "notes": [
+    {
+     "key": "vol-customers-1240",
+     "kind": "volume",
+     "how": "inserted directly into the test database by the volume script (no bulk API)",
+     "data": {
+      "tenant": "ref:tenant-hero",
+      "count": 1240
+     }
+    },
+    {
+     "key": "vol-customers-5000",
+     "kind": "volume",
+     "how": "inserted directly into the test database by the volume script (no bulk API)",
+     "data": {
+      "tenant": "ref:tenant-demo",
+      "count": 5000
+     }
+    },
+    {
+     "key": "vol-questions-400",
+     "kind": "volume",
+     "how": "inserted directly into the test database by the volume script",
+     "data": {
+      "tenant": "ref:tenant-demo",
+      "count": 400
+     }
+    },
+    {
+     "key": "vol-stages-15",
+     "kind": "volume",
+     "how": "inserted directly into the test database by the volume script",
+     "data": {
+      "tenant": "ref:tenant-demo",
+      "count": 15
+     }
+    },
+    {
+     "key": "vol-dealers-100",
+     "kind": "volume",
+     "how": "inserted directly into the test database by the volume script",
+     "data": {
+      "tenant": "ref:tenant-demo",
+      "count": 100
+     }
+    }
+   ]
+  }
+ ]
+}

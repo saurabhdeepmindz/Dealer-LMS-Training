@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>1. Application concept and requirement understanding - Dealer-LMS-Training</title><style>*{box-sizing:border-box}body{font:15px/1.55 Inter,-apple-system,Segoe UI,Arial,sans-serif;color:#101112;max-width:1300px;margin:1.5rem auto;padding:0 1rem}h1{color:#C00014;margin:.2rem 0}h2{color:#101112;margin-top:2rem;border-bottom:3px solid #FDE9E8;padding-bottom:.25rem}h3{margin-top:1.3rem}.sub,.note{color:#5A5D62}.note{font-size:.85rem}nav.top{font-size:.85rem;margin-bottom:.5rem}nav.top a{color:#C00014}table{border-collapse:collapse;width:100%;margin:.6rem 0;font-size:.9rem}th{background:#101112;color:#fff;text-align:left}th,td{border:1px solid #C8CACF;padding:.4rem .55rem;vertical-align:top}tr:nth-child(even) td{background:#F8F8F9}.box{border:1px solid #F5A19D;background:#FDE9E8;border-radius:8px;padding:.6rem .9rem;margin:.8rem 0}.ok{background:#E6F7EC;border-color:#08B44A}.b{display:inline-block;border-radius:4px;padding:0 .4rem;font-size:.75rem;white-space:nowrap}.mvp{background:#dcfce7;color:#166534}.jan{background:#fef3c7;color:#92400e}.later{background:#e5e7eb;color:#374151}.obs{background:#dcfce7;color:#166534}.der{background:#fef3c7;color:#92400e}.cards{display:flex;gap:.8rem;flex-wrap:wrap}.card{border:1px solid #C8CACF;border-radius:8px;padding:.5rem .9rem;background:#F8F8F9;min-width:120px}.card b{font-size:1.4rem;display:block}img.ref{width:130px;border:1px solid #C8CACF;border-radius:6px}.strip{display:flex;gap:.5rem;flex-wrap:wrap}li{margin:.25rem 0}code{background:#F1F2F3;padding:0 .25rem;border-radius:3px}</style></head><body><nav class="top"><a href="index.html">System design home</a></nav><h1>1. Application concept and requirement understanding</h1><div class="sub">Dealer-LMS-Training &middot; Deepmindz presales &middot; system design v0.1 (draft for review) &middot; 25 Dec 2026</div>
+<div class="box">Built from the 17 sample screens shared by the team, the MVP scope PDF shared with Hero, the decisions recorded in <code>docs/coverage/DECISIONS-NEEDED-CONSOLIDATED-v0.4.html</code>, and the FRD v0.2. The FRD has not been changed; where this page goes beyond the FRD it says so.</div>
+<h2>1. What the application is</h2>
+<p>Dealer-LMS-Training is a <b>multi-tenant, white-label platform</b> through which a vehicle maker (OEM, the <i>tenant</i>) teaches, tests and certifies its end customers, through its dealers. The first tenant is Hero MotoCorp with the road-safety programme <b>Suraksha Mitra</b>; the customer earns a <b>Safety Ready certificate</b>. Hierarchy: platform owner (Deepmindz) &rarr; tenant (OEM) &rarr; dealer &rarr; customer.</p>
+<h2>2. Who uses it</h2>
+<table><tr><th>User</th><th>Goal</th><th>Main device</th><th>MVP</th></tr>
+<tr><td><b>Customer</b> (rider or buyer)</td><td>Learn the three stages, ask the assistant, take the quiz, get and share the certificate.</td><td>Phone (QR from the dealer), showroom kiosk</td><td><span class="b mvp">MVP</span></td></tr>
+<tr><td><b>Tenant administrator</b> (OEM safety or marketing team)</td><td>Manage content, quiz, assistant, branding, settings; see progress and unanswered questions.</td><td>Web (desktop), tablet</td><td><span class="b jan">After 10 Jan</span> (content loaded into the database until then)</td></tr>
+<tr><td><b>Dealer staff</b></td><td>Show the QR, see their customers and the questions the assistant could not answer.</td><td>Tablet, phone, web</td><td><span class="b later">Later</span></td></tr>
+<tr><td><b>Platform owner</b> (Deepmindz)</td><td>Create tenants, set platform defaults, watch usage.</td><td>Web</td><td><span class="b later">Later</span></td></tr></table>
+<h2>3. The customer journey (the one the reference screens show)</h2>
+<ol><li><b>Arrive</b>: scan the dealer QR on a phone or kiosk; welcome page with the tenant logo, dealer name and language choice (English or Hindi).</li>
+<li><b>Register and verify</b>: mobile number, name, consent, then a 6-digit OTP; a Customer ID is generated.</li>
+<li><b>Home</b>: three stages, Awareness (2 min), Education (2 min), Assessment (10 min); each stage unlocks in order by default.</li>
+<li><b>Learn</b>: a run of tips (picture, heading, short text) with a segmented progress bar, Skip and Next. The assistant card (guide and transcript, voice on or off) stays on top of every lesson.</li>
+<li><b>Ask</b>: talk or type to the assistant. Standard questions get approved answers; other road-safety questions go to the language model, labelled "Agent response" (tenant setting), with guardrails and usage limits.</li>
+<li><b>Assess</b>: 10 questions, skip allowed, no timer; a score out of 10 with passed or failed; try again.</li>
+<li><b>Certificate</b>: view, download as PDF, share, scan the QR to verify.</li>
+<li><b>Leave</b>: Exit session at once, or idle for 90 seconds then a 20-second "Are you still there?" notice; progress is kept and syncs between kiosk and phone.</li></ol>
+<h2>4. Design principles that follow</h2>
+<ul><li><b>Mobile first, fully responsive.</b> One customer app that adapts to phone, tablet, web and the showroom kiosk. Admin and dealer screens are web and tablet first but share the same tokens.</li>
+<li><b>Simple and calm.</b> One task per screen, a large primary action at the bottom, plenty of white space, light safety-first tone, never gamified in the MVP.</li>
+<li><b>Hindi and English equal.</b> Devanagari needs more line height and width; every layout is tested in both.</li>
+<li><b>White label.</b> A tenant changes logo, name, assistant name and primary colour only; everything else is fixed by the tokens so quality stays the same.</li>
+<li><b>Honest AI.</b> The assistant is always identifiable (default "AI assistant"), fallback answers carry "Agent response", and voice, subtitles and transcript are always available.</li>
+<li><b>Accessible.</b> WCAG 2.1 AA targets, visible focus, 48 px touch targets (72 px on the kiosk), colour never the only signal (right and wrong also carry an icon and words).</li>
+<li><b>Public-space safe.</b> The kiosk forgets the customer when the session ends; no personal details are shown on idle or after exit.</li></ul>
+<h2>5. Decisions already taken that shape the design</h2>
+<table><tr><th>Decision</th><th>Effect on the design</th></tr>
+<tr><td>No points or badges in the MVP</td><td>The menu shows name, language, certificate and Exit session only.</td></tr>
+<tr><td>No Help button, no New Chat, no suggested-question chips</td><td>Removed from every screen; the assistant panel has text, mic, sound and close only.</td></tr>
+<tr><td>Skip on lessons and on quiz questions; no timer</td><td>Skip is a secondary button; the quiz has no clock; a skipped question can be revisited before Submit.</td></tr>
+<tr><td>Selected answer in a neutral colour</td><td>Red and green appear only after an answer is checked (if per-answer feedback is turned on).</td></tr>
+<tr><td>"Next" between stages, "Continue" within a stage</td><td>Two button labels; the final lesson action is "Finish".</td></tr>
+<tr><td>Multi-tenant and white label, tenant name and logo</td><td>Header, welcome page and certificate read the tenant logo and name; assistant name and labels are tenant settings.</td></tr>
+<tr><td>Tech stack Next.js, NestJS, PostgreSQL, Redis; serverless AWS</td><td>Tokens ship as CSS variables, usable by Next.js with a utility-class framework; Storybook is deferred until the front end exists.</td></tr></table>
+</body></html>

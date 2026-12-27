@@ -1,0 +1,886 @@
+{
+ "summary": "This epic lets the platform administrator choose which answer engine, speech services and avatar each tenant uses, and set monthly limits and optional switches per tenant. It also counts use per tenant and month so that cost can be tracked, and lets the tenant administrator see its own use against its limits and ask for a change. The APIs are built first (phase 1); the three screens PLT-45, PLT-46 and TEN-38 follow in phase 2. Invoicing is outside the platform.",
+ "business_context": "A shared platform needs a meter and a fuse box (FR-006). PLT-45 - Models and avatar holds the platform default set and each tenant's mapping (FR-005). PLT-46 - Limits and usage (all tenants) shows every tenant's use against its limits and opens the Set limits panel. TEN-38 - Usage and limits shows one tenant its own figures, warns at 80 percent and lets it ask for a change. The assistant keeps the same safety rules whichever set is used (FR-005.4, FR-026): answers only from the tenant's approved content, introduced as an AI, subtitles always on. The customer (tenant) pays for the providers and supplies the keys (FR-005.3). The conversation chat is a separate code base and is not developed here; this epic only stores the mapping, the limits and the counts that the chat reads and writes.",
+ "actors": [
+  [
+   "Platform Administrator",
+   "Keeps the catalogue and the platform default set, maps each tenant to the default or to its own set, sets limits, switches and the voice conversation length per tenant, and reads usage for all tenants."
+  ],
+  [
+   "Tenant Administrator",
+   "Reads the tenant's own usage against its limits for this month or last month, sees the 80 percent warning, and sends a request to change a limit."
+  ],
+  [
+   "Conversation chat (separate code base)",
+   "Reads the tenant's active set, limits and switches, and reports each use so the platform can count it. Not built here."
+  ],
+  [
+   "Usage roll-up job (platform)",
+   "Counts use per tenant and capability, raises the 80 percent warning and keeps the counts consistent."
+  ]
+ ],
+ "flow": "The platform administrator opens PLT-45, reads the catalogue (API-PLT-07), sets the platform default set and the default voice conversation length (API-PLT-08) and, per tenant, chooses the default or an own set (API-PLT-09). The change applies from each tenant's next session. On PLT-46 the administrator reads every tenant's use against its limits (API-PLT-10) and sets limits, the voice conversation length and the switches for one tenant (API-PLT-11). Every use of the answer engine, language-model fallback and speech is counted per tenant and month. At 80 percent of a limit the tenant administrators and the platform administrator are warned; at 100 percent the capability stops with a clear message and the assistant answers from approved content only. On TEN-38 the tenant administrator reads its own figures (API-RES-06), can export them (API-RES-07, API-RES-08) and can send a change request with the new number and the reason (API-SET-09).",
+ "prereq": "Tenant records and their lifecycle from EPIC-TNT-01 (API-PLT-01 to API-PLT-06); staff sign-in and roles from EPIC-STF-01 and EPIC-STF-02; the platform security controls of EPIC-PLT-01 (role guard, tenant isolation, audit log, standard error body, secrets store); the catalogue of engines and costs (OI-002, still to be agreed); the tenant's provider keys supplied by the tenant (FR-005.3).",
+ "trigger": "The platform administrator opens Models and avatar or Limits and usage; the tenant administrator opens Usage and limits; an assistant question, language-model call or speech minute is used; the hourly usage roll-up runs.",
+ "features_note": "In scope: the catalogue and platform default set (FR-005.1); mapping a tenant to the default or its own set without a release (FR-005.2); the replaceable engine and speech service, with provider keys held by tenant (FR-005.3); same safety rules for every set (FR-005.4); counting use per engine and per tenant (FR-005.5, FR-006.1); the fallback model in the mapping (FR-005.6); the default and per-tenant voice conversation length (FR-005.7); limits and switches per tenant (FR-006.2); warning at 80 percent and refusal at the limit (FR-006.3); usage view and export (FR-006.4); the usage limit of the language-model fallback and the standard-answers-only message (FR-006.5). Out of scope: invoicing, the chat's own behaviour, the trend chart and the cost view (not drawn), and the answer-safety rules themselves (FR-026).",
+ "edge_cases": [
+  "A change to the mapping or the default set applies from each tenant's next session, never in the middle of a live conversation.",
+  "A tenant with an own set whose engine is later removed from the catalogue: the change is refused while a tenant uses it; the platform administrator must move the tenant first.",
+  "The month changes at midnight on the first day (the time zone is an open point): the counts start again at zero and the amber and red bars clear.",
+  "A tenant with no limit set for a capability shows 'No limit set' and is never blocked or warned for that capability.",
+  "Counts come from an hourly roll-up, so the screens can be up to one hour behind; the 80 and 100 percent checks use the same counts.",
+  "Two administrators save limits for the same tenant at the same moment: the second save is refused as a conflict and shows the newer values.",
+  "A limit set lower than the current use takes effect at once: the tenant is shown as over its limit and the capability stops.",
+  "The language-model fallback is switched off or its limit is reached: the assistant answers only from standard answers and says so (FR-006.5).",
+  "A tenant administrator cannot see another tenant's figures, and cannot change a limit, only ask for one."
+ ],
+ "package": "backend libs/tenancy (model mapping, limits), libs/metering (counts and roll-up), libs/policy (fallback-limit policy), libs/audit; backend apps/admin-api (Platform and Results areas); apps/scheduler-job (usage-rollup); frontend features/platform (models, limits) and features/tenant-admin (usage and limits), phase 2.",
+ "classes": [
+  {
+   "name": "ModelCatalogueService",
+   "where": "backend libs/tenancy",
+   "purpose": "Holds answer engines, speech-in and speech-out services and avatars, each with a quality and cost tier, and the platform default set.",
+   "state": "New",
+   "security": "reuses the role guard and audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantModelMappingService",
+   "where": "backend libs/tenancy",
+   "purpose": "Saves, for one tenant, the default or an own set (answer engine, speech in, speech out, avatar, fallback model); applies from the next session.",
+   "state": "New",
+   "security": "reuses the tenant-isolation check, the secrets store and the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantProviderKeyStore",
+   "where": "backend libs/tenancy",
+   "purpose": "Keeps the tenant's provider keys by path in the secrets store; never returns a full key.",
+   "state": "New",
+   "security": "reuses the secrets store of EPIC-PLT-01"
+  },
+  {
+   "name": "UsageMeter",
+   "where": "backend libs/metering",
+   "purpose": "Counts per tenant, month and capability: active customers, sessions, assistant questions, language-model calls, speech minutes and messages sent.",
+   "state": "New",
+   "security": "reuses the tenant-isolation check of EPIC-PLT-01"
+  },
+  {
+   "name": "UsageRollupJob",
+   "where": "backend apps/scheduler-job",
+   "purpose": "Hourly job that rebuilds the counts and raises the 80 percent warning.",
+   "state": "New",
+   "security": "reuses the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantLimitService",
+   "where": "backend libs/tenancy and libs/policy",
+   "purpose": "Stores limits, switches and the voice conversation length per tenant; answers 'may this capability be used now' for the chat and the platform.",
+   "state": "New",
+   "security": "reuses the role guard, the input checks and the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "LimitChangeRequestService",
+   "where": "backend libs/tenancy",
+   "purpose": "Stores a tenant's request for a new limit with the reason (API-SET-09).",
+   "state": "New",
+   "security": "reuses the role guard and the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "UsageExportJob",
+   "where": "backend apps/admin-api",
+   "purpose": "Builds the usage file for a tenant and period (API-RES-07, API-RES-08).",
+   "state": "New",
+   "security": "reuses the file-download address rules of EPIC-PLT-01"
+  },
+  {
+   "name": "ModelsAvatarPage, LimitsUsagePage, TenantUsagePage",
+   "where": "frontend features/platform and features/tenant-admin",
+   "purpose": "Screens PLT-45, PLT-46 and TEN-38 (phase 2).",
+   "state": "New",
+   "security": "reuses the session and role guard of EPIC-PLT-01"
+  }
+ ],
+ "integrations": [
+  [
+   "Answer engine (OpenAI or Gemini), speech service (Azure speech)",
+   "EXTERNAL-CONFIRMED",
+   "Chosen per tenant from the catalogue; tenant pays and supplies keys; replaceable (FR-005.3)."
+  ],
+  [
+   "Secrets store for tenant provider keys",
+   "EXTERNAL-CONFIRMED",
+   "Keys by path per tenant; never shown in full (HLD v3 section 11)."
+  ],
+  [
+   "Conversation chat (separate code base)",
+   "INTERNAL-TBD-Future",
+   "Reads the tenant's set, limits and switches and reports each use; its behaviour is not built here."
+  ],
+  [
+   "Notification service (email and in-app bell)",
+   "INTERNAL-CONFIRMED",
+   "Carries the 80 percent warning to administrators; channel is an open point."
+  ],
+  [
+   "Billing system",
+   "INTERNAL-TBD-Future",
+   "Outside the platform; usage is exported only (FR-006.4)."
+  ]
+ ],
+ "screens": {
+  "45": {
+   "ac": [
+    {
+     "t": "Given a signed-in Platform Administrator, when they call API-PLT-07, then the catalogue lists every answer engine, speech-to-text service, text-to-speech service and avatar with its quality tier and cost tier, and marks which items form the platform default set.",
+     "frd": [
+      "FR-005.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a Platform Administrator, when they call API-PLT-08 with one answer engine, one speech-to-text, one text-to-speech and one avatar that are in the catalogue, then the platform default set is saved and the response shows it.",
+     "frd": [
+      "FR-005.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a call to API-PLT-08 with an item that is not in the catalogue or a set that leaves one of the four parts empty, then it is refused with a field error naming the part, and the old default set stays.",
+     "frd": [
+      "FR-005.1"
+     ],
+     "state": "unsaved-changes",
+     "part": "API"
+    },
+    {
+     "t": "Given the platform default set is saved, when a tenant that uses the default starts its next session, then that session uses the new set; a session already running keeps the set it started with.",
+     "frd": [
+      "FR-005.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant, when the Platform Administrator calls API-PLT-09 with mode 'platform default', then the tenant uses the default set and any own set is not used.",
+     "frd": [
+      "FR-005.2"
+     ],
+     "state": "mapping",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant, when the Platform Administrator calls API-PLT-09 with mode 'own set' and an answer engine, speech in, speech out and avatar from the catalogue, then the tenant uses that set from its next session, with no new release.",
+     "frd": [
+      "FR-005.2"
+     ],
+     "state": "mapping",
+     "part": "API"
+    },
+    {
+     "t": "Given the own set, when API-PLT-09 includes a fallback model, then the fallback model is stored per tenant and used for the language-model fallback of that tenant; when it is left out, the default set's fallback model is used.",
+     "frd": [
+      "FR-005.6"
+     ],
+     "state": "mapping",
+     "part": "API"
+    },
+    {
+     "t": "Given the catalogue, when the platform changes an engine or speech service, then only the catalogue entry and the mappings change and no tenant content, setting or code is touched.",
+     "frd": [
+      "FR-005.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an own set that needs a tenant provider key, when API-PLT-09 is called, then the key supplied by the tenant is stored by tenant in the secrets store and the response returns only that a key exists, never the key.",
+     "frd": [
+      "FR-005.3"
+     ],
+     "state": "mapping",
+     "part": "API"
+    },
+    {
+     "t": "Given any set, default or own, when the assistant answers, then the same safety rules apply: answers only from the tenant's approved content, introduced as an AI, subtitles always on; the mapping has no field that can switch these off.",
+     "frd": [
+      "FR-005.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an answer engine, speech service or fallback model is used for a tenant, when the use ends, then one count is added to that tenant, month and engine.",
+     "frd": [
+      "FR-005.5"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant, when the Platform Administrator reads its mapping, then the monthly use per engine of that tenant is returned beside the set (the 'Monthly cost view' of the FRD).",
+     "frd": [
+      "FR-005.5"
+     ],
+     "state": "mapping",
+     "part": "API"
+    },
+    {
+     "t": "Given no tenant sets its own length, when a voice conversation starts, then it lasts 300 seconds (5 minutes), the platform default.",
+     "frd": [
+      "FR-005.7"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given API-PLT-08 with a voice conversation length from 30 to 1800 seconds, then it is saved as the platform default and applies from each tenant's next session.",
+     "frd": [
+      "FR-005.7"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given API-PLT-08 with a voice conversation length below 30 or above 1800 seconds, or not a whole number, then it is refused with the field error 'From 30 to 1800' and nothing is saved.",
+     "frd": [
+      "FR-005.7"
+     ],
+     "state": "voice-length-out-of-range",
+     "part": "API"
+    },
+    {
+     "t": "Given the page opens, when the Platform Administrator reads it, then it shows the four pick lists of the platform default set, the voice conversation length (300 by default), the Save defaults button and a table of tenants, each with its mapping and a Change button.",
+     "frd": [
+      "FR-005.1",
+      "FR-005.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the Platform Administrator changes a pick list or the length without saving, then the page shows the unsaved-changes state and Save defaults is enabled; Cancel puts the saved values back.",
+     "frd": [
+      "FR-005.1"
+     ],
+     "state": "unsaved-changes",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a voice conversation length outside 30 to 1800, when the administrator selects Save defaults, then the field shows the message 'From 30 to 1800' and nothing is sent.",
+     "frd": [
+      "FR-005.7"
+     ],
+     "state": "voice-length-out-of-range",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the administrator selects Change on a tenant row, then the Mapping drawer opens with the choice 'Platform default set' or 'Set for this tenant', a note that it takes effect from the tenant's next session, and Apply and Cancel.",
+     "frd": [
+      "FR-005.2"
+     ],
+     "state": "mapping",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the page, then it states that whichever set is used, the assistant answers only from the tenant's approved content, says it is an AI and always shows subtitles.",
+     "frd": [
+      "FR-005.4"
+     ],
+     "state": "main",
+     "part": "Screen"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Platform Administrator (a Tenant Administrator, Content Owner or a customer), when they call API-PLT-07, API-PLT-08 or API-PLT-09, then the call is refused with the standard error and a security-log entry is written.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a saved default set or tenant mapping, when it is saved, then the audit log shows who, which tenant, the old set and the new set, and when.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given a provider key supplied for a tenant, when any response, log line or screen is produced, then the key is never shown in full (at most the last four characters).",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+    },
+    {
+     "t": "Given a request with a wrong type, an unknown catalogue id or a voice length out of range, when it is sent to API-PLT-08 or API-PLT-09, then it is refused with a field error and nothing is stored.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given the same save sent twice (double click or retry), when the second arrives, then the result is the same and one audit entry per real change is written.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given a catalogue name or a tenant name shown in the table, when it holds markup or script, then it is shown as plain text.",
+     "part": "Screen",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    }
+   ]
+  },
+  "46": {
+   "ac": [
+    {
+     "t": "Given a Platform Administrator, when they call API-PLT-10 for a month, then each tenant is returned with its usage (assistant questions, language-model calls, speech minutes), its limit for each, the percent used and its switches.",
+     "frd": [
+      "FR-006.1",
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given the platform counts per tenant and month, then it counts active customers, sessions, assistant questions, speech minutes and messages sent, and the counts of one tenant never include another tenant's use.",
+     "frd": [
+      "FR-006.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the Platform Administrator calls API-PLT-11 for one tenant with a monthly limit for assistant questions, language-model calls and speech minutes, then each limit is saved as a whole number from 0 up and applies from the saved moment.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "limits-drawer",
+     "part": "API"
+    },
+    {
+     "t": "Given API-PLT-11 with switches for the language-model fallback, WhatsApp sharing and public API access, then each switch is saved on or off for that tenant only; a capability that is off is refused to that tenant at once.",
+     "frd": [
+      "FR-006.2",
+      "FR-004.6"
+     ],
+     "state": "limits-drawer",
+     "part": "API"
+    },
+    {
+     "t": "Given API-PLT-11 with a voice conversation length from 30 to 1800 seconds, then it is saved for that tenant and used from its next session; a value outside the range is refused with 'From 30 to 1800'.",
+     "frd": [
+      "FR-005.7"
+     ],
+     "state": "limits-drawer",
+     "part": "API"
+    },
+    {
+     "t": "Given API-PLT-11 with a negative number, text or a decimal in a limit, then it is refused with a field error and no limit of that tenant changes.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "limits-drawer",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given a tenant has used 80 percent or more of a limit, when the usage roll-up runs, then a warning is raised once for that tenant, capability and month, and goes to the tenant's administrators and the platform administrator.",
+     "frd": [
+      "FR-006.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant has reached 100 percent of a limit, when a customer or the assistant uses that capability, then the use is refused with a clear message that names the capability and when it resets.",
+     "frd": [
+      "FR-006.3"
+     ],
+     "state": "over-100",
+     "part": "API"
+    },
+    {
+     "t": "Given the language-model fallback limit of a tenant is reached, when a question has no approved answer, then the assistant answers only from the standard answers and tells the customer so; the fallback model is not called.",
+     "frd": [
+      "FR-006.5"
+     ],
+     "state": "over-100",
+     "part": "API"
+    },
+    {
+     "t": "Given the language-model fallback has its own monthly limit per tenant, when API-PLT-11 is saved, then that limit is stored separately from the assistant-question limit.",
+     "frd": [
+      "FR-006.5",
+      "FR-004.6"
+     ],
+     "state": "limits-drawer",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant with no limit set for a capability, when usage is read, then the capability is returned as 'no limit set', its use is counted, and it is never refused or warned.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "no-limit-set",
+     "part": "API"
+    },
+    {
+     "t": "Given the Platform Administrator selects another month, when API-PLT-10 is called for that month, then the counts and limits shown are those of that month.",
+     "frd": [
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the Platform Administrator exports a period, then a file with each tenant's usage and limits for that period is produced; invoicing is not done by the platform. (The contract has no platform export operation: see open point.)",
+     "frd": [
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the page opens, then it shows a table of tenants with the assistant-question, language-model and speech figures against each limit, with bars that are amber from 80 percent and red at 100 percent, and a note that names the tenants over 80 percent.",
+     "frd": [
+      "FR-006.1",
+      "FR-006.3"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a tenant is over 100 percent, then its figure shows 'over 100%' in red and a note says the capability stops with a clear message while the assistant keeps answering from approved content only.",
+     "frd": [
+      "FR-006.3"
+     ],
+     "state": "over-100",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a tenant has no limit, then its row shows 'No limit set' instead of a bar and no amber or red colour.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "no-limit-set",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the figures are being fetched, then the table shows a loading state in place of the rows and no old figures.",
+     "frd": [
+      "FR-006.1"
+     ],
+     "state": "loading",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the administrator selects Set limits on a tenant, then the Set limits drawer opens, titled with the tenant name, with fields for the three monthly limits ('A whole number. 0 means none.'), the voice conversation length (platform default 300 seconds, from 30 to 1800), switches for the language-model fallback, WhatsApp sharing and public API access, and Cancel and Save.",
+     "frd": [
+      "FR-006.2",
+      "FR-005.7"
+     ],
+     "state": "limits-drawer",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the page, then it shows the Month dropdown, the Export button and a note that invoicing is outside the platform.",
+     "frd": [
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "Screen"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Platform Administrator, when they call API-PLT-10 or API-PLT-11, then the call is refused with the standard error and a security-log entry.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a Tenant Administrator, when they call API-PLT-10 or API-PLT-11, then they get the refusal, not their own row; their own figures come only from API-RES-06 for their tenant.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a limit, switch or length is saved for a tenant, when it is saved, then the audit log shows who, which tenant, which fields, old and new values, and when.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given a limit value that is out of range, not a whole number or a text, when it is sent, then it is refused with a field error.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given two saves for the same tenant at the same moment, when the second arrives with an old version, then it is refused as a conflict and nothing is overwritten.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20, AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given the usage list asks for many tenants, when a page size above the maximum or an unknown sort name is sent, then it is refused.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-17, AC-SEC-PLT-22"
+    },
+    {
+     "t": "Given the exported file is requested, when it is downloaded, then it is reached only through a short-lived address for the requesting Platform Administrator.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-16, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a tenant name that holds markup or script, when the table shows it, then it is shown as plain text.",
+     "part": "Screen",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    }
+   ]
+  },
+  "38": {
+   "ac": [
+    {
+     "t": "Given a signed-in Tenant Administrator, when they call API-RES-06 for this month or last month, then the response holds, for their own tenant only, the assistant questions, language-model calls and speech minutes used, the limit of each, the percent used and what is left.",
+     "frd": [
+      "FR-006.1",
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the figure of a capability is 80 percent or more of its limit, then the response marks it 'near limit'; at 100 percent it marks it 'limit reached'.",
+     "frd": [
+      "FR-006.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given a capability has reached its limit, when a customer of this tenant uses it, then the use is refused with a clear message, and the assistant answers from approved content only.",
+     "frd": [
+      "FR-006.3",
+      "FR-006.5"
+     ],
+     "state": "limit-reached",
+     "part": "API"
+    },
+    {
+     "t": "Given the tenant has had no use in the chosen period, then API-RES-06 returns every figure as zero with its limit and no error.",
+     "frd": [
+      "FR-006.1"
+     ],
+     "state": "no-usage-yet",
+     "part": "API"
+    },
+    {
+     "t": "Given the Tenant Administrator starts an export of their usage for a period (API-RES-07) and later reads it (API-RES-08), then they get a file of their own tenant's usage only.",
+     "frd": [
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the Tenant Administrator calls API-SET-09 with a limit name and a reason, then a change request is stored with the tenant, the requester and the time, the response is 201, and no limit changes.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "request-change",
+     "part": "API"
+    },
+    {
+     "t": "Given API-SET-09 without a limit name or without a reason, or with a limit name that is not one of the tenant's limits, then it is refused with a field error and nothing is stored.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "request-change",
+     "part": "API"
+    },
+    {
+     "t": "Given a Tenant Administrator, when they try to change a limit or a switch through any operation of this epic, then it is refused: only the platform owner sets limits.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the page opens, then it shows one card each for assistant questions, language-model calls and speech minutes, with the number used of the limit, a progress bar, the percent used, what is left and a state label ('Within limit', amber near limit, 'Limit reached').",
+     "frd": [
+      "FR-006.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a figure passes 80 percent, then a warning message and an amber state label show on that card.",
+     "frd": [
+      "FR-006.3"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a limit is reached, then a red message at the top names the capability, says the assistant answers from approved answers only until the reset date and that customers can still ask questions; the card shows 'Limit reached', 100 percent and 0 left.",
+     "frd": [
+      "FR-006.3",
+      "FR-006.5"
+     ],
+     "state": "limit-reached",
+     "part": "Screen"
+    },
+    {
+     "t": "Given there is no use yet, then the cards show zero with empty bars and a message that no use is counted yet.",
+     "frd": [
+      "FR-006.1"
+     ],
+     "state": "no-usage-yet",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the Period dropdown, then it offers 'This month' and 'Last month' and the figures follow the choice.",
+     "frd": [
+      "FR-006.4"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the administrator selects Request a change or Ask for more, then a dialog opens with the limit, the new number, the reason, Send and Cancel; after Send it confirms that the request was sent.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "request-change",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the page, then it states that limits are set by the platform owner and can be seen but not changed here.",
+     "frd": [
+      "FR-006.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a Tenant Administrator, when they change a tenant id or customer id in the request to API-RES-06, API-RES-07, API-RES-08 or API-SET-09, then only their own tenant's data is returned or changed.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a caller who is not a Tenant Administrator or Platform Administrator, when they call API-RES-06 or API-SET-09, then the call is refused with the standard error and a security-log entry.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "{blue} Given the reason text of a change request holds markup, script or a very long text, when it is sent, then it is limited in length and stored and shown as plain text.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13, AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a change request, when it is sent twice by a double click, then one request is stored.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given a change request is sent, when it is stored, then the audit log shows who, which limit, the new number and when.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given the Request a change dialog, when the reason is shown on the platform side, then it is shown as plain text.",
+     "part": "Screen",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given the mapping and the limits are stored per tenant, when any operation of this epic runs, then the tenant is taken from the signed-in session (or, for the Platform Administrator, from the tenant id in the path) and never from the request body.",
+   "frd": [
+    "FR-005.2",
+    "FR-006.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the usage roll-up has run, then its counts equal the counts rebuilt from the use records of the same month, and a rerun does not double count.",
+   "frd": [
+    "FR-005.5",
+    "FR-006.1"
+   ],
+   "state": "main",
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given the usage roll-up or the limit check fails inside the platform, when the chat asks whether a capability may be used, then the answer is 'not allowed' for the paid capabilities (fail closed), and the assistant answers from approved content only.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-24"
+  },
+  {
+   "t": "Given a count or a limit of one tenant, when logs or reports are written, then no customer name, mobile number or provider key is in them.",
+   "part": "API",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+  }
+ ],
+ "nfrs": [
+  [
+   "Counts are up to one hour behind (hourly roll-up)",
+   "1 hour",
+   "HLD v3 section 12 (usage-rollup)"
+  ],
+  [
+   "A mapping or limit change applies from the tenant's next session",
+   "next session",
+   "FR-005.2 and PLT-45 note"
+  ],
+  [
+   "{blue} The 80 percent warning is raised once per tenant, capability and month",
+   "once",
+   "FR-006.3 (blue)"
+  ],
+  [
+   "{blue} Pagination of the tenants list: default 20, maximum 100",
+   "20 / 100",
+   "API contract rules"
+  ],
+  [
+   "Audit entry for every save of mapping, limits, switches and change requests",
+   "100 percent",
+   "FR-009.4, AC-SEC-PLT-55"
+  ],
+  [
+   "Provider keys are never shown in full",
+   "always",
+   "FR-052.4, HLD v3 section 11"
+  ]
+ ],
+ "value": "The platform owner can offer different quality and cost levels to different manufacturers without a new release. Counting use per tenant lets it work out what to charge and what each tenant costs, and limits stop one busy tenant from slowing the others. The tenant sees its own use and can plan or ask for more before the assistant stops.",
+ "dependencies": [
+  [
+   "EPIC-TNT-01",
+   "Tenant records and lifecycle; a tenant must exist before it can be mapped",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-STF-01 and EPIC-STF-02",
+   "Staff sign-in and roles (Platform Administrator, Tenant Administrator)",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-PLT-01",
+   "Role guard, tenant isolation, audit log, secrets store, standard error body",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-01",
+   "Tenant sets the voice conversation length and the fallback switch in its programme settings",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Conversation chat (separate code base)",
+   "Reads the set, limits and switches and reports each use",
+   "INTERNAL-TBD-Future"
+  ]
+ ],
+ "out_of_scope": [
+  "Invoicing and payment (outside the platform).",
+  "The behaviour of the conversation chat and the answer-safety rules (FR-026, separate code base).",
+  "A trend chart over several months and a cost view in money (not drawn).",
+  "Choosing the final engines and their costs (OI-002).",
+  "The list of change requests on the platform side (not drawn; see open points)."
+ ],
+ "risks": [
+  [
+   "The catalogue and costs are not agreed (OI-002)",
+   "The Models screen cannot show real tiers",
+   "Build the catalogue as data so entries can be added later; use sample entries in tests"
+  ],
+  [
+   "Usage counts are an hour old",
+   "A tenant can pass a limit a little before it is stopped",
+   "Check the limit at use time against a live counter; use the roll-up for the screens and warnings"
+  ],
+  [
+   "A tenant's own provider key fails or runs out",
+   "The assistant cannot answer for that tenant",
+   "The chat falls back to approved answers only and the platform administrator is warned (open point)"
+  ],
+  [
+   "Limits set too low by mistake",
+   "A tenant is stopped without notice",
+   "80 percent warning, audit log, and the platform administrator can change a limit at once"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "The catalogue of engines, speech services, avatars and their costs is not agreed (OI-002), and the own-set pick list and the place where the tenant's keys are entered are not drawn on PLT-45.",
+   "{blue} Build the catalogue as data with a quality tier and a cost tier per item; the owner fills it in. Add a key field to the own-set drawer in phase 2."
+  ],
+  [
+   "P-2",
+   "The voice conversation length can be set on PLT-45 (platform default), on PLT-46 (per tenant) and on TEN-34 (the tenant's own). FR-005.7 says a tenant sets its own (FR-004, FR-054.10); PLT-45 says the tenant sets it 'on the limits page'.",
+   "{blue} One stored value per tenant, with the platform default as fallback. The Tenant Administrator sets it on TEN-34; the Platform Administrator can override it on PLT-46. Both check 30 to 1800."
+  ],
+  [
+   "P-3",
+   "FR-006.1 counts active customers, sessions, assistant questions, speech minutes and messages sent, but PLT-46 and TEN-38 show only assistant questions, language-model calls and speech minutes. Language-model calls are not in the FRD list.",
+   "{blue} Count all six; show the three on the screens now and add the others later. Add language-model calls to the FRD list."
+  ],
+  [
+   "P-4",
+   "FR-006.3 says warn administrators at 80 percent, but not how (email, bell, banner). The screens show a note on PLT-46 and a banner on TEN-38.",
+   "{blue} In-app notice plus an email to the tenant administrators and the platform administrator, once per capability and month."
+  ],
+  [
+   "P-5",
+   "At the limit the FRD refuses the capability; TEN-38 says 'our proposal' is that the assistant answers from approved content only. It is not said what happens to speech minutes or WhatsApp sharing at 100 percent. The PLT-46 'Over 100%' state also implies use can pass the limit.",
+   "{blue} Assistant questions and speech: stop with a clear message and use approved text answers. Language-model calls: standard answers only (FR-006.5). Treat 'over 100%' as use already under way when the limit was lowered or the roll-up lagged."
+  ],
+  [
+   "P-6",
+   "The drawer says '0 means none' next to the limit. It is unclear whether 0 means 'no use allowed' or 'no limit'. The empty field gives 'No limit set'.",
+   "{blue} Empty = no limit; 0 = the capability is not allowed. Rewrite the hint to say so."
+  ],
+  [
+   "P-7",
+   "The contract has no platform-side usage export for PLT-46 (only API-RES-07 for a tenant) and no operation to list or answer limit-change requests sent through API-SET-09. The model mapping response and the request bodies of API-PLT-08, API-PLT-09, API-PLT-11 are not yet detailed (the contract is draft).",
+   "Add an export operation and a list-requests operation to the contract; detail the three bodies before the build."
+  ],
+  [
+   "P-8",
+   "The time zone and the first day of the month are not stated (TEN-38 says 'since 01 Jan 2027' and 'until 01 Feb 2027').",
+   "{blue} Calendar month in Indian Standard Time; the counts reset at 00:00 on the first day."
+  ],
+  [
+   "P-9",
+   "Who may see TEN-38 is not stated: the pack names only the Tenant Administrator, while a Content Owner may also be useful.",
+   "{blue} Tenant Administrator only (read and request); the Content Owner has no access."
+  ],
+  [
+   "P-10",
+   "FR-005.3 and PLT-45 name the MVP engine as OpenAI or Gemini with Azure speech, but the choice is not made, and PLT-45 shows 'Cloud text to speech (to be named)'.",
+   "The owner chooses before the build; the catalogue entries follow."
+  ]
+ ]
+}

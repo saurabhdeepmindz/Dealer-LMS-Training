@@ -1,0 +1,790 @@
+{
+ "summary": "This epic lets a tenant make the programme look and behave as its own: name, logo, main colour and certificate wording on the Branding page, and pass mark, idle time, languages, unlock order, question types, avatar window limits and avatar messages on the Programme settings page. Changes apply to that tenant only, are recorded with who made them, and the previous values are kept. The APIs are built first (phase 1); the screens TEN-33 and TEN-34 follow in phase 2, and until then the same settings are loaded from a template (FR-004.5).",
+ "business_context": "The platform is white label (FR-004): Hero MotoCorp shows Suraksha Mitra, another maker shows its own identity. TEN-33 - Branding sets the tenant and programme name, logo, primary colour with a live preview of the app header, the main button and the certificate, the certificate wording, and the language shown first. TEN-34 - Programme settings sets the pass mark (sample 7 of 10), the idle time and notice (90 and 20 seconds), languages, stage unlock order, the Safety Ready certificate switch, the question types used in the quiz, the avatar window settings, the limits for questions and the fourteen avatar messages. Settings, branding and content are first loaded into the database from a template (FR-004.5); the screens follow after 10 January.",
+ "actors": [
+  [
+   "Tenant Administrator",
+   "Edits branding and programme settings for the own tenant, previews them and saves."
+  ],
+  [
+   "Content Owner",
+   "Own tenant only; may edit what the role allows, such as message wording and suggested questions. The exact split is an open point."
+  ],
+  [
+   "Platform Administrator",
+   "Loads or fixes a tenant's settings from the template before the screens exist."
+  ],
+  [
+   "Customer (indirect)",
+   "Sees the tenant's name, logo, colour, languages, quiz rules and messages on every screen and on the certificate."
+  ]
+ ],
+ "flow": "The Tenant Administrator opens Branding (API-SET-01), changes the names, logo, colour, certificate wording or opening language and sees the live preview. The page checks the colour code and its readability against white text. Save sends API-SET-02; the logo is first uploaded through API-FIL-01 and API-FIL-02. On Programme settings (API-SET-03) the administrator changes numbers, languages, unlock order, certificate switch, question types, avatar window values and the messages; Save sends API-SET-04 (and API-SET-08 for the messages). Every field is checked, then saved, and the page says so. Each save is stored for the tenant only, with who made it and the earlier values. The customer apps read the new values; they apply from each customer's next session or screen load.",
+ "prereq": "Tenant record and its first administrator (EPIC-TNT-01); staff sign-in and roles (EPIC-STF-01, EPIC-STF-02); the file upload operations (API-FIL-01 to API-FIL-03); the question bank and its types (FR-027.9); the stages and lessons of the content module; the platform security controls of EPIC-PLT-01; the Deepmindz settings template for the load before the screens (FR-004.5).",
+ "trigger": "The Tenant Administrator opens Branding or Programme settings and saves; or the template is loaded for a new tenant.",
+ "features_note": "In scope: programme name, logo, colour, certificate wording, welcome text, assistant name and picture, answer label (FR-004.1); languages and modules (FR-004.2); quiz length, pass mark, right answer after each question, unlock order, idle time and notice, quiz vehicle types (FR-004.3); tenant-only change, who and earlier values (FR-004.4); the template load (FR-004.5); the language-model fallback switch (FR-004.6); suggested questions, order, waiting messages (FR-004.7); stages (FR-004.8); question limits and avatar wording with restore (FR-004.9). Screens TEN-33 and TEN-34 cover part of these; the rest are on the assistant settings and content screens of other epics and are covered here as API rules. Out of scope: the dark logo variant, font choice, the change history view (not drawn), and the Hindi certificate wording (not drawn).",
+ "edge_cases": [
+  "A new colour that gives less than 4.5 to 1 contrast with white text is refused on save, with the measured ratio in the message.",
+  "A colour code that is not six hex digits is refused before the contrast check.",
+  "Removing the logo is allowed; the header then shows the programme name only.",
+  "At least one language stays on; switching off the language shown first is refused.",
+  "A language can be switched on only when its lessons and questions are translated and approved (shown on TEN-34).",
+  "Question types chosen hold fewer than ten questions in the bank: saving is refused and the message says how many there are.",
+  "A message left empty is refused; a changed message shows 'Changed' and Restore puts the standard wording back.",
+  "Two administrators save at the same moment: the second save is refused as a conflict and shows the newer values.",
+  "Discard changes puts the saved values back and sends nothing.",
+  "A stage with lessons cannot be removed (FR-004.8).",
+  "A change applies to the tenant only; no other tenant sees it."
+ ],
+ "package": "backend libs/tenant-settings (branding, programme, messages), libs/audit (versioned change record), libs/files (logo upload), apps/admin-api (Settings area); frontend features/tenant-admin (branding, programme settings), phase 2.",
+ "classes": [
+  {
+   "name": "BrandingService",
+   "where": "backend libs/tenant-settings",
+   "purpose": "Reads and saves names, logo reference, primary colour, welcome text, certificate wording and opening language; checks colour code and contrast.",
+   "state": "New",
+   "security": "reuses the role guard, the tenant-isolation check and the input checks of EPIC-PLT-01"
+  },
+  {
+   "name": "ContrastPolicy",
+   "where": "backend libs/policy",
+   "purpose": "Measures the contrast of the primary colour with white text and refuses a colour below the limit.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "ProgrammeSettingsService",
+   "where": "backend libs/tenant-settings",
+   "purpose": "Saves pass mark, quiz length, idle time, notice, languages, modules, unlock order, certificate switch, quiz vehicle types, avatar window values and question limits.",
+   "state": "New",
+   "security": "reuses the role guard, the input checks and the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "AvatarMessageService",
+   "where": "backend libs/tenant-settings",
+   "purpose": "Keeps the fourteen avatar messages per language, with the standard wording and a restore action.",
+   "state": "New",
+   "security": "reuses the input checks of EPIC-PLT-01"
+  },
+  {
+   "name": "SettingsVersionStore",
+   "where": "backend libs/audit",
+   "purpose": "Keeps each saved set of values with who and when, so earlier values are never lost.",
+   "state": "New",
+   "security": "reuses the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "SettingsTemplateLoader",
+   "where": "backend libs/tenant-settings",
+   "purpose": "Loads settings, branding and content from the supplied template before the screens exist.",
+   "state": "New",
+   "security": "reuses the import checks of EPIC-PLT-01"
+  },
+  {
+   "name": "BrandingPage, ProgrammeSettingsPage",
+   "where": "frontend features/tenant-admin",
+   "purpose": "Screens TEN-33 and TEN-34 (phase 2).",
+   "state": "New",
+   "security": "reuses the session and role guard of EPIC-PLT-01"
+  }
+ ],
+ "integrations": [
+  [
+   "File storage (logo)",
+   "INTERNAL-CONFIRMED",
+   "Upload through API-FIL-01 and API-FIL-02; type checked by content."
+  ],
+  [
+   "Settings template (Deepmindz)",
+   "INTERNAL-CONFIRMED",
+   "Load before the screens exist (FR-004.5)."
+  ],
+  [
+   "Customer app and certificate",
+   "INTERNAL-CONFIRMED",
+   "Read the tenant's values; apply from the next session."
+  ],
+  [
+   "Conversation chat (separate code base)",
+   "INTERNAL-TBD-Future",
+   "Reads the question limits, the messages and the fallback switch; its behaviour is not built here."
+  ]
+ ],
+ "screens": {
+  "33": {
+   "ac": [
+    {
+     "t": "Given a Tenant Administrator calls API-SET-01, then the tenant name, programme name, logo, primary colour, certificate title and wording, language shown first and the switch between English and Hindi are returned for their own tenant.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given API-SET-02 with a tenant name and a programme name, then both are saved and the customer app header and the certificate show them.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given API-SET-02 with an empty tenant name or programme name, then it is refused with a field error and nothing is saved.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given a primary colour with a valid code that gives at least 4.5 to 1 contrast with white text, when API-SET-02 is called, then it is saved and used for the app header, the main button and the certificate.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a colour code that is not a valid six-digit hex code, when API-SET-02 is called, then it is refused with the field error on the colour code and the old colour stays.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "invalid-colour-code",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given a valid colour whose contrast with white text is below 4.5 to 1, when API-SET-02 is called, then it is refused, the message gives the measured ratio and says at least 4.5 to 1 is needed, and the old colour stays.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "low-contrast-colour",
+     "part": "API"
+    },
+    {
+     "t": "Given a logo uploaded through API-FIL-01 and API-FIL-02, when API-SET-02 refers to it, then the logo is saved and shown in the customer header.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given API-SET-02 with the logo removed, then the logo is cleared and the customer header shows the programme name without a logo.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "no-logo",
+     "part": "API"
+    },
+    {
+     "t": "Given certificate wording that holds {name}, {programme} and {tenant}, when API-SET-02 is called, then it is saved and each certificate fills the three in; a placeholder that is not one of the three is refused.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an empty certificate title or empty wording, then API-SET-02 refuses it with a field error.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a language shown first and the switch 'customers can switch between English and Hindi', when API-SET-02 is called, then they are saved; a first language that is not switched on is refused.",
+     "frd": [
+      "FR-004.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an API-SET-02 save, then the change applies to this tenant only, the record holds who made it and when, and the earlier values are kept.",
+     "frd": [
+      "FR-004.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the page opens, then it shows Tenant name and Programme name (required), Logo (file name, Replace logo, Remove), Primary colour (colour picker, code field), Certificate wording (title, text, placeholders explained), Language shown first with the switch, Discard changes and Save branding.",
+     "frd": [
+      "FR-004.1",
+      "FR-004.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the administrator changes a name, colour or wording, then the live preview updates at once to show the app header, the main button and the Safety Ready certificate with a sample name.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "{blue} Given an invalid colour code, then the code field is marked in error with the message 'Enter a six-digit colour code' and Save branding is blocked.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "invalid-colour-code",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a colour of low contrast, then a warning 'Hard to read' shows the measured ratio, says at least 4.5 to 1 is needed and that saving is blocked until a darker colour is chosen.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "low-contrast-colour",
+     "part": "Screen"
+    },
+    {
+     "t": "Given no logo, then the Logo area shows an empty box with Choose logo, a note on the accepted files, and the preview shows the header without a logo.",
+     "frd": [
+      "FR-004.1"
+     ],
+     "state": "no-logo",
+     "part": "Screen"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Tenant Administrator (or the role allowed to edit branding) of this tenant, when they call API-SET-02, then it is refused with the standard error and a security-log entry.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a Tenant Administrator changes a tenant id in the request, when API-SET-01 or API-SET-02 is called, then only their own tenant's branding is read or saved.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a name, wording or colour of the wrong type, length or format, when it is sent, then it is refused with a field error.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a name or certificate wording that holds markup or script, when it is shown on any customer screen, the preview or the certificate, then it is shown as plain text.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a logo file of a wrong type (by content), too large, with an unsafe name or damaged, when it is uploaded, then it is refused and not stored. A script inside an SVG logo is removed or the file is refused.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-16"
+    },
+    {
+     "t": "Given a branding save, when it is stored, then the audit log shows who, which fields, old and new values, and when.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given two saves at the same moment, when the second arrives with an old version, then it is refused as a conflict.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20, AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given the preview, when it shows the logo, then the logo is fetched through a short-lived file address of the own tenant only.",
+     "part": "Screen",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-16"
+    }
+   ]
+  },
+  "34": {
+   "ac": [
+    {
+     "t": "Given a Tenant Administrator calls API-SET-03, then the pass mark, quiz length, right-answer switch, idle time, notice, languages, modules, unlock order, certificate switch, quiz vehicle types, avatar window values and question limits of their own tenant are returned.",
+     "frd": [
+      "FR-004.2",
+      "FR-004.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given API-SET-04 with a pass mark from 1 to 10, then it is saved; a value below 1, above 10 or not a whole number is refused with a field error.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given the quiz length, then the default is 10 questions; a tenant's own number is saved only if the chosen question types hold at least that many questions.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the switch 'right answer after each question', then it is saved and is off by default.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given the idle time and the notice in seconds, then the defaults are 90 and 20; a value that is empty, not a whole number or below 1 is refused with a field error.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "Given the unlock order, then 'in sequence' is the default; 'all open' is saved only when chosen.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given the switch 'Issue the Safety Ready certificate' is turned off, when API-SET-04 is saved, then no new certificate is issued for the tenant from the next session.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the question types switched on hold fewer than ten questions in total, when API-SET-04 is called, then it is refused with a message that says how many questions the chosen types hold.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given API-SET-04 with languages, then English and Hindi can each be on or off, at least one must stay on, and a language is accepted only if its lessons and questions are translated and approved.",
+     "frd": [
+      "FR-004.2"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "{blue} Given API-SET-04 with the modules switched on, then the nine modules are saved on or off and the customer app shows only those on.",
+     "frd": [
+      "FR-004.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given suggested questions shown first, then a whole number from 3 to 8 is saved; a value outside the range is refused.",
+     "frd": [
+      "FR-004.7",
+      "FR-004.8"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "Given the voice conversation length, then a whole number from 30 to 1800 seconds is saved (default 300); a value outside the range is refused with 'From 30 to 1800'.",
+     "frd": [
+      "FR-004.9"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "Given the longest typed question, the longest spoken question, the outside questions in a row before examples and the rude messages before the reset message, then they default to 300 characters, 30 seconds, 2 and 3 and are saved as whole numbers above zero; an invalid value is refused with a field error.",
+     "frd": [
+      "FR-004.9"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "Given API-SET-07 and API-SET-08, then the tenant reads and saves the avatar messages per language; an empty message is refused with a field error.",
+     "frd": [
+      "FR-004.9"
+     ],
+     "state": "a-field-in-error",
+     "part": "API"
+    },
+    {
+     "t": "Given a changed message, when Restore is requested, then the standard wording of that message and language is put back.",
+     "frd": [
+      "FR-004.9"
+     ],
+     "state": "unsaved-changes",
+     "part": "API"
+    },
+    {
+     "t": "Given every field is valid, when API-SET-04 is called, then all values are saved together or none are, the response shows the saved values and the time, and an audit record keeps who and the earlier values.",
+     "frd": [
+      "FR-004.4"
+     ],
+     "state": "saved",
+     "part": "API"
+    },
+    {
+     "t": "Given a save, then the change applies to this tenant only and no other tenant's settings change.",
+     "frd": [
+      "FR-004.4"
+     ],
+     "state": "saved",
+     "part": "API"
+    },
+    {
+     "t": "Given the page opens, then it shows the sections Assessment (pass mark, skip rule, question types with counts), Avatar window, Questions the window accepts, Messages, Idle session, Languages, and Order and certificate, with Discard changes and Save settings at the top and bottom.",
+     "frd": [
+      "FR-004.2",
+      "FR-004.3",
+      "FR-004.9"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the administrator changes a field, then the page shows the unsaved-changes state and enables Save settings and Discard changes.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "unsaved-changes",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a changed message, then it shows a 'Changed' label and a Restore button; a message that is cleared shows the error 'A message cannot be empty'.",
+     "frd": [
+      "FR-004.9"
+     ],
+     "state": "unsaved-changes",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a field is invalid when Save settings is selected, then the page marks every invalid field with its message, scrolls to the first one and saves nothing.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "a-field-in-error",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a successful save, then the page shows 'Saved' with the saved time and the values stay on the screen.",
+     "frd": [
+      "FR-004.4"
+     ],
+     "state": "saved",
+     "part": "Screen"
+    },
+    {
+     "t": "Given Discard changes, then the saved values are put back and nothing is sent.",
+     "frd": [
+      "FR-004.3"
+     ],
+     "state": "unsaved-changes",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the page, then each field shows its default beside it (for example 'Platform default 300.'), and a link opens Branding.",
+     "frd": [
+      "FR-004.9"
+     ],
+     "state": "main",
+     "part": "Screen"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller who is not a Tenant Administrator (or the role allowed to edit settings) of this tenant, when they call API-SET-04 or API-SET-08, then it is refused with the standard error and a security-log entry.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a Tenant Administrator changes a tenant id in the request to API-SET-03, API-SET-04, API-SET-07 or API-SET-08, then only their own tenant's values are read or saved.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given any value of the wrong type, length, format or range, when it is sent, then it is refused with a field error and nothing is saved.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a message that holds markup or script, when it is shown or spoken, then it is shown as plain text and is never sent to the language model.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a save, when it is stored, then the audit log shows who, which fields, old and new values, and when; earlier values are kept and cannot be edited.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55, AC-SEC-PLT-50"
+    },
+    {
+     "t": "Given the same save sent twice, when the second arrives, then it gives the same result and one audit entry per real change.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given two saves at the same moment, when the second arrives with an old version, then it is refused as a conflict.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-20"
+    },
+    {
+     "t": "Given a failure while saving several fields, when one step fails, then no field is changed.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25"
+    },
+    {
+     "t": "Given a role changed to one that cannot edit settings, when the user makes the next save, then it is refused.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-05"
+    },
+    {
+     "t": "Given a message shown on the page, when it holds markup or script, then it is shown as plain text.",
+     "part": "Screen",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given a new tenant before the screens exist, when the Deepmindz template is loaded, then the settings, branding and content are written to that tenant's data with the same checks as the screens, and a row with an error is reported and not loaded.",
+   "frd": [
+    "FR-004.5"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the tenant's assistant settings (API-SET-05 and API-SET-06), then the Tenant Administrator can switch the language-model fallback on or off, and the tenant has its own usage limit for it (EPIC-TNT-02).",
+   "frd": [
+    "FR-004.6"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given API-SET-06 with suggested questions, then only approved answers that have a video are accepted, their order is saved, and the count shown first (3 to 8) is saved.",
+   "frd": [
+    "FR-004.7",
+    "FR-004.8"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given API-SET-06 with the assistant's picture, then the picture is saved; until one is supplied, the default friendly cartoon character is shown.",
+   "frd": [
+    "FR-004.7"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given API-SET-06 with the assistant name and the labels on answers, then they are saved; the defaults are 'AI assistant' and 'Agent response'.",
+   "frd": [
+    "FR-004.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given API-SET-06 with the wording and timing of the waiting messages, then they are saved per language.",
+   "frd": [
+    "FR-004.7"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "{blue} Given the welcome text, then it is saved per tenant and language and shown on the customer welcome screen.",
+   "frd": [
+    "FR-004.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the stages of a tenant (API-CNT-01 to API-CNT-04), then a stage can be added, renamed, reordered and removed, and a stage that has lessons cannot be removed.",
+   "frd": [
+    "FR-004.8"
+   ],
+   "state": "main",
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given the template load, when a file or row has a wrong type, size or content, then it is refused or reported and no partial load is saved.",
+   "part": "API",
+   "owasp": "A03",
+   "serves": "AC-SEC-PLT-16"
+  },
+  {
+   "t": "Given any settings operation, when the response or log is written, then it holds no customer personal data and no secret.",
+   "part": "API",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+  }
+ ],
+ "nfrs": [
+  [
+   "A saved setting reaches the customer app by the next session or screen load",
+   "next session",
+   "FR-004.1 and HLD v3"
+  ],
+  [
+   "Every settings save is audited and earlier values are kept",
+   "100 percent",
+   "FR-004.4 (blue), AC-SEC-PLT-55"
+  ],
+  [
+   "{blue} Contrast of the primary colour with white text",
+   "at least 4.5 to 1",
+   "Screen TEN-33; readability check in FR-004.1"
+  ],
+  [
+   "Defaults: 90 s idle, 20 s notice, 300 characters, 30 s spoken, 2 outside, 3 rude, 300 s voice",
+   "as stated",
+   "FR-004.3, FR-004.9, FR-005.7"
+  ],
+  [
+   "{blue} Logo file size and type",
+   "PNG or SVG; size to be set",
+   "Requires Customer Input"
+  ]
+ ],
+ "value": "A tenant can make the programme its own, tune how strict and how long it is, and change what the avatar says, without a release or a call to the platform team. Every change is traced, so a surprise can be explained and undone.",
+ "dependencies": [
+  [
+   "EPIC-TNT-01",
+   "Tenant and its first administrator",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-STF-01 and EPIC-STF-02",
+   "Staff sign-in and roles",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-PLT-01",
+   "Role guard, tenant isolation, input checks, audit log",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TNT-02",
+   "Voice conversation length default and the fallback limit",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Content epics (stages, question bank, approved answers)",
+   "Question types and counts, stages, suggested questions",
+   "INTERNAL-CONFIRMED"
+  ]
+ ],
+ "out_of_scope": [
+  "Dark logo variant and font choice (not drawn).",
+  "The Hindi certificate wording page and the history-of-changes view (not drawn).",
+  "The assistant settings screen and the message page (other epics) except the API rules listed here.",
+  "Real upload on the mock-up (the mock-up only shows a placeholder).",
+  "The conversation chat itself (separate code base)."
+ ],
+ "risks": [
+  [
+   "A colour is refused but the owner wants a brand colour",
+   "The brand colour cannot be used",
+   "Allow a darker shade for text and buttons; owner decides (open point)"
+  ],
+  [
+   "A tenant sets values that break the quiz",
+   "Customers cannot pass or start",
+   "Checks on every range and on the question count; discard and restore"
+  ],
+  [
+   "Settings are loaded from a template with an error",
+   "Wrong values go live",
+   "Same checks as the screens; report per row"
+  ],
+  [
+   "Screens show values that differ from the FRD or the sample data",
+   "Confusion in the demo",
+   "Open points P-2 to P-6 settle them"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "FR-004.1 and FR-004.7 name the assistant name, picture, answer label, welcome text and waiting messages, but they are on neither TEN-33 nor TEN-34 (the assistant settings page is another screen); the welcome text has no field at all.",
+   "{blue} Keep them on the assistant settings and branding pages of the other epics; add a welcome-text field to Branding."
+  ],
+  [
+   "P-2",
+   "FR-004.3 lets the tenant set the number of quiz questions; TEN-34 has only the pass mark (1 to 10 out of 10) and the sample data says 10 questions.",
+   "{blue} Keep 10 fixed for the first release; if a number field is added, the pass mark range follows it."
+  ],
+  [
+   "P-3",
+   "Retakes: TEN-34 says 'Retakes: 3 in the sample data; T-D8 assumed unlimited'; decision K-D21 says unlimited; FR-027.4 makes tries a tenant setting.",
+   "{blue} Unlimited by default; add a tries field later if the tenant asks."
+  ],
+  [
+   "P-4",
+   "The page says the question bank holds 40 questions (32 generic, 8 two-wheeler); the pack says 361 for Hero; the screen text says 'Check stage' while the stage names are Awareness, Education, Assessment.",
+   "Counts come from the bank at run time; replace 'Check stage' with 'Assessment'."
+  ],
+  [
+   "P-5",
+   "The pack lists fourteen avatar messages on TEN-34 but the page shows four; the other ten are not drawn.",
+   "Build all fourteen in the API; show the full list on the screen in phase 2."
+  ],
+  [
+   "P-6",
+   "The minimum contrast (4.5 to 1) is on the screen but FR-004.1 says only 'checked for readability'. It is not stated whether the check is against white text only or also the page background.",
+   "{blue} 4.5 to 1 against white text, as drawn."
+  ],
+  [
+   "P-7",
+   "Where the language to open in lives: TEN-33 has 'Language shown first' and the switch English/Hindi; TEN-34 has the language on/off switches. FR-004.2 also lists Hinglish for the assistant and 'nine modules' toggles, neither of which is on a drawn screen.",
+   "{blue} One stored value per setting; TEN-33 shows the opening language and the switch, TEN-34 the on/off switches. Add module toggles and Hinglish on the assistant page."
+  ],
+  [
+   "P-8",
+   "FR-004.4 is marked suggested: 'previous values are kept'. No screen shows the history (not drawn).",
+   "{blue} Keep every version; build a history view later."
+  ],
+  [
+   "P-9",
+   "The certificate wording has no Hindi version (not drawn) and the serial number format differs between the sample page (SR-2027-000123) and elsewhere.",
+   "Add a Hindi title and wording field; the serial format is decided in the certificate epic."
+  ],
+  [
+   "P-10",
+   "The contract operations API-SET-02, API-SET-04 and API-SET-08 are draft and their bodies are not detailed; there is no operation for the template load or the settings history.",
+   "Detail the bodies; add a history operation and describe the template load as an import."
+  ],
+  [
+   "P-11",
+   "Which roles may edit which settings is not stated: the pack names the Tenant Administrator; the Content Owner may need the message wording and suggested questions.",
+   "{blue} Tenant Administrator edits all; Content Owner may edit message wording and suggested questions only."
+  ]
+ ]
+}

@@ -1,0 +1,918 @@
+{
+ "summary": "The customer taps the Ask button and a conversation window opens with the avatar, a welcome message, suggested questions, a microphone and a text box. The conversation itself (understanding the question, choosing the answer, the language-model fallback) comes from a separate chat code base that is not built in this project. This epic covers the platform side of that interface: the Ask button, the window and its 25 drawn states, the transcript, the tenant settings and messages the platform gives the chat, and what the platform shows from what the chat returns.",
+ "business_context": "Suraksha Mitra is the friendly character that greets the customer and answers road-safety questions (FR-023, FR-024). CUS-09 - Assistant card expanded shows the card and the lines being read. CUS-10 - Avatar conversation window is where the customer asks, by voice or text, and sees waiting, refusal and error messages (FR-054, FR-056). CUS-47 - Avatar window: every state and CUS-49 - How the screens grow are review pages that show all states and how the list of questions grows. The assistant is always labelled as an AI assistant. The name, picture, label, limits and messages are tenant settings, so Hero MotoCorp is only the first tenant (assistant name Mitra, languages English and Hindi).",
+ "actors": [
+  [
+   "Customer",
+   "Taps Ask, asks by tapping a suggested question, typing or speaking, reads the transcript, replays, starts a new chat, closes the window."
+  ],
+  [
+   "Chat component (separate code base)",
+   "Receives the question and the tenant settings from the platform and returns the answer text, answer video id, fallback flag and an unanswered-question record. Not built here."
+  ],
+  [
+   "Tenant Administrator / Content Owner",
+   "Set the assistant name, picture, label, limits and messages, and choose the suggested questions (admin screens are phase 2; the settings are read by the platform in phase 1)."
+  ]
+ ],
+ "flow": "After sign-in the customer sees the Ask button on every customer screen except consent, code and error screens. Tapping it opens the window (API-AST-01) with the welcome message, the first suggested questions and the limits. The customer taps a question, types it (API-AST-03) or speaks it (API-AST-04). The platform checks the session and the field, passes the question to the chat component with the language and tenant settings, and shows the state line while it waits. The answer comes back as a video (address from API-AST-05), as text with the tenant label, or as a tenant message for each refusal or error case (API-AST-06). The question and answer stay in the transcript until New chat, Close with session end, or the end of the session.",
+ "prereq": "Signed-in customer session and language (EPIC-CUS-01, EPIC-CUS-02). Tenant settings for the assistant name, picture, label, limits and messages (FR-004). Approved answers with videos and the chosen suggested questions (FR-046, FR-055). The chat component from the separate code base, reachable through the interface described here. Security controls of EPIC-PLT-01.",
+ "trigger": "The customer taps the Ask button (or the assistant card) after signing in.",
+ "features_note": "In scope: the Ask button, the conversation window and its states, the transcript, suggested and More questions, microphone and text box handling on the screen, waiting and refusal messages as the platform shows them, the avatar frame, the tenant settings and messages given to the chat, and the audit and unanswered-question records the platform keeps. Not in scope: how the chat understands a question, chooses an answer, calls the language model or checks it. Where a requirement can only be met by the chat code base, the criterion says 'the chat component returns ...' and an open point is listed.",
+ "edge_cases": [
+  "The tenant has supplied no picture: the default friendly cartoon character is shown.",
+  "The tenant has 4, 30 or 400 suggested questions: the window never scrolls sideways and More questions shows a few at a time.",
+  "The customer sends a second question while one is being processed: it is not accepted.",
+  "The microphone is blocked, missing, silent or unclear: each has its own message and typing stays ready.",
+  "The browser blocks sound: the answer is shown as text and the customer is told how to turn sound on.",
+  "The connection is lost: the question is kept and Try again sends it again.",
+  "The session ends or the customer starts a new chat: the transcript is cleared.",
+  "The chat component does not answer in time: the waiting messages run to the apology with Try again."
+ ],
+ "package": "backend libs/assistant (platform adapters only), libs/settings, libs/audit; frontend features/assistant, shared/ui",
+ "classes": [
+  {
+   "name": "AssistantWindowService",
+   "where": "backend libs/assistant",
+   "purpose": "Opens the window: welcome message, first suggested questions, limits (API-AST-01).",
+   "state": "New",
+   "security": "reuses the route guards and tenant filter of EPIC-PLT-01"
+  },
+  {
+   "name": "SuggestedQuestionService",
+   "where": "backend libs/assistant",
+   "purpose": "Lists the other published questions with a search and topics, a few at a time (API-AST-02).",
+   "state": "New",
+   "security": "reuses the tenant filter and the page-size limit of EPIC-PLT-01"
+  },
+  {
+   "name": "ChatGatewayAdapter",
+   "where": "backend libs/assistant",
+   "purpose": "Platform-side adapter that passes the question, language and tenant settings to the chat component and receives the answer, answer video id, fallback flag and unanswered-question record.",
+   "state": "New",
+   "security": "reuses the outside-call timeout and breaker of EPIC-PLT-01"
+  },
+  {
+   "name": "AnswerVideoSigner",
+   "where": "backend libs/assistant",
+   "purpose": "Returns a signed, time-limited address for an answer video (API-AST-05).",
+   "state": "New",
+   "security": "reuses the tenant filter of EPIC-PLT-01"
+  },
+  {
+   "name": "AssistantMessagesService",
+   "where": "backend libs/assistant, libs/settings",
+   "purpose": "Gives the tenant's waiting, refusal and error messages in each language (API-AST-06).",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "UnansweredQuestionRecorder",
+   "where": "backend libs/assistant",
+   "purpose": "Stores the unanswered-question record returned by the chat, without personal details.",
+   "state": "New",
+   "security": "reuses the log masking of EPIC-PLT-01"
+  },
+  {
+   "name": "AssistantAnswerLog",
+   "where": "backend libs/assistant, libs/audit",
+   "purpose": "Writes one audit entry for each answer given.",
+   "state": "New",
+   "security": "reuses the audit log of EPIC-PLT-01"
+  },
+  {
+   "name": "AskButton",
+   "where": "frontend features/assistant",
+   "purpose": "The button with the assistant picture and name, shown on the customer screens after sign-in.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "ConversationWindow",
+   "where": "frontend features/assistant",
+   "purpose": "The window: avatar frame, state line, suggested questions, transcript, controls, text box and microphone.",
+   "state": "New",
+   "security": "reuses the safe text display of EPIC-PLT-01"
+  },
+  {
+   "name": "VoiceCapture",
+   "where": "frontend features/assistant",
+   "purpose": "Asks for the microphone, captures speech up to the time limit and releases the microphone.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "TranscriptStore",
+   "where": "frontend features/assistant",
+   "purpose": "Keeps the questions and answers in memory while the window is open; cleared by New chat and session end.",
+   "state": "New",
+   "security": ""
+  }
+ ],
+ "integrations": [
+  [
+   "Chat component (separate code base)",
+   "INTERNAL-TBD-Future",
+   "Provided separately by the customer team. This epic defines only the interface; the chat is not built here."
+  ],
+  [
+   "Speech service (speech to text, text to speech)",
+   "EXTERNAL-CONFIRMED",
+   "Paid for by the tenant with its keys (FR-025.2). Provider awaiting customer input; who calls it is open point P-1."
+  ],
+  [
+   "Language model",
+   "EXTERNAL-CONFIRMED",
+   "Fallback only, behind the chat component (FR-024.2). Provider awaiting customer input."
+  ],
+  [
+   "Settings and approved answers (EPIC-CUS-04 reads, admin epics write)",
+   "INTERNAL-CONFIRMED",
+   "Assistant name, picture, label, limits, messages, suggested questions, answer videos (FR-004, FR-046, FR-055)."
+  ]
+ ],
+ "screens": {
+  "09": {
+   "ac": [
+    {
+     "t": "Given a signed-in customer opens the assistant card, when the card shows, then it shows the tenant's assistant name, picture and the label 'AI assistant' (tenant settings), the transcript lines with the line being read highlighted, read-aloud and sound buttons, Ask a question and Close.",
+     "frd": [
+      "FR-023.1",
+      "FR-023.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the card is open, when the customer reads the transcript lines, then subtitles are always on, and tapping a line moves the highlight to that line.",
+     "frd": [
+      "FR-023.1"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the card is open, when the customer turns the sound switch off, then the voice stops and the subtitles stay on.",
+     "frd": [
+      "FR-024.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the card is open, when the customer taps Ask a question, then the conversation window (CUS-10) opens; when the customer taps Close or the back arrow, then the card closes and the customer returns to the screen it was opened from.",
+     "frd": [
+      "FR-024.5",
+      "FR-054.15"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the card lists 'Your questions today', when the session ends, then the list is cleared.",
+     "frd": [
+      "FR-024.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer has asked nothing yet, when the card opens, then 'Your questions today' shows the empty message and the Ask a question button.",
+     "frd": [
+      "FR-024.5"
+     ],
+     "state": "no-questions-asked-yet"
+    },
+    {
+     "t": "Given speech is not available on the device or for the tenant, when the card opens, then the microphone and read-aloud buttons show as not available, the text box stays ready and no progress is lost.",
+     "frd": [
+      "FR-024.5"
+     ],
+     "state": "speech-not-available-text-only"
+    },
+    {
+     "t": "Given the customer's language is Hindi, when the card opens, then the card, the labels and the transcript lines are shown in Hindi.",
+     "frd": [
+      "FR-023.1"
+     ],
+     "state": "hindi-transcript"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a signed-in customer, when the card lists 'Your questions today', then only the questions and answers of that customer's own session are shown.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    }
+   ],
+   "sec_none": ""
+  },
+  "10": {
+   "ac": [
+    {
+     "t": "Given a signed-in customer on any customer screen except the consent screen, code screens, error screens and the window itself, when the screen shows, then an Ask button with the assistant's picture and name stays in view.",
+     "frd": [
+      "FR-054.15"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer taps the Ask button, when the window opens (API-AST-01), then it shows the avatar in its idle animation, the welcome message (spoken and written), the suggested questions, a microphone button and a text box.",
+     "frd": [
+      "FR-054.1",
+      "FR-023.1",
+      "FR-023.6",
+      "FR-024.6"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the window is open, when the customer taps Close, then any video and any microphone capture stop, the microphone is released, and the customer returns to the screen the window was opened from with nothing lost on it.",
+     "frd": [
+      "FR-054.6",
+      "FR-054.15"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the window is open, when it shows, then the avatar frame shows the tenant's assistant name, picture and the label 'AI assistant'; when the tenant has supplied no picture, the default friendly character (Mitra) is shown.",
+     "frd": [
+      "FR-054.2",
+      "FR-023.5"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given a tenant has chosen a look and voice from the catalogue, when the window opens, then that avatar is shown; Phase 1 uses an illustrated character.",
+     "frd": [
+      "FR-023.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the window is open, when the customer reads the window, then a short line under the avatar says which of these states it is in: first view, waiting for a question, listening, thinking, loading the video, playing the answer, answer finished, new chat.",
+     "frd": [
+      "FR-054.8"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the window is open on a kiosk, tablet or computer, then the avatar is on the left and the conversation on the right; on a phone the avatar sits at the top in a smaller frame, the conversation is below and the microphone and text box are fixed at the bottom.",
+     "frd": [
+      "FR-054.9",
+      "FR-023.4"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant has chosen its suggested questions from approved answers that have a video, when the window opens, then those questions are shown as buttons that wrap onto new lines; when the customer taps one, then it is sent as the customer's question.",
+     "frd": [
+      "FR-054.3",
+      "FR-054.11"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the tenant setting for the number of suggested questions (3 to 8, default 6), when the window shows, then only that many are buttons (a phone shows the first 4) and no sideways scroll is needed to reach any question.",
+     "frd": [
+      "FR-054.11"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given more questions are published than the buttons show, when the customer taps More questions, then a list of every other published question that has an answer video opens with a search box and topics (API-AST-02), shows a few at a time, and works for 30 or 400 questions; tapping a question asks it.",
+     "frd": [
+      "FR-054.12"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "{blue}Given the customer types in the text box, when characters match approved questions, then up to three matching questions are offered under the box; after a video answer, up to two related questions on the same topic are offered.",
+     "frd": [
+      "FR-054.13"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the window shows the sound switch, replay, New chat and Close, when the customer turns sound off, then the voice stops and subtitles stay on; when the customer taps replay, then the last answer video plays again.",
+     "frd": [
+      "FR-054.6"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the window holds a conversation, when the customer taps New chat, then any video stops, the transcript is cleared and the avatar, welcome message and suggested questions return to the first view.",
+     "frd": [
+      "FR-054.6",
+      "FR-054.8"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the avatar was swapped, when the window opens, then it works the same way and the content, scores and records are not changed (see also the platform criterion on swapping).",
+     "frd": [
+      "FR-023.3"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the customer taps the microphone, when the browser asks, then the platform asks for the microphone, captures the speech, and shows the spoken text in the transcript as the customer's question before answering it; the state line says 'Listening'.",
+     "frd": [
+      "FR-054.4",
+      "FR-024.1"
+     ],
+     "state": "listening"
+    },
+    {
+     "t": "Given the customer asks by voice or by text, when the language is English, Hindi or Hinglish, then the question is accepted; the chat component returns the answer in the customer's language (Hinglish handling: open point P-3).",
+     "frd": [
+      "FR-024.1"
+     ],
+     "state": "listening"
+    },
+    {
+     "t": "Given the customer has sent a question, when the platform waits for the chat component, then the question stays visible in the transcript, the text box and microphone do not accept a second question, and only one answer video plays at a time.",
+     "frd": [
+      "FR-054.7"
+     ],
+     "state": "thinking-after-about-3-seconds"
+    },
+    {
+     "t": "{blue}Given a question has been waiting about 3 seconds, when no answer has arrived, then the avatar says 'Let me think about that', spoken and written (wording and time are tenant settings).",
+     "frd": [
+      "FR-056.1",
+      "FR-056.2"
+     ],
+     "state": "thinking-after-about-3-seconds"
+    },
+    {
+     "t": "{blue}Given a question has been waiting about 8 seconds, when no answer has arrived, then the avatar says 'Still working on it, thank you for waiting'.",
+     "frd": [
+      "FR-056.1",
+      "FR-056.2"
+     ],
+     "state": "still-working-after-about-8-seconds"
+    },
+    {
+     "t": "{blue}Given the answer video has not loaded after about 15 seconds, when the video is the slow part, then the window offers a button that shows the answer as written text; when the chat component is the slow part, then the avatar says the answer is still being put together.",
+     "frd": [
+      "FR-056.2",
+      "FR-054.8"
+     ],
+     "state": "video-is-slow-after-about-15-seconds"
+    },
+    {
+     "t": "{blue}Given nothing has arrived after about 30 seconds, when the wait ends, then the avatar apologises, the question stays in the transcript and a Try again button sends the same question again.",
+     "frd": [
+      "FR-056.2",
+      "FR-056.7"
+     ],
+     "state": "too-slow-after-about-30-seconds"
+    },
+    {
+     "t": "Given the chat component returns an approved answer with a video id, when the platform gets the signed address (API-AST-05) and the video is fully loaded, then the idle animation fades into the video in the same frame (same size and place) without flicker or blank frame, with pause, replay and sound and subtitles on; the state line says the avatar is answering.",
+     "frd": [
+      "FR-054.1",
+      "FR-054.8",
+      "FR-023.6"
+     ],
+     "state": "answer-video-playing"
+    },
+    {
+     "t": "Given the browser blocks sound, when the answer video plays, then the answer is still shown as text with subtitles and a short note says the browser has blocked sound.",
+     "frd": [
+      "FR-054.6"
+     ],
+     "state": "sound-blocked-by-the-browser"
+    },
+    {
+     "t": "Given an answer video has finished, when it ends, then the video fades back to the idle animation, the transcript shows the question and the answer text, two related questions on the same topic may be offered, and the state line says the answer is finished.",
+     "frd": [
+      "FR-054.5",
+      "FR-054.8",
+      "FR-024.2"
+     ],
+     "state": "answer-finished"
+    },
+    {
+     "t": "Given the transcript holds questions and answers, when the window stays open, then every question and its answer text stay in the transcript in the customer's language; no voice recording is kept.",
+     "frd": [
+      "FR-054.5"
+     ],
+     "state": "answer-finished"
+    },
+    {
+     "t": "Given the chat component returns no approved answer and the tenant fallback is on, its limit is not used up and the question is inside the guardrails, when the answer arrives, then it is shown as text with the tenant label ('Agent response' by default), read aloud with a speaking animation that is not lip-synced, and without a video.",
+     "frd": [
+      "FR-024.2",
+      "FR-056.3",
+      "FR-056.6"
+     ],
+     "state": "language-model-answer-no-video"
+    },
+    {
+     "t": "{blue}Given the chat component builds a language-model answer from the tenant's approved content, when the answer is returned, then the chat component returns it only after checking it against the guardrails; an answer that fails the check is replaced by the polite refusal (only the chat code base can meet this: open point P-11).",
+     "frd": [
+      "FR-056.5"
+     ],
+     "state": "language-model-answer-no-video"
+    },
+    {
+     "t": "{blue}Given the tenant has switched the fallback off or its usage limit is reached, when no approved answer fits, then the avatar says it can answer only from approved answers now and the suggested questions stay available (no separate state is drawn: open point P-6).",
+     "frd": [
+      "FR-056.8",
+      "FR-024.2"
+     ],
+     "state": "language-model-answer-no-video"
+    },
+    {
+     "t": "{blue}Given a question is outside road safety and the vehicle, or asks for medical, legal or competitor advice, or for personal details, when the chat component returns a refusal, then the window shows the tenant's polite refusal in the customer's language, typed or spoken alike; a price, finance or buying question is referred to a salesperson and safety is never tied to a sale.",
+     "frd": [
+      "FR-056.4",
+      "FR-024.4"
+     ],
+     "state": "outside-the-guardrails-typed-or-spoken"
+    },
+    {
+     "t": "Given the question was spoken and is outside the guardrails, when the speech has been turned into text, then the text is shown in the transcript as the customer's question and the same refusal message is shown; the question never reaches the language model.",
+     "frd": [
+      "FR-056.9"
+     ],
+     "state": "spoken-question-outside-the-guardrails"
+    },
+    {
+     "t": "Given the browser or device refuses the microphone, when the customer taps it, then the avatar says how to allow the microphone or invites the customer to type, and the text box stays ready.",
+     "frd": [
+      "FR-056.7"
+     ],
+     "state": "microphone-blocked"
+    },
+    {
+     "t": "Given the device has no microphone, when the window opens, then the microphone button shows as not available (a different message from a blocked microphone) and the text box stays ready.",
+     "frd": [
+      "FR-056.17"
+     ],
+     "state": "no-microphone-on-the-device"
+    },
+    {
+     "t": "Given the speech is empty or unclear, when the speech is turned into text, then the avatar asks the customer to repeat or type and nothing is answered.",
+     "frd": [
+      "FR-056.7"
+     ],
+     "state": "speech-not-clear"
+    },
+    {
+     "t": "Given the microphone hears nothing, or the customer sends an empty text box, when the customer sends, then nothing is sent as a question, the avatar says so and asks again, and the microphone returns to ready.",
+     "frd": [
+      "FR-056.10"
+     ],
+     "state": "nothing-heard-or-empty-text"
+    },
+    {
+     "t": "Given the words are in a language the programme does not offer, or cannot be read as words, when the question is checked, then the avatar says it did not understand and names the languages it understands (English and Hindi).",
+     "frd": [
+      "FR-056.11"
+     ],
+     "state": "another-language-or-unreadable"
+    },
+    {
+     "t": "Given the customer types, when the text reaches the tenant's character limit (300 by default), then the text box stops, shows 'x of 300 characters' near the limit, pasted text is cut at the limit and the avatar asks the customer to keep the question short.",
+     "frd": [
+      "FR-056.12",
+      "FR-054.14"
+     ],
+     "state": "typed-question-too-long"
+    },
+    {
+     "t": "Given the customer speaks, when the speech reaches the tenant's time limit (30 seconds by default), then listening stops, nothing is sent and the avatar asks for a shorter question.",
+     "frd": [
+      "FR-056.13",
+      "FR-054.14"
+     ],
+     "state": "spoken-question-too-long"
+    },
+    {
+     "t": "Given a voice conversation has run about 4 minutes 30 seconds of the tenant's length (5 minutes by default), when about 30 seconds remain, then the avatar says so and a counter shows the time left; at zero the microphone is switched off and typing and New chat still work.",
+     "frd": [
+      "FR-054.10"
+     ],
+     "state": "voice-time-almost-over"
+    },
+    {
+     "t": "Given the question is rude or unsafe wording, typed or spoken, when it is checked, then the avatar gives a calm reply that does not repeat the words; after the tenant's number of such messages in one session (3 by default) the avatar says it is going back to road safety and shows the suggested questions again.",
+     "frd": [
+      "FR-056.14"
+     ],
+     "state": "rude-or-unsafe-wording"
+    },
+    {
+     "t": "Given the customer asks outside questions in a row (2 by default, tenant setting), when the next refusal would come, then the avatar stops repeating the refusal and gives examples of what it can help with, shown as questions the customer can tap.",
+     "frd": [
+      "FR-056.15"
+     ],
+     "state": "outside-questions-again-and-again"
+    },
+    {
+     "t": "{blue}Given a complaint, payment, refund or certificate problem, when the question is checked, then the avatar says a person is needed and shows where to go (the dealer or support contact the tenant has set); the question is not sent to the language model.",
+     "frd": [
+      "FR-056.16"
+     ],
+     "state": "needs-a-person"
+    },
+    {
+     "t": "Given an answer video is missing or cannot be loaded, when the customer asks, then the answer is shown in writing and read aloud with a short note that the video is not available.",
+     "frd": [
+      "FR-056.1",
+      "FR-054.8"
+     ],
+     "state": "video-cannot-be-loaded"
+    },
+    {
+     "t": "Given the connection is lost while a question is open, when the platform cannot reach the server, then the avatar says so, the question stays in the transcript and Try again sends it again.",
+     "frd": [
+      "FR-056.7"
+     ],
+     "state": "no-connection"
+    },
+    {
+     "t": "Given any waiting, refusal or error case above, when the avatar says a message, then it is spoken and shown as text in the customer's language, from the tenant's message set (API-AST-06), never from the chat component's own wording.",
+     "frd": [
+      "FR-056.1",
+      "FR-056.18"
+     ],
+     "state": "main"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a caller without a signed-in customer session, when they call any assistant operation (API-AST-01 to API-AST-06), then the server refuses with the standard error and writes a security-log entry.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01"
+    },
+    {
+     "t": "Given a signed-in customer of one tenant, when they change an id in an assistant request (suggested question, answer id for the video address), then another tenant's question or video address is not returned.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a typed question that is empty, longer than the tenant's limit (300 by default) or has a wrong language value, when it is sent to API-AST-03, then the server refuses it with the standard error naming the field and nothing is answered.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13"
+    },
+    {
+     "t": "Given a typed or spoken question or an answer that contains markup or script, when it is shown in the transcript, then it is shown as text and does not run.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given a speech clip that is of the wrong type (by content), longer than 30 seconds or too large, when it is sent to API-AST-04, then it is refused with the standard error (413 for size) and is not kept.",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-16"
+    },
+    {
+     "t": "Given the same question sent twice (double tap, retry), when the second arrives with the same idempotency key, then it has no second effect and no second answer is logged.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given more questions in a minute than the stated rate for one session, when another is sent, then it is limited with the standard error and the window shows the 'try again' message.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-22"
+    },
+    {
+     "t": "Given the chat component or a check inside it fails or does not answer, when the platform handles the question, then the question is not answered from the model and the tenant's 'try again' message is shown; nothing unchecked is shown.",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-24"
+    },
+    {
+     "t": "Given the chat component is slow or failing, when the platform calls it, then the call times out, no provider or internal detail reaches the customer, and repeated calls back off and stop after a stated number.",
+     "owasp": "A10",
+     "serves": "AC-SEC-PLT-61"
+    },
+    {
+     "t": "Given an answer video address, when it is requested for an answer of the customer's own tenant, then it is signed and time-limited; after it expires, the video is not served.",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given the customer's session ends (sign-out, idle time, administrator action), when the next assistant request arrives, then it is refused and the transcript on the screen is cleared.",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-47"
+    },
+    {
+     "t": "Given a speech clip or typed question that contains personal details, when the platform writes logs and records, then no voice recording, name or mobile number is stored with the unanswered question and the log lines are masked.",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10"
+    },
+    {
+     "t": "Given an answer is given, when it is shown, then an audit entry with the question, the answer version or model, the time and the result is written (FR-026.4).",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    },
+    {
+     "t": "Given any failure of an assistant operation, when the server answers, then the body is the standard failure body without stack, provider name or path.",
+     "owasp": "A05",
+     "serves": "AC-SEC-PLT-30"
+    }
+   ],
+   "sec_none": ""
+  },
+  "47": {
+   "ac": [
+    {
+     "t": "Given the review page opens, when it shows, then it presents one card for each of the 25 states of the avatar window, with what the customer sees and hears, including nine for wrong input: nothing heard, another language, typed question too long, spoken question too long, spoken question outside the guardrails, outside questions again and again, rude wording, needs a person, and no microphone.",
+     "frd": [
+      "FR-054.8",
+      "FR-056.18"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the review page is open, when the reviewer opens 'Try the window' or the back arrow, then the working window (CUS-10) opens, where the same states can be reached; until a tenant supplies its own picture the default character 'Mitra' is shown.",
+     "frd": [
+      "FR-054.2"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the review page lists the states, when the reviewer looks at one card, then each state of CUS-10 appears exactly once as its own card, one card per state.",
+     "frd": [
+      "FR-054.8"
+     ],
+     "state": "one-card-per-state"
+    }
+   ],
+   "sec": [],
+   "sec_none": "none, because the page shows fixed sample text and no customer data and calls no operation of its own (whether it is kept in the production build is open point P-8)."
+  },
+  "49": {
+   "ac": [
+    {
+     "t": "Given the review page opens, when it shows, then it states that nothing on it is a real setting and shows two live previews: the suggested questions of the window and the learning stages.",
+     "frd": [
+      "FR-054.11"
+     ],
+     "state": "main"
+    },
+    {
+     "t": "Given the reviewer chooses 4, 10, 30, 100 or 400 questions and phone or kiosk, when the preview updates, then a few buttons are shown first (4 on a phone, 6 on a kiosk), the rest are under More questions with a search box, topics (a drop-down when there are many) and 'Show 8 more', and there is no sideways scroll.",
+     "frd": [
+      "FR-054.11",
+      "FR-054.12"
+     ],
+     "state": "s-4-10-30-100-and-400-questions"
+    },
+    {
+     "t": "Given the reviewer chooses 4 questions, when the preview updates, then no More questions button is needed.",
+     "frd": [
+      "FR-054.11"
+     ],
+     "state": "s-4-10-30-100-and-400-questions"
+    },
+    {
+     "t": "Given the reviewer chooses 3, 6, 10 or 15 stages, when the preview updates, then the stage list on the home screen is shown as described for the stage feature (FR-022, EPIC-CUS-03): up to four as cards, more than four with the current stage in full, finished stages folded and the next three as short rows. This part belongs to EPIC-CUS-03 and is only previewed here; the window itself needs no sideways scroll either.",
+     "frd": [
+      "FR-054.11"
+     ],
+     "state": "s-3-6-10-and-15-stages"
+    }
+   ],
+   "sec": [],
+   "sec_none": "none, because the page shows fixed sample content and no customer data (see open point P-8 for the production build)."
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given a tenant changes its avatar (look or voice) in the catalogue, when customers use the window, then the content, scores and records are unchanged.",
+   "frd": [
+    "FR-023.3",
+    "FR-023.2"
+   ]
+  },
+  {
+   "t": "Given the platform opens the window or sends a question, when it calls the chat component, then it passes the signed-in session's customer reference, tenant, language, the tenant's limits (character limit, speech time limit, voice conversation length, fallback on or off and usage limit, label) and the approved content to answer from; the chat component does not read the platform database directly.",
+   "frd": [
+    "FR-024.2",
+    "FR-026.7"
+   ]
+  },
+  {
+   "t": "Given the chat component answers, when it returns, then it returns the answer text, the answer video id (or none), whether the answer is a fallback answer, the label, and an unanswered-question record when no approved answer fitted; the platform shows nothing if this is missing. (The format is open point P-2.)",
+   "frd": [
+    "FR-024.2",
+    "FR-024.3"
+   ]
+  },
+  {
+   "t": "Given a question has no approved answer, whether or not the fallback answered it, when the chat component returns, then the platform stores one unanswered-question record with the question text, the dealer and the date, without personal details, and shows it to the content owner (FR-046).",
+   "frd": [
+    "FR-024.3"
+   ]
+  },
+  {
+   "t": "Given the platform shows a waiting, refusal or error message, when the tenant has changed its wording or times, then the new wording applies in each language the tenant offers, an empty message is not allowed, and the message is never sent to the language model.",
+   "frd": [
+    "FR-056.18",
+    "FR-056.2"
+   ]
+  },
+  {
+   "t": "Given the session ends (FR-012), when the next screen shows, then the conversation and the transcript of that session are cleared.",
+   "frd": [
+    "FR-054.5",
+    "FR-024.5"
+   ]
+  },
+  {
+   "t": "Given the customer taps the Ask button on a screen with an unsaved state (a quiz answer, a lesson position), when the window is closed, then the customer returns to that screen with nothing lost.",
+   "frd": [
+    "FR-054.15"
+   ]
+  },
+  {
+   "t": "Given the guardrails are applied, when a question is typed or spoken, then the same rules apply to both; the spoken question is first turned into text, shown as the customer's question and then checked.",
+   "frd": [
+    "FR-056.4",
+    "FR-056.9"
+   ]
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given a new assistant interface, when the design is reviewed, then a short threat note exists for the assistant (abuse cases: prompt injection, flooding, personal data in questions) and the controls that answer them (gap G8).",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-23"
+  },
+  {
+   "t": "Given the platform calls the speech service or the chat component, when it needs a key, then the key is read from the secrets store and no key appears in the repository, logs or responses.",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-09"
+  },
+  {
+   "t": "Given a voice clip is received, when the text has been produced or the call has failed, then the clip is deleted and no voice recording exists in storage, logs or backups (FR-025.3).",
+   "owasp": "A02",
+   "serves": "FR-009.1"
+  }
+ ],
+ "nfrs": [
+  [
+   "Question text length",
+   "300 characters by default, tenant setting",
+   "FR-056.12"
+  ],
+  [
+   "Spoken question length",
+   "30 seconds by default, tenant setting",
+   "FR-056.13"
+  ],
+  [
+   "Voice conversation length",
+   "5 minutes by default, tenant setting; warning at about 30 seconds left",
+   "FR-054.10"
+  ],
+  [
+   "Suggested question buttons",
+   "3 to 8, default 6; phone shows 4",
+   "FR-054.11"
+  ],
+  [
+   "Waiting message times",
+   "{blue}about 3, 8, 15 and 30 seconds, tenant settings",
+   "FR-056.2"
+  ],
+  [
+   "Question list size",
+   "Works for 30 or 400 questions without sideways scroll",
+   "FR-054.12"
+  ],
+  [
+   "Peak load",
+   "{blue}30 assistant questions a minute at peak (basis awaiting Q-025)",
+   "HLD v3 section on load basis"
+  ],
+  [
+   "Languages",
+   "English and Hindi on screen; speech also Hinglish",
+   "FR-025.1"
+  ],
+  [
+   "Subtitles",
+   "Always on",
+   "FR-023.1"
+  ]
+ ],
+ "value": "Customers get answers to their own road-safety questions in their own language, by voice or text, without leaving the programme. The tenant keeps control of the name, face, wording and limits, and the chat can be replaced without changing content, scores or records.",
+ "dependencies": [
+  [
+   "EPIC-PLT-01",
+   "Route guards, tenant filter, validation, rate limit, audit log, masking and the standard error",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-01",
+   "Signed-in customer session and language",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-02",
+   "Session end, idle logout and menu; Ask button placement",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-03",
+   "Stage list previewed on CUS-49 (FR-022)",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CUS-05",
+   "Speech, languages, answer rules, fallback and unanswered questions",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "Chat code base (separate)",
+   "Provides the conversation behind this interface",
+   "INTERNAL-TBD-Future"
+  ]
+ ],
+ "out_of_scope": [
+  "The chat itself: understanding questions, choosing the answer, the language-model call and its checks (separate code base).",
+  "Recording the answer videos and the content screens that manage them (FR-055, FR-046; after 10 January).",
+  "Administrator screens for assistant settings and messages (phase 2).",
+  "Lip-synced speech for language-model answers.",
+  "The welcome screen greeting before sign-in (EPIC-CUS-01)."
+ ],
+ "risks": [
+  [
+   "The chat code base arrives late or differs from the interface described here",
+   "The window cannot show real answers",
+   "Agree the interface (P-2) first; build the window against a stub that returns the same fields."
+  ],
+  [
+   "Answer videos are not ready by 10 January",
+   "Most answers show as text",
+   "The 'video cannot be loaded' state already shows text and sound."
+  ],
+  [
+   "Speech quality in Hindi and Hinglish is poor",
+   "Customers fall back to typing",
+   "Text stays ready in every state; test with real recordings before launch."
+  ],
+  [
+   "The review pages (CUS-47, CUS-49) reach customers",
+   "Confusing screens with sample content",
+   "Keep them out of the production build (P-8)."
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "FR-025.2 says the platform provides speech and the tenant pays with its keys; the HLD puts the speech port in the platform and a separate conversation service beside it. It is not stated whether the chat code base also calls speech.",
+   "Suggest the platform owns speech to text and text to speech (tenant keys), and the chat receives and returns text only."
+  ],
+  [
+   "P-2",
+   "The contract answer (AssistantAnswer, API-AST-03) has kind, text, label, videoAddress and messageKey. It has no answer id for API-AST-05, no fallback flag and no unanswered-question record, and no kind for 'fallback off or limit reached' or 'outside questions in a row'.",
+   "Suggest adding answerId, isFallback, unansweredRecord and the two kinds to the contract before the chat code base is connected."
+  ],
+  [
+   "P-3",
+   "FR-024.1 and FR-025.1 name Hinglish, but the contract language is only en or hi and FR-056.11 says the programme understands English and Hindi.",
+   "Suggest Hinglish is spoken input understood under Hindi or English; the screen language stays en or hi."
+  ],
+  [
+   "P-4",
+   "The HLD says the input check, answer router and guardrails are in the platform's assistant library and the separate conversation service is optional. The instruction for this project is that the chat is a separate code base.",
+   "Suggest the HLD is updated: the platform keeps session, field checks, settings, messages, logs; the chat owns routing and guardrails."
+  ],
+  [
+   "P-5",
+   "CUS-09 shows an assistant card with 'Your questions today' and a Close that returns to the lesson. FR-054.1 opens the window directly from the Ask button, and FR-054.5 clears the transcript at New chat and session end.",
+   "Suggest the card is the compact view and Ask a question opens CUS-10; the list clears at session end."
+  ],
+  [
+   "P-6",
+   "FR-056.8 (fallback off or limit reached) and the 15-second language-model wait (FR-056.2) have no drawn state in CUS-10.",
+   "Suggest adding both as states of CUS-10 and CUS-47."
+  ],
+  [
+   "P-7",
+   "CUS-09 shows read-aloud with a speed of reading as not drawn; no FRD requirement states a speed.",
+   "Suggest leaving speed out of phase 1."
+  ],
+  [
+   "P-8",
+   "CUS-47 and CUS-49 are review pages with sample content; the FRD does not say whether customers see them. CUS-49 also previews the stage list (FR-022), which belongs to EPIC-CUS-03.",
+   "Suggest both pages are review aids kept out of the production build, and the stage names follow EPIC-CUS-03."
+  ],
+  [
+   "P-9",
+   "FR-023.1 says the avatar greets people at the kiosk and CUS-09 and CUS-10 do not show a sign-in prompt or language switch (FR-023 field table).",
+   "Suggest the greeting and language switch belong to the welcome screen of EPIC-CUS-01."
+  ],
+  [
+   "P-10",
+   "Several waiting, guardrail and fallback rules are marked suggested (blue): FR-056.2, FR-056.4, FR-056.5, FR-056.8, FR-056.16, FR-054.9, FR-054.13, FR-023.4.",
+   "Hero to confirm the times, the guardrail list and the layouts."
+  ],
+  [
+   "P-11",
+   "The checks in FR-056.5 (the answer is checked before it is shown) and the rules in FR-056.3, FR-056.4 and FR-056.14 can only be met by the chat code base.",
+   "Suggest the chat code base lists these as its own acceptance criteria, tested by the platform with a stub."
+  ]
+ ]
+}

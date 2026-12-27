@@ -1,0 +1,795 @@
+{
+ "summary": "Staff of the programme sign in to the administration console with a user name and password. The sign-in issues a token that carries the role and the tenant, and every request is checked against it. Tenant administrators invite, re-role and deactivate staff of their own tenant. The Deepmindz platform console has its own sign-in. The back-end calls (phase 1) are built and tested first; the three screens (phase 2) follow.",
+ "business_context": "FR-014 (Staff and Administrator Access and Roles) gives each person a role so that nobody sees more than the job needs. Screen PLT-41 - Sign in (platform administrator) is the console sign-in for Deepmindz staff, with a one-time code as a second step. Screen TEN-25 - Sign in (tenant administrator) is the sign-in of the manufacturer's staff. Screen TEN-39 - Users and roles lists the staff of one tenant and lets a tenant administrator invite, re-role, resend and remove. The FRD release note says the feature is released after 10 January; until then administrators are set up directly in the database by Deepmindz. HLD v3 section 11 gives the role table, the staff lock-out and the password rules.",
+ "actors": [
+  [
+   "Platform Administrator",
+   "Deepmindz staff. Signs in to the platform console with password and one-time code. Works at platform scope."
+  ],
+  [
+   "Tenant Administrator",
+   "Signs in to the tenant console. Invites, re-roles, resends invitations to and removes staff of their own tenant."
+  ],
+  [
+   "Content Owner",
+   "Signs in with the same tenant sign-in. Sees only the screens and calls the role allows. Cannot manage users."
+  ],
+  [
+   "Invited staff member",
+   "Opens the invitation e-mail and sets a password (API-STA-07)."
+  ]
+ ],
+ "flow": "A tenant administrator opens Users and roles (TEN-39) and invites a person with a name, an e-mail and a role (API-ACC-02). The person receives an e-mail with a link, opens it and chooses a password (API-STA-07). From then on the person signs in with user name and password (API-STA-01). For platform administrators, and for tenant administrators if the second step is confirmed, a code from the authenticator app follows (API-STA-02). The sign-in returns a token with role and tenant, which the platform checks on every request. If the person forgets the password, a single-use link resets it (API-STA-05, API-STA-06). A tenant administrator can later change a role, send the invitation again, or deactivate the person; the last tenant administrator cannot be removed.",
+ "prereq": "A tenant exists (EPIC-TNT-01) and its first tenant administrator has been invited. Platform controls of EPIC-PLT-01 are in place: role guards, tenant filter, audit log, session service, password policy, lock-out and rate limits. An e-mail sending service is available. Until the release date the first administrators are created directly in the database by Deepmindz (FR-014 release note).",
+ "trigger": "A staff member opens the sign-in page, or a tenant administrator opens Users and roles.",
+ "features_note": "In scope: the five role names and their permissions (FR-014.1); staff sign-in with token carrying role and tenant, password reset and invitation acceptance (FR-014.2); inviting, resending, re-roling, deactivating and reactivating users within the caller's level (FR-014.3); the second sign-in step for platform and tenant administrators as a suggestion to confirm (FR-014.4). Screens in scope: PLT-41, TEN-25, TEN-39 (phase 2). Dealer Administrator and Dealer Staff exist as roles but their sign-in and management come in a later phase; the first release shows two tenant roles on TEN-39 (Tenant administrator, Content owner).",
+ "edge_cases": [
+  "Wrong password for an unknown user name gives the same answer and the same delay as a wrong password for a known one.",
+  "The fifth failed attempt locks the account; further attempts are refused until the lock ends, even with the right password.",
+  "A role is changed while the person is signed in: the new rights apply at the next request.",
+  "Two tenant administrators remove each other at the same moment: only one succeeds; one tenant administrator always remains.",
+  "An invitation link is opened after it expired: the person sees the invitation-expired message and a tenant administrator can send a new one.",
+  "An invitation is sent to an e-mail that already belongs to a user: refused with the standard error.",
+  "A tenant is suspended: staff of that tenant cannot sign in and see a clear message (FR-002.2, EPIC-TNT-01).",
+  "A tenant administrator tries to invite a Platform Administrator: refused, because users act only within their own level.",
+  "The one-time code is entered after its time window: refused like a wrong code."
+ ],
+ "package": "backend libs/identity (staff sign-in, second step, invitations, password reset); backend libs/security (role and tenant guards); backend libs/audit; backend apps/admin-api (auth and users routes); frontend features/auth-staff; frontend features/users-roles",
+ "classes": [
+  {
+   "name": "StaffAuthService",
+   "where": "backend libs/identity",
+   "purpose": "Checks user name and password, counts failed attempts, applies the lock, starts the second step and issues the token with role and tenant.",
+   "state": "New",
+   "security": "reuses lock-out, password policy and session service of EPIC-PLT-01"
+  },
+  {
+   "name": "SecondStepService",
+   "where": "backend libs/identity",
+   "purpose": "Checks the six-digit code from the authenticator app for roles that need it and refuses a reused code.",
+   "state": "New",
+   "security": "reuses second-proof control of EPIC-PLT-01"
+  },
+  {
+   "name": "InvitationService",
+   "where": "backend libs/identity",
+   "purpose": "Creates, resends and accepts invitations; sends the e-mail with a single-use link.",
+   "state": "New",
+   "security": "reuses secure random values and single-use links of EPIC-PLT-01"
+  },
+  {
+   "name": "PasswordResetService",
+   "where": "backend libs/identity",
+   "purpose": "Sends the reset link, answers the same for known and unknown e-mails, sets a new password that follows the policy.",
+   "state": "New",
+   "security": "reuses password policy and rate limits of EPIC-PLT-01"
+  },
+  {
+   "name": "UserAdminService",
+   "where": "backend libs/identity",
+   "purpose": "Lists users, changes roles, deactivates and reactivates users within the caller's level; protects the last tenant administrator.",
+   "state": "New",
+   "security": "reuses role guard, tenant filter and audit of EPIC-PLT-01"
+  },
+  {
+   "name": "RoleCatalogue",
+   "where": "backend libs/security",
+   "purpose": "Holds the five roles with their plain description and the menu items each may see.",
+   "state": "New",
+   "security": "reuses permission lookup per request of EPIC-PLT-01"
+  },
+  {
+   "name": "StaffSignInPage",
+   "where": "frontend features/auth-staff",
+   "purpose": "The two sign-in pages (platform and tenant) with their messages.",
+   "state": "New",
+   "security": ""
+  },
+  {
+   "name": "UsersRolesPage",
+   "where": "frontend features/users-roles",
+   "purpose": "User table, invite panel, row menu with confirmation.",
+   "state": "New",
+   "security": ""
+  }
+ ],
+ "integrations": [
+  [
+   "E-mail sending service (invitation and reset messages)",
+   "INTERNAL-TBD-Future",
+   "Provider is chosen in the HLD; the message content is owned by this epic."
+  ],
+  [
+   "Authenticator app (time-based one-time code)",
+   "EXTERNAL-CONFIRMED",
+   "Any standard authenticator app; no outside service is called."
+  ],
+  [
+   "Audit log (EPIC-PLT-01)",
+   "INTERNAL-CONFIRMED",
+   "Sign-ins, refusals, invitations and role changes are recorded."
+  ]
+ ],
+ "screens": {
+  "41": {
+   "ac": [
+    {
+     "t": "Given the platform console sign-in page, when it opens, then it shows the title 'Platform administrator', the fields User name (work email), Password and One-time code (with the hint 'From your authenticator app'), the button Sign in and the link Forgot password?.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Platform Administrator with the right password and a valid one-time code, when they call API-STA-01 and then API-STA-02, then the answer carries a token with role Platform Administrator and no tenant, and the person lands on the Tenants list.",
+     "frd": [
+      "FR-014.2",
+      "FR-014.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a Platform Administrator, when API-STA-01 succeeds on the password alone, then no token is issued until API-STA-02 succeeds.",
+     "frd": [
+      "FR-014.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an empty or malformed user name, an empty password or a code that is not six digits, when the person presses Sign in, then the page shows an error under that field and sends nothing.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a user name, password or code that is not accepted, when the person signs in, then the API refuses with one standard error that does not say which of the three was wrong (API-STA-01, API-STA-02).",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "wrong-password-or-code",
+     "part": "API"
+    },
+    {
+     "t": "Given the refusal, when the page shows it, then the person sees one message for a wrong password or code, the fields keep the user name and are cleared of password and code.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "wrong-password-or-code",
+     "part": "Screen"
+    },
+    {
+     "t": "Given {blue}five failed attempts{/blue} on one account, when another attempt is made, then API-STA-01 refuses it with the lock-out error for {blue}15 minutes{/blue} even if the password is right, and the lock ends by itself.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "locked-account",
+     "part": "API"
+    },
+    {
+     "t": "Given a locked account, when the page shows the lock, then it displays 'Sign-in is locked for a time. Too many wrong passwords or codes. Try again later. Nothing else about your account has changed.'",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "locked-account",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Platform Administrator who has lost the password, when they ask for a reset (API-STA-05), then the answer is the same for a known and an unknown e-mail and a single-use link is sent only to a known one.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a valid session, when the person calls API-STA-08 (who am I), then the answer gives the role and only the menu items the Platform Administrator role may see (Tenants, Models and avatar, Limits and usage).",
+     "frd": [
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given many failed attempts on one account or from one address, when the rate limit is passed, then further sign-in, second-step and reset calls are limited, and the answer never says whether the account exists.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-39, AC-SEC-PLT-42"
+    },
+    {
+     "t": "Given a person with the Platform Administrator role, when they sign in, then a second proof is required before any token is issued.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-45; FR-014.4 (to confirm)"
+    },
+    {
+     "t": "Given a staff token, when it is sent to a customer API route, or a customer token to a staff route, then the call is refused.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-01; HLD v3 section 11 rule B10"
+    },
+    {
+     "t": "Given a sign-in, a failure, a lock or a second-step failure, when it happens, then an audit entry with who, what, when and result is written, and the password and code are never written.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55, AC-SEC-PLT-56"
+    },
+    {
+     "t": "Given the sign-in response, when it is returned, then it tells browsers and proxies not to store it, and the session value is not readable by page scripts.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-11, AC-SEC-PLT-43"
+    },
+    {
+     "t": "Given a sign-out or an idle session, when the next request arrives, then it is refused and the session is revoked on the server (API-STA-04).",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-41, AC-SEC-PLT-47"
+    }
+   ]
+  },
+  "25": {
+   "ac": [
+    {
+     "t": "Given the tenant sign-in page, when it opens, then it shows the fields User name and Password, the button Sign in, the link Forgot password? and a note on the sign-in rules.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Tenant Administrator or Content Owner with the right password, when they call API-STA-01, then the answer carries a token with their role and their tenant, and the page opens the dashboard.",
+     "frd": [
+      "FR-014.2",
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a Tenant Administrator, when {blue}the second step is confirmed for this role{/blue}, then API-STA-01 answers that a second step is needed and the token is issued only after API-STA-02 succeeds.",
+     "frd": [
+      "FR-014.4"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given an empty or malformed user name or an empty password, when the person presses Sign in, then the page shows an error under the field and sends nothing.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a wrong password or an unknown user name, when the person signs in, then the API refuses with the same standard error and the page shows 'Wrong password' wording without naming which part was wrong.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "wrong-password",
+     "part": "API"
+    },
+    {
+     "t": "Given a wrong password, when the page shows the message, then the user name stays and the password field is cleared.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "wrong-password",
+     "part": "Screen"
+    },
+    {
+     "t": "Given {blue}five failed attempts{/blue}, when another attempt is made, then the account is locked for {blue}15 minutes{/blue} and the lock-out error is returned even with the right password.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "locked-account",
+     "part": "API"
+    },
+    {
+     "t": "Given a locked account, when the page shows the lock, then it displays the lock message and no password hint.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "locked-account",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a password that is past its allowed age, when the person signs in with it, then API-STA-01 answers with the password-expired error and allows only a password reset.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "password-expired",
+     "part": "API"
+    },
+    {
+     "t": "Given the password-expired answer, when the page shows it, then it explains that a new password is needed and offers the reset link.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "password-expired",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a person who asks for a reset (API-STA-05), when the e-mail is known, then a single-use link valid for {blue}24 hours{/blue} is sent; when it is unknown, the same answer is returned and nothing is sent.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a reset link, when the person sets a password (API-STA-06), then the password must be {blue}12 characters or more{/blue} and not on the common list, and the link works once.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a tenant that is suspended, when its staff sign in, then the API refuses and the page shows a clear message that the programme is paused; nothing is deleted.",
+     "frd": [
+      "FR-014.2"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a signed-in Content Owner, when they call API-STA-08, then the answer lists only the menu items of that role (lessons, quiz questions, approved answers, assistant answers to review).",
+     "frd": [
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given repeated sign-in or reset requests, when the limit is passed, then they are limited and the answer does not say whether the account exists.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-39, AC-SEC-PLT-42"
+    },
+    {
+     "t": "Given a new password that breaks the policy or is on the list of common passwords, when it is set, then it is refused with the standard error and the rule is stated.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-40, AC-SEC-PLT-44"
+    },
+    {
+     "t": "Given a token from tenant A, when it is used on a record of tenant B, then the record is not returned or changed.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given the stored passwords, when the database is read, then only salted hashes are found, and no password appears in a response or log.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-08, AC-SEC-PLT-10"
+    },
+    {
+     "t": "Given a reset link, when it is used twice or after 24 hours, then the second use is refused.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-40"
+    },
+    {
+     "t": "Given text with markup in the user name field, when it is shown back, then it is shown as text and does not run.",
+     "part": "Screen",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given each sign-in outcome, when it happens, then an audit entry is written with who, when and result, without the password.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    }
+   ]
+  },
+  "39": {
+   "ac": [
+    {
+     "t": "Given a Tenant Administrator, when they open Users and roles, then API-ACC-01 returns only the staff of their own tenant and the table shows Name, Email, Role and Status (Active or Invited), with the count in the heading.",
+     "frd": [
+      "FR-014.3",
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the page, when it opens, then the signed-in person is marked '(you)' and a box 'What each role can do' lists Tenant administrator and Content owner with a plain description from API-ACC-07.",
+     "frd": [
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a Content Owner, when they call any users route, then the API refuses with the permission error and the menu item Users and roles is not shown.",
+     "frd": [
+      "FR-014.1",
+      "FR-014.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given the Invite user panel, when it opens, then it asks for Name, Email and Role, with Role offering Tenant administrator and Content owner.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "invite-user",
+     "part": "Screen"
+    },
+    {
+     "t": "Given a valid name, a valid e-mail not yet used by any user and a role at the caller's level or below, when API-ACC-02 is called, then the user is created with status Invited, an e-mail with a link to set a password is sent, and the user appears in the list.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "invite-user",
+     "part": "API"
+    },
+    {
+     "t": "Given an e-mail that is invalid or already used, when API-ACC-02 is called, then it is refused with the standard error naming the field and nothing is saved.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "invite-user",
+     "part": "API"
+    },
+    {
+     "t": "Given a Tenant Administrator, when they invite a Platform Administrator or a role of another level, then API-ACC-02 refuses it.",
+     "frd": [
+      "FR-014.1",
+      "FR-014.3"
+     ],
+     "state": "invite-user",
+     "part": "API"
+    },
+    {
+     "t": "Given an invitation link past its validity, when the person opens it, then API-STA-07 returns the invitation-expired error and the page shows that the invitation has expired and that a new one can be requested from a tenant administrator.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "invitation-expired",
+     "part": "API"
+    },
+    {
+     "t": "Given a user with status Invited, when a Tenant Administrator chooses Resend invitation (API-ACC-03), then a fresh link is sent, the old link stops working and the row stays Invited.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "invitation-expired",
+     "part": "API"
+    },
+    {
+     "t": "Given a user, when a Tenant Administrator changes the role (API-ACC-04), then the new role applies at that user's next request and the change is audited with who, what and when.",
+     "frd": [
+      "FR-014.3",
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a Tenant Administrator, when they remove (deactivate) a user (API-ACC-05) after the confirmation, then the user's sessions end at once, the status is Deactivated and the user cannot sign in.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a deactivated user, when a Tenant Administrator reactivates them (API-ACC-06), then the user can sign in again with the same role.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given a Tenant Administrator, when they try to remove themselves, then the API refuses it.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "main",
+     "part": "API"
+    },
+    {
+     "t": "Given only one active Tenant Administrator in the tenant, when anyone tries to deactivate that person or change that person's role, then the API refuses it with the standard error.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "only-one-administrator-left",
+     "part": "API"
+    },
+    {
+     "t": "Given only one Tenant Administrator left, when the page opens, then it shows the notice 'Only one tenant administrator left', names the person, and switches off Remove and Change role for that row until a second administrator is added.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "only-one-administrator-left",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the Remove action, when the person chooses it, then the page asks for a confirmation that names the user before the call is sent.",
+     "frd": [
+      "FR-014.3"
+     ],
+     "state": "main",
+     "part": "Screen"
+    },
+    {
+     "t": "Given the roles of the platform, when API-ACC-07 is called, then it returns the roles Platform Administrator, Tenant Administrator, Content Owner, Dealer Administrator and Dealer Staff with their permissions as in the role table of HLD v3, limited to the roles the caller may assign.",
+     "frd": [
+      "FR-014.1"
+     ],
+     "state": "main",
+     "part": "API"
+    }
+   ],
+   "sec": [
+    {
+     "t": "Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-03"
+    },
+    {
+     "t": "Given a user id that belongs to another tenant, when a Tenant Administrator calls resend, role change or deactivate with it, then nothing is returned or changed and the answer is the standard not-found error.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-02"
+    },
+    {
+     "t": "Given a role change, when the person makes the next request, then the new rights apply, and the audit entry shows who changed what and when.",
+     "part": "API",
+     "owasp": "A01",
+     "serves": "AC-SEC-PLT-05"
+    },
+    {
+     "t": "Given a name or e-mail with hostile strings or markup, when it is sent or shown in the table, then it is treated as plain text and nothing runs.",
+     "part": "API",
+     "owasp": "A03",
+     "serves": "AC-SEC-PLT-13, AC-SEC-PLT-14, AC-SEC-PLT-15"
+    },
+    {
+     "t": "Given an invitation sent twice by a double click, when the second request arrives, then no second invitation is created.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-21"
+    },
+    {
+     "t": "Given two administrators who deactivate each other at the same moment, when both calls arrive, then at least one tenant administrator remains and the other call is refused.",
+     "part": "API",
+     "owasp": "A04",
+     "serves": "AC-SEC-PLT-25"
+    },
+    {
+     "t": "Given an invitation link, when it is created, then it is unguessable, works once and ends at its validity time.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-12, AC-SEC-PLT-40"
+    },
+    {
+     "t": "Given a deactivation or role removal, when it happens, then the person's sessions are revoked and removed from the active list.",
+     "part": "API",
+     "owasp": "A07",
+     "serves": "AC-SEC-PLT-47"
+    },
+    {
+     "t": "Given the user list, when names and e-mails are returned, then they go only to the tenant's own administrators and are masked in logs.",
+     "part": "API",
+     "owasp": "A02",
+     "serves": "AC-SEC-PLT-10, AC-SEC-PLT-56"
+    },
+    {
+     "t": "Given an invitation, a resend, a role change, a deactivation or a reactivation, when it happens, then an audit entry with who, what, when and result is written.",
+     "part": "API",
+     "owasp": "A09",
+     "serves": "AC-SEC-PLT-55"
+    }
+   ]
+  }
+ },
+ "ac_other": [
+  {
+   "t": "Given an access token, when any request arrives, then the platform checks role and tenant from the token, never from a value in the request.",
+   "frd": [
+    "FR-014.2"
+   ],
+   "part": "API"
+  },
+  {
+   "t": "Given the five roles, when the permission table is read, then Platform Administrator acts at platform scope, Tenant Administrator and Content Owner in their own tenant, Dealer Administrator and Dealer Staff in their own dealer, as in the HLD v3 role table.",
+   "frd": [
+    "FR-014.1"
+   ],
+   "part": "API"
+  },
+  {
+   "t": "Given a user at one level, when they invite, deactivate or re-role, then the target must be at their own level or below within their own scope.",
+   "frd": [
+    "FR-014.3"
+   ],
+   "part": "API"
+  },
+  {
+   "t": "Given a refresh value used twice, when the second use arrives, then it is refused and the whole session family ends (API-STA-03).",
+   "frd": [
+    "FR-014.2"
+   ],
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given a route that is not on the written public list, when it is called without a valid token, then it is refused and a security-log entry is written.",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-01",
+   "part": "API"
+  },
+  {
+   "t": "Given an error inside the permission or token check, when the request is handled, then it is refused, never allowed.",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-24",
+   "part": "API"
+  }
+ ],
+ "nfrs": [
+  [
+   "Failed sign-ins before lock",
+   "{blue}5 attempts{/blue}",
+   "HLD v3 section 11; API-STA-01"
+  ],
+  [
+   "Length of lock",
+   "{blue}15 minutes{/blue}",
+   "HLD v3 section 11; API-STA-01"
+  ],
+  [
+   "Staff password length",
+   "{blue}12 characters or more, not on the common list{/blue}",
+   "HLD v3 section 11; API-STA-06"
+  ],
+  [
+   "Reset link validity",
+   "{blue}24 hours, single use{/blue}",
+   "HLD v3 section 11; API-STA-05"
+  ],
+  [
+   "Access token life",
+   "15 minutes",
+   "HLD v3 section 11"
+  ],
+  [
+   "Second step for administrators",
+   "{blue}Authenticator-app code for Platform and Tenant Administrators{/blue}",
+   "FR-014.4; HLD v3 D-12"
+  ],
+  [
+   "Invitation link validity",
+   "Requires Customer Input",
+   "Not stated in FRD or HLD"
+  ]
+ ],
+ "value": "Each person sees and does only what the job needs, and a manufacturer can manage its own staff without asking Deepmindz. Sign-in is protected by a lock, a password policy and, for the most powerful roles, a second step.",
+ "dependencies": [
+  [
+   "EPIC-PLT-01",
+   "Role guards, tenant filter, audit log, session service, password policy and rate limits",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TNT-01",
+   "A tenant and its first tenant administrator invitation; suspended tenants refuse sign-in",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-01",
+   "Dashboard and menu that the tenant sign-in opens",
+   "INTERNAL-CONFIRMED"
+  ]
+ ],
+ "out_of_scope": [
+  "Sign-in and management of Dealer Administrator and Dealer Staff (later phase).",
+  "Customer sign-in with mobile number and code (customer epics).",
+  "Single sign-on (not in the design).",
+  "Sign-in history view and impersonation of a tenant administrator (not drawn, not in the contract).",
+  "Roles beyond Tenant administrator and Content owner on TEN-39 in the first release."
+ ],
+ "risks": [
+  [
+   "Second step is not confirmed by the customer",
+   "Tenant administrators sign in with a password only",
+   "Keep the step switchable per role; confirm D-12 before the console is built"
+  ],
+  [
+   "Lock-out used to block a real administrator",
+   "An attacker can lock a known account",
+   "Rate limit by address as well as by account; alert on repeated locks; give a way to unlock"
+  ],
+  [
+   "The last tenant administrator is lost",
+   "Nobody can manage staff",
+   "Refuse removal of the last administrator; Deepmindz can add one through the platform console"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "Password length: the sign-in pages say 'at least 8 characters in this mock-up'; HLD v3 section 11 and API-STA-06 say 12 characters or more and not on the common list.",
+   "Use 12 or more for every staff password and change the page text."
+  ],
+  [
+   "P-2",
+   "Second step: PLT-41 shows a one-time code field on the same page as the password; the contract has two calls (API-STA-01 then API-STA-02). TEN-25 has no code field, while FR-014.4 and HLD D-12 suggest it for tenant administrators too, and the page note says the second step is not decided.",
+   "Confirm D-12. If yes, show the code field after the password step on both pages; PLT-41 may keep one page that calls both APIs."
+  ],
+  [
+   "P-3",
+   "Lock-out: HLD v3 says 5 failed attempts lock for 15 minutes, but the TEN-25 note says lock-out is not decided, and the lock message says only 'try again later' with no time and no way to unlock (baseline control SC-A07-01 asks for a way to unlock).",
+   "Adopt 5 attempts and 15 minutes; show the time in the message; unlock by waiting or by a Platform Administrator."
+  ],
+  [
+   "P-4",
+   "The lock message tells the person that the account is locked, which shows the account exists; baseline control SC-A07-04 says answers must not reveal whether an account exists.",
+   "Show the lock message only after the password and code step has been accepted as a known account, or give a neutral message for unknown names; owner to decide."
+  ],
+  [
+   "P-5",
+   "Password expired: TEN-25 draws the state, but no rule for password age exists in the FRD, HLD or contract (API-STA-01 has no expiry error).",
+   "Either drop the state or add an age rule (for example 90 days) as a tenant or platform setting and an error code to the contract."
+  ],
+  [
+   "P-6",
+   "Forgot password: the link exists on both pages and the contract has API-STA-05 and API-STA-06, but no reset page or message is drawn.",
+   "Add a reset-request page and a new-password page to the phase 2 screen list."
+  ],
+  [
+   "P-7",
+   "Remove: TEN-39 says Remove and the FRD says deactivate; the contract has only deactivate and reactivate. The state list in the FRD is Invited, Active, Deactivated; the screen shows only Active and Invited and has no view or action for a deactivated user.",
+   "Treat Remove as Deactivate; add a Deactivated badge and a Reactivate action."
+  ],
+  [
+   "P-8",
+   "Change role: the pack says Change role is shown as a message only, but the high-fidelity page shows a Change role link and the contract has API-ACC-04.",
+   "Build Change role as drawn on the high-fidelity page, with the same last-administrator rule."
+  ],
+  [
+   "P-9",
+   "Last-administrator rule: the contract states it for deactivate only; the page also blocks Change role and the pack says you cannot remove yourself. The contract does not say that self-removal is refused.",
+   "Apply both rules to deactivate and to change role on the API, and add them to the contract."
+  ],
+  [
+   "P-10",
+   "Who creates Platform Administrators and their sign-in users: API-ACC operations list the staff of the tenant; there is no operation to invite a Platform Administrator, and FR-014.3 does not say who does it.",
+   "Platform Administrators are created by Deepmindz through a controlled platform command; add an operation later if the owner wants it on the console."
+  ],
+  [
+   "P-11",
+   "Invitation link validity is not stated anywhere (the reset link is 24 hours). The invitation-expired state needs a value.",
+   "{blue}Use 7 days{/blue} for invitations; the owner to confirm."
+  ],
+  [
+   "P-12",
+   "FR-014.1 lists five roles and the Users field table has a Dealer dropdown, but TEN-39 offers two roles and no dealer field; the pack says more roles may be needed.",
+   "Keep two roles in the first release; add the dealer roles and the Dealer dropdown when dealer staff sign-in is built."
+  ],
+  [
+   "P-13",
+   "Release timing: the FRD says this feature is released after 10 January and administrators are set up in the database until then, while the contract and the pages assume it exists.",
+   "Build the APIs first as planned; Deepmindz keeps the database route for the first tenant."
+  ]
+ ]
+}

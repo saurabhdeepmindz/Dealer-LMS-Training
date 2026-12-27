@@ -1,0 +1,1931 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-TEN-02-dealers-qr-channels-v0.1",
+  "title": "User Stories · EPIC-TEN-02 Dealers, QR codes and access channels",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Tenant administration · Administration · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-TEN-02",
+  "module": "TEN Tenant administration",
+  "revision": "v0.1 - 28 Dec 2026 - first draft",
+  "phase_note": "Build order: the administration APIs are phase 1 (built and tested first); the administration screens are phase 2. Backend and Integration stories carry 'phase 1', Frontend stories carry 'phase 2'."
+ },
+ "sizing": {
+  "mode": "no-estimate",
+  "baseline": "placeholder rate: no estimation workbook exists yet (S07 deferred); replace when it does",
+  "screens": 1,
+  "fe_hours_per_screen": 12,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no workbook yet)",
+    "12",
+    "14",
+    "26 h"
+   ]
+  ],
+  "observation": "{blue}The hours are a placeholder, not an estimate: no estimation workbook exists yet. Only the story points are meaningful now; when the estimate arrives, change the mode to workbook and re-render. One screen with five states; the API side is seven contracts and eight stories, so the allowance will need to be raised once the workbook exists."
+ },
+ "contract_note": "Paths follow docs/openapi/admin.v1.json (base path /api/admin/v1). Every POST, PUT and PATCH carries an Idempotency-Key header. The tenant and the role always come from the signed staff token, never from a field the administrator types; a tenant id sent in a body or address is ignored. The contract file is mostly draft: bodies are not detailed there, so request and response rows below are suggested shapes and error codes other than VALIDATION_FAILED are suggested names, fixed with the contract. API-NET-06 makes the signed dealer token that API-AUTH-09 (EPIC-CUS-01, US-CUS01-001) checks; API-AUTH-09 is used there and not listed as a contract of this set. No operation exists yet for kiosk registration or the dealer CSV template (TBD-Future).",
+ "screens": {
+  "TEN-35": {
+   "name": "Dealers and QR codes",
+   "image": "images/ten-35-main.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-35-dealers-and-qr-codes.html#main"
+  },
+  "TEN-35-add": {
+   "name": "Dealers and QR codes, add dealer",
+   "image": "images/ten-35-add-dealer.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-35-dealers-and-qr-codes.html#add-dealer"
+  },
+  "TEN-35-qr": {
+   "name": "Dealers and QR codes, QR code of a dealer",
+   "image": "images/ten-35-qr-code.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-35-dealers-and-qr-codes.html#qr-code"
+  },
+  "TEN-35-none": {
+   "name": "Dealers and QR codes, no dealer found",
+   "image": "images/ten-35-no-dealer-found.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-35-dealers-and-qr-codes.html#no-dealer-found"
+  },
+  "TEN-35-inactive": {
+   "name": "Dealers and QR codes, inactive dealer scanned by a customer",
+   "image": "images/ten-35-inactive-dealer-scanned-by-a-customer.png",
+   "link": "https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-35-dealers-and-qr-codes.html#inactive-dealer-scanned-by-a-customer"
+  }
+ },
+ "contracts": [
+  {
+   "id": "API-NET-01",
+   "method": "GET",
+   "path": "/api/admin/v1/dealers",
+   "purpose": "List the dealers of the tenant with search and filters",
+   "owner": "US-TEN02-001",
+   "request": [
+    [
+     "limit (query)",
+     "integer 1 to 100",
+     "no",
+     "{blue}Default 20, maximum 100 (register fact 1)"
+    ],
+    [
+     "cursor (query)",
+     "string",
+     "no",
+     "From the last answer (`meta.nextCursor`)"
+    ],
+    [
+     "search (query)",
+     "string, up to 80",
+     "no",
+     "Matches name, city or dealer code; plain text"
+    ],
+    [
+     "city (query)",
+     "string",
+     "no",
+     "A city that exists in the tenant's list"
+    ],
+    [
+     "group (query)",
+     "string",
+     "no",
+     "{blue}A group from the tenant's list (pilot, control, region; large or small until P-2 is decided)"
+    ],
+    [
+     "status (query)",
+     "active | inactive",
+     "no",
+     "Dealer status"
+    ]
+   ],
+   "response": "200 `{data:[{dealerId, name, city, code, group, customers, status}], meta:{total, nextCursor}}`; {blue}`customers` is a count only (open point P-9); total and the Active and Inactive counts feed the page footer",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "Not used for an empty result: no match answers 200 with an empty list and total 0"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The HF page shows 'Page 1 of 4'; the contract pages by cursor. The total comes back in `meta.total`; the page number is a screen matter (see the gap list)."
+  },
+  {
+   "id": "API-NET-02",
+   "method": "POST",
+   "path": "/api/admin/v1/dealers",
+   "purpose": "Add a dealer to the tenant",
+   "owner": "US-TEN02-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "name",
+     "string 2 to 80",
+     "yes",
+     "Plain text"
+    ],
+    [
+     "city",
+     "string 2 to 60",
+     "yes",
+     "Plain text"
+    ],
+    [
+     "code",
+     "string, tenant's code format (sample HM-RJ-0142)",
+     "yes",
+     "Unique within the tenant; the same code may exist in another tenant"
+    ],
+    [
+     "group",
+     "string",
+     "no",
+     "{blue}Pilot, control or region (open point P-2)"
+    ],
+    [
+     "type",
+     "drive-safe-room | qr-poster | comparison-only",
+     "no",
+     "{blue}Named in FR-003.1; not on the HF add panel (open point P-1)"
+    ],
+    [
+     "manager",
+     "{name, email}",
+     "no",
+     "{blue}Stored only in phase 1 (open point P-8)"
+    ]
+   ],
+   "response": "201 {data:{dealerId, name, city, code, group, type, customers, status}} (suggested shape); the dealer is Active and the QR code can be asked for at once (API-NET-06)",
+   "errors": [
+    [
+     "409 CONFLICT",
+     "{blue}The dealer code exists in this tenant; `error.fields` names the code field"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-NET-03",
+   "method": "PATCH",
+   "path": "/api/admin/v1/dealers/{dealerId}",
+   "purpose": "Change name, city or group of a dealer",
+   "owner": "US-TEN02-002",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "dealerId (path)",
+     "string",
+     "yes",
+     "A dealer of the signed-in tenant; any other id answers as not found"
+    ],
+    [
+     "name",
+     "string 2 to 80",
+     "no",
+     "Plain text"
+    ],
+    [
+     "city",
+     "string 2 to 60",
+     "no",
+     "Plain text"
+    ],
+    [
+     "group",
+     "string",
+     "no",
+     "{blue}As API-NET-02"
+    ]
+   ],
+   "response": "200 {data:{dealerId, name, city, code, group, type, customers, status}} (suggested shape); the dealer code and the customers are unchanged",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such dealer in this tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The change cannot be applied (for example a newer change was saved first)"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "No HF panel draws this edit (open point P-7); the operation is built in phase 1 for the data team and is marked internal.",
+   "internal": true
+  },
+  {
+   "id": "API-NET-04",
+   "method": "POST",
+   "path": "/api/admin/v1/dealers/{dealerId}/deactivate",
+   "purpose": "Switch a dealer off",
+   "owner": "US-TEN02-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "dealerId (path)",
+     "string",
+     "yes",
+     "A dealer of the signed-in tenant"
+    ]
+   ],
+   "response": "200 {data:{dealerId, name, city, code, group, type, customers, status}} (suggested shape) with status Inactive",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such dealer in this tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The dealer is already Inactive; the state is unchanged"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-NET-05",
+   "method": "POST",
+   "path": "/api/admin/v1/dealers/{dealerId}/activate",
+   "purpose": "Switch a dealer on",
+   "owner": "US-TEN02-003",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "dealerId (path)",
+     "string",
+     "yes",
+     "A dealer of the signed-in tenant"
+    ]
+   ],
+   "response": "200 {data:{dealerId, name, city, code, group, type, customers, status}} (suggested shape) with status Active",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such dealer in this tenant"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}The dealer is already Active; the state is unchanged"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ]
+  },
+  {
+   "id": "API-NET-06",
+   "method": "GET",
+   "path": "/api/admin/v1/dealers/{dealerId}/qr-code",
+   "purpose": "Read the QR code and web address of a dealer",
+   "owner": "US-TEN02-004",
+   "request": [
+    [
+     "dealerId (path)",
+     "string",
+     "yes",
+     "A dealer of the signed-in tenant"
+    ]
+   ],
+   "response": "{blue}200 `{data:{dealerId, name, city, code, webAddress, qrImage}}` (suggested shape); the web address carries the signed dealer token; the image is a PNG picture, with a print sheet made from it on the screen",
+   "errors": [
+    [
+     "404 NOT_FOUND",
+     "No such dealer in this tenant"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}Picture type and size are not stated (open point P-7). The HF page shows a plain code in the address (start?dealer=HM-RJ-0142); the epic and the HLD say a signed token (open point P-5): the token wins."
+  },
+  {
+   "id": "API-NET-07",
+   "method": "POST",
+   "path": "/api/admin/v1/dealers/imports",
+   "purpose": "Load many dealers from one file in the background",
+   "owner": "US-TEN02-005",
+   "request": [
+    [
+     "Idempotency-Key (header)",
+     "string 16 to 64",
+     "yes",
+     "A new random value for each action; a repeat returns the first result with no second effect"
+    ],
+    [
+     "file",
+     "multipart, one file",
+     "yes",
+     "{blue}CSV with name, city, dealer code (the HF page names a CSV template); size limit to be set"
+    ]
+   ],
+   "response": "202 `{data:{jobId, statusPath}}`; the report of accepted and refused rows follows from the status path",
+   "errors": [
+    [
+     "413 PAYLOAD_TOO_LARGE",
+     "The file is larger than the limit"
+    ],
+    [
+     "409 CONFLICT",
+     "{blue}Another dealer load of this tenant is still running"
+    ],
+    [
+     "400 BAD_REQUEST",
+     "The request cannot be read"
+    ],
+    [
+     "401 UNAUTHORIZED",
+     "No valid staff session"
+    ],
+    [
+     "403 FORBIDDEN",
+     "{blue}The role may not do this, or the record is not of the signed-in tenant (written to the security log)"
+    ],
+    [
+     "422 VALIDATION_FAILED",
+     "A field is wrong; `error.fields` names each one and nothing is saved"
+    ],
+    [
+     "429 RATE_LIMITED",
+     "A limit was passed"
+    ]
+   ],
+   "notes": "{blue}The HF page draws Bulk upload as a placeholder not in the first release; the screen does not call it yet, so it is marked internal.",
+   "internal": true
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-TEN02-001",
+   "name": "Platform lists and filters the dealers of one tenant (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-003.1",
+    "FR-003.2",
+    "FR-003.4"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s2",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the list of my dealers with search and filters, so that I can find a dealer, see its customers and compare groups.",
+   "actor": "Tenant Administrator",
+   "trigger": "The dealers page asks for the list (and again when the search or a filter changes).",
+   "flow": [
+    "The API checks the role and takes the tenant from the signed token.",
+    "It validates the search text, the city, the group, the status and the page size against the lists allowed.",
+    "It returns only dealers of this tenant with name, city, dealer code, group, customer count and status, with the total and the next cursor.",
+    "A search or filter with no match returns an empty list and total 0, not an error.",
+    "A dealer id of another tenant is never returned and answers as not found."
+   ],
+   "alt": [
+    "A sort or filter name that is not on the list is refused.",
+    "A page size above the maximum, or too many calls in a short time, is refused or limited with the standard error.",
+    "{blue}The customer count is a number only; the list never carries a customer name or mobile number (open point P-9)."
+   ],
+   "states": "List: requested → answered (rows) | answered (empty) | refused.",
+   "entities": [
+    "dealer — read — name, city, code, group, status, tenant",
+    "customer — read (count per dealer only)"
+   ],
+   "rules": [
+    "A dealer is shown to its own tenant only; the same dealer code may exist in another tenant.",
+    "A deactivated dealer stays in the list with status Inactive; its customers and past results stay in every figure.",
+    "The pilot has 25 dealers in groups; the filter by group returns each group so that reports can compare pilot and control dealers (FR-003.2).",
+    "{blue}Group holds pilot or control (or region); size (large or small) comes from the dealer type: two separate fields (open point P-2)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Rate limiter and WAF rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the shared limiter with the page size and limits of this story",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — not written for a list read; refusals go to the security log",
+    "Customer and dealer-scoped views for the Dealer Administrator [INTERNAL-TBD-Future TBD-TEN02-01] — see US-TEN02-006"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-001-01",
+     "AC-TEN02-35-01",
+     "Given a signed-in Tenant Administrator, when the dealer list is requested (API-NET-01), then the answer lists only dealers of the own tenant, each with name, city, dealer code, group, number of customers registered and status Active or Inactive."
+    ],
+    [
+     "AC-US-TEN02-001-02",
+     "AC-TEN02-35-02",
+     "Given dealers of two tenants, when a Tenant Administrator of one tenant asks for the list or for any one dealer by id (API-NET-01, API-NET-03, API-NET-06), then no dealer of the other tenant is returned and an id of the other tenant answers as not found."
+    ],
+    [
+     "AC-US-TEN02-001-03",
+     "AC-TEN02-35-03",
+     "Given a request with search text, city, group or status (API-NET-01), when it is sent, then only dealers whose name, city or code match the text and that fit the chosen city, group and statusare returned."
+    ],
+    [
+     "AC-US-TEN02-001-04",
+     "AC-TEN02-35-04",
+     "Given the pilot has 25 dealers in groups large, small and control, when the list is filtered by group (API-NET-01), then each group returns its own dealers so that reports can compare pilot and control groups."
+    ],
+    [
+     "AC-US-TEN02-001-05",
+     "AC-TEN02-35-05",
+     "Given a search that matches no dealer, when the list is requested, then the answer is an empty list with a total of zero and no error."
+    ],
+    [
+     "AC-US-TEN02-001-06",
+     "AC-SEC-TEN02-35-01",
+     "Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN02-001-07",
+     "AC-SEC-TEN02-35-02",
+     "Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed."
+    ],
+    [
+     "AC-US-TEN02-001-08",
+     "AC-SEC-TEN02-35-03",
+     "Given the tenant comes from the signed token, when a request body or address carries a different tenant id, then it is ignored."
+    ],
+    [
+     "AC-US-TEN02-001-09",
+     "AC-SEC-TEN02-35-04",
+     "Given a dealer name, city, code, search text or group with quote, comment or markup characters, when it is saved or searched, then it is treated as plain text, no query changes, and the page shows it as text."
+    ],
+    [
+     "AC-US-TEN02-001-10",
+     "AC-SEC-TEN02-35-05",
+     "Given a sort or filter name that is not on the list (city, group, status), when the list is requested, then it is refused."
+    ],
+    [
+     "AC-US-TEN02-001-11",
+     "AC-SEC-TEN02-35-06",
+     "Given a request above the page size or the rate limit, when the list is asked for, then it is refused or limited with the standard error."
+    ],
+    [
+     "AC-US-TEN02-001-12",
+     "AC-SEC-TEN02-35-12",
+     "Given the customer count and city shown in the list, when the response is read, then it holds no customer name or mobile number."
+    ]
+   ],
+   "cls": "DealerService, DealerGroupRule (backend libs/network)",
+   "owasp": {
+    "AC-SEC-TEN02-35-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-03": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-04": [
+     "A03"
+    ],
+    "AC-SEC-TEN02-35-05": [
+     "A03"
+    ],
+    "AC-SEC-TEN02-35-06": [
+     "A04"
+    ],
+    "AC-SEC-TEN02-35-12": [
+     "A02"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN02-01"
+   ],
+   "owns": [
+    "API-NET-01"
+   ],
+   "vals": [
+    [
+     "search",
+     "up to 80 characters, plain text",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "city, group, status",
+     "from the allowed lists",
+     "422 VALIDATION_FAILED with the field"
+    ],
+    [
+     "limit",
+     "1 to the maximum",
+     "422 or the limit applied, standard error"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Role other than Tenant Administrator of the tenant",
+     "403, nothing returned, security log"
+    ],
+    [
+     "NotFoundException",
+     "Dealer id of another tenant",
+     "404 as if it did not exist"
+    ],
+    [
+     "RateLimitedException",
+     "Limit passed",
+     "429 standard error"
+    ]
+   ],
+   "algo": [
+    "Check the role guard and read the tenant from the token (a tenant id in the request is ignored).",
+    "Validate search, filters and page size; refuse a name that is not on the list.",
+    "Read the dealers of the tenant with the filters; count customers per dealer by one grouped count.",
+    "Return rows, the total and the next cursor; an empty result is a normal answer.",
+    "Do not write customer names or mobile numbers into the answer or the log."
+   ]
+  },
+  {
+   "id": "US-TEN02-002",
+   "name": "Platform adds and edits a dealer (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-003.1",
+    "FR-003.2",
+    "FR-003.3"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 steps s2, s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to add a dealer with a new code and change its name, city or group, so that the dealer list is right and every dealer can get its QR code.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator saves the add panel, or changes a dealer.",
+   "flow": [
+    "The API checks the role, the Idempotency-Key and the tenant from the token.",
+    "It validates name, city, dealer code and group, and checks that the dealer code is new in this tenant.",
+    "It saves the dealer as Active under the own tenant and writes an audit entry; the answer returns the dealer so the QR code can be shown at once (API-NET-06).",
+    "For a change (API-NET-03) it saves only name, city and group; the dealer code and the dealer's customers are never changed.",
+    "Both writes are audited with who changed what."
+   ],
+   "alt": [
+    "The dealer code exists in the same tenant: refused as a conflict naming the code field, nothing saved. The same code in another tenant is allowed.",
+    "A missing name, city or code, or a code that does not follow the format: refused with each wrong field named.",
+    "The same add is sent twice (double click, retry): one dealer only.",
+    "A dealer id of another tenant in the change: answered as not found and nothing changed.",
+    "{blue}Type and dealer manager (FR-003.1 and the HF-less field reference) are not on the HF add panel; stored when sent, screen later (open points P-1, P-8)."
+   ],
+   "states": "Dealer: (none) → Active; edit keeps the state.",
+   "entities": [
+    "dealer — write — name, city, code (unique per tenant), group, type, manager, status, tenant",
+    "audit_log — write — one entry per create or change"
+   ],
+   "rules": [
+    "Dealer code is unique within a tenant only; the format is the tenant's (sample HM-RJ-0142) and is kept in tenant settings (open: confirm the format, CQ-53).",
+    "The tenant always comes from the token; a tenant id in the body or the address is ignored.",
+    "Name, city and code are saved as plain text; script or quote characters never change a query.",
+    "Add and change are one transaction with the audit entry."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Validation pipes and whitelists (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them and the standard error body; this story tests only its own fields",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the replay answer for a repeated key (AC-SEC-PLT-21) and the all-or-nothing write (AC-SEC-PLT-25)",
+    "Dealer code format and dealer list from the tenant [INTERNAL-TBD-Future TBD-TEN02-02] — the sample format stands until the tenant confirms it (CQ-53)"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-002-01",
+     "AC-TEN02-35-07",
+     "Given a name, city and a new dealer code, when the Tenant Administrator adds a dealer (API-NET-02), then the dealer is saved under the own tenant as Active, an audit entry is written, and the answer returns the dealer so the QR code can be shown at once."
+    ],
+    [
+     "AC-US-TEN02-002-02",
+     "AC-TEN02-35-08",
+     "Given a dealer code that already exists in the same tenant, when a dealer is added (API-NET-02), then the call is refused with a conflict error naming the dealer code field and nothing is saved."
+    ],
+    [
+     "AC-US-TEN02-002-03",
+     "AC-TEN02-35-09",
+     "Given a dealer code that does not follow the code format, or a missing name, city or code, when a dealer is added (API-NET-02), then the call is refused with an error naming each wrong field and nothing is saved."
+    ],
+    [
+     "AC-US-TEN02-002-04",
+     "AC-TEN02-35-10",
+     "Given the same add request is sent twice (double click or retry), when the second arrives, then no second dealer is created."
+    ],
+    [
+     "AC-US-TEN02-002-05",
+     "AC-TEN02-35-13",
+     "Given an existing dealer, when its name, city or group is changed (API-NET-03), then the change is saved, the dealer code and the dealer's customers are unchanged, and an audit entry shows who changed what."
+    ],
+    [
+     "AC-US-TEN02-002-06",
+     "AC-SEC-TEN02-35-01",
+     "Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN02-002-07",
+     "AC-SEC-TEN02-35-02",
+     "Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed."
+    ],
+    [
+     "AC-US-TEN02-002-08",
+     "AC-SEC-TEN02-35-03",
+     "Given the tenant comes from the signed token, when a request body or address carries a different tenant id, then it is ignored."
+    ],
+    [
+     "AC-US-TEN02-002-09",
+     "AC-SEC-TEN02-35-04",
+     "Given a dealer name, city, code, search text or group with quote, comment or markup characters, when it is saved or searched, then it is treated as plain text, no query changes, and the page shows it as text."
+    ],
+    [
+     "AC-US-TEN02-002-10",
+     "AC-SEC-TEN02-35-07",
+     "Given activate, deactivate or create is sent twice, when the second arrives, then it has no second effect."
+    ],
+    [
+     "AC-US-TEN02-002-11",
+     "AC-SEC-TEN02-35-11",
+     "Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "DealerService, DealerGroupRule (backend libs/network)",
+   "owasp": {
+    "AC-SEC-TEN02-35-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-03": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-04": [
+     "A03"
+    ],
+    "AC-SEC-TEN02-35-07": [
+     "A04"
+    ],
+    "AC-SEC-TEN02-35-11": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN02-02"
+   ],
+   "owns": [
+    "API-NET-02",
+    "API-NET-03"
+   ],
+   "vals": [
+    [
+     "name, city",
+     "2 to 80 / 2 to 60 characters, plain text",
+     "422 with the field"
+    ],
+    [
+     "code",
+     "tenant's format, new in the tenant",
+     "422 with the field, or 409 CONFLICT for a repeat"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64 characters",
+     "the first answer is returned for a repeat"
+    ]
+   ],
+   "errors": [
+    [
+     "DealerCodeExistsException",
+     "Code already used in this tenant",
+     "409 CONFLICT, field named, nothing saved"
+    ],
+    [
+     "NotFoundException",
+     "Dealer of another tenant",
+     "404 as if it did not exist"
+    ],
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Check guard, tenant and key; replay the first answer for a repeated key.",
+    "Validate fields and the code format.",
+    "In one transaction: check the code is new in the tenant, insert or update the dealer, write the audit entry.",
+    "On any failure undo every write and return the standard error.",
+    "Return the dealer for the QR panel."
+   ]
+  },
+  {
+   "id": "US-TEN02-003",
+   "name": "Platform switches a dealer on or off (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-003.1"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s2",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want to deactivate a dealer that stops taking part and activate it again, so that its QR code stops or starts working without losing any record.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator confirms Deactivate or selects Activate on a dealer row.",
+   "flow": [
+    "The API checks the role, the tenant and the Idempotency-Key.",
+    "Deactivate: an Active dealer becomes Inactive; its customers and records stay; an audit entry is written.",
+    "Activate: an Inactive dealer becomes Active and its QR code works again; an audit entry is written.",
+    "From then on a new scan of the dealer's QR code is answered with the dealer-inactive state (US-TEN02-008)."
+   ],
+   "alt": [
+    "A dealer already in the asked state: the state does not change and the caller gets a clear conflict answer.",
+    "A dealer id of another tenant: not found, nothing changed.",
+    "Deactivated while customers are signed in: records stay and open sessions are not cut; only new scans see the inactive message.",
+    "The same request sent twice has no second effect."
+   ],
+   "states": "Dealer: Active ↔ Inactive (no other state).",
+   "entities": [
+    "dealer — write — status",
+    "audit_log — write — who, which dealer, from and to"
+   ],
+   "rules": [
+    "Only the transitions Active to Inactive and Inactive to Active are allowed (transition table).",
+    "Nothing is deleted when a dealer is switched off.",
+    "{blue}A confirmation is shown by the screen before Deactivate (the HF page draws it); the API itself needs no second step (open point P-6)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the transition table (AC-SEC-PLT-20) and the replay answer (AC-SEC-PLT-21)"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-003-01",
+     "AC-TEN02-35-14",
+     "Given an active dealer, when the Tenant Administrator deactivates it (API-NET-04), then its status becomes Inactive, its customers and records stay, and an audit entry is written."
+    ],
+    [
+     "AC-US-TEN02-003-02",
+     "AC-TEN02-35-15",
+     "Given an inactive dealer, when the Tenant Administrator activates it (API-NET-05), then its status becomes Active and its QR code works again."
+    ],
+    [
+     "AC-US-TEN02-003-03",
+     "AC-TEN02-35-16",
+     "Given a dealer already in the asked state, when the same deactivate or activate is requested, then the state does not change and the caller gets a clear conflict answer."
+    ],
+    [
+     "AC-US-TEN02-003-04",
+     "AC-SEC-TEN02-35-01",
+     "Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN02-003-05",
+     "AC-SEC-TEN02-35-02",
+     "Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed."
+    ],
+    [
+     "AC-US-TEN02-003-06",
+     "AC-SEC-TEN02-35-07",
+     "Given activate, deactivate or create is sent twice, when the second arrives, then it has no second effect."
+    ],
+    [
+     "AC-US-TEN02-003-07",
+     "AC-SEC-TEN02-35-11",
+     "Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "DealerService (backend libs/network)",
+   "owasp": {
+    "AC-SEC-TEN02-35-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-07": [
+     "A04"
+    ],
+    "AC-SEC-TEN02-35-11": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "API-NET-04",
+    "API-NET-05"
+   ],
+   "vals": [
+    [
+     "dealerId",
+     "a dealer of the signed-in tenant",
+     "404 as if it did not exist"
+    ],
+    [
+     "Idempotency-Key",
+     "16 to 64 characters",
+     "first answer replayed"
+    ]
+   ],
+   "errors": [
+    [
+     "DealerStateException",
+     "Already in the asked state",
+     "409 CONFLICT, state unchanged"
+    ],
+    [
+     "NotFoundException",
+     "Dealer of another tenant",
+     "404"
+    ],
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Check guard, tenant and key.",
+    "Read the dealer of the tenant; refuse an id of another tenant as not found.",
+    "Check the transition against the table; a repeat of the same state is a conflict.",
+    "In one transaction: set the status, write the audit entry.",
+    "Return the dealer with its new status."
+   ]
+  },
+  {
+   "id": "US-TEN02-004",
+   "name": "Platform gives each dealer its own QR code and web address (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-003.3"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want each dealer to have one QR code and web address, so that a customer who scans the poster lands in the programme with that dealer already chosen.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator saves a new dealer, or opens the QR code of a dealer.",
+   "flow": [
+    "The API checks the role, and that the dealer belongs to the signed-in tenant.",
+    "It builds the web address with a signed dealer token that fixes the tenant and the dealer, and the QR picture from it.",
+    "It returns the dealer name, city, code, the web address and the picture, and writes an audit entry for the read.",
+    "The token is the one the welcome entry checks (US-CUS01-001, API-AUTH-09): the same token gives the same dealer every time."
+   ],
+   "alt": [
+    "A dealer id of another tenant: not found, no token made.",
+    "A token changed by one character, or made for another dealer, is refused by the welcome entry and shows no dealer (checked in US-TEN02-008).",
+    "{blue}Dealer deactivated: the QR code can still be read by staff; the scan then shows the inactive message.",
+    "{blue}Print and download formats (picture type, size) are not stated; PNG and a one-page print sheet are suggested (open point P-7)."
+   ],
+   "states": "QR code: requested → returned | refused.",
+   "entities": [
+    "dealer — read — id, name, city, code, tenant",
+    "dealer_token — read — signed value (not stored in plain text beyond the signature key)",
+    "audit_log — write — QR code read"
+   ],
+   "rules": [
+    "One QR code and one web address per dealer; the tenant look comes from the tenant, the dealer from the token.",
+    "The signing key is held in the key service and never leaves it.",
+    "The plain dealer code may be shown beside the picture for staff, but it is not what the address carries (open point P-5).",
+    "{blue}A dealer link that is lost or leaked can be replaced only by a key or token version change; no screen for it is drawn (risk: a printed code carries a wrong or old dealer)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Certificate and coupon signing (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the signing and the signature check for the dealer token (AC-SEC-PLT-51)",
+    "Customer welcome entry (EPIC-CUS-01, US-CUS01-001) [INTERNAL-CONFIRMED] — reads the signed token this story makes",
+    "Print and download of the QR code [INTERNAL-TBD-Future TBD-TEN02-03] — picture type, size and print sheet are suggestions until the tenant confirms"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-004-01",
+     "AC-TEN02-35-18",
+     "Given an existing dealer, when its QR code is asked for (API-NET-06), then the answer gives the dealer's own printable QR code and web address, and the address carries a signed dealer token that fixes the tenant and the dealer."
+    ],
+    [
+     "AC-US-TEN02-004-02",
+     "AC-SEC-TEN02-35-01",
+     "Given a caller who is not a Tenant Administrator of the tenant (for example a Content Owner, a customer or no token), when any dealer operation API-NET-01 to API-NET-07 is called directly, then it is refused with the standard error and a security-log entry is written."
+    ],
+    [
+     "AC-US-TEN02-004-03",
+     "AC-SEC-TEN02-35-02",
+     "Given a dealer id or a dealer code of another tenant, when it is used in API-NET-03 to API-NET-06, then the dealer is neither returned nor changed."
+    ],
+    [
+     "AC-US-TEN02-004-04",
+     "AC-SEC-TEN02-35-08",
+     "Given the QR address, when its token is changed by even one character, or made for another dealer, then the welcome screen refuses it and shows no dealer."
+    ],
+    [
+     "AC-US-TEN02-004-05",
+     "AC-SEC-TEN02-35-11",
+     "Given a dealer is created, edited, activated, deactivated, or a QR code is read, when it happens, then an audit entry with who, what, when and result is written."
+    ]
+   ],
+   "cls": "DealerQrService (backend libs/network)",
+   "owasp": {
+    "AC-SEC-TEN02-35-01": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-02": [
+     "A01"
+    ],
+    "AC-SEC-TEN02-35-08": [
+     "A08"
+    ],
+    "AC-SEC-TEN02-35-11": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN02-03"
+   ],
+   "owns": [
+    "API-NET-06"
+   ],
+   "vals": [
+    [
+     "dealerId",
+     "a dealer of the signed-in tenant",
+     "404 as if it did not exist"
+    ]
+   ],
+   "errors": [
+    [
+     "NotFoundException",
+     "Dealer of another tenant",
+     "404"
+    ],
+    [
+     "ForbiddenException",
+     "Wrong role",
+     "403, security log"
+    ]
+   ],
+   "algo": [
+    "Check guard and tenant; read the dealer.",
+    "Sign the dealer token (tenant and dealer) with the key service.",
+    "Build the web address and the QR picture.",
+    "Write the audit entry; return the answer with the headers of the platform header set."
+   ]
+  },
+  {
+   "id": "US-TEN02-005",
+   "name": "Platform loads many dealers from one file (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-003.1"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s2",
+   "screens": [],
+   "goal": "As a Tenant Administrator (or the data team for the tenant), I want to load a file of dealers and see which rows were accepted and which were refused, so that the pilot's dealers are in the system without typing each one.",
+   "actor": "Tenant Administrator",
+   "trigger": "A dealer file is sent.",
+   "flow": [
+    "The API checks the role, the file type and size, and the Idempotency-Key, and answers at once with a job id.",
+    "The background worker reads only plain data rows with a schema (no formula, macro or object).",
+    "Each row is checked with the rules of API-NET-02 (the code is new in the tenant, the format, the lengths).",
+    "Accepted rows are saved and audited; refused rows are listed with the reason; the report is read from the status path."
+   ],
+   "alt": [
+    "Wrong type, too large, damaged, or a formula or macro in a cell: the file is refused, or the cell is taken as plain text.",
+    "Some rows good, some bad: each refused row is named with its reason; no half-loaded batch remains if a step fails.",
+    "{blue}Another load of the tenant still running: refused as a conflict.",
+    "The HF page draws Bulk upload as a placeholder not in the first release; the API is built in phase 1 for the data team (open point P-4)."
+   ],
+   "states": "Job: accepted → running → done (report) | failed (nothing kept).",
+   "entities": [
+    "dealer_import — write — job, file reference, counts, rows refused with reason",
+    "dealer — write — accepted rows",
+    "audit_log — write"
+   ],
+   "rules": [
+    "Each row obeys the same rules as one add; a code already in the tenant is refused for that row.",
+    "A failure in the load undoes the whole batch (all or nothing for the saved rows of the batch).",
+    "Only plain data formats with a schema are read; no code or object type comes from the file."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "File checks and storage (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them for the type, size and name checks",
+    "Outbox and worker (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the background job",
+    "Audit writer (append-only, hash chain) (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it for the entry of this story",
+    "Idempotency and transaction rules (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses the all-or-nothing write (AC-SEC-PLT-25)",
+    "CSV template of the dealer file [INTERNAL-TBD-Future TBD-TEN02-04] — the HF page offers 'Download the CSV template (name, city, dealer code)'; no operation serves it yet"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-005-01",
+     "AC-TEN02-35-24",
+     "Given a spreadsheet of dealers, when it is sent (API-NET-07), then the job is accepted at once, each row is checked with the rules of API-NET-02, and the report lists accepted rows and refused rows with the reason for each."
+    ],
+    [
+     "AC-US-TEN02-005-02",
+     "AC-SEC-TEN02-35-09",
+     "Given a bulk sheet with a wrong type, too large, damaged or a formula or macro in a cell, when it is sent, then it is refused or the row is treated as plain text, and only plain data with a schema is read."
+    ],
+    [
+     "AC-US-TEN02-005-03",
+     "AC-SEC-TEN02-35-10",
+     "Given a bulk load in which one step fails, when the job ends, then no half-loaded batch remains and the standard error is given."
+    ]
+   ],
+   "cls": "DealerImportJob (backend apps/background-worker)",
+   "owasp": {
+    "AC-SEC-TEN02-35-09": [
+     "A03"
+    ],
+    "AC-SEC-TEN02-35-10": [
+     "A04"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN02-04"
+   ],
+   "owns": [
+    "API-NET-07"
+   ],
+   "vals": [
+    [
+     "file",
+     "CSV, size within the limit, plain data only",
+     "413 or 422, nothing stored"
+    ],
+    [
+     "each row",
+     "rules of API-NET-02",
+     "listed as refused with the reason"
+    ]
+   ],
+   "errors": [
+    [
+     "FileRefusedException",
+     "Wrong type, too large or damaged",
+     "422 or 413, security log"
+    ],
+    [
+     "BatchFailedException",
+     "A step fails",
+     "Batch undone, standard error, job marked failed"
+    ]
+   ],
+   "algo": [
+    "Check guard, file and key; store the file through the file checks; return 202 with the job id.",
+    "Worker: read rows as plain data with the schema.",
+    "For each row: apply the add rules; collect accepted and refused.",
+    "Write the accepted rows and one audit entry in one transaction; keep the report.",
+    "On any failure undo the batch and mark the job failed."
+   ]
+  },
+  {
+   "id": "US-TEN02-006",
+   "name": "Platform shows a dealer only its own customers and figures (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-003.4"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s2",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want the platform to keep a rule that a dealer-level user sees only its own dealer's customers, coupons and figures, so that dealers can be given access later without a change of the rules.",
+   "actor": "Tenant Administrator",
+   "trigger": "A Dealer Administrator (a later role) asks for customers, coupons or figures.",
+   "flow": [
+    "The access guards read the dealer from the signed token.",
+    "Every customer, coupon and figure query adds the dealer filter next to the tenant filter.",
+    "A request for another dealer's record answers as not found."
+   ],
+   "alt": [
+    "The role does not exist in phase 1 (baseline: later); the rule is built into the filter so that adding the role needs no change of the queries.",
+    "A tenant administrator sees all dealers of the tenant; no tenant sees another tenant's dealers."
+   ],
+   "states": "Rule only; no state.",
+   "entities": [
+    "dealer, customer, coupon — read — dealer filter on top of the tenant filter"
+   ],
+   "rules": [
+    "The dealer comes from the token, never from the request.",
+    "{blue}No contract operation is added for this; the dealer-level views belong to EPIC-DLR-01 (later phase)."
+   ],
+   "integ": [
+    "Access guards (role, tenant, dealer) and public-route list (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them; this story tests only its own role rule",
+    "Tenant filter and row-level security (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; every read and write is of the signed-in tenant",
+    "Dealer Administrator role and screens [INTERNAL-TBD-Future TBD-TEN02-05] — later phase; the rule is tested with a test token carrying a dealer"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-006-01",
+     "AC-TEN02-35-26",
+     "Given a Dealer Administrator (a later role), when they ask for customers, coupons or figures, then only those of their own dealer are returned."
+    ]
+   ],
+   "cls": "Access guard dealer filter (backend libs/security)",
+   "tbd": [
+    "TBD-TEN02-05"
+   ],
+   "platform": true,
+   "join_note": "No contract of its own: the rule is a filter used by the reads of other epics. Nothing is invented in the contract.",
+   "sec_none": "It adds no input or restricted action of its own: it is the dealer filter of the access guards and the tenant filter (EPIC-PLT-01), tested here with a dealer token.",
+   "vals": [
+    [
+     "dealer in the token",
+     "present for a dealer-level role",
+     "no dealer data returned without it"
+    ]
+   ],
+   "errors": [
+    [
+     "NotFoundException",
+     "Record of another dealer",
+     "404 as if it did not exist"
+    ]
+   ],
+   "algo": [
+    "Read the dealer from the token.",
+    "Add the dealer filter to the query next to the tenant filter.",
+    "Return not found for any record outside it."
+   ]
+  },
+  {
+   "id": "US-TEN02-007",
+   "name": "Platform registers a kiosk against its dealer (phase 1)",
+   "phase": "phase 1",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-003.3"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s3",
+   "screens": [],
+   "goal": "As a Tenant Administrator, I want each kiosk to be registered against its dealer, so that the dealer's customers and figures are linked to the kiosk where they were served.",
+   "actor": "Tenant Administrator",
+   "trigger": "A kiosk is set up for a large dealer, or the welcome entry is opened from a kiosk.",
+   "flow": [
+    "The kiosk is registered once against the dealer of its signed QR token.",
+    "The dealer's customers and figures are then linked to that kiosk.",
+    "Until an operation exists, kiosks are set up by loading data; the welcome entry registers a kiosk on its first call (US-CUS01-001)."
+   ],
+   "alt": [
+    "{blue}A kiosk registered twice stays one record.",
+    "{blue}A kiosk of a deactivated dealer shows the dealer-inactive message like any scan."
+   ],
+   "states": "Kiosk: unknown → registered to a dealer.",
+   "entities": [
+    "kiosk — write — dealer link, first seen time"
+   ],
+   "rules": [
+    "{blue}An operation to register and list kiosks for a dealer is suggested (open point P-3); the contract has none, so none is invented here.",
+    "The link is made from the signed dealer token, never from a value the kiosk types."
+   ],
+   "integ": [
+    "Welcome entry (EPIC-CUS-01, US-CUS01-001, API-AUTH-09) [INTERNAL-CONFIRMED] — already registers a kiosk against the dealer on its first call; this story adds the dealer-side rule and the later operation",
+    "Kiosk registration operation [INTERNAL-TBD-Future TBD-TEN02-06] — assumed: register and list kiosks of a dealer, Tenant Administrator only"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-007-01",
+     "AC-TEN02-X-09",
+     "Given a kiosk is set up for a dealer, when it is registered against that dealer, then the dealer's customers and figures are linked to it. The contract has no operation for this yet; see open point P-3."
+    ]
+   ],
+   "cls": "KioskRegistration (backend libs/network)",
+   "tbd": [
+    "TBD-TEN02-06"
+   ],
+   "platform": true,
+   "join_note": "No contract operation exists for kiosk registration (open point P-3). The overlap with the kiosk step of API-AUTH-09 (US-CUS01-001) is listed in the gaps for the owner.",
+   "sec_none": "No operation or input is added in this story (the operation is TBD-Future); it uses the access guards and tenant filter of EPIC-PLT-01 when the operation is added.",
+   "vals": [
+    [
+     "dealer token",
+     "signed, of the tenant",
+     "refused, no kiosk record"
+    ]
+   ],
+   "errors": [
+    [
+     "InvalidDealerTokenException",
+     "Token missing or of another tenant",
+     "No kiosk registered, security log"
+    ]
+   ],
+   "algo": [
+    "Read the dealer from the signed token.",
+    "Create the kiosk record if it is new; do nothing if it exists.",
+    "Link the dealer's customers and figures to the kiosk."
+   ]
+  },
+  {
+   "id": "US-TEN02-008",
+   "name": "Customer scan of a dealer QR code lands on the right dealer or on the inactive message (phase 1)",
+   "phase": "phase 1",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-003.3",
+    "FR-007.2",
+    "FR-007.3"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s3",
+   "screens": [],
+   "goal": "As a customer, I want a scan of my dealer's QR code to open the programme on my phone, tablet, computer or the kiosk with that dealer already chosen, so that I start without searching for anything.",
+   "actor": "Customer",
+   "trigger": "A customer scans the printed QR code of a dealer.",
+   "flow": [
+    "The address carries the signed dealer token made by US-TEN02-004.",
+    "The welcome entry (API-AUTH-09, US-CUS01-001) reads it, fixes the tenant and the dealer, and returns the tenant look and the dealer name; the web application opens in the browser with nothing to install.",
+    "If the dealer is Inactive (US-TEN02-003) the entry answers with the dealer-inactive state, nothing is registered and the dealer's records stay.",
+    "The same account and progress are read on the kiosk and on a phone (the session and programme operations of EPIC-CUS-02 and EPIC-CUS-03)."
+   ],
+   "alt": [
+    "A token changed by one character, or made for another dealer, shows no dealer and registers nothing.",
+    "The code of dealer A never selects dealer B.",
+    "{blue}A phone signs in on the kiosk's account: the same progress shows on both (checked end to end here, built in the customer epics)."
+   ],
+   "states": "Scan: token valid and dealer Active → welcome with dealer | dealer Inactive → inactive state | token bad → standard 404.",
+   "entities": [
+    "No new table: reads the dealer, tenant look and progress through the operations of other epics"
+   ],
+   "rules": [
+    "This is an end-to-end check; the operations are owned by EPIC-CUS-01 (API-AUTH-09 (US-CUS01-001)), EPIC-CUS-02 and EPIC-CUS-03 and are used, not owned.",
+    "The scan page is the responsive web application for phone, tablet, computer and kiosk (FR-007.2); no app is installed."
+   ],
+   "integ": [
+    "Welcome entry (EPIC-CUS-01, US-CUS01-001, API-AUTH-09) [INTERNAL-CONFIRMED] — resolves the token and returns DEALER_INACTIVE",
+    "Dealer QR code (US-TEN02-004) [INTERNAL-CONFIRMED] — makes the token",
+    "Progress across devices (EPIC-CUS-02, FR-013) [INTERNAL-TBD-Future TBD-TEN02-07] — the story id of the owner is added when that epic's stories exist"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-008-01",
+     "AC-TEN02-35-19",
+     "Given the QR code of dealer A, when it is scanned, then the customer lands in the programme with dealer A already chosen and tenant look, and no other dealer is chosen."
+    ],
+    [
+     "AC-US-TEN02-008-02",
+     "AC-TEN02-35-21",
+     "Given a dealer that is Inactive, when a customer scans its QR code, then the welcome screen answers with the dealer-inactive state, nothing is registered, and existing records of the dealer stay."
+    ],
+    [
+     "AC-US-TEN02-008-03",
+     "AC-TEN02-X-01",
+     "Given the programme is opened by scanning a dealer's QR code on a phone, tablet or computer, when the page loads, then the responsive web application opens in the browser with no app to install and with the dealer chosen."
+    ],
+    [
+     "AC-US-TEN02-008-04",
+     "AC-TEN02-X-04",
+     "Given a customer signs in on the kiosk and later on a phone with the same account, when progress is read, then the same progress is shown on both."
+    ]
+   ],
+   "cls": "EntryResolver check (end-to-end test, no new class)",
+   "tbd": [
+    "TBD-TEN02-07"
+   ],
+   "sec_none": "It is an end-to-end check with no input or restricted action of its own; the token checks are tested in US-TEN02-004 and in the welcome entry story.",
+   "algo": [
+    "Make a dealer and read its QR code (US-TEN02-004).",
+    "Open the address as a customer on phone width and on kiosk width; check the dealer name and tenant look.",
+    "Switch the dealer off and open the address again; check the inactive state and that no record is made.",
+    "Sign in on one device, open the programme on another with the same account; compare progress."
+   ]
+  },
+  {
+   "id": "US-TEN02-009",
+   "name": "Tenant administrator sees the dealer list and switches dealers on or off (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-003.1"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s2",
+   "screens": [
+    "TEN-35"
+   ],
+   "goal": "As a Tenant Administrator, I want to see my dealers with their customers and status, search them and switch one off or on, so that the list is always right.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator opens Dealers and QR codes from the left menu.",
+   "flow": [
+    "The page shows the title Dealers and QR codes with the line 'Each dealer has its own QR code.' and the pilot line, the buttons Bulk upload and Add dealer, a search box, the city list (All cities and the cities of the tenant), the group list (All groups, Large, Small, Control), and the table Dealer, City, Dealer code, Group, Customers, Status, QR code, with Deactivate (or Activate) on each row.",
+    "The footer reads, for example, 'Showing 1 to 8 of 25 dealers (24 active, 1 inactive)' with the page numbers.",
+    "Deactivate opens the question 'Deactivate this dealer?' with the text 'Customers who scan this dealer's QR code will see a message instead of the programme. Existing records stay.'; confirming sends API-NET-04; Activate sends API-NET-05 at once.",
+    "Bulk upload opens the placeholder 'Not part of the first release: Dealers are added one by one for now; bulk upload comes later (T-D9).' with 'Drop a CSV file here', Choose file and 'Download the CSV template (name, city, dealer code)'; nothing is sent."
+   ],
+   "alt": [
+    "No dealer found: 'No dealer matches \"<text>\". Check the spelling, or clear the search.' with Clear the search and Add this dealer.",
+    "Inactive dealer: the row shows Inactive and Activate, and the page explains that customers who scan the code see a message instead of the programme.",
+    "The list does not load: a retry message and the table stays empty (not drawn: {blue}suggested).",
+    "{blue}Page numbers: the contract pages by cursor, so 'Page 1 of 4' needs the total from the answer and a page size of 8 (see the gap list)."
+   ],
+   "states": "List: main | loading | no dealer found | inactive dealer row | bulk upload placeholder.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-NET-01, API-NET-04, API-NET-05)."
+   ],
+   "rules": [
+    "Phase 2: built after the API stories US-TEN02-001 and US-TEN02-003 pass.",
+    "The page never shows a customer name or mobile number, only the count.",
+    "The HF page also shows the note 'The dealer code format (sample: HM-RJ-0142) and the dealer list are to be confirmed' (shown while the format is open), the stage and tenant name in the header and the left menu: covered here.",
+    "The Edit dealer panel and moving a dealer to another city are not drawn (open point P-7): out of scope here, API-NET-03 is ready."
+   ],
+   "integ": [
+    "Dealer list (US-TEN02-001) [INTERNAL-CONFIRMED] — API-NET-01",
+    "Switch on or off (US-TEN02-003) [INTERNAL-CONFIRMED] — API-NET-04, API-NET-05",
+    "Add and QR panels (US-TEN02-010) [INTERNAL-CONFIRMED]",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-009-01",
+     "AC-TEN02-35-06",
+     "Given a search that matches no dealer, when the page shows the result, then it shows 'No dealer found', the text 'No dealer matches' with the searched word, a Clear the search button and an Add this dealer button."
+    ],
+    [
+     "AC-US-TEN02-009-02",
+     "AC-TEN02-35-17",
+     "Given the list is shown, when the page loads, then each row shows Dealer, City, Dealer code, Group, Customers, Status, a QR code button and Deactivate (or Activate for an inactive dealer); the footer reads, for example, 'Showing 1 to 8 of 25 dealers (24 active, 1 inactive)'."
+    ],
+    [
+     "AC-US-TEN02-009-03",
+     "AC-TEN02-35-23",
+     "Given a Tenant Administrator opens the page for an inactive dealer, when the table shows it, then the row shows status Inactive and an Activate action, and the page explains that customers who scan it see a message instead of the programme."
+    ],
+    [
+     "AC-US-TEN02-009-04",
+     "AC-TEN02-35-25",
+     "Given the first release, when the Bulk upload button is shown, then it is a placeholder (bulk upload comes later, T-D9) and the dealers of the pilot are loaded into the database until it works."
+    ],
+    [
+     "AC-US-TEN02-009-05",
+     "AC-SEC-TEN02-35-13",
+     "Given a dealer name that holds a script string, when the list or the QR panel shows it, then it is shown as text and does not run."
+    ]
+   ],
+   "cls": "DealersPage (frontend features/dealers)",
+   "owasp": {
+    "AC-SEC-TEN02-35-13": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN02-04"
+   ],
+   "pictures": [
+    "TEN-35",
+    "TEN-35-none",
+    "TEN-35-inactive"
+   ],
+   "uses": [
+    "API-NET-01",
+    "API-NET-04",
+    "API-NET-05"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-35-dealers-and-qr-codes.html",
+     "states": [
+      "main",
+      "no-dealer-found",
+      "inactive-dealer-scanned-by-a-customer",
+      "bulk upload (dialog)",
+      "deactivate (dialog)"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Search box",
+     "Text",
+     "API-NET-01 search"
+    ],
+    [
+     "All cities",
+     "List",
+     "API-NET-01 city"
+    ],
+    [
+     "All groups",
+     "List",
+     "API-NET-01 group"
+    ],
+    [
+     "Dealer table",
+     "Table",
+     "API-NET-01"
+    ],
+    [
+     "Deactivate / Activate",
+     "Row button",
+     "API-NET-04 / API-NET-05"
+    ],
+    [
+     "Bulk upload",
+     "Button (placeholder)",
+     "No call in the first release"
+    ],
+    [
+     "Add dealer",
+     "Primary button",
+     "Opens the add panel"
+    ]
+   ],
+   "errors": [
+    [
+     "CONFLICT",
+     "State already as asked",
+     "A short message; the row is refreshed"
+    ],
+    [
+     "RATE_LIMITED / list error",
+     "Limit or failure",
+     "Retry message"
+    ]
+   ],
+   "join_note": "Shows the conflict and refusal errors of API-NET-04 and API-NET-05; the footer numbers come from `meta.total` and the Active and Inactive counts."
+  },
+  {
+   "id": "US-TEN02-010",
+   "name": "Tenant administrator adds a dealer and prints its QR code (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-003.1",
+    "FR-003.3"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 steps s2, s3",
+   "screens": [
+    "TEN-35"
+   ],
+   "goal": "As a Tenant Administrator, I want to add a dealer and see its QR code at once, so that I can print the poster the same day.",
+   "actor": "Tenant Administrator",
+   "trigger": "The administrator selects Add dealer, or the QR code button of a dealer, or Add this dealer on an empty search.",
+   "flow": [
+    "The add panel shows 'The dealer gets a QR code as soon as it is saved.' with Dealer name *, City *, Dealer code * (Sample format HM-RJ-0142 (CQ-53).), and the buttons Cancel and Save and show QR code.",
+    "Save and show QR code sends API-NET-02; on success the QR panel of that dealer opens at once.",
+    "The QR panel shows 'QR code: <dealer>, <city>', '<city> · <code>', the web address, the picture, a note that the real code opens the programme with this dealer already chosen, and the buttons Print and Download.",
+    "Download and Print use the picture and address of API-NET-06."
+   ],
+   "alt": [
+    "A code that exists: the Dealer code field shows the reason from the answer and the panel stays open.",
+    "A missing field: the field is marked and nothing is sent.",
+    "Double click on Save and show QR code sends one request.",
+    "{blue}A Group field is added to the add panel (the epic names it, the HF page does not draw it; open points P-1, P-2)."
+   ],
+   "states": "Panel: add dealer → saving → QR code | error on a field.",
+   "entities": [
+    "No database entity: the screen reads and writes only through its contracts (API-NET-02, API-NET-06)."
+   ],
+   "rules": [
+    "Phase 2: built after the API stories US-TEN02-002 and US-TEN02-004 pass.",
+    "The picture on the HF page is a sample ('This is a sample picture, not a working code'); the real picture comes from API-NET-06.",
+    "Dealer name and city are shown as text, never as markup."
+   ],
+   "integ": [
+    "Add dealer (US-TEN02-002) [INTERNAL-CONFIRMED] — API-NET-02",
+    "QR code (US-TEN02-004) [INTERNAL-CONFIRMED] — API-NET-06",
+    "Output encoding and content security policy (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses it; text from the tenant is shown as text"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-010-01",
+     "AC-TEN02-35-11",
+     "Given the add panel is open, when it is shown, then it asks for Dealer name, City, Dealer code (with the sample format) and Group, marks name, city and code as required, and offers Cancel and Save and show QR code."
+    ],
+    [
+     "AC-US-TEN02-010-02",
+     "AC-TEN02-35-12",
+     "Given the add panel is saved successfully, when the dealer exists, then the QR code panel of that dealer opens at once."
+    ],
+    [
+     "AC-US-TEN02-010-03",
+     "AC-TEN02-35-20",
+     "Given the QR code panel, when it is shown, then it shows the dealer name, city and code, the QR picture, the web address, and the buttons Print and Download."
+    ],
+    [
+     "AC-US-TEN02-010-04",
+     "AC-SEC-TEN02-35-13",
+     "Given a dealer name that holds a script string, when the list or the QR panel shows it, then it is shown as text and does not run."
+    ]
+   ],
+   "cls": "AddDealerPanel, QrPanel (frontend features/dealers)",
+   "owasp": {
+    "AC-SEC-TEN02-35-13": [
+     "A03"
+    ]
+   },
+   "tbd": [
+    "TBD-TEN02-03"
+   ],
+   "pictures": [
+    "TEN-35-add",
+    "TEN-35-qr"
+   ],
+   "uses": [
+    "API-NET-02",
+    "API-NET-06"
+   ],
+   "hf": [
+    {
+     "file": "HF-TEN-35-dealers-and-qr-codes.html",
+     "states": [
+      "add-dealer",
+      "qr-code"
+     ]
+    }
+   ],
+   "fields": [
+    [
+     "Dealer name",
+     "Text, required",
+     "API-NET-02 name"
+    ],
+    [
+     "City",
+     "Text, required",
+     "API-NET-02 city"
+    ],
+    [
+     "Dealer code",
+     "Text, required, sample format",
+     "API-NET-02 code"
+    ],
+    [
+     "Save and show QR code",
+     "Primary button",
+     "API-NET-02, then API-NET-06"
+    ],
+    [
+     "Print",
+     "Button",
+     "Print sheet from API-NET-06"
+    ],
+    [
+     "Download",
+     "Button",
+     "Picture from API-NET-06"
+    ]
+   ],
+   "errors": [
+    [
+     "CONFLICT on the code",
+     "Dealer code exists",
+     "The reason on the Dealer code field"
+    ],
+    [
+     "VALIDATION_FAILED",
+     "A field is wrong",
+     "The message on each field"
+    ]
+   ],
+   "join_note": "Runs API-NET-02 and then API-NET-06 on one tap; the panel stays open with the typed values on any failure."
+  },
+  {
+   "id": "US-TEN02-011",
+   "name": "Customer sees that the dealer is not taking part (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-003.1",
+    "FR-007.3"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s3",
+   "screens": [
+    "TEN-35"
+   ],
+   "goal": "As a customer who scanned the code of a dealer that is switched off, I want a clear message in my language, so that I know to ask at the showroom or use another dealer's code.",
+   "actor": "Customer",
+   "trigger": "The welcome screen receives the state DEALER_INACTIVE.",
+   "flow": [
+    "The welcome screen shows the programme header and the message 'This dealer is not taking part right now' with the line 'Please ask at the showroom, or scan the code of another dealer' (the HF page names the tenant), and the same two lines in Hindi.",
+    "Get started is not offered and nothing is registered."
+   ],
+   "alt": [
+    "The language switch changes the message at once.",
+    "{blue}The wording is the tenant's to change (open point P-9 of the customer entry story)."
+   ],
+   "states": "Welcome: dealer inactive.",
+   "entities": [
+    "No database entity: the screen only shows the state returned by the welcome entry."
+   ],
+   "rules": [
+    "The message belongs to the welcome screen of EPIC-CUS-01 (US-CUS01-007); this story fixes the words and the Hindi pair asked by this epic.",
+    "The state comes from API-AUTH-09 (owner US-CUS01-001), which is not listed as a contract of this set."
+   ],
+   "integ": [
+    "Welcome entry (EPIC-CUS-01, US-CUS01-001, API-AUTH-09) [INTERNAL-CONFIRMED] — returns DEALER_INACTIVE",
+    "Welcome screen (US-CUS01-007) [INTERNAL-CONFIRMED]"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-011-01",
+     "AC-TEN02-35-22",
+     "Given the dealer-inactive state, when the customer's screen shows it, then it reads 'This dealer is not taking part right now' with the line 'Please ask at the showroom, or scan the code of another dealer of the programme' (the HF page names the tenant), and the same in Hindi."
+    ]
+   ],
+   "cls": "DealerInactiveNotice (frontend features/welcome)",
+   "pictures": [
+    "TEN-35-inactive"
+   ],
+   "ui_only": true,
+   "hf": [
+    {
+     "file": "HF-TEN-35-dealers-and-qr-codes.html",
+     "states": [
+      "inactive-dealer-scanned-by-a-customer"
+     ]
+    }
+   ],
+   "sec_none": "Display only: it shows two fixed lines and takes no input or restricted action; text is output-encoded by the platform control.",
+   "fields": [
+    [
+     "Heading and line (English and Hindi)",
+     "Display",
+     "State DEALER_INACTIVE of API-AUTH-09 (US-CUS01-001)"
+    ]
+   ],
+   "errors": [
+    [
+     "Entry error",
+     "The entry call failed",
+     "The welcome screen's own retry message"
+    ]
+   ]
+  },
+  {
+   "id": "US-TEN02-012",
+   "name": "Customer and tenant use the same screens on kiosk and phone (phase 2)",
+   "phase": "phase 2",
+   "type": "FE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-007.1",
+    "FR-007.2",
+    "FR-007.3",
+    "FR-007.4",
+    "FR-007.5",
+    "FR-007.6"
+   ],
+   "workflow": "W4",
+   "wf_steps": "W4 step s3",
+   "screens": [
+    "All screens"
+   ],
+   "goal": "As a customer, I want the programme to look and work the same on the dealer's kiosk and on my phone, in English or Hindi, so that I can continue wherever I am.",
+   "actor": "Customer",
+   "trigger": "Any customer or administration screen is opened on a phone, a tablet, a computer or the kiosk.",
+   "flow": [
+    "On a phone, tablet or computer the web application opens in the browser with nothing to install.",
+    "The Drive Safe kiosk (a touch screen 1440 pixels wide) shows the same screens laid out for the large screen, with big buttons, voice and touch.",
+    "All labels and messages show in the chosen language, English or Hindi.",
+    "After a certificate is finished the customer can share it through the phone's own sharing options and a QR code; no WhatsApp delivery is offered in phase 1.",
+    "Colours, Inter type, spacing and components follow the approved sample screens and the system design; the administration screens use the same red-and-white look."
+   ],
+   "alt": [
+    "{blue}Touch targets are at least 48 pixels on phone and tablet and 72 pixels on the kiosk (FR-007.6 is suggested; confirm after the kiosk is chosen: open point P-10).",
+    "{blue}A kiosk whose width is not 1440 pixels falls back to the tablet layout."
+   ],
+   "states": "Layout: phone | tablet | computer | kiosk.",
+   "entities": [
+    "No database entity: a layout rule for every screen."
+   ],
+   "rules": [
+    "This is a rule for every screen, checked once in a layout test pack; it adds no screen of its own.",
+    "The kiosk is the same application, the same account and the same progress as the phone (US-TEN02-008).",
+    "WhatsApp delivery is a later feature (FR-031) and is out of scope here."
+   ],
+   "integ": [
+    "Shared screen components and system design [INTERNAL-CONFIRMED] — sizes and tokens come from the shared components",
+    "WhatsApp channel [INTERNAL-TBD-Future TBD-TEN02-08] — later feature (FR-031, FR-044)"
+   ],
+   "ac": [
+    [
+     "AC-US-TEN02-012-01",
+     "AC-TEN02-X-02",
+     "Given a kiosk of 1440 pixels width, when it opens the application, then it shows the same screens as the phone laid out for the large screen with larger buttons."
+    ],
+    [
+     "AC-US-TEN02-012-02",
+     "AC-TEN02-X-03",
+     "Given a large dealer, when its kiosk starts, then the kiosk application offers big-screen layout, voice and touch."
+    ],
+    [
+     "AC-US-TEN02-012-03",
+     "AC-TEN02-X-05",
+     "Given the language is English or Hindi, when a screen opens on the kiosk or the phone, then all labels and messages show in the chosen language."
+    ],
+    [
+     "AC-US-TEN02-012-04",
+     "AC-TEN02-X-06",
+     "Given a certificate is finished, when the customer shares it, then the phone's own sharing options and a QR code are offered, and no WhatsApp delivery is offered in phase 1 (later, FR-031)."
+    ],
+    [
+     "AC-US-TEN02-012-05",
+     "AC-TEN02-X-07",
+     "Given any administration or customer screen, when it is built, then it follows the approved sample screens and the system design (red-and-white colours, Inter type, spacing and components)."
+    ],
+    [
+     "{blue}AC-US-TEN02-012-06",
+     "AC-TEN02-X-08",
+     "{blue}Given a phone or tablet screen, when a button or link is drawn, then its touch target is at least 48 pixels; on the kiosk at least 72 pixels; and the text is readable in English and Hindi."
+    ]
+   ],
+   "cls": "Responsive layout and kiosk layout (frontend shared components)",
+   "tbd": [
+    "TBD-TEN02-08"
+   ],
+   "ui_only": true,
+   "sec_none": "Layout and sizes only: no input, no restricted action and no data of its own.",
+   "fields": [
+    [
+     "Kiosk layout",
+     "Layout rule",
+     "1440 pixels wide, buttons of at least 72 pixels"
+    ],
+    [
+     "Phone and tablet layout",
+     "Layout rule",
+     "Buttons of at least 48 pixels"
+    ],
+    [
+     "Language",
+     "English or Hindi",
+     "Customer choice"
+    ]
+   ],
+   "errors": [
+    [
+     "None of its own",
+     "Layout rule only",
+     "No error state"
+    ]
+   ]
+  }
+ ]
+}

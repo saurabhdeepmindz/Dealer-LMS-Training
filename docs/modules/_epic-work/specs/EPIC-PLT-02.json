@@ -1,0 +1,670 @@
+{
+ "summary": "This platform epic puts the platform into service and keeps it healthy. It covers the first go-live with Hero in Gurugram (5 large dealers with Drive Safe screens, 15 small dealers with QR posters), the cloud set-up in the customer's own AWS account, a new tenant added by configuration only, and the targets for speed, availability, delivery of videos, background work, logs and alerts. It has no screens. The environments and monitoring are needed from the first sprint; the health probes are the only public operations in the contract for this epic.",
+ "business_context": "FR-008 Rollout and Deployment says the first release goes live with Hero on 4 January 2027 and that content and administration data are loaded before 10 January. The platform runs on AWS in the customer's account (FR-008.2, HLD v3 section 7) and the customer pays for the environments. A new tenant is put into service by configuration and content only (FR-008.3; EPIC-TNT-01 gives the tenant operations API-PLT-01 to API-PLT-06). FR-010 Performance, Availability and Monitoring sets the targets: about 2 seconds for screens, about 3 seconds for the assistant to start, 99.5 percent availability in phase 1, videos and static files through a content delivery network, background work through queues and timers, and logs and alerts for operations. The numbers marked suggested in the FRD are validated in testing before they become promises. Phase 2 (games, NCR rollout) and phase 3 (riding simulator) are outside this epic (FR-008.4). The environments and the monitoring are phase 1 and needed from the start; this epic has no screen.",
+ "actors": [
+  [
+   "Platform Administrator / operations (Deepmindz)",
+   "Deploys releases, watches alarms and logs, puts a new tenant into service by configuration."
+  ],
+  [
+   "Customer's release approver",
+   "Approves the move from UAT to production (HLD v3 section 7.9; the person is not yet named, Q-DEV-03)."
+  ],
+  [
+   "Tenant Administrator",
+   "Sees dashboards of the own tenant (read access) and is told when a limit is near (EPIC-TNT-01)."
+  ],
+  [
+   "Customer (dealer visitor)",
+   "Uses the screens on a kiosk or phone; feels the speed and availability."
+  ],
+  [
+   "Load balancer and monitoring",
+   "Call the liveness and readiness probes (API-HLT-01, API-HLT-02)."
+  ]
+ ],
+ "flow": "The team builds one image per deployable unit, tests it, and deploys it to development, then UAT, then production through the same pipeline (HLD v3 section 7.9). Each environment is its own set of services in the customer's AWS account, set up with the same infrastructure code. The load balancer and the monitoring call the probes API-HLT-01 and API-HLT-02. Videos and static files are served through the delivery network. Slow work (messages, certificate files, imports, exports, video checks) is put on queues and timed jobs and never runs inside a screen request. Logs, metrics and alarms go to operations. A new tenant is created and configured through the tenant operations (API-PLT-02 and the settings operations) and loaded with content, with no new installation. Before launch the targets are measured in UAT and the results are reported.",
+ "prereq": "EPIC-PLT-01 (security controls, audit, error body, rate limits); AWS account details and deployment role from the customer (HQ-01, awaited); domain names delegated by the customer (Q-025); the contract operations API-HLT-01 and API-HLT-02; tenant operations of EPIC-TNT-01; sample and production content (EPIC-CNT-01 to EPIC-CNT-04) before 10 January.",
+ "trigger": "The first sprint sets up the environments; each release starts the pipeline; the go-live date 4 January 2027 starts production use; any alarm starts the operations response.",
+ "features_note": "In scope: the go-live scope of phase 1 (FR-008.1), the cloud account and environments (FR-008.2), tenant onboarding by configuration only (FR-008.3), the response and availability targets (FR-010.1, FR-010.2), delivery of videos and static files (FR-010.3), background work, logs and alerts (FR-010.4), and the measure of answer quality before launch (FR-010.5). Out of scope: phase 2 and phase 3 (FR-008.4), the physical installation of screens and posters in dealerships (done by the customer and the field team), the conversation chat itself, and a second region or disaster-recovery site (HLD v3 section 7). This epic has no screen, so all criteria are API or platform behaviour.",
+ "edge_cases": [
+  "A deployment fails its health checks: the previous release is put back automatically and the alarm goes to operations.",
+  "The readiness probe is called while the database or queue cannot be reached: it answers 503 and the load balancer stops sending traffic to that task.",
+  "The speech service is slow or down: the assistant shows its answer as text first and speaks later; the rest of the programme keeps working (FR-010 plain words).",
+  "A queue message fails repeatedly: it moves to the dead-letter queue and an alarm is raised; the customer's record is not lost.",
+  "A tenant is created while content is not yet loaded: the tenant exists but cannot be opened to customers until its minimum content and settings are set (to confirm, P-6).",
+  "A dealer has no internet line to the portal or the video address: the kiosk shows the standard unavailable message; the dealer's firewall must allow the addresses (HLD v3 section 7.8).",
+  "Load is above the planned 300 customers at the same time: more tasks are added by scaling; the targets are checked again in UAT.",
+  "The customer does not pay or supply the AWS account in time: go-live on 4 January 2027 is at risk (see risks)."
+ ],
+ "package": "infrastructure (Terraform environments dev, UAT, production); apps/customer-api, apps/admin-api, apps/background-worker, apps/scheduler-job (health, probes, jobs); libs/platform (health, logging, metrics, rate limits); pipeline (Jenkins, alternative GitHub Actions)",
+ "classes": [
+  {
+   "name": "HealthController",
+   "where": "backend apps/customer-api, apps/admin-api (shared libs/platform)",
+   "purpose": "Answers the liveness and readiness probes (API-HLT-01, API-HLT-02) and returns no data about the system.",
+   "state": "New",
+   "security": "reuses standard error body and no-debug-endpoint rule of EPIC-PLT-01"
+  },
+  {
+   "name": "EnvironmentConfig",
+   "where": "backend libs/platform",
+   "purpose": "Reads each setting from the environment; refuses to start when a required setting is missing.",
+   "state": "New",
+   "security": "reuses secure configuration controls of EPIC-PLT-01"
+  },
+  {
+   "name": "StructuredLogger and MetricsPublisher",
+   "where": "backend libs/platform",
+   "purpose": "Writes logs with tenant and request id and publishes metrics and traces for the alarms.",
+   "state": "New",
+   "security": "reuses log masking of EPIC-PLT-01"
+  },
+  {
+   "name": "QueuePort and JobConsumer",
+   "where": "backend libs/queues, apps/background-worker",
+   "purpose": "Puts slow work on queues, retries with waiting time, moves failed messages to a dead-letter queue.",
+   "state": "New",
+   "security": "reuses idempotent action and safe queue input of EPIC-PLT-01"
+  },
+  {
+   "name": "SchedulerJobs",
+   "where": "backend apps/scheduler-job",
+   "purpose": "Runs timed jobs (usage counts, clean-up, reconciliation) and stops.",
+   "state": "New",
+   "security": "reuses audit of EPIC-PLT-01"
+  },
+  {
+   "name": "TenantOnboarding (configuration path)",
+   "where": "backend libs/tenants (EPIC-TNT-01)",
+   "purpose": "Creates and configures a tenant without a new installation.",
+   "state": "Existing in EPIC-TNT-01",
+   "security": "reuses tenant isolation of EPIC-PLT-01"
+  },
+  {
+   "name": "Infrastructure modules and pipeline",
+   "where": "infrastructure Terraform; pipeline Jenkins",
+   "purpose": "Builds the same services in dev, UAT and production, builds and deploys images, rolls back a bad release.",
+   "state": "New",
+   "security": "reuses pipeline and dependency controls of EPIC-PLT-01"
+  }
+ ],
+ "integrations": [
+  [
+   "AWS account of the customer (container service, database, storage, queues, timers, secrets, logs)",
+   "EXTERNAL-CONFIRMED",
+   "The customer pays; account details awaited (HQ-01). Region Mumbai (HLD v3 section 7)."
+  ],
+  [
+   "Content delivery network",
+   "EXTERNAL-CONFIRMED",
+   "Delivers videos and static files (FR-010.3). The choice of network is a customer decision (D-03)."
+  ],
+  [
+   "Build and deploy pipeline (Jenkins; alternative GitHub Actions)",
+   "EXTERNAL-CONFIRMED",
+   "Deepmindz build server; deploys with a limited role in the customer's account (HLD v3 section 7.8, 7.9)."
+  ],
+  [
+   "Operations alert channel (e-mail and messaging channel)",
+   "INTERNAL-TBD-Future",
+   "Deepmindz operations first; customer contacts added when named (Q-OPS-01)."
+  ],
+  [
+   "Tenant operations (EPIC-TNT-01)",
+   "INTERNAL-CONFIRMED",
+   "Tenant creation and settings used for onboarding by configuration."
+  ],
+  [
+   "Security controls (EPIC-PLT-01)",
+   "INTERNAL-CONFIRMED",
+   "Reused for every security criterion below."
+  ]
+ ],
+ "ac_other": [
+  {
+   "t": "Given the phase 1 scope, when the platform is live on 4 January 2027, then 5 large dealers have Drive Safe screens and 15 small dealers have QR posters, all in Gurugram, and the programme is available in English and Hindi with production content.",
+   "frd": [
+    "FR-008.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the go-live check list, when each of the 20 dealers (5 large, 15 small) is counted in the tenant's dealer list (API-NET-01 of EPIC-TEN-02), then 5 are marked as large and 15 as small and all are active; a dealer not on the list is not counted as live.",
+   "frd": [
+    "FR-008.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a customer who opens the programme on the live date, when English or Hindi is chosen, then lessons, quiz questions and messages are shown in the chosen language and no screen shows sample or placeholder content.",
+   "frd": [
+    "FR-008.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a content load that is not complete in one of the two languages, when the go-live check is run, then the check lists what is missing and the language is not declared ready (the date 4 January 2027 stays at risk).",
+   "frd": [
+    "FR-008.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the platform in production, when its services are listed, then they run on serverless cloud services of AWS in the customer's own AWS account, in the Mumbai region, with no server that a person must patch. The deployable units run as containers on AWS Fargate; see open point P-1 on the word 'serverless'.",
+   "frd": [
+    "FR-008.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the three environments (development, UAT, production), when their resources are listed, then each has its own set of services and its own data, all in the customer's account, and no production data is present in development.",
+   "frd": [
+    "FR-008.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a later tenant, when it is created (API-PLT-02), then it shares the platform with separate data (tenant filter and isolation of EPIC-PLT-01) unless the customer decides to pay for its own environment (OI-001, OI-010; to confirm, P-2).",
+   "frd": [
+    "FR-008.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the monthly cloud bill, when it is read, then the services of the environments are tagged so that the cost of each environment can be seen and charged to the customer.",
+   "frd": [
+    "FR-008.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the platform has no tenant, when a platform administrator creates a tenant (API-PLT-02) and sets its settings (API-SET-02, API-SET-04), then the tenant is ready by configuration and content only; no new image is built, no new service is started and no code is changed.",
+   "frd": [
+    "FR-008.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a new tenant has just been created, when its Tenant Administrator signs in, then the tenant has its own branding, languages and limits, sees none of the data of another tenant, and can load content with the import operations (API-CNT-30 to API-CNT-32).",
+   "frd": [
+    "FR-008.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a new tenant is created by configuration, when the number of running services is compared before and after, then it is the same.",
+   "frd": [
+    "FR-008.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a request for a feature of phase 2 (games, NCR rollout) or phase 3 (riding simulator), when the phase 1 release is built, then no operation, job or setting for it exists in the release; they are not part of this document.",
+   "frd": [
+    "FR-008.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a normal tap on a customer screen (for example opening a lesson, API-PRG-03), when it is timed in UAT under the planned load, then the result is shown within about {blue}2 seconds{/blue}, measured at the 95th percentile.",
+   "frd": [
+    "FR-010.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a customer question that matches an approved answer, when it is sent (API-AST-03), then the first part of the answer appears within about {blue}3 seconds{/blue}, measured at the 95th percentile in UAT.",
+   "frd": [
+    "FR-010.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the planned load of {blue}300 customers at the same time{/blue}, when the load test runs in UAT, then reads stay under {blue}500 ms{/blue} and writes under {blue}800 ms{/blue} at the 95th percentile (HLD v3 section 15), and any test above the target is reported as failed.",
+   "frd": [
+    "FR-010.1"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a slow or failing speech service, when a customer asks a question, then the answer is shown as text first and spoken later, and the rest of the programme (lessons, quiz, certificate) keeps working.",
+   "frd": [
+    "FR-010.1",
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a month of production use, when the availability report is made from the monitoring of the customer API and the web application, then it shows the share of time the service was usable and compares it with {blue}99.5 percent{/blue} (about 3 hours 40 minutes of downtime allowed in a 30-day month).",
+   "frd": [
+    "FR-010.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a planned release, when it is deployed, then it is rolled out task by task so that at least two tasks of the customer API stay in service; a release that needs a stop of service is announced to the tenant first (to confirm, P-4).",
+   "frd": [
+    "FR-010.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a failed deployment, when its health checks fail (API-HLT-02 answers 503), then the previous release is put back automatically and an alarm is raised.",
+   "frd": [
+    "FR-010.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the service is running, when the load balancer calls the liveness probe (API-HLT-01), then it answers 200 and returns no data about the system; given the program has stopped, then no 200 is returned.",
+   "frd": [
+    "FR-010.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the database or the queue cannot be reached, when the readiness probe is called (API-HLT-02), then it answers 503 and the load balancer takes the task out of service; given both can be reached, it answers 200 with no data in the body.",
+   "frd": [
+    "FR-010.2"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a video or a static file (picture, script, style), when it is requested by a kiosk or phone, then it is delivered through the content delivery network and not from the application service; a repeat request is served from the network's copy.",
+   "frd": [
+    "FR-010.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a video, when the whole small rendition (about 1 MB) is loaded on a 2 Mbps line, then it is ready in under {blue}5 seconds{/blue} (HLD v3 section 15), tested on a throttled phone and the kiosk network.",
+   "frd": [
+    "FR-010.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a private file such as a certificate or an export, when it is requested, then it is delivered by a short-lived address for that tenant only and is never cached for other users (API-FIL-03).",
+   "frd": [
+    "FR-010.3"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given an action that needs slow work (send a message, make a certificate file, import, export, check a video), when the request arrives, then the screen call returns at once (a job id for imports, exports and bulk uploads) and the work runs on a queue in the background worker.",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a queue message that fails, when it has been retried the stated number of times with a longer wait each time (for example {blue}3 retries{/blue}, HLD v3 section 8), then it is moved to the dead-letter queue and an alarm is raised; the customer's record and progress are not lost.",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the same queue message is delivered twice, when it is handled, then its effect happens only once (the platform treats delivery as at-least-once).",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a timed job (usage counts, clean-up, daily reconciliation), when its time comes, then it starts as a short task, finishes and stops; a failed run raises an alarm and can be run again without harm.",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given any service, when it handles a request or a job, then it writes a structured log line with the tenant id and request id, and publishes metrics and traces, and no secret or personal value is in the line.",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given one of these conditions: a high rate of server errors, slow responses at the 95th percentile, repeated restarts of a task, a message in a dead-letter queue, database load or storage near its limit, failed certificate jobs, failed code sends, or errors from the language model or the delivery network, when it occurs, then an alarm is sent to Deepmindz operations by e-mail and the messaging channel.",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the contract, when operations ask for a monitoring or log view through an operation, then none exists: logs, metrics and alarms are read in the cloud's monitoring tool, not through the platform API (see P-3).",
+   "frd": [
+    "FR-010.4"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given a set of audited assistant answers before launch, when the audit is done, then at least {blue}98 percent{/blue} are correct and none is unsafe; if the share is below 98 percent or one answer is unsafe, the launch of the assistant is not approved until the cause is fixed and a new audit is run.",
+   "frd": [
+    "FR-010.5"
+   ],
+   "state": "main",
+   "part": "API"
+  },
+  {
+   "t": "Given the assistant is live, when answers are sampled each month, then the share of correct and safe answers is reported and a result below 98 percent or any unsafe answer is sent to the Content Owner and the platform administrator (the audit method itself is described in EPIC-CNT-03 and EPIC-CNT-04).",
+   "frd": [
+    "FR-010.5"
+   ],
+   "state": "main",
+   "part": "API"
+  }
+ ],
+ "sec_other": [
+  {
+   "t": "Given a person who is not a platform operator, when they try to change an environment, deploy a release or read production logs, then the access is refused and the attempt is logged.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-01, AC-SEC-PLT-03"
+  },
+  {
+   "t": "Given a production setting, when the repository, the images and the logs are searched, then no production secret or key is found; each environment reads its own settings and a service with a missing or invalid required setting refuses to start and names it.",
+   "part": "API",
+   "owasp": "A05",
+   "serves": "AC-SEC-PLT-31, AC-SEC-PLT-33"
+  },
+  {
+   "t": "Given a running service, when its settings are read, then it does not run as the administrator user, holds only the cloud permissions it needs, and production has no debug or documentation endpoint and no default password.",
+   "part": "API",
+   "owasp": "A05",
+   "serves": "AC-SEC-PLT-29, AC-SEC-PLT-32"
+  },
+  {
+   "t": "Given a probe (API-HLT-01 or API-HLT-02) or any failure, when the answer is sent, then it carries no stack, path, version or setting name and no tenant data.",
+   "part": "API",
+   "owasp": "A05",
+   "serves": "AC-SEC-PLT-30"
+  },
+  {
+   "t": "Given a request over plain HTTP to the platform or the delivery network, when it arrives, then it is redirected or refused; storage, database and backups are encrypted at rest.",
+   "part": "API",
+   "owasp": "A02",
+   "serves": "AC-SEC-PLT-06, AC-SEC-PLT-07"
+  },
+  {
+   "t": "Given a release, when the pipeline runs, then the change was reviewed, known critical and high findings with a fix stop the build, the image is built by the pipeline only, and the production deployment needs the manual approval of the customer's release approver.",
+   "part": "API",
+   "owasp": "A06",
+   "serves": "AC-SEC-PLT-34, AC-SEC-PLT-38, AC-SEC-PLT-48"
+  },
+  {
+   "t": "Given the deployment role used by the pipeline, when its rights are read, then it can change only the resources of the platform in the customer's account and not other parts of the account.",
+   "part": "API",
+   "owasp": "A05",
+   "serves": "AC-SEC-PLT-32"
+  },
+  {
+   "t": "Given the logs of every service, when their settings are read, then they go to one store, cannot be changed by the services that write them, and are kept for the stated time ({blue}90 days{/blue}).",
+   "part": "API",
+   "owasp": "A09",
+   "serves": "AC-SEC-PLT-58"
+  },
+  {
+   "t": "Given repeated failures or a message in a dead-letter queue, when the threshold is passed, then an alert goes to the named owner in operations.",
+   "part": "API",
+   "owasp": "A09",
+   "serves": "AC-SEC-PLT-57"
+  },
+  {
+   "t": "Given a queue message or a job input, when it is read, then only plain data is accepted, an old or foreign message is refused, and a message of tenant A never changes data of tenant B.",
+   "part": "API",
+   "owasp": "A08",
+   "serves": "AC-SEC-PLT-53, AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given a request beyond the stated size, page size or rate (the rate rules of the firewall and the application), when it is sent, then it is refused or limited with the standard error and the limit headers.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-22"
+  },
+  {
+   "t": "Given an error inside a check such as the permission lookup or the database, when the request is handled, then it is refused (fail closed) and the readiness probe shows the problem.",
+   "part": "API",
+   "owasp": "A04",
+   "serves": "AC-SEC-PLT-24"
+  },
+  {
+   "t": "Given a request to a connected provider (speech, text message), when the provider is slow or fails, then the call times out, retries wait longer each time and stop after a stated number, and no internal detail reaches the customer.",
+   "part": "API",
+   "owasp": "A10",
+   "serves": "AC-SEC-PLT-61, AC-SEC-PLT-62"
+  },
+  {
+   "t": "Given a new tenant created by configuration, when its data and files are used, then the tenant filter, per-tenant file prefixes and per-tenant secrets apply from the first request.",
+   "part": "API",
+   "owasp": "A01",
+   "serves": "AC-SEC-PLT-02"
+  },
+  {
+   "t": "Given an administrator action on an environment, a deployment or a tenant creation, when it happens, then an audit entry records who, what, when and from where.",
+   "part": "API",
+   "owasp": "A09",
+   "serves": "AC-SEC-PLT-55"
+  }
+ ],
+ "nfrs": [
+  [
+   "Go-live date",
+   "4 January 2027; content and administration data loaded before 10 January",
+   "FR-008.1, FR-008.4"
+  ],
+  [
+   "Dealers at launch",
+   "5 large (Drive Safe screens) and 15 small (QR posters), Gurugram",
+   "FR-008.1"
+  ],
+  [
+   "Cloud",
+   "AWS Mumbai (ap-south-1) in the customer's account; customer pays",
+   "FR-008.2, HLD v3 section 7"
+  ],
+  [
+   "Environments",
+   "Development, UAT, production; same infrastructure code; no training environment",
+   "HLD v3 section 7.7"
+  ],
+  [
+   "Screen response",
+   "{blue}about 2 seconds{/blue} for a normal action",
+   "FR-010.1"
+  ],
+  [
+   "Assistant start",
+   "{blue}about 3 seconds{/blue} for the first part of a recorded answer",
+   "FR-010.1"
+  ],
+  [
+   "Availability",
+   "{blue}99.5 percent{/blue} a month in phase 1, measured on the customer API and web application",
+   "FR-010.2, HLD v3 section 15"
+  ],
+  [
+   "API response (p95)",
+   "{blue}under 500 ms for reads and 800 ms for writes at 300 customers at the same time{/blue}",
+   "HLD v3 section 15 [S]"
+  ],
+  [
+   "Video start",
+   "{blue}whole small rendition (about 1 MB) in under 5 seconds on a 2 Mbps line{/blue}",
+   "HLD v3 section 15 [S]"
+  ],
+  [
+   "Scale",
+   "{blue}300 customers at once; three times by adding tasks{/blue}",
+   "HLD v3 section 15 [S]"
+  ],
+  [
+   "Answer quality",
+   "At least 98 percent correct, none unsafe",
+   "FR-010.5"
+  ],
+  [
+   "Backup and recovery",
+   "{blue}RPO 1 hour, RTO 4 hours; point-in-time restore 14 days{/blue}",
+   "HLD v3 section 7.10 [S]; to confirm, P-5"
+  ],
+  [
+   "Logs",
+   "{blue}90 days{/blue}; audit log 1 year online",
+   "HLD v3 section 15 [S]"
+  ],
+  [
+   "Alarms",
+   "Server errors, slow responses, task restarts, queue depth and dead letters, database, certificate jobs, code sends, model errors, delivery network errors",
+   "HLD v3 section 7.10; FR-010.4"
+  ]
+ ],
+ "value": "The platform reaches the showroom on the planned date and keeps working there. Operations see problems before customers do, and a failure in one part does not stop the rest. A new manufacturer can be added by configuration, so the platform grows without a new build.",
+ "dependencies": [
+  [
+   "EPIC-PLT-01",
+   "Security controls, audit, error body, rate limits and secure configuration reused by every criterion here",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TNT-01",
+   "Tenant creation and lifecycle used to put a tenant into service by configuration",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-TEN-02",
+   "Dealer list used to count the live dealers",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-CNT-01 to EPIC-CNT-04",
+   "Content, import and videos loaded before 10 January",
+   "INTERNAL-CONFIRMED"
+  ],
+  [
+   "EPIC-INT-01",
+   "Rate limits, API versions and later public use depend on this platform base",
+   "INTERNAL-TBD-Future"
+  ]
+ ],
+ "out_of_scope": [
+  "Phase 2 (games, NCR rollout) and phase 3 (riding simulator) (FR-008.4).",
+  "Physical installation of screens and posters and staff briefing in the dealerships.",
+  "A second region or a disaster-recovery site (HLD v3 section 7).",
+  "An on-premise instance (Option B of HLD v3 section 7.6) unless the customer chooses it.",
+  "A platform operation to read logs or monitoring data; operations use the cloud's monitoring tool (see P-3).",
+  "Independent security testing and certification (EPIC-PLT-01)."
+ ],
+ "risks": [
+  [
+   "The customer's AWS account details and deployment role arrive late (HQ-01)",
+   "Environments cannot be built and the 4 January 2027 date is at risk",
+   "Set up development in the team's own account first; keep the same infrastructure code; chase HQ-01 weekly"
+  ],
+  [
+   "Domain delegation is late (Q-025)",
+   "The portal, API and admin addresses cannot go live",
+   "Ask for the delegation now; test with a temporary address in UAT"
+  ],
+  [
+   "Targets are proposals and are not met under load",
+   "Screens feel slow in the showroom",
+   "Load test early in UAT; tune before launch; report the results to the customer"
+  ],
+  [
+   "The dealer's firewall blocks the portal or video address",
+   "Kiosk shows nothing",
+   "Send the list of addresses to the 5 large dealers and test each kiosk before launch"
+  ],
+  [
+   "Content for Hindi is not ready before 10 January",
+   "Hindi customers get a partly empty programme",
+   "Go-live check lists missing items per language; decide at the launch review"
+  ],
+  [
+   "The launch date is very close to the end of the build",
+   "Little time to fix findings from UAT",
+   "Freeze scope; do the restore test and load test in the first weeks"
+  ]
+ ],
+ "open_points": [
+  [
+   "P-1",
+   "FR-008.2 says the platform runs on 'serverless cloud services'. HLD v3 section 7.2 chose containers on AWS Fargate (managed, no servers to patch) and not Lambda, because the API, worker and conversation service run long.",
+   "{blue}Keep Fargate and word the FRD as 'managed cloud services without servers to patch'. The customer confirms.{/blue}"
+  ],
+  [
+   "P-2",
+   "FR-008.2 says later tenants share the platform with separate data 'unless one pays for its own environment' (OI-001, OI-010). The contract and the HLD have no operation or rule for a tenant with its own environment; the cost split is not stated.",
+   "{blue}Phase 1 supports the shared platform only. A separate environment is a priced change request.{/blue}"
+  ],
+  [
+   "P-3",
+   "The contract has no operation for monitoring, logs, alarms, environments or releases. Only the health probes API-HLT-01 and API-HLT-02 exist (and the certificate check API-PUB-01).",
+   "{blue}Do not add any. Operations use the cloud's monitoring tool; the probes are enough for the load balancer.{/blue}"
+  ],
+  [
+   "P-4",
+   "FR-010.2 gives 99.5 percent a month (proposed) but says nothing about planned maintenance windows, whether they count against the target, or who is told. The HLD gives two availability zones and a rolling deployment.",
+   "{blue}Rolling releases with no stop of service; a stop needs 3 days notice and is counted as down time unless the tenant agrees.{/blue}"
+  ],
+  [
+   "P-5",
+   "The FRD gives no backup and recovery numbers. HLD v3 section 7.10 suggests RPO 1 hour, RTO 4 hours, 14 days point-in-time restore, 35 days of snapshots, logs 90 days; HLD marks them as [S] and lists them for confirmation (G.5).",
+   "{blue}Confirm the HLD values with the customer before launch; test a restore before go-live and every quarter.{/blue}"
+  ],
+  [
+   "P-6",
+   "FR-008.3 says a tenant is put into service by configuration and content only, but no rule says what is the minimum set (languages, branding, one published lesson, a dealer, a Tenant Administrator) before customers may enter.",
+   "{blue}Add a go-live check per tenant that lists the minimum set; the tenant stays closed to customers until it passes.{/blue}"
+  ],
+  [
+   "P-7",
+   "The FRD says content and administration data are loaded before 10 January, while the administration screens come after 10 January (HLD v3: the control panel loads data until then). The go-live is 4 January 2027, so customers use the programme before the administration screens exist.",
+   "{blue}Deepmindz loads content and tenant data by import and by the API in the first sprints; the administration screens follow after 10 January (phase 2).{/blue}"
+  ],
+  [
+   "P-8",
+   "FR-010.1 and FR-010.2 are marked suggested in the FRD; the HLD adds p95 values (500 ms and 800 ms at 300 customers) as [S]. Neither is agreed with the customer.",
+   "{blue}Present the targets for approval and use the load test in UAT as the proof.{/blue}"
+  ],
+  [
+   "P-9",
+   "The FRD gives no named owner or contact for alarms (Q-OPS-01) and no name for the customer's release approver (Q-DEV-03).",
+   "{blue}Deepmindz operations are first contact; the customer names the approver and contacts before UAT.{/blue}"
+  ]
+ ]
+}

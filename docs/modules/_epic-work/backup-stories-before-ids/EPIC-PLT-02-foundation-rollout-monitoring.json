@@ -1,0 +1,1312 @@
+{
+ "meta": {
+  "file_stem": "STORIES-EPIC-PLT-02-foundation-rollout-monitoring-v0.1",
+  "title": "User Stories · EPIC-PLT-02 Platform foundation, rollout and monitoring",
+  "subtitle": "Suraksha Mitra (Dealer-LMS-Training) · Platform, Phase 1 · Draft v0.1 · 28 Dec 2026 · HTML first",
+  "colour_note": "Colours: black text is stated or agreed. Blue text is Suggested by the project team — the client to confirm.",
+  "epic_id": "EPIC-PLT-02",
+  "module": "PLT Platform",
+  "revision": "v0.1 - 28 Dec 2026 - first draft"
+ },
+ "sizing": {
+  "baseline": "placeholder rate: no estimation exists for this project",
+  "mode": "no-estimate",
+  "screens": 12,
+  "fe_hours_per_screen": 0,
+  "be_hours_per_screen": 14,
+  "points": {
+   "Low": 1,
+   "Medium": 2,
+   "High": 3
+  },
+  "reference": [
+   [
+    "Placeholder (no estimation yet); 12 capabilities, no front-end work",
+    "0",
+    "14",
+    "168 h"
+   ]
+  ],
+  "observation": "{blue}This epic has no screens. The 'screens' count of the sizing is the number of capabilities (one per story, 12) and the front-end rate is 0. The hours are a placeholder, not an estimate: no estimation has been done. Only the points are meaningful. Much of the work is infrastructure, pipeline and measurement rather than application code, so the placeholder rate probably under-states it."
+ },
+ "contract_note": "The only operations of this epic are the two health probes, API-HLT-01 and API-HLT-02, in public.v1.json; they sit outside the /api prefix (/health/live and /health/ready) and are called by the load balancer and monitoring. The other stories use operations owned by other epics (API-PLT-02, API-SET-02, API-SET-04, API-NET-01, API-CNT-30 to API-CNT-32, API-FIL-03, API-PRG-03, API-AST-03). Interfaces that the epic needs and the contract does not have are written as assumed interfaces with a TBD-PLT02 reference (marked internal) and are listed in the gaps of the report; the epic itself says (P-3) that no monitoring or log operation is to be added.",
+ "screens": {},
+ "contracts": [
+  {
+   "id": "API-HLT-01",
+   "method": "GET",
+   "path": "/health/live",
+   "purpose": "Is the program running (public, no prefix)",
+   "owner": "US-PLT02-001",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "no",
+     "No parameter, no header needed"
+    ]
+   ],
+   "response": "200 with the standard envelope and no data about the system (the contract's schema is the shared Envelope; the epic wants no data in the body)",
+   "errors": [
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "The program cannot answer"
+    ],
+    [
+     "500 INTERNAL_ERROR",
+     "Standard failure body, no detail"
+    ]
+   ],
+   "notes": "{blue}Gap: the contract returns the shared Envelope while the epic says the body carries no data; the story fixes an empty body or an envelope with no data and the owner confirms.",
+   "internal": true
+  },
+  {
+   "id": "API-HLT-02",
+   "method": "GET",
+   "path": "/health/ready",
+   "purpose": "Is the program ready: database and queue reachable (public, no prefix)",
+   "owner": "US-PLT02-001",
+   "request": [
+    [
+     "(none)",
+     "-",
+     "no",
+     "No parameter, no header needed"
+    ]
+   ],
+   "response": "200 with no data when the database and the queue can be reached",
+   "errors": [
+    [
+     "503 SERVICE_UNAVAILABLE",
+     "Database or queue cannot be reached: the load balancer takes the task out of service"
+    ],
+    [
+     "500 INTERNAL_ERROR",
+     "Standard failure body, no detail"
+    ]
+   ],
+   "notes": "The load balancer and the monitoring call it; no screen does, so it is marked internal.",
+   "internal": true
+  },
+  {
+   "id": "TBD-PLT02-01",
+   "method": "GET",
+   "path": "/api/admin/v1/platform/go-live-check",
+   "purpose": "TBD-Future: go-live check of one tenant: dealers counted live (large, small), languages complete, missing content",
+   "owner": "US-PLT02-002",
+   "request": [
+    [
+     "tenantId (query)",
+     "string",
+     "yes",
+     "The tenant to check"
+    ],
+    [
+     "language (query)",
+     "en | hi",
+     "no",
+     "Check one language only"
+    ]
+   ],
+   "response": "{blue}200 `{data:{dealers:{large, small, active}, languages:[{code, ready, missing:[...]}], ready}}` (assumed shape)",
+   "errors": [
+    [
+     "403 FORBIDDEN",
+     "Not a platform operator"
+    ],
+    [
+     "404 NOT_FOUND",
+     "Unknown tenant"
+    ]
+   ],
+   "notes": "{blue}TBD-Future: not in the contract; the epic's go-live check (AC-PLT02-X-02, -04) needs it or a script run by operations. The owner decides whether it is an operation or an operations script (open point P-6).",
+   "internal": true
+  },
+  {
+   "id": "TBD-PLT02-02",
+   "method": "GET",
+   "path": "/api/admin/v1/platform/tenants/{tenantId}/readiness",
+   "purpose": "TBD-Future: minimum set a new tenant needs before customers may enter",
+   "owner": "US-PLT02-003",
+   "request": [
+    [
+     "tenantId (path)",
+     "string",
+     "yes",
+     "The tenant"
+    ]
+   ],
+   "response": "{blue}200 `{data:{ready, missing:[languages, branding, published lesson, dealer, tenant administrator]}}` (assumed shape)",
+   "errors": [
+    [
+     "403 FORBIDDEN",
+     "Not a platform operator"
+    ],
+    [
+     "404 NOT_FOUND",
+     "Unknown tenant"
+    ]
+   ],
+   "notes": "{blue}TBD-Future: open point P-6 of the epic; the tenant stays closed to customers until the check passes.",
+   "internal": true
+  },
+  {
+   "id": "TBD-PLT02-03",
+   "method": "GET",
+   "path": "/api/admin/v1/platform/assistant-quality",
+   "purpose": "TBD-Future: share of audited assistant answers that are correct and safe, with unsafe answers listed",
+   "owner": "US-PLT02-012",
+   "request": [
+    [
+     "month (query)",
+     "YYYY-MM",
+     "no",
+     "The sample month; default the last one"
+    ]
+   ],
+   "response": "{blue}200 `{data:{audited, correctShare, unsafe:[answerId], approved}}` (assumed shape)",
+   "errors": [
+    [
+     "403 FORBIDDEN",
+     "Not Content Owner or platform administrator"
+    ]
+   ],
+   "notes": "{blue}TBD-Future: the audit method is in EPIC-CNT-03 and EPIC-CNT-04; the answers come from the conversation chat (a separate code base).",
+   "internal": true
+  }
+ ],
+ "stories": [
+  {
+   "id": "US-PLT02-001",
+   "name": "Load balancer and monitoring ask whether the program is running and ready",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Low",
+   "frd": [
+    "FR-010.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want a liveness probe and a readiness probe, so that the load balancer sends traffic only to tasks that can serve it.",
+   "actor": "Platform administrator",
+   "trigger": "The load balancer or monitoring calls /health/live or /health/ready.",
+   "flow": [
+    "The liveness probe (API-HLT-01) answers 200 with no data about the system while the program runs.",
+    "The readiness probe (API-HLT-02) checks that the database and the queue can be reached and answers 200 with no data.",
+    "If either cannot be reached it answers 503 and the load balancer takes the task out of service.",
+    "An error inside a check (permission lookup, database) refuses the request and the readiness probe shows the problem."
+   ],
+   "alt": [
+    "The program has stopped: no 200 is returned.",
+    "Any failure answers with the standard body: no stack, path, version, setting name or tenant data."
+   ],
+   "states": "Task: starting → ready | not ready (503) → ready.",
+   "entities": [
+    "No database entity: the probe reads the connection state only."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "The probes are public and sit outside the /api prefix; no other route is added without a guard.",
+    "The body carries no data; the contract schema is the shared envelope (gap listed)."
+   ],
+   "integ": [
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: standard error body and no-debug-endpoint rule",
+    "Load balancer and monitoring [EXTERNAL-CONFIRMED] — the only callers"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-001-01",
+     "AC-PLT02-X-20",
+     "Given the service is running, when the load balancer calls the liveness probe (API-HLT-01), then it answers 200 and returns no data about the system; given the program has stopped, then no 200 is returned."
+    ],
+    [
+     "AC-US-PLT02-001-02",
+     "AC-PLT02-X-21",
+     "Given the database or the queue cannot be reached, when the readiness probe is called (API-HLT-02), then it answers 503 and the load balancer takes the task out of service; given both can be reached, it answers 200 with no data in the body."
+    ],
+    [
+     "AC-US-PLT02-001-03",
+     "AC-SEC-PLT02-X-04",
+     "Given a probe (API-HLT-01 or API-HLT-02) or any failure, when the answer is sent, then it carries no stack, path, version or setting name and no tenant data."
+    ],
+    [
+     "AC-US-PLT02-001-04",
+     "AC-SEC-PLT02-X-12",
+     "Given an error inside a check such as the permission lookup or the database, when the request is handled, then it is refused (fail closed) and the readiness probe shows the problem."
+    ]
+   ],
+   "cls": "HealthController (backend apps/customer-api, apps/admin-api; shared libs/platform)",
+   "platform": false,
+   "owasp": {
+    "AC-SEC-PLT02-X-04": [
+     "A05"
+    ],
+    "AC-SEC-PLT02-X-12": [
+     "A04"
+    ]
+   },
+   "owns": [
+    "API-HLT-01",
+    "API-HLT-02"
+   ],
+   "vals": [
+    [
+     "request",
+     "no parameters accepted",
+     "ignored"
+    ]
+   ],
+   "errors": [
+    [
+     "ServiceUnavailableException",
+     "Database or queue cannot be reached",
+     "503, no body detail"
+    ]
+   ],
+   "algo": [
+    "Liveness: answer 200 when the program can answer.",
+    "Readiness: open a short check on the database and the queue.",
+    "Answer 200 with no data if both work, otherwise 503.",
+    "Never include a stack, path, version or setting name."
+   ]
+  },
+  {
+   "id": "US-PLT02-002",
+   "name": "Operations check that the go-live scope is complete before 4 January 2027",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-008.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want a go-live check that counts the live dealers and lists missing content per language, so that I know what is ready on the launch date.",
+   "actor": "Platform administrator",
+   "trigger": "The go-live check is run for the tenant before and on 4 January 2027.",
+   "flow": [
+    "The check reads the tenant's dealer list (API-NET-01) and counts 5 large and 15 small dealers, all active, in Gurugram; a dealer not on the list is not counted.",
+    "It checks that lessons, quiz questions and messages exist in English and Hindi and that no sample or placeholder content is shown.",
+    "It lists what is missing per language; a language with a gap is not declared ready."
+   ],
+   "alt": [
+    "A dealer is inactive or marked wrongly: the check names it.",
+    "Hindi content is incomplete: the check lists the items and the date stays at risk."
+   ],
+   "states": "Language: not ready → ready (all content present).",
+   "entities": [
+    "dealer — read — size class, status, city",
+    "content items — read — language, status"
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "Counts come from the dealer list, not from a typed number.",
+    "{blue}The check is an operation or an operations script: the contract has neither (TBD-PLT02-01).",
+    "Phase 2 and phase 3 are not part of the check (FR-008.4)."
+   ],
+   "integ": [
+    "Dealer list (API-NET-01, EPIC-TEN-02) [INTERNAL-CONFIRMED] — used, not owned",
+    "Content (EPIC-CNT-01 to EPIC-CNT-04) [INTERNAL-CONFIRMED] — read for the language check",
+    "Go-live check operation [INTERNAL-TBD-Future TBD-PLT02-01] — assumed: GET /api/admin/v1/platform/go-live-check"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-002-01",
+     "AC-PLT02-X-01",
+     "Given the phase 1 scope, when the platform is live on 4 January 2027, then 5 large dealers have Drive Safe screens and 15 small dealers have QR posters, all in Gurugram, and the programme is available in English and Hindi with production content."
+    ],
+    [
+     "AC-US-PLT02-002-02",
+     "AC-PLT02-X-02",
+     "Given the go-live check list, when each of the 20 dealers (5 large, 15 small) is counted in the tenant's dealer list (API-NET-01 of EPIC-TEN-02), then 5 are marked as large and 15 as small and all are active; a dealer not on the list is not counted as live."
+    ],
+    [
+     "AC-US-PLT02-002-03",
+     "AC-PLT02-X-03",
+     "Given a customer who opens the programme on the live date, when English or Hindi is chosen, then lessons, quiz questions and messages are shown in the chosen language and no screen shows sample or placeholder content."
+    ],
+    [
+     "AC-US-PLT02-002-04",
+     "AC-PLT02-X-04",
+     "Given a content load that is not complete in one of the two languages, when the go-live check is run, then the check lists what is missing and the language is not declared ready (the date 4 January 2027 stays at risk)."
+    ]
+   ],
+   "cls": "GoLiveCheck (backend libs/platform)",
+   "platform": false,
+   "owns": [
+    "TBD-PLT02-01"
+   ],
+   "tbd": [
+    "TBD-PLT02-01"
+   ],
+   "sec_none": "Read-only check for platform operators; it uses the access guards, tenant filter and audit of EPIC-PLT-01 and takes no free input beyond a tenant id and a language code.",
+   "vals": [
+    [
+     "tenantId",
+     "known tenant",
+     "404 NOT_FOUND"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Caller is not a platform operator",
+     "403 standard error"
+    ]
+   ],
+   "algo": [
+    "Read the dealers of the tenant and count by size class and status.",
+    "Read the content items per language.",
+    "Compare with the go-live scope.",
+    "Return what is missing per language and whether it is ready."
+   ]
+  },
+  {
+   "id": "US-PLT02-003",
+   "name": "Platform administrator puts a new tenant into service by configuration and content only",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-008.2",
+    "FR-008.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want a new tenant created and set up by configuration and content only, so that it starts with its own branding, languages and limits and sees no other tenant's data, with no new installation.",
+   "actor": "Platform administrator",
+   "trigger": "A new tenant is needed.",
+   "flow": [
+    "The platform administrator creates the tenant (API-PLT-02) and sets its settings (API-SET-02, API-SET-04); no new image is built, no service is started and no code changes.",
+    "The Tenant Administrator signs in and finds own branding, languages and limits, and loads content with the import operations (API-CNT-30 to API-CNT-32).",
+    "The tenant filter, per-tenant file prefixes and per-tenant secrets apply from the first request.",
+    "The number of running services is the same before and after.",
+    "Later tenants share the platform with separate data; a separate environment is a priced change request (P-2).",
+    "A tenant that does not meet the minimum set stays closed to customers."
+   ],
+   "alt": [
+    "A tenant is created while content is not loaded: it exists but cannot be opened to customers until its minimum set is present.",
+    "An action on a tenant writes an audit entry with who, what, when and from where."
+   ],
+   "states": "Tenant: created → configured → open to customers (minimum set met).",
+   "entities": [
+    "tenant — write — name, status, settings",
+    "tenant secrets and file prefix — write",
+    "audit log — write"
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}The minimum set (languages, branding, one published lesson, a dealer, a Tenant Administrator) is a suggestion (P-6).",
+    "{blue}The settings operations API-SET-02 and API-SET-04 act on the signed-in tenant; setting a new tenant's values by a platform administrator needs a tenant context that the contract does not describe (gap)."
+   ],
+   "integ": [
+    "Tenant operations (API-PLT-02 and the platform group, EPIC-TNT-01) [INTERNAL-CONFIRMED] — used, not owned",
+    "Settings and import operations (API-SET-02, API-SET-04, API-CNT-30 to API-CNT-32) [INTERNAL-CONFIRMED] — used, not owned",
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: tenant filter, audit writer",
+    "Tenant readiness operation [INTERNAL-TBD-Future TBD-PLT02-02] — assumed: GET /api/admin/v1/platform/tenants/{tenantId}/readiness"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-003-01",
+     "AC-PLT02-X-07",
+     "Given a later tenant, when it is created (API-PLT-02), then it shares the platform with separate data (tenant filter and isolation of EPIC-PLT-01) unless the customer decides to pay for its own environment (OI-001, OI-010; to confirm, P-2)."
+    ],
+    [
+     "AC-US-PLT02-003-02",
+     "AC-PLT02-X-09",
+     "Given the platform has no tenant, when a platform administrator creates a tenant (API-PLT-02) and sets its settings (API-SET-02, API-SET-04), then the tenant is ready by configuration and content only; no new image is built, no new service is started and no code is changed."
+    ],
+    [
+     "AC-US-PLT02-003-03",
+     "AC-PLT02-X-10",
+     "Given a new tenant has just been created, when its Tenant Administrator signs in, then the tenant has its own branding, languages and limits, sees none of the data of another tenant, and can load content with the import operations (API-CNT-30 to API-CNT-32)."
+    ],
+    [
+     "AC-US-PLT02-003-04",
+     "AC-PLT02-X-11",
+     "Given a new tenant is created by configuration, when the number of running services is compared before and after, then it is the same."
+    ],
+    [
+     "AC-US-PLT02-003-05",
+     "AC-SEC-PLT02-X-14",
+     "Given a new tenant created by configuration, when its data and files are used, then the tenant filter, per-tenant file prefixes and per-tenant secrets apply from the first request."
+    ],
+    [
+     "AC-US-PLT02-003-06",
+     "AC-SEC-PLT02-X-15",
+     "Given an administrator action on an environment, a deployment or a tenant creation, when it happens, then an audit entry records who, what, when and from where."
+    ]
+   ],
+   "cls": "TenantOnboarding (backend libs/tenants, EPIC-TNT-01); TenantReadiness (libs/platform)",
+   "platform": false,
+   "owasp": {
+    "AC-SEC-PLT02-X-14": [
+     "A01"
+    ],
+    "AC-SEC-PLT02-X-15": [
+     "A09"
+    ]
+   },
+   "owns": [
+    "TBD-PLT02-02"
+   ],
+   "tbd": [
+    "TBD-PLT02-02"
+   ],
+   "vals": [
+    [
+     "tenantId",
+     "known tenant",
+     "404 NOT_FOUND"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Caller is not a platform operator",
+     "403 standard error, security-log entry"
+    ]
+   ],
+   "algo": [
+    "Create the tenant record and its file prefix and secrets path.",
+    "Apply the settings through the settings operations.",
+    "Check the minimum set and keep the tenant closed until it passes.",
+    "Write the audit entry."
+   ]
+  },
+  {
+   "id": "US-PLT02-004",
+   "name": "Operations build the same environments in the customer's AWS account",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-008.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want development, UAT and production built from one infrastructure code in the customer's account, so that each has its own services and data and the cost of each can be seen.",
+   "actor": "Platform administrator",
+   "trigger": "An environment is created or changed through the infrastructure code.",
+   "flow": [
+    "The services run on managed cloud services of AWS in the customer's own account, in the Mumbai region, as containers on Fargate with no server that a person must patch (P-1).",
+    "Each environment has its own services and data; no production data is in development.",
+    "Services are tagged so the cost of each environment can be read from the monthly bill.",
+    "Traffic over plain HTTP is redirected or refused; storage, database and backups are encrypted at rest.",
+    "Services do not run as the administrator user and hold only the rights they need; production has no debug endpoint and no default password.",
+    "Firewall and application rate rules limit size, page size and rate with the limit headers.",
+    "The deployment role can change only the resources of the platform in the customer's account."
+   ],
+   "alt": [
+    "The customer's account details arrive late (HQ-01): development is built in the team's own account with the same code.",
+    "Domain delegation is late: a temporary address is used in UAT."
+   ],
+   "states": "Environment: planned → built → in use.",
+   "entities": [
+    "No database entity: resources are described in the infrastructure code."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "Production secrets never appear in the repository, images or logs; each environment reads its own settings and refuses to start on a missing setting.",
+    "{blue}The word 'serverless' of FR-008.2 is kept as 'managed cloud services without servers to patch' (P-1)."
+   ],
+   "integ": [
+    "AWS account of the customer [EXTERNAL-CONFIRMED] — account details awaited (HQ-01)",
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: secure configuration, encryption, header and rate controls",
+    "Account details and domain [INTERNAL-TBD-Future TBD-PLT02-04] — assumed: development in the team's account until the customer's account arrives"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-004-01",
+     "AC-PLT02-X-05",
+     "Given the platform in production, when its services are listed, then they run on serverless cloud services of AWS in the customer's own AWS account, in the Mumbai region, with no server that a person must patch. The deployable units run as containers on AWS Fargate; see open point P-1 on the word 'serverless'."
+    ],
+    [
+     "AC-US-PLT02-004-02",
+     "AC-PLT02-X-06",
+     "Given the three environments (development, UAT, production), when their resources are listed, then each has its own set of services and its own data, all in the customer's account, and no production data is present in development."
+    ],
+    [
+     "AC-US-PLT02-004-03",
+     "AC-PLT02-X-08",
+     "Given the monthly cloud bill, when it is read, then the services of the environments are tagged so that the cost of each environment can be seen and charged to the customer."
+    ],
+    [
+     "AC-US-PLT02-004-04",
+     "AC-SEC-PLT02-X-02",
+     "Given a production setting, when the repository, the images and the logs are searched, then no production secret or key is found; each environment reads its own settings and a service with a missing or invalid required setting refuses to start and names it."
+    ],
+    [
+     "AC-US-PLT02-004-05",
+     "AC-SEC-PLT02-X-03",
+     "Given a running service, when its settings are read, then it does not run as the administrator user, holds only the cloud permissions it needs, and production has no debug or documentation endpoint and no default password."
+    ],
+    [
+     "AC-US-PLT02-004-06",
+     "AC-SEC-PLT02-X-05",
+     "Given a request over plain HTTP to the platform or the delivery network, when it arrives, then it is redirected or refused; storage, database and backups are encrypted at rest."
+    ],
+    [
+     "AC-US-PLT02-004-07",
+     "AC-SEC-PLT02-X-07",
+     "Given the deployment role used by the pipeline, when its rights are read, then it can change only the resources of the platform in the customer's account and not other parts of the account."
+    ],
+    [
+     "AC-US-PLT02-004-08",
+     "AC-SEC-PLT02-X-11",
+     "Given a request beyond the stated size, page size or rate (the rate rules of the firewall and the application), when it is sent, then it is refused or limited with the standard error and the limit headers."
+    ]
+   ],
+   "cls": "InfrastructureModules (infrastructure Terraform: dev, UAT, production)",
+   "platform": true,
+   "owasp": {
+    "AC-SEC-PLT02-X-02": [
+     "A05"
+    ],
+    "AC-SEC-PLT02-X-03": [
+     "A05"
+    ],
+    "AC-SEC-PLT02-X-05": [
+     "A02"
+    ],
+    "AC-SEC-PLT02-X-07": [
+     "A05"
+    ],
+    "AC-SEC-PLT02-X-11": [
+     "A04"
+    ]
+   },
+   "tbd": [
+    "TBD-PLT02-04"
+   ],
+   "vals": [
+    [
+     "environment",
+     "same code in all three",
+     "plan differs: review"
+    ]
+   ],
+   "errors": [
+    [
+     "EnvironmentApplyFailed",
+     "Infrastructure apply failed",
+     "Change stopped; nothing half applied"
+    ]
+   ],
+   "algo": [
+    "Describe each service once in the infrastructure code.",
+    "Apply it per environment with its own data and tags.",
+    "Apply encryption, transport and least-right settings.",
+    "Check the plan before each apply."
+   ]
+  },
+  {
+   "id": "US-PLT02-005",
+   "name": "Operations deploy each release through the pipeline and put the previous release back if it fails",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-008.4",
+    "FR-010.2"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want one pipeline that builds, tests, deploys and rolls back, so that a release does not stop the service and a bad release does not stay.",
+   "actor": "Platform administrator",
+   "trigger": "A change is released to development, UAT or production.",
+   "flow": [
+    "The pipeline builds one image per deployable unit, tests it and deploys to development, then UAT, then production.",
+    "A release is rolled out task by task so that at least two tasks of the customer API stay in service; a release that needs a stop of service is announced first.",
+    "If the health check fails (API-HLT-02 answers 503) the previous release is put back automatically and an alarm is raised.",
+    "The release holds no operation, job or setting of phase 2 (games, NCR rollout) or phase 3 (riding simulator).",
+    "Only a platform operator may change an environment, deploy a release or read production logs; every attempt is logged.",
+    "The change was reviewed, known critical and high findings with a fix stop the build, the image is built by the pipeline only, and production needs the manual approval of the customer's release approver."
+   ],
+   "alt": [
+    "The release approver is not yet named (Q-DEV-03): production waits.",
+    "A stop of service needs 3 days notice and counts as down time unless the tenant agrees (P-4)."
+   ],
+   "states": "Release: built → in UAT → approved → in production | rolled back.",
+   "entities": [
+    "No database entity: evidence is pipeline records."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}Planned stops need 3 days notice (P-4).",
+    "Jenkins is the pipeline; GitHub Actions is the alternative (to confirm)."
+   ],
+   "integ": [
+    "Build and deploy pipeline (Jenkins) [EXTERNAL-CONFIRMED] — deploys with a limited role",
+    "Health probes (API-HLT-02, US-PLT02-001) [INTERNAL-CONFIRMED] — read to judge a deployment",
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: pipeline and dependency controls, access guards",
+    "Release approver [INTERNAL-TBD-Future TBD-PLT02-05] — assumed: the customer names the person before UAT"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-005-01",
+     "AC-PLT02-X-12",
+     "Given a request for a feature of phase 2 (games, NCR rollout) or phase 3 (riding simulator), when the phase 1 release is built, then no operation, job or setting for it exists in the release; they are not part of this document."
+    ],
+    [
+     "AC-US-PLT02-005-02",
+     "AC-PLT02-X-18",
+     "Given a planned release, when it is deployed, then it is rolled out task by task so that at least two tasks of the customer API stay in service; a release that needs a stop of service is announced to the tenant first (to confirm, P-4)."
+    ],
+    [
+     "AC-US-PLT02-005-03",
+     "AC-PLT02-X-19",
+     "Given a failed deployment, when its health checks fail (API-HLT-02 answers 503), then the previous release is put back automatically and an alarm is raised."
+    ],
+    [
+     "AC-US-PLT02-005-04",
+     "AC-SEC-PLT02-X-01",
+     "Given a person who is not a platform operator, when they try to change an environment, deploy a release or read production logs, then the access is refused and the attempt is logged."
+    ],
+    [
+     "AC-US-PLT02-005-05",
+     "AC-SEC-PLT02-X-06",
+     "Given a release, when the pipeline runs, then the change was reviewed, known critical and high findings with a fix stop the build, the image is built by the pipeline only, and the production deployment needs the manual approval of the customer's release approver."
+    ]
+   ],
+   "cls": "ReleasePipeline (Jenkins pipeline)",
+   "platform": true,
+   "owasp": {
+    "AC-SEC-PLT02-X-01": [
+     "A01"
+    ],
+    "AC-SEC-PLT02-X-06": [
+     "A06"
+    ]
+   },
+   "tbd": [
+    "TBD-PLT02-05"
+   ],
+   "vals": [
+    [
+     "release",
+     "passes the gates and the approval",
+     "stopped"
+    ]
+   ],
+   "errors": [
+    [
+     "DeploymentFailed",
+     "Health check fails",
+     "Previous release restored and alarm raised"
+    ]
+   ],
+   "algo": [
+    "Build and test the image.",
+    "Deploy to the next environment task by task.",
+    "Watch API-HLT-02; roll back on failure and raise the alarm.",
+    "Wait for the manual approval before production."
+   ]
+  },
+  {
+   "id": "US-PLT02-006",
+   "name": "QA engineer proves the speed and capacity targets in UAT",
+   "type": "BE",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Suggested",
+   "size": "Medium",
+   "frd": [
+    "FR-010.1"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a QA engineer, I want the response targets measured under the planned load in UAT, so that the customer sees evidence before the targets become promises.",
+   "actor": "QA engineer",
+   "trigger": "The load test is run in UAT before launch.",
+   "flow": [
+    "A normal customer action (for example opening a lesson, API-PRG-03) is timed at the 95th percentile and shown within about 2 seconds.",
+    "A question matching an approved answer (API-AST-03) is timed to the first part of the answer within about 3 seconds.",
+    "At 300 customers at once, reads stay under 500 ms and writes under 800 ms at the 95th percentile; a test above the target is reported as failed."
+   ],
+   "alt": [
+    "The load is above 300 customers: more tasks are added by scaling and the targets are checked again.",
+    "The assistant is a separate code base: its timing is measured at the contract edge."
+   ],
+   "states": "Target: measured → met | failed (reported).",
+   "entities": [
+    "No database entity: results are test reports."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}All numbers are proposals (P-8) and are validated in UAT; the report goes to the customer for approval.",
+    "Run the test early (risk list of the epic)."
+   ],
+   "integ": [
+    "Customer operations API-PRG-03 and API-AST-03 [INTERNAL-CONFIRMED] — used for timing, owned by other epics",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-PLT02-06] — assumed: the answer start is measured at the API-AST-03 edge"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-PLT02-006-01",
+     "AC-PLT02-X-13",
+     "{blue}Given a normal tap on a customer screen (for example opening a lesson, API-PRG-03), when it is timed in UAT under the planned load, then the result is shown within about 2 seconds, measured at the 95th percentile."
+    ],
+    [
+     "{blue}AC-US-PLT02-006-02",
+     "AC-PLT02-X-14",
+     "{blue}Given a customer question that matches an approved answer, when it is sent (API-AST-03), then the first part of the answer appears within about 3 seconds, measured at the 95th percentile in UAT."
+    ],
+    [
+     "{blue}AC-US-PLT02-006-03",
+     "AC-PLT02-X-15",
+     "{blue}Given the planned load of 300 customers at the same time, when the load test runs in UAT, then reads stay under 500 ms and writes under 800 ms at the 95th percentile (HLD v3 section 15), and any test above the target is reported as failed."
+    ]
+   ],
+   "cls": "LoadTestPlan (performance tests; libs/platform metrics)",
+   "platform": true,
+   "tbd": [
+    "TBD-PLT02-06"
+   ],
+   "sec_none": "Measures timings in UAT with test data; it adds no route, input or restricted action and uses the shared controls of EPIC-PLT-01 unchanged.",
+   "vals": [
+    [
+     "load",
+     "300 customers at once",
+     "run is invalid"
+    ]
+   ],
+   "errors": [
+    [
+     "TargetNotMetException",
+     "A percentile is above its target",
+     "Test reported as failed"
+    ]
+   ],
+   "algo": [
+    "Prepare the load of 300 customers.",
+    "Time each named action at the 95th percentile.",
+    "Compare with each target.",
+    "Write the report."
+   ]
+  },
+  {
+   "id": "US-PLT02-007",
+   "name": "Customers' videos and files arrive through the content delivery network",
+   "type": "INT",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-010.3"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a customer, I want videos and files to start fast on a kiosk or phone, so that the programme plays smoothly.",
+   "actor": "Customer",
+   "trigger": "A kiosk or phone asks for a video, a static file or a private file.",
+   "flow": [
+    "A video or static file is delivered through the network, not from the application service; a repeat request is served from the network's copy.",
+    "The small video rendition (about 1 MB) is ready in under 5 seconds on a 2 Mbps line.",
+    "A private file such as a certificate or an export is delivered through a short-lived address for that tenant only (API-FIL-03) and is never cached for other users."
+   ],
+   "alt": [
+    "The dealer's firewall blocks the video address: the kiosk shows the standard unavailable message; the list of addresses is sent to the 5 large dealers.",
+    "Plain HTTP to the network is redirected or refused."
+   ],
+   "states": "File request: received → served from the network | from origin once.",
+   "entities": [
+    "No database entity: files are in storage."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}The choice of network is a customer decision (D-03); the time target is a proposal tested on a throttled phone and the kiosk network."
+   ],
+   "integ": [
+    "Content delivery network [EXTERNAL-CONFIRMED] — customer decision D-03",
+    "File address (API-FIL-03) [INTERNAL-CONFIRMED] — used, owned by the files epic"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-007-01",
+     "AC-PLT02-X-22",
+     "Given a video or a static file (picture, script, style), when it is requested by a kiosk or phone, then it is delivered through the content delivery network and not from the application service; a repeat request is served from the network's copy."
+    ],
+    [
+     "{blue}AC-US-PLT02-007-02",
+     "AC-PLT02-X-23",
+     "{blue}Given a video, when the whole small rendition (about 1 MB) is loaded on a 2 Mbps line, then it is ready in under 5 seconds (HLD v3 section 15), tested on a throttled phone and the kiosk network."
+    ],
+    [
+     "AC-US-PLT02-007-03",
+     "AC-PLT02-X-24",
+     "Given a private file such as a certificate or an export, when it is requested, then it is delivered by a short-lived address for that tenant only and is never cached for other users (API-FIL-03)."
+    ]
+   ],
+   "cls": "DeliveryNetworkSettings (infrastructure Terraform)",
+   "platform": true,
+   "sec_none": "Delivery settings only; private files use the short-lived address of the files epic (API-FIL-03) and the transport rules of EPIC-PLT-01, which are tested in the environment and pipeline stories.",
+   "vals": [
+    [
+     "private address",
+     "short-lived, one tenant",
+     "refused"
+    ]
+   ],
+   "errors": [
+    [
+     "FileAddressExpiredException",
+     "Address used after its time",
+     "403 standard error"
+    ]
+   ],
+   "algo": [
+    "Serve static files from the network with cache rules.",
+    "Serve private files only by short-lived addresses.",
+    "Test the start time on a throttled line."
+   ]
+  },
+  {
+   "id": "US-PLT02-008",
+   "name": "Slow work and timed jobs run in the background and are safe to repeat",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "High",
+   "frd": [
+    "FR-010.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a customer, I want slow work (messages, certificate files, imports, exports) never to slow my screens, so that the programme stays quick.",
+   "actor": "Platform administrator",
+   "trigger": "An action needs slow work; a timed job is due.",
+   "flow": [
+    "The request returns at once (with a job id for imports, exports and bulk uploads) and the work runs on a queue in the background worker.",
+    "A failing message is retried with longer waits (3 retries suggested) and then moves to the dead-letter queue with an alarm; the customer's record is not lost.",
+    "A message delivered twice has its effect once.",
+    "A timed job (usage counts, clean-up, daily reconciliation) starts as a short task, finishes and stops; a failed run raises an alarm and can be run again without harm.",
+    "Queue and job input is plain data only; an old or foreign message is refused and a message of tenant A never changes the data of tenant B."
+   ],
+   "alt": [
+    "The dead-letter queue holds a message: an alarm goes to operations.",
+    "A timed job fails: it is re-run safely."
+   ],
+   "states": "Message: queued → done | retrying → dead-letter.",
+   "entities": [
+    "queue message and outbox — read and write — type, tenant, attempt, status",
+    "job status — write — job id, result"
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}3 retries (HLD v3 section 8)."
+   ],
+   "integ": [
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: idempotent action, safe queue input, audit",
+    "AWS queues and timers [EXTERNAL-CONFIRMED] — customer's account"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-008-01",
+     "AC-PLT02-X-25",
+     "Given an action that needs slow work (send a message, make a certificate file, import, export, check a video), when the request arrives, then the screen call returns at once (a job id for imports, exports and bulk uploads) and the work runs on a queue in the background worker."
+    ],
+    [
+     "{blue}AC-US-PLT02-008-02",
+     "AC-PLT02-X-26",
+     "{blue}Given a queue message that fails, when it has been retried the stated number of times with a longer wait each time (for example 3 retries, HLD v3 section 8), then it is moved to the dead-letter queue and an alarm is raised; the customer's record and progress are not lost."
+    ],
+    [
+     "AC-US-PLT02-008-03",
+     "AC-PLT02-X-27",
+     "Given the same queue message is delivered twice, when it is handled, then its effect happens only once (the platform treats delivery as at-least-once)."
+    ],
+    [
+     "AC-US-PLT02-008-04",
+     "AC-PLT02-X-28",
+     "Given a timed job (usage counts, clean-up, daily reconciliation), when its time comes, then it starts as a short task, finishes and stops; a failed run raises an alarm and can be run again without harm."
+    ],
+    [
+     "AC-US-PLT02-008-05",
+     "AC-SEC-PLT02-X-10",
+     "Given a queue message or a job input, when it is read, then only plain data is accepted, an old or foreign message is refused, and a message of tenant A never changes data of tenant B."
+    ]
+   ],
+   "cls": "QueuePort, JobConsumer, SchedulerJobs (backend libs/queues, apps/background-worker, apps/scheduler-job)",
+   "platform": true,
+   "owasp": {
+    "AC-SEC-PLT02-X-10": [
+     "A08"
+    ]
+   },
+   "vals": [
+    [
+     "message",
+     "plain data, known type, same tenant",
+     "refused"
+    ]
+   ],
+   "errors": [
+    [
+     "MessageRefusedException",
+     "Old, foreign or wrong-type message",
+     "Dropped and logged"
+    ]
+   ],
+   "algo": [
+    "Put the work on the queue and answer the request.",
+    "Consume, with an idempotency key per message.",
+    "Retry with growing waits; after the limit move to the dead-letter queue and raise the alarm.",
+    "Start each timed job as a short task."
+   ]
+  },
+  {
+   "id": "US-PLT02-009",
+   "name": "The assistant's speech and text-message providers fail without stopping the programme",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-010.1",
+    "FR-010.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a customer, I want the answer shown as text even when speech is slow, so that lessons, quiz and certificate keep working.",
+   "actor": "Customer",
+   "trigger": "A customer asks a question and the speech service is slow or down; a message provider fails.",
+   "flow": [
+    "If the speech service is slow or fails the answer is shown as text first and spoken later.",
+    "A call to a connected provider times out, retries wait longer each time and stop after a stated number, and no internal detail reaches the customer.",
+    "The rest of the programme keeps working."
+   ],
+   "alt": [
+    "Both speech and text fail: the text answer remains.",
+    "The breaker is open: the call fails quickly."
+   ],
+   "states": "Call: sent → answered | timed out → text only.",
+   "entities": [
+    "No database entity: nothing is stored for this rule."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "The assistant itself is a separate code base; this story sets the platform side of the call."
+   ],
+   "integ": [
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: outside-call client (timeout, retry, breaker)",
+    "Speech and text-message providers [EXTERNAL-CONFIRMED] — reached only through the client",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-PLT02-06] — assumed: text first, voice later"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-009-01",
+     "AC-PLT02-X-16",
+     "Given a slow or failing speech service, when a customer asks a question, then the answer is shown as text first and spoken later, and the rest of the programme (lessons, quiz, certificate) keeps working."
+    ],
+    [
+     "AC-US-PLT02-009-02",
+     "AC-SEC-PLT02-X-13",
+     "Given a request to a connected provider (speech, text message), when the provider is slow or fails, then the call times out, retries wait longer each time and stop after a stated number, and no internal detail reaches the customer."
+    ]
+   ],
+   "cls": "ProviderAdapters (backend adapters, libs/messaging)",
+   "platform": true,
+   "owasp": {
+    "AC-SEC-PLT02-X-13": [
+     "A10"
+    ]
+   },
+   "tbd": [
+    "TBD-PLT02-06"
+   ],
+   "vals": [
+    [
+     "provider call",
+     "within time limit",
+     "text-only answer"
+    ]
+   ],
+   "errors": [
+    [
+     "ProviderTimeoutException",
+     "Provider slow or failed",
+     "Text answer, no provider detail"
+    ]
+   ],
+   "algo": [
+    "Return the text answer first.",
+    "Call the speech provider with a time limit.",
+    "Retry with growing waits up to the limit.",
+    "On failure keep the text and write a log line."
+   ]
+  },
+  {
+   "id": "US-PLT02-010",
+   "name": "Every service writes structured logs and metrics and an availability report is made",
+   "type": "BE",
+   "status": "CONFIRMED",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-010.2",
+    "FR-010.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want structured logs, metrics and traces from every service and a monthly availability report, so that I can see how the service behaves.",
+   "actor": "Platform administrator",
+   "trigger": "A service handles a request or a job; a month ends.",
+   "flow": [
+    "Each service writes a structured log line with tenant id and request id and publishes metrics and traces; no secret or personal value is in the line.",
+    "Logs of every service go to one store that the writing services cannot change and that keeps them for 90 days.",
+    "A monthly report shows the share of time the customer API and the web application were usable and compares it with 99.5 percent (about 3 hours 40 minutes of down time in 30 days).",
+    "Logs, metrics and alarms are read in the cloud's monitoring tool; no platform operation returns them (P-3)."
+   ],
+   "alt": [
+    "The log store is unreachable: the service keeps working and the failure is alarmed."
+   ],
+   "states": "Month: measured → compared with the target.",
+   "entities": [
+    "log store and metrics — write by services, read by operations"
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}99.5 percent is a proposal (P-8); audit log 1 year online; no contract operation is added for monitoring."
+   ],
+   "integ": [
+    "Shared security controls (EPIC-PLT-01) [INTERNAL-CONFIRMED] — uses them as they are: log masking",
+    "Logs and alarms (CloudWatch) [EXTERNAL-CONFIRMED] — the monitoring tool"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-PLT02-010-01",
+     "AC-PLT02-X-17",
+     "{blue}Given a month of production use, when the availability report is made from the monitoring of the customer API and the web application, then it shows the share of time the service was usable and compares it with 99.5 percent (about 3 hours 40 minutes of downtime allowed in a 30-day month)."
+    ],
+    [
+     "AC-US-PLT02-010-02",
+     "AC-PLT02-X-29",
+     "Given any service, when it handles a request or a job, then it writes a structured log line with the tenant id and request id, and publishes metrics and traces, and no secret or personal value is in the line."
+    ],
+    [
+     "AC-US-PLT02-010-03",
+     "AC-PLT02-X-31",
+     "Given the contract, when operations ask for a monitoring or log view through an operation, then none exists: logs, metrics and alarms are read in the cloud's monitoring tool, not through the platform API (see P-3)."
+    ],
+    [
+     "{blue}AC-US-PLT02-010-04",
+     "AC-SEC-PLT02-X-08",
+     "{blue}Given the logs of every service, when their settings are read, then they go to one store, cannot be changed by the services that write them, and are kept for the stated time (90 days)."
+    ]
+   ],
+   "cls": "StructuredLogger, MetricsPublisher (backend libs/platform)",
+   "platform": true,
+   "owasp": {
+    "AC-SEC-PLT02-X-08": [
+     "A09"
+    ]
+   },
+   "vals": [
+    [
+     "log line",
+     "no secret or personal value",
+     "masked"
+    ]
+   ],
+   "errors": [
+    [
+     "LogWriteFailedException",
+     "Log store unreachable",
+     "Service continues; alarm"
+    ]
+   ],
+   "algo": [
+    "Add tenant id and request id to each line.",
+    "Mask the sensitive fields.",
+    "Publish metrics and traces.",
+    "Compute usable time from the monitoring each month."
+   ]
+  },
+  {
+   "id": "US-PLT02-011",
+   "name": "Operations are alarmed to problems before customers feel them",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-010.4"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a platform administrator, I want alarms on the named conditions sent to the delivery team's operations, so that a problem is seen first by operations.",
+   "actor": "Platform administrator",
+   "trigger": "A named condition occurs or a threshold is passed.",
+   "flow": [
+    "An alarm goes by e-mail and the messaging channel to the delivery team's operations for: high rate of server errors, slow responses at the 95th percentile, repeated task restarts, a message in a dead-letter queue, database load or storage near its limit, failed certificate jobs, failed code sends, errors from the language model or the delivery network.",
+    "Repeated failures or a dead-letter message past the threshold alert the named owner in operations."
+   ],
+   "alt": [
+    "The customer has not named contacts: the delivery team's operations are the first contact.",
+    "An alarm channel fails: the second channel is used."
+   ],
+   "states": "Alarm: ok → raised → handled.",
+   "entities": [
+    "No database entity: alarm rules are monitoring settings."
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "{blue}the delivery team's operations first; the customer's contacts are added when named (Q-OPS-01, P-9)."
+   ],
+   "integ": [
+    "Alert channel (e-mail and messaging channel) [INTERNAL-TBD-Future TBD-PLT02-07] — assumed: the delivery team's operations e-mail first, customer contacts later",
+    "Logs and alarms (CloudWatch) [EXTERNAL-CONFIRMED] — alarms are set there"
+   ],
+   "ac": [
+    [
+     "AC-US-PLT02-011-01",
+     "AC-PLT02-X-30",
+     "Given one of these conditions: a high rate of server errors, slow responses at the 95th percentile, repeated restarts of a task, a message in a dead-letter queue, database load or storage near its limit, failed certificate jobs, failed code sends, or errors from the language model or the delivery network, when it occurs, then an alarm is sent to Deepmindz operations by e-mail and the messaging channel."
+    ],
+    [
+     "AC-US-PLT02-011-02",
+     "AC-SEC-PLT02-X-09",
+     "Given repeated failures or a message in a dead-letter queue, when the threshold is passed, then an alert goes to the named owner in operations."
+    ]
+   ],
+   "cls": "AlarmRules (infrastructure Terraform; monitoring settings)",
+   "platform": true,
+   "owasp": {
+    "AC-SEC-PLT02-X-09": [
+     "A09"
+    ]
+   },
+   "tbd": [
+    "TBD-PLT02-07"
+   ],
+   "vals": [
+    [
+     "alarm rule",
+     "threshold and owner set",
+     "configuration check fails"
+    ]
+   ],
+   "errors": [
+    [
+     "AlertDeliveryFailed",
+     "Channel failed",
+     "Second channel used"
+    ]
+   ],
+   "algo": [
+    "Define each alarm with its threshold.",
+    "Send to e-mail and the messaging channel.",
+    "Escalate repeated failures to the named owner."
+   ]
+  },
+  {
+   "id": "US-PLT02-012",
+   "name": "Content owner and platform administrator are told how correct and safe the assistant's answers are",
+   "type": "INT",
+   "status": "CONFIRMED-PARTIAL",
+   "basis": "Mixed",
+   "size": "Medium",
+   "frd": [
+    "FR-010.5"
+   ],
+   "workflow": "none",
+   "wf_steps": "none",
+   "screens": [],
+   "phase": "Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+   "goal": "As a content owner, I want the share of correct and safe assistant answers measured before launch and every month, so that the assistant is approved only when it is good enough.",
+   "actor": "Content owner",
+   "trigger": "A set of answers is audited before launch; each month answers are sampled.",
+   "flow": [
+    "Before launch at least 98 percent of the audited answers must be correct and none unsafe; below that, or with one unsafe answer, the launch of the assistant is not approved until the cause is fixed and a new audit is run.",
+    "Each month the share of correct and safe answers is reported; a result below 98 percent or any unsafe answer is sent to the Content Owner and the platform administrator."
+   ],
+   "alt": [
+    "An unsafe answer is found: the launch is held.",
+    "The sample is too small: the report says so."
+   ],
+   "states": "Audit: run → approved | held.",
+   "entities": [
+    "audit sample and result — read and write — answer, verdict, month"
+   ],
+   "rules": [
+    "Phase: Phase 1 (environments and monitoring needed from the first sprint; go-live 4 January 2027)",
+    "The audit method is described in EPIC-CNT-03 and EPIC-CNT-04; this story reports and gates only.",
+    "{blue}98 percent is stated in the FRD; the sample size is open."
+   ],
+   "integ": [
+    "Audit method (EPIC-CNT-03, EPIC-CNT-04) [INTERNAL-CONFIRMED] — used",
+    "Conversation chat (separate code base) [INTERNAL-TBD-Future TBD-PLT02-06] — the answers come from it",
+    "Quality report [INTERNAL-TBD-Future TBD-PLT02-03] — assumed: GET /api/admin/v1/platform/assistant-quality"
+   ],
+   "ac": [
+    [
+     "{blue}AC-US-PLT02-012-01",
+     "AC-PLT02-X-32",
+     "{blue}Given a set of audited assistant answers before launch, when the audit is done, then at least 98 percent are correct and none is unsafe; if the share is below 98 percent or one answer is unsafe, the launch of the assistant is not approved until the cause is fixed and a new audit is run."
+    ],
+    [
+     "AC-US-PLT02-012-02",
+     "AC-PLT02-X-33",
+     "Given the assistant is live, when answers are sampled each month, then the share of correct and safe answers is reported and a result below 98 percent or any unsafe answer is sent to the Content Owner and the platform administrator (the audit method itself is described in EPIC-CNT-03 and EPIC-CNT-04)."
+    ]
+   ],
+   "cls": "AnswerQualityReport (backend libs/platform)",
+   "platform": false,
+   "owns": [
+    "TBD-PLT02-03"
+   ],
+   "tbd": [
+    "TBD-PLT02-03",
+    "TBD-PLT02-06"
+   ],
+   "sec_none": "Reports counts of audited answers to staff roles only; it uses the shared access guards and audit of EPIC-PLT-01 and has no input of its own to protect.",
+   "vals": [
+    [
+     "month",
+     "YYYY-MM",
+     "422 VALIDATION_FAILED"
+    ]
+   ],
+   "errors": [
+    [
+     "ForbiddenException",
+     "Caller is not Content Owner or platform administrator",
+     "403 standard error"
+    ]
+   ],
+   "algo": [
+    "Read the audited verdicts of the period.",
+    "Compute the correct share and list unsafe answers.",
+    "Mark launch approved only at 98 percent or more with none unsafe.",
+    "Send the monthly result to the named roles."
+   ]
+  }
+ ]
+}

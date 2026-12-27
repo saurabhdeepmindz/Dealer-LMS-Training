@@ -1,0 +1,4258 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD EPIC-PLT-01 Security Baseline</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD EPIC-PLT-01 Security Baseline</h1><p>Platform security classes · v0.1 · Draft</p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#platform-security-classes-reuse-register'>Platform security classes (reuse register)</a></li></ul></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-session-life-the-one-lifecycle-of-this-epic'>4.2 Session life (the one lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-guarded-request-who-may-do-what-and-one-tenant-never-sees-another-us-plt01-001'>Slice 1: Guarded request: who may do what, and one tenant never sees another (US-PLT01-001)</a></li><li><a href='#slice-2-input-only-well-formed-data-hostile-text-stays-text-us-plt01-002'>Slice 2: Input: only well-formed data, hostile text stays text (US-PLT01-002)</a></li><li><a href='#slice-3-browser-protections-text-as-text-the-header-set-allowed-origins-changed-files-us-plt01-003'>Slice 3: Browser protections: text as text, the header set, allowed origins, changed files (US-PLT01-003)</a></li><li><a href='#slice-4-files-checked-by-content-kept-safe-changes-detected-us-plt01-004'>Slice 4: Files: checked by content, kept safe, changes detected (US-PLT01-004)</a></li><li><a href='#slice-5-status-steps-repeated-actions-and-threat-notes-us-plt01-005'>Slice 5: Status steps, repeated actions and threat notes (US-PLT01-005)</a></li><li><a href='#slice-6-all-or-nothing-actions-and-effects-after-commit-us-plt01-006'>Slice 6: All-or-nothing actions and effects after commit (US-PLT01-006)</a></li><li><a href='#slice-7-limits-and-fail-closed-checks-us-plt01-007'>Slice 7: Limits and fail-closed checks (US-PLT01-007)</a></li><li><a href='#slice-8-secrets-salted-hashes-and-secure-random-us-plt01-008'>Slice 8: Secrets: salted hashes and secure random (US-PLT01-008)</a></li><li><a href='#slice-9-staff-sign-in-strength-lock-out-passwords-reset-link-second-step-us-plt01-009'>Slice 9: Staff sign-in strength: lock-out, passwords, reset link, second step (US-PLT01-009)</a></li><li><a href='#slice-10-sessions-token-expiry-rotation-one-way-to-end-us-plt01-010'>Slice 10: Sessions: token, expiry, rotation, one way to end (US-PLT01-010)</a></li><li><a href='#slice-11-nothing-sensitive-in-answers-and-logs-no-failure-detail-us-plt01-011'>Slice 11: Nothing sensitive in answers and logs, no failure detail (US-PLT01-011)</a></li><li><a href='#slice-12-audit-tamper-evident-entries-us-plt01-012'>Slice 12: Audit: tamper-evident entries (US-PLT01-012)</a></li><li><a href='#slice-13-alerts-one-log-store-incident-plan-us-plt01-013'>Slice 13: Alerts, one log store, incident plan (US-PLT01-013)</a></li><li><a href='#slice-14-secure-settings-transport-encryption-least-rights-us-plt01-014'>Slice 14: Secure settings, transport, encryption, least rights (US-PLT01-014)</a></li><li><a href='#slice-15-pipeline-gates-us-plt01-015'>Slice 15: Pipeline gates (US-PLT01-015)</a></li><li><a href='#slice-16-outside-calls-allowed-addresses-time-outs-retries-breaker-us-plt01-016'>Slice 16: Outside calls: allowed addresses, time-outs, retries, breaker (US-PLT01-016)</a></li><li><a href='#slice-17-signed-calls-from-outside-systems-us-plt01-017'>Slice 17: Signed calls from outside systems (US-PLT01-017)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-plt-01-security-baseline-platform-security-classes">LLD · EPIC-PLT-01 Security Baseline (platform security classes)</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#platform-security-classes-reuse-register">Platform security classes (reuse register)</a></li>
+</ul>
+</li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-session-life-the-one-lifecycle-of-this-epic">4.2 Session life (the one lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-guarded-request-who-may-do-what-and-one-tenant-never-sees-another-us-plt01-001">Slice 1: Guarded request: who may do what, and one tenant never sees another (US-PLT01-001)</a></li>
+<li><a href="#slice-2-input-only-well-formed-data-hostile-text-stays-text-us-plt01-002">Slice 2: Input: only well-formed data, hostile text stays text (US-PLT01-002)</a></li>
+<li><a href="#slice-3-browser-protections-text-as-text-the-header-set-allowed-origins-changed-files-us-plt01-003">Slice 3: Browser protections: text as text, the header set, allowed origins, changed files (US-PLT01-003)</a></li>
+<li><a href="#slice-4-files-checked-by-content-kept-safe-changes-detected-us-plt01-004">Slice 4: Files: checked by content, kept safe, changes detected (US-PLT01-004)</a></li>
+<li><a href="#slice-5-status-steps-repeated-actions-and-threat-notes-us-plt01-005">Slice 5: Status steps, repeated actions and threat notes (US-PLT01-005)</a></li>
+<li><a href="#slice-6-all-or-nothing-actions-and-effects-after-commit-us-plt01-006">Slice 6: All-or-nothing actions and effects after commit (US-PLT01-006)</a></li>
+<li><a href="#slice-7-limits-and-fail-closed-checks-us-plt01-007">Slice 7: Limits and fail-closed checks (US-PLT01-007)</a></li>
+<li><a href="#slice-8-secrets-salted-hashes-and-secure-random-us-plt01-008">Slice 8: Secrets: salted hashes and secure random (US-PLT01-008)</a></li>
+<li><a href="#slice-9-staff-sign-in-strength-lock-out-passwords-reset-link-second-step-us-plt01-009">Slice 9: Staff sign-in strength: lock-out, passwords, reset link, second step (US-PLT01-009)</a></li>
+<li><a href="#slice-10-sessions-token-expiry-rotation-one-way-to-end-us-plt01-010">Slice 10: Sessions: token, expiry, rotation, one way to end (US-PLT01-010)</a></li>
+<li><a href="#slice-11-nothing-sensitive-in-answers-and-logs-no-failure-detail-us-plt01-011">Slice 11: Nothing sensitive in answers and logs, no failure detail (US-PLT01-011)</a></li>
+<li><a href="#slice-12-audit-tamper-evident-entries-us-plt01-012">Slice 12: Audit: tamper-evident entries (US-PLT01-012)</a></li>
+<li><a href="#slice-13-alerts-one-log-store-incident-plan-us-plt01-013">Slice 13: Alerts, one log store, incident plan (US-PLT01-013)</a></li>
+<li><a href="#slice-14-secure-settings-transport-encryption-least-rights-us-plt01-014">Slice 14: Secure settings, transport, encryption, least rights (US-PLT01-014)</a></li>
+<li><a href="#slice-15-pipeline-gates-us-plt01-015">Slice 15: Pipeline gates (US-PLT01-015)</a></li>
+<li><a href="#slice-16-outside-calls-allowed-addresses-time-outs-retries-breaker-us-plt01-016">Slice 16: Outside calls: allowed addresses, time-outs, retries, breaker (US-PLT01-016)</a></li>
+<li><a href="#slice-17-signed-calls-from-outside-systems-us-plt01-017">Slice 17: Signed calls from outside systems (US-PLT01-017)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-PLT-01</strong>. It designs the <strong>platform security classes</strong> (guards, validation, session, audit, headers, error body, limits, outside-call client and the build gates) once. Every other epic LLD <strong>reuses</strong> them and writes only what is specific to its screens and APIs. The class list that other LLDs cite is the table <strong>Platform security classes (reuse register)</strong> in section 3.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>17 (US-PLT01-001 to 017), all Backend or platform; no Frontend story. Front-end classes appear only where the story names the shell (headers, text output, hashes).</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>62 (AC-SEC-PLT-01 to 62), all placed in section 7a and in a slice; 1 catalogue control not applicable (single sign-on)</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>None owned. The epic has no operation of its own; it builds the controls every operation of the three contract files uses. It <strong>uses</strong> API-AUTH-04 to 06 and API-FIL-01 to 03 (owned by other epics)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the secure coding baseline of the project (control table and shared components); the project structure document v0.6; the back-end starter (libs, apps, config); the HLD (security and data sections); the API rules and the three contract files (standard error body)</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the trace tags and class block rules are those of the skill; (3) the data this epic needs is listed in the short table of section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>, build and infrastructure files at <code>source-code/</code> (their final place is fixed by the later step create-ci-cd, point P-5), and <code>docs/</code> at the repository root.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> The back end is an empty skeleton (every library has only <code>index.ts</code> and <code>module.ts</code>). The Nest first-party packages for throttling, resilience, idempotency, outbox, locks and configuration are listed in the starter's guidance; each class below is a thin, named wrapper so that its methods stay the same whichever way it is built (point P-2).</li>
+<li><strong>Written once, applied everywhere.</strong> The guards, pipe, filter and interceptors are registered <strong>globally</strong> at start-up (<code>SecureBootstrap.apply</code>), in a fixed order. An epic adds an attribute or a line in a list; it does not write a check.</li>
+<li><strong>Fail closed.</strong> Every security check runs inside <code>FailClosedRunner</code>; an error means refuse.</li>
+<li><strong>Small classes.</strong> One class, one file, one job; 250 lines and 30 lines per method at most. Thin controllers; repositories are the only code that touches the database (B5).</li>
+<li><strong>One owner per rule.</strong> Crypto and masking are placed in the lowest layer that needs them (<code>libs/common</code>) so that lower libraries can use them without breaking the layer rule (B3).</li>
+<li><strong>Assume, never block.</strong> Work owned by other epics is reached through a named port with a stand-in (section 8).</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/* (20 libraries)</td>
+<td>Each has only <code>src/index.ts</code> (empty export) and <code>src/module.ts</code> (empty module); all are listed in <code>structure.config.json</code> by layer</td>
+<td>Keep, extend</td>
+<td>Fill <code>security</code>, <code>core</code>, <code>common</code>, <code>database</code>, <code>audit</code>, <code>observability</code>, <code>messaging</code>, <code>infrastructure</code>, <code>identity</code>, <code>certificates</code>; the other libraries are not touched by this epic</td>
+</tr>
+<tr>
+<td>backend/libs/security, libs/core</td>
+<td>Empty modules in the top layer</td>
+<td>Extend</td>
+<td>Home of the guards, pipe, filter, interceptors and policies</td>
+</tr>
+<tr>
+<td>backend/libs/common</td>
+<td>Empty module in the base layer</td>
+<td>Extend</td>
+<td>New: crypto helpers, log masking, safe header value, base exception. Placed here, not in <code>security</code>, because <code>identity</code>, <code>audit</code> and <code>observability</code> (lower layers) need them (B3); the story hint said <code>libs/security</code> (point P-3)</td>
+</tr>
+<tr>
+<td>backend/apps/customer-api, admin-api, file-services</td>
+<td><code>main.ts</code> and <code>module.ts</code> (empty), folders <code>controllers dtos guards interceptors services transformer</code> with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Each app registers the global pieces; <code>file-services/guards</code> gets one guard</td>
+</tr>
+<tr>
+<td>backend/apps/background-worker, scheduler-job, control-panel</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Outbox processor; session clean-up and audit-chain check; the command tools call <code>StartupCheck</code></td>
+</tr>
+<tr>
+<td>backend/src (sample Nest app: <code>app.controller.ts</code>, <code>app.service.ts</code>, <code>main.ts</code>, <code>app.module.ts</code>)</td>
+<td>Generator sample with the observability module</td>
+<td>Keep for now, outside this epic</td>
+<td>Not in the project structure; removed when <code>customer-api</code> becomes the first running app (noted for project set-up)</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Replace the placeholder with files</td>
+<td>New: <code>security.ts</code>, <code>env.ts</code>, <code>database.ts</code>, <code>public-routes.ts</code>, <code>outside-addresses.ts</code> (B12)</td>
+</tr>
+<tr>
+<td>backend/migrations/, seeds/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Six migrations of this epic (section 5)</td>
+</tr>
+<tr>
+<td>backend/tests/api, rbac, tenancy, e2e</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Route inventory, direct-call matrix, tenancy probe live here (B13)</td>
+</tr>
+<tr>
+<td>backend/scripts/check-structure.cjs, structure.config.json</td>
+<td>Structure checker; suffix rule for <code>controllers dtos guards interceptors transformer errors</code></td>
+<td>Keep, extend</td>
+<td>Suffixes for the new folders <code>pipes filters decorators</code> are added (point P-1)</td>
+</tr>
+<tr>
+<td>backend/AGENTS.md first-party package list</td>
+<td>Lists throttler, resilience, idempotency, outbox, locks, config, webhooks</td>
+<td>Reference</td>
+<td>Decision per class in point P-2</td>
+</tr>
+<tr>
+<td>frontend/src/proxy.ts</td>
+<td>Two lines, empty export</td>
+<td>Extend</td>
+<td>Header set and origin check (slice 3)</td>
+</tr>
+<tr>
+<td>frontend/eslint.config.mjs</td>
+<td>Exists</td>
+<td>Extend</td>
+<td>Rule that bans raw HTML insertion</td>
+</tr>
+<tr>
+<td>frontend/src/components/shared, src/lib</td>
+<td>Empty folders</td>
+<td>Extend</td>
+<td><code>OutputEncoder</code>, <code>lib/security/*</code></td>
+</tr>
+<tr>
+<td>scripts/check.sh and Makefile (<code>make check</code>)</td>
+<td>Runs structure, lint, tests; the secret scan runs only if <code>.gitleaks.toml</code> exists</td>
+<td>Keep, extend</td>
+<td>Adds the security gates of slice 15</td>
+</tr>
+<tr>
+<td>backend/resources/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td><code>common-passwords.txt</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p>Every item of this epic is <strong>platform</strong>: no business rule of the customer or administrator modules is written here. The classes placed in <code>identity</code> (sessions, lock-out, reset links) and <code>certificates</code> (document signing) are domain libraries but hold only platform rules; their owners (the sign-in and certificate epics) call them.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
+<p>The stories name classes in their hints. Where this LLD uses another name or folder, the table says why. Nothing else changes.</p>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ForbiddenException</td>
+<td>AccessDeniedException</td>
+<td>Avoids a clash with the framework class of the same name</td>
+</tr>
+<tr>
+<td>ValidationPipe</td>
+<td>StrictValidationPipe</td>
+<td>Avoids a clash with the framework class; refuses unknown fields and builds the <code>fields</code> list</td>
+</tr>
+<tr>
+<td>FailClosedFilter</td>
+<td>FailClosedRunner</td>
+<td>It wraps a check, it does not filter exceptions</td>
+</tr>
+<tr>
+<td>NoStoreHeader</td>
+<td>NoStoreInterceptor</td>
+<td>An interceptor is how Nest adds a header to a route</td>
+</tr>
+<tr>
+<td>OutboxWorker</td>
+<td>OutboxProcessor (apps/background-worker) and OutboxDispatcher (libs/messaging)</td>
+<td>Runners of jobs sit in <code>apps/background-worker/processors</code> (B11)</td>
+</tr>
+<tr>
+<td>SecureRandom, PasswordHasher, TokenFactory in libs/security</td>
+<td>Same names in libs/common</td>
+<td>Layer rule B3 (point P-3)</td>
+</tr>
+<tr>
+<td>SafeHeaderValue, LogMasker in libs/core</td>
+<td>Same names in libs/common</td>
+<td>Used by <code>observability</code> and <code>messaging</code>, which sit below <code>core</code> (point P-3)</td>
+</tr>
+<tr>
+<td>ErrorFilter</td>
+<td>StandardErrorFilter</td>
+<td>Name says what it returns</td>
+</tr>
+<tr>
+<td>OutputEncoder, SecurityHeaderSet, CorsAllowList (frontend shell)</td>
+<td>OutputEncoder, SecurityHeaderSet, ShellProxy, SriHashes in the front end; CorsAllowList in libs/security</td>
+<td>The browser rule lives in the shell; the API needs the same list</td>
+</tr>
+<tr>
+<td>FileChecker, FileStore, ChecksumGuard in apps/file-services</td>
+<td>Same names in libs/infrastructure</td>
+<td>Rule B17 puts storage plumbing in <code>infrastructure</code>; <code>file-services</code> and the command tools both need them</td>
+</tr>
+<tr>
+<td>LockoutPolicy, PasswordPolicy, ResetLinkService, SecondStepCheck in libs/identity</td>
+<td>Same names and folder; their tables are owned by <code>identity</code></td>
+<td>Avoids a dependency on the staff library before it exists (point P-4)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="platform-security-classes-reuse-register">Platform security classes (reuse register)</h3>
+<p><strong>This table is the one other epic LLDs cite.</strong> Class names, folders and methods are stable: a later epic never renames them. Each row is built by the sub-task shown; an epic LLD writes <code>Reuse &lt;class&gt; (LLD-EPIC-PLT-01)</code> in its section 7a. Columns: class, folder (project structure), methods, how an epic uses it, sub-task.</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How an epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RouteGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>canActivate, readCaller</td>
+<td>Add @RequirePermission('x') on the route; the guard is global, nothing else to write.</td>
+<td>ST-PLT01-001-BE-01</td>
+</tr>
+<tr>
+<td>PublicRouteList</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>isPublic</td>
+<td>Never called by an epic; an epic adds its public routes to config/public-routes.ts.</td>
+<td>ST-PLT01-001-BE-02</td>
+</tr>
+<tr>
+<td>PublicRoutes</td>
+<td><code>backend/config/</code></td>
+<td>(constant: list of method and path)</td>
+<td>Add one line per public route of the epic, with the reason.</td>
+<td>ST-PLT01-001-BE-03</td>
+</tr>
+<tr>
+<td>PermissionResolver</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>resolve, has</td>
+<td>Call has(caller, permission) in a service when a rule depends on the right (not only on the route).</td>
+<td>ST-PLT01-001-BE-04</td>
+</tr>
+<tr>
+<td>HolderPolicy</td>
+<td><code>backend/libs/security/src/policies/</code></td>
+<td>assertHolder</td>
+<td>Call assertHolder(item, caller) before acting on an item that waits for a named holder.</td>
+<td>ST-PLT01-001-BE-05</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td><code>backend/libs/security/src/decorators/</code></td>
+<td>forRoute</td>
+<td>Put it on every controller method that is not public.</td>
+<td>ST-PLT01-001-BE-06</td>
+</tr>
+<tr>
+<td>PermissionChangeRecorder</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>record</td>
+<td>Call record(change) in the role or permission change service of the epic.</td>
+<td>ST-PLT01-001-BE-07</td>
+</tr>
+<tr>
+<td>TenantContextInterceptor</td>
+<td><code>backend/libs/security/src/interceptors/</code></td>
+<td>intercept</td>
+<td>Registered once per app (APP_INTERCEPTOR); epics never set the tenant.</td>
+<td>ST-PLT01-001-BE-08</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td><code>backend/libs/database/src/</code></td>
+<td>run, current, requireTenant</td>
+<td>Read the tenant with requireTenant(); never take it from a body or URL.</td>
+<td>ST-PLT01-001-BE-09</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td><code>backend/libs/database/src/models/</code></td>
+<td>forTenant, $beforeInsert</td>
+<td>Every entity model of the epic extends BaseModel; reads go through forTenant.</td>
+<td>ST-PLT01-001-BE-10</td>
+</tr>
+<tr>
+<td>RlsSession</td>
+<td><code>backend/libs/database/src/services/</code></td>
+<td>bind</td>
+<td>Used inside TransactionHelper; epics do not call it.</td>
+<td>ST-PLT01-001-BE-11</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td><code>backend/libs/database/src/utils/</code></td>
+<td>apply</td>
+<td>Call apply(knex, 'table') in the migration that adds a tenant-owned table.</td>
+<td>ST-PLT01-001-BE-12</td>
+</tr>
+<tr>
+<td>RolePermissionReaderPort</td>
+<td><code>backend/libs/security/src/ports/</code></td>
+<td>read</td>
+<td>Implemented once by the staff and access epic; epics never call it.</td>
+<td>ST-PLT01-001-BE-13</td>
+</tr>
+<tr>
+<td>InMemoryRolePermissionReader</td>
+<td><code>backend/libs/security/src/ports/</code></td>
+<td>read, seed</td>
+<td>Stand-in for tests of every epic until the staff and access tables exist.</td>
+<td>ST-PLT01-001-BE-14</td>
+</tr>
+<tr>
+<td>AccessDeniedException</td>
+<td><code>backend/libs/security/src/errors/</code></td>
+<td>(403 standard error)</td>
+<td>Thrown by the guards; an epic throws it for a record-level refusal.</td>
+<td>ST-PLT01-001-BE-15</td>
+</tr>
+<tr>
+<td>RouteInventory</td>
+<td><code>backend/tests/api/</code></td>
+<td>collect, assertGuardedOrPublic</td>
+<td>Runs for every app in the build; an epic does nothing except keep its routes on the rules.</td>
+<td>ST-PLT01-001-BE-16</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td><code>backend/tests/rbac/</code></td>
+<td>forEachRestrictedAction</td>
+<td>List each restricted action of the epic once; the matrix calls it directly as every other role.</td>
+<td>ST-PLT01-001-BE-17</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td><code>backend/tests/tenancy/</code></td>
+<td>crossTenantRead, crossTenantWrite</td>
+<td>Add each new tenant-owned resource to the probe list.</td>
+<td>ST-PLT01-001-BE-18</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td><code>backend/libs/core/src/pipes/</code></td>
+<td>transform</td>
+<td>Used globally; an epic only declares the schema of its DTO (field rules from the contract).</td>
+<td>ST-PLT01-002-BE-01</td>
+</tr>
+<tr>
+<td>SortFilterWhitelist</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>assertSort, assertFilter</td>
+<td>Give each list endpoint its allowed sort and filter names; call assert before the repository.</td>
+<td>ST-PLT01-002-BE-02</td>
+</tr>
+<tr>
+<td>SafeHeaderValue</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>clean</td>
+<td>Wrap any value written to a response header, log line or e-mail header.</td>
+<td>ST-PLT01-002-BE-03</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>parse</td>
+<td>Use to read a file, message or queue job body: a schema and plain data only.</td>
+<td>ST-PLT01-002-BE-04</td>
+</tr>
+<tr>
+<td>SearchTerm</td>
+<td><code>backend/libs/database/src/utils/</code></td>
+<td>toLikePattern</td>
+<td>Wrap a user search text before it goes to a repository filter.</td>
+<td>ST-PLT01-002-BE-05</td>
+</tr>
+<tr>
+<td>SafeCommand</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>run</td>
+<td>Only way to start a program; the program and its arguments are on a fixed list.</td>
+<td>ST-PLT01-002-BE-06</td>
+</tr>
+<tr>
+<td>ValidationFailedException</td>
+<td><code>backend/libs/core/src/errors/</code></td>
+<td>(422, fields)</td>
+<td>Thrown by the pipe; an epic throws it for a rule broken between fields.</td>
+<td>ST-PLT01-002-BE-07</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td><code>frontend/src/components/shared/OutputEncoder/</code></td>
+<td>render</td>
+<td>Show any server or user text through OutputEncoder; raw HTML is never set.</td>
+<td>ST-PLT01-003-FE-01</td>
+</tr>
+<tr>
+<td>SecurityHeaderSet</td>
+<td><code>frontend/src/lib/security/</code></td>
+<td>build</td>
+<td>Not called by an epic; a new outside source is added to the list in this file.</td>
+<td>ST-PLT01-003-FE-03</td>
+</tr>
+<tr>
+<td>ShellProxy</td>
+<td><code>frontend/src/</code></td>
+<td>applyHeaders, checkOrigin</td>
+<td>Not called by an epic.</td>
+<td>ST-PLT01-003-FE-04</td>
+</tr>
+<tr>
+<td>SriHashes</td>
+<td><code>frontend/src/lib/security/</code></td>
+<td>forUrl</td>
+<td>Add the hash when a layout loads a script or style from another origin.</td>
+<td>ST-PLT01-003-FE-05</td>
+</tr>
+<tr>
+<td>CorsAllowList</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>isAllowed</td>
+<td>Used once in each app's start-up; origins come from config.</td>
+<td>ST-PLT01-003-BE-01</td>
+</tr>
+<tr>
+<td>SecurityHeadersInterceptor</td>
+<td><code>backend/libs/security/src/interceptors/</code></td>
+<td>intercept</td>
+<td>Registered once per app; every API response carries the set.</td>
+<td>ST-PLT01-003-BE-02</td>
+</tr>
+<tr>
+<td>FileChecker</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>check</td>
+<td>Call check(bytes, name, size, allowedKinds) before any file is stored.</td>
+<td>ST-PLT01-004-BE-01</td>
+</tr>
+<tr>
+<td>FileStoragePort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>put, get, remove</td>
+<td>Never imported by a domain lib except through FileStore.</td>
+<td>ST-PLT01-004-BE-02</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>put, get</td>
+<td>Store and read every upload through FileStore (the database holds the reference only).</td>
+<td>ST-PLT01-004-BE-04</td>
+</tr>
+<tr>
+<td>ChecksumGuard</td>
+<td><code>backend/libs/infrastructure/src/services/</code></td>
+<td>compute, verify</td>
+<td>Used by FileStore; call directly to protect any other stored value.</td>
+<td>ST-PLT01-004-BE-05</td>
+</tr>
+<tr>
+<td>HmacSigner</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>sign, verify</td>
+<td>Sign and check any short code or message with a key from the key service.</td>
+<td>ST-PLT01-004-BE-06</td>
+</tr>
+<tr>
+<td>DocumentSigner</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>sign, verify</td>
+<td>The certificate epic calls sign when issuing and verify on the public check.</td>
+<td>ST-PLT01-004-BE-07</td>
+</tr>
+<tr>
+<td>DownloadPermissionGuard</td>
+<td><code>backend/apps/file-services/src/guards/</code></td>
+<td>canActivate</td>
+<td>Put on the download route of the files epic.</td>
+<td>ST-PLT01-004-BE-08</td>
+</tr>
+<tr>
+<td>FileRefusedException</td>
+<td><code>backend/libs/infrastructure/src/errors/</code></td>
+<td>(422 or 409)</td>
+<td>Thrown by FileChecker and FileStore.</td>
+<td>ST-PLT01-004-BE-09</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy</td>
+<td><code>backend/libs/core/src/policies/</code></td>
+<td>assertAllowed</td>
+<td>Give the table of allowed steps of the entity; call assertAllowed(table, from, to) in the service.</td>
+<td>ST-PLT01-005-BE-01</td>
+</tr>
+<tr>
+<td>TransitionTable</td>
+<td><code>backend/libs/core/src/interfaces/</code></td>
+<td>(interface)</td>
+<td>Declare the table as data next to the entity.</td>
+<td>ST-PLT01-005-BE-02</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td><code>backend/libs/core/src/interceptors/</code></td>
+<td>intercept</td>
+<td>Put on every state-changing route that has the Idempotency-Key header in the contract.</td>
+<td>ST-PLT01-005-BE-03</td>
+</tr>
+<tr>
+<td>IdempotencyRecordRepository</td>
+<td><code>backend/libs/core/src/repositories/idempotency-record/</code></td>
+<td>find, save, purgeOlderThan</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-005-BE-04</td>
+</tr>
+<tr>
+<td>IllegalTransitionException</td>
+<td><code>backend/libs/core/src/errors/</code></td>
+<td>(409)</td>
+<td>Thrown by the policy.</td>
+<td>ST-PLT01-005-BE-06</td>
+</tr>
+<tr>
+<td>ThreatNoteTemplate</td>
+<td><code>docs/foundation/threat-notes/</code></td>
+<td>(document)</td>
+<td>Copy for each sensitive flow of the epic: sign-in, signing, money, reassignment, upload, public check.</td>
+<td>ST-PLT01-005-IN-01</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td><code>backend/libs/database/src/services/</code></td>
+<td>run, afterCommit</td>
+<td>Wrap the multi-step action in run(fn); register cache fills with afterCommit(fn).</td>
+<td>ST-PLT01-006-BE-01</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td><code>backend/libs/database/src/services/</code></td>
+<td>add</td>
+<td>Call add(effect, payload) inside run(fn) for mail, session revoke or any side effect that must not run on rollback.</td>
+<td>ST-PLT01-006-BE-02</td>
+</tr>
+<tr>
+<td>OutboxEntryRepository</td>
+<td><code>backend/libs/database/src/repositories/outbox-entry/</code></td>
+<td>add, claimBatch, markDone, markFailed</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-006-BE-04</td>
+</tr>
+<tr>
+<td>OutboxDispatcher</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>dispatch</td>
+<td>An epic registers a handler for its effect name; dispatch calls it once per entry.</td>
+<td>ST-PLT01-006-BE-05</td>
+</tr>
+<tr>
+<td>OutboxProcessor</td>
+<td><code>backend/apps/background-worker/src/processors/</code></td>
+<td>run</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-006-BE-06</td>
+</tr>
+<tr>
+<td>ActionFailedException</td>
+<td><code>backend/libs/database/src/errors/</code></td>
+<td>(standard error)</td>
+<td>Thrown by run(fn) after rollback.</td>
+<td>ST-PLT01-006-BE-07</td>
+</tr>
+<tr>
+<td>RateLimiter</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>hit, peek</td>
+<td>Call hit(key, rule) for a limit that depends on a business key (for example a mobile number).</td>
+<td>ST-PLT01-007-BE-01</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>canActivate</td>
+<td>Put @RateLimit(rule) on a route; global default rule applies to all others.</td>
+<td>ST-PLT01-007-BE-02</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td><code>backend/libs/security/src/policies/</code></td>
+<td>assertWithin</td>
+<td>List endpoints call assertWithin(pageSize); body size is set in the app start-up.</td>
+<td>ST-PLT01-007-BE-03</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>run</td>
+<td>Wrap any new security check in run(check) so an error means refuse.</td>
+<td>ST-PLT01-007-BE-04</td>
+</tr>
+<tr>
+<td>CachePort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>incrementWithExpiry, setIfAbsent, get</td>
+<td>Counters, replay records and breaker state use it; never import the cache software.</td>
+<td>ST-PLT01-007-BE-05</td>
+</tr>
+<tr>
+<td>RateLimitedException</td>
+<td><code>backend/libs/security/src/errors/</code></td>
+<td>(429)</td>
+<td>Thrown by the guard.</td>
+<td>ST-PLT01-007-BE-07</td>
+</tr>
+<tr>
+<td>CheckFailedException</td>
+<td><code>backend/libs/security/src/errors/</code></td>
+<td>(refusal)</td>
+<td>Thrown by FailClosedRunner.</td>
+<td>ST-PLT01-007-BE-08</td>
+</tr>
+<tr>
+<td>SecureRandom</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>bytes, token, digits</td>
+<td>Only source of random values; a non-secure random call fails the build.</td>
+<td>ST-PLT01-008-BE-01</td>
+</tr>
+<tr>
+<td>PasswordHasher</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>hash, verify, needsRehash, verifyDummy</td>
+<td>Hash any password-like secret; never store the original.</td>
+<td>ST-PLT01-008-BE-02</td>
+</tr>
+<tr>
+<td>TokenFactory</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>create, hashForStore</td>
+<td>Make every session value, reset link, key or one-time value with create; store only hashForStore.</td>
+<td>ST-PLT01-008-BE-03</td>
+</tr>
+<tr>
+<td>KeyServicePort</td>
+<td><code>backend/libs/infrastructure/src/ports/</code></td>
+<td>getKey, currentKeyId</td>
+<td>Get a signing or encryption key by name; never read a key from code.</td>
+<td>ST-PLT01-008-BE-04</td>
+</tr>
+<tr>
+<td>CredentialRepository</td>
+<td><code>backend/libs/identity/src/repositories/credential/</code></td>
+<td>save, findByOwner</td>
+<td>Identity epics store a password or token hash through it.</td>
+<td>ST-PLT01-008-BE-07</td>
+</tr>
+<tr>
+<td>LockoutPolicy</td>
+<td><code>backend/libs/identity/src/policies/</code></td>
+<td>recordFailure, isLocked, unlock</td>
+<td>Sign-in service of the staff epic calls isLocked before checking the password and recordFailure after a miss.</td>
+<td>ST-PLT01-009-BE-01</td>
+</tr>
+<tr>
+<td>SignInAttemptStateRepository</td>
+<td><code>backend/libs/identity/src/repositories/sign-in-attempt-state/</code></td>
+<td>find, increment, reset</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-009-BE-02</td>
+</tr>
+<tr>
+<td>PasswordPolicy</td>
+<td><code>backend/libs/identity/src/services/</code></td>
+<td>check</td>
+<td>Call check(newPassword, accountId) on set and change.</td>
+<td>ST-PLT01-009-BE-04</td>
+</tr>
+<tr>
+<td>BreachedPasswordList</td>
+<td><code>backend/libs/identity/src/services/</code></td>
+<td>contains</td>
+<td>Used by PasswordPolicy.</td>
+<td>ST-PLT01-009-BE-05</td>
+</tr>
+<tr>
+<td>PasswordHistoryRepository</td>
+<td><code>backend/libs/identity/src/repositories/password-history/</code></td>
+<td>recent, add</td>
+<td>Used by PasswordPolicy.</td>
+<td>ST-PLT01-009-BE-06</td>
+</tr>
+<tr>
+<td>ResetLinkService</td>
+<td><code>backend/libs/identity/src/services/</code></td>
+<td>create, redeem</td>
+<td>The reset operation calls create (mail the link) and redeem (set the password).</td>
+<td>ST-PLT01-009-BE-07</td>
+</tr>
+<tr>
+<td>ResetLinkRepository</td>
+<td><code>backend/libs/identity/src/repositories/reset-link/</code></td>
+<td>save, findByHash, markUsed</td>
+<td>Used by ResetLinkService.</td>
+<td>ST-PLT01-009-BE-08</td>
+</tr>
+<tr>
+<td>SecondStepCheck</td>
+<td><code>backend/libs/identity/src/services/</code></td>
+<td>isRequired, verify</td>
+<td>Sign-in service asks isRequired(role) and verify(account, code) before issuing a session.</td>
+<td>ST-PLT01-009-BE-09</td>
+</tr>
+<tr>
+<td>SecondStepSecretRepository</td>
+<td><code>backend/libs/identity/src/repositories/second-step-secret/</code></td>
+<td>find</td>
+<td>Used by SecondStepCheck.</td>
+<td>ST-PLT01-009-BE-10</td>
+</tr>
+<tr>
+<td>NeutralAnswerPolicy</td>
+<td><code>backend/libs/identity/src/policies/</code></td>
+<td>respond</td>
+<td>Return the same answer and time for a known and an unknown account on sign-in and reset requests.</td>
+<td>ST-PLT01-009-BE-11</td>
+</tr>
+<tr>
+<td>AccountLockedException</td>
+<td><code>backend/libs/identity/src/errors/</code></td>
+<td>(423)</td>
+<td>Thrown by the sign-in service when isLocked.</td>
+<td>ST-PLT01-009-BE-12</td>
+</tr>
+<tr>
+<td>AccessTokenService</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>issue, verify</td>
+<td>Not called by an epic; the guards use verify. Audience differs for customer-api and admin-api (a token of one never opens the other).</td>
+<td>ST-PLT01-010-BE-01</td>
+</tr>
+<tr>
+<td>SessionService</td>
+<td><code>backend/libs/identity/src/services/</code></td>
+<td>issue, validate, touch, listActive</td>
+<td>The sign-in operation of an epic calls issue after the proof is accepted.</td>
+<td>ST-PLT01-010-BE-02</td>
+</tr>
+<tr>
+<td>RefreshRotation</td>
+<td><code>backend/libs/identity/src/services/</code></td>
+<td>rotate</td>
+<td>The refresh operation calls rotate and returns the new pair.</td>
+<td>ST-PLT01-010-BE-03</td>
+</tr>
+<tr>
+<td>SessionRepository</td>
+<td><code>backend/libs/identity/src/repositories/session/</code></td>
+<td>insert, lockByRefreshHash, markUsed, revokeFamily, listActive</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-010-BE-04</td>
+</tr>
+<tr>
+<td>SessionEnd</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>end</td>
+<td>Call end(target, reason) for sign-out, role removal, account lock, administrator action; never revoke a session another way.</td>
+<td>ST-PLT01-010-BE-06</td>
+</tr>
+<tr>
+<td>SessionCookieWriter</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>write, clear</td>
+<td>Sign-in and sign-out operations use it; flags come from SecurityConfig.</td>
+<td>ST-PLT01-010-BE-07</td>
+</tr>
+<tr>
+<td>SessionGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>canActivate</td>
+<td>Global; runs before RouteGuard.</td>
+<td>ST-PLT01-010-BE-08</td>
+</tr>
+<tr>
+<td>SessionCleanup</td>
+<td><code>backend/apps/scheduler-job/src/services/</code></td>
+<td>run</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-010-BE-09</td>
+</tr>
+<tr>
+<td>SensitiveFieldList</td>
+<td><code>backend/libs/common/src/constants/</code></td>
+<td>(constant)</td>
+<td>Add a field name when an epic introduces a sensitive field.</td>
+<td>ST-PLT01-011-BE-01</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td><code>backend/libs/common/src/services/</code></td>
+<td>mask, maskLine</td>
+<td>Used by the logger; call mask(object) before any manual log of a record.</td>
+<td>ST-PLT01-011-BE-02</td>
+</tr>
+<tr>
+<td>MaskedLogger</td>
+<td><code>backend/libs/observability/src/services/</code></td>
+<td>log, warn, error</td>
+<td>The only logger an epic uses.</td>
+<td>ST-PLT01-011-BE-03</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>map</td>
+<td>Every transformer of an app calls map(entity, shape).</td>
+<td>ST-PLT01-011-BE-04</td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td><code>backend/libs/security/src/interceptors/</code></td>
+<td>intercept</td>
+<td>Put @NoStore() on a route that returns tokens, personal data or documents.</td>
+<td>ST-PLT01-011-BE-05</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td><code>backend/libs/core/src/filters/</code></td>
+<td>catch</td>
+<td>Registered once per app; an epic throws its own exception and the filter makes the body.</td>
+<td>ST-PLT01-011-BE-06</td>
+</tr>
+<tr>
+<td>BaseException</td>
+<td><code>backend/libs/common/src/errors/</code></td>
+<td>toBody</td>
+<td>Every exception of every lib extends it.</td>
+<td>ST-PLT01-011-BE-07</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>record, recordRefusal</td>
+<td>Call record(event) in the action's transaction for any administrator action or privilege change.</td>
+<td>ST-PLT01-012-BE-01</td>
+</tr>
+<tr>
+<td>AuditContextBuilder</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>fromRequest</td>
+<td>Used by AuditWriter and AuditInterceptor.</td>
+<td>ST-PLT01-012-BE-02</td>
+</tr>
+<tr>
+<td>AuditInterceptor</td>
+<td><code>backend/libs/audit/src/interceptors/</code></td>
+<td>intercept</td>
+<td>Put @Audited('action') on an administrator route; the entry is written for you.</td>
+<td>ST-PLT01-012-BE-03</td>
+</tr>
+<tr>
+<td>AuditChainHasher</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>link</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-012-BE-04</td>
+</tr>
+<tr>
+<td>AuditChainVerifier</td>
+<td><code>backend/libs/audit/src/services/</code></td>
+<td>verify, verifyOnRead</td>
+<td>The audit read operation calls verifyOnRead.</td>
+<td>ST-PLT01-012-BE-05</td>
+</tr>
+<tr>
+<td>AuditEntryRepository</td>
+<td><code>backend/libs/audit/src/repositories/audit-entry/</code></td>
+<td>append, lastHash, range</td>
+<td>Not used by an epic.</td>
+<td>ST-PLT01-012-BE-07</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td><code>backend/libs/observability/src/services/</code></td>
+<td>emit</td>
+<td>Call emit(kind, detail) for a failure the alarms should count (a refusal, a breaker opening).</td>
+<td>ST-PLT01-013-BE-01</td>
+</tr>
+<tr>
+<td>SecurityConfig</td>
+<td><code>backend/config/</code></td>
+<td>lockout, session, cookie, limits, retry</td>
+<td>Read every duration, threshold and cookie flag from it; never write a number in code.</td>
+<td>ST-PLT01-014-BE-01</td>
+</tr>
+<tr>
+<td>EnvSchema</td>
+<td><code>backend/config/</code></td>
+<td>parse</td>
+<td>Add a setting here (and in .env.example) for each new environment value.</td>
+<td>ST-PLT01-014-BE-02</td>
+</tr>
+<tr>
+<td>StartupCheck</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>run</td>
+<td>Called by main.ts of every app and of every command tool.</td>
+<td>ST-PLT01-014-BE-04</td>
+</tr>
+<tr>
+<td>SecureBootstrap</td>
+<td><code>backend/libs/core/src/services/</code></td>
+<td>apply</td>
+<td>Called by main.ts of every app.</td>
+<td>ST-PLT01-014-BE-05</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>call</td>
+<td>Every call to a provider goes through call(target, request); target is a name from config, never an address.</td>
+<td>ST-PLT01-016-BE-01</td>
+</tr>
+<tr>
+<td>AddressAllowList</td>
+<td><code>backend/libs/messaging/src/policies/</code></td>
+<td>assertAllowed</td>
+<td>Used by the client.</td>
+<td>ST-PLT01-016-BE-02</td>
+</tr>
+<tr>
+<td>OutsideAddresses</td>
+<td><code>backend/config/</code></td>
+<td>(constant)</td>
+<td>Add the provider's address here when a new provider is added.</td>
+<td>ST-PLT01-016-BE-03</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td><code>backend/libs/messaging/src/policies/</code></td>
+<td>nextDelay, canRetry</td>
+<td>Used by the client and by the outbox worker.</td>
+<td>ST-PLT01-016-BE-04</td>
+</tr>
+<tr>
+<td>CircuitBreaker</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>allow, recordSuccess, recordFailure</td>
+<td>Used by the client; state is kept per target.</td>
+<td>ST-PLT01-016-BE-05</td>
+</tr>
+<tr>
+<td>ConcurrencyCap</td>
+<td><code>backend/libs/messaging/src/services/</code></td>
+<td>acquire, release</td>
+<td>Used by the client.</td>
+<td>ST-PLT01-016-BE-06</td>
+</tr>
+<tr>
+<td>OutsideCallFailedException</td>
+<td><code>backend/libs/messaging/src/errors/</code></td>
+<td>(standard error)</td>
+<td>Thrown by the client.</td>
+<td>ST-PLT01-016-BE-07</td>
+</tr>
+<tr>
+<td>SignatureVerifier</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>verify</td>
+<td>The inbound endpoint of the integrations epic puts SignatureGuard on its route.</td>
+<td>ST-PLT01-017-BE-01</td>
+</tr>
+<tr>
+<td>ReplayGuard</td>
+<td><code>backend/libs/security/src/services/</code></td>
+<td>checkAndRemember</td>
+<td>Used by SignatureGuard.</td>
+<td>ST-PLT01-017-BE-02</td>
+</tr>
+<tr>
+<td>SignatureGuard</td>
+<td><code>backend/libs/security/src/guards/</code></td>
+<td>canActivate</td>
+<td>Put on every route that outside systems call.</td>
+<td>ST-PLT01-017-BE-03</td>
+</tr>
+<tr>
+<td>BadSignatureException</td>
+<td><code>backend/libs/security/src/errors/</code></td>
+<td>(401)</td>
+<td>Thrown by the guard.</td>
+<td>ST-PLT01-017-BE-04</td>
+</tr>
+</tbody>
+</table>
+<p>Classes and files for infrastructure, pipeline and document items (kind IN) are in the slices, not in this register: nothing in the code of another epic calls them.</p>
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
+  subgraph APPS[&quot;apps: customer-api, admin-api, file-services, background-worker, scheduler-job, control-panel&quot;]
+    BOOT[&quot;SecureBootstrap.apply registers the global pieces&quot;]
+  end
+  subgraph CORE[&quot;application core: libs/core and libs/security&quot;]
+    SEC[&quot;RateLimitGuard, SessionGuard, RouteGuard, SignatureGuard, SecurityHeadersInterceptor, NoStoreInterceptor, TenantContextInterceptor, PermissionResolver, HolderPolicy, FailClosedRunner, CorsAllowList, SessionCookieWriter&quot;]
+    COR[&quot;StrictValidationPipe, IdempotencyInterceptor, StandardErrorFilter, ResponseMapper, StatusTransitionPolicy, SessionEnd, AccessTokenService, StartupCheck&quot;]
+  end
+  subgraph DOM[&quot;domain: identity, certificates&quot;]
+    IDN[&quot;SessionService, RefreshRotation, LockoutPolicy, PasswordPolicy, ResetLinkService, SecondStepCheck&quot;]
+    CER[&quot;DocumentSigner&quot;]
+  end
+  subgraph TECH[&quot;technical: database, audit, infrastructure, messaging, observability&quot;]
+    DB[&quot;TenantContext, BaseModel, TransactionHelper, OutboxWriter&quot;]
+    AUD[&quot;AuditWriter, AuditChainVerifier&quot;]
+    INF[&quot;FileChecker, FileStore, CachePort, KeyServicePort&quot;]
+    MSG[&quot;OutsideCallClient, OutboxDispatcher&quot;]
+    OBS[&quot;MaskedLogger, SecurityEventEmitter&quot;]
+  end
+  subgraph BASE[&quot;base: libs/common&quot;]
+    CMN[&quot;SecureRandom, PasswordHasher, TokenFactory, HmacSigner, LogMasker, SafeHeaderValue, BaseException&quot;]
+  end
+  APPS --&gt; CORE --&gt; DOM --&gt; TECH --&gt; BASE
+  CORE --&gt; TECH
+  DOM --&gt; BASE
+</pre>
+<p>An arrow means "may import". A lower layer never imports a higher one (B3); <code>identity</code> does not import <code>security</code>, so the rate limit on sign-in is a guard on the route, not a call inside <code>identity</code>.</p>
+<h3 id="42-session-life-the-one-lifecycle-of-this-epic">4.2 Session life (the one lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
+  [*] --&gt; Active: SessionService.issue
+  Active --&gt; Used: RefreshRotation.rotate (refresh value taken)
+  Used --&gt; Active: new value issued
+  Active --&gt; Revoked: SessionEnd.end (sign-out, idle or absolute limit, lock, role removed, administrator)
+  Used --&gt; Revoked: refresh value presented again (reuse ends the family)
+  Revoked --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
+<p>Only the shell is touched: <code>frontend/src/proxy.ts</code> (extended), <code>frontend/src/lib/security/</code> (<code>security-header-set.ts</code>, <code>sri-hashes.ts</code>), <code>frontend/src/components/shared/OutputEncoder/</code> (folder with <code>OutputEncoder.tsx</code>, <code>index.ts</code>, test; rule F2), <code>frontend/scripts/check-sri.cjs</code>, and the lint rule in <code>frontend/eslint.config.mjs</code>. No page, feature or route is added.</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> (T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code>; the audit table is append only.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>audit_entry</td>
+<td>libs/audit</td>
+<td>id, tenant_id, unit_id, kind (action, refusal, sign-in, session-end, privilege), actor_id, what, result, occurred_at, prev_hash, hash</td>
+<td>One per event; append only (the application user may insert, not update or delete); chain per tenant</td>
+<td>50, 55, 05, 47</td>
+</tr>
+<tr>
+<td>idempotency_record</td>
+<td>libs/core</td>
+<td>id, tenant_id, key, route, caller_id, result_status, result_body_ref, created_at</td>
+<td>Unique on tenant, caller, route, key; purged after 24 hours</td>
+<td>21</td>
+</tr>
+<tr>
+<td>outbox_entry</td>
+<td>libs/database</td>
+<td>id, tenant_id, effect, payload, status (new, done, failed), attempts, next_attempt_at, created_at</td>
+<td>Written in the action's transaction; claimed by the worker with skip locked</td>
+<td>26</td>
+</tr>
+<tr>
+<td>credential</td>
+<td>libs/identity</td>
+<td>id, tenant_id, owner_id, kind, hash, algorithm, created_at</td>
+<td>Password and token hashes only; never the original</td>
+<td>08</td>
+</tr>
+<tr>
+<td>sign_in_attempt_state</td>
+<td>libs/identity</td>
+<td>account_id, tenant_id, failed_count, last_failed_at, locked_until</td>
+<td>One row per account; read before every sign-in check</td>
+<td>39</td>
+</tr>
+<tr>
+<td>password_history</td>
+<td>libs/identity</td>
+<td>id, account_id, hash, created_at</td>
+<td>Last N hashes (N from configuration)</td>
+<td>40</td>
+</tr>
+<tr>
+<td>reset_link</td>
+<td>libs/identity</td>
+<td>id, account_id, value_hash, expires_at, used_at</td>
+<td>Single use; valid 24 hours (suggested)</td>
+<td>40</td>
+</tr>
+<tr>
+<td>second_step_secret</td>
+<td>libs/identity</td>
+<td>account_id, secret_encrypted, enrolled_at</td>
+<td>Written by the staff epic at enrolment; read here</td>
+<td>45</td>
+</tr>
+<tr>
+<td>session</td>
+<td>libs/identity</td>
+<td>id, tenant_id, owner_id, family_id, refresh_hash, status (active, used, revoked), issued_at, last_seen_at, absolute_expires_at, ended_reason</td>
+<td>One row per refresh value; the family is the sign-in</td>
+<td>41, 43, 46, 47</td>
+</tr>
+<tr>
+<td>stored_file</td>
+<td>libs/infrastructure</td>
+<td>id, tenant_id, storage_key, kind, size, checksum, created_at</td>
+<td>The database holds the reference, never the bytes (B17)</td>
+<td>16, 49</td>
+</tr>
+<tr>
+<td>rate counters, replay records, breaker state</td>
+<td>cache (CachePort)</td>
+<td>key, count, expires_at</td>
+<td>Kept in the cache with an expiry, not in the database</td>
+<td>22, 54, 62</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
+<p>Read and write per story (tables of other epics are read only):</p>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>role and permission tables (staff and access epic) through <code>RolePermissionReaderPort</code>; every tenant-owned table through <code>BaseModel.forTenant</code></td>
+<td>audit_entry (refusals)</td>
+</tr>
+<tr>
+<td>002, 003</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>004</td>
+<td>stored_file</td>
+<td>stored_file, audit_entry</td>
+</tr>
+<tr>
+<td>005</td>
+<td>idempotency_record</td>
+<td>idempotency_record</td>
+</tr>
+<tr>
+<td>006</td>
+<td>outbox_entry</td>
+<td>outbox_entry</td>
+</tr>
+<tr>
+<td>007</td>
+<td>cache counters</td>
+<td>cache counters</td>
+</tr>
+<tr>
+<td>008</td>
+<td>key service</td>
+<td>credential</td>
+</tr>
+<tr>
+<td>009</td>
+<td>sign_in_attempt_state, password_history, reset_link, second_step_secret</td>
+<td>the same, audit_entry</td>
+</tr>
+<tr>
+<td>010</td>
+<td>session</td>
+<td>session, audit_entry</td>
+</tr>
+<tr>
+<td>011</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>012</td>
+<td>audit_entry</td>
+<td>audit_entry</td>
+</tr>
+<tr>
+<td>013, 014, 015</td>
+<td>none (settings, infrastructure and build files)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>016</td>
+<td>none</td>
+<td>cache (breaker state)</td>
+</tr>
+<tr>
+<td>017</td>
+<td>cache (replay records)</td>
+<td>cache</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
+<p>This epic has no screens, so a <strong>slice is one story</strong> with its classes. 17 slices, 164 files (sub-tasks), 164 classes. Sub-task kinds: <strong>BE</strong> back-end code (131), <strong>FE</strong> front-end code (6), <strong>IN</strong> infrastructure, pipeline, rule and document items (27; <span class="blue">Suggested - to confirm: the skill defines IN as integration, this LLD also uses it for items that are not application code</span>). A migration file is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines.</p>
+<h3 id="slice-1-guarded-request-who-may-do-what-and-one-tenant-never-sees-another-us-plt01-001">Slice 1: Guarded request: who may do what, and one tenant never sees another (US-PLT01-001)</h3>
+<p>Story: Platform refuses callers without the right, and keeps every tenant's records apart. Size: High. Criteria served: 01, 02, 03, 04, 05 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-001-BE-01</td>
+<td><code>backend/libs/security/src/guards/route.guard.ts</code></td>
+<td>RouteGuard: canActivate, readCaller</td>
+<td>01, 03</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-02</td>
+<td><code>backend/libs/security/src/services/public-route-list.service.ts</code></td>
+<td>PublicRouteList: isPublic</td>
+<td>01</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-03</td>
+<td><code>backend/config/public-routes.ts</code></td>
+<td>PublicRoutes: (constant: list of method and path)</td>
+<td>01</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-04</td>
+<td><code>backend/libs/security/src/services/permission-resolver.service.ts</code></td>
+<td>PermissionResolver: resolve, has</td>
+<td>03, 05</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-05</td>
+<td><code>backend/libs/security/src/policies/holder.policy.ts</code></td>
+<td>HolderPolicy: assertHolder</td>
+<td>04</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-06</td>
+<td><code>backend/libs/security/src/decorators/require-permission.decorator.ts</code></td>
+<td>RequirePermission: forRoute</td>
+<td>03</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-07</td>
+<td><code>backend/libs/security/src/services/permission-change-recorder.service.ts</code></td>
+<td>PermissionChangeRecorder: record</td>
+<td>05</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-08</td>
+<td><code>backend/libs/security/src/interceptors/tenant-context.interceptor.ts</code></td>
+<td>TenantContextInterceptor: intercept</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-09</td>
+<td><code>backend/libs/database/src/tenant-context.ts</code></td>
+<td>TenantContext: run, current, requireTenant</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-10</td>
+<td><code>backend/libs/database/src/models/base.model.ts</code></td>
+<td>BaseModel: forTenant, $beforeInsert</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-11</td>
+<td><code>backend/libs/database/src/services/rls-session.service.ts</code></td>
+<td>RlsSession: bind</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-12</td>
+<td><code>backend/libs/database/src/utils/tenant-policy.util.ts</code></td>
+<td>TenantPolicyBuilder: apply</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-13</td>
+<td><code>backend/libs/security/src/ports/role-permission-reader.port.ts</code></td>
+<td>RolePermissionReaderPort: read</td>
+<td>03</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-14</td>
+<td><code>backend/libs/security/src/ports/role-permission-reader.fakes.ts</code></td>
+<td>InMemoryRolePermissionReader: read, seed</td>
+<td>03</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-15</td>
+<td><code>backend/libs/security/src/errors/access-denied.exception.ts</code></td>
+<td>AccessDeniedException: (403 standard error)</td>
+<td>01</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-16</td>
+<td><code>backend/tests/api/route-inventory.spec.ts</code></td>
+<td>RouteInventory: collect, assertGuardedOrPublic</td>
+<td>01</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-17</td>
+<td><code>backend/tests/rbac/rbac-matrix.ts</code></td>
+<td>RbacMatrix: forEachRestrictedAction</td>
+<td>03</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-001-BE-18</td>
+<td><code>backend/tests/tenancy/tenancy-probe.ts</code></td>
+<td>TenancyProbe: crossTenantRead, crossTenantWrite</td>
+<td>02</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RouteGuard.canActivate</td>
+<td>1 Skip when PublicRouteList.isPublic is true. 2 Read caller from the verified token (AccessTokenService.verify, slice 10). 3 Read the permission set with PermissionResolver.resolve (every request, no copy kept longer than the request). 4 Refuse when the permission is missing, or the tenant or unit is missing in the token claims. 5 On refusal write AuditWriter.recordRefusal and throw AccessDeniedException. 6 Any error in steps 2 to 4 goes through FailClosedRunner.run (slice 7).</td>
+<td>AccessTokenService.verify, PermissionResolver.resolve, FailClosedRunner.run, AuditWriter.recordRefusal</td>
+</tr>
+<tr>
+<td>BaseModel.forTenant</td>
+<td>Add the tenant condition (and the unit condition when the table has one) to every query built from the model; inserts take tenant_id from TenantContext.requireTenant.</td>
+<td>TenantContext.requireTenant</td>
+</tr>
+<tr>
+<td>RlsSession.bind</td>
+<td>At the start of each transaction set the tenant (and unit) in the database session so the row-level policy applies even to a query that forgot forTenant.</td>
+<td>TenantContext.current</td>
+</tr>
+<tr>
+<td>HolderPolicy.assertHolder</td>
+<td>Compare the caller with the holder of the item and the status with the allowed status; refuse and write the refusal entry otherwise. The answer does not say whether the item exists.</td>
+<td>AuditWriter.recordRefusal, StatusTransitionPolicy.assertAllowed</td>
+</tr>
+</tbody>
+</table>
+<p>Sequence of a guarded request (the order is the order of <code>SecureBootstrap.apply</code>):</p>
+<pre class="mermaid">sequenceDiagram
+  participant B as Browser or client
+  participant H as SecurityHeadersInterceptor
+  participant RL as RateLimitGuard
+  participant SG as SessionGuard
+  participant RG as RouteGuard
+  participant PR as PermissionResolver
+  participant VP as StrictValidationPipe
+  participant IK as IdempotencyInterceptor
+  participant SV as Service (epic)
+  participant TX as TransactionHelper
+  participant AU as AuditWriter
+  participant EF as StandardErrorFilter
+  B-&gt;&gt;RL: request
+  RL-&gt;&gt;SG: within limit
+  SG-&gt;&gt;RG: session valid (AccessTokenService.verify)
+  RG-&gt;&gt;PR: resolve(caller)
+  PR--&gt;&gt;RG: permissions
+  alt permission missing or any check fails
+    RG-&gt;&gt;AU: recordRefusal
+    RG--&gt;&gt;EF: AccessDeniedException
+    EF--&gt;&gt;B: standard error body (403, requestId)
+  else allowed
+    RG-&gt;&gt;VP: validate body, query, path
+    VP-&gt;&gt;IK: valid
+    IK-&gt;&gt;SV: first time for this key
+    SV-&gt;&gt;TX: run(fn) with TenantContext
+    TX-&gt;&gt;AU: record (same transaction)
+    TX--&gt;&gt;SV: commit then afterCommit hooks
+    SV--&gt;&gt;B: response through ResponseMapper, headers added by H
+  end
+</pre>
+<h3 id="slice-2-input-only-well-formed-data-hostile-text-stays-text-us-plt01-002">Slice 2: Input: only well-formed data, hostile text stays text (US-PLT01-002)</h3>
+<p>Story: Platform accepts only well-formed input and treats hostile text as plain text. Size: High. Criteria served: 13, 14, 17, 18, 19, 53 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-002-BE-01</td>
+<td><code>backend/libs/core/src/pipes/strict-validation.pipe.ts</code></td>
+<td>StrictValidationPipe: transform</td>
+<td>13</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-BE-02</td>
+<td><code>backend/libs/core/src/services/sort-filter-whitelist.service.ts</code></td>
+<td>SortFilterWhitelist: assertSort, assertFilter</td>
+<td>17</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-BE-03</td>
+<td><code>backend/libs/common/src/services/safe-header-value.service.ts</code></td>
+<td>SafeHeaderValue: clean</td>
+<td>18</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-BE-04</td>
+<td><code>backend/libs/core/src/services/plain-data-reader.service.ts</code></td>
+<td>PlainDataReader: parse</td>
+<td>53</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-BE-05</td>
+<td><code>backend/libs/database/src/utils/search-term.util.ts</code></td>
+<td>SearchTerm: toLikePattern</td>
+<td>14</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-BE-06</td>
+<td><code>backend/libs/common/src/services/safe-command.service.ts</code></td>
+<td>SafeCommand: run</td>
+<td>19</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-BE-07</td>
+<td><code>backend/libs/core/src/errors/validation-failed.exception.ts</code></td>
+<td>ValidationFailedException: (422, fields)</td>
+<td>13</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-002-IN-01</td>
+<td><code>infra/semgrep/input-rules.yml</code></td>
+<td>SemgrepInputRules: noBuiltQuery, noShellCall, noUnsafeParse</td>
+<td>14, 19</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StrictValidationPipe.transform</td>
+<td>1 Parse the body, query and path as plain data against the DTO schema. 2 Refuse unknown fields and wrong type, length, format or range. 3 Collect every broken field into ValidationFailedException with the field names; save nothing.</td>
+<td>SafeHeaderValue.clean</td>
+</tr>
+<tr>
+<td>PlainDataReader.parse</td>
+<td>1 Accept only the plain formats (JSON, comma-separated, spreadsheet cells as text). 2 Refuse keys that name a type or code (for example prototype keys). 3 Check against the schema.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-browser-protections-text-as-text-the-header-set-allowed-origins-changed-files-us-plt01-003">Slice 3: Browser protections: text as text, the header set, allowed origins, changed files (US-PLT01-003)</h3>
+<p>Story: Platform shows text as text and sends the project's browser protections with every response. Size: Medium. Criteria served: 15, 27, 28, 52 (AC-SEC-PLT-nn).</p>
+<p>Front-end files live in the front-end project (folder rules F2, F5, F13 of the project structure); the back-end classes are in the back end.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-003-FE-01</td>
+<td><code>frontend/src/components/shared/OutputEncoder/OutputEncoder.tsx</code></td>
+<td>OutputEncoder: render</td>
+<td>15</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-FE-02</td>
+<td><code>frontend/eslint.config.mjs</code></td>
+<td>NoRawHtmlRule: configure</td>
+<td>15</td>
+<td>none (platform)</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-FE-03</td>
+<td><code>frontend/src/lib/security/security-header-set.ts</code></td>
+<td>SecurityHeaderSet: build</td>
+<td>27</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-FE-04</td>
+<td><code>frontend/src/proxy.ts</code></td>
+<td>ShellProxy: applyHeaders, checkOrigin</td>
+<td>27, 28</td>
+<td>none (platform)</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-FE-05</td>
+<td><code>frontend/src/lib/security/sri-hashes.ts</code></td>
+<td>SriHashes: forUrl</td>
+<td>52</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-FE-06</td>
+<td><code>frontend/scripts/check-sri.cjs</code></td>
+<td>SriCheck: run</td>
+<td>52</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-BE-01</td>
+<td><code>backend/libs/security/src/services/cors-allow-list.service.ts</code></td>
+<td>CorsAllowList: isAllowed</td>
+<td>28</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-003-BE-02</td>
+<td><code>backend/libs/security/src/interceptors/security-headers.interceptor.ts</code></td>
+<td>SecurityHeadersInterceptor: intercept</td>
+<td>27</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ShellProxy.applyHeaders</td>
+<td>1 Make a nonce per response. 2 Build the header set with SecurityHeaderSet.build. 3 Add it to the response.</td>
+<td>SecurityHeaderSet.build</td>
+</tr>
+<tr>
+<td>ShellProxy.checkOrigin</td>
+<td>Compare the Origin header of every state-changing request with CorsAllowList (same list as the API, from configuration); refuse with the standard error when it is not listed.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-files-checked-by-content-kept-safe-changes-detected-us-plt01-004">Slice 4: Files: checked by content, kept safe, changes detected (US-PLT01-004)</h3>
+<p>Story: Platform checks every uploaded file, keeps it safe and detects a changed file or a changed signature. Size: High. Criteria served: 16, 49, 51 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-004-BE-01</td>
+<td><code>backend/libs/infrastructure/src/services/file-checker.service.ts</code></td>
+<td>FileChecker: check</td>
+<td>16</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-02</td>
+<td><code>backend/libs/infrastructure/src/ports/file-storage.port.ts</code></td>
+<td>FileStoragePort: put, get, remove</td>
+<td>16</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-03</td>
+<td><code>backend/libs/infrastructure/src/adapters/s3-file-storage.adapter.ts</code></td>
+<td>S3FileStorageAdapter: put, get, remove</td>
+<td>16</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-04</td>
+<td><code>backend/libs/infrastructure/src/services/file-store.service.ts</code></td>
+<td>FileStore: put, get</td>
+<td>16, 49</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-05</td>
+<td><code>backend/libs/infrastructure/src/services/checksum-guard.service.ts</code></td>
+<td>ChecksumGuard: compute, verify</td>
+<td>49</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-06</td>
+<td><code>backend/libs/common/src/services/hmac-signer.service.ts</code></td>
+<td>HmacSigner: sign, verify</td>
+<td>51</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-07</td>
+<td><code>backend/libs/certificates/src/services/document-signer.service.ts</code></td>
+<td>DocumentSigner: sign, verify</td>
+<td>51</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-08</td>
+<td><code>backend/apps/file-services/src/guards/download-permission.guard.ts</code></td>
+<td>DownloadPermissionGuard: canActivate</td>
+<td>16</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-09</td>
+<td><code>backend/libs/infrastructure/src/errors/file-refused.exception.ts</code></td>
+<td>FileRefusedException: (422 or 409)</td>
+<td>16</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-004-BE-10</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_stored_file.ts</code></td>
+<td>CreateStoredFileMigration: up, down</td>
+<td>49</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FileChecker.check</td>
+<td>1 Read the real type from the first bytes. 2 Compare with the allowed kinds. 3 Check size, name (no path parts, no control characters) and structure (spreadsheet or image opens). 4 Refuse with FileRefusedException naming the reason.</td>
+<td>none</td>
+</tr>
+<tr>
+<td>FileStore.put / FileStore.get</td>
+<td>put: 1 FileChecker.check. 2 ChecksumGuard.compute. 3 FileStoragePort.put (outside the web path). 4 Save the reference row with checksum and tenant. get: 1 Permission check (caller owns it). 2 FileStoragePort.get. 3 ChecksumGuard.verify; refuse when it differs (409).</td>
+<td>FileChecker.check, ChecksumGuard.compute, ChecksumGuard.verify, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-status-steps-repeated-actions-and-threat-notes-us-plt01-005">Slice 5: Status steps, repeated actions and threat notes (US-PLT01-005)</h3>
+<p>Story: Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow. Size: Medium. Criteria served: 20, 21, 23 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-005-BE-01</td>
+<td><code>backend/libs/core/src/policies/status-transition.policy.ts</code></td>
+<td>StatusTransitionPolicy: assertAllowed</td>
+<td>20</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-BE-02</td>
+<td><code>backend/libs/core/src/interfaces/transition-table.interface.ts</code></td>
+<td>TransitionTable: (interface)</td>
+<td>20</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-BE-03</td>
+<td><code>backend/libs/core/src/interceptors/idempotency.interceptor.ts</code></td>
+<td>IdempotencyInterceptor: intercept</td>
+<td>21</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-BE-04</td>
+<td><code>backend/libs/core/src/repositories/idempotency-record/contract.ts</code></td>
+<td>IdempotencyRecordRepository: find, save, purgeOlderThan</td>
+<td>21</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-BE-05</td>
+<td><code>backend/libs/core/src/models/idempotency-record.model.ts</code></td>
+<td>IdempotencyRecord: (model)</td>
+<td>21</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-BE-06</td>
+<td><code>backend/libs/core/src/errors/illegal-transition.exception.ts</code></td>
+<td>IllegalTransitionException: (409)</td>
+<td>20</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-BE-07</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts</code></td>
+<td>CreateIdempotencyRecordMigration: up, down</td>
+<td>21</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-IN-01</td>
+<td><code>docs/foundation/threat-notes/THREAT-NOTE-TEMPLATE.md</code></td>
+<td>ThreatNoteTemplate: (document)</td>
+<td>23</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-005-IN-02</td>
+<td><code>scripts/security-gates/check-threat-notes.cjs</code></td>
+<td>ThreatNoteCheck: run</td>
+<td>23</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IdempotencyInterceptor.intercept</td>
+<td>1 Read the key header (and the route and caller). 2 When a record exists return its stored first result. 3 Otherwise run the action. 4 Save the result under the key (kept 24 hours, suggested). 5 A second request that arrives while the first runs waits or gets 409.</td>
+<td>IdempotencyRecordRepository.find, IdempotencyRecordRepository.save</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy.assertAllowed</td>
+<td>Look up (from, to) in the table; throw IllegalTransitionException when absent; the status is not changed.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-all-or-nothing-actions-and-effects-after-commit-us-plt01-006">Slice 6: All-or-nothing actions and effects after commit (US-PLT01-006)</h3>
+<p>Story: Platform keeps a multi-step action all-or-nothing and releases side effects only after commit. Size: High. Criteria served: 25, 26 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-006-BE-01</td>
+<td><code>backend/libs/database/src/services/transaction-helper.service.ts</code></td>
+<td>TransactionHelper: run, afterCommit</td>
+<td>25, 26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-02</td>
+<td><code>backend/libs/database/src/services/outbox-writer.service.ts</code></td>
+<td>OutboxWriter: add</td>
+<td>26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-03</td>
+<td><code>backend/libs/database/src/models/outbox-entry.model.ts</code></td>
+<td>OutboxEntry: (model)</td>
+<td>26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-04</td>
+<td><code>backend/libs/database/src/repositories/outbox-entry/contract.ts</code></td>
+<td>OutboxEntryRepository: add, claimBatch, markDone, markFailed</td>
+<td>26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-05</td>
+<td><code>backend/libs/messaging/src/services/outbox-dispatcher.service.ts</code></td>
+<td>OutboxDispatcher: dispatch</td>
+<td>26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-06</td>
+<td><code>backend/apps/background-worker/src/processors/outbox.processor.ts</code></td>
+<td>OutboxProcessor: run</td>
+<td>26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-07</td>
+<td><code>backend/libs/database/src/errors/action-failed.exception.ts</code></td>
+<td>ActionFailedException: (standard error)</td>
+<td>25</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-006-BE-08</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts</code></td>
+<td>CreateOutboxEntryMigration: up, down</td>
+<td>26</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TransactionHelper.run</td>
+<td>1 Open the transaction. 2 RlsSession.bind. 3 Run fn(trx). 4 On any error roll back, drop the afterCommit hooks and throw ActionFailedException. 5 On success commit, then run the afterCommit hooks.</td>
+<td>RlsSession.bind</td>
+</tr>
+<tr>
+<td>OutboxProcessor.run</td>
+<td>1 Claim a batch (row lock, skip locked). 2 For each entry call OutboxDispatcher.dispatch. 3 Mark done, or schedule the retry with growing wait. 4 Stop retrying after the stated number and raise a security-event line.</td>
+<td>OutboxEntryRepository.claimBatch, OutboxDispatcher.dispatch, RetryPolicy.nextDelay</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-limits-and-fail-closed-checks-us-plt01-007">Slice 7: Limits and fail-closed checks (US-PLT01-007)</h3>
+<p>Story: Platform limits oversized and too frequent requests and refuses when a security check fails. Size: Medium. Criteria served: 22, 24 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-007-BE-01</td>
+<td><code>backend/libs/security/src/services/rate-limiter.service.ts</code></td>
+<td>RateLimiter: hit, peek</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-02</td>
+<td><code>backend/libs/security/src/guards/rate-limit.guard.ts</code></td>
+<td>RateLimitGuard: canActivate</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-03</td>
+<td><code>backend/libs/security/src/policies/request-limits.policy.ts</code></td>
+<td>RequestLimitsPolicy: assertWithin</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-04</td>
+<td><code>backend/libs/security/src/services/fail-closed-runner.service.ts</code></td>
+<td>FailClosedRunner: run</td>
+<td>24</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-05</td>
+<td><code>backend/libs/infrastructure/src/ports/cache.port.ts</code></td>
+<td>CachePort: incrementWithExpiry, setIfAbsent, get</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-06</td>
+<td><code>backend/libs/infrastructure/src/adapters/redis-cache.adapter.ts</code></td>
+<td>RedisCacheAdapter: incrementWithExpiry, setIfAbsent, get</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-07</td>
+<td><code>backend/libs/security/src/errors/rate-limited.exception.ts</code></td>
+<td>RateLimitedException: (429)</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-BE-08</td>
+<td><code>backend/libs/security/src/errors/check-failed.exception.ts</code></td>
+<td>CheckFailedException: (refusal)</td>
+<td>24</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-007-IN-01</td>
+<td><code>infra/terraform/waf-rules.tf</code></td>
+<td>WafRules: (edge rate rules)</td>
+<td>22</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RateLimiter.hit</td>
+<td>1 Build the key (rule name and caller key). 2 CachePort.incrementWithExpiry. 3 When the count passes the limit throw RateLimitedException with the limit headers. 4 The answer is the same for known and unknown accounts.</td>
+<td>CachePort.incrementWithExpiry</td>
+</tr>
+<tr>
+<td>FailClosedRunner.run</td>
+<td>1 Run the check. 2 On any thrown error, timeout or empty result return refuse. 3 Write the security-event line (no detail to the caller).</td>
+<td>SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-secrets-salted-hashes-and-secure-random-us-plt01-008">Slice 8: Secrets: salted hashes and secure random (US-PLT01-008)</h3>
+<p>Story: Platform stores secrets as salted hashes and makes every token from a secure random source. Size: Medium. Criteria served: 08, 12 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-008-BE-01</td>
+<td><code>backend/libs/common/src/services/secure-random.service.ts</code></td>
+<td>SecureRandom: bytes, token, digits</td>
+<td>12</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-02</td>
+<td><code>backend/libs/common/src/services/password-hasher.service.ts</code></td>
+<td>PasswordHasher: hash, verify, needsRehash, verifyDummy</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-03</td>
+<td><code>backend/libs/common/src/services/token-factory.service.ts</code></td>
+<td>TokenFactory: create, hashForStore</td>
+<td>08, 12</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-04</td>
+<td><code>backend/libs/infrastructure/src/ports/key-service.port.ts</code></td>
+<td>KeyServicePort: getKey, currentKeyId</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-05</td>
+<td><code>backend/libs/infrastructure/src/adapters/kms-key-service.adapter.ts</code></td>
+<td>KmsKeyServiceAdapter: getKey, currentKeyId</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-06</td>
+<td><code>backend/libs/identity/src/models/credential.model.ts</code></td>
+<td>Credential: (model)</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-07</td>
+<td><code>backend/libs/identity/src/repositories/credential/contract.ts</code></td>
+<td>CredentialRepository: save, findByOwner</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-08</td>
+<td><code>backend/libs/common/src/errors/hashing-failed.exception.ts</code></td>
+<td>HashingFailedException: (refusal)</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-BE-09</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_credential.ts</code></td>
+<td>CreateCredentialMigration: up, down</td>
+<td>08</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-008-IN-01</td>
+<td><code>infra/semgrep/random-rules.yml</code></td>
+<td>SemgrepRandomRules: noWeakRandom</td>
+<td>12</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PasswordHasher.hash</td>
+<td>1 Make a salt with SecureRandom.bytes. 2 Hash with argon2id and the stated cost. 3 Return the encoded hash with the algorithm name. verifyDummy spends the same time for an unknown account.</td>
+<td>SecureRandom.bytes</td>
+</tr>
+<tr>
+<td>TokenFactory.create</td>
+<td>1 SecureRandom.token with at least 32 bytes. 2 Return the value to the caller once. 3 hashForStore gives the stored form (fast keyed hash, because the value is already random).</td>
+<td>SecureRandom.token, KeyServicePort.getKey</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-staff-sign-in-strength-lock-out-passwords-reset-link-second-step-us-plt01-009">Slice 9: Staff sign-in strength: lock-out, passwords, reset link, second step (US-PLT01-009)</h3>
+<p>Story: Platform locks an account after repeated failures and keeps staff passwords and the second step strong. Size: High. Criteria served: 39, 40, 42, 44, 45 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-009-BE-01</td>
+<td><code>backend/libs/identity/src/policies/lockout.policy.ts</code></td>
+<td>LockoutPolicy: recordFailure, isLocked, unlock</td>
+<td>39</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-02</td>
+<td><code>backend/libs/identity/src/repositories/sign-in-attempt-state/contract.ts</code></td>
+<td>SignInAttemptStateRepository: find, increment, reset</td>
+<td>39</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-03</td>
+<td><code>backend/libs/identity/src/models/sign-in-attempt-state.model.ts</code></td>
+<td>SignInAttemptState: (model)</td>
+<td>39</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-04</td>
+<td><code>backend/libs/identity/src/services/password-policy.service.ts</code></td>
+<td>PasswordPolicy: check</td>
+<td>40, 44</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-05</td>
+<td><code>backend/libs/identity/src/services/breached-password-list.service.ts</code></td>
+<td>BreachedPasswordList: contains</td>
+<td>44</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-06</td>
+<td><code>backend/libs/identity/src/repositories/password-history/contract.ts</code></td>
+<td>PasswordHistoryRepository: recent, add</td>
+<td>40</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-07</td>
+<td><code>backend/libs/identity/src/services/reset-link.service.ts</code></td>
+<td>ResetLinkService: create, redeem</td>
+<td>40</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-08</td>
+<td><code>backend/libs/identity/src/repositories/reset-link/contract.ts</code></td>
+<td>ResetLinkRepository: save, findByHash, markUsed</td>
+<td>40</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-09</td>
+<td><code>backend/libs/identity/src/services/second-step-check.service.ts</code></td>
+<td>SecondStepCheck: isRequired, verify</td>
+<td>45</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-10</td>
+<td><code>backend/libs/identity/src/repositories/second-step-secret/contract.ts</code></td>
+<td>SecondStepSecretRepository: find</td>
+<td>45</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-11</td>
+<td><code>backend/libs/identity/src/policies/neutral-answer.policy.ts</code></td>
+<td>NeutralAnswerPolicy: respond</td>
+<td>42</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-12</td>
+<td><code>backend/libs/identity/src/errors/account-locked.exception.ts</code></td>
+<td>AccountLockedException: (423)</td>
+<td>39</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-13</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.ts</code></td>
+<td>CreateStaffSignInTablesMigration: up, down</td>
+<td>39, 40, 45</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-009-BE-14</td>
+<td><code>backend/resources/common-passwords.txt</code></td>
+<td>CommonPasswordFile: (resource)</td>
+<td>44</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LockoutPolicy.recordFailure</td>
+<td>1 Increment the failed count (reset the count when the last failure is older than the window). 2 When the count reaches the limit set locked_until (limit and time from SecurityConfig). 3 Write AuditWriter.record. unlock clears both and is called by an administrator action or when the time passes.</td>
+<td>SignInAttemptStateRepository.increment, SecurityConfig.lockout, AuditWriter.record</td>
+</tr>
+<tr>
+<td>PasswordPolicy.check</td>
+<td>1 Length at least the configured minimum. 2 Not on BreachedPasswordList. 3 Not equal to any of the recent hashes (PasswordHasher.verify against PasswordHistoryRepository.recent). 4 Return the rule broken in words for the user.</td>
+<td>PasswordHasher.verify, BreachedPasswordList.contains</td>
+</tr>
+<tr>
+<td>ResetLinkService.redeem</td>
+<td>1 Hash the presented value (TokenFactory.hashForStore). 2 Find an unused, unexpired record. 3 Mark used in the same transaction as the password change. 4 Session end for the account (SessionEnd.end, slice 10).</td>
+<td>TokenFactory.hashForStore, ResetLinkRepository.markUsed, SessionEnd.end</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-sessions-token-expiry-rotation-one-way-to-end-us-plt01-010">Slice 10: Sessions: token, expiry, rotation, one way to end (US-PLT01-010)</h3>
+<p>Story: Platform ends sessions on time, rotates refresh values and ends every session in one shared way. Size: High. Criteria served: 41, 43, 46, 47 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-010-BE-01</td>
+<td><code>backend/libs/core/src/services/access-token.service.ts</code></td>
+<td>AccessTokenService: issue, verify</td>
+<td>41</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-02</td>
+<td><code>backend/libs/identity/src/services/session.service.ts</code></td>
+<td>SessionService: issue, validate, touch, listActive</td>
+<td>41, 43</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-03</td>
+<td><code>backend/libs/identity/src/services/refresh-rotation.service.ts</code></td>
+<td>RefreshRotation: rotate</td>
+<td>46</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-04</td>
+<td><code>backend/libs/identity/src/repositories/session/contract.ts</code></td>
+<td>SessionRepository: insert, lockByRefreshHash, markUsed, revokeFamily, listActive</td>
+<td>46, 47</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-05</td>
+<td><code>backend/libs/identity/src/models/session.model.ts</code></td>
+<td>Session: (model)</td>
+<td>41</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-06</td>
+<td><code>backend/libs/core/src/services/session-end.service.ts</code></td>
+<td>SessionEnd: end</td>
+<td>47</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-07</td>
+<td><code>backend/libs/security/src/services/session-cookie.service.ts</code></td>
+<td>SessionCookieWriter: write, clear</td>
+<td>43</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-08</td>
+<td><code>backend/libs/security/src/guards/session.guard.ts</code></td>
+<td>SessionGuard: canActivate</td>
+<td>41</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-09</td>
+<td><code>backend/apps/scheduler-job/src/services/session-cleanup.service.ts</code></td>
+<td>SessionCleanup: run</td>
+<td>41, 47</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-10</td>
+<td><code>backend/libs/identity/src/errors/session-expired.exception.ts</code></td>
+<td>SessionExpiredException: (401)</td>
+<td>41</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-11</td>
+<td><code>backend/libs/identity/src/errors/refresh-reuse.exception.ts</code></td>
+<td>RefreshReuseException: (401)</td>
+<td>46</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-010-BE-12</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_session.ts</code></td>
+<td>CreateSessionMigration: up, down</td>
+<td>41, 46</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RefreshRotation.rotate</td>
+<td>1 Hash the presented refresh value. 2 In one transaction lock the row (SessionRepository.lockByRefreshHash). 3 If it is already used, end the whole family (SessionEnd.end, reason reuse) and throw RefreshReuseException. 4 Otherwise mark it used, create the next value and a new access token. Two requests with the same value: the second waits on the lock, then sees used and is refused.</td>
+<td>SessionRepository.lockByRefreshHash, TokenFactory.create, AccessTokenService.issue, SessionEnd.end</td>
+</tr>
+<tr>
+<td>SessionEnd.end</td>
+<td>1 Revoke the session or family. 2 Remove it from the user's list. 3 Write the audit entry with the reason. 4 Clear the cookie on the next response. All three steps in one transaction through TransactionHelper.run.</td>
+<td>SessionRepository.revokeFamily, AuditWriter.record, TransactionHelper.run</td>
+</tr>
+<tr>
+<td>SessionService.validate</td>
+<td>Refuse when the idle time or the absolute time has passed (limits from SecurityConfig); otherwise touch the last-seen time.</td>
+<td>SecurityConfig.session</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-nothing-sensitive-in-answers-and-logs-no-failure-detail-us-plt01-011">Slice 11: Nothing sensitive in answers and logs, no failure detail (US-PLT01-011)</h3>
+<p>Story: Platform keeps sensitive values out of responses and logs and never leaks failure detail. Size: Medium. Criteria served: 10, 11, 30, 56 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-011-BE-01</td>
+<td><code>backend/libs/common/src/constants/sensitive-fields.constant.ts</code></td>
+<td>SensitiveFieldList: (constant)</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-02</td>
+<td><code>backend/libs/common/src/services/log-masker.service.ts</code></td>
+<td>LogMasker: mask, maskLine</td>
+<td>10, 56</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-03</td>
+<td><code>backend/libs/observability/src/services/masked-logger.service.ts</code></td>
+<td>MaskedLogger: log, warn, error</td>
+<td>10, 56</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-04</td>
+<td><code>backend/libs/core/src/services/response-mapper.service.ts</code></td>
+<td>ResponseMapper: map</td>
+<td>10</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-05</td>
+<td><code>backend/libs/security/src/interceptors/no-store.interceptor.ts</code></td>
+<td>NoStoreInterceptor: intercept</td>
+<td>11</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-06</td>
+<td><code>backend/libs/core/src/filters/standard-error.filter.ts</code></td>
+<td>StandardErrorFilter: catch</td>
+<td>30</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-07</td>
+<td><code>backend/libs/common/src/errors/base.exception.ts</code></td>
+<td>BaseException: toBody</td>
+<td>30</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-BE-08</td>
+<td><code>backend/libs/core/src/errors/internal-error.exception.ts</code></td>
+<td>InternalErrorException: (500)</td>
+<td>30</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-011-IN-01</td>
+<td><code>scripts/security-gates/scan-test-logs.cjs</code></td>
+<td>LogScan: run</td>
+<td>56</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StandardErrorFilter.catch</td>
+<td>1 Map the exception to its fixed code and status (BaseException.toBody). 2 Unknown error: log the detail with the request id through MaskedLogger and answer the standard 500 body without detail. 3 Always include requestId.</td>
+<td>BaseException.toBody, MaskedLogger.error</td>
+</tr>
+<tr>
+<td>LogMasker.mask</td>
+<td>Walk the object; replace values of SensitiveFieldList names with the masked form (last four digits for a mobile number) or drop them.</td>
+<td>SensitiveFieldList</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-audit-tamper-evident-entries-us-plt01-012">Slice 12: Audit: tamper-evident entries (US-PLT01-012)</h3>
+<p>Story: Platform writes a tamper-evident audit entry for each sign-in, refusal, administrator action and privilege change. Size: Medium. Criteria served: 50, 55 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-012-BE-01</td>
+<td><code>backend/libs/audit/src/services/audit-writer.service.ts</code></td>
+<td>AuditWriter: record, recordRefusal</td>
+<td>55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-02</td>
+<td><code>backend/libs/audit/src/services/audit-context-builder.service.ts</code></td>
+<td>AuditContextBuilder: fromRequest</td>
+<td>55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-03</td>
+<td><code>backend/libs/audit/src/interceptors/audit.interceptor.ts</code></td>
+<td>AuditInterceptor: intercept</td>
+<td>55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-04</td>
+<td><code>backend/libs/audit/src/services/audit-chain-hasher.service.ts</code></td>
+<td>AuditChainHasher: link</td>
+<td>50</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-05</td>
+<td><code>backend/libs/audit/src/services/audit-chain-verifier.service.ts</code></td>
+<td>AuditChainVerifier: verify, verifyOnRead</td>
+<td>50</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-06</td>
+<td><code>backend/libs/audit/src/models/audit-entry.model.ts</code></td>
+<td>AuditEntry: (model)</td>
+<td>55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-07</td>
+<td><code>backend/libs/audit/src/repositories/audit-entry/contract.ts</code></td>
+<td>AuditEntryRepository: append, lastHash, range</td>
+<td>50, 55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-08</td>
+<td><code>backend/libs/audit/src/errors/audit-write-failed.exception.ts</code></td>
+<td>AuditWriteFailedException: (refusal)</td>
+<td>55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-09</td>
+<td><code>backend/apps/scheduler-job/src/services/audit-chain-check.service.ts</code></td>
+<td>AuditChainCheck: run</td>
+<td>50</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-012-BE-10</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts</code></td>
+<td>CreateAuditEntryMigration: up, down</td>
+<td>50, 55</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AuditWriter.record</td>
+<td>1 Build the entry (who, what, when, result, tenant) with AuditContextBuilder.fromRequest. 2 Read the last hash of the tenant with a row lock. 3 AuditChainHasher.link. 4 Append in the current transaction (so the entry and the action commit or roll back together). 5 On a write error throw AuditWriteFailedException: the action is refused.</td>
+<td>AuditContextBuilder.fromRequest, AuditChainHasher.link, AuditEntryRepository.append, LogMasker.mask</td>
+</tr>
+<tr>
+<td>AuditChainVerifier.verify</td>
+<td>Recompute the hash of each entry from the previous one over a range; report the first entry that differs. Runs on a schedule (AuditChainCheck.run) and on read.</td>
+<td>AuditEntryRepository.range, AuditChainHasher.link</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-13-alerts-one-log-store-incident-plan-us-plt01-013">Slice 13: Alerts, one log store, incident plan (US-PLT01-013)</h3>
+<p>Story: Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan. Size: Medium. Criteria served: 57, 58, 59 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-013-BE-01</td>
+<td><code>backend/libs/observability/src/services/security-event-emitter.service.ts</code></td>
+<td>SecurityEventEmitter: emit</td>
+<td>57</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-013-IN-01</td>
+<td><code>infra/terraform/log-store.tf</code></td>
+<td>LogStoreConfig: (settings)</td>
+<td>58</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-013-IN-02</td>
+<td><code>infra/terraform/alarms.tf</code></td>
+<td>AlarmRules: (alarms)</td>
+<td>57</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-013-IN-03</td>
+<td><code>infra/terraform/alert-channels.tf</code></td>
+<td>AlertChannels: (two channels)</td>
+<td>57</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-013-IN-04</td>
+<td><code>docs/runbook/INCIDENT-PLAN-v0.1.md</code></td>
+<td>IncidentPlan: (document)</td>
+<td>59</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-013-IN-05</td>
+<td><code>docs/runbook/INCIDENT-WALKTHROUGH-v0.1.md</code></td>
+<td>IncidentWalkthrough: (record)</td>
+<td>59</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SecurityEventEmitter.emit</td>
+<td>Write one structured line (kind, tenant, route, no personal values) that the alarm filters count; call through MaskedLogger.</td>
+<td>MaskedLogger.warn</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-14-secure-settings-transport-encryption-least-rights-us-plt01-014">Slice 14: Secure settings, transport, encryption, least rights (US-PLT01-014)</h3>
+<p>Story: Platform starts only with valid secure settings and runs with encryption and least rights. Size: High. Criteria served: 06, 07, 29, 31, 32, 33 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-014-BE-01</td>
+<td><code>backend/config/security.ts</code></td>
+<td>SecurityConfig: lockout, session, cookie, limits, retry</td>
+<td>33</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-BE-02</td>
+<td><code>backend/config/env.ts</code></td>
+<td>EnvSchema: parse</td>
+<td>31, 33</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-BE-03</td>
+<td><code>backend/config/database.ts</code></td>
+<td>DatabaseTlsConfig: options</td>
+<td>06</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-BE-04</td>
+<td><code>backend/libs/core/src/services/startup-check.service.ts</code></td>
+<td>StartupCheck: run</td>
+<td>33, 29</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-BE-05</td>
+<td><code>backend/libs/core/src/services/secure-bootstrap.service.ts</code></td>
+<td>SecureBootstrap: apply</td>
+<td>06, 29</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-BE-06</td>
+<td><code>backend/libs/core/src/errors/config-invalid.exception.ts</code></td>
+<td>ConfigInvalidException: (start refused)</td>
+<td>33</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-IN-01</td>
+<td><code>infra/terraform/edge-tls.tf</code></td>
+<td>TlsBaseline: (TLS 1.2 or higher, redirect)</td>
+<td>06</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-IN-02</td>
+<td><code>infra/terraform/encryption.tf</code></td>
+<td>EncryptionBaseline: (keys, storage settings)</td>
+<td>07</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-IN-03</td>
+<td><code>infra/terraform/task-roles.tf</code></td>
+<td>LeastPrivilegeRoles: (task roles, no wildcard)</td>
+<td>32</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-IN-04</td>
+<td><code>docker/Dockerfile.base</code></td>
+<td>ContainerBaseline: (non-root user)</td>
+<td>32</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-014-IN-05</td>
+<td><code>scripts/security-gates/check-environment.cjs</code></td>
+<td>EnvironmentChecklist: run</td>
+<td>29, 31</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>StartupCheck.run</td>
+<td>1 Load typed configuration (EnvSchema.parse). 2 Check each required value and each security duration, threshold and cookie flag. 3 In production check: no default credential, documentation and debug off, secure transport on. 4 On the first failure stop the start with a message that names the setting (not its value).</td>
+<td>EnvSchema.parse, SecurityConfig</td>
+</tr>
+<tr>
+<td>SecureBootstrap.apply</td>
+<td>Redirect or refuse plain HTTP, set body limits, register the global guards, interceptors, pipe and filter of this LLD in the fixed order (SecurityHeadersInterceptor, RateLimitGuard, SessionGuard, RouteGuard, StrictValidationPipe, IdempotencyInterceptor, StandardErrorFilter), switch off the Swagger and OpenAPI file in production.</td>
+<td>SecurityConfig</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-15-pipeline-gates-us-plt01-015">Slice 15: Pipeline gates (US-PLT01-015)</h3>
+<p>Story: The build pipeline stops insecure code, vulnerable dependencies and unreviewed releases. Size: High. Criteria served: 09, 34, 35, 36, 37, 38, 48 (AC-SEC-PLT-nn).</p>
+<p>Files outside source-code/backend and source-code/frontend are placed by the later step create-ci-cd (project structure 1.3a); the paths here are <span class="blue">Suggested - to confirm</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-015-IN-01</td>
+<td><code>Jenkinsfile</code></td>
+<td>PipelineGates: secretScan, dependencyAudit, branchRules</td>
+<td>09, 34, 48</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-02</td>
+<td><code>.gitleaks.toml</code></td>
+<td>SecretScanRules: (rules)</td>
+<td>09</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-03</td>
+<td><code>.dockerignore</code></td>
+<td>ImageIgnoreRules: (rules)</td>
+<td>09</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-04</td>
+<td><code>scripts/security-gates/dependency-audit.cjs</code></td>
+<td>DependencyAudit: run</td>
+<td>34</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-05</td>
+<td><code>scripts/security-gates/accepted-findings.json</code></td>
+<td>AcceptedFindings: (list with reason)</td>
+<td>34</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-06</td>
+<td><code>.npmrc</code></td>
+<td>RegistryPolicy: (approved registry, lock file)</td>
+<td>35, 37</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-07</td>
+<td><code>scripts/security-gates/verify-lock-hashes.cjs</code></td>
+<td>LockHashCheck: run</td>
+<td>37</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-08</td>
+<td><code>scripts/security-gates/sbom.cjs</code></td>
+<td>SbomWriter: write</td>
+<td>36</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-09</td>
+<td><code>scripts/security-gates/verify-branch-rules.cjs</code></td>
+<td>BranchRulesCheck: run</td>
+<td>38, 48</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-015-IN-10</td>
+<td><code>scripts/security-gates/update-schedule.md</code></td>
+<td>UpdateSchedule: (schedule)</td>
+<td>35</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PipelineGates.dependencyAudit</td>
+<td>1 Install from the lock file and the approved registry only (npm ci). 2 Run the audit. 3 Fail on critical or high with a fix; write the others with a reason to AcceptedFindings. 4 Fail when a hash or signature differs.</td>
+<td>DependencyAudit.run, LockHashCheck.run</td>
+</tr>
+<tr>
+<td>PipelineGates.branchRules</td>
+<td>Read the repository settings and fail when the main line is not protected, a change has no second reviewer, or the release image was not built by the pipeline.</td>
+<td>BranchRulesCheck.run</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-16-outside-calls-allowed-addresses-time-outs-retries-breaker-us-plt01-016">Slice 16: Outside calls: allowed addresses, time-outs, retries, breaker (US-PLT01-016)</h3>
+<p>Story: Platform calls outside systems only at configured addresses and fails safely when they are slow. Size: Medium. Criteria served: 60, 61, 62 (AC-SEC-PLT-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-016-BE-01</td>
+<td><code>backend/libs/messaging/src/services/outside-call-client.service.ts</code></td>
+<td>OutsideCallClient: call</td>
+<td>61, 62</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-BE-02</td>
+<td><code>backend/libs/messaging/src/policies/address-allow-list.policy.ts</code></td>
+<td>AddressAllowList: assertAllowed</td>
+<td>60</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-BE-03</td>
+<td><code>backend/config/outside-addresses.ts</code></td>
+<td>OutsideAddresses: (constant)</td>
+<td>60</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-BE-04</td>
+<td><code>backend/libs/messaging/src/policies/retry.policy.ts</code></td>
+<td>RetryPolicy: nextDelay, canRetry</td>
+<td>62</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-BE-05</td>
+<td><code>backend/libs/messaging/src/services/circuit-breaker.service.ts</code></td>
+<td>CircuitBreaker: allow, recordSuccess, recordFailure</td>
+<td>62</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-BE-06</td>
+<td><code>backend/libs/messaging/src/services/concurrency-cap.service.ts</code></td>
+<td>ConcurrencyCap: acquire, release</td>
+<td>62</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-BE-07</td>
+<td><code>backend/libs/messaging/src/errors/outside-call-failed.exception.ts</code></td>
+<td>OutsideCallFailedException: (standard error)</td>
+<td>61</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-016-IN-01</td>
+<td><code>infra/semgrep/outside-call-rules.yml</code></td>
+<td>SemgrepOutsideCallRules: noUserUrlFetch</td>
+<td>60</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OutsideCallClient.call</td>
+<td>1 AddressAllowList.assertAllowed(target). 2 CircuitBreaker.allow; if open refuse at once. 3 ConcurrencyCap.acquire. 4 Call with the configured time-out. 5 On failure RetryPolicy.nextDelay and retry up to the limit, then CircuitBreaker.recordFailure and throw OutsideCallFailedException without provider detail. 6 Release the cap.</td>
+<td>AddressAllowList.assertAllowed, CircuitBreaker.allow, ConcurrencyCap.acquire, RetryPolicy.nextDelay</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-17-signed-calls-from-outside-systems-us-plt01-017">Slice 17: Signed calls from outside systems (US-PLT01-017)</h3>
+<p>Story: Platform accepts calls from outside systems only when their signature is valid and fresh. Size: Low. Criteria served: 54 (AC-SEC-PLT-nn).</p>
+<p>Phase: later (outside systems, FR-050). Built with the same pattern so the guard exists when the integrations epic starts; the inbound endpoint is TBD-Future (TBD-PLT01-06).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-PLT01-017-BE-01</td>
+<td><code>backend/libs/security/src/services/signature-verifier.service.ts</code></td>
+<td>SignatureVerifier: verify</td>
+<td>54</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-017-BE-02</td>
+<td><code>backend/libs/security/src/services/replay-guard.service.ts</code></td>
+<td>ReplayGuard: checkAndRemember</td>
+<td>54</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-017-BE-03</td>
+<td><code>backend/libs/security/src/guards/signature.guard.ts</code></td>
+<td>SignatureGuard: canActivate</td>
+<td>54</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-PLT01-017-BE-04</td>
+<td><code>backend/libs/security/src/errors/bad-signature.exception.ts</code></td>
+<td>BadSignatureException: (401)</td>
+<td>54</td>
+<td>none (platform)</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<p>Steps of the main methods (control steps in bold words):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SignatureVerifier.verify</td>
+<td>1 Read the timestamp and signature headers. 2 Recompute with HmacSigner.sign over timestamp and body. 3 Compare in constant time. 4 Refuse when the age is above the limit (config). 5 ReplayGuard.checkAndRemember(callId) refuses a repeat.</td>
+<td>HmacSigner.sign, ReplayGuard.checkAndRemember</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>none owned</td>
+<td>-</td>
+<td>The epic builds controls, not operations.</td>
+</tr>
+<tr>
+<td>Standard error body (<code>Error</code> schema in each contract file: code, message, requestId, fields)</td>
+<td>Contract files (API rules v1)</td>
+<td><code>StandardErrorFilter</code>, <code>BaseException.toBody</code> produce it; a contract test per app checks the shape.</td>
+</tr>
+<tr>
+<td>API-AUTH-04 to 06 (customer session operations)</td>
+<td>US-CUS02-001 to 003</td>
+<td>Use <code>SessionService</code>, <code>RefreshRotation</code>, <code>SessionEnd</code> (slice 10).</td>
+</tr>
+<tr>
+<td>API-FIL-01 to 03 (upload and address operations)</td>
+<td>US-CNT01-005</td>
+<td>Call <code>FileChecker</code>, <code>FileStore</code>, <code>DownloadPermissionGuard</code> (slice 4).</td>
+</tr>
+<tr>
+<td>Staff sign-in, reset, second-step and session operations</td>
+<td>Staff sign-in epic, TBD-PLT01-01</td>
+<td>Use <code>LockoutPolicy</code>, <code>PasswordPolicy</code>, <code>ResetLinkService</code>, <code>SecondStepCheck</code>, <code>SessionService</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 62 criteria of the epic are here, and the one catalogue control that does not apply is shown as N/A with its reason. This epic is the owner of the platform controls, so the last column says New. Later epics write <code>Reuse &lt;class&gt;</code> here.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Refuse any protected route when the caller lacks the right; written public list; refusal logged</td>
+<td>US-PLT01-001</td>
+<td>RouteGuard.canActivate</td>
+<td>ST-PLT01-001-BE-01</td>
+<td>AC-SEC-PLT-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Another user's or unit's record is never returned or changed (tenant and unit filter plus row-level security)</td>
+<td>US-PLT01-001</td>
+<td>BaseModel.forTenant</td>
+<td>ST-PLT01-001-BE-10</td>
+<td>AC-SEC-PLT-02</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Same permission check on the API as on the screen; hidden button does not protect</td>
+<td>US-PLT01-001</td>
+<td>RouteGuard.canActivate</td>
+<td>ST-PLT01-001-BE-01</td>
+<td>AC-SEC-PLT-03</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Item waiting for a named holder: others refused and logged</td>
+<td>US-PLT01-001</td>
+<td>HolderPolicy.assertHolder</td>
+<td>ST-PLT01-001-BE-05</td>
+<td>AC-SEC-PLT-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>New rights apply on the next request; change written to the audit log</td>
+<td>US-PLT01-001</td>
+<td>PermissionResolver.resolve</td>
+<td>ST-PLT01-001-BE-04</td>
+<td>AC-SEC-PLT-05</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Plain HTTP refused or redirected; secure transport to database, cache and outside calls</td>
+<td>US-PLT01-014</td>
+<td>SecureBootstrap.apply</td>
+<td>ST-PLT01-014-BE-05</td>
+<td>AC-SEC-PLT-06</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Encryption at rest on storage and backups; keys in the key service</td>
+<td>US-PLT01-014</td>
+<td>EncryptionBaseline.encryptAtRest</td>
+<td>ST-PLT01-014-IN-02</td>
+<td>AC-SEC-PLT-07</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Passwords and tokens stored only as salted hashes</td>
+<td>US-PLT01-008</td>
+<td>PasswordHasher.hash</td>
+<td>ST-PLT01-008-BE-02</td>
+<td>AC-SEC-PLT-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Secret scan of repository, images, fixtures and logs in the build</td>
+<td>US-PLT01-015</td>
+<td>PipelineGates.secretScan</td>
+<td>ST-PLT01-015-IN-01</td>
+<td>AC-SEC-PLT-09</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>Sensitive fields masked or left out of responses and logs</td>
+<td>US-PLT01-011</td>
+<td>ResponseMapper.map</td>
+<td>ST-PLT01-011-BE-04</td>
+<td>AC-SEC-PLT-10</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>No-store header on responses that carry tokens, personal data or documents</td>
+<td>US-PLT01-011</td>
+<td>NoStoreInterceptor.intercept</td>
+<td>ST-PLT01-011-BE-05</td>
+<td>AC-SEC-PLT-11</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>All tokens from the secure random source; weak random fails the build</td>
+<td>US-PLT01-008</td>
+<td>TokenFactory.create</td>
+<td>ST-PLT01-008-BE-03</td>
+<td>AC-SEC-PLT-12</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Wrong type, length, format or range refused naming the field; nothing saved</td>
+<td>US-PLT01-002</td>
+<td>StrictValidationPipe.transform</td>
+<td>ST-PLT01-002-BE-01</td>
+<td>AC-SEC-PLT-13</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile strings stay plain text; bound values, no built queries</td>
+<td>US-PLT01-002</td>
+<td>SemgrepInputRules.noBuiltQuery</td>
+<td>ST-PLT01-002-IN-01</td>
+<td>AC-SEC-PLT-14</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Markup or script shown as text</td>
+<td>US-PLT01-003</td>
+<td>OutputEncoder.render</td>
+<td>ST-PLT01-003-FE-01</td>
+<td>AC-SEC-PLT-15</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Upload checked by content, size, name; stored outside the web path; served after permission check</td>
+<td>US-PLT01-004</td>
+<td>FileChecker.check</td>
+<td>ST-PLT01-004-BE-01</td>
+<td>AC-SEC-PLT-16</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Sort or filter name not on the list is refused</td>
+<td>US-PLT01-002</td>
+<td>SortFilterWhitelist.assertSort</td>
+<td>ST-PLT01-002-BE-02</td>
+<td>AC-SEC-PLT-17</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Line breaks removed from values going to headers, logs and e-mail headers</td>
+<td>US-PLT01-002</td>
+<td>SafeHeaderValue.clean</td>
+<td>ST-PLT01-002-BE-03</td>
+<td>AC-SEC-PLT-18</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>No operating-system command from input; fixed or listed arguments only</td>
+<td>US-PLT01-002</td>
+<td>SemgrepInputRules.noShellCall</td>
+<td>ST-PLT01-002-IN-01</td>
+<td>AC-SEC-PLT-19</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Status changes only by an allowed step</td>
+<td>US-PLT01-005</td>
+<td>StatusTransitionPolicy.assertAllowed</td>
+<td>ST-PLT01-005-BE-01</td>
+<td>AC-SEC-PLT-20</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Repeated action has no second effect</td>
+<td>US-PLT01-005</td>
+<td>IdempotencyInterceptor.intercept</td>
+<td>ST-PLT01-005-BE-03</td>
+<td>AC-SEC-PLT-21</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Size, page-size and rate limits with the standard error</td>
+<td>US-PLT01-007</td>
+<td>RateLimiter.hit</td>
+<td>ST-PLT01-007-BE-01</td>
+<td>AC-SEC-PLT-22</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Threat note exists for each sensitive flow</td>
+<td>US-PLT01-005</td>
+<td>ThreatNoteTemplate.copyFor</td>
+<td>ST-PLT01-005-IN-01</td>
+<td>AC-SEC-PLT-23</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Error inside a security check means refuse</td>
+<td>US-PLT01-007</td>
+<td>FailClosedRunner.run</td>
+<td>ST-PLT01-007-BE-04</td>
+<td>AC-SEC-PLT-24</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Multi-step action all-or-nothing</td>
+<td>US-PLT01-006</td>
+<td>TransactionHelper.run</td>
+<td>ST-PLT01-006-BE-01</td>
+<td>AC-SEC-PLT-25</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Side effects only after commit, through the outbox</td>
+<td>US-PLT01-006</td>
+<td>TransactionHelper.afterCommit</td>
+<td>ST-PLT01-006-BE-01</td>
+<td>AC-SEC-PLT-26</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Header set on every response</td>
+<td>US-PLT01-003</td>
+<td>SecurityHeaderSet.build</td>
+<td>ST-PLT01-003-FE-03</td>
+<td>AC-SEC-PLT-27</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Origin not on the list is refused</td>
+<td>US-PLT01-003</td>
+<td>ShellProxy.applyHeaders</td>
+<td>ST-PLT01-003-FE-04</td>
+<td>AC-SEC-PLT-28</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>No default credential, no debug or documentation endpoint in production</td>
+<td>US-PLT01-014</td>
+<td>StartupCheck.run</td>
+<td>ST-PLT01-014-BE-04</td>
+<td>AC-SEC-PLT-29</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Failure answer is the standard body without detail</td>
+<td>US-PLT01-011</td>
+<td>StandardErrorFilter.catch</td>
+<td>ST-PLT01-011-BE-06</td>
+<td>AC-SEC-PLT-30</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>No production value in the repository; each environment reads its own settings</td>
+<td>US-PLT01-014</td>
+<td>EnvSchema.parse</td>
+<td>ST-PLT01-014-BE-02</td>
+<td>AC-SEC-PLT-31</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Services do not run as administrator; cloud rights limited, no wildcard</td>
+<td>US-PLT01-014</td>
+<td>LeastPrivilegeRoles.limitRights</td>
+<td>ST-PLT01-014-IN-03</td>
+<td>AC-SEC-PLT-32</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Start refused when a setting is missing or invalid; durations and flags from one place</td>
+<td>US-PLT01-014</td>
+<td>SecurityConfig.session</td>
+<td>ST-PLT01-014-BE-01</td>
+<td>AC-SEC-PLT-33</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Dependency audit stops the build on critical and high with a fix</td>
+<td>US-PLT01-015</td>
+<td>PipelineGates.dependencyAudit</td>
+<td>ST-PLT01-015-IN-01</td>
+<td>AC-SEC-PLT-34</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Versions locked; updates on a schedule</td>
+<td>US-PLT01-015</td>
+<td>RegistryPolicy.installFrom</td>
+<td>ST-PLT01-015-IN-06</td>
+<td>AC-SEC-PLT-35</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Component list available for each release</td>
+<td>US-PLT01-015</td>
+<td>SbomWriter.write</td>
+<td>ST-PLT01-015-IN-08</td>
+<td>AC-SEC-PLT-36</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Install only from the approved registry and lock file; hash mismatch stops the build</td>
+<td>US-PLT01-015</td>
+<td>RegistryPolicy.installFrom</td>
+<td>ST-PLT01-015-IN-06</td>
+<td>AC-SEC-PLT-37</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Protected main line, second reviewer, isolated runners, secrets in the secret service</td>
+<td>US-PLT01-015</td>
+<td>BranchRulesCheck.run</td>
+<td>ST-PLT01-015-IN-09</td>
+<td>AC-SEC-PLT-38</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Account locked after the stated failures; way to unlock</td>
+<td>US-PLT01-009</td>
+<td>LockoutPolicy.recordFailure</td>
+<td>ST-PLT01-009-BE-01</td>
+<td>AC-SEC-PLT-39</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Policy-breaking or recent password refused; reset link once and expiring</td>
+<td>US-PLT01-009</td>
+<td>ResetLinkService.redeem</td>
+<td>ST-PLT01-009-BE-07</td>
+<td>AC-SEC-PLT-40</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Idle and absolute limits; sign-out ends the session on the server; refresh rotated</td>
+<td>US-PLT01-010</td>
+<td>AccessTokenService.issue</td>
+<td>ST-PLT01-010-BE-01</td>
+<td>AC-SEC-PLT-41</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Sign-in and reset requests limited; answer never says whether the account exists</td>
+<td>US-PLT01-009</td>
+<td>NeutralAnswerPolicy.respond</td>
+<td>ST-PLT01-009-BE-11</td>
+<td>AC-SEC-PLT-42</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Cookie flags (http-only, secure, same-site); new session value at sign-in</td>
+<td>US-PLT01-010</td>
+<td>SessionService.issue</td>
+<td>ST-PLT01-010-BE-02</td>
+<td>AC-SEC-PLT-43</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Common or breached password refused with the rule stated</td>
+<td>US-PLT01-009</td>
+<td>PasswordPolicy.check</td>
+<td>ST-PLT01-009-BE-04</td>
+<td>AC-SEC-PLT-44</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Second proof for the most privileged roles</td>
+<td>US-PLT01-009</td>
+<td>SecondStepCheck.isRequired</td>
+<td>ST-PLT01-009-BE-09</td>
+<td>AC-SEC-PLT-45</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Same refresh value used twice: one wins, the other treated as reuse</td>
+<td>US-PLT01-010</td>
+<td>RefreshRotation.rotate</td>
+<td>ST-PLT01-010-BE-03</td>
+<td>AC-SEC-PLT-46</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Every session end is revoked, listed out and audited through one function</td>
+<td>US-PLT01-010</td>
+<td>SessionEnd.end</td>
+<td>ST-PLT01-010-BE-06</td>
+<td>AC-SEC-PLT-47</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Single sign-on (catalogue control SC-A07-05)</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: this project has local sign-in only and no single sign-on (decision HQ-05); revisit if the customer asks</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Reviewed change; release image built by the pipeline</td>
+<td>US-PLT01-015</td>
+<td>PipelineGates.branchRules</td>
+<td>ST-PLT01-015-IN-01</td>
+<td>AC-SEC-PLT-48</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Stored file checksum checked on read</td>
+<td>US-PLT01-004</td>
+<td>FileStore.put</td>
+<td>ST-PLT01-004-BE-04</td>
+<td>AC-SEC-PLT-49</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Change or removal of an audit entry is detected</td>
+<td>US-PLT01-012</td>
+<td>AuditChainVerifier.verify</td>
+<td>ST-PLT01-012-BE-05</td>
+<td>AC-SEC-PLT-50</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Signed document changed after signing fails the check</td>
+<td>US-PLT01-004</td>
+<td>HmacSigner.sign</td>
+<td>ST-PLT01-004-BE-06</td>
+<td>AC-SEC-PLT-51</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Cross-origin script and style carry a hash</td>
+<td>US-PLT01-003</td>
+<td>SriHashes.forUrl</td>
+<td>ST-PLT01-003-FE-05</td>
+<td>AC-SEC-PLT-52</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Only plain data formats with a schema read back into objects</td>
+<td>US-PLT01-002</td>
+<td>PlainDataReader.parse</td>
+<td>ST-PLT01-002-BE-04</td>
+<td>AC-SEC-PLT-53</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>Signature and age of inbound calls checked; repeat refused</td>
+<td>US-PLT01-017</td>
+<td>SignatureVerifier.verify</td>
+<td>ST-PLT01-017-BE-01</td>
+<td>AC-SEC-PLT-54</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Entry written for sign-in, refusal, administrator action, privilege change</td>
+<td>US-PLT01-012</td>
+<td>AuditWriter.record</td>
+<td>ST-PLT01-012-BE-01</td>
+<td>AC-SEC-PLT-55</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Test-run logs scanned for secrets and unmasked values</td>
+<td>US-PLT01-011</td>
+<td>LogMasker.mask</td>
+<td>ST-PLT01-011-BE-02</td>
+<td>AC-SEC-PLT-56</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Alert when failures pass the threshold</td>
+<td>US-PLT01-013</td>
+<td>SecurityEventEmitter.emit</td>
+<td>ST-PLT01-013-BE-01</td>
+<td>AC-SEC-PLT-57</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>All logs to one store, write-only for services, kept for the stated days</td>
+<td>US-PLT01-013</td>
+<td>LogStoreConfig.applyRetention</td>
+<td>ST-PLT01-013-IN-01</td>
+<td>AC-SEC-PLT-58</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Written incident plan, walked through once</td>
+<td>US-PLT01-013</td>
+<td>IncidentPlan.walkThrough</td>
+<td>ST-PLT01-013-IN-04</td>
+<td>AC-SEC-PLT-59</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Server fetches only addresses in its configuration</td>
+<td>US-PLT01-016</td>
+<td>SemgrepOutsideCallRules.noUserUrlFetch</td>
+<td>ST-PLT01-016-IN-01</td>
+<td>AC-SEC-PLT-60</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Outside call times out and fails without internal detail</td>
+<td>US-PLT01-016</td>
+<td>OutsideCallClient.call</td>
+<td>ST-PLT01-016-BE-01</td>
+<td>AC-SEC-PLT-61</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Retries wait longer and stop; breaker; cap on calls at once</td>
+<td>US-PLT01-016</td>
+<td>CircuitBreaker.allow</td>
+<td>ST-PLT01-016-BE-05</td>
+<td>AC-SEC-PLT-62</td>
+<td>New</td>
+</tr>
+</tbody>
+</table>
+<p>The classes of the rows above are reused by every other epic; section 3 holds the register. Criteria written as New here become <code>Reuse</code> in the tables of the other 22 LLDs.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role and permission tables, role-change operations</td>
+<td>TBD-Future (staff and access epic; <span class="blue">no TBD id yet, suggested TBD-PLT01-07</span>)</td>
+<td>Slice 1: <code>PermissionResolver</code></td>
+<td>Port <code>RolePermissionReaderPort</code></td>
+<td><code>InMemoryRolePermissionReader</code> (seeded in tests)</td>
+</tr>
+<tr>
+<td>Staff sign-in, reset, second-step and session operations</td>
+<td>TBD-Future, TBD-PLT01-01</td>
+<td>Slices 9 and 10</td>
+<td>Controllers of that epic call <code>LockoutPolicy</code>, <code>PasswordPolicy</code>, <code>ResetLinkService</code>, <code>SecondStepCheck</code>, <code>SessionService</code></td>
+<td>Unit and API tests call the classes directly</td>
+</tr>
+<tr>
+<td>Audit read operation for the tenant administrator</td>
+<td>TBD-Future, TBD-PLT01-05</td>
+<td>Slice 12: <code>AuditChainVerifier.verifyOnRead</code></td>
+<td>Controller of the admin epic</td>
+<td><code>AuditEntryRepository.range</code> used by tests</td>
+</tr>
+<tr>
+<td>Alert contact</td>
+<td>TBD-Future, TBD-PLT01-03</td>
+<td>Slice 13</td>
+<td><code>AlertChannels</code> setting</td>
+<td>Delivery team operations e-mail</td>
+</tr>
+<tr>
+<td>Tool choice for the scanners</td>
+<td>TBD-Future, TBD-PLT01-04</td>
+<td>Slices 2, 8, 15</td>
+<td>Files <code>.gitleaks.toml</code>, <code>infra/semgrep/*.yml</code>, <code>Jenkinsfile</code></td>
+<td>The suggested tools of the baseline</td>
+</tr>
+<tr>
+<td>Inbound signed endpoint</td>
+<td>TBD-Future, TBD-PLT01-06 (integrations epic)</td>
+<td>Slice 17</td>
+<td>Route of that epic with <code>SignatureGuard</code></td>
+<td>Test route in the test module</td>
+</tr>
+<tr>
+<td>Tenant on a public route (before sign-in)</td>
+<td>Open, <span class="blue">suggested: platform foundation epic provides a <code>TenantResolverPort</code></span> (point P-9)</td>
+<td>Slice 1: <code>TenantContext.run</code></td>
+<td>Port</td>
+<td>The test sets the tenant directly</td>
+</tr>
+<tr>
+<td>Key service, cache, log store, WAF, container platform</td>
+<td>External, confirmed (HLD)</td>
+<td>Slices 7, 8, 13, 14</td>
+<td><code>KeyServicePort</code>, <code>CachePort</code>, Terraform</td>
+<td>Local file keys and in-memory cache in development only</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
+<p>All 22 other epic LLDs take the classes of the register in section 3. The ones that cannot start without a platform class: sign-in and session epics (slices 8, 9, 10), files epics (slice 4), the certificate epic (<code>DocumentSigner</code>), every epic with a list (slice 2), every epic with an administrator action (slice 12).</p>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The guards are global but an epic adds a route without a permission</td>
+<td>Route inventory test fails the build</td>
+<td>Intended; the public list is the only way out</td>
+</tr>
+<tr>
+<td>Audit chain per tenant needs a row lock on the last hash</td>
+<td>A burst of writes in one tenant is serial</td>
+<td><span class="blue">Suggested: measure in the first sprint; if needed, one chain per tenant per day</span></td>
+</tr>
+<tr>
+<td>Guards in <code>libs</code> are outside the folder list of rule B2</td>
+<td>Structure check may flag them</td>
+<td>Point P-1</td>
+</tr>
+<tr>
+<td>First-party Nest packages are new</td>
+<td>Version and fit unknown</td>
+<td>Point P-2; dependency review under criteria 34 to 37</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
+<p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Settings and start-up check, base exception, crypto, masking, safe header value</td>
+<td>14, 8, 11 (common parts)</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Database context, base model, transaction, outbox writer, migrations helper</td>
+<td>1 (database part), 6</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Audit writer and chain; cache and key ports</td>
+<td>12, 7 (ports), 8 (ports)</td>
+<td>step 2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Token, sessions, refresh, session end, cookie</td>
+<td>10</td>
+<td>steps 1 to 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Guards, permission resolver, holder policy, rate limit, fail-closed, headers</td>
+<td>1, 7, 3 (back end)</td>
+<td>steps 3 and 4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Pipe, whitelist, plain-data reader, idempotency, status policy, error filter, response mapper</td>
+<td>2, 5, 11</td>
+<td>step 5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Sign-in strength classes</td>
+<td>9</td>
+<td>steps 1, 3, 4</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Files, signing, outside-call client, signature guard</td>
+<td>4, 16, 17</td>
+<td>steps 3, 6</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Front-end shell pieces</td>
+<td>3 (front end)</td>
+<td>none (parallel)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Pipeline gates, infrastructure files, logging, alarms, incident plan</td>
+<td>15, 13, 14 (IN items), 2 and 8 rule files</td>
+<td>none (start in week 1, parallel to all)</td>
+</tr>
+</tbody>
+</table>
+<p>The route inventory test and the tenancy probe are written at step 5 and run in every later build.</p>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
+<p>Counted from the stories: 17 stories, 62 acceptance criteria (all security criteria, 62 AC-SEC rows). The security tests (S) come one per criterion from the table of section 7a; the kind of evidence for each criterion is the one in the baseline control table: API 39, Browser 2, Config 8, Process 3, Static 10.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>103 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>39 (criteria whose evidence is an API test)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test of the API rules</td>
+<td>3 (the standard error body for each contract file)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code>, header and cookie tests</td>
+<td>62 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Static and configuration (S)</td>
+<td>secret scan, rule files, environment checklist, Terraform check</td>
+<td>23 criteria with this evidence (Browser 2, Config 8, Process 3, Static 10)</td>
+<td>pipeline reports</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>backend/tests/e2e</code></td>
+<td>0 here; the sign-in and upload journeys of other epics exercise these classes</td>
+<td>-</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>none</td>
+<td>0 (no screen)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>none counted here; sign-in, refresh, upload and certificate check journeys take part</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the 62 criteria; N: one per refusal row of the steps tables; F: rate-limit and audit-chain throughput</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Rule B2 lists the lib folders <code>services models repositories errors ports policies enums interfaces</code>; shared guards, pipes, filters, interceptors and decorators of the platform need <code>guards pipes filters interceptors decorators</code> in <code>libs/core</code> and <code>libs/security</code>, and suffixes <code>.pipe.ts</code>, <code>.filter.ts</code>, <code>.decorator.ts</code></td>
+<td>Add them in structure v0.7 and in <code>structure.config.json</code>; keep the platform pieces in the libs, not copied into each app</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>Build or wrap the first-party Nest packages (throttler, resilience, idempotency, outbox, locks, config)?</td>
+<td>Wrap them behind the class names of this LLD if the dependency review accepts them (criteria 34 to 37); otherwise write the small classes. Methods do not change</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Crypto, log masking and safe header value are in <code>libs/common</code>, not <code>libs/security</code> or <code>libs/core</code></td>
+<td>Accept (layer rule B3)</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td><code>identity</code> owns the sign-in tables (lock-out, history, reset link, second-step secret) instead of the staff library</td>
+<td>Accept; the staff epic only calls the classes</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Place of infrastructure, pipeline and rule files (<code>infra/</code>, <code>Jenkinsfile</code>, <code>docker/</code>, <code>scripts/security-gates/</code>)</td>
+<td>Fixed by create-ci-cd (S42); the sub-tasks keep the IDs</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Sub-task kind IN for non-code items</td>
+<td>Accept for this epic; the skill text to say it</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Session limits, lock-out numbers, retention days and similar numbers</td>
+<td>Read from <code>SecurityConfig</code>; values are the suggested ones of the baseline (section 7 there)</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>TOTP library and enrolment screen</td>
+<td>Library chosen at dependency review; enrolment belongs to the staff epic</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Who gives the tenant on a public route (registration, code request)</td>
+<td>Platform foundation epic, <code>TenantResolverPort</code>; test stand-in until then</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>One audit chain per tenant may be a throughput limit</td>
+<td>Measure first (risk in 8.3)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1), pilot of the epic LLD step for the platform security classes</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

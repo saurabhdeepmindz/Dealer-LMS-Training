@@ -1,0 +1,371 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>EPIC-STF-01 Staff sign-in, roles and permissions</title><style>
+:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--blue:#1F4FBF;--line:#cfdede}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}
+header.top p{margin:0;opacity:.9}.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+nav.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+nav.toc a{display:inline-block;margin:2px 10px 2px 0;color:var(--teal);text-decoration:none;font-size:13px}
+h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:34px}
+h3{color:var(--teal);margin-top:26px}h4{color:var(--teal);margin-top:22px}h5{margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}
+th{background:var(--teal);color:#fff;text-align:left;padding:7px 9px}td{border:1px solid var(--line);padding:6px 9px;vertical-align:top}
+table.hdr td:first-child{background:#e6f2f2;font-weight:600;width:200px}
+.blue{color:var(--blue)}code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}
+pre{background:#fff;border:1px solid var(--line);padding:10px;overflow:auto;font-size:12.5px}
+figure{margin:14px 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line)}figcaption{font-size:13px;color:#445;margin-top:6px;text-align:left}
+.note{font-style:italic;color:#445;margin:6px 0}.cn{font-size:13px;color:#445}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-right:8px;margin-top:10px}
+@media print{header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.toc{display:none}}
+
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid #cfdede;padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid #cfdede}
+nav.side a{display:block;color:#1c2b2b;text-decoration:none;padding:3px 8px;border-radius:4px}nav.side a:hover{background:#eef6f6}
+nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.layout nav.toc{display:none}.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;box-shadow:4px 0 16px #0004}
+nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px}}
+@media print{nav.side,.menubtn{display:none}.layout{display:block}}
+</style></head><body>
+<header class='top'><div class='wrap' style='padding:0 16px'><h1>EPIC-STF-01 Staff sign-in, roles and permissions</h1><p>Dealer-LMS-Training (Suraksha Mitra) - administration</p>
+<a class='btn' href='EPIC-STF-01-staff-signin-roles.docx'>Download Word file</a>
+</div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><ul><li><a href='#m1'>FRD features in this EPIC</a></li><li><a href='#m2'>Screens in this EPIC</a></li></ul></li><li><a href='#3'>Section 1 - EPIC Name</a></li><li><a href='#4'>Section 2 - Initiative Reference</a></li><li><a href='#5'>Section 3 - Summary</a></li><li><a href='#6'>Section 4 - Business Context</a></li><li><a href='#7'>Section 5 - Key Actors</a></li><li><a href='#8'>Section 6 - High-Level Flow</a></li><li><a href='#9'>Section 7 - Pre-requisites</a></li><li><a href='#10'>Section 8 - Trigger</a></li><li><a href='#11'>Section 9 - Scope</a></li><li><a href='#12'>Section 10 - Module / Package Name</a></li><li><a href='#13'>Section 11 - Integration Domains</a></li><li><a href='#14'>Section 12 - Acceptance Criteria</a></li><li><a href='#15'>Section 13 - NFRs</a></li><li><a href='#16'>Section 14 - Business Value</a></li><li><a href='#17'>Section 15 - Integration with Other EPICs</a></li><li><a href='#18'>Section 16 - Out of Scope</a></li><li><a href='#19'>Section 17 - Risks</a></li></ul></nav><div class='wrap'>
+<p class='cn'>Blue text is a suggestion to confirm.</p>
+<nav class='toc'><b>Contents:</b> <a href='#0'>PLT-41 - Sign in (platform administrator)</a> <a href='#1'>TEN-25 - Sign in (tenant administrator)</a> <a href='#2'>TEN-39 - Users and roles</a> <a href='#3'>Section 1 - EPIC Name</a> <a href='#4'>Section 2 - Initiative Reference</a> <a href='#5'>Section 3 - Summary</a> <a href='#6'>Section 4 - Business Context</a> <a href='#7'>Section 5 - Key Actors</a> <a href='#8'>Section 6 - High-Level Flow</a> <a href='#9'>Section 7 - Pre-requisites</a> <a href='#10'>Section 8 - Trigger</a> <a href='#11'>Section 9 - Scope</a> <a href='#12'>Section 10 - Module / Package Name</a> <a href='#13'>Section 11 - Integration Domains</a> <a href='#14'>Section 12 - Acceptance Criteria</a> <a href='#15'>Section 13 - NFRs</a> <a href='#16'>Section 14 - Business Value</a> <a href='#17'>Section 15 - Integration with Other EPICs</a> <a href='#18'>Section 16 - Out of Scope</a> <a href='#19'>Section 17 - Risks</a> <a href='#20'>Appendix A - Traceability (RTM rows)</a> <a href='#21'>Appendix B - Open Points</a></nav>
+<table class='hdr'>
+<tr><td>EPIC ID</td><td>EPIC-STF-01</td></tr>
+<tr><td>Name</td><td>Staff sign-in, roles and permissions</td></tr>
+<tr><td>Module</td><td>STF (administration)</td></tr>
+<tr><td>Version</td><td>0.1 - 27 Dec 2026</td></tr>
+<tr><td>Phase</td><td>API part phase 1; screen part phase 2</td></tr>
+<tr><td>Status</td><td>Draft for approval</td></tr>
+<tr><td>Screens</td><td>PLT-41, TEN-25, TEN-39</td></tr>
+<tr><td>FRD features</td><td>FR-014</td></tr>
+</table>
+<h3 id='m1'>FRD features in this EPIC</h3>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Requirement</th><th>Status</th></tr>
+<tr><td>FR-014.1</td><td>The platform shall provide the roles Platform Administrator, Tenant Administrator, Content Owner, Dealer Administrator and Dealer Staff, with the permissions in the role table.</td><td>Stated</td></tr>
+<tr><td>FR-014.2</td><td>Staff shall sign in with user name and password; the sign-in shall issue a token carrying the role and tenant, and every request shall be checked against it.</td><td>Stated</td></tr>
+<tr><td><span class="blue">FR-014.3</span></td><td><span class="blue">Administrators shall be able to invite, deactivate and re-role users within their level only.</span></td><td>Suggested (to confirm)</td></tr>
+<tr><td><span class="blue">FR-014.4</span></td><td><span class="blue">A second sign-in step for platform and tenant administrators is suggested and is to be confirmed.</span></td><td>Suggested (to confirm)</td></tr>
+</table></div>
+<p>Features: FR-014. Requirements in this EPIC: 4. Every requirement is covered by at least one acceptance criterion in section 12 (and listed in Appendix A).</p>
+<h3 id='m2'>Screens in this EPIC</h3>
+<h4 id='0'>PLT-41 - Sign in (platform administrator)</h4>
+<p>Deepmindz staff sign in with password and a one-time code. (wireframe WF-41; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>User name</td><td>Text field, required</td><td>FR-014</td><td>The work email of a Deepmindz staff member. Shows an error when empty or not an email.</td></tr>
+<tr><td>2</td><td>Password</td><td>Password field, required</td><td>FR-014</td><td>At least 8 characters in this mock-up.</td></tr>
+<tr><td>3</td><td>One-time code</td><td>Six-digit field, required</td><td>FR-014</td><td>The platform console asks for a second step because it controls every tenant. Proposal.</td></tr>
+<tr><td>4</td><td>Sign in</td><td>Primary button</td><td>FR-014</td><td>Checks the three fields, then opens the tenant list.</td></tr>
+</table></div>
+<figure><a href='images/plt-41-main.png' target='_blank'><img src='images/plt-41-main.png' alt='PLT-41 - Main view'></a><figcaption>PLT-41 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/plt-41-wrong-password-or-code.png' target='_blank'><img src='images/plt-41-wrong-password-or-code.png' alt='PLT-41 - Wrong password or code'></a><figcaption>PLT-41 - Wrong password or code <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html#wrong-password-or-code' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/plt-41-locked-account.png' target='_blank'><img src='images/plt-41-locked-account.png' alt='PLT-41 - Locked account'></a><figcaption>PLT-41 - Locked account <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/01-Platform-Administrator/HF-PLT-41-sign-in-platform-administrator.html#locked-account' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='1'>TEN-25 - Sign in (tenant administrator)</h4>
+<p>Staff sign in with user name and password. (wireframe WF-25; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>User name</td><td>Text field, required</td><td>FR-014</td><td>The administrator&#x27;s work email. Shows an error when empty or not an email.</td></tr>
+<tr><td>2</td><td>Password</td><td>Password field, required</td><td>FR-014</td><td>At least 8 characters in this mock-up.</td></tr>
+<tr><td>3</td><td>Sign in</td><td>Primary button</td><td>FR-014</td><td>Checks both fields, then opens the dashboard.</td></tr>
+<tr><td>4</td><td>Forgot password</td><td>Link</td><td>FR-014</td><td>Not drawn; the link says so.</td></tr>
+<tr><td>5</td><td>Sign-in rules</td><td>Note</td><td>FR-014</td><td>Second step and lock-out are not decided.</td></tr>
+</table></div>
+<figure><a href='images/ten-25-main.png' target='_blank'><img src='images/ten-25-main.png' alt='TEN-25 - Main view'></a><figcaption>TEN-25 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/ten-25-wrong-password.png' target='_blank'><img src='images/ten-25-wrong-password.png' alt='TEN-25 - Wrong password'></a><figcaption>TEN-25 - Wrong password <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#wrong-password' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/ten-25-locked-account.png' target='_blank'><img src='images/ten-25-locked-account.png' alt='TEN-25 - Locked account'></a><figcaption>TEN-25 - Locked account <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#locked-account' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/ten-25-password-expired.png' target='_blank'><img src='images/ten-25-password-expired.png' alt='TEN-25 - Password expired'></a><figcaption>TEN-25 - Password expired <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-25-sign-in-tenant-administrator.html#password-expired' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='2'>TEN-39 - Users and roles</h4>
+<p>Invite staff and set their roles. (wireframe WF-39; live page: <a href="https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html" target="_blank" rel="noopener">https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html</a>)</p>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Element</th><th>Control</th><th>FRD</th><th>Description</th></tr>
+<tr><td>1</td><td>User list</td><td>Table</td><td>FR-014</td><td>Name, email, role and status (Active or Invited).</td></tr>
+<tr><td>2</td><td>Invite user</td><td>Button, opens a side panel</td><td>FR-014</td><td>Name, email and role. The email must be valid and new. The person gets an email to set a password.</td></tr>
+<tr><td>3</td><td>Role</td><td>Dropdown in the panel</td><td>FR-014</td><td>Tenant administrator or Content owner. The sign-in carries the role and decides what the person sees.</td></tr>
+<tr><td>4</td><td>Remove and resend</td><td>Row menu with confirmation</td><td>FR-014</td><td>Removing asks for confirmation. You cannot remove yourself or the last tenant administrator. An invitation can be sent again.</td></tr>
+<tr><td>5</td><td>Roles in the first release</td><td>Rule</td><td>FR-014</td><td>Two roles are drawn. More may be needed.</td></tr>
+</table></div>
+<figure><a href='images/ten-39-main.png' target='_blank'><img src='images/ten-39-main.png' alt='TEN-39 - Main view'></a><figcaption>TEN-39 - Main view <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#main' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/ten-39-invitation-expired.png' target='_blank'><img src='images/ten-39-invitation-expired.png' alt='TEN-39 - Invitation expired'></a><figcaption>TEN-39 - Invitation expired <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#invitation-expired' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/ten-39-only-one-administrator-left.png' target='_blank'><img src='images/ten-39-only-one-administrator-left.png' alt='TEN-39 - Only one administrator left'></a><figcaption>TEN-39 - Only one administrator left <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#only-one-administrator-left' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<figure><a href='images/ten-39-invite-user.png' target='_blank'><img src='images/ten-39-invite-user.png' alt='TEN-39 - Invite user (dialog)'></a><figcaption>TEN-39 - Invite user (dialog) <a href='https://dealer-lms-training-sow.vercel.app/HighFidelity/02-Tenant-Administrator/HF-TEN-39-users-and-roles.html#invite-user' target='_blank' rel='noopener'>Open the live page</a></figcaption></figure>
+<h4 id='3'>Section 1 - EPIC Name</h4>
+<p>Staff sign-in, roles and permissions</p>
+<h4 id='4'>Section 2 - Initiative Reference</h4>
+<p>Dealer-LMS-Training (programme Suraksha Mitra). FRD v0.8 features FR-014. High-fidelity sets IA 01, 02 and 03. API contract docs/openapi (customer and public files). Secure coding baseline v0.1 and EPIC-PLT-01.</p>
+<h4 id='5'>Section 3 - Summary</h4>
+<p>Staff of the programme sign in to the administration console with a user name and password. The sign-in issues a token that carries the role and the tenant, and every request is checked against it. Tenant administrators invite, re-role and deactivate staff of their own tenant. The Deepmindz platform console has its own sign-in. The back-end calls (phase 1) are built and tested first; the three screens (phase 2) follow.</p>
+<h4 id='6'>Section 4 - Business Context</h4>
+<p>FR-014 (Staff and Administrator Access and Roles) gives each person a role so that nobody sees more than the job needs. Screen PLT-41 - Sign in (platform administrator) is the console sign-in for Deepmindz staff, with a one-time code as a second step. Screen TEN-25 - Sign in (tenant administrator) is the sign-in of the manufacturer&#x27;s staff. Screen TEN-39 - Users and roles lists the staff of one tenant and lets a tenant administrator invite, re-role, resend and remove. The FRD release note says the feature is released after 10 January; until then administrators are set up directly in the database by Deepmindz. HLD v3 section 11 gives the role table, the staff lock-out and the password rules.</p>
+<h4 id='7'>Section 5 - Key Actors</h4>
+<div style='overflow-x:auto'><table><tr><th>Actor</th><th>Role in this EPIC</th></tr>
+<tr><td>Platform Administrator</td><td>Deepmindz staff. Signs in to the platform console with password and one-time code. Works at platform scope.</td></tr>
+<tr><td>Tenant Administrator</td><td>Signs in to the tenant console. Invites, re-roles, resends invitations to and removes staff of their own tenant.</td></tr>
+<tr><td>Content Owner</td><td>Signs in with the same tenant sign-in. Sees only the screens and calls the role allows. Cannot manage users.</td></tr>
+<tr><td>Invited staff member</td><td>Opens the invitation e-mail and sets a password (API-STA-07).</td></tr>
+</table></div>
+<h4 id='8'>Section 6 - High-Level Flow</h4>
+<p>A tenant administrator opens Users and roles (TEN-39) and invites a person with a name, an e-mail and a role (API-ACC-02). The person receives an e-mail with a link, opens it and chooses a password (API-STA-07). From then on the person signs in with user name and password (API-STA-01). For platform administrators, and for tenant administrators if the second step is confirmed, a code from the authenticator app follows (API-STA-02). The sign-in returns a token with role and tenant, which the platform checks on every request. If the person forgets the password, a single-use link resets it (API-STA-05, API-STA-06). A tenant administrator can later change a role, send the invitation again, or deactivate the person; the last tenant administrator cannot be removed.</p>
+<h4 id='9'>Section 7 - Pre-requisites</h4>
+<p>A tenant exists (EPIC-TNT-01) and its first tenant administrator has been invited. Platform controls of EPIC-PLT-01 are in place: role guards, tenant filter, audit log, session service, password policy, lock-out and rate limits. An e-mail sending service is available. Until the release date the first administrators are created directly in the database by Deepmindz (FR-014 release note).</p>
+<h4 id='10'>Section 8 - Trigger</h4>
+<p>A staff member opens the sign-in page, or a tenant administrator opens Users and roles.</p>
+<h4 id='11'>Section 9 - Scope</h4>
+<h5>9a Module</h5>
+<p>STF (administration). Two parts: the API part is phase 1 (built and tested with the customer functionality); the screen part is phase 2 (built after the customer journey is developed and tested).</p>
+<h5>9b Features</h5>
+<p>In scope: the five role names and their permissions (FR-014.1); staff sign-in with token carrying role and tenant, password reset and invitation acceptance (FR-014.2); inviting, resending, re-roling, deactivating and reactivating users within the caller&#x27;s level (FR-014.3); the second sign-in step for platform and tenant administrators as a suggestion to confirm (FR-014.4). Screens in scope: PLT-41, TEN-25, TEN-39 (phase 2). Dealer Administrator and Dealer Staff exist as roles but their sign-in and management come in a later phase; the first release shows two tenant roles on TEN-39 (Tenant administrator, Content owner).</p>
+<h5>9c Class and component inventory</h5>
+<div style='overflow-x:auto'><table><tr><th>Class or component</th><th>Where</th><th>Purpose</th><th>State</th><th>Security</th></tr>
+<tr><td>StaffAuthService</td><td>backend libs/identity</td><td>Checks user name and password, counts failed attempts, applies the lock, starts the second step and issues the token with role and tenant.</td><td>New</td><td>[security] reuses lock-out, password policy and session service of EPIC-PLT-01</td></tr>
+<tr><td>SecondStepService</td><td>backend libs/identity</td><td>Checks the six-digit code from the authenticator app for roles that need it and refuses a reused code.</td><td>New</td><td>[security] reuses second-proof control of EPIC-PLT-01</td></tr>
+<tr><td>InvitationService</td><td>backend libs/identity</td><td>Creates, resends and accepts invitations; sends the e-mail with a single-use link.</td><td>New</td><td>[security] reuses secure random values and single-use links of EPIC-PLT-01</td></tr>
+<tr><td>PasswordResetService</td><td>backend libs/identity</td><td>Sends the reset link, answers the same for known and unknown e-mails, sets a new password that follows the policy.</td><td>New</td><td>[security] reuses password policy and rate limits of EPIC-PLT-01</td></tr>
+<tr><td>UserAdminService</td><td>backend libs/identity</td><td>Lists users, changes roles, deactivates and reactivates users within the caller&#x27;s level; protects the last tenant administrator.</td><td>New</td><td>[security] reuses role guard, tenant filter and audit of EPIC-PLT-01</td></tr>
+<tr><td>RoleCatalogue</td><td>backend libs/security</td><td>Holds the five roles with their plain description and the menu items each may see.</td><td>New</td><td>[security] reuses permission lookup per request of EPIC-PLT-01</td></tr>
+<tr><td>StaffSignInPage</td><td>frontend features/auth-staff</td><td>The two sign-in pages (platform and tenant) with their messages.</td><td>New</td><td>-</td></tr>
+<tr><td>UsersRolesPage</td><td>frontend features/users-roles</td><td>User table, invite panel, row menu with confirmation.</td><td>New</td><td>-</td></tr>
+</table></div>
+<p>Names are suggestions; the LLD fixes them. Every class traces to a sub-task later.</p>
+<h5>9d Edge cases</h5>
+<ul><li>Wrong password for an unknown user name gives the same answer and the same delay as a wrong password for a known one.</li></ul>
+<ul><li>The fifth failed attempt locks the account; further attempts are refused until the lock ends, even with the right password.</li></ul>
+<ul><li>A role is changed while the person is signed in: the new rights apply at the next request.</li></ul>
+<ul><li>Two tenant administrators remove each other at the same moment: only one succeeds; one tenant administrator always remains.</li></ul>
+<ul><li>An invitation link is opened after it expired: the person sees the invitation-expired message and a tenant administrator can send a new one.</li></ul>
+<ul><li>An invitation is sent to an e-mail that already belongs to a user: refused with the standard error.</li></ul>
+<ul><li>A tenant is suspended: staff of that tenant cannot sign in and see a clear message (FR-002.2, EPIC-TNT-01).</li></ul>
+<ul><li>A tenant administrator tries to invite a Platform Administrator: refused, because users act only within their own level.</li></ul>
+<ul><li>The one-time code is entered after its time window: refused like a wrong code.</li></ul>
+<h4 id='12'>Section 10 - Module / Package Name</h4>
+<p>backend libs/identity (staff sign-in, second step, invitations, password reset); backend libs/security (role and tenant guards); backend libs/audit; backend apps/admin-api (auth and users routes); frontend features/auth-staff; frontend features/users-roles</p>
+<h4 id='13'>Section 11 - Integration Domains</h4>
+<div style='overflow-x:auto'><table><tr><th>Integration</th><th>Status</th><th>Note</th></tr>
+<tr><td>E-mail sending service (invitation and reset messages)</td><td>INTERNAL-TBD-Future</td><td>Provider is chosen in the HLD; the message content is owned by this epic.</td></tr>
+<tr><td>Authenticator app (time-based one-time code)</td><td>EXTERNAL-CONFIRMED</td><td>Any standard authenticator app; no outside service is called.</td></tr>
+<tr><td>Audit log (EPIC-PLT-01)</td><td>INTERNAL-CONFIRMED</td><td>Sign-ins, refusals, invitations and role changes are recorded.</td></tr>
+</table></div>
+<h4 id='14'>Section 12 - Acceptance Criteria</h4>
+<p>Given / When / Then. IDs: <code>AC-STF01-nn-kk</code> per screen (nn = screen number, kk = running number) and <code>AC-SEC-STF01-nn-kk</code> for security criteria. Each criterion is tagged Phase 1 (API: the rule is enforced and tested on the API) or Phase 2 (screen: how the page shows or asks for it). A security criterion reuses a shared control of EPIC-PLT-01 (<code>AC-SEC-PLT-nn</code>). OWASP codes are internal tags.</p>
+<h5>PLT-41 - Sign in (platform administrator)</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th><th>Phase</th></tr>
+<tr><td>AC-STF01-41-01</td><td>Given the platform console sign-in page, when it opens, then it shows the title &#x27;Platform administrator&#x27;, the fields User name (work email), Password and One-time code (with the hint &#x27;From your authenticator app&#x27;), the button Sign in and the link Forgot password?.</td><td>FR-014.2</td><td>main</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-41-02</td><td>Given a Platform Administrator with the right password and a valid one-time code, when they call API-STA-01 and then API-STA-02, then the answer carries a token with role Platform Administrator and no tenant, and the person lands on the Tenants list.</td><td>FR-014.2, FR-014.4</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-41-03</td><td>Given a Platform Administrator, when API-STA-01 succeeds on the password alone, then no token is issued until API-STA-02 succeeds.</td><td>FR-014.4</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-41-04</td><td>Given an empty or malformed user name, an empty password or a code that is not six digits, when the person presses Sign in, then the page shows an error under that field and sends nothing.</td><td>FR-014.2</td><td>main</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-41-05</td><td>Given a user name, password or code that is not accepted, when the person signs in, then the API refuses with one standard error that does not say which of the three was wrong (API-STA-01, API-STA-02).</td><td>FR-014.2</td><td>wrong-password-or-code</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-41-06</td><td>Given the refusal, when the page shows it, then the person sees one message for a wrong password or code, the fields keep the user name and are cleared of password and code.</td><td>FR-014.2</td><td>wrong-password-or-code</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-41-07</td><td>Given {blue}five failed attempts{/blue} on one account, when another attempt is made, then API-STA-01 refuses it with the lock-out error for {blue}15 minutes{/blue} even if the password is right, and the lock ends by itself.</td><td>FR-014.2</td><td>locked-account</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-41-08</td><td>Given a locked account, when the page shows the lock, then it displays &#x27;Sign-in is locked for a time. Too many wrong passwords or codes. Try again later. Nothing else about your account has changed.&#x27;</td><td>FR-014.2</td><td>locked-account</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-41-09</td><td>Given a Platform Administrator who has lost the password, when they ask for a reset (API-STA-05), then the answer is the same for a known and an unknown e-mail and a single-use link is sent only to a known one.</td><td>FR-014.2</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-41-10</td><td>Given a valid session, when the person calls API-STA-08 (who am I), then the answer gives the role and only the menu items the Platform Administrator role may see (Tenants, Models and avatar, Limits and usage).</td><td>FR-014.1</td><td>main</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>PLT-41 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th><th>Phase</th></tr>
+<tr><td>AC-SEC-STF01-41-01</td><td>Given many failed attempts on one account or from one address, when the rate limit is passed, then further sign-in, second-step and reset calls are limited, and the answer never says whether the account exists.</td><td>A07</td><td>AC-SEC-PLT-39, AC-SEC-PLT-42</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-41-02</td><td>Given a person with the Platform Administrator role, when they sign in, then a second proof is required before any token is issued.</td><td>A07</td><td>AC-SEC-PLT-45; FR-014.4 (to confirm)</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-41-03</td><td>Given a staff token, when it is sent to a customer API route, or a customer token to a staff route, then the call is refused.</td><td>A01</td><td>AC-SEC-PLT-01; HLD v3 section 11 rule B10</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-41-04</td><td>Given a sign-in, a failure, a lock or a second-step failure, when it happens, then an audit entry with who, what, when and result is written, and the password and code are never written.</td><td>A09</td><td>AC-SEC-PLT-55, AC-SEC-PLT-56</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-41-05</td><td>Given the sign-in response, when it is returned, then it tells browsers and proxies not to store it, and the session value is not readable by page scripts.</td><td>A02</td><td>AC-SEC-PLT-11, AC-SEC-PLT-43</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-41-06</td><td>Given a sign-out or an idle session, when the next request arrives, then it is refused and the session is revoked on the server (API-STA-04).</td><td>A07</td><td>AC-SEC-PLT-41, AC-SEC-PLT-47</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>TEN-25 - Sign in (tenant administrator)</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th><th>Phase</th></tr>
+<tr><td>AC-STF01-25-01</td><td>Given the tenant sign-in page, when it opens, then it shows the fields User name and Password, the button Sign in, the link Forgot password? and a note on the sign-in rules.</td><td>FR-014.2</td><td>main</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-25-02</td><td>Given a Tenant Administrator or Content Owner with the right password, when they call API-STA-01, then the answer carries a token with their role and their tenant, and the page opens the dashboard.</td><td>FR-014.2, FR-014.1</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-03</td><td>Given a Tenant Administrator, when {blue}the second step is confirmed for this role{/blue}, then API-STA-01 answers that a second step is needed and the token is issued only after API-STA-02 succeeds.</td><td>FR-014.4</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-04</td><td>Given an empty or malformed user name or an empty password, when the person presses Sign in, then the page shows an error under the field and sends nothing.</td><td>FR-014.2</td><td>main</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-25-05</td><td>Given a wrong password or an unknown user name, when the person signs in, then the API refuses with the same standard error and the page shows &#x27;Wrong password&#x27; wording without naming which part was wrong.</td><td>FR-014.2</td><td>wrong-password</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-06</td><td>Given a wrong password, when the page shows the message, then the user name stays and the password field is cleared.</td><td>FR-014.2</td><td>wrong-password</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-25-07</td><td>Given {blue}five failed attempts{/blue}, when another attempt is made, then the account is locked for {blue}15 minutes{/blue} and the lock-out error is returned even with the right password.</td><td>FR-014.2</td><td>locked-account</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-08</td><td>Given a locked account, when the page shows the lock, then it displays the lock message and no password hint.</td><td>FR-014.2</td><td>locked-account</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-25-09</td><td>Given a password that is past its allowed age, when the person signs in with it, then API-STA-01 answers with the password-expired error and allows only a password reset.</td><td>FR-014.2</td><td>password-expired</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-10</td><td>Given the password-expired answer, when the page shows it, then it explains that a new password is needed and offers the reset link.</td><td>FR-014.2</td><td>password-expired</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-25-11</td><td>Given a person who asks for a reset (API-STA-05), when the e-mail is known, then a single-use link valid for {blue}24 hours{/blue} is sent; when it is unknown, the same answer is returned and nothing is sent.</td><td>FR-014.2</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-12</td><td>Given a reset link, when the person sets a password (API-STA-06), then the password must be {blue}12 characters or more{/blue} and not on the common list, and the link works once.</td><td>FR-014.2</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-13</td><td>Given a tenant that is suspended, when its staff sign in, then the API refuses and the page shows a clear message that the programme is paused; nothing is deleted.</td><td>FR-014.2</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-25-14</td><td>Given a signed-in Content Owner, when they call API-STA-08, then the answer lists only the menu items of that role (lessons, quiz questions, approved answers, assistant answers to review).</td><td>FR-014.1</td><td>main</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>TEN-25 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th><th>Phase</th></tr>
+<tr><td>AC-SEC-STF01-25-01</td><td>Given repeated sign-in or reset requests, when the limit is passed, then they are limited and the answer does not say whether the account exists.</td><td>A07</td><td>AC-SEC-PLT-39, AC-SEC-PLT-42</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-25-02</td><td>Given a new password that breaks the policy or is on the list of common passwords, when it is set, then it is refused with the standard error and the rule is stated.</td><td>A07</td><td>AC-SEC-PLT-40, AC-SEC-PLT-44</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-25-03</td><td>Given a token from tenant A, when it is used on a record of tenant B, then the record is not returned or changed.</td><td>A01</td><td>AC-SEC-PLT-02</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-25-04</td><td>Given the stored passwords, when the database is read, then only salted hashes are found, and no password appears in a response or log.</td><td>A02</td><td>AC-SEC-PLT-08, AC-SEC-PLT-10</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-25-05</td><td>Given a reset link, when it is used twice or after 24 hours, then the second use is refused.</td><td>A07</td><td>AC-SEC-PLT-40</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-25-06</td><td>Given text with markup in the user name field, when it is shown back, then it is shown as text and does not run.</td><td>A03</td><td>AC-SEC-PLT-15</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-SEC-STF01-25-07</td><td>Given each sign-in outcome, when it happens, then an audit entry is written with who, when and result, without the password.</td><td>A09</td><td>AC-SEC-PLT-55</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>TEN-39 - Users and roles</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th><th>Phase</th></tr>
+<tr><td>AC-STF01-39-01</td><td>Given a Tenant Administrator, when they open Users and roles, then API-ACC-01 returns only the staff of their own tenant and the table shows Name, Email, Role and Status (Active or Invited), with the count in the heading.</td><td>FR-014.3, FR-014.1</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-02</td><td>Given the page, when it opens, then the signed-in person is marked &#x27;(you)&#x27; and a box &#x27;What each role can do&#x27; lists Tenant administrator and Content owner with a plain description from API-ACC-07.</td><td>FR-014.1</td><td>main</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-39-03</td><td>Given a Content Owner, when they call any users route, then the API refuses with the permission error and the menu item Users and roles is not shown.</td><td>FR-014.1, FR-014.3</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-04</td><td>Given the Invite user panel, when it opens, then it asks for Name, Email and Role, with Role offering Tenant administrator and Content owner.</td><td>FR-014.3</td><td>invite-user</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-39-05</td><td>Given a valid name, a valid e-mail not yet used by any user and a role at the caller&#x27;s level or below, when API-ACC-02 is called, then the user is created with status Invited, an e-mail with a link to set a password is sent, and the user appears in the list.</td><td>FR-014.3</td><td>invite-user</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-06</td><td>Given an e-mail that is invalid or already used, when API-ACC-02 is called, then it is refused with the standard error naming the field and nothing is saved.</td><td>FR-014.3</td><td>invite-user</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-07</td><td>Given a Tenant Administrator, when they invite a Platform Administrator or a role of another level, then API-ACC-02 refuses it.</td><td>FR-014.1, FR-014.3</td><td>invite-user</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-08</td><td>Given an invitation link past its validity, when the person opens it, then API-STA-07 returns the invitation-expired error and the page shows that the invitation has expired and that a new one can be requested from a tenant administrator.</td><td>FR-014.3</td><td>invitation-expired</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-09</td><td>Given a user with status Invited, when a Tenant Administrator chooses Resend invitation (API-ACC-03), then a fresh link is sent, the old link stops working and the row stays Invited.</td><td>FR-014.3</td><td>invitation-expired</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-10</td><td>Given a user, when a Tenant Administrator changes the role (API-ACC-04), then the new role applies at that user&#x27;s next request and the change is audited with who, what and when.</td><td>FR-014.3, FR-014.1</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-11</td><td>Given a Tenant Administrator, when they remove (deactivate) a user (API-ACC-05) after the confirmation, then the user&#x27;s sessions end at once, the status is Deactivated and the user cannot sign in.</td><td>FR-014.3</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-12</td><td>Given a deactivated user, when a Tenant Administrator reactivates them (API-ACC-06), then the user can sign in again with the same role.</td><td>FR-014.3</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-13</td><td>Given a Tenant Administrator, when they try to remove themselves, then the API refuses it.</td><td>FR-014.3</td><td>main</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-14</td><td>Given only one active Tenant Administrator in the tenant, when anyone tries to deactivate that person or change that person&#x27;s role, then the API refuses it with the standard error.</td><td>FR-014.3</td><td>only-one-administrator-left</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-39-15</td><td>Given only one Tenant Administrator left, when the page opens, then it shows the notice &#x27;Only one tenant administrator left&#x27;, names the person, and switches off Remove and Change role for that row until a second administrator is added.</td><td>FR-014.3</td><td>only-one-administrator-left</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-39-16</td><td>Given the Remove action, when the person chooses it, then the page asks for a confirmation that names the user before the call is sent.</td><td>FR-014.3</td><td>main</td><td>Phase 2 (screen)</td></tr>
+<tr><td>AC-STF01-39-17</td><td>Given the roles of the platform, when API-ACC-07 is called, then it returns the roles Platform Administrator, Tenant Administrator, Content Owner, Dealer Administrator and Dealer Staff with their permissions as in the role table of HLD v3, limited to the roles the caller may assign.</td><td>FR-014.1</td><td>main</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>TEN-39 - Security acceptance criteria</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th><th>Phase</th></tr>
+<tr><td>AC-SEC-STF01-39-01</td><td>Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused.</td><td>A01</td><td>AC-SEC-PLT-03</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-02</td><td>Given a user id that belongs to another tenant, when a Tenant Administrator calls resend, role change or deactivate with it, then nothing is returned or changed and the answer is the standard not-found error.</td><td>A01</td><td>AC-SEC-PLT-02</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-03</td><td>Given a role change, when the person makes the next request, then the new rights apply, and the audit entry shows who changed what and when.</td><td>A01</td><td>AC-SEC-PLT-05</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-04</td><td>Given a name or e-mail with hostile strings or markup, when it is sent or shown in the table, then it is treated as plain text and nothing runs.</td><td>A03</td><td>AC-SEC-PLT-13, AC-SEC-PLT-14, AC-SEC-PLT-15</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-05</td><td>Given an invitation sent twice by a double click, when the second request arrives, then no second invitation is created.</td><td>A04</td><td>AC-SEC-PLT-21</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-06</td><td>Given two administrators who deactivate each other at the same moment, when both calls arrive, then at least one tenant administrator remains and the other call is refused.</td><td>A04</td><td>AC-SEC-PLT-25</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-07</td><td>Given an invitation link, when it is created, then it is unguessable, works once and ends at its validity time.</td><td>A07</td><td>AC-SEC-PLT-12, AC-SEC-PLT-40</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-08</td><td>Given a deactivation or role removal, when it happens, then the person&#x27;s sessions are revoked and removed from the active list.</td><td>A07</td><td>AC-SEC-PLT-47</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-09</td><td>Given the user list, when names and e-mails are returned, then they go only to the tenant&#x27;s own administrators and are masked in logs.</td><td>A02</td><td>AC-SEC-PLT-10, AC-SEC-PLT-56</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-39-10</td><td>Given an invitation, a resend, a role change, a deactivation or a reactivation, when it happens, then an audit entry with who, what, when and result is written.</td><td>A09</td><td>AC-SEC-PLT-55</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>Criteria that belong to no single screen</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>FRD</th><th>State</th><th>Phase</th></tr>
+<tr><td>AC-STF01-X-01</td><td>Given an access token, when any request arrives, then the platform checks role and tenant from the token, never from a value in the request.</td><td>FR-014.2</td><td></td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-X-02</td><td>Given the five roles, when the permission table is read, then Platform Administrator acts at platform scope, Tenant Administrator and Content Owner in their own tenant, Dealer Administrator and Dealer Staff in their own dealer, as in the HLD v3 role table.</td><td>FR-014.1</td><td></td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-X-03</td><td>Given a user at one level, when they invite, deactivate or re-role, then the target must be at their own level or below within their own scope.</td><td>FR-014.3</td><td></td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-STF01-X-04</td><td>Given a refresh value used twice, when the second use arrives, then it is refused and the whole session family ends (API-STA-03).</td><td>FR-014.2</td><td></td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h5>Security criteria that belong to no single screen</h5>
+<div style='overflow-x:auto'><table><tr><th>ID</th><th>Given / When / Then</th><th>OWASP</th><th>Serves</th><th>Phase</th></tr>
+<tr><td>AC-SEC-STF01-X-01</td><td>Given a route that is not on the written public list, when it is called without a valid token, then it is refused and a security-log entry is written.</td><td>A01</td><td>AC-SEC-PLT-01</td><td>Phase 1 (API)</td></tr>
+<tr><td>AC-SEC-STF01-X-02</td><td>Given an error inside the permission or token check, when the request is handled, then it is refused, never allowed.</td><td>A04</td><td>AC-SEC-PLT-24</td><td>Phase 1 (API)</td></tr>
+</table></div>
+<h4 id='15'>Section 13 - NFRs</h4>
+<div style='overflow-x:auto'><table><tr><th>NFR</th><th>Value</th><th>Source</th></tr>
+<tr><td>Failed sign-ins before lock</td><td><span class="blue">5 attempts{/blue}</span></td><td>HLD v3 section 11; API-STA-01</td></tr>
+<tr><td>Length of lock</td><td><span class="blue">15 minutes{/blue}</span></td><td>HLD v3 section 11; API-STA-01</td></tr>
+<tr><td>Staff password length</td><td><span class="blue">12 characters or more, not on the common list{/blue}</span></td><td>HLD v3 section 11; API-STA-06</td></tr>
+<tr><td>Reset link validity</td><td><span class="blue">24 hours, single use{/blue}</span></td><td>HLD v3 section 11; API-STA-05</td></tr>
+<tr><td>Access token life</td><td>15 minutes</td><td>HLD v3 section 11</td></tr>
+<tr><td>Second step for administrators</td><td><span class="blue">Authenticator-app code for Platform and Tenant Administrators{/blue}</span></td><td>FR-014.4; HLD v3 D-12</td></tr>
+<tr><td>Invitation link validity</td><td>Requires Customer Input</td><td>Not stated in FRD or HLD</td></tr>
+</table></div>
+<h4 id='16'>Section 14 - Business Value</h4>
+<p>Each person sees and does only what the job needs, and a manufacturer can manage its own staff without asking Deepmindz. Sign-in is protected by a lock, a password policy and, for the most powerful roles, a second step.</p>
+<h4 id='17'>Section 15 - Integration with Other EPICs</h4>
+<div style='overflow-x:auto'><table><tr><th>EPIC</th><th>Relation</th><th>Status</th></tr>
+<tr><td>EPIC-PLT-01</td><td>Shared security controls reused (guards, validation, session, audit, error body, headers)</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-PLT-01</td><td>Role guards, tenant filter, audit log, session service, password policy and rate limits</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-TNT-01</td><td>A tenant and its first tenant administrator invitation; suspended tenants refuse sign-in</td><td>INTERNAL-CONFIRMED</td></tr>
+<tr><td>EPIC-TEN-01</td><td>Dashboard and menu that the tenant sign-in opens</td><td>INTERNAL-CONFIRMED</td></tr>
+</table></div>
+<h4 id='18'>Section 16 - Out of Scope</h4>
+<ul><li>Sign-in and management of Dealer Administrator and Dealer Staff (later phase).</li></ul>
+<ul><li>Customer sign-in with mobile number and code (customer epics).</li></ul>
+<ul><li>Single sign-on (not in the design).</li></ul>
+<ul><li>Sign-in history view and impersonation of a tenant administrator (not drawn, not in the contract).</li></ul>
+<ul><li>Roles beyond Tenant administrator and Content owner on TEN-39 in the first release.</li></ul>
+<h4 id='19'>Section 17 - Risks</h4>
+<div style='overflow-x:auto'><table><tr><th>Risk</th><th>Effect</th><th>Answer</th></tr>
+<tr><td>Second step is not confirmed by the customer</td><td>Tenant administrators sign in with a password only</td><td>Keep the step switchable per role; confirm D-12 before the console is built</td></tr>
+<tr><td>Lock-out used to block a real administrator</td><td>An attacker can lock a known account</td><td>Rate limit by address as well as by account; alert on repeated locks; give a way to unlock</td></tr>
+<tr><td>The last tenant administrator is lost</td><td>Nobody can manage staff</td><td>Refuse removal of the last administrator; Deepmindz can add one through the platform console</td></tr>
+</table></div>
+<h4 id='20'>Appendix A - Traceability (RTM rows)</h4>
+<div style='overflow-x:auto'><table><tr><th>FRD ID</th><th>Source</th><th>IA workflow</th><th>Screen</th><th>EPIC</th><th>HLD ref</th><th>Acceptance criteria</th><th>OWASP</th><th>User story</th><th>LLD file</th><th>Sub-task</th><th>Test case</th><th>Sprint</th></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2, FR-014.4</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.4</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-09</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-41-10</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-39, AC-SEC-PLT-42</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-41-01</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-45; FR-014.4 (to confirm)</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-41-02</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-01; HLD v3 section 11 rule B10</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-41-03</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-55, AC-SEC-PLT-56</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-41-04</td><td>A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-11, AC-SEC-PLT-43</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-41-05</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-41, AC-SEC-PLT-47</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>PLT-41</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-41-06</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2, FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.4</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-09</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-10</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-11</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-12</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-13</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-25-14</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-39, AC-SEC-PLT-42</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-01</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-40, AC-SEC-PLT-44</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-02</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-02</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-03</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-08, AC-SEC-PLT-10</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-04</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-40</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-05</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-15</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-06</td><td>A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-55</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-25</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-25-07</td><td>A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3, FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1, FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-05</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-06</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1, FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-07</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-08</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-09</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3, FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-10</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-11</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-12</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-13</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-14</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-15</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-16</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-39-17</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-03</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-01</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-02</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-02</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-05</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-03</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-13, AC-SEC-PLT-14, AC-SEC-PLT-15</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-04</td><td>A03</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-21</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-05</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-25</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-06</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-12, AC-SEC-PLT-40</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-07</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-47</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-08</td><td>A07</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-10, AC-SEC-PLT-56</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-09</td><td>A02</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-55</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>TEN-39</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-39-10</td><td>A09</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>-</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-X-01</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.1</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>-</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-X-02</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.3</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>-</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-X-03</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>FR-014.2</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>-</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-STF01-X-04</td><td>-</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-01</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>-</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-X-01</td><td>A01</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>AC-SEC-PLT-24</td><td>FRD v0.8</td><td>V05 V06 V07 administration</td><td>-</td><td>EPIC-STF-01</td><td>HLD v3</td><td>AC-SEC-STF01-X-02</td><td>A04</td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<h4 id='21'>Appendix B - Open Points</h4>
+<div style='overflow-x:auto'><table><tr><th>#</th><th>Gap or conflict</th><th>Suggested decision</th></tr>
+<tr><td>P-1</td><td>Password length: the sign-in pages say &#x27;at least 8 characters in this mock-up&#x27;; HLD v3 section 11 and API-STA-06 say 12 characters or more and not on the common list.</td><td>Use 12 or more for every staff password and change the page text.</td></tr>
+<tr><td>P-2</td><td>Second step: PLT-41 shows a one-time code field on the same page as the password; the contract has two calls (API-STA-01 then API-STA-02). TEN-25 has no code field, while FR-014.4 and HLD D-12 suggest it for tenant administrators too, and the page note says the second step is not decided.</td><td>Confirm D-12. If yes, show the code field after the password step on both pages; PLT-41 may keep one page that calls both APIs.</td></tr>
+<tr><td>P-3</td><td>Lock-out: HLD v3 says 5 failed attempts lock for 15 minutes, but the TEN-25 note says lock-out is not decided, and the lock message says only &#x27;try again later&#x27; with no time and no way to unlock (baseline control SC-A07-01 asks for a way to unlock).</td><td>Adopt 5 attempts and 15 minutes; show the time in the message; unlock by waiting or by a Platform Administrator.</td></tr>
+<tr><td>P-4</td><td>The lock message tells the person that the account is locked, which shows the account exists; baseline control SC-A07-04 says answers must not reveal whether an account exists.</td><td>Show the lock message only after the password and code step has been accepted as a known account, or give a neutral message for unknown names; owner to decide.</td></tr>
+<tr><td>P-5</td><td>Password expired: TEN-25 draws the state, but no rule for password age exists in the FRD, HLD or contract (API-STA-01 has no expiry error).</td><td>Either drop the state or add an age rule (for example 90 days) as a tenant or platform setting and an error code to the contract.</td></tr>
+<tr><td>P-6</td><td>Forgot password: the link exists on both pages and the contract has API-STA-05 and API-STA-06, but no reset page or message is drawn.</td><td>Add a reset-request page and a new-password page to the phase 2 screen list.</td></tr>
+<tr><td>P-7</td><td>Remove: TEN-39 says Remove and the FRD says deactivate; the contract has only deactivate and reactivate. The state list in the FRD is Invited, Active, Deactivated; the screen shows only Active and Invited and has no view or action for a deactivated user.</td><td>Treat Remove as Deactivate; add a Deactivated badge and a Reactivate action.</td></tr>
+<tr><td>P-8</td><td>Change role: the pack says Change role is shown as a message only, but the high-fidelity page shows a Change role link and the contract has API-ACC-04.</td><td>Build Change role as drawn on the high-fidelity page, with the same last-administrator rule.</td></tr>
+<tr><td>P-9</td><td>Last-administrator rule: the contract states it for deactivate only; the page also blocks Change role and the pack says you cannot remove yourself. The contract does not say that self-removal is refused.</td><td>Apply both rules to deactivate and to change role on the API, and add them to the contract.</td></tr>
+<tr><td>P-10</td><td>Who creates Platform Administrators and their sign-in users: API-ACC operations list the staff of the tenant; there is no operation to invite a Platform Administrator, and FR-014.3 does not say who does it.</td><td>Platform Administrators are created by Deepmindz through a controlled platform command; add an operation later if the owner wants it on the console.</td></tr>
+<tr><td>P-11</td><td>Invitation link validity is not stated anywhere (the reset link is 24 hours). The invitation-expired state needs a value.</td><td><span class="blue">Use 7 days{/blue} for invitations; the owner to confirm.</span></td></tr>
+<tr><td>P-12</td><td>FR-014.1 lists five roles and the Users field table has a Dealer dropdown, but TEN-39 offers two roles and no dealer field; the pack says more roles may be needed.</td><td>Keep two roles in the first release; add the dealer roles and the Dealer dropdown when dealer staff sign-in is built.</td></tr>
+<tr><td>P-13</td><td>Release timing: the FRD says this feature is released after 10 January and administrators are set up in the database until then, while the contract and the pages assume it exists.</td><td>Build the APIs first as planned; Deepmindz keeps the database route for the first tenant.</td></tr>
+</table></div>
+</div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.getBoundingClientRect().top+window.scrollY<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script></body></html>
