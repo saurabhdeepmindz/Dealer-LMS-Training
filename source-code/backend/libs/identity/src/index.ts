@@ -21,3 +21,5 @@ export type { SessionLimits, SessionRow, SessionStatus } from './models/session.
 export { SessionRepository, DatabaseSessionRepository, InMemorySessionRepository } from './repositories/session/index.js';
 export { SessionService } from './services/session.service.js';
 export type { AccessTokenIssuer, IssuedSession, RefreshTokenMaker, SessionEndTarget, SessionEnder, SessionIssueInput } from './services/session.service.js';
+export { RefreshRotation } from './services/refresh-rotation.service.js';
+export type { RefreshTokenHasher, RotationTransaction } from './services/refresh-rotation.service.js';

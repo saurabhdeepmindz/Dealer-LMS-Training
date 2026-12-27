@@ -604,7 +604,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-47), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - SessionEnd built in libs/core/src/services/session-end.service.ts with its spec (9 tests green, TC-PLT01-010-S04 unit part); audit sink and transaction are minimal structural interfaces (AuditWriter is built later in this sprint); cookie clearing is returned as clearCookie for the sign-out handler; @status built; gate in test-results/security/task67-security-gate.md
 
-- [ ] Task 68: Build RefreshRotation in refresh-rotation.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-03]
+- [x] Task 68: Build RefreshRotation in refresh-rotation.service.ts (write the test first, then the code) (P0)  [ST-PLT01-010-BE-03]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-03 (AC-SEC-PLT-46)
   - Tests first: TC-PLT01-010-S03; unit test refresh-rotation.service.spec.ts beside the class
   - Files: backend/libs/identity/src/services/refresh-rotation.service.ts
@@ -612,6 +612,7 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Security: A07 · AC-SEC-PLT-46 · new (built in this story; no platform class to reuse; the cards that call a class of another story are listed under Depends on) · test TC-PLT01-010-S03
   - Depends on: ST-PLT01-010-BE-04 (SessionRepository.lockByRefreshHash); ST-PLT01-008-BE-03 (TokenFactory.create); ST-PLT01-010-BE-01 (AccessTokenService.issue); ST-PLT01-010-BE-06 (SessionEnd.end)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-46), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RefreshRotation built in libs/identity/src/services/refresh-rotation.service.ts with its spec (9 tests green, TC-PLT01-010-S03 unit part); reuse ends the family and the refusal is thrown after the transaction so the ending is kept; two simultaneous requests: one wins, one is refused as reuse; @status built; gate in test-results/security/task68-security-gate.md
 
 - [ ] Task 69: Build CreateSessionMigration in YYYYMMDDHHmm_create_session.ts (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-010-BE-12]
   - Story / criterion: US-PLT01-010 / AC-US-PLT01-010-01, AC-US-PLT01-010-03 (AC-SEC-PLT-41, AC-SEC-PLT-46)
