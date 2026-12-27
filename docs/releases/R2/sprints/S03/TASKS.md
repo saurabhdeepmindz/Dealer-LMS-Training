@@ -410,12 +410,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - CreateCredentialMigration built in migrations/YYYYMMDDHHmm_create_credential.ts with its spec (6 tests green, TC-PLT01-008-S01 unit part); SQL checked as text, no database run; @status built; gate in test-results/security/task45-security-gate.md
 
-- [ ] Task 46: Build SemgrepRandomRules in random-rules.yml (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-008-IN-01]
+- [x] Task 46: Build SemgrepRandomRules in random-rules.yml (write the test first, then the code) and make the security tests of the story real (P0)  [ST-PLT01-008-IN-01]
   - Story / criterion: US-PLT01-008 / AC-US-PLT01-008-02 (AC-SEC-PLT-12)
   - Tests first: TC-PLT01-008-S02; evidence is the pipeline or configuration check named in the story test plan, saved as a report; this card also writes the placeholders of all security tests of the story first
   - Files: infra/semgrep/random-rules.yml
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/random-rules.yml
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-008-S01, TC-PLT01-008-S02) are real and saved under docs/releases/R&lt;n&gt;/sprints/S&lt;nn&gt;/test-results/security/. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - SemgrepRandomRules built in source-code/infra/semgrep/random-rules.yml with its spec (6 tests green, TC-PLT01-008-S02; Semgrep itself not run, decision L-38, same check made by hand); S01 and S02 of story 008 are real and green (2 tests, log security/plt01-008-S01-S02-green.log); @status built; gate in test-results/security/task46-security-gate.md
 
 
 ## US-PLT01-010 · Platform ends sessions on time, rotates refresh values and ends every session in one shared way

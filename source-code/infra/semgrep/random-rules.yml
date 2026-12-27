@@ -1,0 +1,101 @@
+# @file    random-rules.yml
+# @module  Infra
+# @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
+# @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
+# @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/infra/semgrep/random-rules.yml
+# @lld-synced   v0.1
+# @status       built
+# @subtask ST-PLT01-008-IN-01
+# @story   US-PLT01-008
+# @contract none
+# @author  Platform team
+# @version 0.1.0
+# @since   2026-12-27
+#
+# SemgrepRandomRules: noWeakRandom. Secrets: salted hashes and secure random. In plain words: Helps the platform keep this promise: Given a token, session value, reset link or one-time value, when it is created, then it comes from the platform's cryptographically secure random source and is long enough to be guessed only by ...
+
+# class SemgrepRandomRules
+# SemgrepRandomRules: noWeakRandom. Secrets: salted hashes and secure random.
+# In plain words: Helps the platform keep this promise: Given a token, session value, reset link or one-time value, when it is created, then it comes from the platform's cryptographically secure random source and is long enough to be guessed only by ...
+#
+# @rtm      epic EPIC-PLT-01 | story US-PLT01-008 | workflow none | frd FR-009.3 | contract none | subtask ST-PLT01-008-IN-01
+# @story    US-PLT01-008
+# @subtask  ST-PLT01-008-IN-01
+# @contract none
+# @ac       AC-US-PLT01-008-02
+# @owasp A02 AC-SEC-PLT-12
+# @dependencies none (framework only)
+
+# method noWeakRandom
+# SemgrepRandomRules.noWeakRandom: a value that must be guessed only by chance never comes from a weak source
+# In plain words: a non-secure random call in the code of the platform is refused by the static scan.
+#
+# @story    US-PLT01-008
+# @subtask  ST-PLT01-008-IN-01
+# @contract none
+# @ac       AC-US-PLT01-008-02
+
+# In plain words: three rules for Semgrep. The first stops Math.random anywhere in the code that ships. The second stops
+# the old, deprecated random-bytes call and a token or random-byte call that asks for too few bytes (tokens: at least 32,
+# other random bytes: at least 16). The third stops a time value (Date.now) or a counter being used as a token.
+# All values must come from SecureRandom (libs/common) which uses the operating-system source.
+rules:
+  - id: weak-random-math-random
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Math.random() is not secure. Take every token, session value, reset link, one-time value or key from SecureRandom
+      (libs/common), which uses the operating-system source.
+    metadata:
+      owasp:
+        - A02:2021 Cryptographic Failures
+      criterion: AC-SEC-PLT-12
+    pattern: Math.random()
+    paths:
+      exclude:
+        - "**/*.spec.ts"
+        - "tests/"
+        - "scripts/"
+
+  - id: weak-random-short-or-deprecated
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      Ask SecureRandom for at least 32 bytes for a token (16 bytes for a salt) and never use pseudoRandomBytes.
+    metadata:
+      owasp:
+        - A02:2021 Cryptographic Failures
+      criterion: AC-SEC-PLT-12
+    pattern-either:
+      - pattern: crypto.pseudoRandomBytes(...)
+      - pattern: pseudoRandomBytes(...)
+      - patterns:
+          - pattern-either:
+              - pattern: $R.token($N)
+              - pattern: $R.randomBytes($N)
+              - pattern: randomBytes($N)
+          - metavariable-comparison:
+              metavariable: $N
+              comparison: $N < 16
+    paths:
+      exclude:
+        - "**/*.spec.ts"
+        - "tests/"
+
+  - id: weak-random-time-as-token
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: >-
+      A time value or a counter can be guessed. Make a token with TokenFactory.create (libs/common).
+    metadata:
+      owasp:
+        - A02:2021 Cryptographic Failures
+      criterion: AC-SEC-PLT-12
+    pattern-either:
+      - pattern: $TOKEN = Date.now().toString(...)
+      - pattern: $TOKEN = String(Date.now())
+      - pattern: $TOKEN = `${Date.now()}`
+    paths:
+      exclude:
+        - "**/*.spec.ts"
+        - "tests/"
