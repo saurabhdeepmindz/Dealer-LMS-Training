@@ -270,12 +270,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`. The default suite is red for these cases until the closing card of the story (ST-CUS01-003-BE-01) is built.
   - Completed: 2026-12-27 - 5 placeholders for TC-CUS01-003-S01 to S05 in tests/api/cus01-003-registration.security.spec.ts fail with 'not built' (red); the default suite is red from here until the closing card of the story (Task 47) is built; the structure check passes; red run first in security/task31-placeholders-red.log; gate in test-results/security/task31-security-gate.md
 
-- [ ] Task 32: Build Customer in customer.model.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-10]
+- [x] Task 32: Build Customer in customer.model.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-10]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)
   - Tests first: unit test customer.model.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/models/customer.model.ts; spec source-code/backend/libs/identity/src/models/customer.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/models/customer.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - Customer built with 4 tests; red run first in jest/task32-customer-model-red.log; gate in test-results/security/task32-security-gate.md
 
 - [ ] Task 33: Build CreateRegistrationTablesMigration in YYYYMMDDHHmm_create_registration_and_customer_tables.ts (write the test first, then the code) (P0)  [ST-CUS01-003-BE-14]
   - Story / criterion: US-CUS01-003 / supporting (no criterion of its own)

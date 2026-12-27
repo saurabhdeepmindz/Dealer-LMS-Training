@@ -71,3 +71,6 @@ export type { ConsentOwner } from './repositories/consent-record/index.js';
 export { NoticeTextCleaner } from './services/notice-text-cleaner.service.js';
 export { ConsentService } from './services/consent.service.js';
 export type { ConsentServiceDeps, ConsentState, NoticeView, RecordInput, WithdrawInput } from './services/consent.service.js';
+export { Customer } from './models/customer.model.js';
+export type { CustomerRow } from './models/customer.model.js';
+export { MobileNumberPolicy } from './policies/mobile-number.policy.js';
