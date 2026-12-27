@@ -93,12 +93,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
 
 ## US-PLT01-013 · Operations receive alerts on repeated failures, keep logs in one safe store, and hold a written incident plan
 
-- [ ] Task 11: Write the placeholder of each security test of the story (TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-013-IN-05, step 0]
+- [x] Task 11: Write the placeholder of each security test of the story (TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-013-IN-05, step 0]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01, AC-US-PLT01-013-02, AC-US-PLT01-013-03
   - Tests first: TC-PLT01-013-S01, TC-PLT01-013-S02, TC-PLT01-013-S03 (placeholders)
   - Files: the security test files named in the closer card ST-PLT01-013-IN-05 (under `source-code/backend`)
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-013-alerting.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task11-placeholders-red.log.
 - [ ] Task 12: Build SecurityEventEmitter in security-event-emitter.service.ts (write the test first, then the code) (P0)  [ST-PLT01-013-BE-01]
   - Story / criterion: US-PLT01-013 / AC-US-PLT01-013-01 (AC-SEC-PLT-57)
   - Tests first: TC-PLT01-013-S01 · security-event-emitter.service.spec.ts
