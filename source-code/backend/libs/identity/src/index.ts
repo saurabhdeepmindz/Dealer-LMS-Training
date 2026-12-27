@@ -68,3 +68,4 @@ export { ConsentChoicePolicy } from './policies/consent-choice.policy.js';
 export { ConsentNoticeRepository, DatabaseConsentNoticeRepository, InMemoryConsentNoticeRepository } from './repositories/consent-notice/index.js';
 export { ConsentRecordRepository, DatabaseConsentRecordRepository, InMemoryConsentRecordRepository } from './repositories/consent-record/index.js';
 export type { ConsentOwner } from './repositories/consent-record/index.js';
+export { NoticeTextCleaner } from './services/notice-text-cleaner.service.js';
