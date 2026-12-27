@@ -3,30 +3,41 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/profile-language.transformer.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-006-BE-03
  * @story US-CUS01-006
  * @contract API-AUTH-10
  * @slice 6  @action new  @kind transformer
  */
+import { ResponseMapper } from '@libs/core';
+
+/** What the transformer reads: the language the profile service saved. */
+export interface SavedLanguage {
+  readonly language: string;
+}
+
+export interface ProfileLanguageResponse {
+  readonly data: { readonly language: unknown };
+}
+
+const FIELDS = ['language'] as const;
 
 /**
- * Class RTM: ST-CUS01-006-BE-03 | US-CUS01-006 | API-AUTH-10 | criteria none of its own (platform controls apply)
- * @class ProfileLanguageTransformer
- * In plain words: Builds the answer of API-AUTH-10 and sends back only the fields of the contract, so that no secret or personal data leaves the server.
- * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ * ProfileLanguageTransformer: toResponse. The answer of API-AUTH-10.
+ * In plain words: returns the language saved and nothing else, through ResponseMapper: no id, tenant, name, number or secret
+ * leaves, and no stored row is copied as it is. A result without en or hi is a fault and is refused.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-006 | workflow W5 | frd FR-011.1 | contract API-AUTH-10 | subtask ST-CUS01-006-BE-03
+ * @story    US-CUS01-006
+ * @subtask  ST-CUS01-006-BE-03
+ * @contract API-AUTH-10
+ * @dependencies ResponseMapper.map (ST-PLT01-011-BE-04)
  */
 export class ProfileLanguageTransformer {
+  constructor(private readonly mapper: Pick<ResponseMapper, 'map'> = new ResponseMapper()) {}
 
-  /**
-   * @story US-CUS01-006  @contract API-AUTH-10  @subtask ST-CUS01-006-BE-03
-   * In plain words: return only what the contract answers: 200 {data:{language}}
-   * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
-   */
-  toResponse(): void {
-    // TODO: Return only what the contract answers: 200 {data:{language}}
-    // TODO: Leave out every secret and every personal field (ResponseMapper rules); no stored value is
-    //       copied as it is.
+  toResponse(saved: SavedLanguage): ProfileLanguageResponse {
+    if (saved?.language !== 'en' && saved?.language !== 'hi') throw new Error('ProfileLanguageTransformer: the language of the answer is missing or invalid');
+    return { data: this.mapper.map({ language: saved.language }, FIELDS) as { language: unknown } };
   }
 }

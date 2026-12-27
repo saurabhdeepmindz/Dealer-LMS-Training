@@ -39,12 +39,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - ProfileLanguageDto built with 5 tests (en or hi only, no customer id, hostile text refused, key header 16 to 64); red run first in jest/task3-profile-language-dto-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build ProfileLanguageTransformer in profile-language.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-03]
+- [x] Task 4: Build ProfileLanguageTransformer in profile-language.transformer.ts (write the test first, then the code) (P0)  [ST-CUS01-006-BE-03]
   - Story / criterion: US-CUS01-006 / supporting (no criterion of its own)
   - Tests first: unit test profile-language.transformer.spec.ts beside the class (the answer is {data:{language}} and nothing else; a secret or personal field in the input never comes out)
   - Files: source-code/backend/apps/customer-api/src/transformer/profile-language.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/profile-language.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/apps/customer-api/src/transformer/profile-language.transformer.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - ProfileLanguageTransformer built with 3 tests (only {data:{language}}, no other field, invalid result refused); red run first in jest/task4-profile-language-transformer-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build ProfileController in profile.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS01-006-BE-01]
   - Story / criterion: US-CUS01-006 / AC-US-CUS01-006-01
