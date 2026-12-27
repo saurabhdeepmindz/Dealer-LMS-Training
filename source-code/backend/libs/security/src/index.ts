@@ -33,3 +33,4 @@ export { AccessDeniedException } from './errors/access-denied.exception.js';
 export { TenantContextInterceptor } from './interceptors/tenant-context.interceptor.js';
 export type { TenantScopeRunner } from './interceptors/tenant-context.interceptor.js';
 export { RolePermissionReaderPort } from './ports/role-permission-reader.port.js';
+export { InMemoryRolePermissionReader } from './ports/role-permission-reader.fakes.js';

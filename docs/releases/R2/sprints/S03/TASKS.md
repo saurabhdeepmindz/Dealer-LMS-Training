@@ -116,12 +116,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RolePermissionReaderPort built in libs/security/src/ports/role-permission-reader.port.ts with its spec (3 tests green, TC-PLT01-001-S03 unit part); an abstract class with no default rights; the real reader comes from the staff and access epic; @status built; gate in test-results/security/task12-security-gate.md
 
-- [ ] Task 13: Build InMemoryRolePermissionReader in role-permission-reader.fakes.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-14]
+- [x] Task 13: Build InMemoryRolePermissionReader in role-permission-reader.fakes.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-14]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)
   - Tests first: TC-PLT01-001-S03; evidence is the pipeline or configuration check named in the story test plan, saved as a report
   - Files: backend/libs/security/src/ports/role-permission-reader.fakes.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/ports/role-permission-reader.fakes.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - InMemoryRolePermissionReader built in libs/security/src/ports/role-permission-reader.fakes.ts with its spec (5 tests green, TC-PLT01-001-S03 unit part); @status built; gate in test-results/security/task13-security-gate.md
 
 - [x] Task 14: Build AccessDeniedException in access-denied.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-15]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)
