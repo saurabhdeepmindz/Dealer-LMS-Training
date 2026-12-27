@@ -107,13 +107,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (TC-CUS02-003-C04, TC-CUS02-003-P01, TC-CUS02-003-P02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. The route is signed-in only (it is not on the public-route list).
   - Completed: 2026-12-27 - closed refresh route, 204, cookie value, tenant of caller
 
-- [ ] Task 12: Build SessionController in session.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-001-BE-01]
+- [x] Task 12: Build SessionController in session.controller.ts; with this task the P and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-001-BE-01]
   - Story / criterion: US-CUS02-001 / AC-US-CUS02-001-01, AC-US-CUS02-001-02, AC-US-CUS02-001-03, AC-US-CUS02-001-05
   - Tests first: Cases TC-CUS02-001-C06, TC-CUS02-001-P01, TC-CUS02-001-P02, TC-CUS02-001-P03, TC-CUS02-001-S02. API test (P cases): the route answers as the contract says for a good call and for each refusal it names.
   - Files: source-code/backend/apps/customer-api/src/controllers/identity/session.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/identity/session.controller.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/backend/apps/customer-api/src/controllers/identity/session.controller.ts
   - Security: A01 · AC-SEC-CUS-02-X-01 · reuse SessionGuard.canActivate · test TC-CUS02-001-S02
   - Acceptance: Every test of this card passes (TC-CUS02-001-C06, TC-CUS02-001-P01, TC-CUS02-001-P02, TC-CUS02-001-P03, TC-CUS02-001-S02). The security test TC-CUS02-001-S02 of AC-SEC-CUS-02-X-01 passes, and `@owasp A01 AC-SEC-CUS-02-X-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. The route is signed-in only (it is not on the public-route list).
+  - Completed: 2026-12-27 - signed-in session read route with S02
 
 - [ ] Task 13: Build SessionEndController in session-end.controller.ts; with this task the J, P, S and C tests of the story become real (write the test first, then the code) (P0)  [ST-CUS02-002-BE-01]
   - Story / criterion: US-CUS02-002 / AC-US-CUS02-002-01, AC-US-CUS02-002-02, AC-US-CUS02-002-03, AC-US-CUS02-002-04, AC-US-CUS02-002-05, AC-US-CUS02-002-06, AC-US-CUS02-002-07, AC-US-CUS02-002-08
