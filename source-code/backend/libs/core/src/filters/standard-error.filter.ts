@@ -22,6 +22,7 @@ import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import { BaseException } from '@libs/common';
 import type { StandardErrorBody } from '@libs/common';
 import type { MaskedLogger } from '@libs/observability';
+import { InternalErrorException } from '../errors/internal-error.exception.js';
 
 interface Answer {
   status: (code: number) => Answer;
@@ -87,12 +88,11 @@ export class StandardErrorFilter implements ExceptionFilter {
       const [code, message] = status >= 500 ? this.internal() : (FIXED[status] ?? GENERIC);
       return { status, body: { code, message, requestId, fields: [] } };
     }
-    const [code, message] = this.internal();
-    return { status: 500, body: { code, message, requestId, fields: [] } };
+    return { status: 500, body: new InternalErrorException().toBody(requestId) };
   }
 
   private internal(): readonly [string, string] {
-    return ['INTERNAL_ERROR', 'Something went wrong. Quote the request id to support.'];
+    return [InternalErrorException.CODE, InternalErrorException.MESSAGE];
   }
 
   private requestIdOf(req: { headers?: Record<string, unknown> } | undefined): string {

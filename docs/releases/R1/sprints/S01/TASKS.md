@@ -76,12 +76,13 @@ Results go to `docs/releases/R1/sprints/S01/test-results/` (`jest/` holds the Vi
   - Depends on: ST-PLT01-011-BE-07 (BaseException.toBody); ST-PLT01-011-BE-03 (MaskedLogger.error)
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-30), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - StandardErrorFilter built with its spec (14 tests green); @status built, @owasp A05 AC-SEC-PLT-30 in class block; gate in test-results/security/task8-security-gate.md
-- [ ] Task 9: Build InternalErrorException in internal-error.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-08]
+- [x] Task 9: Build InternalErrorException in internal-error.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-011-BE-08]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-03 (AC-SEC-PLT-30)
   - Tests first: TC-PLT01-011-S03 · internal-error.exception.spec.ts
   - Files: backend/libs/core/src/errors/internal-error.exception.ts (new file)
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/core/src/errors/internal-error.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - InternalErrorException built with its spec (2 tests green); filter now uses it for every 500 (core specs 21 green); @status built; gate in test-results/security/task9-security-gate.md
 - [ ] Task 10: Build LogScan in scan-test-logs.cjs (write the test first, then the code) (P0)  [ST-PLT01-011-IN-01]
   - Story / criterion: US-PLT01-011 / AC-US-PLT01-011-04 (AC-SEC-PLT-56)
   - Tests first: TC-PLT01-011-S04

@@ -14,3 +14,4 @@
 export { ResponseMapper } from './services/response-mapper.service.js';
 export type { ResponseShape } from './services/response-mapper.service.js';
 export { StandardErrorFilter } from './filters/standard-error.filter.js';
+export { InternalErrorException } from './errors/internal-error.exception.js';
