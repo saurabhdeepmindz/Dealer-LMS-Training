@@ -33,6 +33,8 @@ export interface LessonProgressDeps {
   readonly tips: Pick<TipStateRepository, 'find' | 'upsert'>;
   readonly transitions: TransitionCheck;
   readonly stages: { refresh(input: StageRefreshInput): Promise<StageRefresh> };
+  /** The stage lock (StageProgressService.assertUnlocked): a step in a locked stage is refused before anything is written. */
+  readonly locks?: { assertUnlocked(tenantId: string, customerId: string, stageId: string): Promise<void> };
   readonly now: () => number;
   readonly newId: () => string;
 }
@@ -49,6 +51,7 @@ export class LessonProgressService {
     if (typeof who?.tenantId !== 'string' || who.tenantId.trim() === '') throw new Error('LessonProgressService: the tenant is missing');
     if (typeof who.customerId !== 'string' || who.customerId.trim() === '') throw new Error('LessonProgressService: the customer is missing');
     this.deps.steps.assertStep(step, lesson);
+    await this.deps.locks?.assertUnlocked(who.tenantId, who.customerId, lesson.stageId);
     const wanted = step.state === 'skipped' ? 'skipped' : 'seen';
     const stored = await this.deps.tips.find(who.tenantId, who.customerId, lesson.lessonId, step.tipIndex);
     const from = stored?.state ?? 'not_started';

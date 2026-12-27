@@ -43,7 +43,7 @@ const build = async () => {
   const lesson = async (id: string) => (await lessons.find({ tenantId: 't1', lessonId: id })) as NonNullable<Awaited<ReturnType<typeof lessons.find>>>;
   const apply = async (id: string, state: string, tipIndex: number) => service.applyStep({ state, tipIndex }, await lesson(id), T);
   const stageOf = async () => (await stageStates.find('t1', 'c1', 's1'))?.state;
-  return { service, tips, stageStates, apply, stageOf, lesson, stages };
+  return { service, tips, stageStates, stageRows: stageStates, apply, stageOf, lesson, stages };
 };
 const tipState = async (w: Awaited<ReturnType<typeof build>>, lessonId: string, i: number) => (await w.tips.find('t1', 'c1', lessonId, i))?.state;
 
@@ -205,5 +205,25 @@ describe('TC-CUS03-004-S03 a seen tip cannot be changed to an invalid state', ()
     };
     await expect(transaction(async () => failing.applyStep({ state: 'seen', tipIndex: 0 }, await w.lesson('l1'), T))).rejects.toThrow(/stage write failed/);
     expect(w.tips.rows).toHaveLength(0);
+  });
+});
+
+describe('TC-CUS03-002-S01 a step in a locked stage is refused before anything is written (the stage lock)', () => {
+  it('S01 the stage lock is asked first: a locked stage stops the step with no tip row and no stage row', async () => {
+    const w = await build();
+    const locked = new LessonProgressService({ steps: new TipStepPolicy(), tips: w.tips, transitions: new StatusTransitionPolicy(), stages: w.stages, locks: w.stages, now: () => 1, newId: () => 'x' });
+    await expect(locked.applyStep({ state: 'seen', tipIndex: 0 }, await w.lesson('l3'), T)).rejects.toMatchObject({ code: 'ACCESS_DENIED', status: 403 });
+    expect(w.tips.rows).toHaveLength(0);
+    expect(w.stageRows.rows).toHaveLength(0);
+    await locked.applyStep({ state: 'seen', tipIndex: 0 }, await w.lesson('l1'), T);
+    expect(w.tips.rows).toHaveLength(1);
+  });
+
+  it('S01 an invalid step is refused (422) before the lock is asked, so the lock lookup is not spent on a bad request', async () => {
+    const w = await build();
+    let asked = 0;
+    const svc = new LessonProgressService({ steps: new TipStepPolicy(), tips: w.tips, transitions: new StatusTransitionPolicy(), stages: w.stages, locks: { assertUnlocked: async () => { asked += 1; } }, now: () => 1, newId: () => 'x' });
+    await expect(svc.applyStep({ state: 'nope', tipIndex: 0 }, await w.lesson('l1'), T)).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    expect(asked).toBe(0);
   });
 });
