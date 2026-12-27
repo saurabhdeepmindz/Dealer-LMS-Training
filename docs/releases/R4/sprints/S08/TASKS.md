@@ -128,13 +128,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-27 - ActionBar built: primary and secondary button as the HF page draws them (a link for another screen, a button otherwise, disabled cannot be tapped, labels as plain text) (5 tests green); red run first in jest/task14-action-bar-red.log; gate in test-results/security/task14-security-gate.md
 
-- [ ] Task 15: Build AlertBanner in AlertBanner.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-20]
+- [x] Task 15: Build AlertBanner in AlertBanner.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-20]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)
   - Tests first: unit test alert-banner.spec.tsx in frontend/tests/unit/cus01 (no case id of its own: it carries US-CUS01-007)
   - Files: source-code/frontend/src/components/ui/AlertBanner/AlertBanner.tsx; spec source-code/frontend/tests/unit/cus01/alert-banner.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/frontend/src/components/ui/AlertBanner/AlertBanner.tsx
   - HF reference: HF-CUS-01-welcome.html; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code `@status` goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-27 - AlertBanner built: kind decides the colour class and the role, bold title, text through OutputEncoder, children for a bold name, action buttons under the box (9 tests green); red run first in jest/task15-alert-banner-red.log; gate in test-results/security/task15-security-gate.md
 
 - [ ] Task 16: Build AssistantGreeting in AssistantGreeting.tsx (write the test first, then the code) (P0)  [ST-CUS01-007-FE-18]
   - Story / criterion: US-CUS01-007 / supporting (no criterion of its own)

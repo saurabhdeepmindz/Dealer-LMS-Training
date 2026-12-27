@@ -9,6 +9,7 @@
  * @version 0.1.0
  * @since   2026-12-27
  *
- * @status  skeleton
+ * @status  built
  */
 export { AlertBanner } from './AlertBanner';
+export type { AlertBannerProps, AlertKind } from './AlertBanner';
