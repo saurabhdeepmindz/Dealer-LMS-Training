@@ -1,0 +1,50 @@
+# Release R7
+
+**Version 0.1** · 28 Dec 2026 · Draft, sprint S13 planned (this file), S14 not planned yet · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+
+[TOC]
+
+## 1. Scope
+
+R7 builds the back end of the learning stages of EPIC-CUS-03 (Learning: home, stages and lesson tips). S13 builds three back-end stories: the platform works out each stage's state, the next step and the unlock order (US-CUS03-002), keeps a skipped tip 'not seen' and completes a stage only when every tip is seen (US-CUS03-004), and lists the vehicle models with general tips for a model not covered (US-CUS03-005, API-PRG-05); it has 27 cards (all back end). S14 builds the lesson with its tips, pictures and clips (US-CUS03-003) and the stage completion that opens the next stage (US-CUS03-006); it is planned by its own `/prd` run and closes R7. R7 has no screen (release plan section 5.1: regression gate only), so no client UAT week is needed for it.
+
+| Sprint | Stories | Epic | Cards | Status |
+|---|---|---|---|---|
+| S13 | US-CUS03-002, US-CUS03-004, US-CUS03-005 | EPIC-CUS-03 | 27 (back end 27) | in progress (`sprints/S13/PRD.md`, `TASKS.md`: 29 tasks, `DECISIONS-LOG.md`) |
+| S14 | US-CUS03-003, US-CUS03-006 | EPIC-CUS-03 | 26 | not planned yet |
+
+## 2. Stories, sub-tasks and sprint
+
+| Story | Sub-tasks (cards) | Sprint |
+|---|---|---|
+| US-CUS03-002 Platform works out each stage's state, the next step and the unlock order | 002-BE-01 to 002-BE-09, 002-IN-01 | S13 |
+| US-CUS03-004 Platform keeps a skipped tip 'not seen' and completes a stage only when every tip is seen | 004-BE-01 to 004-BE-07, 004-IN-01 | S13 |
+| US-CUS03-005 Platform lists the vehicle models and gives general tips for a model not covered | 005-BE-01 to 005-BE-08, 005-IN-01 | S13 |
+| US-CUS03-003 Platform serves a lesson with its tips, pictures and clips in the customer's language | 17 cards | S14 |
+| US-CUS03-006 Platform tells what a finished stage means and opens the next one | 9 cards | S14 |
+
+## 3. Client UAT
+
+R7 has no screen, so there is no client UAT week for it. The home screen and the tip screens come in R8 (S15 and S16).
+
+## 4. Regression gate
+
+| Check | Result | Run date |
+|---|---|---|
+| Baseline of S13 | 378 files and 2814 back-end tests (3 files without a test, the copied pseudo-code of three test cards), 1 e2e, 77 files and 852 front-end tests pass; structure check pass (both, allow-list empty); audit 0; tsc 0 errors (both) (`sprints/S13/test-results/regression/2026-12-28_baseline/`) | 28 Dec 2026 |
+| Closing regression of S13 | to be run in Task 28 of S13 | |
+| Closing regression of S14 | to be run by S14 | |
+| Release regression (all earlier releases and the sprints of R7) | to be run by the closing task of S14 | |
+| Security (`S`) tests of R7 | to be counted at the close of S13 and S14 | |
+| UX fidelity | not applicable: R7 has no screen | |
+
+## 5. Go / no-go
+
+To be written by the closing task of S14 (the sprint that closes R7). Pipeline steps are not marked done.
+
+## 6. Related documents
+
+- Release plan: `docs/releases/RELEASE-PLAN-v0.2.md`
+- Release R6: `docs/releases/R6/RELEASE.md`
+- Sprint S13: `sprints/S13/PRD.md`, `sprints/S13/TASKS.md`, `sprints/S13/DECISIONS-LOG.md`
+- Test results map: `docs/modules/CUS/test-results-index/INDEX.md`
