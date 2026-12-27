@@ -13,3 +13,5 @@
  */
 export {};
 export { AuditWriteFailedException } from './errors/audit-write-failed.exception.js';
+export { AuditEntry } from './models/audit-entry.model.js';
+export type { AuditEntryRow, AuditKind, AuditResult } from './models/audit-entry.model.js';
