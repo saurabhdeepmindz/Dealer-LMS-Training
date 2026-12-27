@@ -131,14 +131,14 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - CreateStaffSignInTablesMigration built in migrations with its spec (TC-PLT01-009-S01, S02, S05 unit part, 8 tests); four tables (failed counts, password history, reset links, second step reference) with hashes and references only, times as timestamptz, the tenant row-level policy added after each table exists and removed first on down; the file keeps the LLD name YYYYMMDDHHmm (real time stamp chosen at deployment); red run first in jest/task14-staff-sign-in-migration-red.log; @status built; gate in test-results/security/task14-security-gate.md
 
-- [ ] Task 15: Build CommonPasswordFile in common-passwords.txt (write the test first, then the file); with this task the five `S` tests of the story become real (P0)  [ST-PLT01-009-BE-14]
+- [x] Task 15: Build CommonPasswordFile in common-passwords.txt (write the test first, then the file); with this task the five `S` tests of the story become real (P0)  [ST-PLT01-009-BE-14]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-04 (AC-SEC-PLT-44); closes TC-PLT01-009-S01 to S05
   - Tests first: TC-PLT01-009-S04; a spec that reads the file; the five placeholders of Task 1 are made real
   - Files: source-code/backend/resources/common-passwords.txt
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/resources/common-passwords.txt (non-code file: copied by hand by /prd)
   - Security: A07 · AC-SEC-PLT-44 · new · test TC-PLT01-009-S04
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. All security tests of the story (TC-PLT01-009-S01 to S05) are real, pass and are saved under `test-results/security/`. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
-
+  - Completed: 2026-12-27 - CommonPasswordFile written in resources/common-passwords.txt (10 tests with its spec; 128 entries, one per line, no repeats, header @status built and @owasp A07 AC-SEC-PLT-44); the five S tests TC-PLT01-009-S01 to S05 are real and pass (security/plt01-009-S01-S05-green.log); the placeholders of Task 1 failed first (security/task1-placeholders-red.log); the classes of the story are exported from libs/identity; Semgrep not run (decision L-38); gate in test-results/security/task15-security-gate.md
 
 ## US-PLT02-003 · Platform administrator puts a new tenant into service by configuration and content only (the tenant resolver)
 
