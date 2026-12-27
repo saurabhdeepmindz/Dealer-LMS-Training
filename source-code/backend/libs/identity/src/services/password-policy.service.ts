@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/password-policy.service.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-009-BE-04
  * @story   US-PLT01-009
  * @contract none
@@ -16,7 +16,24 @@
  * PasswordPolicy: check. Staff sign-in strength: lock-out, passwords, reset link, second step. In plain words: Call check(newPassword, accountId) on set and change.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+import { BaseException } from '@libs/common';
+import type { PasswordHasher } from '@libs/common';
+import type { PasswordHistoryRepository } from '../repositories/password-history/contract.js';
+import type { BreachedPasswordList } from './breached-password-list.service.js';
+
+/** The numbers of the password rule come from the settings (the staff epic puts them in config/); none is written here. */
+export interface PasswordRules {
+  readonly minLength: number;
+  readonly maxLength: number;
+  readonly historyDepth: number;
+}
+
+export type PasswordRefusal = 'too_short' | 'too_long' | 'breached' | 'recent';
+export type PasswordCheck = { readonly ok: true } | { readonly ok: false; readonly code: PasswordRefusal; readonly rule: string };
+
+const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+const whole = (v: unknown): boolean => typeof v === 'number' && Number.isInteger(v) && v >= 1;
+const refuse = (code: PasswordRefusal, rule: string): PasswordCheck => ({ ok: false, code, rule });
 
 /**
  * PasswordPolicy: check. Staff sign-in strength: lock-out, passwords, reset link, second step.
@@ -32,20 +49,34 @@
  * @dependencies PasswordHasher.verify, BreachedPasswordList.contains, PasswordHistoryRepository.recent
  */
 export class PasswordPolicy {
-  /**
-   * PasswordPolicy.check: Common or breached password refused with the rule stated
-   * In plain words: Common or breached password refused with the rule stated
-   *
-   * @story    US-PLT01-009
-   * @subtask  ST-PLT01-009-BE-04
-   * @contract none
-   * @ac       AC-US-PLT01-009-04
-   * @dependencies PasswordHasher.verify, PasswordHistoryRepository.recent, BreachedPasswordList.contains
-   */
-  check(): unknown {
-    // TODO: 1 Length at least the configured minimum.
-    // TODO: 2 Not on BreachedPasswordList.
-    // TODO: 3 Not equal to any of the recent hashes (PasswordHasher.verify against PasswordHistoryRepository.recent).
-    // TODO: 4 Return the rule broken in words for the user.
+  constructor(
+    private readonly hasher: Pick<PasswordHasher, 'verify'>,
+    private readonly breached: Pick<BreachedPasswordList, 'contains'>,
+    private readonly history: Pick<PasswordHistoryRepository, 'recent'>,
+    private readonly rules: () => PasswordRules,
+  ) {}
+
+  /** Checks a new password: length, the common-password list, then the recent passwords. Returns the rule broken, in words. */
+  async check(tenantId: string, accountId: string, newPassword: string): Promise<PasswordCheck> {
+    if (!text(tenantId) || !text(accountId)) throw new Error('PasswordPolicy.check: give a tenant and an account');
+    const rules = this.rulesOrThrow();
+    if (typeof newPassword !== 'string' || newPassword.length < rules.minLength) return refuse('too_short', `The password must have at least ${rules.minLength} characters.`);
+    if (newPassword.length > rules.maxLength) return refuse('too_long', `The password must have at most ${rules.maxLength} characters.`);
+    if (this.breached.contains(newPassword)) return refuse('breached', 'The password is on the list of common or breached passwords. Choose another one.');
+    const recent = await this.history.recent(tenantId, accountId, rules.historyDepth);
+    if (recent.some((stored) => this.hasher.verify(newPassword, stored))) return refuse('recent', `The password was used recently. Choose one that is not among the last ${rules.historyDepth}.`);
+    return { ok: true };
+  }
+
+  /** The same check, ending in the standard error (422, field "password") for the caller that sets or changes a password. */
+  async assertAcceptable(tenantId: string, accountId: string, newPassword: string): Promise<void> {
+    const out = await this.check(tenantId, accountId, newPassword);
+    if (!out.ok) throw new BaseException('PASSWORD_REFUSED', 'The new password is not accepted.', 422, [{ field: 'password', message: out.rule }]);
+  }
+
+  private rulesOrThrow(): PasswordRules {
+    const r = this.rules();
+    if (!whole(r?.minLength) || !whole(r.maxLength) || !whole(r.historyDepth) || r.maxLength < r.minLength) throw new Error('PasswordPolicy: the password rules are not valid');
+    return r;
   }
 }

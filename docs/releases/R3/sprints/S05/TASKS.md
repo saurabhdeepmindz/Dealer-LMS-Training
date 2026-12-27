@@ -63,13 +63,14 @@ Counts: 30 tasks = Task 0 baseline + 2 test-placeholder tasks + 26 card tasks (U
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code `@status` goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - PasswordHistoryRepository folder built in libs/identity/src/repositories/password-history (contract, database, index, in-memory fake; 8 tests green, TC-PLT01-009-S02 unit part); hashes only, newest first, tenant and account filter, values as bindings; allow-list entry removed; red run first in jest/task6-password-history-repository-red.log; @status built; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build PasswordPolicy in password-policy.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-04]
+- [x] Task 7: Build PasswordPolicy in password-policy.service.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-04]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-02, AC-US-PLT01-009-04 (AC-SEC-PLT-40, AC-SEC-PLT-44)
   - Tests first: TC-PLT01-009-S02, TC-PLT01-009-S04; unit test password-policy.service.spec.ts beside the class
   - Files: backend/libs/identity/src/services/password-policy.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/identity/src/services/password-policy.service.ts
   - Security: A07 · AC-SEC-PLT-44 · reuse PasswordHasher (new class, built in this story) · test TC-PLT01-009-S02, TC-PLT01-009-S04
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-44), and `@owasp A07 AC-SEC-PLT-44` is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - PasswordPolicy built in libs/identity/src/services with its spec (TC-PLT01-009-S02 and S04 unit part, 11 tests); length, common-password list, recent passwords, in this order; the rule is stated in words and the password is never repeated; assertAcceptable throws the standard 422 error; red run first in jest/task7-password-policy-red.log; @status built, @owasp A07 AC-SEC-PLT-44; gate in test-results/security/task7-security-gate.md
 
 - [ ] Task 8: Build ResetLinkRepository in contract.ts (write the test first, then the code) (P0)  [ST-PLT01-009-BE-08]
   - Story / criterion: US-PLT01-009 / AC-US-PLT01-009-02 (AC-SEC-PLT-40)
