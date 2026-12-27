@@ -150,13 +150,14 @@ Results go to `docs/releases/R1/sprints/S02/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RetryPolicy built in libs/messaging/src/policies/retry.policy.ts with its spec (7 tests green, TC-PLT01-016-S03 retry part); SecurityConfig.retry() extended with SEC_BREAKER_FAILURES, SEC_BREAKER_OPEN_SECONDS and SEC_CALL_MAX_CONCURRENT (spec and example settings updated; all earlier config specs still green); @status built, @owasp A10 AC-SEC-PLT-62; gate in test-results/security/task16-security-gate.md
 
-- [ ] Task 17: Build CircuitBreaker in circuit-breaker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-05]
+- [x] Task 17: Build CircuitBreaker in circuit-breaker.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-05]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-03 (AC-SEC-PLT-62)
   - Tests first: TC-PLT01-016-S03 · circuit-breaker.service.spec.ts
   - Files: backend/libs/messaging/src/services/circuit-breaker.service.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/messaging/src/services/circuit-breaker.service.ts
   - Security: A10 · AC-SEC-PLT-62 · new (built in this story; no platform class to reuse) · test TC-PLT01-016-S03
   - Acceptance: the security test of each criterion named in the OWASP row passes (S test of AC-SEC-PLT-62), and @owasp <code> <criterion> is in the class block of the pseudo-code. The class is not marked built before that. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - CircuitBreaker built in libs/messaging/src/services/circuit-breaker.service.ts with its spec (10 tests green, TC-PLT01-016-S03 breaker part); @status built, @owasp A10 AC-SEC-PLT-62 in the class block; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build ConcurrencyCap in concurrency-cap.service.ts (write the test first, then the code) (P0)  [ST-PLT01-016-BE-06]
   - Story / criterion: US-PLT01-016 / AC-US-PLT01-016-03 (AC-SEC-PLT-62)
