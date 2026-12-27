@@ -29,3 +29,4 @@ export type { CallerIdentity, PermissionReader } from './services/permission-res
 export { RequirePermission } from './decorators/require-permission.decorator.js';
 export { PermissionChangeRecorder } from './services/permission-change-recorder.service.js';
 export type { PermissionChange, PermissionChangeKind, PrivilegeAuditSink } from './services/permission-change-recorder.service.js';
+export { AccessDeniedException } from './errors/access-denied.exception.js';

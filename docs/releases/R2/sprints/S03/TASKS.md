@@ -118,12 +118,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/ports/role-permission-reader.fakes.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
 
-- [ ] Task 14: Build AccessDeniedException in access-denied.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-15]
+- [x] Task 14: Build AccessDeniedException in access-denied.exception.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-15]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)
   - Tests first: TC-PLT01-001-S01; unit test access-denied.exception.spec.ts beside the class
   - Files: backend/libs/security/src/errors/access-denied.exception.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/security/src/errors/access-denied.exception.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - AccessDeniedException built in libs/security/src/errors/access-denied.exception.ts with its spec (4 tests green, TC-PLT01-001-S01 unit part); taken before Task 7 (the interceptor and the guard throw it); @status built; gate in test-results/security/task14-security-gate.md
 
 - [ ] Task 15: Build RouteInventory in route-inventory.spec.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-16]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)
