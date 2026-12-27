@@ -153,12 +153,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 (First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)
 
-- [ ] Task 17: Write the placeholder of each security test of the story (TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-005-IN-02, step 0]
+- [x] Task 17: Write the placeholder of each security test of the story (TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-005-IN-02, step 0]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01, AC-US-PLT01-005-02, AC-US-PLT01-005-03
   - Tests first: TC-PLT01-005-S01, TC-PLT01-005-S02, TC-PLT01-005-S03 (placeholders)
   - Files: `source-code/backend/tests/api/plt01-005-status-and-repeat.security.spec.ts`
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-005-status-and-repeat.security.spec.ts; all three fail with 'not built' (red); log in test-results/security/task17-placeholders-red.log
 
 - [ ] Task 18: Build StatusTransitionPolicy in status-transition.policy.ts (write the test first, then the code) (P0)  [ST-PLT01-005-BE-01]
   - Story / criterion: US-PLT01-005 / AC-US-PLT01-005-01 (AC-SEC-PLT-20)
