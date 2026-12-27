@@ -243,12 +243,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 (First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)
 
-- [ ] Task 27: Write the placeholder of each security test of the story (TC-PLT01-006-S01, TC-PLT01-006-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-006-BE-08, step 0]
+- [x] Task 27: Write the placeholder of each security test of the story (TC-PLT01-006-S01, TC-PLT01-006-S02) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-006-BE-08, step 0]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01, AC-US-PLT01-006-02
   - Tests first: TC-PLT01-006-S01, TC-PLT01-006-S02 (placeholders)
   - Files: `source-code/backend/tests/api/plt01-006-all-or-nothing.security.spec.ts`
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-006-all-or-nothing.security.spec.ts; both fail with 'not built' (red); log in test-results/security/task27-placeholders-red.log
 
 - [ ] Task 28: Build TransactionHelper in transaction-helper.service.ts (write the test first, then the code) (P0)  [ST-PLT01-006-BE-01]
   - Story / criterion: US-PLT01-006 / AC-US-PLT01-006-01, AC-US-PLT01-006-02 (AC-SEC-PLT-25, AC-SEC-PLT-26)
