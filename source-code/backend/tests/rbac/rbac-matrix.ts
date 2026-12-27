@@ -5,7 +5,7 @@
  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/tests/rbac/rbac-matrix.ts
  * @lld-synced   v0.1
- * @status       pseudo
+ * @status       built
  * @subtask ST-PLT01-001-BE-17
  * @story   US-PLT01-001
  * @contract none
@@ -16,7 +16,17 @@
  * RbacMatrix: forEachRestrictedAction. Guarded request: who may do what, and one tenant never sees another. In plain words: List each restricted action of the epic once; the matrix calls it directly as every other role.
  */
 
-// Pseudo-code: bodies are TODO steps; /prd elaborates them. Imports are added when the class is elaborated.
+/** A restricted action: its name and the permission it needs. */
+export interface RbacAction {
+  readonly name: string;
+  readonly permission: string;
+}
+
+/** A role and the permissions it holds. */
+export interface RbacRole {
+  readonly name: string;
+  readonly permissions: readonly string[];
+}
 
 /**
  * RbacMatrix: forEachRestrictedAction. Guarded request: who may do what, and one tenant never sees another.
@@ -31,15 +41,27 @@
  */
 export class RbacMatrix {
   /**
-   * RbacMatrix.forEachRestrictedAction: forEachRestrictedAction of RbacMatrix.
-   * In plain words: forEachRestrictedAction of RbacMatrix.
-   *
-   * @story    US-PLT01-001
-   * @subtask  ST-PLT01-001-BE-17
-   * @contract none
-   * @ac       AC-US-PLT01-001-03
+   * Calls `check(action, role, expected)` for every action with every role: `refuse` when the role lacks the permission,
+   * `allow` when it holds it. Returns the number of pairs visited. A failing pair is named in the error.
    */
-  forEachRestrictedAction(): unknown {
-    // TODO: 1 Make AC-SEC-PLT-03 true: Given a button hidden for a role, when the same action is called directly on the API as that role, then it is refused.
+  async forEachRestrictedAction(
+    actions: readonly RbacAction[],
+    roles: readonly RbacRole[],
+    check: (action: RbacAction, role: RbacRole, expected: 'allow' | 'refuse') => Promise<void>,
+  ): Promise<number> {
+    if (actions.length === 0 || roles.length === 0) throw new Error('RbacMatrix: no action or no role to try');
+    let visited = 0;
+    for (const action of actions) {
+      for (const role of roles) {
+        const expected = role.permissions.includes(action.permission) ? 'allow' : 'refuse';
+        try {
+          await check(action, role, expected);
+        } catch (e) {
+          throw new Error(`RbacMatrix: "${action.name}" as "${role.name}" (${expected}): ${(e as Error).message}`, { cause: e });
+        }
+        visited += 1;
+      }
+    }
+    return visited;
   }
 }

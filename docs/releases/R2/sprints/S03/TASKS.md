@@ -140,12 +140,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
   - Completed: 2026-12-27 - RouteInventory built in tests/api/route-inventory.spec.ts (the spec file is the class: collect and assertGuardedOrPublic, plus 4 tests, all green, TC-PLT01-001-S01 unit part); red first: the copied pseudo-code had no suite (jest/task15-route-inventory-red.log); no controller exists yet so the 'every app' test passes with 0 routes; @status built; gate in test-results/security/task15-security-gate.md
 
-- [ ] Task 16: Build RbacMatrix in rbac-matrix.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-17]
+- [x] Task 16: Build RbacMatrix in rbac-matrix.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-17]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-03 (AC-SEC-PLT-03)
   - Tests first: TC-PLT01-001-S03; unit test rbac-matrix.spec.ts beside the class
   - Files: backend/tests/rbac/rbac-matrix.ts
   - Pseudo-code: docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/tests/rbac/rbac-matrix.ts
   - Acceptance: the unit test passes (written first), the class stays within 250 lines and 30 lines per method, the pseudo-code @status goes to built, and the LLD is updated if the design changed. Results saved to `test-results/`; security gate of `/dev` run (security tests, control check, scan, secrets, findings).
+  - Completed: 2026-12-27 - RbacMatrix built in tests/rbac/rbac-matrix.ts with its spec tests/rbac/rbac-matrix.spec.ts (4 tests green, TC-PLT01-001-S03 unit part); the API call in the spec is a stand-in built from PermissionResolver (RouteGuard is built later and the story's S03 test uses it); @status built; gate in test-results/security/task16-security-gate.md
 
 
 ## US-PLT01-005 · Platform lets an item change status only by an allowed step, once, and keeps a threat note for each sensitive flow
