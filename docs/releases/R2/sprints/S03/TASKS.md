@@ -16,12 +16,13 @@ Results go to `docs/releases/R2/sprints/S03/test-results/` (`jest/` holds the Vi
 
 (First card of the story in the build order. Cards of this story may appear again later, after the cards they call in other stories.)
 
-- [ ] Task 1: Write the placeholder of each security test of the story (TC-PLT01-001-S01, TC-PLT01-001-S02, TC-PLT01-001-S03, TC-PLT01-001-S04, TC-PLT01-001-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-001-BE-18, step 0]
+- [x] Task 1: Write the placeholder of each security test of the story (TC-PLT01-001-S01, TC-PLT01-001-S02, TC-PLT01-001-S03, TC-PLT01-001-S04, TC-PLT01-001-S05) from the Given / When / Then of its criterion and see them fail (P0)  [ST-PLT01-001-BE-18, step 0]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01, AC-US-PLT01-001-02, AC-US-PLT01-001-03, AC-US-PLT01-001-04, AC-US-PLT01-001-05
   - Tests first: TC-PLT01-001-S01, TC-PLT01-001-S02, TC-PLT01-001-S03, TC-PLT01-001-S04, TC-PLT01-001-S05 (placeholders)
   - Files: `source-code/backend/tests/api/plt01-001-access-and-tenancy.security.spec.ts`
   - Pseudo-code: none (test placeholders)
   - Acceptance: one placeholder per `S` test exists, runs and fails for the reason "not built"; results saved in `test-results/security/`.
+  - Completed: 2026-12-27 - placeholders in source-code/backend/tests/api/plt01-001-access-and-tenancy.security.spec.ts; all five fail with 'not built' (red); log in test-results/security/task1-placeholders-red.log. The default suite is red from here until the closing card of the story is built; the structure check passes.
 
 - [ ] Task 2: Build PublicRouteList in public-route-list.service.ts (write the test first, then the code) (P0)  [ST-PLT01-001-BE-02]
   - Story / criterion: US-PLT01-001 / AC-US-PLT01-001-01 (AC-SEC-PLT-01)
