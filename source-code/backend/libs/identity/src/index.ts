@@ -55,3 +55,5 @@ export { isSessionTimes, isTenantLook } from './ports/tenant-settings.port.js';
 export type { SessionTimes, TenantLook, TenantSettingsPort } from './ports/tenant-settings.port.js';
 export { InMemoryDealerTokenVerifier } from './ports/dealer-token.fakes.js';
 export { InMemoryKioskRegistration } from './ports/kiosk-registration.fakes.js';
+export { InMemoryTenantSettings } from './ports/tenant-settings.fakes.js';
+export type { SeededSettings } from './ports/tenant-settings.fakes.js';

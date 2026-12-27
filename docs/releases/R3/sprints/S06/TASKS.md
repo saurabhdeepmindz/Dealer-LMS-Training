@@ -87,12 +87,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
   - Completed: 2026-12-27 - InMemoryKioskRegistration built (registerOnce, seed, count); red run first in jest/task9-in-memory-kiosk-registration-red.log; gate in test-results/security/task9-security-gate.md
 
-- [ ] Task 10: Build InMemoryTenantSettings in tenant-settings.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-11]
+- [x] Task 10: Build InMemoryTenantSettings in tenant-settings.fakes.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-11]
   - Story / criterion: US-CUS01-001 / supporting (no criterion of its own)
   - Tests first: unit test tenant-settings.fakes.spec.ts beside the class
   - Files: source-code/backend/libs/identity/src/ports/tenant-settings.fakes.ts; spec source-code/backend/libs/identity/src/ports/tenant-settings.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/tenant-settings.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs.
+  - Completed: 2026-12-27 - InMemoryTenantSettings built (lookFor, sessionTimes, retentionDays, seed); red run first in jest/task10-in-memory-tenant-settings-red.log; gate in test-results/security/task10-security-gate.md
 
 - [ ] Task 11: Build EntryResolver in entry-resolver.service.ts (write the test first, then the code) (P0)  [ST-CUS01-001-BE-04]
   - Story / criterion: US-CUS01-001 / AC-US-CUS01-001-01, AC-US-CUS01-001-02, AC-US-CUS01-001-03, AC-US-CUS01-001-05

@@ -3,55 +3,58 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-01/pseudo-code/backend/libs/identity/src/ports/tenant-settings.fakes.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS01-001-BE-11
  * @story US-CUS01-001
  * @contract none (test)
  * @slice 1  @action new  @kind fake
  */
+import { isSessionTimes, isTenantLook } from './tenant-settings.port.js';
+import type { SessionTimes, TenantLook, TenantSettingsPort } from './tenant-settings.port.js';
+
+export interface SeededSettings {
+  readonly look: TenantLook;
+  readonly times?: SessionTimes;
+  readonly retentionDays?: number;
+}
+
+const DEFAULT_TIMES: SessionTimes = { idleSeconds: 90, noticeSeconds: 20, absoluteSeconds: 28800 };
+const DEFAULT_RETENTION = 365;
 
 /**
- * Class RTM: ST-CUS01-001-BE-11 | US-CUS01-001 | none (test) | criteria none of its own (platform controls apply)
- * @class InMemoryTenantSettings
- * In plain words: A stand-in for the port, used by tests until the owner epic gives the real class. Others use it: Stand-in for tests of every customer epic until the settings service exists.
+ * InMemoryTenantSettings: lookFor, sessionTimes, retentionDays, seed. A stand-in for TenantSettingsPort until the settings service of
+ * EPIC-TEN-01 exists.
+ * In plain words: answers from the settings a test gives to seed(); a tenant that was not seeded gives null. Times default to 90
+ * seconds idle with a 20 second notice and 8 hours; retention defaults to 365 days.
+ *
+ * @rtm      epic EPIC-CUS-01 | story US-CUS01-001 | workflow none | frd FR-009.2 | contract none (test) | subtask ST-CUS01-001-BE-11
+ * @story    US-CUS01-001
+ * @subtask  ST-CUS01-001-BE-11
+ * @contract none (test)
  * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class InMemoryTenantSettings {
+export class InMemoryTenantSettings implements TenantSettingsPort {
+  private readonly tenants = new Map<string, Required<SeededSettings>>();
 
-  /**
-   * @story US-CUS01-001  @contract none (test)  @subtask ST-CUS01-001-BE-11
-   * In plain words: behave as the real class will, from the values given to seed(); keep everything in memory.
-   * @dependencies none
-   */
-  lookFor(): void {
-    // TODO: Behave as the real class will, from the values given to seed(); keep everything in memory.
+  seed(tenantId: string, settings: SeededSettings): void {
+    if (typeof tenantId !== 'string' || tenantId === '') throw new Error('InMemoryTenantSettings.seed: give a tenant');
+    if (!isTenantLook(settings?.look)) throw new Error('InMemoryTenantSettings.seed: the look breaks the port contract');
+    const times = settings.times ?? DEFAULT_TIMES;
+    if (!isSessionTimes(times)) throw new Error('InMemoryTenantSettings.seed: the session times break the port contract');
+    this.tenants.set(tenantId, { look: { ...settings.look, languages: [...settings.look.languages] }, times: { ...times }, retentionDays: settings.retentionDays ?? DEFAULT_RETENTION });
   }
 
-  /**
-   * @story US-CUS01-001  @contract none (test)  @subtask ST-CUS01-001-BE-11
-   * In plain words: behave as the real class will, from the values given to seed(); keep everything in memory.
-   * @dependencies none
-   */
-  sessionTimes(): void {
-    // TODO: Behave as the real class will, from the values given to seed(); keep everything in memory.
+  async lookFor(tenantId: string): Promise<TenantLook | null> {
+    const t = this.tenants.get(tenantId);
+    return t ? { ...t.look, languages: [...t.look.languages] } : null;
   }
 
-  /**
-   * @story US-CUS01-001  @contract none (test)  @subtask ST-CUS01-001-BE-11
-   * In plain words: behave as the real class will, from the values given to seed(); keep everything in memory.
-   * @dependencies none
-   */
-  retentionDays(): void {
-    // TODO: Behave as the real class will, from the values given to seed(); keep everything in memory.
+  async sessionTimes(tenantId: string): Promise<SessionTimes | null> {
+    const t = this.tenants.get(tenantId);
+    return t ? { ...t.times } : null;
   }
 
-  /**
-   * @story US-CUS01-001  @contract none (test)  @subtask ST-CUS01-001-BE-11
-   * In plain words: fill the stand-in with the values a test wants (tenant, dealer, look ...).
-   * @dependencies none
-   */
-  seed(): void {
-    // TODO: Fill the stand-in with the values a test wants (tenant, dealer, look ...).
+  async retentionDays(tenantId: string): Promise<number | null> {
+    return this.tenants.get(tenantId)?.retentionDays ?? null;
   }
 }
