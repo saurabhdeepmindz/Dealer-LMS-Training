@@ -322,13 +322,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-002-S03). The security test TC-CUS06-002-S03 of AC-SEC-CUS-12-01 passes, and `@owasp A01 AC-SEC-CUS-12-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 38: Build ResultTransformer in result.transformer.ts (write the test first, then the code) (P0)  [ST-CUS06-006-BE-02]
+- [x] Task 38: Build ResultTransformer in result.transformer.ts (write the test first, then the code) (P0)  [ST-CUS06-006-BE-02]
   - Story / criterion: US-CUS06-006 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-006-S02, TC-CUS06-006-S05. Unit test: the answer holds only the fields of the contract; a secret or personal field in the input never comes out.
   - Files: source-code/backend/apps/customer-api/src/transformer/assessment/result.transformer.ts; spec source-code/backend/apps/customer-api/src/transformer/assessment/result.transformer.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/apps/customer-api/src/transformer/assessment/result.transformer.ts
   - Security: A01 · AC-SEC-CUS-14-02 · The result response - when it is read : it holds counts, pass mark, passed flag and lessons to revisit only, never the answer key.
   - Acceptance: Every test of this card passes (TC-CUS06-006-S02, TC-CUS06-006-S05). The security test TC-CUS06-006-S02 of AC-SEC-CUS-14-02 passes, and `@owasp A01 AC-SEC-CUS-14-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 39: Build AssessmentController (getSummary) in assessment.controller.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-01]
   - Story / criterion: US-CUS06-001 / see Tests first (criteria of the cases in section 2 of PRD.md)
