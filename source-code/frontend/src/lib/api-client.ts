@@ -47,6 +47,17 @@ export class ApiError extends Error {
   }
 }
 
+/** The answer of a tagged read: 304 (keep the copy you hold) or 200 with the data and the entity tag the server gave. */
+export interface TaggedAnswer<T> {
+  readonly status: 200 | 304;
+  readonly data?: T;
+  readonly etag?: string;
+}
+interface RequestExtra {
+  readonly headers: Record<string, string>;
+  readonly tagged: boolean;
+}
+
 export interface ApiClientOptions {
   fetch?: FetchLike;
   baseUrl?: string;
@@ -109,12 +120,19 @@ export class ApiClient {
     return this.request<T>('PATCH', path, body, action);
   }
 
-  private async request<T>(method: string, path: string, body?: unknown, action?: string, renewed = false, fixedKey?: string): Promise<T> {
+  /** A read that carries the entity tag of the copy the caller holds (If-None-Match): 304 means keep it, 200 gives the data and the new tag. Errors, renewal and the ended session are as for get. */
+  getTagged<T = unknown>(path: string, etag?: string): Promise<TaggedAnswer<T>> {
+    const extra: RequestExtra = { headers: etag ? { 'If-None-Match': etag } : {}, tagged: true };
+    return this.request<TaggedAnswer<T>>('GET', path, undefined, undefined, false, undefined, extra);
+  }
+
+  private async request<T>(method: string, path: string, body?: unknown, action?: string, renewed = false, fixedKey?: string, extra?: RequestExtra): Promise<T> {
     const name = action ?? `${method} ${path}`;
     const write = method !== 'GET';
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (write) headers['Content-Type'] = 'application/json';
     if (write) headers['Idempotency-Key'] = fixedKey ?? this.keys.create(name);
+    Object.assign(headers, extra?.headers);
     const init: FetchInit = { method, headers, credentials: 'include' };
     if (write && body !== undefined) init.body = JSON.stringify(body);
     let res: FetchResponse;
@@ -124,17 +142,18 @@ export class ApiClient {
       throw new ApiError(0, 'NETWORK_ERROR', 'The network is not available.');
     }
     if (write && fixedKey === undefined) this.keys.release(name);
-    if (res.status >= 200 && res.status < 300) return this.unwrap<T>(res);
+    if (extra?.tagged && res.status === 304) return { status: 304 } as T;
+    if (res.status >= 200 && res.status < 300) return extra?.tagged ? ({ status: 200, data: await this.unwrap<unknown>(res), etag: res.headers?.get('ETag') ?? undefined } as T) : this.unwrap<T>(res);
     const error = await this.toError(res);
-    if (res.status === 401 && this.canRenew(error, path)) return this.renewAndRepeat<T>(method, path, body, action, renewed, error, fixedKey);
+    if (res.status === 401 && this.canRenew(error, path)) return this.renewAndRepeat<T>(method, path, body, action, renewed, error, fixedKey, extra);
     throw error;
   }
 
-  private async renewAndRepeat<T>(method: string, path: string, body: unknown, action: string | undefined, renewed: boolean, first: ApiError, fixedKey?: string): Promise<T> {
+  private async renewAndRepeat<T>(method: string, path: string, body: unknown, action: string | undefined, renewed: boolean, first: ApiError, fixedKey?: string, extra?: RequestExtra): Promise<T> {
     if (!renewed) {
       try {
         await this.request<unknown>('POST', REFRESH, undefined, 'refresh', true);
-        return await this.request<T>(method, path, body, action, true, fixedKey);
+        return await this.request<T>(method, path, body, action, true, fixedKey, extra);
       } catch (e) {
         if (e instanceof ApiError && e.status !== 401) throw e;
       }
