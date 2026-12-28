@@ -10,6 +10,7 @@
  * @slice 8  @action new  @kind component
  * @hf HF-CUS-21-are-you-still-there.html  (states: main, counter-in-the-last-5-seconds-red, hindi-text)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-017): styles/customer.css: the cover of the idle notice starts below the header, has the width of the page column and its white ground, as HF-CUS-21. The header stays usable.
 
 /**
  * Class RTM: ST-CUS02-008-FE-02 | US-CUS02-008 | API-AUTH-05 | criteria none of its own (platform controls apply)

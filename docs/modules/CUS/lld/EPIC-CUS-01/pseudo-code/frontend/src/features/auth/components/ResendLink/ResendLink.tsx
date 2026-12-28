@@ -10,6 +10,7 @@
  * @slice 10  @action new  @kind component
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-015): Owner decision on open point P-4: the limit stays 5 requests an hour per number. The note under Resend code now says that the number of new codes is limited, without a figure. The line "New codes left today" of the mock-up is not built.
 
 /**
  * Class RTM: ST-CUS01-010-FE-04 | US-CUS01-010 | API-AUTH-02 | criteria none of its own (platform controls apply)

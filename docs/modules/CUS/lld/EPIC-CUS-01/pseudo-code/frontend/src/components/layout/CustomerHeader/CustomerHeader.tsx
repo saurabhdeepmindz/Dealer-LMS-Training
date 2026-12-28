@@ -10,6 +10,7 @@
  * @slice 7  @action new  @kind component
  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-014): styles/customer.css: the programme name in the header wraps to a second line instead of running under the language switch.
 
 /**
  * Class RTM: ST-CUS01-007-FE-16 | US-CUS01-007 | none | criteria none of its own (platform controls apply)

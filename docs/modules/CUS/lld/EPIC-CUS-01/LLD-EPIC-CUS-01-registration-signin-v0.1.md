@@ -427,6 +427,8 @@ Steps of the main methods (control steps in bold words):
 
 ### Slice 7: Welcome screen and the shared front-end frame (CUS-01) (US-CUS01-007)
 
+**Changed on 28 Dec 2026 (DEF-CUS-014, S3): A long programme name ran under the language switch.** `styles/customer.css`: the programme name in the header wraps to a second line instead of running under the language switch.
+
 **Changed on 28 Dec 2026 (DEF-CUS-013, S3): Icons larger than in the mock-ups.** `styles/customer.css` gains the icon rules of the mock-up style sheet `hf-ui.css` (`svg.ic` 18 px, `svg.ic.sm` 14 px).
 
 **Changed on 28 Dec 2026 (DEF-CUS-011, S4): Browser tab title is the starter text.** `app/layout.tsx` has a title and description of the product, without a tenant name (F19).
@@ -582,6 +584,10 @@ Steps of the main methods (control steps in bold words):
 | FullTextPanel.render | Load the full text on tap; if it cannot be loaded show the message with Try again and Back to registration (state CUS-03 full text failed to load). | ConsentApi.notice, AlertBanner.render |
 
 ### Slice 10: Enter the code screen (CUS-04) (US-CUS01-010)
+
+**Changed on 28 Dec 2026 (DEF-CUS-016, S3): The code screen did not know the device kind.** `CodePage` takes the device kind from the entry answer (`device: "kiosk"`) and stores the session as a kiosk session.
+
+**Changed on 28 Dec 2026 (DEF-CUS-015, S3): The code screen promised three new codes.** Owner decision on open point P-4: the limit stays 5 requests an hour per number. The note under Resend code now says that the number of new codes is limited, without a figure. The line "New codes left today" of the mock-up is not built.
 
 Story: Customer enters the code and signs in. Size: High. Layer: front end. Contract: API-AUTH-02, API-AUTH-03 (clients). Criteria served: 04-03, 04-08 (AC-SEC-CUS-nn).
 
@@ -789,4 +795,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
-| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013 (see the notes "Changed on 28 Dec 2026") |
+| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013, DEF-CUS-014, DEF-CUS-015, DEF-CUS-016 (see the notes "Changed on 28 Dec 2026") |

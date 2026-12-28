@@ -389,6 +389,8 @@ Steps of the main methods (control steps in bold words):
 
 ### Slice 8: Are you still there? notice (CUS-21) (US-CUS02-008)
 
+**Changed on 28 Dec 2026 (DEF-CUS-017, S3): The idle notice covered the header and left grey ground.** `styles/customer.css`: the cover of the idle notice starts below the header, has the width of the page column and its white ground, as HF-CUS-21. The header stays usable.
+
 **Changed on 28 Dec 2026 (DEF-CUS-012, S4): Rendering mismatch on a full page load.** New hook `useHydrating` (`lib/use-hydrating.ts`): true only while React takes over the HTML of the server. In that pass `CodePage` and `MenuPage` draw what the server drew, without the values of the browser storage.
 
 Story: Customer is asked "Are you still there?" before the session ends. Size: High. Layer: front end. Contract: API-AUTH-06, API-AUTH-05 (clients). Criteria served: 21-01 (AC-SEC-CUS-nn).
@@ -653,4 +655,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
-| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012 (see the notes "Changed on 28 Dec 2026") |
+| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012, DEF-CUS-017 (see the notes "Changed on 28 Dec 2026") |
