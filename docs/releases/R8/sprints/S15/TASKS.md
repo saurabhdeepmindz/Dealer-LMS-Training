@@ -163,13 +163,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Note: the E cases are Playwright cases in the sub-task document; no browser is available, so they are written as component tests that carry the same case ids. The UX proof of the states is the markup comparison with the HF pages (English and Hindi); the pixel comparison is not run.
   - Completed: 2026-12-28 - HomePage built: greeting, cards, fold, guide line, primary button, first visit, all done, S02, C01 (40 tests); red run first in jest/task16-home-page-red.log; gate in test-results/security/task16-security-gate.md
 
-- [ ] Task 17: Build HomeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS03-008-FE-01]
+- [x] Task 17: Build HomeRoute in page.tsx (write the test first, then the code) (P0)  [ST-CUS03-008-FE-01]
   - Story / criterion: US-CUS03-008 / supporting (no criterion of its own)
   - Tests first: Component test: the route renders its feature component inside the shell and holds no logic. No case id of its own: it carries US-CUS03-008.
   - Files: source-code/frontend/src/app/(customer)/home/page.tsx; spec source-code/frontend/tests/unit/cus03/home-route.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/app/(customer)/home/page.tsx
   - HF reference: HF-CUS-05-home-the-three-stages.html, HF-CUS-49-how-the-screens-grow-more-questions-and-.html; states main, first-visit, all-stages-done, s-3-6-10-and-15-stages, hindi-text; blocks the whole screen; UX cases UX-CUS-05-main, UX-CUS-05-first-visit, UX-CUS-05-all-stages-done, UX-CUS-49-s-3-6-10-and-15-stages, UX-CUS-05-hindi-text; the markup, class names (cx-*) and texts of the HF page are used as they are
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - HomeRoute built: thin route, shell and HomePage (4 tests); red run first in jest/task17-home-route-red.log; gate in test-results/security/task17-security-gate.md
 
 - [ ] Task 18: Build GuideCardSlotStories in GuideCardSlot.stories.tsx (write the test first, then the code) (P0)  [ST-CUS03-012-IN-01]
   - Story / criterion: US-CUS03-012 / supporting (no criterion of its own)
