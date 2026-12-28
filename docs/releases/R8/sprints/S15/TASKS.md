@@ -51,13 +51,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - GuideCardStore built: the sound and expand switches of the guide card kept in memory for the session only, with snapshot, subscribe and clear, nothing written to a device storage (9 tests); red run first in jest/task4-guide-card-store-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build GuideCardContext in guide-card-context.ts (write the test first, then the code) (P0)  [ST-CUS03-012-FE-02]
+- [x] Task 5: Build GuideCardContext in guide-card-context.ts (write the test first, then the code) (P0)  [ST-CUS03-012-FE-02]
   - Story / criterion: US-CUS03-012 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the helper does what its pseudo-code says: the first name is passed as plain text, the language and the tip text with it, subtitles are always on, and no mobile number is in the data. No case id of its own: it carries US-CUS03-012.
   - Files: source-code/frontend/src/lib/guide-card/guide-card-context.ts; spec source-code/frontend/tests/unit/cus03/guide-card-context.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/lib/guide-card/guide-card-context.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (guide-card-line of HF-CUS-05, 06, 07 and 08)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - GuideCardContext built: the data passed to the guide card is the first name as plain text (cleaned of control and direction characters, a number is never a name), the language, the text and subtitles always on, nothing else, frozen (10 tests); red run first in jest/task5-guide-card-context-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build ProgrammeClient in programme.service.ts (write the test first, then the code) (P0)  [ST-CUS03-008-FE-11]
   - Story / criterion: US-CUS03-008 / supporting (no criterion of its own)
