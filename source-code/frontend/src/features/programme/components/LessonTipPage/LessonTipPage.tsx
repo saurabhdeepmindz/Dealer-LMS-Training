@@ -110,6 +110,8 @@ function BackButton({ onBack, t }: { readonly onBack: () => void; readonly t: TF
  * @class LessonTipPage
  * @owasp A03 AC-SEC-CUS-06-04
  * Control (A03): A tip heading or text with markup or script is shown as text and does not run [Reuse OutputEncoder.render (LLD-EPIC-PLT-01)]
+ * @owasp A01 AC-SEC-CUS-07-05
+ * Control (A01): A locked Education lesson reached by a link shows the home screen [Reuse RouteGuard (LLD-EPIC-PLT-01); the refusal itself is StageUnlockPolicy of slice 2]
  * In plain words: Draws the Awareness tip screen (CUS-06): the stage name, the guide card line, the segmented bar, the picture, the heading and the text, and the buttons Continue and Skip.
  * All text comes from UseText; the tip, its heading and the stage name come from the server and are drawn as text. Each tap saves the tip (seen or skipped) and then the flow of the tips
  * (tip-flow) moves on; the skipped tips are offered again on the last tip; a finished lesson opens the stage-complete screen. A refused lesson shows no tip and opens the home screen.
