@@ -214,3 +214,14 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Files: `test-results/regression/<date>_closing/`, `test-results/summary.md`, the register
   - Acceptance: no earlier test lost; no S1 or S2 open; `RELEASE.md` and the delivery status refreshed. The release gate of R9 stays with S18.
   - Completed: 2026-12-28 - closing regression green: 479 files and 3638 back-end tests, 1 e2e, 117 files and 1292 front-end tests, structure check, tsc, audit of runtime packages 0 (5 in development-only packages under @nestjs/mau), Semgrep 0 findings in the changed files. DEF-CUS-001 to 013 Verified. New: DEF-CUS-016, 017 (Open).
+
+## Added by the owner on 28 December 2026
+
+- [x] Task 26: Fix DEF-CUS-014, long programme name runs under the language switch (P0)  [DEF-CUS-014]
+  - Completed: 2026-12-28 - failing test first, then fixed; 1292 front-end unit tests passed.
+- [x] Task 27: Fix DEF-CUS-015, the code screen promised three new codes; the limit stays 5 an hour (owner, open point P-4) (P0)  [DEF-CUS-015]
+  - Completed: 2026-12-28 - wording only, English and Hindi; one earlier markup test ignores the mock-up line, with the reason written in it.
+- [x] Task 28: Fix DEF-CUS-016, a kiosk sign-in was stored as a phone session (P0)  [DEF-CUS-016]
+  - Completed: 2026-12-28 - failing test first, then fixed; 1292 front-end unit tests passed.
+- [x] Task 29: Fix DEF-CUS-017, idle notice covered the header and left grey ground (P0)  [DEF-CUS-017]
+  - Completed: 2026-12-28 - failing test first, then fixed. Closing regression: 3638 back-end, 1 e2e, 1292 front-end (with storybook-static removed), build, Storybook build, tsc, structure check, audit 0, Semgrep 0. S31 HF fidelity: 11 screens, 3 passed, 0 accepted, 8 failed (Task 24 stays open).
