@@ -172,13 +172,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - HomeRoute built: thin route, shell and HomePage (4 tests); red run first in jest/task17-home-route-red.log; gate in test-results/security/task17-security-gate.md
 
-- [ ] Task 18: Build GuideCardSlotStories in GuideCardSlot.stories.tsx (write the test first, then the code) (P0)  [ST-CUS03-012-IN-01]
+- [x] Task 18: Build GuideCardSlotStories in GuideCardSlot.stories.tsx (write the test first, then the code) (P0)  [ST-CUS03-012-IN-01]
   - Story / criterion: US-CUS03-012 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the four stories (empty, hosted, expanded, muted) exist and each draws without error. No case id of its own: it carries US-CUS03-012.
   - Files: source-code/frontend/stories/shared/GuideCardSlot.stories.tsx; spec source-code/frontend/tests/unit/cus03/guide-card-slot-stories.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/stories/shared/GuideCardSlot.stories.tsx
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (guide-card-line)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - GuideCardSlotStories built: empty, hosted, expanded, muted (7 tests); red run first in jest/task18-guide-card-slot-stories-red.log; gate in test-results/security/task18-security-gate.md
 
 - [ ] Task 19: Build HomeUxSpec in home.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-008-IN-01]
   - Story / criterion: US-CUS03-008 / supporting (no criterion of its own)
