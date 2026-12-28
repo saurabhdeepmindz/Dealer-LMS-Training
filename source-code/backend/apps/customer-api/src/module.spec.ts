@@ -40,7 +40,7 @@ describe('CustomerApiModule', () => {
     expect(Reflect.getMetadata('imports', CustomerApiModule)).toContain(AssessmentModule);
   });
 
-  it('builds with the controllers and the transformers in place when the services are given', async () => {
+  it('builds the quiz controller and its transformers in place when the quiz doors are given', async () => {
     @Module({
       providers: [
         { provide: CertificateViewService, useValue: {} }, { provide: CertificateDownloadService, useValue: {} }, { provide: ShareService, useValue: {} },
@@ -57,7 +57,7 @@ describe('CustomerApiModule', () => {
     expect(ref.get(CertificateTransformer, { strict: false })).toBeInstanceOf(CertificateTransformer);
   });
 
-  it('builds with the certificate controller and the transformers in place when the services are given', async () => {
+  it('builds with the controller and the transformers in place when the services are given', async () => {
     @Module({
       providers: [
         { provide: CertificateViewService, useValue: {} }, { provide: CertificateDownloadService, useValue: {} }, { provide: ShareService, useValue: {} },
