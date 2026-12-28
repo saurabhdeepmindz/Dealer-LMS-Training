@@ -128,6 +128,22 @@ These classes are **not** designed here. The owner epic writes them once; this e
 | AssistantCard (expanded guide and transcript) | EPIC-CUS-04 (US-CUS04-009), LLD-EPIC-CUS-04 | The target of the Expand event of `GuideCardSlot` | The slot only raises the event |
 | ResultService (read) and the result of API-ASM-06 | EPIC-CUS-06 (US-CUS06-006), LLD-EPIC-CUS-06 | The score shown instead of the stage-complete summary for the Assessment stage, behind `AssessmentResultPort` | `InMemoryAssessmentResult` (slice 6) |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| Request checks | `class-validator`, `class-transformer` | DTOs; unknown fields refused |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+| Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
+| Server data on screens | `@tanstack/react-query` 5 | Every read and save of server data |
+| Client state | `zustand` 5 | Client state only; server lists are not copied into it |
+| Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
+
+**Database items.** Tables of section 5: `tip_state`, `stage_state`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -790,6 +806,7 @@ Counted from the stories: 12 stories, 173 acceptance criteria, of which 30 diffe
 | 0.1 | 30 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-004 (see the notes "Changed on 28 Dec 2026") |
 | 0.1 rev. S18 | 28 Dec 2026 | Added the "Coming soon" placeholder for parts a later release builds (see "Changed on 28 Dec 2026 (S18)") |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 
 **Changed on 28 Dec 2026 (DEF-CUS-028, S4): Mock-up 07 lacked the sound button that mock-up 06 and the screen have.** HF-CUS-07 shows the sound button.
 

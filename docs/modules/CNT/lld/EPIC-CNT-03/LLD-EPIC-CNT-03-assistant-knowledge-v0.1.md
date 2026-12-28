@@ -111,6 +111,22 @@ Names, folders and methods in this table are stable once the LLD is accepted; a 
 | ReplayGuard | `backend/libs/security/src/services/` | 6 | 1 |
 | SignatureGuard | `backend/libs/security/src/guards/` | 6 | 1 |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| Request checks | `class-validator`, `class-transformer` | DTOs; unknown fields refused |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+| Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
+| Server data on screens | `@tanstack/react-query` 5 | Every read and save of server data |
+| Forms | `react-hook-form`, `zod` | Form state and its schema |
+| Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
+
+**Database items.** Tables of section 5: `approved_answer`, `approved_answer_version`, `vehicle_model`, `hotspot`, `audit_entry`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end classes and layers
@@ -635,3 +651,4 @@ Counted from the stories: 11 stories, 60 acceptance criteria, of which 17 are se
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |

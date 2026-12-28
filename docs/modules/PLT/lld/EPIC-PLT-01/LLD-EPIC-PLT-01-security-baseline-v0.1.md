@@ -197,6 +197,20 @@ The stories name classes in their hints. Where this LLD uses another name or fol
 
 Classes and files for infrastructure, pipeline and document items (kind IN) are in the slices, not in this register: nothing in the code of another epic calls them.
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| Passwords | `argon2` | argon2id |
+| Tokens | `@nestjs/jwt` | Access and refresh tokens; keys from the secrets store |
+| Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
+| Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
+
+**Database items.** Tables of section 5: `audit_entry`, `idempotency_record`, `outbox_entry`, `credential`, `sign_in_attempt_state`, `password_history`, `reset_link`, `second_step_secret`, `session`, `stored_file`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -906,6 +920,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1), pilot of the epic LLD step for the platform security classes |
 | 0.1 rev. S20 | 29 Dec 2026 | SessionGuard and RouteGuard write a security-log line for every 401 |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 
 **Changed on 29 Dec 2026 (S20, DEF-CUS-035, accepted by the owner).** `SessionGuard` and `RouteGuard` emit the security event `access_unauthenticated` through `SecurityEventEmitter` for every request refused with 401. The line holds the method and path without its query, and the tenant only when the token itself was good; never the token. No audit entry is written for a 401, because nobody is known to write one for. Each guard builds its own emitter unless one is passed in, so wiring cannot leave the logging out.
 

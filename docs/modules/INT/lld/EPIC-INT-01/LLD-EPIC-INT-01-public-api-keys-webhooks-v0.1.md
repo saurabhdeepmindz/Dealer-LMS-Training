@@ -176,6 +176,19 @@ The owner of the platform security LLD decides once whether the register grows. 
 | R-4 Permission names `api-keys.manage` and `webhooks.manage` in the role rows | RouteGuard reads a permission name; the roles are data in `staff_role` (LLD-EPIC-STF-01), changed by a migration | Seed rows of LLD-EPIC-STF-01 | `IntegrationKeyPermissions` constant in slice 5 |
 | R-5 A key-rate limit per tenant in the limits epic | A key rate must stay within the tenant limit (story 009); the limits epic has capability limits but no call-rate limit | LLD-EPIC-TNT-02 (`TenantLimitService.read` carries one more value) | `TenantLimitPort` with a constant stand-in (slice 6) |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| Request checks | `class-validator`, `class-transformer` | DTOs; unknown fields refused |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+| Tokens | `@nestjs/jwt` | Access and refresh tokens; keys from the secrets store |
+
+**Database items.** Tables of section 5: `api_key`, `api_key_usage`, `webhook_subscription`, `webhook_message`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -762,3 +775,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |

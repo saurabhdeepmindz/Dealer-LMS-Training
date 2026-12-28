@@ -154,6 +154,17 @@ Names, folders and methods are stable once this LLD is accepted. Columns: class,
 | AuditedVerdictReaderPort | `libs/reports/src/ports/` | read | Implemented by the content library (audit method of CNT-03 and CNT-04). | ST-PLT02-012-BE-03 |
 | AnswerQualitySettings | `config/` | threshold, recipients | {blue}98 percent from the FRD; sample size open{/blue} | ST-PLT02-012-BE-05 |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+
+**Database items.** Tables of section 5: `processed_message`, `job_status`, `answer_quality_result`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -918,3 +929,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |

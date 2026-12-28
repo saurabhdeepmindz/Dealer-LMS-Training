@@ -1,0 +1,21 @@
+{
+  "hld": "docs/HLD/HLD-v3.md",
+  "note": "Written from the HLD v3 technology stack (sprint S20.1, DEF-PLT-002, prevention action PA-03). A rule or package is removed only with the owner's decision.",
+  "rules": [
+    {"id": "server-data", "library": "@tanstack/react-query", "files": "(^|/)features/[^/]+/hooks/[^/]+\\.tsx?$", "exclude": "\\.(spec|test)\\.tsx?$", "when": "/services/", "require": "from '@tanstack/react-query'", "why": "a hook that reads or writes server data uses the server-data library of the HLD"},
+    {"id": "client-state", "library": "zustand", "files": "(^|/)store/[^/]+\\.tsx?$|\\.store\\.tsx?$", "exclude": "\\.(spec|test)\\.tsx?$|(^|/)index\\.ts$", "require": "from 'zustand", "why": "client state uses the state library of the HLD, not a hand-made store"},
+    {"id": "no-hand-made-store", "files": "(^|/)src/.*\\.tsx?$", "exclude": "\\.(spec|test)\\.tsx?$", "forbid": "\\buseSyncExternalStore\\b", "why": "no hand-made subscription store"},
+    {"id": "form-schema", "library": "zod", "files": "(^|/)features/[^/]+/schemas/[^/]+\\.ts$", "exclude": "\\.(spec|test)\\.ts$|(^|/)index\\.ts$", "require": "from 'zod'", "why": "form schemas use the validation library of the HLD"},
+    {"id": "forms", "library": "react-hook-form", "files": "\\.tsx$", "exclude": "\\.(spec|test|stories)\\.tsx$", "when": "<form\\b", "require": "from 'react-hook-form'", "why": "forms use the form library of the HLD"},
+    {"id": "orm", "library": "objection", "files": "(^|/)models/[^/]+\\.model\\.ts$", "exclude": "base\\.model\\.ts$", "require": "from 'objection'|extends BaseModel", "why": "models use the ORM of the HLD"},
+    {"id": "orm-base", "library": "objection", "files": "(^|/)models/base\\.model\\.ts$", "require": "from 'objection'", "why": "the base model is an ORM model"},
+    {"id": "orm-repository", "library": "knex", "files": "(^|/)repositories/[^/]+/database\\.ts$", "forbid": "\\bSqlRunner\\b", "why": "a database repository uses ObjectionJS on Knex, not a hand-made SQL interface"},
+    {"id": "real-repository", "files": "(^|/)repositories/[^/]+/in-memory\\.fakes\\.ts$", "sibling": "database.ts", "why": "a repository has a database implementation, not only a fake"},
+    {"id": "startable-app", "files": "(^|/)apps/[^/]+/src/main\\.ts$", "require": "NestFactory|SecureBootstrap|createApplicationContext|CommandFactory", "why": "every app has a real start-up"},
+    {"id": "no-prisma", "files": "\\.ts$", "forbid": "from '@prisma/", "why": "the HLD says ObjectionJS on Knex, not Prisma"}
+  ],
+  "manifests": {
+    "source-code/frontend/package.json": ["@tanstack/react-query", "zustand", "react-hook-form", "zod", "tailwindcss"],
+    "source-code/backend/package.json": ["objection", "knex", "pg", "class-validator", "class-transformer", "argon2", "@nestjs/jwt", "nestjs-pino", "@nestjs/swagger"]
+  }
+}

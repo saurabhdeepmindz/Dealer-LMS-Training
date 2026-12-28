@@ -122,6 +122,21 @@ Each row is written once, in the owner epic's LLD. This epic only calls it, thro
 | OfflineAnswerQueue | `frontend/src/lib/offline/` | add, flush, clearOnExit | Call add(step) for every step or answer; it saves at once when online and keeps it when offline; flush sends each once with its key. | ST-CUS02-011-FE-01 |
 | ProgressApi | `frontend/src/features/programme/services/` | read, save | The one client of the two progress contracts; the lesson, home and quiz screens call it. | ST-CUS02-011-FE-04 |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| Request checks | `class-validator`, `class-transformer` | DTOs; unknown fields refused |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+| Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
+| Server data on screens | `@tanstack/react-query` 5 | Every read and save of server data |
+| Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
+
+**Database items.** Tables of section 5: `progress`, `idempotency_record`, `audit_entry`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -656,6 +671,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012, DEF-CUS-017 (see the notes "Changed on 28 Dec 2026") |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 
 **Changed on 28 Dec 2026 (DEF-CUS-018, S2): Styles written on the element are refused by the content security policy on pages loaded from the server; the menu rows touch.** Every `style` attribute in the screen code is now a rule in `styles/customer.css` chosen by `data-s`; a value known only when the screen runs is set by `lib/paint.ts`. A lint rule refuses a style attribute. The security policy is unchanged.
 

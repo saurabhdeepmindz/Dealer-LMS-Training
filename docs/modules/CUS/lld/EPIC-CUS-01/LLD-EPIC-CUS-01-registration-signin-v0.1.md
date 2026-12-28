@@ -133,6 +133,25 @@ Each row is written once, in the owner epic's LLD. This epic only calls it, thro
 | TextMessagePort | `backend/libs/messaging/src/ports/` | isConfigured, send | Implemented by the connector adapter of EPIC-INT-02; every text message of the platform goes through it. | ST-CUS01-011-BE-02 |
 | InMemoryTextMessage | `backend/libs/messaging/src/ports/` | isConfigured, send, seed, failNext | Stand-in for tests of every epic that sends a message. | ST-CUS01-011-BE-03 |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
+| Request checks | `class-validator`, `class-transformer` | DTOs; unknown fields refused |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+| Passwords | `argon2` | argon2id |
+| Tokens | `@nestjs/jwt` | Access and refresh tokens; keys from the secrets store |
+| Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
+| Server data on screens | `@tanstack/react-query` 5 | Every read and save of server data |
+| Client state | `zustand` 5 | Client state only; server lists are not copied into it |
+| Forms | `react-hook-form`, `zod` | Form state and its schema |
+| Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
+
+**Database items.** Tables of section 5: `registration`, `customer`, `one_time_code`, `consent_notice`, `consent_record`, `outbox_entry`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -796,6 +815,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013, DEF-CUS-014, DEF-CUS-015, DEF-CUS-016 (see the notes "Changed on 28 Dec 2026") |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 
 **Changed on 28 Dec 2026 (DEF-CUS-020, S3): The back button draws a chevron where the mock-ups draw an arrow.** `CustomerHeader` draws the arrow of the mock-up.
 

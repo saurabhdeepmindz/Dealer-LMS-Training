@@ -122,6 +122,20 @@ These classes are **not** designed here. The owner epic writes them once; this e
 | CustomerShell, CustomerHeader, LanguageSwitch, stylesheet port | LLD-EPIC-CUS-01, foundation rows of slice 7 (ST-CUS01-007-FE-15, ST-CUS01-007-FE-16, ST-CUS01-007-FE-17) | The frame and header of every screen; the shell places the Ask button | A bare page wrapper in tests |
 | SessionEndedScreen (written as SessionEndedPage), IdleNotice, SystemStateCards (StateMessage), OfflineAnswerQueue | EPIC-CUS-02 (US-CUS02-008 to 011), LLD-EPIC-CUS-02 (SessionEndedPage ST-CUS02-009-FE-02, IdleNotice ST-CUS02-008-FE-02, StateMessage ST-CUS02-010-FE-02, OfflineAnswerQueue ST-CUS02-011-FE-01) | Session-ended screen after a refusal; offline and failure cards | Plain message boxes |
 
+## 3a. Libraries from the HLD
+
+Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_stack.py`). A library here is not hand-made and not swapped without the owner's decision.
+
+| Concern | Library | How this epic uses it |
+|---|---|---|
+| Request checks | `class-validator`, `class-transformer` | DTOs; unknown fields refused |
+| API description | `@nestjs/swagger` | Controllers and DTOs; the contract file stays the source |
+| Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
+| Server data on screens | `@tanstack/react-query` 5 | Every read and save of server data |
+| Client state | `zustand` 5 | Client state only; server lists are not copied into it |
+| Forms | `react-hook-form`, `zod` | Form state and its schema |
+| Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -845,6 +859,7 @@ Counted from the stories: 16 stories, 134 acceptance criteria, of which 18 diffe
 | 0.1 | 30 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S19 | 28 Dec 2026 | Two ports for EPIC-CUS-05, audit entry and masking decisions (see "Changed on 28 Dec 2026 (S19)") |
 | 0.1 rev. S20 | 29 Dec 2026 | Typed and spoken questions built against stand-ins for chat and speech (see "Changed on 29 Dec 2026 (S20)") |
+| 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 
 **Changed on 28 Dec 2026 (S19).**
 
@@ -869,4 +884,3 @@ Counted from the stories: 16 stories, 134 acceptance criteria, of which 18 diffe
 | Language of a spoken question | Hindi when the words are in Devanagari, else English | API-AST-04 has no language field |
 | `AssistantModule` | Now provides `AssistantMessagesService` (it exported it without providing it since S19, so the module could not start) and the two intake services | Found by the new module test |
 | Unit tests | Grouped as `question-rules.spec.ts`, `speech-call.spec.ts` and `assistant-outside-calls.spec.ts` in place of one spec file for each class | |
-
