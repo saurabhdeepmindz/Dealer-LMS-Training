@@ -63,5 +63,60 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>The release plan and the story documents give the answer shapes of API-ASM-01 and API-ASM-02 only as the suggestion on the transformer cards; the contract file gives the shape of API-ASM-05 and 06 (counts, pass mark, passed flag, lessons to revisit, certificate). The shapes built here follow those and are marked in each task. OWNER: confirm the four answer shapes, the four route names (<code>GET /api/customer/v1/assessment/summary</code>, <code>POST /api/customer/v1/assessment/attempts</code>, <code>POST /api/customer/v1/assessment/attempts/{attemptId}/submit</code>, <code>GET /api/customer/v1/assessment/attempts/{attemptId}/result</code>, all from the contract file) and the permission name <code>assessment.take</code> before the screens are built</td>
 <td>Contract gaps the story leaves open</td>
 </tr>
+<tr>
+<td>1 to 19 (dev)</td>
+<td>The repositories take the tenant as an argument (as the certificate library does) instead of reading it inside; the attempt repository has two more methods than the card names: <code>latestPassed</code> (the summary says PASSED when any attempt passed) and <code>moveToSubmitted</code> (two-step submit: in progress to submitted, then <code>markSubmitted</code> writes the result only where the status is submitted). <code>countUsed</code> counts only submitted, passed and not-passed attempts: a closed or in-progress attempt does not use a try.</td>
+<td>The pseudo-code names the calls but not the tenant argument; the two extra methods are the smallest way to keep the allowed moves and the one-time result write.</td>
+</tr>
+<tr>
+<td>9 (dev)</td>
+<td><code>PassMarkPolicy</code> decides on the exact figure (correct x 100 against pass mark x total), not on the rounded percent.</td>
+<td>A rounded 69.6 percent must not pass a 70 percent mark.</td>
+</tr>
+<tr>
+<td>8, 24 (dev)</td>
+<td><code>AssessmentSettingsReader</code> throws when a stored setting is present but not valid (fails closed); a missing setting uses the default. The settings source is a local door (<code>quizSettings</code>); its in-memory stand-in <code>InMemoryAssessmentSettingsSource</code> is built in Task 24.</td>
+<td>The real tenant-settings class belongs to another epic; the door is the smallest binding point.</td>
+</tr>
+<tr>
+<td>10 (dev)</td>
+<td><code>RetryPolicy</code> only reports the wait between tries (<code>waitLeftSeconds</code>); it does not refuse a start during the wait, and the wait setting is off by default. Open point P-1 for the owner: should a start during the wait be refused?</td>
+<td>The story documents give the tries limit as a rule and the wait only as an optional setting.</td>
+</tr>
+<tr>
+<td>14 to 16 (dev)</td>
+<td>The model classes are named <code>QuizAttempt</code>, <code>QuizAnswer</code> and <code>QuizAttemptLesson</code> (the RTM names them with <code>Model</code>).</td>
+<td>Same naming as the other libraries' models; the table names and columns follow the LLD.</td>
+</tr>
+<tr>
+<td>20 to 25 (dev)</td>
+<td>The question bank's reader (CNT-02) is not built yet, so <code>PublishedQuestionAdapter</code> binds <code>QuestionReaderPort</code> to a local door (<code>PublishedQuestionSource</code>) that the CNT-02 reader will satisfy. The adapter checks every row, strips any right option from a shown question and refuses a blank tenant. <code>StageCompletionReaderPort.openStages</code> has the shape the certificate library already uses (the stages not finished; empty means all done). The assessment library never imports the certificate library: the app module binds <code>CertificateIssuerPort</code>.</td>
+<td>Ports plus in-memory stand-ins for systems another epic owns; one shape for the stage door in both libraries.</td>
+</tr>
+<tr>
+<td>27 (dev)</td>
+<td>The summary says PASSED when any attempt passed, IN_PROGRESS when the latest attempt is unsubmitted and not older than the keeping time, else NOT_STARTED; <code>canStart</code> is false only when a limit is set and no tries are left. A short bank gives NotEnoughQuestionsException and a security event <code>assessment.not_enough_questions</code>.</td>
+<td>Follows the pseudo-code step 4 and the cases J01 to J05.</td>
+</tr>
+<tr>
+<td>28 (dev)</td>
+<td><code>QuizDrawService.start</code> reads the unsubmitted attempt inside the transaction, closes it, clears its answers, then inserts the new attempt and the drawn rows; the one-in-progress index of the table is the last guard. It returns the questions with their numbers (never the key).</td>
+<td>Keeps the draw atomic and the key out of the answer.</td>
+</tr>
+<tr>
+<td>29 (dev)</td>
+<td><code>ScoringService</code> returns correct, wrong (an option chosen that is not the key), skipped (no option) and total, so the three add up to the total; a skipped question is not correct, so it counts against the pass. It also returns <code>missed</code> (references of the wrong and skipped questions, no key) for the lessons to look at again, and fails closed when the bank gives no key for a question.</td>
+<td>The result screen needs the three counts (AC-006-03); the lessons builder needs to know which questions were missed.</td>
+</tr>
+<tr>
+<td>31 (dev)</td>
+<td><code>SubmitAttemptService.submit</code> takes the last answers in the body, saves them for questions of the attempt only (a question not in the attempt, a question twice or an option outside 1 to 3 gives 422 and nothing is scored), then scores from the stored answers. There is no answer-saving route in this sprint (that is story 003, the next sprint), so the body is how the answers arrive.</td>
+<td>AC-005-12 and the pseudo-code step 4 say the stored answers decide; with no save route yet the body must be able to carry them.</td>
+</tr>
+<tr>
+<td>31 (dev)</td>
+<td><code>AttemptNotFoundException</code> (card ST-CUS06-003-BE-06 of story 003, planned for S18) is built in Task 31, with its spec, in the same shape as the certificate library's not-found refusal (404, code NOT_FOUND).</td>
+<td>The submit and result steps of this sprint must give one 404 for an unknown attempt and another customer's attempt (AC-005-13, AC-006-13); S18 reuses the file and does not need to build it again.</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
