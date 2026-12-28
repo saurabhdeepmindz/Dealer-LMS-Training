@@ -190,12 +190,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task21/, gate note test-results/security/task21-gate.md.
 
-- [ ] Task 22: Build StageCompletionClient (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-06]
+- [x] Task 22: Build StageCompletionClient (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-06]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): the call goes through ApiClient with the right method, address and body; answers map to the contract. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/src/features/programme/services/stage-completion.service.ts; spec source-code/frontend/tests/unit/cus03/stage-completion.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/features/programme/services/stage-completion.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 4 passed; red and green runs in test-results/unit/2026-12-28_task22/, gate note test-results/security/task22-gate.md.
 
 - [ ] Task 23: Build useStageCompletion (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-05]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)

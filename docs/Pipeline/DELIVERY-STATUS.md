@@ -12,7 +12,7 @@ Written for: the product owner and the delivery team, to follow what is done and
 | User stories in the plan | 268 |
 | User stories built | 60 |
 | User stories pending | 208 |
-| Built stories with code on GitHub | 58 of 60 |
+| Built stories with code on GitHub | 60 of 60 |
 | Releases cut so far | 8 (R1 to R8) |
 | Sprints built so far | 18 (S01 to S17.5) |
 | Stories per release so far | 6.9 |
@@ -33,11 +33,11 @@ The estimate is stories pending divided by the pace so far. It is a guide, not a
 
 ## 2. Running now
 
-**Release R9, sprint S18:** 22 of 32 tasks done. Next open: Task 22 (Build StageCompletionClient (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-06]). Story being worked on: US-CUS03-011 Customer sees the stage complete and moves to the next stage.
+**Release R9, sprint S18:** 23 of 32 tasks done. Next open: Task 23 (Build useStageCompletion (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-05]). Story being worked on: US-CUS03-011 Customer sees the stage complete and moves to the next stage.
 
 | Story | Name | Kind | Tasks done | Status | Code on GitHub |
 |---|---|---|---|---|---|
-| US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | 2 of 9 | Running | No |
+| US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | 3 of 9 | Running | No |
 | US-CUS04-001 | Platform opens the conversation window with the assistant's face, welcome and suggested questions | BE | 13 of 13 | Built, sprint not closed | No |
 | US-CUS04-002 | Platform lists more questions and matching questions a few at a time | BE | 6 of 6 | Built, sprint not closed | No |
 
@@ -105,7 +105,7 @@ Select a release to open its sprints and stories. The mapping comes from the rel
 | Sprint | Story | Name | Kind | Status | Code on GitHub |
 |---|---|---|---|---|---|
 | S07 | US-CUS01-006 | Platform saves the customer's language | BE | Done | Yes |
-| S08 | US-CUS01-007 | Customer sees the welcome screen and chooses how to start | FE | Done | No |
+| S08 | US-CUS01-007 | Customer sees the welcome screen and chooses how to start | FE | Done | Yes |
 | S08 | US-CUS01-008 | Customer registers with name, number and agreement | FE | Done | Yes |
 | S08 | US-CUS01-009 | Customer reads what the programme keeps and chooses | FE | Done | Yes |
 | S08 | US-CUS01-010 | Customer enters the code and signs in | FE | Done | Yes |
@@ -156,7 +156,7 @@ Select a release to open its sprints and stories. The mapping comes from the rel
 
 | Sprint | Story | Name | Kind | Status | Code on GitHub |
 |---|---|---|---|---|---|
-| S15 | US-CUS03-008 | Customer sees the home screen with the stages and the next step | FE | Done | No |
+| S15 | US-CUS03-008 | Customer sees the home screen with the stages and the next step | FE | Done | Yes |
 | S15 | US-CUS03-012 | Platform gives the assistant guide card its session, language and tip text | INT | Done | Yes |
 | S16 | US-CUS03-009 | Customer reads the Awareness tips one at a time and can skip | FE | Done | Yes |
 | S16 | US-CUS03-010 | Customer reads the Education tips about their own bike and taps points on it | FE | Done | Yes |
@@ -907,8 +907,8 @@ Other statuses (Planned, Not started, In progress, Waiting on others, Deferred) 
 
 | Folder under docs | Files | Last change |
 |---|---|---|
-| releases | 2794 | 2026-12-28 22:00 |
-| Pipeline | 8 | 2026-12-28 21:58 |
+| releases | 2797 | 2026-12-28 22:00 |
+| Pipeline | 8 | 2026-12-28 22:00 |
 | modules | 3894 | 2026-12-28 20:48 |
 | defects | 67 | 2026-12-28 17:58 |
 | HF-Mockups | 369 | 2026-12-28 17:26 |
