@@ -13,7 +13,7 @@
 
 'use client';
 
-import type { CSSProperties, ReactElement } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -31,6 +31,10 @@ export interface TipPictureProps {
   readonly status: PictureStatus;
   readonly onLoad?: () => void;
   readonly onError?: () => void;
+  /** The vehicle model shown in the caption of an Education picture ('Picture: model · text'); none for an ordinary tip. */
+  readonly model?: string | null;
+  /** Things drawn inside the picture box, such as the red points of a vehicle picture. */
+  readonly children?: ReactNode;
   readonly store?: LanguageStore;
 }
 
@@ -45,10 +49,10 @@ const ABOVE: CSSProperties = { position: 'relative' };
  * @dependencies OutputEncoder (ST-PLT01-003-FE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function TipPicture({ address, alt, aiGenerated, status, onLoad, onError, store = languageStore }: TipPictureProps): ReactElement | null {
+export function TipPicture({ address, alt, aiGenerated, status, onLoad, onError, model = null, children, store = languageStore }: TipPictureProps): ReactElement | null {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
-  if (address === null && alt === null) return null;
+  if (address === null && alt === null && !children) return null;
   const img = address !== null && status !== 'failed' ? <img src={address} alt={alt ?? ''} hidden={status !== 'loaded'} onLoad={onLoad} onError={onError} /> : null;
   if (status === 'slow') {
     return (
@@ -56,16 +60,20 @@ export function TipPicture({ address, alt, aiGenerated, status, onLoad, onError,
         {img}
         <div className="cx-skel" style={FILL} />
         <div className="cap" style={ABOVE}><PictureIcon />{t('lesson.pictureLoading')}</div>
+        {children}
       </div>
     );
   }
+  const text = OutputEncoder.encode(alt ?? '');
+  const caption = model !== null ? t('vehicle.pictureLabel', { model: OutputEncoder.encode(model), alt: text }) : t('lesson.pictureLabel', { alt: text });
   const tag = aiGenerated ? <span className="tag">{t('lesson.aiTag')}</span> : null;
-  if (status === 'loaded') return <div className="cx-pic">{img}{tag}</div>;
+  if (status === 'loaded') return <div className="cx-pic">{img}{tag}{children}</div>;
   return (
     <div className="cx-pic">
       {img}
-      <div className="cap"><PictureIcon />{t('lesson.pictureLabel', { alt: OutputEncoder.encode(alt ?? '') })}</div>
+      <div className="cap"><PictureIcon />{caption}</div>
       {tag}
+      {children}
     </div>
   );
 }
