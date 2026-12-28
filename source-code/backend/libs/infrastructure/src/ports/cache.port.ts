@@ -70,6 +70,19 @@ export class CachePort {
     return CachePort.unbound();
   }
 
+  /**
+   * CachePort.delete: removes `key`; a key that is absent is not an error.
+   * In plain words: clears a mark set by setIfAbsent, or starts a counter again.
+   *
+   * @story    US-CUS04-003
+   * @subtask  ST-CUS04-003-BE-06
+   * @contract none
+   * @ac       AC-US-CUS04-003-02
+   */
+  delete(_key: string): Promise<void> {
+    return CachePort.unbound();
+  }
+
   private static unbound(): Promise<never> {
     return Promise.reject(new Error('CachePort: no adapter bound'));
   }

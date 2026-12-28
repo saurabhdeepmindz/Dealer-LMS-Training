@@ -3,12 +3,17 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/apps/customer-api/src/transformer/ask-text.transformer.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-003-BE-04
  * @story US-CUS04-003
  * @contract API-AST-03
  * @slice 3  @action new  @kind transformer
  */
+
+import { ResponseMapper } from '@libs/core';
+import type { AskAnswer } from '@libs/assistant';
+import { AskTextResponseDto } from '../dtos/assistant/ask-text-response.dto.js';
+import type { AskData } from '../dtos/assistant/ask-text-response.dto.js';
 
 /**
  * Class RTM: ST-CUS04-003-BE-04 | US-CUS04-003 | API-AST-03 | criteria none of its own (platform controls apply)
@@ -17,18 +22,17 @@
  * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class AskTextTransformer {
+type Row = Record<string, unknown>;
 
-  /**
-   * @story US-CUS04-003  @contract API-AST-03  @subtask ST-CUS04-003-BE-04
-   * In plain words: return only what the contract answers: 200 {data:{kind: approved | model | outside-guardrails | empty | too-long | unreadable | rude | needs-a-person | wrong-language, text, label, ...
-   * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
-   */
-  toResponse(): void {
-    // TODO: Return only what the contract answers: 200 {data:{kind: approved | model |
-    //       outside-guardrails | empty | too-long | unreadable | rude | needs-a-person | wrong-language,
-    //       text, label, videoAddress, messageKey}} (the shape of the contract file)
-    // TODO: Leave out every secret and every personal field (ResponseMapper rules); no stored value is
-    //       copied as it is.
+export class AskTextTransformer {
+  constructor(private readonly mapper: Pick<ResponseMapper, 'map'> = new ResponseMapper()) {}
+
+  /** Only the fields of the contract; an input that is not as the design says is refused. */
+  toResponse(answer: AskAnswer): { readonly data: AskData } {
+    const d = AskTextResponseDto;
+    const data = this.mapper.map(answer as unknown as Row, d.FIELDS) as Row;
+    if (answer.suggestions) data.suggestions = answer.suggestions.map((s) => this.mapper.map(s as unknown as Row, d.SUGGESTION_FIELDS));
+    if (!d.matches(data)) throw new Error('AskTextTransformer: the answer is not as the design says');
+    return { data };
   }
 }

@@ -3,12 +3,14 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/policies/question-limits.policy.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-003-BE-07
  * @story US-CUS04-003
  * @contract none
  * @slice 3  @action new  @kind policy
  */
+
+import { QuestionRefusedException } from '../errors/question-refused.exception.js';
 
 /**
  * Class RTM: ST-CUS04-003-BE-07 | US-CUS04-003 | none | criteria none of its own (platform controls apply)
@@ -19,26 +21,27 @@
  * @dependencies AssistantLimits (ST-CUS04-001-BE-07)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class QuestionLimitsPolicy {
+export type TypedKind = 'question' | 'empty' | 'wrong-language' | 'unreadable';
 
-  /**
-   * @story US-CUS04-003  @contract none  @subtask ST-CUS04-003-BE-07
-   * In plain words: refuses an empty or too long text
-   * @dependencies AssistantLimits (ST-CUS04-001-BE-07)
-   */
-  assertLength(): void {
-    // TODO: 1 Refuse an empty text and a text above the tenant limit (300 characters by default, read
-    //       from AssistantLimits) with a 422 naming the field.
-    // TODO: 2 Nothing is answered and nothing is stored when the text is refused.
+const LETTERS = /\p{L}/gu;
+const OFFERED = /[\p{Script=Latin}\p{Script=Devanagari}]/u;
+
+export class QuestionLimitsPolicy {
+  /** Refuses no text at all and a text above the tenant's number of characters. */
+  assertLength(text: string, maxChars: number): void {
+    if (text === '') throw new QuestionRefusedException('text', 'Type a question.');
+    if ([...text].length > maxChars) throw new QuestionRefusedException('text', 'The question is too long.');
   }
 
-  /**
-   * @story US-CUS04-003  @contract none  @subtask ST-CUS04-003-BE-07
-   * In plain words: refuses a language other than English or Hindi
-   * @dependencies none
-   */
-  assertLanguage(): void {
-    // TODO: Accept 'en' or 'hi' only (Hinglish typed text is understood under English or Hindi:
-    //       TBD-CUS04-05); refuse anything else with a 422 naming the field.
+  assertLanguage(language: unknown): asserts language is 'en' | 'hi' {
+    if (language !== 'en' && language !== 'hi') throw new QuestionRefusedException('language', 'Choose English or Hindi.');
+  }
+
+  /** What the text is before the chat sees it: blank, not words, another script, or a question (Hinglish is Latin). */
+  kindOf(text: string): TypedKind {
+    if (text.trim() === '') return 'empty';
+    const letters = text.match(LETTERS);
+    if (!letters) return 'unreadable';
+    return letters.some((letter) => OFFERED.test(letter)) ? 'question' : 'wrong-language';
   }
 }

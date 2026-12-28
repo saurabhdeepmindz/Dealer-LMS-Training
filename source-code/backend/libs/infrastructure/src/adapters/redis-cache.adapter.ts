@@ -26,6 +26,7 @@ export interface RedisLike {
   eval(script: string, numKeys: number, ...args: (string | number)[]): Promise<unknown>;
   set(key: string, value: string, mode: 'EX', ttlSeconds: number, flag: 'NX'): Promise<'OK' | null>;
   get(key: string): Promise<string | null>;
+  del?(key: string): Promise<unknown>;
 }
 
 /** One atomic script: add one; only the first call of a window sets the expiry (fixed window). */
@@ -95,6 +96,20 @@ export class RedisCacheAdapter extends CachePort {
   override async get(key: string): Promise<string | null> {
     RedisCacheAdapter.assertKey(key);
     return this.redis.get(key);
+  }
+
+  /**
+   * RedisCacheAdapter.delete: DEL of one key. A client without it is an error, never a silent success.
+   *
+   * @story    US-CUS04-003
+   * @subtask  ST-CUS04-003-BE-06
+   * @contract none
+   * @ac       AC-US-CUS04-003-02
+   */
+  override async delete(key: string): Promise<void> {
+    RedisCacheAdapter.assertKey(key);
+    if (!this.redis.del) throw new Error('RedisCacheAdapter: the client cannot delete');
+    await this.redis.del(key);
   }
 
   private static assertKey(key: unknown): void {

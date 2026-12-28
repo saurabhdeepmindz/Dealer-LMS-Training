@@ -3,12 +3,14 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/apps/customer-api/src/dtos/assistant/ask-text-request.dto.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-003-BE-02
  * @story US-CUS04-003
  * @contract API-AST-03
  * @slice 3  @action new  @kind dto
  */
+
+import type { PipeSchemas } from '@libs/core';
 
 /**
  * Class RTM: ST-CUS04-003-BE-02 | US-CUS04-003 | API-AST-03 | criteria none of its own (platform controls apply)
@@ -18,14 +20,28 @@
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class AskTextRequestDto {
-  // TODO: LLD says: (dto: text, language, Idempotency-Key header)
-  // TODO: The fields of API-AST-03 (name, type, required, rule):
-  // TODO: field Idempotency-Key (header) : string 16 to 64 : required yes : A new random value for
-  //       each action; a repeat returns the first result with no second effect
-  // TODO: field text : string, 1 to the tenant limit (300 by default) : required yes : Plain text
-  // TODO: field language : en | hi : required yes : The language of the screen
-  // TODO: field chipId : string or null : required no : Set when the customer tapped a suggested
-  //       question
-  // TODO: Reject any field that is not listed (StrictValidationPipe); keep plain-text rules for names
-  //       and tokens.
+  text!: string;
+  language!: 'en' | 'hi';
+  chipId?: string | null;
+
+  /** The tenant's own limit is checked by the service; this is the hard ceiling of the input. */
+  static readonly schemas: PipeSchemas = Object.freeze({
+    body: Object.freeze({
+      text: { type: 'string', max: 2000, multiline: true },
+      language: { type: 'enum', values: ['en', 'hi'] },
+      chipId: { type: 'string', max: 64, pattern: /^[A-Za-z0-9_-]+$/, optional: true },
+    }),
+  } as const) as PipeSchemas;
+
+  /** The Idempotency-Key header of the call. */
+  static readonly keySchemas: PipeSchemas = Object.freeze({
+    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
+  } as const) as PipeSchemas;
+
+  /** A chipId of null means that no suggested question was tapped. */
+  static withoutNullChip(body: unknown): unknown {
+    if (typeof body !== 'object' || body === null || (body as { chipId?: unknown }).chipId !== null) return body;
+    const { chipId: _none, ...rest } = body as Record<string, unknown>;
+    return rest;
+  }
 }

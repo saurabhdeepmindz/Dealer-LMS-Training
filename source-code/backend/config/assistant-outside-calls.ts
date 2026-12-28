@@ -3,7 +3,7 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/config/assistant-outside-calls.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-015-BE-06
  * @story US-CUS04-015
  * @contract none
@@ -21,40 +21,35 @@
  * @dependencies OutsideCallClient.call (LLD-EPIC-PLT-01, ST-PLT01-016-BE-01); AddressAllowList.assertAllowed (LLD-EPIC-PLT-01, ST-PLT01-016-BE-02); RetryPolicy.nextDelay (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04); CircuitBreaker.allow (LLD-EPIC-PLT-01, ST-PLT01-016-BE-05); SpeechCallRunner (ST-CUS04-016-BE-01); OutsideAddresses (LLD-EPIC-PLT-01, ST-PLT01-016-BE-03); RetryPolicy (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04); CircuitBreaker (LLD-EPIC-PLT-01, ST-PLT01-016-BE-05); KeyServicePort.getKey (LLD-EPIC-PLT-01, ST-PLT01-008-BE-04); EnvSchema.parse (LLD-EPIC-PLT-01, ST-PLT01-014-BE-02)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
+export interface OutsideRule {
+  /** A name in OutsideAddresses, never an address. */
+  readonly target: string;
+  readonly timeoutMs: number;
+  readonly attempts: number;
+}
+
+type Env = Readonly<Record<string, string | undefined>>;
+
+/** A whole number from the setting, or the standard value; anything else stops the start-up. */
+function setting(env: Env, name: string, standard: number, most: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return standard;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 1 || value > most) throw new Error(`${name} must be a whole number from 1 to ${most}`);
+  return value;
+}
+
 export class AssistantOutsideCalls {
-
-  /**
-   * @story US-CUS04-015  @contract none  @subtask ST-CUS04-015-BE-06
-   * In plain words: give the target name, the time limit and the number of tries for the chat call: the adapter calls OutsideCallClient.call with a name from OutsideAddresses, so the call times out, backs ...
-   * @dependencies OutsideCallClient.call (LLD-EPIC-PLT-01, ST-PLT01-016-BE-01); AddressAllowList.assertAllowed (LLD-EPIC-PLT-01, ST-PLT01-016-BE-02); RetryPolicy.nextDelay (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04); CircuitBreaker.allow (LLD-EPIC-PLT-01, ST-PLT01-016-BE-05)
-   */
-  chatRule(): void {
-    // TODO: Give the target name, the time limit and the number of tries for the chat call: the
-    //       adapter calls OutsideCallClient.call with a name from OutsideAddresses, so the call times out,
-    //       backs off (RetryPolicy, CircuitBreaker) and stops after the stated number; no provider or
-    //       internal detail reaches the customer.
+  static chatRule(env: Env = process.env): OutsideRule {
+    return { target: 'assistant-chat', timeoutMs: setting(env, 'ASSISTANT_CHAT_TIMEOUT_MS', 15_000, 30_000), attempts: setting(env, 'ASSISTANT_CHAT_ATTEMPTS', 2, 5) };
   }
 
-  /**
-   * @story US-CUS04-015  @contract none  @subtask ST-CUS04-015-BE-06
-   * In plain words: gives the rule for the speech call
-   * @dependencies SpeechCallRunner (ST-CUS04-016-BE-01); OutsideCallClient.call (LLD-EPIC-PLT-01, ST-PLT01-016-BE-01); OutsideAddresses (LLD-EPIC-PLT-01, ST-PLT01-016-BE-03); RetryPolicy (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04); CircuitBreaker (LLD-EPIC-PLT-01, ST-PLT01-016-BE-05)
-   */
-  speechRule(): void {
-    // TODO: 1 Give the target name, the time limit and the number of tries for the speech call;
-    //       SpeechCallRunner calls OutsideCallClient.call with a name from OutsideAddresses, never an
-    //       address typed in code.
-    // TODO: 2 Timeout, back-off (RetryPolicy) and breaker (CircuitBreaker) as for the chat rule; no
-    //       provider detail reaches the customer.
+  static speechRule(env: Env = process.env): OutsideRule {
+    return { target: 'assistant-speech', timeoutMs: setting(env, 'ASSISTANT_SPEECH_TIMEOUT_MS', 8_000, 30_000), attempts: setting(env, 'ASSISTANT_SPEECH_ATTEMPTS', 2, 5) };
   }
 
-  /**
-   * @story US-CUS04-015  @contract none  @subtask ST-CUS04-015-BE-06
-   * In plain words: name the keys of the chat and the speech service; the values are read only from the key service (KeyServicePort.getKey), never from the repository, logs or responses.
-   * @dependencies KeyServicePort.getKey (LLD-EPIC-PLT-01, ST-PLT01-008-BE-04); EnvSchema.parse (LLD-EPIC-PLT-01, ST-PLT01-014-BE-02)
-   */
-  keyNames(): void {
-    // TODO: Name the keys of the chat and the speech service; the values are read only from the key
-    //       service (KeyServicePort.getKey), never from the repository, logs or responses.
+  /** The names under which the key service holds the keys; the values are never in the repository. */
+  static keyNames(): { readonly chat: string; readonly speech: string } {
+    return { chat: 'assistant-chat-key', speech: 'assistant-speech-key' };
   }
 }

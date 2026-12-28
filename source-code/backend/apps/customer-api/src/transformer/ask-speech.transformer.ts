@@ -3,12 +3,18 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/apps/customer-api/src/transformer/ask-speech.transformer.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-004-BE-04
  * @story US-CUS04-004
  * @contract API-AST-04
  * @slice 4  @action new  @kind transformer
  */
+
+import { ResponseMapper } from '@libs/core';
+import type { SpokenAnswer } from '@libs/assistant';
+import { AskSpeechResponseDto } from '../dtos/assistant/ask-speech-response.dto.js';
+import type { SpeechData } from '../dtos/assistant/ask-speech-response.dto.js';
+import { AskTextResponseDto } from '../dtos/assistant/ask-text-response.dto.js';
 
 /**
  * Class RTM: ST-CUS04-004-BE-04 | US-CUS04-004 | API-AST-04 | criteria none of its own (platform controls apply)
@@ -17,19 +23,15 @@
  * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class AskSpeechTransformer {
+type Row = Record<string, unknown>;
 
-  /**
-   * @story US-CUS04-004  @contract API-AST-04  @subtask ST-CUS04-004-BE-04
-   * In plain words: return only what the contract answers: 200 {data:{kind, text, label, videoAddress, messageKey}} as API-AST-03, with text carrying the answer; the text of the customer's question is ...
-   * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
-   */
-  toResponse(): void {
-    // TODO: Return only what the contract answers: 200 {data:{kind, text, label, videoAddress,
-    //       messageKey}} as API-AST-03, with text carrying the answer; the text of the customer's question
-    //       is returned as question so the screen can show it in the transcript before the answer
-    //       (suggested)
-    // TODO: Leave out every secret and every personal field (ResponseMapper rules); no stored value is
-    //       copied as it is.
+export class AskSpeechTransformer {
+  constructor(private readonly mapper: Pick<ResponseMapper, 'map'> = new ResponseMapper()) {}
+
+  toResponse(answer: SpokenAnswer): { readonly data: SpeechData } {
+    const data = this.mapper.map(answer as unknown as Row, AskSpeechResponseDto.FIELDS) as Row;
+    if (answer.suggestions) data.suggestions = answer.suggestions.map((s) => this.mapper.map(s as unknown as Row, AskTextResponseDto.SUGGESTION_FIELDS));
+    if (!AskSpeechResponseDto.matches(data)) throw new Error('AskSpeechTransformer: the answer is not as the design says');
+    return { data };
   }
 }

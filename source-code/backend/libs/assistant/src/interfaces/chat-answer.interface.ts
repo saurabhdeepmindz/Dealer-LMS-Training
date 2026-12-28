@@ -3,7 +3,7 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/interfaces/chat-answer.interface.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-015-BE-01
  * @story US-CUS04-015
  * @contract none
@@ -17,8 +17,20 @@
  * @dependencies none beyond the platform base
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export class ChatAnswer {
-  // TODO: LLD says: (interface: text, video id or none, fallback flag, label, unanswered record)
-  // TODO: Per the LLD slice 15: (interface: text, video id or none, fallback flag, label, unanswered
-  //       record)
+export const CHAT_KINDS = ['approved', 'model', 'outside', 'rude', 'empty', 'language', 'unreadable', 'person'] as const;
+export type ChatKind = (typeof CHAT_KINDS)[number];
+
+export interface ChatAnswer {
+  readonly kind: ChatKind;
+  readonly text: string;
+  readonly videoId: string | null;
+  /** The answer did not come from an approved question. */
+  readonly fallback: boolean;
+  readonly label: string | null;
+  /** The chat checked a model answer against the guardrails before returning it. */
+  readonly checked: boolean;
+  /** The question has no approved answer and is to be kept for the content team. */
+  readonly unanswered: boolean;
+  readonly version?: string;
+  readonly model?: string;
 }

@@ -28,6 +28,8 @@ export interface AnsweredQuestion {
   readonly question: string;
   readonly answer: { readonly kind: 'approved' | 'model' | 'none'; readonly version?: string; readonly model?: string; readonly label?: string };
   readonly shown: boolean;
+  /** False for a refusal that is not a question to be answered later (rude, blank, another language). */
+  readonly unanswered?: boolean;
 }
 
 export interface AnswerRecordingDeps {
@@ -82,7 +84,7 @@ export class AnswerRecordingService {
     const { version, model, kind } = asked.answer;
     const logged = await attempt(() => this.deps.log.append({ tenantId, key: asked.key, question: text, answerKind: kind, version, model, label, result: asked.shown ? 'shown' : 'not_shown', at }));
     if (logged?.isNew === false) return shown;
-    if (kind !== 'approved') await attempt(() => this.deps.unanswered.record({ tenantId, dealerId: asked.dealerId, text, askedAt: at }));
+    if (kind !== 'approved' && asked.unanswered !== false) await attempt(() => this.deps.unanswered.record({ tenantId, dealerId: asked.dealerId, text, askedAt: at }));
     await attempt(() => this.deps.audit.record(this.auditEvent(asked, tenantId, text, at)));
     return failure ? { ...shown, failure } : shown;
   }
