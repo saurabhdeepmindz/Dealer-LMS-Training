@@ -4,6 +4,8 @@ Sprint S17.5, Release R9. Prepared on 28 December 2026 for the owner. **Decided 
 
 Please write your decision for each defect in the last column: **Accepted**, **Changes needed** or **Rejected**. Then give the merge list to `/merge-fix`.
 
+**DEF-CUS-001 to 013 were closed by the owner on 28 December 2026.**
+
 ## What was checked
 
 | Check | Result with all ten fixes (in a throwaway copy of the code) |
