@@ -1,0 +1,723 @@
+diff --git a/source-code/backend/libs/audit/src/models/audit-entry.model.ts b/source-code/backend/libs/audit/src/models/audit-entry.model.ts
+index 2b40507c..38a457f3 100644
+--- a/source-code/backend/libs/audit/src/models/audit-entry.model.ts
++++ b/source-code/backend/libs/audit/src/models/audit-entry.model.ts
+@@ -71,6 +71,6 @@ export class AuditEntry extends BaseModel {
+     if (typeof row.occurred_at !== 'string' || Number.isNaN(Date.parse(row.occurred_at))) throw new Error('AuditEntry: the date is not valid');
+     if (typeof row.hash !== 'string' || !HASH.test(row.hash) || typeof row.prev_hash !== 'string' || !HASH.test(row.prev_hash)) throw new Error('AuditEntry: a hash is not 64 hex characters');
+     const { unit_id: unit, ...rest } = row;
+-    return Object.freeze(Object.assign(new AuditEntry(), rest, unit ? { unit_id: unit } : {}));
++    return Object.freeze(Object.assign(new AuditEntry(), rest, unit ? { unit_id: unit } : {})) as AuditEntry;
+   }
+ }
+diff --git a/source-code/backend/libs/database/src/index.ts b/source-code/backend/libs/database/src/index.ts
+index 0d470ce8..d9c52778 100644
+--- a/source-code/backend/libs/database/src/index.ts
++++ b/source-code/backend/libs/database/src/index.ts
+@@ -31,3 +31,6 @@ export type { OutboxRow, OutboxStatus } from './models/outbox-entry.model.js';
+ export { OutboxEntryRepository, DatabaseOutboxEntryRepository, InMemoryOutboxEntryRepository } from './repositories/outbox-entry/index.js';
+ export { OutboxWriter } from './services/outbox-writer.service.js';
+ export type { TenantSource } from './services/outbox-writer.service.js';
++export { createDatabase } from './services/database.factory.js';
++export { KnexTransactionRunner } from './services/knex-transaction-runner.service.js';
++export { currentTransaction } from './services/transaction-helper.service.js';
+diff --git a/source-code/backend/libs/database/src/models/base.model.ts b/source-code/backend/libs/database/src/models/base.model.ts
+index b2644a7d..896fc43f 100644
+--- a/source-code/backend/libs/database/src/models/base.model.ts
++++ b/source-code/backend/libs/database/src/models/base.model.ts
+@@ -17,6 +17,8 @@
+  */
+ 
+ import { BaseException } from '@libs/common';
++import { Model } from 'objection';
++import type { Pojo } from 'objection';
+ import { TenantContext } from '../tenant-context.js';
+ 
+ /** The part of a query builder that BaseModel needs (kept minimal: no database package is added). */
+@@ -39,7 +41,7 @@ const REFUSED = 'The request could not be allowed.';
+  * @owasp A01 AC-SEC-PLT-02
+  * @dependencies TenantContext.requireTenant
+  */
+-export abstract class BaseModel {
++export abstract class BaseModel extends Model {
+   /** Column that holds the tenant in every tenant-owned table. */
+   static readonly tenantColumn: string = 'tenant_id';
+   /** Column of the unit for a table that has one; null for a table without a unit. */
+@@ -58,7 +60,14 @@ export abstract class BaseModel {
+   }
+ 
+   /** Called before an insert: the tenant (and unit) come from the request scope; a row for another tenant is refused. */
+-  $beforeInsert(): void {
++  /** A field that was never set is left out of the statement. */
++  override $formatDatabaseJson(json: Pojo): Pojo {
++    const row = super.$formatDatabaseJson(json);
++    for (const key of Object.keys(row)) if (row[key] === undefined) delete row[key];
++    return row;
++  }
++
++  override $beforeInsert(): void {
+     const own = this.constructor as typeof BaseModel;
+     const tenantId = scope.requireTenant();
+     if (this.tenant_id !== undefined && this.tenant_id !== tenantId) throw new BaseException('CONTEXT_MISMATCH', REFUSED, 403);
+diff --git a/source-code/backend/libs/database/src/services/database.factory.ts b/source-code/backend/libs/database/src/services/database.factory.ts
+new file mode 100644
+index 00000000..14f32818
+--- /dev/null
++++ b/source-code/backend/libs/database/src/services/database.factory.ts
+@@ -0,0 +1,6 @@
++import knex, { type Knex } from 'knex';
++
++/** The connection of the product: ObjectionJS and Knex on node-postgres. Settings come from config/database.ts only. */
++export function createDatabase(connection: Knex.PgConnectionConfig, pool: Knex.PoolConfig = { min: 0, max: 10 }): Knex {
++  return knex({ client: 'pg', connection, pool });
++}
+diff --git a/source-code/backend/libs/database/src/services/knex-transaction-runner.service.ts b/source-code/backend/libs/database/src/services/knex-transaction-runner.service.ts
+new file mode 100644
+index 00000000..ce57eb35
+--- /dev/null
++++ b/source-code/backend/libs/database/src/services/knex-transaction-runner.service.ts
+@@ -0,0 +1,11 @@
++import type { Knex } from 'knex';
++import type { TransactionRunner, UnitOfWork } from './transaction-helper.service.js';
++
++/** What TransactionHelper uses to open a real transaction. */
++export class KnexTransactionRunner implements TransactionRunner {
++  constructor(private readonly db: Knex) {}
++
++  transaction<T>(work: (trx: UnitOfWork) => Promise<T>): Promise<T> {
++    return this.db.transaction((trx) => work(trx as unknown as UnitOfWork));
++  }
++}
+diff --git a/source-code/backend/libs/database/src/services/transaction-helper.service.ts b/source-code/backend/libs/database/src/services/transaction-helper.service.ts
+index d8cc5cd8..dfffc6c3 100644
+--- a/source-code/backend/libs/database/src/services/transaction-helper.service.ts
++++ b/source-code/backend/libs/database/src/services/transaction-helper.service.ts
+@@ -43,6 +43,8 @@ interface OpenUnit {
+ }
+ 
+ const open = new AsyncLocalStorage<OpenUnit>();
++/** The transaction opened by TransactionHelper.run for this request, if there is one. Repositories join it. */
++export const currentTransaction = (): UnitOfWork | undefined => open.getStore()?.trx;
+ const isRefusal = (e: unknown): e is BaseException => e instanceof BaseException && e.status >= 400 && e.status < 500;
+ 
+ /**
+diff --git a/source-code/backend/libs/identity/src/models/credential.model.ts b/source-code/backend/libs/identity/src/models/credential.model.ts
+index 40fcc6bb..a253c826 100644
+--- a/source-code/backend/libs/identity/src/models/credential.model.ts
++++ b/source-code/backend/libs/identity/src/models/credential.model.ts
+@@ -79,7 +79,7 @@ export class Credential extends BaseModel {
+   }
+ 
+   /** A credential never writes its hash into JSON. */
+-  toJSON(): Omit<CredentialRow, 'hash'> {
++  override toJSON(): any {
+     return this.toSafeView();
+   }
+ }
+diff --git a/source-code/backend/libs/identity/src/models/session.model.ts b/source-code/backend/libs/identity/src/models/session.model.ts
+index 42d79672..3aa1d550 100644
+--- a/source-code/backend/libs/identity/src/models/session.model.ts
++++ b/source-code/backend/libs/identity/src/models/session.model.ts
+@@ -98,7 +98,7 @@ export class Session extends BaseModel {
+   }
+ 
+   /** A session never writes its refresh hash into JSON. */
+-  toJSON(): Omit<SessionRow, 'refresh_hash'> {
++  override toJSON(): any {
+     return this.toSafeView();
+   }
+ }
+diff --git a/source-code/backend/libs/identity/src/repositories/session/database.ts b/source-code/backend/libs/identity/src/repositories/session/database.ts
+index 839c58b8..6aa90b92 100644
+--- a/source-code/backend/libs/identity/src/repositories/session/database.ts
++++ b/source-code/backend/libs/identity/src/repositories/session/database.ts
+@@ -10,70 +10,68 @@
+  * In plain words: SessionRepository on the database, through the small SqlRunner door. Every statement names the tenant; values go
+  * as bindings only; the read for a refresh locks the row (FOR UPDATE) so two requests with the same value cannot both win.
+  */
+-import type { SqlRunner } from '@libs/database';
++import type { Knex } from 'knex';
++import { currentTransaction } from '@libs/database';
+ import { Session } from '../../models/session.model.js';
+ import type { SessionRow } from '../../models/session.model.js';
+ import { SessionRepository } from './contract.js';
+ 
+-const COLUMNS = 'id, tenant_id, owner_id, family_id, refresh_hash, status, issued_at, last_seen_at, absolute_expires_at, ended_reason';
+ const iso = (v: unknown): string => new Date(v as string | Date).toISOString();
+-const toSession = (row: Record<string, unknown>): Session =>
+-  Session.from({ ...row, issued_at: iso(row.issued_at), last_seen_at: iso(row.last_seen_at), absolute_expires_at: iso(row.absolute_expires_at), ended_reason: (row.ended_reason as string | null) ?? null } as unknown as SessionRow);
++const toSession = (row: Session): Session =>
++  Session.from({ ...row, issued_at: iso(row.issued_at), last_seen_at: iso(row.last_seen_at), absolute_expires_at: iso(row.absolute_expires_at), ended_reason: row.ended_reason ?? null } as unknown as SessionRow);
+ 
+ export class DatabaseSessionRepository extends SessionRepository {
+-  constructor(private readonly db: SqlRunner) {
++  constructor(private readonly db: Knex) {
+     super();
+   }
+ 
++  /** Joins the open transaction, where the tenant is bound; with no tenant bound the row-level policy shows nothing. */
++  private query() {
++    return Session.query(currentTransaction() ? (currentTransaction() as unknown as Knex.Transaction) : this.db);
++  }
++
+   override async insert(s: Session): Promise<void> {
+-    await this.db.query(`INSERT INTO session (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, [
+-      s.id, s.tenant_id, s.owner_id, s.family_id, s.refresh_hash, s.status, s.issued_at, s.last_seen_at, s.absolute_expires_at, s.ended_reason ?? null,
+-    ]);
++    await this.query().insert(s);
+   }
+ 
+   override async findById(tenantId: string, id: string): Promise<Session | undefined> {
+-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND id = $2`, [tenantId, id]);
+-    return res.rows[0] ? toSession(res.rows[0]) : undefined;
++    const row = await this.query().findOne({ tenant_id: tenantId, id });
++    return row ? toSession(row) : undefined;
+   }
+ 
+   override async lockByRefreshHash(tenantId: string, refreshHash: string): Promise<Session | undefined> {
+-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND refresh_hash = $2 FOR UPDATE`, [tenantId, refreshHash]);
+-    return res.rows[0] ? toSession(res.rows[0]) : undefined;
++    const row = await this.query().findOne({ tenant_id: tenantId, refresh_hash: refreshHash }).forUpdate();
++    return row ? toSession(row) : undefined;
+   }
+ 
+   override async markUsed(tenantId: string, id: string): Promise<boolean> {
+-    const res = await this.db.query("UPDATE session SET status = 'used' WHERE tenant_id = $1 AND id = $2 AND status = 'active'", [tenantId, id]);
+-    return res.rowCount === 1;
++    return (await this.query().patch({ status: 'used' }).where({ tenant_id: tenantId, id, status: 'active' })) === 1;
+   }
+ 
+   override async revokeFamily(tenantId: string, familyId: string, reason: string): Promise<number> {
+-    const res = await this.db.query("UPDATE session SET status = 'revoked', ended_reason = $3 WHERE tenant_id = $1 AND family_id = $2 AND status <> 'revoked'", [tenantId, familyId, reason]);
+-    return res.rowCount ?? 0;
++    return this.query().patch({ status: 'revoked', ended_reason: reason }).where({ tenant_id: tenantId, family_id: familyId }).whereNot('status', 'revoked');
+   }
+ 
+   override async listActive(tenantId: string, ownerId: string): Promise<Session[]> {
+-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND owner_id = $2 AND status = 'active' ORDER BY issued_at`, [tenantId, ownerId]);
+-    return res.rows.map(toSession);
++    return (await this.query().where({ tenant_id: tenantId, owner_id: ownerId, status: 'active' }).orderBy('issued_at')).map(toSession);
+   }
+ 
+   override async touch(tenantId: string, id: string, lastSeenAt: string): Promise<void> {
+-    await this.db.query("UPDATE session SET last_seen_at = $3 WHERE tenant_id = $1 AND id = $2 AND status = 'active'", [tenantId, id, lastSeenAt]);
++    await this.query().patch({ last_seen_at: lastSeenAt }).where({ tenant_id: tenantId, id, status: 'active' });
+   }
+ 
+   override async listExpired(tenantId: string, idleCutoff: string, now: string, limit: number): Promise<Session[]> {
+-    const res = await this.db.query<Record<string, unknown>>(
+-      `SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND status = 'active' AND (last_seen_at < $2 OR absolute_expires_at <= $3) ORDER BY issued_at LIMIT $4`,
+-      [tenantId, idleCutoff, now, limit],
+-    );
+-    return res.rows.map(toSession);
++    const rows = await this.query()
++      .where({ tenant_id: tenantId, status: 'active' })
++      .where((q) => q.where('last_seen_at', '<', idleCutoff).orWhere('absolute_expires_at', '<=', now))
++      .orderBy('issued_at')
++      .limit(limit);
++    return rows.map(toSession);
+   }
+ 
+   override async listIdleBefore(tenantId: string, idleCutoff: string, limit: number): Promise<Session[]> {
+     if (!Number.isInteger(limit) || limit < 1) throw new Error('SessionRepository.listIdleBefore: the limit must be a whole number from 1 up');
+-    const res = await this.db.query<Record<string, unknown>>(
+-      `SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND status = 'active' AND last_seen_at < $2 ORDER BY last_seen_at LIMIT $3`,
+-      [tenantId, idleCutoff, limit],
+-    );
+-    return res.rows.map(toSession);
++    const rows = await this.query().where({ tenant_id: tenantId, status: 'active' }).where('last_seen_at', '<', idleCutoff).orderBy('last_seen_at').limit(limit);
++    return rows.map(toSession);
+   }
+ }
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.spec.ts b/source-code/backend/migrations/202612271127_create_audit_entry.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.spec.ts
+rename to source-code/backend/migrations/202612271127_create_audit_entry.spec.ts
+index 5fa50cc9..2c7211ea 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.spec.ts
++++ b/source-code/backend/migrations/202612271127_create_audit_entry.spec.ts
+@@ -11,7 +11,7 @@
+  * private to its tenant. Checked as text; no database is run.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateAuditEntryMigration } from './YYYYMMDDHHmm_create_audit_entry.js';
++import { CreateAuditEntryMigration } from './202612271127_create_audit_entry.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts b/source-code/backend/migrations/202612271127_create_audit_entry.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_audit_entry.ts
+rename to source-code/backend/migrations/202612271127_create_audit_entry.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate.spec.ts b/source-code/backend/migrations/202612271128_create_certificate.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_certificate.spec.ts
+rename to source-code/backend/migrations/202612271128_create_certificate.spec.ts
+index 79c09308..e22865b1 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate.spec.ts
++++ b/source-code/backend/migrations/202612271128_create_certificate.spec.ts
+@@ -11,7 +11,7 @@
+  * one serial number for each tenant, and the serial number and the signed code can never be changed. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateCertificateMigration } from './YYYYMMDDHHmm_create_certificate.js';
++import { CreateCertificateMigration } from './202612271128_create_certificate.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate.ts b/source-code/backend/migrations/202612271128_create_certificate.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_certificate.ts
+rename to source-code/backend/migrations/202612271128_create_certificate.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.spec.ts b/source-code/backend/migrations/202612271129_create_certificate_file.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.spec.ts
+rename to source-code/backend/migrations/202612271129_create_certificate_file.spec.ts
+index a9bdb9b7..4afd319a 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.spec.ts
++++ b/source-code/backend/migrations/202612271129_create_certificate_file.spec.ts
+@@ -11,7 +11,7 @@
+  * second render makes no second file), and a ready file must carry its reference and checksum. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateCertificateFileMigration } from './YYYYMMDDHHmm_create_certificate_file.js';
++import { CreateCertificateFileMigration } from './202612271129_create_certificate_file.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.ts b/source-code/backend/migrations/202612271129_create_certificate_file.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_file.ts
+rename to source-code/backend/migrations/202612271129_create_certificate_file.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.spec.ts b/source-code/backend/migrations/202612271130_create_certificate_serial_counter.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.spec.ts
+rename to source-code/backend/migrations/202612271130_create_certificate_serial_counter.spec.ts
+index c9d507cb..623bba6e 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.spec.ts
++++ b/source-code/backend/migrations/202612271130_create_certificate_serial_counter.spec.ts
+@@ -11,7 +11,7 @@
+  * so that two certificates made at the same moment cannot be given the same number. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateSerialCounterMigration } from './YYYYMMDDHHmm_create_certificate_serial_counter.js';
++import { CreateSerialCounterMigration } from './202612271130_create_certificate_serial_counter.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.ts b/source-code/backend/migrations/202612271130_create_certificate_serial_counter.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.ts
+rename to source-code/backend/migrations/202612271130_create_certificate_serial_counter.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.spec.ts b/source-code/backend/migrations/202612271131_create_consent_tables.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.spec.ts
+rename to source-code/backend/migrations/202612271131_create_consent_tables.spec.ts
+index 3209f7e8..3442e33e 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.spec.ts
++++ b/source-code/backend/migrations/202612271131_create_consent_tables.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: Creates the consent notice table and the consent record table (up) and removes them again (down); both are tenant-owned with a row-level policy. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateConsentTablesMigration } from './YYYYMMDDHHmm_create_consent_tables.js';
++import { CreateConsentTablesMigration } from './202612271131_create_consent_tables.js';
+ 
+ const TABLES = ['consent_notice', 'consent_record'];
+ const recorder = () => {
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.ts b/source-code/backend/migrations/202612271131_create_consent_tables.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_consent_tables.ts
+rename to source-code/backend/migrations/202612271131_create_consent_tables.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_credential.spec.ts b/source-code/backend/migrations/202612271132_create_credential.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_credential.spec.ts
+rename to source-code/backend/migrations/202612271132_create_credential.spec.ts
+index 8190a2a0..2854cb75 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_credential.spec.ts
++++ b/source-code/backend/migrations/202612271132_create_credential.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: the credential table has room for a hash only, and is private to its tenant. Checked as text; no database is run.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateCredentialMigration } from './YYYYMMDDHHmm_create_credential.js';
++import { CreateCredentialMigration } from './202612271132_create_credential.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_credential.ts b/source-code/backend/migrations/202612271132_create_credential.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_credential.ts
+rename to source-code/backend/migrations/202612271132_create_credential.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.spec.ts b/source-code/backend/migrations/202612271133_create_idempotency_record.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.spec.ts
+rename to source-code/backend/migrations/202612271133_create_idempotency_record.spec.ts
+index 461c4156..2e3433b7 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.spec.ts
++++ b/source-code/backend/migrations/202612271133_create_idempotency_record.spec.ts
+@@ -12,7 +12,7 @@
+  * statements are recorded and read.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateIdempotencyRecordMigration } from './YYYYMMDDHHmm_create_idempotency_record.js';
++import { CreateIdempotencyRecordMigration } from './202612271133_create_idempotency_record.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts b/source-code/backend/migrations/202612271133_create_idempotency_record.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_idempotency_record.ts
+rename to source-code/backend/migrations/202612271133_create_idempotency_record.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.spec.ts b/source-code/backend/migrations/202612271134_create_one_time_code_table.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.spec.ts
+rename to source-code/backend/migrations/202612271134_create_one_time_code_table.spec.ts
+index d7067b0a..b2a20952 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.spec.ts
++++ b/source-code/backend/migrations/202612271134_create_one_time_code_table.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: Creates the one-time code table (up) and removes it again (down); it is tenant-owned with a row-level policy. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateOneTimeCodeTableMigration } from './YYYYMMDDHHmm_create_one_time_code_table.js';
++import { CreateOneTimeCodeTableMigration } from './202612271134_create_one_time_code_table.js';
+ 
+ const TABLES = ['one_time_code'];
+ const recorder = () => {
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.ts b/source-code/backend/migrations/202612271134_create_one_time_code_table.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_one_time_code_table.ts
+rename to source-code/backend/migrations/202612271134_create_one_time_code_table.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.spec.ts b/source-code/backend/migrations/202612271135_create_outbox_entry.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.spec.ts
+rename to source-code/backend/migrations/202612271135_create_outbox_entry.spec.ts
+index b0d3bb43..de62a14f 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.spec.ts
++++ b/source-code/backend/migrations/202612271135_create_outbox_entry.spec.ts
+@@ -11,7 +11,7 @@
+  * and a down step that undoes it in the reverse order. The statements are recorded and read; no database runs here.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateOutboxEntryMigration } from './YYYYMMDDHHmm_create_outbox_entry.js';
++import { CreateOutboxEntryMigration } from './202612271135_create_outbox_entry.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts b/source-code/backend/migrations/202612271135_create_outbox_entry.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_outbox_entry.ts
+rename to source-code/backend/migrations/202612271135_create_outbox_entry.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.spec.ts b/source-code/backend/migrations/202612271136_create_progress_table.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.spec.ts
+rename to source-code/backend/migrations/202612271136_create_progress_table.spec.ts
+index ebaf8b86..eebcde64 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.spec.ts
++++ b/source-code/backend/migrations/202612271136_create_progress_table.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: Creates the progress table (up) and removes it again (down); it is tenant-owned with a row-level policy. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateProgressMigration } from './YYYYMMDDHHmm_create_progress_table.js';
++import { CreateProgressMigration } from './202612271136_create_progress_table.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.ts b/source-code/backend/migrations/202612271136_create_progress_table.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_progress_table.ts
+rename to source-code/backend/migrations/202612271136_create_progress_table.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_answer.spec.ts b/source-code/backend/migrations/202612271137_create_quiz_answer.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_answer.spec.ts
+rename to source-code/backend/migrations/202612271137_create_quiz_answer.spec.ts
+index 6e7b249a..67355a62 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_answer.spec.ts
++++ b/source-code/backend/migrations/202612271137_create_quiz_answer.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: the migration of the table quiz_answer makes it with the columns of the LLD (section 5), the tenant column, its checks and unique keys, and the tenant row-level policy (TC-CUS06-007-S02: a row belongs to one tenant and the database itself keeps other tenants out); down undoes it in the reverse order.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateQuizAnswerMigration, down, up } from './YYYYMMDDHHmm_create_quiz_answer.js';
++import { CreateQuizAnswerMigration, down, up } from './202612271137_create_quiz_answer.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_answer.ts b/source-code/backend/migrations/202612271137_create_quiz_answer.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_answer.ts
+rename to source-code/backend/migrations/202612271137_create_quiz_answer.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt.spec.ts b/source-code/backend/migrations/202612271138_create_quiz_attempt.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt.spec.ts
+rename to source-code/backend/migrations/202612271138_create_quiz_attempt.spec.ts
+index 83c9433c..408ae0db 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt.spec.ts
++++ b/source-code/backend/migrations/202612271138_create_quiz_attempt.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: the migration of the table quiz_attempt makes it with the columns of the LLD (section 5), the tenant column, its checks and unique keys, and the tenant row-level policy (TC-CUS06-007-S02: a row belongs to one tenant and the database itself keeps other tenants out); down undoes it in the reverse order.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateQuizAttemptMigration, down, up } from './YYYYMMDDHHmm_create_quiz_attempt.js';
++import { CreateQuizAttemptMigration, down, up } from './202612271138_create_quiz_attempt.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt.ts b/source-code/backend/migrations/202612271138_create_quiz_attempt.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt.ts
+rename to source-code/backend/migrations/202612271138_create_quiz_attempt.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt_lesson.spec.ts b/source-code/backend/migrations/202612271139_create_quiz_attempt_lesson.spec.ts
+similarity index 96%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt_lesson.spec.ts
+rename to source-code/backend/migrations/202612271139_create_quiz_attempt_lesson.spec.ts
+index b81f3262..fa98a322 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt_lesson.spec.ts
++++ b/source-code/backend/migrations/202612271139_create_quiz_attempt_lesson.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: the migration of the table quiz_attempt_lesson makes it with the columns of the LLD (section 5), the tenant column, its checks and unique keys, and the tenant row-level policy (TC-CUS06-007-S02: a row belongs to one tenant and the database itself keeps other tenants out); down undoes it in the reverse order.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateQuizAttemptLessonMigration, down, up } from './YYYYMMDDHHmm_create_quiz_attempt_lesson.js';
++import { CreateQuizAttemptLessonMigration, down, up } from './202612271139_create_quiz_attempt_lesson.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt_lesson.ts b/source-code/backend/migrations/202612271139_create_quiz_attempt_lesson.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_quiz_attempt_lesson.ts
+rename to source-code/backend/migrations/202612271139_create_quiz_attempt_lesson.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.spec.ts b/source-code/backend/migrations/202612271140_create_registration_and_customer_tables.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.spec.ts
+rename to source-code/backend/migrations/202612271140_create_registration_and_customer_tables.spec.ts
+index adf5f7ab..58ff01ee 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.spec.ts
++++ b/source-code/backend/migrations/202612271140_create_registration_and_customer_tables.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: Creates the registration table and the customer table (up) and removes them again (down); both are tenant-owned with a row-level policy. Tested as SQL text with a recording runner (no database here).
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateRegistrationAndCustomerTablesMigration } from './YYYYMMDDHHmm_create_registration_and_customer_tables.js';
++import { CreateRegistrationAndCustomerTablesMigration } from './202612271140_create_registration_and_customer_tables.js';
+ 
+ const TABLES = ['registration', 'customer'];
+ const recorder = () => {
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.ts b/source-code/backend/migrations/202612271140_create_registration_and_customer_tables.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_registration_and_customer_tables.ts
+rename to source-code/backend/migrations/202612271140_create_registration_and_customer_tables.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_session.spec.ts b/source-code/backend/migrations/202612271141_create_session.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_session.spec.ts
+rename to source-code/backend/migrations/202612271141_create_session.spec.ts
+index f3a68e01..a5e76004 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_session.spec.ts
++++ b/source-code/backend/migrations/202612271141_create_session.spec.ts
+@@ -11,7 +11,7 @@
+  * private to its tenant. Checked as text; no database is run.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateSessionMigration } from './YYYYMMDDHHmm_create_session.js';
++import { CreateSessionMigration } from './202612271141_create_session.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_session.ts b/source-code/backend/migrations/202612271141_create_session.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_session.ts
+rename to source-code/backend/migrations/202612271141_create_session.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.spec.ts b/source-code/backend/migrations/202612271142_create_staff_sign_in_tables.spec.ts
+similarity index 98%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.spec.ts
+rename to source-code/backend/migrations/202612271142_create_staff_sign_in_tables.spec.ts
+index e660dcc6..81a8c60e 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.spec.ts
++++ b/source-code/backend/migrations/202612271142_create_staff_sign_in_tables.spec.ts
+@@ -11,7 +11,7 @@
+  * columns the repositories use, keep hashes and references only, and carry the tenant row-level policy after they exist.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateStaffSignInTablesMigration } from './YYYYMMDDHHmm_create_staff_sign_in_tables.js';
++import { CreateStaffSignInTablesMigration } from './202612271142_create_staff_sign_in_tables.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.ts b/source-code/backend/migrations/202612271142_create_staff_sign_in_tables.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_staff_sign_in_tables.ts
+rename to source-code/backend/migrations/202612271142_create_staff_sign_in_tables.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_stage_state.spec.ts b/source-code/backend/migrations/202612271143_create_stage_state.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_stage_state.spec.ts
+rename to source-code/backend/migrations/202612271143_create_stage_state.spec.ts
+index ffa56730..1c7890b5 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_stage_state.spec.ts
++++ b/source-code/backend/migrations/202612271143_create_stage_state.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: the table that holds the state of each stage for each customer (locked, open or done, with the finish time) has the columns of the LLD, no personal column, one row per tenant, customer and stage, and the tenant row-level policy; the down step undoes it in the reverse order. The statements are recorded and read; no database runs here.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateStageStateMigration, down, up } from './YYYYMMDDHHmm_create_stage_state.js';
++import { CreateStageStateMigration, down, up } from './202612271143_create_stage_state.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_stage_state.ts b/source-code/backend/migrations/202612271143_create_stage_state.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_stage_state.ts
+rename to source-code/backend/migrations/202612271143_create_stage_state.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.spec.ts b/source-code/backend/migrations/202612271144_create_stored_file.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.spec.ts
+rename to source-code/backend/migrations/202612271144_create_stored_file.spec.ts
+index 75a15575..b3cc6517 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.spec.ts
++++ b/source-code/backend/migrations/202612271144_create_stored_file.spec.ts
+@@ -11,7 +11,7 @@
+  * down step that undoes it in the reverse order. The statements are recorded and read; no database runs here.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateStoredFileMigration } from './YYYYMMDDHHmm_create_stored_file.js';
++import { CreateStoredFileMigration } from './202612271144_create_stored_file.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.ts b/source-code/backend/migrations/202612271144_create_stored_file.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_stored_file.ts
+rename to source-code/backend/migrations/202612271144_create_stored_file.ts
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.spec.ts b/source-code/backend/migrations/202612271145_create_tip_state.spec.ts
+similarity index 97%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.spec.ts
+rename to source-code/backend/migrations/202612271145_create_tip_state.spec.ts
+index b84f4669..784335a1 100644
+--- a/source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.spec.ts
++++ b/source-code/backend/migrations/202612271145_create_tip_state.spec.ts
+@@ -10,7 +10,7 @@
+  * In plain words: the table that holds whether each tip was seen or skipped by each customer has the columns of the LLD, no personal column, one row per tenant, customer, lesson and tip, and the tenant row-level policy; the down step undoes it in the reverse order. The statements are recorded and read; no database runs here.
+  */
+ import { describe, expect, it } from 'vitest';
+-import { CreateTipStateMigration, down, up } from './YYYYMMDDHHmm_create_tip_state.js';
++import { CreateTipStateMigration, down, up } from './202612271145_create_tip_state.js';
+ 
+ const recorder = () => {
+   const ran: string[] = [];
+diff --git a/source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.ts b/source-code/backend/migrations/202612271145_create_tip_state.ts
+similarity index 100%
+rename from source-code/backend/migrations/YYYYMMDDHHmm_create_tip_state.ts
+rename to source-code/backend/migrations/202612271145_create_tip_state.ts
+diff --git a/source-code/backend/migrations/index.ts b/source-code/backend/migrations/index.ts
+new file mode 100644
+index 00000000..1f148386
+--- /dev/null
++++ b/source-code/backend/migrations/index.ts
+@@ -0,0 +1,58 @@
++import type { Knex } from 'knex';
++import type { StatementRunner } from '@libs/database';
++import { CreateAuditEntryMigration } from './202612271127_create_audit_entry.js';
++import { CreateCertificateMigration } from './202612271128_create_certificate.js';
++import { CreateCertificateFileMigration } from './202612271129_create_certificate_file.js';
++import { CreateSerialCounterMigration } from './202612271130_create_certificate_serial_counter.js';
++import { CreateConsentTablesMigration } from './202612271131_create_consent_tables.js';
++import { CreateCredentialMigration } from './202612271132_create_credential.js';
++import { CreateIdempotencyRecordMigration } from './202612271133_create_idempotency_record.js';
++import { CreateOneTimeCodeTableMigration } from './202612271134_create_one_time_code_table.js';
++import { CreateOutboxEntryMigration } from './202612271135_create_outbox_entry.js';
++import { CreateProgressMigration } from './202612271136_create_progress_table.js';
++import { CreateQuizAnswerMigration } from './202612271137_create_quiz_answer.js';
++import { CreateQuizAttemptMigration } from './202612271138_create_quiz_attempt.js';
++import { CreateQuizAttemptLessonMigration } from './202612271139_create_quiz_attempt_lesson.js';
++import { CreateRegistrationAndCustomerTablesMigration } from './202612271140_create_registration_and_customer_tables.js';
++import { CreateSessionMigration } from './202612271141_create_session.js';
++import { CreateStaffSignInTablesMigration } from './202612271142_create_staff_sign_in_tables.js';
++import { CreateStageStateMigration } from './202612271143_create_stage_state.js';
++import { CreateStoredFileMigration } from './202612271144_create_stored_file.js';
++import { CreateTipStateMigration } from './202612271145_create_tip_state.js';
++
++type Migration = new () => { up(db: StatementRunner): Promise<void>; down(db: StatementRunner): Promise<void> };
++type Step = readonly [name: string, migration: Migration];
++
++/** Every migration, in the order it runs. A new file is added here; the integration test fails if a table is missing. */
++const STEPS: readonly Step[] = [
++  ['202612271127_create_audit_entry', CreateAuditEntryMigration],
++  ['202612271128_create_certificate', CreateCertificateMigration],
++  ['202612271129_create_certificate_file', CreateCertificateFileMigration],
++  ['202612271130_create_certificate_serial_counter', CreateSerialCounterMigration],
++  ['202612271131_create_consent_tables', CreateConsentTablesMigration],
++  ['202612271132_create_credential', CreateCredentialMigration],
++  ['202612271133_create_idempotency_record', CreateIdempotencyRecordMigration],
++  ['202612271134_create_one_time_code_table', CreateOneTimeCodeTableMigration],
++  ['202612271135_create_outbox_entry', CreateOutboxEntryMigration],
++  ['202612271136_create_progress_table', CreateProgressMigration],
++  ['202612271137_create_quiz_answer', CreateQuizAnswerMigration],
++  ['202612271138_create_quiz_attempt', CreateQuizAttemptMigration],
++  ['202612271139_create_quiz_attempt_lesson', CreateQuizAttemptLessonMigration],
++  ['202612271140_create_registration_and_customer_tables', CreateRegistrationAndCustomerTablesMigration],
++  ['202612271141_create_session', CreateSessionMigration],
++  ['202612271142_create_staff_sign_in_tables', CreateStaffSignInTablesMigration],
++  ['202612271143_create_stage_state', CreateStageStateMigration],
++  ['202612271144_create_stored_file', CreateStoredFileMigration],
++  ['202612271145_create_tip_state', CreateTipStateMigration],
++];
++
++const runner = (db: Knex): StatementRunner => ({ raw: async (sql: string) => db.raw(sql) });
++
++export const migrationSource: Knex.MigrationSource<Step> = {
++  getMigrations: async () => [...STEPS],
++  getMigrationName: ([name]) => name,
++  getMigration: async ([, Migration]) => ({
++    up: (db: Knex) => new Migration().up(runner(db)),
++    down: (db: Knex) => new Migration().down(runner(db)),
++  }),
++};
+diff --git a/source-code/backend/package.json b/source-code/backend/package.json
+index c1d70015..b3f22ca6 100644
+--- a/source-code/backend/package.json
++++ b/source-code/backend/package.json
+@@ -28,6 +28,9 @@
+     "@nestjs/core": "^12.0.1",
+     "@nestjs/observe": "^0.3.0",
+     "@nestjs/platform-express": "^12.0.1",
++    "knex": "3.3.0",
++    "objection": "3.9.6",
++    "pg": "8.23.1",
+     "reflect-metadata": "^0.2.2",
+     "rxjs": "^7.8.1"
+   },
+@@ -43,7 +46,6 @@
+     "@vitest/coverage-v8": "^5.1.2",
+     "oxlint": "^1.58.0",
+     "oxlint-tsgolint": "^7.0.2001",
+-    "pg": "8.23.1",
+     "prettier": "^3.4.2",
+     "source-map-support": "^0.5.21",
+     "supertest": "^7.0.0",
+diff --git a/source-code/backend/tests/api/plt01-008-secrets-and-tokens.security.spec.ts b/source-code/backend/tests/api/plt01-008-secrets-and-tokens.security.spec.ts
+index 35fbfa88..1201c922 100644
+--- a/source-code/backend/tests/api/plt01-008-secrets-and-tokens.security.spec.ts
++++ b/source-code/backend/tests/api/plt01-008-secrets-and-tokens.security.spec.ts
+@@ -16,7 +16,7 @@ import { join } from 'node:path';
+ import { describe, expect, it } from 'vitest';
+ import { PasswordHasher, SecureRandom, TokenFactory } from '@libs/common';
+ import { Credential, DatabaseCredentialRepository, InMemoryCredentialRepository } from '@libs/identity';
+-import { CreateCredentialMigration } from '../../migrations/YYYYMMDDHHmm_create_credential.js';
++import { CreateCredentialMigration } from '../../migrations/202612271132_create_credential.js';
+ 
+ const cheap = { memoryKib: 64, passes: 1, parallelism: 1 };
+ const KEY = Buffer.alloc(32, 8);
+diff --git a/source-code/backend/tests/api/plt01-012-audit-trail.security.spec.ts b/source-code/backend/tests/api/plt01-012-audit-trail.security.spec.ts
+index f4a858a5..51322250 100644
+--- a/source-code/backend/tests/api/plt01-012-audit-trail.security.spec.ts
++++ b/source-code/backend/tests/api/plt01-012-audit-trail.security.spec.ts
+@@ -22,7 +22,7 @@ import {
+ import { SessionEnd } from '@libs/core';
+ import { InMemorySessionRepository, Session } from '@libs/identity';
+ import { AuditChainCheck } from '../../apps/scheduler-job/src/services/audit-chain-check.service.js';
+-import { CreateAuditEntryMigration } from '../../migrations/YYYYMMDDHHmm_create_audit_entry.js';
++import { CreateAuditEntryMigration } from '../../migrations/202612271127_create_audit_entry.js';
+ 
+ const keys = { async getKey() { return Buffer.alloc(32, 3); } };
+ function world() {

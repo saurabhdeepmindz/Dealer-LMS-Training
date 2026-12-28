@@ -78,29 +78,33 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Acceptance: All three fail because nothing connects. The isolation test runs against the real tables made by our migrations (C3).
   - Result: Done 29 Dec 2026. Red as expected. Test data proven against the current table definitions (25 of 25).
 
-- [ ] Task 9: Fix proposal A: packages, settings, connection, tenant transaction (P0)
+- [x] Task 9: Fix proposal A: packages, settings, connection, tenant transaction (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: none (proposal)
   - Files: `docs/defects/fixes/DEF-PLT-002/` (LLD and pseudo-code copy with `<mark class="fix">` and `@fix` tags)
   - Acceptance: Status `Fix proposed`; no code on main.
+  - Result: Done 29 Dec 2026. `docs/defects/fixes/DEF-PLT-002/PROPOSAL-A.md`.
 
-- [ ] Task 10: Fix proposal B: migrations and row-level security (P0)
+- [x] Task 10: Fix proposal B: migrations and row-level security (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: none (proposal)
   - Files: the same folder
   - Acceptance: Covers the 19 migrations, real timestamp names, order, up and down.
+  - Result: Done 29 Dec 2026. `PROPOSAL-B.md`.
 
-- [ ] Task 11: Fix proposal C: the 23 repositories as ObjectionJS models on Knex (P0)
+- [x] Task 11: Fix proposal C: the 23 repositories as ObjectionJS models on Knex (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: none (proposal)
   - Files: the same folder
   - Acceptance: Each repository keeps its contract; the changed specs are listed.
+  - Result: Done 29 Dec 2026. `PROPOSAL-C.md` (23 repositories, 131 spec cases).
 
 - [ ] Task 12: REVIEW GATE: the owner reviews proposals A, B and C (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: none
   - Files: review notes in the fix folder
   - Acceptance: Accepted or Changes needed. **Building stops here until the owner answers.**
+  - Waiting for the owner since 29 Dec 2026: questions Q1 to Q5 in `docs/defects/fixes/DEF-PLT-002/FIX-HEADER.md`.
 
 - [ ] Task 13: Merge A: install objection, knex, pg; database settings; connection (P0)
   - Defect: DEF-PLT-002 · S1 · Design
