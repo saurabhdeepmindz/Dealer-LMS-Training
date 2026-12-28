@@ -33,11 +33,11 @@ The estimate is stories pending divided by the pace so far. It is a guide, not a
 
 ## 2. Running now
 
-**Release R9, sprint S18:** 25 of 32 tasks done. Next open: Task 24 (Build StageCompletePage (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-02]). Story being worked on: US-CUS03-011 Customer sees the stage complete and moves to the next stage.
+**Release R9, sprint S18:** 26 of 32 tasks done. Next open: Task 24 (Build StageCompletePage (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-02]). Story being worked on: US-CUS03-011 Customer sees the stage complete and moves to the next stage.
 
 | Story | Name | Kind | Tasks done | Status | Code on GitHub |
 |---|---|---|---|---|---|
-| US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | 5 of 9 | Running | No |
+| US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | 6 of 9 | Running | No |
 | US-CUS04-001 | Platform opens the conversation window with the assistant's face, welcome and suggested questions | BE | 13 of 13 | Built, sprint not closed | No |
 | US-CUS04-002 | Platform lists more questions and matching questions a few at a time | BE | 6 of 6 | Built, sprint not closed | No |
 
@@ -907,8 +907,8 @@ Other statuses (Planned, Not started, In progress, Waiting on others, Deferred) 
 
 | Folder under docs | Files | Last change |
 |---|---|---|
-| releases | 2803 | 2026-12-28 22:02 |
-| Pipeline | 8 | 2026-12-28 22:01 |
+| releases | 2806 | 2026-12-28 22:02 |
+| Pipeline | 8 | 2026-12-28 22:02 |
 | modules | 3894 | 2026-12-28 20:48 |
 | defects | 67 | 2026-12-28 17:58 |
 | HF-Mockups | 369 | 2026-12-28 17:26 |
