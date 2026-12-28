@@ -18,3 +18,11 @@
 - The library module binds no stand-in: the app root gives the settings, question and event doors.
 - **Open against AC-SEC-CUS-10-01:** the platform writes no security-log entry for a 401 (S03 decision 64, S09 decision 12: nobody is known). The 403 refusal is logged. TC-CUS04-001-S01 asserts that behaviour.
 - Test cases marked "Jest unit" and "pytest API" run on Vitest, as in the earlier sprints.
+
+## Decisions taken while building US-CUS04-002 (28 Dec 2026, suggested: to confirm)
+
+- "Related" questions are asked through API-AST-02 with a topic and a small limit; `relatedFor` (at most 2, without the one answered) is ready for the answer slice.
+- AssistantWindowService gained `firstButtonIds`, so the list never repeats the window's buttons.
+- **Open:** API-AST-02 has no language field, so the list follows the customer's saved language (English when none), while API-AST-01 accepts a language. To confirm whether AST-02 should take one too.
+- Search and topic accept words of any script with their vowel signs (Hindi), numbers and simple punctuation.
+- Route limit 60 calls a minute (suggested).

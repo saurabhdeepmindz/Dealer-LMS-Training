@@ -155,7 +155,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 2 passed; red and green runs in test-results/unit/2026-12-28_task17/, gate note test-results/security/task17-gate.md (tsc, structure, Semgrep clean).
 
-- [ ] Task 18: Build SuggestedQuestionController (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-01]
+- [x] Task 18: Build SuggestedQuestionController (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-01]
   - Story / criterion: US-CUS04-002 / AC-US-CUS04-002-01, AC-US-CUS04-002-02, AC-US-CUS04-002-04
   - Tests first: Cases TC-CUS04-002-C02, TC-CUS04-002-P01, TC-CUS04-002-P02, TC-CUS04-002-S02. API test (P cases): the route answers as the contract says for a good call and for each refusal it names.
   - Files: source-code/backend/apps/customer-api/src/controllers/assistant/suggested-question.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/assistant/suggested-question.controller.spec.ts
@@ -163,13 +163,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A05 · AC-SEC-CUS-10-14 · A failure answers with the standard body
   - Note: Plan addition: register the controller in `CustomerApiModule` and add API-AST-02 to the permission matrix test.
   - Acceptance: Every test of this card passes (TC-CUS04-002-C02, TC-CUS04-002-P01, TC-CUS04-002-P02, TC-CUS04-002-S02). The security test TC-CUS04-002-S02 of AC-SEC-CUS-10-14 passes, and `@owasp A05 AC-SEC-CUS-10-14` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - route cases C02, P01, P02, S02 and the permission matrix green; wired into libs/assistant and CustomerApiModule. Red run first: test-results/api/2026-12-28_task18/; gate test-results/security/task18-gate.md.
 
-- [ ] Task 19: Build SuggestedQuestionApiSpec (back end; write the test first, then the code) (P0)  [ST-CUS04-002-IN-01]
+- [x] Task 19: Build SuggestedQuestionApiSpec (back end; write the test first, then the code) (P0)  [ST-CUS04-002-IN-01]
   - Story / criterion: US-CUS04-002 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. No case id of its own: it carries US-CUS04-002.
   - Files: source-code/backend/tests/api/suggested-question.api.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/tests/api/suggested-question.api.spec.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 3 end-to-end cases green; back end 499 files and 3723 tests, 0 failed. Red run first: test-results/api/2026-12-28_task19/; gate test-results/security/task19-gate.md.
 
 - [ ] Task 20: Build StageCompleteUxSpec (front end; write the test first, then the code) (P0)  [ST-CUS03-011-IN-01]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
