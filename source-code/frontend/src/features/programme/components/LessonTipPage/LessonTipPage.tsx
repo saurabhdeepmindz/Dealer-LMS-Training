@@ -13,7 +13,7 @@
 
 'use client';
 
-import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { ROUTES, learnCompletePath } from '@/constants/addressMap';
@@ -21,16 +21,20 @@ import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import type { GuideCardStore } from '@/store/guide-card.store';
 import type { ReadLoader } from '@/features/programme/hooks/useProgramme';
-import { useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
+import { lessonLoader as makeLoader, useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
 import { useSaveTip } from '@/features/programme/hooks/useSaveTip';
 import type { ProgressApi } from '@/features/programme/services/progress.service';
-import type { LessonTip, LessonView } from '@/features/programme/services/lesson.service';
+import { LessonClient, type LessonTip, type LessonView } from '@/features/programme/services/lesson.service';
+import type { VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
+import { EducationTipBody } from '@/features/programme/components/EducationTipBody';
+import { VehiclePicker } from '@/features/programme/components/VehiclePicker';
 import { SkippedTipsActions, SkippedTipsNotice } from '@/features/programme/components/SkippedTipsNotice';
 import { TipActions } from '@/features/programme/components/TipActions';
 import { TipPicture } from '@/features/programme/components/TipPicture';
 import { TipProgressBar } from '@/features/programme/components/TipProgressBar';
 import { usePictureStatus, type PictureStatus } from '@/features/programme/utils/picture-status';
 import { InfoIcon } from '@/features/programme/utils/tip-icons';
+import { GENERAL_VEHICLE, modelChecker, vehicleKind } from '@/features/programme/utils/vehicle-view';
 import { backTarget, goBackToSkipped, initFlow, isLast, skippedNumbers, step, type FlowState } from '@/features/programme/utils/tip-flow';
 
 export interface LessonTipPageProps {
@@ -41,6 +45,10 @@ export interface LessonTipPageProps {
   readonly lessonLoader?: ReadLoader<LessonRead>;
   /** The progress client that saves a tip (API-PRG-04); the real one when none is given. */
   readonly saveApi?: Pick<ProgressApi, 'save'>;
+  /** The lesson client used when the customer picks another model (the Education lesson); the real one when none is given. */
+  readonly client?: Pick<LessonClient, 'getLesson'>;
+  /** The read of the model list of the picker (API-PRG-05). */
+  readonly pickerLoader?: ReadLoader<VehicleModelPage>;
   readonly guide?: GuideCardStore;
   readonly card?: GuideCardPort;
   readonly onAsk?: () => void;
@@ -50,6 +58,8 @@ export interface LessonTipPageProps {
   readonly navigate?: (href: string) => void;
   /** For tests and stories: the place in the tips at the start, and the state of the picture. */
   readonly initialFlow?: FlowState;
+  readonly initialPoint?: string | null;
+  readonly initialPickerOpen?: boolean;
   readonly pictureStatus?: PictureStatus;
 }
 
@@ -66,14 +76,22 @@ function Message({ children }: { readonly children: ReactNode }): ReactElement {
   return <div className="cx-body">{children}</div>;
 }
 
-function TipBody({ tip, t, picture, store }: { readonly tip: LessonTip; readonly t: TFunction; readonly picture: ReturnType<typeof usePictureStatus>; readonly store: LanguageStore }): ReactElement {
+type Watch = ReturnType<typeof usePictureStatus>;
+
+function TipText({ tip }: { readonly tip: LessonTip }): ReactElement {
+  return (
+    <div>
+      <h2 style={HEADING}>{OutputEncoder.encode(tip.heading)}</h2>
+      <p style={TEXT}>{OutputEncoder.encode(tip.text)}</p>
+    </div>
+  );
+}
+
+function TipBody({ tip, t, picture, store }: { readonly tip: LessonTip; readonly t: TFunction; readonly picture: Watch; readonly store: LanguageStore }): ReactElement {
   return (
     <>
       <TipPicture address={tip.pictureAddress} alt={tip.pictureAlt} aiGenerated={tip.aiGenerated} status={picture.status} onLoad={picture.onLoad} onError={picture.onError} store={store} />
-      <div>
-        <h2 style={HEADING}>{OutputEncoder.encode(tip.heading)}</h2>
-        <p style={TEXT}>{OutputEncoder.encode(tip.text)}</p>
-      </div>
+      <TipText tip={tip} />
       {picture.status === 'slow' ? <div className="cx-alert info" role="status"><InfoIcon /><div>{t('lesson.pictureSlow')}</div></div> : null}
     </>
   );
@@ -98,10 +116,14 @@ function BackButton({ onBack, t }: { readonly onBack: () => void; readonly t: TF
  * @dependencies useLesson (ST-CUS03-009-FE-07); useSaveTip (ST-CUS03-009-FE-08); TipProgressBar, TipPicture, SkippedTipsNotice, TipActions (FE-03 to FE-06); GuideCardSlot (EPIC-CUS-02); OutputEncoder (ST-PLT01-003-FE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonLoader, saveApi, guide, card, onAsk, askSlot, navigate = go, initialFlow, pictureStatus }: LessonTipPageProps): ReactElement {
+export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonLoader, saveApi, client, pickerLoader, guide, card, onAsk, askSlot, navigate = go, initialFlow, initialPoint = null, initialPickerOpen, pictureStatus }: LessonTipPageProps): ReactElement {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
-  const read = useLesson({ lessonId, language }, lessonLoader);
+  const [model, setModel] = useState<string | undefined>(undefined);
+  const [general, setGeneral] = useState(false);
+  const [point, setPoint] = useState<string | null>(initialPoint);
+  const loader = useMemo(() => (model === undefined ? lessonLoader : client ? makeLoader(client, { lessonId, language, modelId: model }) : undefined), [lessonLoader, client, model, language, lessonId]);
+  const read = useLesson({ lessonId, language, modelId: model }, loader);
   const [local, setLocal] = useState<FlowState | undefined>(initialFlow);
   const [failed, setFailed] = useState(false);
   const saver = useSaveTip(saveApi);
@@ -116,25 +138,38 @@ export function LessonTipPage({ stageId, lessonId, store = languageStore, lesson
   if (read.status === 'error') return <FailedCard t={t} onRetry={() => void read.reload()} />;
   if (!lesson || !flow) return <Message><p className="cx-note" role="status">{t('lesson.loading')}</p></Message>;
   if (lesson.tips.length === 0 || !tip) return <Message><h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1><p className="cx-note">{t('lesson.noTips')}</p></Message>;
+  const vehicle = lesson.vehicle && general ? GENERAL_VEHICLE : lesson.vehicle;
   const act = async (mark: 'seen' | 'skipped'): Promise<void> => {
     try {
       const out = await saver.save(lesson.lessonId, tip.index, mark);
       if (out.kind === 'dropped') { setFailed(true); return; }
       setFailed(false);
+      setPoint(null);
       setLocal(step(flow, mark));
     } catch {
       setFailed(true);
     }
   };
+  const chosen = (id: string | null): void => {
+    setPoint(null);
+    setLocal(undefined);
+    if (id === null) { setGeneral(true); return; }
+    setGeneral(false);
+    setModel(id);
+  };
+  const counter = t('lesson.tipOf', { current: flow.position + 1, total: lesson.tips.length });
   return (
     <>
       <div className="cx-body withask">
         {flow.position > 0 && !flow.review ? <BackButton t={t} onBack={() => { const b = backTarget(flow); if (b.kind === 'tip') setLocal(b.state); }} /> : null}
         <h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1>
         <GuideCardSlot variant="strip" text={tip.text} store={store} guide={guide} card={card} onAsk={onAsk} />
+        {vehicle && !flow.review ? <VehiclePicker counter={counter} selectedId={vehicle.modelId} selectedName={vehicleName(vehicle, t)} check={modelChecker(client ?? new LessonClient(), lesson.lessonId, language)} onChosen={chosen} loader={pickerLoader} initialOpen={initialPickerOpen ?? vehicleKind(vehicle) === 'unknown'} store={store} /> : null}
         <div className="cx-stack">
-          <TipProgressBar current={flow.position + 1} states={flow.marks} store={store} />
-          {flow.review ? <SkippedTipsNotice skipped={skippedNumbers(flow)} stageName={lesson.name} store={store} /> : <TipBody tip={tip} t={t} picture={picture} store={store} />}
+          <TipProgressBar current={flow.position + 1} states={flow.marks} showHeading={!vehicle || flow.review} store={store} />
+          {flow.review ? <SkippedTipsNotice skipped={skippedNumbers(flow)} stageName={lesson.name} store={store} /> : vehicle
+            ? <EducationTipBody tip={tip} vehicle={vehicle} picture={picture} chosenId={point} onPoint={setPoint} store={store}><TipText tip={tip} /></EducationTipBody>
+            : <TipBody tip={tip} t={t} picture={picture} store={store} />}
           {failed ? <p className="cx-note" role="alert">{t('lesson.save.error')}</p> : null}
         </div>
       </div>
@@ -146,6 +181,13 @@ export function LessonTipPage({ stageId, lessonId, store = languageStore, lesson
       </div>
     </>
   );
+}
+
+/** The name in the heading line of the picker: the model, 'Another model' for general tips, or nothing (then the picker asks to choose). */
+function vehicleName(vehicle: NonNullable<LessonView['vehicle']>, t: TFunction): string | null {
+  const kind = vehicleKind(vehicle);
+  if (kind === 'covered') return vehicle.name ?? null;
+  return kind === 'not-covered' ? t('vehicle.another') : null;
 }
 
 function FailedCard({ t, onRetry }: { readonly t: TFunction; readonly onRetry: () => void }): ReactElement {
