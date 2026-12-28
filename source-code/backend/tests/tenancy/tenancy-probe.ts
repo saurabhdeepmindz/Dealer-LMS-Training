@@ -112,5 +112,8 @@ export const LEARNING_PROBE_TABLES: readonly string[] = Object.freeze(['progress
 /** The tenant-owned tables of EPIC-CUS-07 that the probe walks (their resources are in certificate.tenancy.ts). */
 export const CERTIFICATE_PROBE_TABLES: readonly string[] = Object.freeze(['certificate', 'certificate_file', 'serial_counter']);
 
+/** The tenant-owned tables of EPIC-CUS-06 that the probe walks (their resources are in assessment.tenancy.ts). */
+export const ASSESSMENT_PROBE_TABLES: readonly string[] = Object.freeze(['quiz_attempt', 'quiz_answer', 'quiz_attempt_lesson']);
+
 /** The resources of the programme route (API-PRG-01) that the probe walks: the programme and the module switches of the tenant. */
 export const PROGRAMME_PROBE_RESOURCES: readonly string[] = Object.freeze(['programme', 'programme_modules']);

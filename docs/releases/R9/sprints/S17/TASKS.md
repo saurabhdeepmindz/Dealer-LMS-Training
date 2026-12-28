@@ -392,12 +392,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-007-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 46: Build AssessmentTenancyEntries in assessment.tenancy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-20]
+- [x] Task 46: Build AssessmentTenancyEntries in assessment.tenancy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-20]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-007-S02. This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed.
   - Files: source-code/backend/tests/tenancy/assessment.tenancy.ts; spec source-code/backend/tests/tenancy/assessment.tenancy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/tests/tenancy/assessment.tenancy.ts
   - Acceptance: Every test of this card passes (TC-CUS06-007-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 47: Regression and close: re-run the baseline set plus the new tests (the 98 new test cases of the five stories: 26 `S` tests, 34 J, 34 P and 4 C cases, plus the unit tests of the supporting cards) and save to `test-results/regression/<date>_closing/`; compare with the baseline by test name (all 3317 backend and 1292 front-end tests present, none skipped; every new test present); run the full back-end and front-end suites twice and keep the log of any failure; run the `S` tests of all sprints; write `test-results/summary.md` and the sections of `docs/releases/R9/RELEASE.md` for S17 (P0)  [CLOSE]
   - Story / criterion: none (regression)
