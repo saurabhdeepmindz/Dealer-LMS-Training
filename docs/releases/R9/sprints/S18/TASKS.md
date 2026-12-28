@@ -88,12 +88,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task9/, gate note test-results/security/task9-gate.md (tsc, structure, Semgrep clean).
 
-- [ ] Task 10: Build AssistantWindowResponseDto (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-03]
+- [x] Task 10: Build AssistantWindowResponseDto (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-03]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
   - Tests first: Unit test: each field accepts the good value and refuses the bad one by name; unknown fields are refused. No case id of its own: it carries US-CUS04-001.
   - Files: source-code/backend/apps/customer-api/src/dtos/assistant/assistant-window-response.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/assistant/assistant-window-response.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/apps/customer-api/src/dtos/assistant/assistant-window-response.dto.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task10/, gate note test-results/security/task10-gate.md (tsc, structure, Semgrep clean).
 
 - [ ] Task 11: Build AssistantWindowTransformer (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-04]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
