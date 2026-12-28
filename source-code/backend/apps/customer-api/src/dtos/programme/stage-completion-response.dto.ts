@@ -31,6 +31,8 @@ export class StageCompletionResponseDto {
   static readonly STAGE_FIELDS: readonly string[] = Object.freeze(['stageId', 'name', 'state']);
   static readonly NEXT_FIELDS: readonly string[] = Object.freeze(['kind', 'stageId', 'label']);
   static readonly RESULT_FIELDS: readonly string[] = Object.freeze(['score', 'passMark', 'passed']);
+  /** The result may also say out of how many questions the score is. */
+  static readonly RESULT_ALLOWED: readonly string[] = Object.freeze(['score', 'passMark', 'passed', 'total']);
 
   /** True when the answer holds exactly the fields of the contract (the optional ones only for the Assessment) and nothing else. */
   static matches(v: unknown): v is StageCompletionResponseData {
@@ -52,6 +54,6 @@ export class StageCompletionResponseDto {
   }
 
   private static isResult(r: unknown): boolean {
-    return isObject(r) && only(r, StageCompletionResponseDto.RESULT_FIELDS) && all(r, StageCompletionResponseDto.RESULT_FIELDS) && num(r.score) && num(r.passMark) && typeof r.passed === 'boolean';
+    return isObject(r) && only(r, StageCompletionResponseDto.RESULT_ALLOWED) && all(r, StageCompletionResponseDto.RESULT_FIELDS) && (r.total === undefined || num(r.total)) && num(r.score) && num(r.passMark) && typeof r.passed === 'boolean';
   }
 }

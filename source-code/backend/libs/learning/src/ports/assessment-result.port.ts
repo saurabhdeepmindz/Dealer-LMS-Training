@@ -28,6 +28,8 @@ export interface AssessmentResult {
   readonly passMark: number;
   readonly passed: boolean;
   readonly attempts: number;
+  /** Out of how many questions the score is; left out when the source does not know. */
+  readonly total?: number;
 }
 
 const whole = (v: unknown, min: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min;
@@ -36,7 +38,8 @@ const whole = (v: unknown, min: number): v is number => typeof v === 'number' &&
 export const isAssessmentResult = (v: unknown): v is AssessmentResult => {
   if (typeof v !== 'object' || v === null || Array.isArray(v)) return false;
   const r = v as AssessmentResult;
-  if (!Object.keys(r).every((k) => k === 'score' || k === 'passMark' || k === 'passed' || k === 'attempts')) return false;
+  if (!Object.keys(r).every((k) => k === 'score' || k === 'passMark' || k === 'passed' || k === 'attempts' || k === 'total')) return false;
+  if (r.total !== undefined && !(whole(r.total, 1) && r.total >= r.score && r.total >= r.passMark)) return false;
   return whole(r.score, 0) && whole(r.passMark, 1) && whole(r.attempts, 1) && typeof r.passed === 'boolean' && r.passed === r.score >= r.passMark;
 };
 

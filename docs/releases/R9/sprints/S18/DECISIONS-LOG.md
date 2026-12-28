@@ -26,3 +26,13 @@
 - **Open:** API-AST-02 has no language field, so the list follows the customer's saved language (English when none), while API-AST-01 accepts a language. To confirm whether AST-02 should take one too.
 - Search and topic accept words of any script with their vowel signs (Hindi), numbers and simple punctuation.
 - Route limit 60 calls a minute (suggested).
+
+## Decisions taken while building US-CUS03-011 (28 Dec 2026, suggested: to confirm)
+
+- Build order: the row and the mark (Tasks 25, 26) before the page (Task 24) that uses them.
+- **Contract addition:** the quiz result of API-PRG-06 may carry `total` (questions), so the screen can show "8 out of 10" as HF-CUS-08 draws it. Optional: without it the screen shows the score and pass mark alone. The quiz epic's adapter must give it.
+- **Button words are the front end's** (English and Hindi): the server's `next.label` is English only and is not used.
+- **Guide sentence:** after stage 1, "Next, let us look at your own bike."; before the quiz, the quiz sentence; otherwise "Next: {stage}." This wording should become tenant content.
+- "Next: {stage}" opens the first lesson of the next stage (from the programme), else the home screen.
+- The blue box of the Assessment view in HF-CUS-08 is a note to reviewers: the app does not show it, and the screen comparison removes it from the mock-up picture. **To accept by the owner.**
+- "Next: Assessment" and "See my result" open `/coming-soon?feature=quiz` (US-CUS06-010). `/assessment` now redirects there, so the home screen's quiz links no longer lead to a missing page.

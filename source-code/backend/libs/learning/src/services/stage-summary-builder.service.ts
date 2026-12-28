@@ -46,7 +46,7 @@ export interface StageSummary {
   readonly stages: readonly SummaryStage[];
   readonly next: SummaryNext;
   /** The quiz result: only for the Assessment stage. */
-  readonly result?: { readonly score: number; readonly passMark: number; readonly passed: boolean };
+  readonly result?: { readonly score: number; readonly passMark: number; readonly passed: boolean; readonly total?: number };
   /** Only for the Assessment stage: true when a retake is open (the quiz is not passed). */
   readonly retake?: boolean;
   /** The first name for the assistant message: only when it was asked for. */
@@ -110,6 +110,6 @@ export class StageSummaryBuilder {
     const stages = input.stages.map((s, i) => ({ stageId: s.stageId, name: s.name, state: i === last && !passed ? ('open' as const) : s.state }));
     const stageId = (input.stages[last] as SummaryStage).stageId;
     if (found === undefined) return { stages, next: { kind: 'assessment', stageId, label: 'Start the quiz' }, retake: false };
-    return { stages, next: { kind: 'result', stageId, label: 'See your quiz result' }, result: { score: found.score, passMark: found.passMark, passed: found.passed }, retake: !passed };
+    return { stages, next: { kind: 'result', stageId, label: 'See your quiz result' }, result: { score: found.score, passMark: found.passMark, passed: found.passed, ...(found.total === undefined ? {} : { total: found.total }) }, retake: !passed };
   }
 }

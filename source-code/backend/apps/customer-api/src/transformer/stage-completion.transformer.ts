@@ -44,7 +44,7 @@ export class StageCompletionTransformer {
     const top = this.mapper.map(summary as unknown as Row, d.FIELDS) as Row;
     top.stages = summary.stages.map((s) => this.mapper.map(s as unknown as Row, d.STAGE_FIELDS));
     top.next = this.mapper.map(summary.next as unknown as Row, d.NEXT_FIELDS);
-    if (summary.result !== undefined && summary.result !== null) top.result = this.mapper.map(summary.result as unknown as Row, d.RESULT_FIELDS);
+    if (summary.result !== undefined && summary.result !== null) top.result = this.mapper.map(summary.result as unknown as Row, d.RESULT_ALLOWED);
     if (summary.assistant !== undefined && summary.assistant !== null) top.assistant = this.mapper.map(summary.assistant as unknown as Row, ['firstName']);
     const data = dropUndefined(top) as unknown as StageCompletionResponseData;
     if (!d.matches(data)) throw new Error('StageCompletionTransformer: the answer is not as the contract says');
