@@ -65,12 +65,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/services/default-character.service.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
 
-- [ ] Task 8: Build AssistantLimits (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-07]
+- [x] Task 8: Build AssistantLimits (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-07]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS04-001.
   - Files: source-code/backend/libs/assistant/src/interfaces/assistant-limits.interface.ts; spec source-code/backend/libs/assistant/src/interfaces/assistant-limits.interface.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/interfaces/assistant-limits.interface.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task8/, gate note test-results/security/task8-gate.md (tsc, structure, Semgrep clean).
 
 - [ ] Task 9: Build AssistantWindowRequestDto (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-02]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
