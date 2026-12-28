@@ -22,68 +22,77 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
 
 ## Failing tests
 
-- [ ] Task 2: Failing test of DEF-CUS-001: Production build (next build) fails on the /consent page (P0)  [DEF-CUS-001]
+- [x] Task 2: Failing test of DEF-CUS-001: Production build (next build) fails on the /consent page (P0)  [DEF-CUS-001]
   - Story / criterion: US-CUS01-009
   - Defect: DEF-CUS-001 · S1 · Coding
   - Tests first: next build of the whole front end succeeds
   - Files: `npx next build` (saved log)
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-001-red.log: `next build` fails on 5 routes: /, /register, /consent, /code (runtime data outside <Suspense>) and the lesson page (usePathname outside <Suspense>). No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 3: Failing test of DEF-CUS-002: Text is unreadable when the device is in dark mode (P0)  [DEF-CUS-002]
+- [x] Task 3: Failing test of DEF-CUS-002: Text is unreadable when the device is in dark mode (P0)  [DEF-CUS-002]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-002 · S2 · Coding
   - Tests first: In dark colour scheme the welcome title, header name and assistant text have the design colours; page background and font are those of the design
   - Files: `source-code/frontend/tests/ux/def-cus-002.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-002-red.log: 1 failing: dark background rgb(10,10,10), light text and Arial instead of the design. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 4: Failing test of DEF-CUS-003: Programme name, logo and assistant name disappear after sign-in (header empty, 'Assistant / A') (P0)  [DEF-CUS-003]
+- [x] Task 4: Failing test of DEF-CUS-003: Programme name, logo and assistant name disappear after sign-in (header empty, 'Assistant / A') (P0)  [DEF-CUS-003]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-003 · S2 · Design
   - Tests first: After sign-in and after a reload, home, menu and lesson show the programme name, logo and assistant name
   - Files: `source-code/frontend/tests/ux/def-cus-003.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-003-red.log: 1 failing: header holds only the language switch and the assistant is 'Assistant' on home, menu and lesson. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 5: Failing test of DEF-CUS-004: Bottom button bar does not stay on screen; Skip is hidden on a long lesson (P0)  [DEF-CUS-004]
+- [x] Task 5: Failing test of DEF-CUS-004: Bottom button bar does not stay on screen; Skip is hidden on a long lesson (P0)  [DEF-CUS-004]
   - Story / criterion: US-CUS03-009
   - Defect: DEF-CUS-004 · S3 · Coding
   - Tests first: On a lesson taller than the window the button bar stays at the bottom and Skip is visible
   - Files: `source-code/frontend/tests/ux/def-cus-004.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-004-red.log: 1 failing: Skip is outside the window (ratio 0). No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 6: Failing test of DEF-CUS-005: Menu: Exit session is not red and the progress percentage is not bold red (P0)  [DEF-CUS-005]
+- [x] Task 6: Failing test of DEF-CUS-005: Menu: Exit session is not red and the progress percentage is not bold red (P0)  [DEF-CUS-005]
   - Story / criterion: US-CUS02-007
   - Defect: DEF-CUS-005 · S3 · Coding
   - Tests first: The Exit session row is in the danger colour and the percentage is bold in the primary colour
   - Files: `source-code/frontend/tests/ux/def-cus-005.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-005-red.log: 1 failing: Exit session and the percentage differ from HF-CUS-20 in colour and weight. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 7: Failing test of DEF-CUS-006: Assistant name is not bold in the assistant message (P0)  [DEF-CUS-006]
+- [x] Task 7: Failing test of DEF-CUS-006: Assistant name is not bold in the assistant message (P0)  [DEF-CUS-006]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-006 · S3 · Coding
   - Tests first: The assistant name is bold and the label after it is grey
   - Files: `source-code/frontend/tests/ux/def-cus-006.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-006-red.log: 1 failing: the phone shows the kiosk dealer box. The kiosk side of the test waits for the rule in the fix proposal. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 8: Failing test of DEF-CUS-007: Welcome shows the kiosk dealer box on every device; the mockup shows it only for the kiosk state (P0)  [DEF-CUS-007]
+- [x] Task 8: Failing test of DEF-CUS-007: Welcome shows the kiosk dealer box on every device; the mockup shows it only for the kiosk state (P0)  [DEF-CUS-007]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-007 · S3 · Coding
   - Tests first: On a phone the welcome screen matches the main state of HF-CUS-01; the kiosk state still shows the box
   - Files: `source-code/frontend/tests/ux/def-cus-007.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-007-red.log: 2 failing: six state cards and the session-ended picture draw other icons than the HF pages. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 9: Failing test of DEF-CUS-008: Icons differ: three error and state cards, the slow-network card and the session-ended picture (P0)  [DEF-CUS-008]
+- [x] Task 9: Failing test of DEF-CUS-008: Icons differ: three error and state cards, the slow-network card and the session-ended picture (P0)  [DEF-CUS-008]
   - Story / criterion: US-CUS02-010
   - Defect: DEF-CUS-008 · S3 · UX or HF
   - Tests first: Each card and the session-ended picture draw the icon of the HF page
   - Files: `source-code/frontend/tests/ux/def-cus-008.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-008-red.log: 2 failing: pin, shield and arrow differ. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 10: Failing test of DEF-CUS-009: Dealer line pin icon, consent shield icon and the arrow beside 'Read the full text' differ (P0)  [DEF-CUS-009]
+- [x] Task 10: Failing test of DEF-CUS-009: Dealer line pin icon, consent shield icon and the arrow beside 'Read the full text' differ (P0)  [DEF-CUS-009]
   - Story / criterion: US-CUS01-009
   - Defect: DEF-CUS-009 · S4 · UX or HF
   - Tests first: The three icons are those of the HF pages
   - Files: `source-code/frontend/tests/ux/def-cus-009.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-009-red.log: 1 failing: 40 px are left below the button bar. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
 - [ ] Task 11: Failing test of DEF-CUS-010: Blank strip of 40 px below the bottom button bar (P0)  [DEF-CUS-010]
   - Story / criterion: US-CUS01-007
