@@ -201,8 +201,9 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
 
 ## Closing
 
-- [ ] Task 21: Regression and close: re-run the baseline set plus the new tests (the 45 new test case ids of the two stories: 16 J, 21 E, 5 P, 2 S and 1 C, plus the unit tests of the 20 cards), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; run the full back-end suite twice and save the log of any failure; write `test-results/summary.md` and the module test-results index (P0)  [CLOSE]
+- [x] Task 21: Regression and close: re-run the baseline set plus the new tests (the 45 new test case ids of the two stories: 16 J, 21 E, 5 P, 2 S and 1 C, plus the unit tests of the 20 cards), save to `test-results/regression/<date>_closing/`, compare with the baseline by test name; run the full back-end suite twice and save the log of any failure; write `test-results/summary.md` and the module test-results index (P0)  [CLOSE]
   - Story / criterion: US-CUS03-008, 012
   - Tests first: none; the run is the test
   - Files: `docs/releases/R8/sprints/S15/test-results/summary.md`, `docs/releases/R8/RELEASE.md`, `docs/modules/CUS/test-results-index/INDEX.md`
   - Acceptance: every baseline test (the 3317 backend and the 852 front-end tests of S01 to S14) still passes by name, none newly skipped, every new test passes (a skip must name the later story that owns it); the two stories show their results (2 `S` tests: 008: 2); the project shows 184 + 2 = 186 `S` tests; the structure allow-list is empty; the front-end `tsc` shows 0 errors; the full back-end suite is run twice. S15 is the first sprint of R8, so the release gate and the sections 4 and 5 of RELEASE.md come with S16. Pipeline steps are not marked done.
+  - Completed: 2026-12-28 - closing regression run twice (BE 3317 of 3317 both times, e2e 1, FE 1063 of 1063, 211 new); by-name comparison with the baseline: nothing missing, 0 skipped; 2 new S tests (186 in all); logs in test-results/regression/2026-12-28_closing/; summary in test-results/summary.md

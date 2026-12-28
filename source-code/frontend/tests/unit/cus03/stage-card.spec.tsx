@@ -76,12 +76,12 @@ describe('StageCard states', () => {
 });
 
 describe('TC-CUS03-008-S01 a locked stage reached by a link shows the home screen with no tip content', () => {
-  it('S01 a locked card holds no address and no lesson or part of the stage', () => {
+  it('TC-CUS03-008-S01 a locked card holds no address and no lesson or part of the stage', () => {
     const out = draw({ ...LOCKED, href: '/learn/s2/p1' });
     expect(out).not.toMatch(/href=|\/learn\//);
     expect(out).not.toContain('p1');
   });
-  it('S01 a tap or the Enter or Space key on a locked card only tells the page; nothing opens', () => {
+  it('TC-CUS03-008-S01 a tap or the Enter or Space key on a locked card only tells the page; nothing opens', () => {
     const seen: string[] = [];
     const tell = (i: StageItem) => seen.push(i.stageId);
     pressLocked(LOCKED, tell);
@@ -90,22 +90,22 @@ describe('TC-CUS03-008-S01 a locked stage reached by a link shows the home scree
     keyLocked({ key: 'a', preventDefault: () => undefined }, LOCKED, tell);
     expect(seen).toEqual(['s2', 's2', 's2']);
   });
-  it('S01 a tap on a card that is not locked does not tell the page that it is locked', () => {
+  it('TC-CUS03-008-S01 a tap on a card that is not locked does not tell the page that it is locked', () => {
     const seen: string[] = [];
     pressLocked(OPEN, (i) => seen.push(i.stageId));
     expect(seen).toEqual([]);
   });
-  it('S01 the refusal of the server for a locked or unknown stage (403 or 404) is shown as the home screen', () => {
+  it('TC-CUS03-008-S01 the refusal of the server for a locked or unknown stage (403 or 404) is shown as the home screen', () => {
     expect(homeAfterRefusal(new ApiError(403, 'ACCESS_DENIED', 'x'))).toBe(ROUTES.home);
     expect(homeAfterRefusal(new ApiError(404, 'NOT_FOUND', 'x'))).toBe(ROUTES.home);
   });
-  it('S01 any other error is not turned into the home screen, and a value that is not an error is not either', () => {
+  it('TC-CUS03-008-S01 any other error is not turned into the home screen, and a value that is not an error is not either', () => {
     expect(homeAfterRefusal(new ApiError(500, 'INTERNAL', 'x'))).toBeNull();
     expect(homeAfterRefusal(new ApiError(401, 'SESSION_EXPIRED', 'x'))).toBeNull();
     expect(homeAfterRefusal(new Error('x'))).toBeNull();
     expect(homeAfterRefusal(undefined)).toBeNull();
   });
-  it('S01 the home address the refusal gives holds no stage or lesson id', () => {
+  it('TC-CUS03-008-S01 the home address the refusal gives holds no stage or lesson id', () => {
     expect(homeAfterRefusal(new ApiError(403, 'ACCESS_DENIED', 'x'))).not.toMatch(/learn|s2|p1/);
   });
 });

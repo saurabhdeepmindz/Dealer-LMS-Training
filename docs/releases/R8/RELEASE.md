@@ -1,6 +1,6 @@
 # Release R8
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S15 in progress, S16 to follow · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Draft, sprint S15 closed 28 Dec 2026, S16 to follow · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -10,7 +10,7 @@ R8 builds the screens of the learning stages of EPIC-CUS-03 (Learning: home, sta
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S15 | US-CUS03-008, US-CUS03-012 | EPIC-CUS-03 | 20 (front end 20) | planned: `sprints/S15/PRD.md`, `TASKS.md`: 22 tasks, `DECISIONS-LOG.md` |
+| S15 | US-CUS03-008, US-CUS03-012 | EPIC-CUS-03 | 20 (front end 20) | closed 28 Dec 2026: `sprints/S15/PRD.md`, `TASKS.md`: 22 tasks, `DECISIONS-LOG.md`, `test-results/summary.md` |
 | S16 | US-CUS03-009, US-CUS03-010 | EPIC-CUS-03 | 20 (front end 20) | not planned yet |
 
 ## 2. Stories, sub-tasks and sprint
@@ -31,6 +31,7 @@ R8 has three screens (CUS-05 Home in S15; CUS-06 and CUS-07 in S16). The client 
 | Check | Result | Run date |
 |---|---|---|
 | Baseline of S15 | 433 files and 3317 back-end tests, 1 e2e, 77 files and 852 front-end tests pass; structure check pass (both, allow-list empty); audit 0; back-end tsc 0 errors (front-end tsc 2 errors, both in the copied skeleton of the home route) (`sprints/S15/test-results/regression/2026-12-28_baseline/`) | 28 Dec 2026 |
+| Closing of S15 | 433 files and 3317 back-end tests (run twice), 1 e2e, 97 files and 1063 front-end tests pass (211 new, 45 new test case ids, 2 new `S` tests: 186 in all); every baseline test by name still passes, 0 skipped; structure check pass (both, allow-list empty); audit 0; back-end tsc 0 and front-end tsc 0 errors (`sprints/S15/test-results/regression/2026-12-28_closing/`, `sprints/S15/test-results/summary.md`) | 28 Dec 2026 |
 
 The regression gate of the release (sections 4 and 5 in full, the go / no-go result) is written by the closing task of S16.
 
