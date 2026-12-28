@@ -15,12 +15,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: every earlier test is green and the run is saved. If an earlier test is not green the sprint stops and the failure is reported; no earlier test is changed to make it pass. Note: the pseudo-code that `/prd` copied for S17 holds skeleton classes with no test; the back-end `tsc` may show errors only in the copied skeletons until their cards. Housekeeping done by `/prd` so that the structure check passes at the baseline: a `database.ts` and an `index.ts` skeleton was added to the three new repository folders (rule B5).
   - Completed: 2026-12-28 - baseline green: 433 files and 3317 backend tests (one more file, the copied pseudo-code of a test card, is listed as no test suite until Task 44), 1 e2e, 117 files and 1292 front-end tests, structure check passes in both, audit 0, tsc 0 errors in both; equals the S16 closing run by name (3317 and 1292 names identical); saved in test-results/regression/2026-12-28_baseline/
 
-- [ ] Task 1: Build NotEnoughQuestionsException in not-enough-questions.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-04]
+- [x] Task 1: Build NotEnoughQuestionsException in not-enough-questions.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-04]
   - Story / criterion: US-CUS06-001 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS06-001.
   - Files: source-code/backend/libs/assessment/src/errors/not-enough-questions.exception.ts; spec source-code/backend/libs/assessment/src/errors/not-enough-questions.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/errors/not-enough-questions.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - NotEnoughQuestionsException built: a 409 refusal with the standard code NOT_ENOUGH_QUESTIONS, a fixed safe message and the reason kept for the log only (4 tests); red run first in jest/task1-not-enough-questions-exception-red.log; gate in test-results/security/task1-security-gate.md
 
 - [ ] Task 2: Build TriesUsedException in tries-used.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-05]
   - Story / criterion: US-CUS06-002 / see Tests first (criteria of the cases in section 2 of PRD.md)
