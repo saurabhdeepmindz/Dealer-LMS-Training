@@ -264,9 +264,10 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: no earlier test lost or newly skipped; new tests pass; the `S` tests of all sprints pass; suites run twice with the same result; no open S1 or S2 defect.
   - Completed: 2026-12-28 - all suites twice with the same result (back end 3726, e2e 1, front-end unit 1325, browser 55); no test title removed or newly skipped; 51 new cases named in tests; two S4 defects open (DEF-CUS-033, 034). See test-results/summary.md.
 
-- [ ] Task 31: Release gate of R9 (S18 closes the release): run the regression of all releases and of S17, S17.5 and S18, and write the result into `RELEASE.md` (P0)  [GATE]
+- [x] Task 31: Release gate of R9 (S18 closes the release): run the regression of all releases and of S17, S17.5 and S18, and write the result into `RELEASE.md` (P0)  [GATE]
   - Story / criterion: none (regression)
   - Tests first: none
   - Files: `docs/releases/R9/test-results/regression/<date>_release/`, `docs/releases/R9/RELEASE.md`, `docs/modules/CUS/test-results-index/INDEX.md`, the delivery status page
   - Reports: run `analyse-defect-trends` (`defect_trend.py`, `security_report.py`) on the register; save under `docs/reports/defects` and `docs/reports/security`; copy their first lines into the gate table.
   - Acceptance: defect trend and security defect report saved; UX fidelity line and go / no-go proposal written (the owner decides); the delivery status is refreshed.
+  - Completed: 2026-12-28 - release gate written into RELEASE.md: all suites of R1 to R9 pass; reports saved under docs/reports; proposed go with one point to accept (401 not written to the security log); the owner decides.

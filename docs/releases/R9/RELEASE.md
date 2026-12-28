@@ -1,6 +1,6 @@
 # Release R9
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprints S17 and S17.5 built and closed, sprint S18 not yet planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.2** · 28 Dec 2026 · Sprints S17, S17.5 and S18 built and closed; release gate run; go / no-go waits for the owner · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -12,7 +12,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 |---|---|---|---|---|
 | S17 | US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006, US-CUS06-007 | EPIC-CUS-06 | 46 (back end 46) | built and closed 28 Dec 2026: `sprints/S17/PRD.md`, `TASKS.md`: 48 tasks, `DECISIONS-LOG.md` |
 | S17.5 | Defect fixes only: `DEF-CUS-001` to `DEF-CUS-032` | - | 45 tasks | built and closed 28 Dec 2026: `sprints/S17.5/PRD.md`, `TASKS.md`: 45 tasks, `S31-review/DECISIONS.md` |
-| S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | planned 28 Dec 2026, not started: `sprints/S18/PRD.md`, `TASKS.md`: 32 tasks, `DECISIONS-LOG.md` |
+| S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | built and closed 28 Dec 2026: `sprints/S18/PRD.md`, `TASKS.md`: 32 tasks, `DECISIONS-LOG.md`, `WALKTHROUGH.md` |
 
 ## 2. Stories, sub-tasks and sprint
 
@@ -31,7 +31,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 
 ## 3. Client UAT
 
-R9 has one screen (the stage completion screen of US-CUS03-011, in S18); S17 has none. The client UAT week follows S18; the screens to judge are listed when S18 is planned. UAT week: to be set by the owner.
+R9 has one screen for UAT: CUS-08 Stage complete (US-CUS03-011), in three states, judged against `HF-CUS-08-stage-complete.html`. The quiz buttons on it open a "Coming soon" page until the quiz screens are built. S17 has no screen. UAT week: to be set by the owner.
 
 ## 4. Regression gate
 
@@ -41,15 +41,26 @@ R9 has one screen (the stage completion screen of US-CUS03-011, in S18); S17 has
 | Closing of S17 | back end 479 files, 3638 tests (+321), run twice, same names, none missing; front end 117 files, 1292 tests; e2e 1; lint:structure, npm audit (0) and tsc clean; `sprints/S17/test-results/summary.md` | 28 Dec 2026 |
 | Closing of S17.5 | back end 479 files, 3639 tests; e2e 1; front end 117 files, 1292 tests; 48 browser checks; build, Storybook build, type checks and structure checks pass; npm audit 0 (runtime dependencies); Semgrep 0 on the changed source files; front-end lint: 60 errors, as many as before the last fixes; `sprints/S17.5/test-results/regression/2026-12-28_closing-018-032/` | 28 Dec 2026 |
 | UX fidelity of the screens built so far (S31) | 11 screens, 11 passed, with the exclusions the owner accepted; `sprints/S17.5/test-results/ux/2026-12-28_after-018-032/SUMMARY.md` | 28 Dec 2026 |
-| Baseline of S18, closing of S18, release regression, `S` tests of R9, UX fidelity | to be filled in S18 (S18 closes R9) | |
+| Baseline of S18 | back end 3640 tests; front end 1292 (2 load timeouts, passed alone); e2e 1; 48 browser checks; audit 0; front-end type check and build failed only on the S18 skeletons | 28 Dec 2026 |
+| Closing of S18 | back end 500 files, 3726 tests; e2e 1; front end 125 files, 1325 tests; 55 browser checks; every suite run twice with the same result; no test title removed or newly skipped (compared on the sources); `sprints/S18/test-results/regression/2026-12-28_closing/` | 28 Dec 2026 |
+| Release regression (all earlier releases and the sprints of R9) | the same full suites, which hold the tests of R1 to R9: 3726 back-end, 1 e2e, 1325 front-end unit and 55 browser checks pass; type checks, structure checks, back-end lint, production build and Storybook build pass; npm audit 0; `test-results/regression/2026-12-28_release/` | 28 Dec 2026 |
+| Security (`S`) tests of R9 | S17 names 26 cases and S18 names 6, all in the full suite and passing, with the 192 carried from R8; Semgrep on the S18 files: 0 findings; OWASP check of EPIC-CUS-03 and 04: pass | 28 Dec 2026 |
+| Front-end lint | 60 errors in older files (DEF-CUS-034); none in files changed in S18. The pipeline runs `lint:structure` only, so `source-code/scripts/check.sh` fails on this | 28 Dec 2026 |
+| UX fidelity of the screens built so far (S31, after S18) | 14 screen states, 14 within 0.5 % of their mock-ups, with the exclusions the owner accepted and one not yet accepted (the reviewer note on HF-CUS-08 Assessment); run on the development server; `sprints/S18/test-results/ux/2026-12-28_s31/` | 28 Dec 2026 |
+| Defect trend and security defects | 28 defects with a release named are counted (6 closed ones have no release in the register); 2 open, both S4; 0 security defects; `docs/reports/defects/DEFECT-TREND-R9.md`, `docs/reports/security/SECURITY-DEFECT-REPORT-R9.md` | 28 Dec 2026 |
 
 ## 5. Go / no-go
 
-To be written at the release gate of S18.
+**Proposed: go, with one point to accept first. The owner decides.** All tests of R1 to R9 pass, the audit is clean, no S1 or S2 defect is open and no security defect is recorded. Two S4 defects are open (DEF-CUS-033 logo letter, DEF-CUS-034 lint).
+
+**To accept before go:** a request without sign-in to the assistant contracts gets 401 but writes no security-log entry (platform rule), while AC-SEC-CUS-10-01 asks for one.
+
+Not run, so not proved: a real database, cache and server; the assistant and quiz stores, which have test stand-ins only and are not wired into the running app; Jenkins, Docker and terraform. The other decisions to confirm are in `sprints/S17/DECISIONS-LOG.md` and `sprints/S18/DECISIONS-LOG.md`.
 
 ## 6. Related documents
 
 - Release plan: `docs/releases/RELEASE-PLAN-v0.2.md`
 - Release R8: `docs/releases/R8/RELEASE.md`
 - Sprint S17: `sprints/S17/PRD.md`, `sprints/S17/TASKS.md`, `sprints/S17/DECISIONS-LOG.md`
+- Sprint S18: `sprints/S18/PRD.md`, `sprints/S18/TASKS.md`, `sprints/S18/DECISIONS-LOG.md`, `sprints/S18/WALKTHROUGH.md`
 - Test results map: `docs/modules/CUS/test-results-index/INDEX.md`

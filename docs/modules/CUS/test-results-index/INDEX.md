@@ -1,6 +1,6 @@
 # Test results index · module CUS
 
-Map only: the results live with the sprint (`docs/releases/R<n>/sprints/S<nn>/test-results/`) and the release. Updated at the close of S16 on 28 Dec 2026. Dates: UAT week to be set by the owner.
+Map only: the results live with the sprint (`docs/releases/R<n>/sprints/S<nn>/test-results/`) and the release. Updated at the close of S18 on 28 Dec 2026. Dates: UAT week to be set by the owner.
 
 | Release | Sprint | Stories | Test cases (new) | Carried forward | Results folder | Status |
 |---|---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Map only: the results live with the sprint (`docs/releases/R<n>/sprints/S<nn>/te
 | R7 | S14 | US-CUS03-003, US-CUS03-006 | TC-CUS03-003-J01..J15, P01..P15, S01..S06, C03; 006-J01..J10, P01..P10, S01..S05, C06 (63 cases, 11 `S` tests), with the unit tests of the 26 cards | 3079 pass (back end) and 852 (front end) | `docs/releases/R7/sprints/S14/test-results/` | closed 28 Dec 2026; 3317 pass (433 files; 238 new tests, 0 skipped; run twice); front end 852 pass; e2e 1 pass; structure check pass (both); audit 0; tsc 0 errors (both); 184 `S` tests pass; Semgrep, a real database, a browser and the Nest wiring not run |
 | R8 | S15 | US-CUS03-008, US-CUS03-012 | TC-CUS03-008-J01..J16, E01..E16, C01, S01, S02; TC-CUS03-012-E01..E05, P01..P05 (45 cases, 2 `S` tests), with the unit tests of the 20 cards | 3317 pass (back end) and 1063 (front end; 211 new) | `docs/releases/R8/sprints/S15/test-results/` | closed 28 Dec 2026 |
 | R8 | S16 | US-CUS03-009, US-CUS03-010 | TC-CUS03-009-J01..J24, E01..E24, C03, S01..S03; TC-CUS03-010-J01..J13, E01..E13, C03, C05, S01..S03 (83 cases, 6 `S` tests), with the unit tests of the 20 cards | 3317 pass (back end) and 1292 (front end; 229 new) | `docs/releases/R8/sprints/S16/test-results/` | closed 28 Dec 2026 |
+| R9 | S18 | US-CUS04-001, US-CUS04-002, US-CUS03-011 | 51 cases (21 J, 13 E, 8 P, 6 S, 3 C) | 3640 (back end) and 1292 (front end) | `docs/releases/R9/sprints/S18/test-results/` | closed 28 Dec 2026; back end 3726, front end 1325, e2e 1, browser 55 pass |
 
 Release gate of R8 (28 Dec 2026): `docs/releases/R8/sprints/S16/test-results/regression/2026-12-28_release-gate/`; 3317 back-end, 1 e2e and 1292 front-end tests green, 0 skipped, S tests 192 of 192; proposed: go, owner decides; UAT week to be set.
 
@@ -28,4 +29,5 @@ Release gate of R3 (27 Dec 2026): `docs/releases/R3/test-results/regression/2026
 
 Release gate of R4 (27 Dec 2026): `docs/releases/R4/test-results/regression/2026-12-27_release/`; 2150 back-end, 1 e2e and 568 front-end tests green, 0 skipped, S tests 100 of 100; proposed: go, owner decides; UAT week to be set.
 
-Sprint S18 (R9), planned 28 Dec 2026: US-CUS04-001, US-CUS04-002, US-CUS03-011; 51 new cases (21 J, 13 E, 8 P, 6 S, 3 C); results in `docs/releases/R9/sprints/S18/test-results/`.
+
+Release gate of R9 (28 Dec 2026): `docs/releases/R9/test-results/regression/2026-12-28_release/`; same totals, 0 newly skipped; proposed: go with one point to accept, owner decides; UAT week to be set.
