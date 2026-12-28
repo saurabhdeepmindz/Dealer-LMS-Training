@@ -121,12 +121,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-007-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 14: Build QuizAttemptModel in quiz-attempt.model.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-04]
+- [x] Task 14: Build QuizAttemptModel in quiz-attempt.model.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-04]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-007-S02. Unit test: the record keeps its columns and every read is tenant-scoped.
   - Files: source-code/backend/libs/assessment/src/models/quiz-attempt.model.ts; spec source-code/backend/libs/assessment/src/models/quiz-attempt.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/models/quiz-attempt.model.ts
   - Acceptance: Every test of this card passes (TC-CUS06-007-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 15: Build QuizAnswerModel in quiz-answer.model.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-05]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
