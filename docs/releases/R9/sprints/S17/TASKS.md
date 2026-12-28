@@ -384,12 +384,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-006-S06). The security test TC-CUS06-006-S06 of AC-SEC-CUS-06-X-04 passes, and `@owasp A02 AC-SEC-CUS-06-X-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red (no test suite in the skeleton) then green, gate OK
 
-- [ ] Task 45: Build AssessmentRbacEntries in assessment.rbac.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-19]
+- [x] Task 45: Build AssessmentRbacEntries in assessment.rbac.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-19]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-007-S01. This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed.
   - Files: source-code/backend/tests/rbac/assessment.rbac.ts; spec source-code/backend/tests/rbac/assessment.rbac.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/tests/rbac/assessment.rbac.ts
   - Acceptance: Every test of this card passes (TC-CUS06-007-S01). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 46: Build AssessmentTenancyEntries in assessment.tenancy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-20]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
