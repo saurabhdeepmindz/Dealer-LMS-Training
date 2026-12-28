@@ -175,7 +175,7 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Note: same as the Awareness task: E cases as component tests with the same ids; markup comparison with the HF pages, no pixel run.
   - Completed: 2026-12-28 - LessonTipPage extended for Education: 29 tests (C03, C05, E01-E13, J01-J13, S03), EducationTipBody, vehicle-view util
 
-- [ ] Task 18: Build LessonTipRoute in page.tsx (learn/[stage]/[lesson]) (write the test first, then the code) (P0)  [ST-CUS03-009-FE-01]
+- [x] Task 18: Build LessonTipRoute in page.tsx (learn/[stage]/[lesson]) (write the test first, then the code) (P0)  [ST-CUS03-009-FE-01]
   - Story / criterion: US-CUS03-009 / AC-US-CUS03-009-25
   - Tests first: Cases TC-CUS03-009-S01. Component test: the route renders its feature component inside the shell and holds no logic; a lesson the server refuses is shown as the home screen with no tip text.
   - Files: source-code/frontend/src/app/(customer)/learn/[stage]/[lesson]/page.tsx; spec source-code/frontend/tests/unit/cus03/lesson-tip-route.spec.tsx
@@ -183,6 +183,7 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Security: A01 AC-SEC-CUS-06-01 - A lesson of a stage not unlocked shows the home screen with no tip text
   - HF reference: HF-CUS-06-lesson-tip-awareness.html; states main, hindi-text, picture-slow-to-load, skipped-tips-offered-again; blocks the whole screen; UX cases UX-CUS-06-main, UX-CUS-06-hindi-text, UX-CUS-06-picture-slow-to-load, UX-CUS-06-skipped-tips-offered-again; the markup, class names (cx-*) and texts of the HF page are used as they are; also HF-CUS-07-lesson-tip-education-know-your-bike.html
   - Acceptance: Every test of this card passes (TC-CUS03-009-S01). The security test TC-CUS03-009-S01 of AC-SEC-CUS-06-01 passes, and `@owasp A01 AC-SEC-CUS-06-01` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonTipRoute: thin async route, 5 tests (S01)
 
 - [ ] Task 19: Build LessonTipUxSpec in lesson-tip.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-009-IN-01]
   - Story / criterion: US-CUS03-009 / supporting (no criterion of its own)
