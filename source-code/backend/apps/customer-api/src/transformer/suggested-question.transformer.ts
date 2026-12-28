@@ -3,12 +3,16 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/apps/customer-api/src/transformer/suggested-question.transformer.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-002-BE-04
  * @story US-CUS04-002
  * @contract API-AST-02
  * @slice 2  @action new  @kind transformer
  */
+import { ResponseMapper } from '@libs/core';
+import type { QuestionPage } from '@libs/assistant';
+import { SuggestedQuestionResponseDto } from '../dtos/assistant/suggested-question-response.dto.js';
+import type { SuggestedQuestionResponseData } from '../dtos/assistant/suggested-question-response.dto.js';
 
 /**
  * Class RTM: ST-CUS04-002-BE-04 | US-CUS04-002 | API-AST-02 | criteria none of its own (platform controls apply)
@@ -18,17 +22,15 @@
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class SuggestedQuestionTransformer {
+  constructor(private readonly mapper: Pick<ResponseMapper, 'map'> = new ResponseMapper()) {}
 
-  /**
-   * @story US-CUS04-002  @contract API-AST-02  @subtask ST-CUS04-002-BE-04
-   * In plain words: return only what the contract answers: 200 {data:[{chipId, text, topic}], meta:{nextCursor, total, topics:[...]}} (suggested shape); only published questions that have an answer video ...
-   * @dependencies ResponseMapper (LLD-EPIC-PLT-01, ST-PLT01-011-BE-04)
-   */
-  toResponse(): void {
-    // TODO: Return only what the contract answers: 200 {data:[{chipId, text, topic}],
-    //       meta:{nextCursor, total, topics:[...]}} (suggested shape); only published questions that have an
-    //       answer video are listed
-    // TODO: Leave out every secret and every personal field (ResponseMapper rules); no stored value is
-    //       copied as it is.
+  /** The answer of API-AST-02: only the fields of the design; an input that is not as the design says is refused. */
+  toResponse(page: QuestionPage): SuggestedQuestionResponseData {
+    const out = {
+      data: page.items.map((q) => this.mapper.map(q as unknown as Record<string, unknown>, SuggestedQuestionResponseDto.QUESTION_FIELDS)),
+      meta: { nextCursor: page.nextCursor, total: page.total, topics: [...page.topics] },
+    };
+    if (!SuggestedQuestionResponseDto.matches(out)) throw new Error('SuggestedQuestionTransformer: the answer is not as the design says');
+    return out;
   }
 }

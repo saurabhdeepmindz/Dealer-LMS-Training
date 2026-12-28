@@ -33,13 +33,13 @@ The estimate is stories pending divided by the pace so far. It is a guide, not a
 
 ## 2. Running now
 
-**Release R9, sprint S18:** 17 of 32 tasks done. Next open: Task 17 (Build SuggestedQuestionTransformer (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-04]). Story being worked on: US-CUS04-002 Platform lists more questions and matching questions a few at a time.
+**Release R9, sprint S18:** 18 of 32 tasks done. Next open: Task 18 (Build SuggestedQuestionController (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-01]). Story being worked on: US-CUS04-002 Platform lists more questions and matching questions a few at a time.
 
 | Story | Name | Kind | Tasks done | Status | Code on GitHub |
 |---|---|---|---|---|---|
 | US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | 0 of 9 | In sprint, waiting | No |
 | US-CUS04-001 | Platform opens the conversation window with the assistant's face, welcome and suggested questions | BE | 13 of 13 | Built, sprint not closed | No |
-| US-CUS04-002 | Platform lists more questions and matching questions a few at a time | BE | 3 of 6 | Running | No |
+| US-CUS04-002 | Platform lists more questions and matching questions a few at a time | BE | 4 of 6 | Running | No |
 
 ## 3. Modules (build order)
 
@@ -907,8 +907,8 @@ Other statuses (Planned, Not started, In progress, Waiting on others, Deferred) 
 
 | Folder under docs | Files | Last change |
 |---|---|---|
-| releases | 2780 | 2026-12-28 21:44 |
-| Pipeline | 8 | 2026-12-28 21:43 |
+| releases | 2783 | 2026-12-28 21:44 |
+| Pipeline | 8 | 2026-12-28 21:44 |
 | modules | 3894 | 2026-12-28 20:48 |
 | defects | 67 | 2026-12-28 17:58 |
 | HF-Mockups | 369 | 2026-12-28 17:26 |
