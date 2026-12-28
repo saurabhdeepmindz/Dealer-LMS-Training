@@ -41,6 +41,11 @@ pipeline {
     buildDiscarder(logRotator(numToKeepStr: '30'))
   }
 
+  // The browser of the screen checks. The build runner needs it installed (Google Chrome on Linux); nothing is downloaded here.
+  environment {
+    UX_CHANNEL = 'chrome'
+  }
+
   stages {
     // method secretScan: the repository is scanned with the project rules before anything from outside is installed.
     stage('Secret scan') {
@@ -55,6 +60,9 @@ pipeline {
           // From the lock file and the approved registry of .npmrc only.
           sh 'npm ci'
         }
+        dir('frontend') {
+          sh 'npm ci --userconfig ../backend/.npmrc'
+        }
       }
     }
 
@@ -65,6 +73,10 @@ pipeline {
           sh 'node scripts/security-gates/verify-lock-hashes.cjs --lock package-lock.json --npmrc .npmrc'
           sh 'npm audit signatures'
         }
+        dir('frontend') {
+          sh 'node ../backend/scripts/security-gates/verify-lock-hashes.cjs --lock package-lock.json --npmrc ../backend/.npmrc'
+          sh 'npm audit signatures'
+        }
       }
     }
 
@@ -73,6 +85,9 @@ pipeline {
       steps {
         dir('backend') {
           sh 'node scripts/security-gates/dependency-audit.cjs --accepted scripts/security-gates/accepted-findings.json'
+        }
+        dir('frontend') {
+          sh 'node ../backend/scripts/security-gates/dependency-audit.cjs --accepted ../backend/scripts/security-gates/accepted-findings.json'
         }
       }
     }
@@ -85,6 +100,16 @@ pipeline {
           sh 'npm run lint:structure'
           sh 'node scripts/security-gates/check-environment.cjs --root ..'
           sh 'node scripts/security-gates/scan-test-logs.cjs ../docs'
+        }
+        // The front end, after the back end (its unit tests use the test runner of the back end). The structure check also
+        // fails a screen that has no comparison with its mock-up or no story; test:ux does the comparison. Storybook is built
+        // last: its output folder inside the front end makes the unit tests run out of time.
+        dir('frontend') {
+          sh 'npm run test:unit'
+          sh 'node scripts/check-structure.mjs .'
+          sh 'npm run build'
+          sh 'npm run test:ux'
+          sh 'npm run build-storybook'
         }
       }
     }
@@ -133,6 +158,8 @@ pipeline {
   post {
     always {
       archiveArtifacts artifacts: 'sbom/*.json', allowEmptyArchive: true
+      // The pictures of the screen comparison, to read why a screen failed.
+      archiveArtifacts artifacts: 'frontend/test-results/**/*.png', allowEmptyArchive: true
       cleanWs()
     }
   }

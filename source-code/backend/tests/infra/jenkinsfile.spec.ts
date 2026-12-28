@@ -60,6 +60,19 @@ describe('Jenkinsfile (PipelineGates)', () => {
     expect(at("stage('Install')")).toBeLessThan(at("stage('Verify packages')"));
   });
 
+  /** The screens are part of the release: their checks stop the build like the back-end ones (added after sprint S17.5). */
+  it('installs, checks and tests the front end: packages, unit tests, structure, Storybook, production build and screen comparison', () => {
+    expect(stage('Install')).toContain("dir('frontend')");
+    expect(stage('Verify packages')).toMatch(/dir\('frontend'\)[\s\S]*verify-lock-hashes\.cjs[\s\S]*npm audit signatures/);
+    expect(stage('Dependency audit')).toMatch(/dir\('frontend'\)[\s\S]*dependency-audit\.cjs/);
+    const tests = stage('Tests and structure');
+    const order = ['npm run test:unit', 'check-structure.mjs', 'npm run build', 'npm run test:ux', 'npm run build-storybook'].map((step) => tests.indexOf(step, tests.indexOf("dir('frontend')")));
+    expect(order.every((i) => i > -1)).toBe(true);
+    // Storybook last: its build output inside the front-end folder makes the unit tests run out of time.
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
+    expect(code).toContain('UX_CHANNEL');
+  });
+
   it('runs the dependency audit with the accepted findings file and stops the build on its exit code', () => {
     const audit = stage('Dependency audit');
     expect(audit).toContain('dependency-audit.cjs');
