@@ -66,3 +66,18 @@ export function isProgramme(v: unknown): v is Programme {
   if (!whole(v.version, 0) || typeof v.unlockInOrder !== 'boolean') return false;
   return Array.isArray(v.modules) && v.modules.every((m) => typeof m === 'string') && Array.isArray(v.stages) && v.stages.every(isStage);
 }
+
+/**
+ * One stage as the home screen draws it: the tenant's name and parts, its state, its number in the list and, when the customer may open it, the address of the lesson it
+ * opens (a locked stage has no address, so no lesson of it can be reached from the screen). Made from the programme and the progress by buildHomeModel.
+ */
+export interface StageItem {
+  readonly stageId: string;
+  readonly number: number;
+  readonly name: string;
+  readonly parts: readonly string[];
+  readonly minutes?: number;
+  readonly state: StageState;
+  readonly percent: number;
+  readonly href?: string;
+}
