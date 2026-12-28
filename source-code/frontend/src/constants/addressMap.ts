@@ -33,6 +33,8 @@ export const ROUTES = {
   learnLesson: '/learn/:stage/:lesson',
   learnComplete: '/learn/:stage/complete',
   assessment: '/assessment',
+  /** The one placeholder of the parts a later release builds (comingSoonPath). */
+  comingSoon: '/coming-soon',
 } as const;
 
 export const LEGACY_ADDRESSES: Record<string, string> = {};
@@ -58,4 +60,9 @@ export function learnLessonPath(stageId: string, lessonId: string): string {
 /** RoutesMap.learnComplete: the address of the stage-complete screen of one stage. */
 export function learnCompletePath(stageId: string): string {
   return ROUTES.learnComplete.replace(':stage', idOf(stageId));
+}
+
+/** The placeholder address of one part that is not built yet. */
+export function comingSoonPath(feature: string): string {
+  return routeWith(ROUTES.comingSoon, { feature });
 }

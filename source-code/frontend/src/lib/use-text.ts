@@ -30,6 +30,8 @@ import { homeTextEn } from '@/resources/en/programme-home';
 import { homeTextHi } from '@/resources/hi/programme-home';
 import { lessonTextEn } from '@/resources/en/programme-lesson';
 import { lessonTextHi } from '@/resources/hi/programme-lesson';
+import { stageTextEn } from '@/resources/en/programme-stage';
+import { stageTextHi } from '@/resources/hi/programme-stage';
 import { vehicleTextEn } from '@/resources/en/programme-vehicle';
 import { vehicleTextHi } from '@/resources/hi/programme-vehicle';
 import { languageStore, type Language, type LanguageStore } from '@/store/language.store';
@@ -38,7 +40,7 @@ export type TextParams = Readonly<Record<string, string | number>>;
 export type TFunction = (key: string, params?: TextParams) => string;
 
 /** The tables of each language, kept as they are (not copied) so a table that changes is read as it is. */
-const SOURCES: Readonly<Record<Language, ReadonlyArray<Readonly<Record<string, string>>>>> = { en: [authTextEn, statesTextEn, menuTextEn, idleTextEn, homeTextEn, lessonTextEn, vehicleTextEn], hi: [authTextHi, statesTextHi, menuTextHi, idleTextHi, homeTextHi, lessonTextHi, vehicleTextHi] };
+const SOURCES: Readonly<Record<Language, ReadonlyArray<Readonly<Record<string, string>>>>> = { en: [authTextEn, statesTextEn, menuTextEn, idleTextEn, homeTextEn, lessonTextEn, vehicleTextEn, stageTextEn], hi: [authTextHi, statesTextHi, menuTextHi, idleTextHi, homeTextHi, lessonTextHi, vehicleTextHi, stageTextHi] };
 
 function lookup(language: Language, key: string): string | undefined {
   for (const table of SOURCES[language]) {

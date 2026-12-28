@@ -34,6 +34,8 @@ export const programmeKeys = {
   lesson: (lessonId: string, modelId?: string): QueryKey => [ROOT, 'lesson', lessonId, modelId ?? ''],
   /** The root plus 'vehicle-models' and the search text (empty when there is none). */
   vehicleModels: (search?: string): QueryKey => [ROOT, 'vehicle-models', search ?? ''],
+  /** The root plus 'stage-completion' and the stage id. */
+  stageCompletion: (stageId: string): QueryKey => [ROOT, 'stage-completion', stageId],
 } as const;
 
 /** One text for a key (the parts are written as a list, so an id that holds a separator cannot join two keys). */
