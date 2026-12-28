@@ -14,7 +14,7 @@ import { HF_ROOT } from './ux-compare';
 export const ENTRY = '/?dealerToken=ux';
 
 const stage = (stageId: string, name: string, order: number, parts: string[]) => ({
-  stageId, name, order, hidden: false, parts: parts.map((p, i) => ({ partId: `${stageId}p${i + 1}`, name: p, order: i + 1 })),
+  stageId, name, order, hidden: false, minutes: 5, parts: parts.map((p, i) => ({ partId: `${stageId}p${i + 1}`, name: p, order: i + 1 })),
 });
 const PROGRAMME = {
   version: 1, unlockInOrder: true, modules: [],
@@ -40,8 +40,8 @@ const NOTICE = {
   fullText: 'The full text of the notice.',
 };
 
-const tips = (count: number, heading: string, text: string, picture: string | null) =>
-  Array.from({ length: count }, (_, index) => ({ index, kind: 'tip', heading, text, usedLanguage: 'en', pictureAddress: null, pictureAlt: picture, aiGenerated: false, clipAddress: null, readAloud: false, state: 'not_started' }));
+const tips = (count: number, heading: string, text: string, picture: string, aiGenerated: boolean) =>
+  Array.from({ length: count }, (_, index) => ({ index, kind: 'tip', heading, text, usedLanguage: 'en', pictureAddress: null, pictureAlt: picture, aiGenerated, clipAddress: null, readAloud: false, state: 'not_started' }));
 
 function lesson(id: string) {
   const bike = id.startsWith('s2');
@@ -49,8 +49,8 @@ function lesson(id: string) {
     lessonId: id, stageId: bike ? 's2' : 's1', name: bike ? 'Education: know your bike' : 'Awareness', language: 'en', complete: false, rewardLink: null,
     tipCount: bike ? 4 : 5,
     tips: bike
-      ? tips(4, 'Your brakes', 'Know which lever works which wheel. Use both brakes together, and start braking early on wet roads.', null)
-      : tips(5, 'Walk round it before you ride', 'Tyres firm and not worn, both brakes firm, lights, indicators and horn working, mirrors set, side-stand up. It takes less than a minute.', 'Rider crouching to check the front tyre'),
+      ? tips(4, 'Your brakes', 'Know which lever works which wheel. Use both brakes together, and start braking early on wet roads.', 'Hero Splendor+ · Front brake and rear brake of the vehicle', false)
+      : tips(5, 'Walk round it before you ride', 'Tyres firm and not worn, both brakes firm, lights, indicators and horn working, mirrors set, side-stand up. It takes less than a minute.', 'Rider crouching to check the front tyre', true),
     vehicle: bike ? { general: false, modelId: 'm1', name: 'Hero Splendor+', points: [{ id: '1', title: 'Front brake', note: 'Right handle.' }, { id: '2', title: 'Rear brake', note: 'Right foot.' }] } : null,
   };
 }

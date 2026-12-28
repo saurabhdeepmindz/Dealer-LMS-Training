@@ -94,12 +94,13 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
   - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-009-red.log: 1 failing: 40 px are left below the button bar. No product code changed. S31 HF fidelity: NOT CHECKED: no screen changed in this task.
 
-- [ ] Task 11: Failing test of DEF-CUS-010: Blank strip of 40 px below the bottom button bar (P0)  [DEF-CUS-010]
+- [x] Task 11: Failing test of DEF-CUS-010: Blank strip of 40 px below the bottom button bar (P0)  [DEF-CUS-010]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-010 · S4 · UX or HF
   - Tests first: The product fills the window: nothing is left below the button bar
   - Files: `source-code/frontend/tests/ux/def-cus-010.ux.ts`
   - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+  - Completed: 2026-12-28 - red run saved in test-results/unit/def-cus-010-red.log: 40 px are left below the button bar. (Ticked late.)
 
 ## Fix proposals (reviewed together)
 
@@ -185,27 +186,31 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
 
 ## Review, merge and close
 
-- [ ] Task 22: REVIEW GATE (owner): review all 10 fix proposals together and decide Accepted or Changes needed for each (not a coding task) (P0)
+- [x] Task 22: REVIEW GATE (owner): review all 10 fix proposals together and decide Accepted or Changes needed for each (not a coding task) (P0)
   - Note 2026-12-28: the review sheet docs/defects/fixes/REVIEW-S17.5.md is ready. **Waiting for the owner's decision**; the sprint stops here.
   - Story / criterion: none
   - Tests first: none
   - Files: `docs/defects/fixes/REVIEW-S17.5.md` (one table: defect, what changes, files, link, decision), `docs/defects/DEFECT-REGISTER.csv`
   - Acceptance: prepare the review table, then **stop and wait**. The session never records a decision for the owner.
+  - Completed: 2026-12-28 - the owner accepted all ten proposals and added DEF-CUS-013.
 
-- [ ] Task 23: `/merge-fix` on the merge list of the accepted defects, in the order of PRD section 4 (P0)
+- [x] Task 23: `/merge-fix` on the merge list of the accepted defects, in the order of PRD section 4 (P0)
   - Story / criterion: none
   - Tests first: each failing test passes after its fix
   - Files: as named in the accepted proposals
   - Acceptance: each accepted defect merged or held with a reason; register updated; `merge-accepted-fixes` rules followed.
+  - Completed: 2026-12-28 - 13 defects merged one by one (10 reviewed, plus 011, 012, 013 on the owner's instruction); after each, its test passed and 1292 front-end unit tests passed.
 
 - [ ] Task 24: Step S31: HF fidelity check of all built screens, and the production build (P0)  [PA-01, PA-02]
   - Story / criterion: none
   - Tests first: the run is the test
   - Files: `test-results/ux/<date>/`, `test-results/summary.md`, `docs/releases/R9/RELEASE.md`
   - Acceptance: every screen passes or has a difference the owner accepted; `next build` succeeds; the result line `S31 HF fidelity: ...` is written. `NOT CHECKED` leaves the sprint open.
+  - Run 2026-12-28, not passed: S31 HF fidelity: 11 screens, 3 passed, 0 accepted, 8 failed; next build succeeds. See test-results/ux/2026-12-28_after-fixes/SUMMARY.md. **Stays open** until the differences are fixed or accepted by the owner.
 
-- [ ] Task 25: Retest, closing regression and close: run the baseline set and the new tests, compare by name, set each defect to `Verified` or `Reopened` (P0)
+- [x] Task 25: Retest, closing regression and close: run the baseline set and the new tests, compare by name, set each defect to `Verified` or `Reopened` (P0)
   - Story / criterion: none (regression)
   - Tests first: none; the run is the test
   - Files: `test-results/regression/<date>_closing/`, `test-results/summary.md`, the register
   - Acceptance: no earlier test lost; no S1 or S2 open; `RELEASE.md` and the delivery status refreshed. The release gate of R9 stays with S18.
+  - Completed: 2026-12-28 - closing regression green: 479 files and 3638 back-end tests, 1 e2e, 117 files and 1292 front-end tests, structure check, tsc, audit of runtime packages 0 (5 in development-only packages under @nestjs/mau), Semgrep 0 findings in the changed files. DEF-CUS-001 to 013 Verified. New: DEF-CUS-014, 015 (Open).

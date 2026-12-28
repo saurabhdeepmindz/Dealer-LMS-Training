@@ -1,6 +1,6 @@
 # Review of the S17.5 fix proposals
 
-Sprint S17.5, Release R9. Prepared on 28 December 2026 for the owner. **Nothing is merged. No product code on main has changed.**
+Sprint S17.5, Release R9. Prepared on 28 December 2026 for the owner. **Decided on 28 December 2026: the owner accepted all ten and added DEF-CUS-013 to the sprint; DEF-CUS-011 and 012 were fixed on the owner's instruction without a separate review. All thirteen are merged.** The text below is the sheet as it was put for review.
 
 Please write your decision for each defect in the last column: **Accepted**, **Changes needed** or **Rejected**. Then give the merge list to `/merge-fix`.
 
@@ -22,16 +22,16 @@ The fixes were tried together, not one by one. `/merge-fix` proves each one agai
 
 | Order | Defect | Sev. | What changes | Proposal | Your decision |
 |---|---|---|---|---|---|
-| 1 | DEF-CUS-001 | S1 | The five routes read the address values inside `<Suspense>`, so the build works. | [header](DEF-CUS-001/FIX-HEADER.md) | |
-| 2 | DEF-CUS-002 | S2 | The template's starter style rules are removed (dark colours, Arial). | [header](DEF-CUS-002/FIX-HEADER.md) | |
-| 3 | DEF-CUS-004 | S3 | `overflow-x:hidden` is removed, so the button bar stays on screen. | [header](DEF-CUS-004/FIX-HEADER.md) | |
-| 4 | DEF-CUS-010 | S4 | The page is as high as the window; the 40 px strip goes. | [header](DEF-CUS-010/FIX-HEADER.md) | |
-| 5 | DEF-CUS-005 | S3 | Two style rules of the menu mock-up are added. | [header](DEF-CUS-005/FIX-HEADER.md) | |
-| 6 | DEF-CUS-006 | S3 | One style rule makes the assistant name bold again. | [header](DEF-CUS-006/FIX-HEADER.md) | |
-| 7 | DEF-CUS-003 | S2 | The tenant look is kept for the browser session. | [header](DEF-CUS-003/FIX-HEADER.md) | |
-| 8 | DEF-CUS-007 | S3 | The dealer box shows only on a kiosk. **Changes the back end and contract API-AUTH-09.** | [header](DEF-CUS-007/FIX-HEADER.md) | |
-| 9 | DEF-CUS-008 | S3 | The state cards and the session-ended picture use the icons of the mock-ups. | [header](DEF-CUS-008/FIX-HEADER.md) | |
-| 10 | DEF-CUS-009 | S4 | Pin, shield and arrow icons of the mock-ups. | [header](DEF-CUS-009/FIX-HEADER.md) | |
+| 1 | DEF-CUS-001 | S1 | The five routes read the address values inside `<Suspense>`, so the build works. | [header](DEF-CUS-001/FIX-HEADER.md) | Accepted |
+| 2 | DEF-CUS-002 | S2 | The template's starter style rules are removed (dark colours, Arial). | [header](DEF-CUS-002/FIX-HEADER.md) | Accepted |
+| 3 | DEF-CUS-004 | S3 | `overflow-x:hidden` is removed, so the button bar stays on screen. | [header](DEF-CUS-004/FIX-HEADER.md) | Accepted |
+| 4 | DEF-CUS-010 | S4 | The page is as high as the window; the 40 px strip goes. | [header](DEF-CUS-010/FIX-HEADER.md) | Accepted |
+| 5 | DEF-CUS-005 | S3 | Two style rules of the menu mock-up are added. | [header](DEF-CUS-005/FIX-HEADER.md) | Accepted |
+| 6 | DEF-CUS-006 | S3 | One style rule makes the assistant name bold again. | [header](DEF-CUS-006/FIX-HEADER.md) | Accepted |
+| 7 | DEF-CUS-003 | S2 | The tenant look is kept for the browser session. | [header](DEF-CUS-003/FIX-HEADER.md) | Accepted |
+| 8 | DEF-CUS-007 | S3 | The dealer box shows only on a kiosk. **Changes the back end and contract API-AUTH-09.** | [header](DEF-CUS-007/FIX-HEADER.md) | Accepted |
+| 9 | DEF-CUS-008 | S3 | The state cards and the session-ended picture use the icons of the mock-ups. | [header](DEF-CUS-008/FIX-HEADER.md) | Accepted |
+| 10 | DEF-CUS-009 | S4 | Pin, shield and arrow icons of the mock-ups. | [header](DEF-CUS-009/FIX-HEADER.md) | Accepted |
 
 Linked groups (same file): 002 with 004; 005, 006 and 010.
 

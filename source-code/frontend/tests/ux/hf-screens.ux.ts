@@ -24,7 +24,14 @@ const screen = (id: string, file: string, url: string, extra: Partial<UxScreen['
 
 const SCREENS: UxScreen[] = [
   screen('UX-CUS-01-main', 'HF-CUS-01-welcome.html', ENTRY),
-  screen('UX-CUS-02-main', 'HF-CUS-02-registration-name-and-mobile-number.html', '/register?dealerToken=ux'),
+  screen('UX-CUS-02-main', 'HF-CUS-02-registration-name-and-mobile-number.html', '/register?dealerToken=ux', {
+    steps: async (page) => {
+      await page.locator('input:not([type=checkbox])').nth(0).fill('Amit Verma');
+      await page.locator('input:not([type=checkbox])').nth(1).fill('9876544821');
+      await page.locator('input[type=checkbox]').check();
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    },
+  }),
   screen('UX-CUS-03-main', 'HF-CUS-03-consent.html', '/consent?dealerToken=ux'),
   screen('UX-CUS-04-main', 'HF-CUS-04-enter-the-code.html', ENTRY, {
     steps: async (page) => {
