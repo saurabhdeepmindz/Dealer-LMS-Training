@@ -15,12 +15,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: every earlier test is green. Known and expected until their cards: the copied test skeletons `tests/api/assistant-window.api.spec.ts` and `tests/api/suggested-question.api.spec.ts` show as suites with no test, and the front-end `tsc` reports 4 errors, all in copied S18 skeletons. Anything else stops the sprint.
   - Completed: 2026-12-28 - baseline saved in test-results/regression/2026-12-28_baseline/: back end 3640 tests pass (only the 2 copied S18 skeleton suites have no test), e2e 1, front end 1292 of 1292 (2 ESLint tests timed out at 30 s in the full run and passed alone, rerun-two-timeouts.log), 48 browser checks, both structure checks, audit 0, back-end tsc 0, Storybook build ok. Front-end tsc and `next build` fail only on the 4 copied S18 skeletons.
 
-- [ ] Task 1: Build SettingsMissingException (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-12]
+- [x] Task 1: Build SettingsMissingException (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-12]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
   - Tests first: Unit test: the error body holds the standard code and message and no personal data. No case id of its own: it carries US-CUS04-001.
   - Files: source-code/backend/libs/assistant/src/errors/settings-missing.exception.ts; spec source-code/backend/libs/assistant/src/errors/settings-missing.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/errors/settings-missing.exception.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 2 passed; red and green runs in test-results/unit/2026-12-28_task1/, gate note test-results/security/task1-gate.md (tsc, structure, Semgrep clean).
 
 - [ ] Task 2: Build AssistantSettingsPort (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-08]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
