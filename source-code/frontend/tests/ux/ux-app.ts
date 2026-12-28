@@ -55,6 +55,20 @@ function lesson(id: string) {
   };
 }
 
+/** The answers of API-PRG-06 for the three states of HF-CUS-08. */
+const NAMES = ['Awareness', 'Education', 'Assessment'];
+function completion(stageId: string) {
+  const order = Number(stageId.slice(1));
+  const states = ['done', order > 1 ? 'done' : 'open', order > 2 ? 'done' : order === 2 ? 'open' : 'locked'];
+  const stages = NAMES.map((name, i) => ({ stageId: `s${i + 1}`, name, state: states[i] }));
+  const seen = order === 1 ? 5 : 4;
+  return {
+    stageId, order, tipsSeen: seen, tipsTotal: seen, stages,
+    next: order === 3 ? { kind: 'result', stageId, label: 'See your quiz result' } : { kind: order === 2 ? 'assessment' : 'stage', stageId: `s${order + 1}`, label: 'Next' },
+    ...(order === 3 ? { result: { score: 8, passMark: 7, passed: true, total: 10 }, retake: false } : { assistant: { firstName: 'Amit' } }),
+  };
+}
+
 const SESSION = { name: 'Amit', language: 'en', idleSeconds: 3600, noticeSeconds: 20, deviceKind: 'phone' };
 
 /** Answers every API call of the screens. `session` changes the times, for the idle notice. */
@@ -72,6 +86,7 @@ export async function mockApi(page: Page, session: Partial<typeof SESSION> = {},
     if (path === 'auth/profile/language') return ok({ language: 'en' });
     if (path === 'programme') return ok(PROGRAMME);
     if (path === 'programme/progress') return ok(PROGRESS);
+    if (path.startsWith('programme/stages/')) return ok(completion(path.split('/')[2]));
     if (path.startsWith('programme/lessons/')) return ok(lesson(path.split('/')[2]));
     return route.fulfill({ status: 204 });
   });

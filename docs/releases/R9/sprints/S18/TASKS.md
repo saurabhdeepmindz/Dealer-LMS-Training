@@ -173,13 +173,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 3 end-to-end cases green; back end 499 files and 3723 tests, 0 failed. Red run first: test-results/api/2026-12-28_task19/; gate test-results/security/task19-gate.md.
 
-- [ ] Task 20: Build StageCompleteUxSpec (front end; write the test first, then the code) (P0)  [ST-CUS03-011-IN-01]
+- [x] Task 20: Build StageCompleteUxSpec (front end; write the test first, then the code) (P0)  [ST-CUS03-011-IN-01]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/tests/ux/stage-complete.ux.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/tests/ux/stage-complete.ux.spec.ts
   - Note: written and seen to fail **before** the screen code (skill `prd-from-lld`, UX fidelity task). Add the three states of HF-CUS-08 to `tests/ux/hf-screens.ux.ts` here and save the failing run to `test-results/ux/<date>_red/`. `playwright.config.ts` runs only `hf-screens.ux.ts` and `def-*.ux.ts`, so the checks go into the file it runs.
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - the three states of HF-CUS-08 added to tests/ux/hf-screens.ux.ts with their mock answers; red run saved in test-results/ux/2026-12-28_red/. The copied skeleton tests/ux/stage-complete.ux.spec.ts was removed (Playwright never ran it). Green run at Task 29.
 
 - [ ] Task 21: Build StageText (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-07]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)

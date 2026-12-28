@@ -25,6 +25,15 @@ const hidePoints = async (page: Page) => {
   await page.evaluate(() => document.querySelectorAll<HTMLElement>('.cx-spot').forEach((e) => (e.style.visibility = 'hidden')));
 };
 
+/** HF-CUS-08 holds its states as hidden views of one file. */
+const view = (name: string) => async (page: Page) => page.evaluate((n) => {
+  for (const v of document.querySelectorAll<HTMLElement>('[data-view]')) v.hidden = v.dataset.view !== n;
+}, name);
+const stageDone = (id: string, stageId: string, state: string, steps = view(state)): UxScreen => ({
+  id, viewport: PHONE, hf: { file: 'HF-CUS-08-stage-complete.html', steps },
+  app: { url: ENTRY, prepare: mocked, steps: async (page) => { await after(`/learn/${stageId}/complete`)(page); await page.locator('.cx-stage-row').nth(2).waitFor(); } },
+});
+
 const screen = (id: string, file: string, url: string, extra: Partial<UxScreen['app']> = {}): UxScreen => ({ id, viewport: PHONE, hf: { file }, app: { url, prepare: mocked, ...extra } });
 
 const SCREENS: UxScreen[] = [
@@ -52,6 +61,13 @@ const SCREENS: UxScreen[] = [
   screen('UX-CUS-06-main', 'HF-CUS-06-lesson-tip-awareness.html', ENTRY, { steps: after('/learn/s1/s1p1') }),
   // Accepted by the owner on 28 December 2026: the test data gives no place for the red points, so they are hidden in both pictures.
   { ...screen('UX-CUS-07-main', 'HF-CUS-07-lesson-tip-education-know-your-bike.html', ENTRY, { steps: async (page) => { await after('/learn/s2/s2p1')(page); await hidePoints(page); } }), hf: { file: 'HF-CUS-07-lesson-tip-education-know-your-bike.html', steps: hidePoints } },
+  stageDone('UX-CUS-08-awareness', 's1', 'awareness-complete'),
+  stageDone('UX-CUS-08-education', 's2', 'education-complete'),
+  // The blue box of the Assessment view ("The result page takes over ...") is a note of the drawing to reviewers, not text of the product.
+  stageDone('UX-CUS-08-assessment', 's3', 'assessment-complete-shown-with-the-result-instead', async (page) => {
+    await view('assessment-complete-shown-with-the-result-instead')(page);
+    await page.evaluate(() => document.querySelector('[data-view="assessment-complete-shown-with-the-result-instead"] .cx-alert')?.remove());
+  }),
   screen('UX-CUS-20-main', 'HF-CUS-20-menu.html', ENTRY, { steps: after('/menu') }),
   // DEF-CUS-030: the title of the drawing's sample page behind the notice is not part of the notice.
   { ...screen('UX-CUS-21-main', 'HF-CUS-21-are-you-still-there.html', ENTRY, { prepare: idle, steps: async (page) => { await signIn(page); await page.getByRole('button', { name: 'I am still here' }).waitFor(); } }), liveClock: true, hf: { file: 'HF-CUS-21-are-you-still-there.html', steps: async (page) => page.evaluate(() => {
