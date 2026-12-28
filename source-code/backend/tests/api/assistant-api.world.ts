@@ -47,6 +47,8 @@ export interface AssistantWorld {
   readonly questions: InMemoryApprovedQuestions;
   readonly refusals: Array<{ what: string }>;
   readonly alarms: string[];
+  /** The security-log lines of the route guard. */
+  readonly securityLog: Array<[string, unknown]>;
   readonly messages: InMemoryTenantMessages;
   readMessages(query?: string, token?: string | null): request.Test;
   open(options?: { token?: string | null; key?: string | null; body?: object }): request.Test;
@@ -62,12 +64,13 @@ export async function buildAssistantWorld(): Promise<AssistantWorld> {
   questions.seed('t2', [question('other-tenant', 1)]);
   const refusals: Array<{ what: string }> = [];
   const alarms: string[] = [];
+  const securityLog: Array<[string, unknown]> = [];
   const tenantContext = new TenantContext();
   const rights = new InMemoryRolePermissionReader();
   for (const [token, who] of Object.entries(WHO)) if (token !== 'norights-token') rights.seed(who.tenantId, who.userId, [ASSISTANT_USE_PERMISSION]);
   rights.seed('t1', 'c3', ['customer.consent.withdraw']);
   const verify = async (token: string) => { const w = WHO[token]; if (!w) throw new SessionExpiredException(); return { ...w, unitId: 'd1' }; };
-  const guard = new RouteGuard({ verify }, new PermissionResolver(rights), new PublicRouteList(PublicRoutes), { async recordRefusal(e) { refusals.push(e as never); } }, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 200 }), 'customer-api');
+  const guard = new RouteGuard({ verify }, new PermissionResolver(rights), new PublicRouteList(PublicRoutes), { async recordRefusal(e) { refusals.push(e as never); } }, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 200 }), 'customer-api', { emit: (kind, detail) => void securityLog.push([kind, detail]) });
   const window = new AssistantWindowService({ tenant: tenantContext, settings, questions, events: { emit: (kind) => void alarms.push(kind) } });
   const suggested = new SuggestedQuestionService({ tenant: tenantContext, questions, window });
   const messages = new InMemoryTenantMessages();
@@ -87,7 +90,7 @@ export async function buildAssistantWorld(): Promise<AssistantWorld> {
   await app.init();
   let n = 0;
   return {
-    app, settings, questions, refusals, alarms, messages,
+    app, settings, questions, refusals, alarms, messages, securityLog,
     readMessages(query = '', token: string | null = 'kiosk-token') {
       const r = request(app.getHttpServer()).get(MESSAGES_PATH + query);
       return token ? r.set('Authorization', `Bearer ${token}`) : r;

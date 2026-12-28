@@ -35,6 +35,7 @@ function build(over: { rights?: string[]; claims?: Record<string, unknown>; read
   const state = { rights: over.rights ?? ['order.read'], reads: 0 };
   const refusals: Record<string, unknown>[] = [];
   const emitted: string[] = [];
+  const events: Array<[string, unknown]> = [];
   const guard = new RouteGuard(
     { async verify() { if (over.verifyFails) throw new SessionExpiredException(); return (over.claims ?? claims) as never; } },
     new PermissionResolver({ async read() { state.reads += 1; if (over.readFails) throw new Error('db down'); if (over.hang) await new Promise(() => {}); return state.rights; } }),
@@ -42,8 +43,9 @@ function build(over: { rights?: string[]; claims?: Record<string, unknown>; read
     { async recordRefusal(e) { refusals.push(e as never); } },
     new FailClosedRunner({ emit: (k) => { emitted.push(k); } }, { timeoutMs: 150 }),
     'customer-api',
+    { emit: (kind, detail) => void events.push([kind, detail]) },
   );
-  return { guard, state, refusals, emitted };
+  return { guard, state, refusals, emitted, events };
 }
 const ctx = (handler: () => void, request: Record<string, unknown>) =>
   ({ getHandler: () => handler, getClass: () => Orders, switchToHttp: () => ({ getRequest: () => request }) }) as never;
@@ -103,6 +105,19 @@ describe('RouteGuard.canActivate', () => {
     }
     const b = build({ verifyFails: true });
     await expect(b.guard.canActivate(ctx(Orders.prototype.list, req()))).rejects.toBeInstanceOf(SessionExpiredException);
+  });
+
+  it('writes a security-log line for a caller with no sign-in: the route without its query, never the token', async () => {
+    for (const over of [{ headers: {} }, { headers: { authorization: 'Bearer forged-tok' } }]) {
+      const w = build({ verifyFails: true });
+      await expect(w.guard.canActivate(ctx(Orders.prototype.list, req(over)))).rejects.toBeInstanceOf(SessionExpiredException);
+      expect(w.events).toEqual([['access_unauthenticated', { route: 'GET /orders' }]]);
+      expect(JSON.stringify(w.events)).not.toContain('forged-tok');
+      expect(w.refusals).toEqual([]);
+    }
+    const ok = build();
+    await ok.guard.canActivate(ctx(Orders.prototype.list, req()));
+    expect(ok.events).toEqual([]);
   });
 
   it('refuses when the token claims have no tenant or no unit', async () => {

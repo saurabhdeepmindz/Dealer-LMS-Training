@@ -36,6 +36,7 @@ describe('AssistantWindowApiSpec (API-AST-01)', () => {
   it('refuses a caller with no session, and writes a security-log entry for a known caller without the right', async () => {
     const none = await w.open({ token: null });
     expect([none.status, none.body.code]).toEqual([401, expect.any(String)]);
+    expect(w.securityLog.map(([kind]) => kind)).toEqual(['access_unauthenticated']);
     const known = await w.open({ token: 'norights-token' });
     expect([known.status, w.refusals.length]).toEqual([403, 1]);
   });

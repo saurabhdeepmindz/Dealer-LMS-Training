@@ -41,3 +41,8 @@
 
 - A screen with little text shrank to the width of its content (`body` is a flex column). Fixed for every screen: `.cx-app` takes the full width up to its maximum.
 - DEF-CUS-033 (S4, open): logo mark letter differs from the mock-ups. Not fixed in this sprint: it is header code of an earlier sprint and goes through the defect process.
+
+## Owner, 29 Dec 2026
+
+- A request without sign-in must write a security-log entry: done in S20 (DEF-CUS-035).
+- The chat and speech connectors are built by EPIC-CUS-05; S20 builds the platform side against stand-ins.

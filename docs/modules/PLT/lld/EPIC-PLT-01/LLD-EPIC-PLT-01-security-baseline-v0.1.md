@@ -905,3 +905,6 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1), pilot of the epic LLD step for the platform security classes |
+| 0.1 rev. S20 | 29 Dec 2026 | SessionGuard and RouteGuard write a security-log line for every 401 |
+
+**Changed on 29 Dec 2026 (S20, DEF-CUS-035, accepted by the owner).** `SessionGuard` and `RouteGuard` emit the security event `access_unauthenticated` through `SecurityEventEmitter` for every request refused with 401. The line holds the method and path without its query, and the tenant only when the token itself was good; never the token. No audit entry is written for a 401, because nobody is known to write one for. Each guard builds its own emitter unless one is passed in, so wiring cannot leave the logging out.

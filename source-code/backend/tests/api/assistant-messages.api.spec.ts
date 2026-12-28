@@ -13,7 +13,7 @@
 
 /** In plain words: walks API-AST-06 from end to end: both languages with the times, the standard wording, a refused caller and two tenants side by side. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { buildAssistantWorld } from './assistant-api.world.js';
+import { buildAssistantWorld, MESSAGES_PATH } from './assistant-api.world.js';
 import type { AssistantWorld } from './assistant-api.world.js';
 
 let w: AssistantWorld;
@@ -56,12 +56,13 @@ describe('AssistantMessagesApiSpec (API-AST-06)', () => {
     expect([res.status, w.alarms]).toEqual([200, ['assistant_messages_missing']]);
   });
 
-  it('TC-CUS04-006-S01: refuses a caller with no session, and logs a known caller without the right', async () => {
+  it('TC-CUS04-006-S01: refuses a caller with no session, logs it, and logs a known caller without the right', async () => {
     const none = await w.readMessages('', null);
     expect([none.status, none.body.code]).toEqual([401, expect.any(String)]);
     expect(JSON.stringify(none.body)).not.toContain('think');
     const forged = await w.readMessages('', 'forged-token');
     expect(forged.status).toBe(401);
+    expect(w.securityLog).toEqual([['access_unauthenticated', { route: `GET ${MESSAGES_PATH}` }], ['access_unauthenticated', { route: `GET ${MESSAGES_PATH}` }]]);
     const known = await w.readMessages('', 'norights-token');
     expect([known.status, w.refusals.length]).toEqual([403, 1]);
   });

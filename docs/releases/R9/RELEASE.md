@@ -51,9 +51,9 @@ R9 has one screen for UAT: CUS-08 Stage complete (US-CUS03-011), in three states
 
 ## 5. Go / no-go
 
-**Proposed: go, with one point to accept first. The owner decides.** All tests of R1 to R9 pass, the audit is clean, no S1 or S2 defect is open and no security defect is recorded. Two S4 defects are open (DEF-CUS-033 logo letter, DEF-CUS-034 lint).
+**Proposed: go. The owner decides.** All tests of R1 to R9 pass, the audit is clean, no S1 or S2 defect is open and no security defect is recorded. Two S4 defects are open (DEF-CUS-033 logo letter, DEF-CUS-034 lint).
 
-**To accept before go:** a request without sign-in to the assistant contracts gets 401 but writes no security-log entry (platform rule), while AC-SEC-CUS-10-01 asks for one.
+**Settled on 29 Dec 2026:** a request without sign-in now writes a security-log line (DEF-CUS-035, fixed in S20 on the owner's instruction). Found the same day: the front end does not use TanStack Query or Zustand as rules F8 and F9 say (DEF-CUS-036, S3, open).
 
 Not run, so not proved: a real database, cache and server; the assistant and quiz stores, which have test stand-ins only and are not wired into the running app; Jenkins, Docker and terraform. The other decisions to confirm are in `sprints/S17/DECISIONS-LOG.md` and `sprints/S18/DECISIONS-LOG.md`.
 

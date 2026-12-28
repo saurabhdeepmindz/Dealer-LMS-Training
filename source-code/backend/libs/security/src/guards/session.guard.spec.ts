@@ -22,14 +22,16 @@ function ctx(request: Record<string, unknown>) {
 }
 function build(over: { verify?: (t: string, a: string) => Promise<unknown>; validate?: (t: string, s: string) => Promise<unknown>; publicRoutes?: string[] } = {}) {
   const seen: string[] = [];
+  const events: Array<[string, unknown]> = [];
   const guard = new SessionGuard(
     { verify: over.verify ?? (async (t: string) => { seen.push(`verify:${t}`); return claims; }) } as never,
     { validate: over.validate ?? (async (tenant: string, sid: string) => { seen.push(`validate:${tenant}:${sid}`); return {}; }) } as never,
     { isPublic: (method: string, path: string) => (over.publicRoutes ?? []).includes(`${method} ${path}`) },
     new FailClosedRunner({ emit() {} }, { timeoutMs: 200 }),
     'customer-api',
+    { emit: (kind, detail) => void events.push([kind, detail]) },
   );
-  return { guard, seen };
+  return { guard, seen, events };
 }
 const req = (extra: Record<string, unknown> = {}) => ({ method: 'GET', url: '/orders?x=1', headers: { authorization: 'Bearer tok-1' }, ...extra });
 
@@ -53,6 +55,22 @@ describe('SessionGuard.canActivate', () => {
     for (const headers of [{}, { authorization: '' }, { authorization: 'Basic abc' }, { authorization: 'Bearer ' }, { authorization: ['Bearer a', 'Bearer b'] }]) {
       await expect(guard.canActivate(ctx(req({ headers })))).rejects.toBeInstanceOf(SessionExpiredException);
     }
+  });
+
+  it('writes a security-log line for every refused sign-in, with the tenant only when the token was good', async () => {
+    const none = build();
+    await expect(none.guard.canActivate(ctx(req({ headers: {} })))).rejects.toBeInstanceOf(SessionExpiredException);
+    expect(none.events).toEqual([['access_unauthenticated', { route: 'GET /orders' }]]);
+    const bad = build({ verify: async () => { throw new SessionExpiredException(); } });
+    await expect(bad.guard.canActivate(ctx(req()))).rejects.toBeInstanceOf(SessionExpiredException);
+    expect(bad.events).toEqual([['access_unauthenticated', { route: 'GET /orders' }]]);
+    const ended = build({ validate: async () => { throw new SessionExpiredException(); } });
+    await expect(ended.guard.canActivate(ctx(req()))).rejects.toBeInstanceOf(SessionExpiredException);
+    expect(ended.events).toEqual([['access_unauthenticated', { route: 'GET /orders', tenant: 't-1' }]]);
+    expect(JSON.stringify([none.events, bad.events, ended.events])).not.toContain('tok-1');
+    const ok = build();
+    await ok.guard.canActivate(ctx(req()));
+    expect(ok.events).toEqual([]);
   });
 
   it('refuses 401 when the token is not good (bad signature, other audience, ended)', async () => {

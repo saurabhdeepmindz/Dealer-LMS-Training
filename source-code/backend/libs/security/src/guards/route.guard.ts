@@ -18,6 +18,7 @@
 
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { SessionExpiredException } from '@libs/identity';
+import { MaskedLogger, SecurityEventEmitter } from '@libs/observability';
 import { AccessDeniedException } from '../errors/access-denied.exception.js';
 import { RequirePermission } from '../decorators/require-permission.decorator.js';
 import type { FailClosedRunner } from '../services/fail-closed-runner.service.js';
@@ -46,6 +47,9 @@ const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== 
 type Verdict = { allowed: true; caller: CallerIdentity } | { allowed: false; caller?: CallerIdentity; why: string; unauthenticated?: true };
 void (null as unknown as TokenVerifier);
 
+/** The security event of a caller refused for want of a sign-in (401). */
+export const UNAUTHENTICATED_EVENT = 'access_unauthenticated';
+
 /**
  * RouteGuard: canActivate, readCaller. Guarded request: who may do what, and one tenant never sees another.
  * In plain words: Add @RequirePermission('x') on the route; the guard is global, nothing else to write.
@@ -68,11 +72,13 @@ export class RouteGuard implements CanActivate {
     private readonly audit: RefusalRecorder,
     private readonly runner: FailClosedRunner,
     private readonly audience: string,
+    /** The security log. Given by default, so that wiring a guard cannot leave the logging out. */
+    private readonly events: Pick<SecurityEventEmitter, 'emit'> = new SecurityEventEmitter(new MaskedLogger()),
   ) {}
 
   /**
    * True for a public route (the written list), or when the verified caller holds the permission written on the route. Everything else is
-   * refused: no or bad token 401 (no entry: nobody is known to write it for); no permission, no tenant or unit, or no permission written on the route: a refusal entry and AccessDeniedException;
+   * refused: no or bad token 401 (a security-log line, no audit entry: nobody is known to write one for); no permission, no tenant or unit, or no permission written on the route: a refusal entry and AccessDeniedException;
    * a check that breaks or is too slow: refused by the fail-closed runner.
    */
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -82,7 +88,10 @@ export class RouteGuard implements CanActivate {
     if (method !== '' && path !== '' && this.publicRoutes.isPublic(method, path)) return true;
     const needed = RequirePermission.forRoute(context.getHandler(), context.getClass());
     const verdict = await this.runner.runOrThrow<Verdict>(() => this.decide(request, needed), { route: `${method} ${path}` });
-    if (!verdict.allowed && verdict.unauthenticated) throw new SessionExpiredException();
+    if (!verdict.allowed && verdict.unauthenticated) {
+      this.events.emit(UNAUTHENTICATED_EVENT, { route: `${method} ${path}` });
+      throw new SessionExpiredException();
+    }
     if (!verdict.allowed) {
       await this.audit.recordRefusal({
         what: `${method} ${path} refused: ${verdict.why}`,
