@@ -32,6 +32,8 @@ export const programmeKeys = {
   progress: (): QueryKey => [ROOT, 'progress'],
   /** The root plus 'lesson', the lesson id and the model id (empty when no model is chosen). */
   lesson: (lessonId: string, modelId?: string): QueryKey => [ROOT, 'lesson', lessonId, modelId ?? ''],
+  /** The root plus 'vehicle-models' and the search text (empty when there is none). */
+  vehicleModels: (search?: string): QueryKey => [ROOT, 'vehicle-models', search ?? ''],
 } as const;
 
 /** One text for a key (the parts are written as a list, so an id that holds a separator cannot join two keys). */
