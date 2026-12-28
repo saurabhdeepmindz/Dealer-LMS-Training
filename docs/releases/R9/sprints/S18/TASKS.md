@@ -243,11 +243,12 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 1 passed; red and green runs in test-results/unit/2026-12-28_task27/, gate note test-results/security/task27-gate.md.
 
-- [ ] Task 28: "Coming soon" placeholder for the quiz from the stage completion screen (front end; test first) (P0)  [PLAN]
+- [x] Task 28: "Coming soon" placeholder for the quiz from the stage completion screen (front end; test first) (P0)  [PLAN]
   - Story / criterion: US-CUS03-011 / AC-US-CUS03-011-10, AC-US-CUS03-011-12
   - Tests first: the button that leads to the quiz, and 'See my result', open the placeholder and never a missing page
   - Files: as the placeholder convention of `check-hf-fidelity`; register line naming US-CUS06-010 (quiz screens, sprint S26 or later)
   - Acceptance: no dead link on CUS-08; the placeholder is in the Coming soon register. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task28/, gate note test-results/security/task28-gate.md.
 
 - [ ] Task 29: Step S31: HF fidelity check of all built screens, and the production build (P0)  [S31]
   - Story / criterion: none
