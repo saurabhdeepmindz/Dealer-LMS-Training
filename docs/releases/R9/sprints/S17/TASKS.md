@@ -137,12 +137,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-007-S02). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 16: Build QuizAttemptLessonModel in quiz-attempt-lesson.model.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-06]
+- [x] Task 16: Build QuizAttemptLessonModel in quiz-attempt-lesson.model.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-06]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
   - Tests first: Unit test: the record keeps its columns and every read is tenant-scoped. No case id of its own: it carries US-CUS06-007.
   - Files: source-code/backend/libs/assessment/src/models/quiz-attempt-lesson.model.ts; spec source-code/backend/libs/assessment/src/models/quiz-attempt-lesson.model.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/models/quiz-attempt-lesson.model.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 17: Build QuizAttemptRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-07]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
