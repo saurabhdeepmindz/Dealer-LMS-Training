@@ -20,3 +20,5 @@ The owner accepted every recommendation (R-01 to R-16) and asked for them to be 
 | R-15 | DEF-CUS-031 |
 | R-16 | DEF-CUS-032 |
 | R-13 | none: the difference is accepted as it is (no positions in the test data) |
+
+**DEF-CUS-018 to 032 were closed by the owner on 28 December 2026.**
