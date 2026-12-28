@@ -8,11 +8,12 @@ Counts: 32 tasks = baseline + 27 card tasks + Coming soon (Task 28) + S31 + clos
 
 Rules for every task: write the test first and see it fail (red run saved), build, see it pass, then the gate. No new npm package without the owner's yes. Reuse the platform classes named on the cards. The settings and the approved questions are ports with in-memory stand-ins. The chat is a separate code base and is not built here.
 
-- [ ] Task 0: Baseline: run every test of the earlier sprints (`npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` and `npm run test:ux` for the front end, both structure checks, both `tsc` runs, audit, `next build` and the Storybook build) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
+- [x] Task 0: Baseline: run every test of the earlier sprints (`npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` and `npm run test:ux` for the front end, both structure checks, both `tsc` runs, audit, `next build` and the Storybook build) and save the run to `test-results/regression/<date>_baseline/` (P0)  [BASELINE]
   - Story / criterion: none (regression)
   - Tests first: none; reference counts of the S17.5 closing run: back end 479 files and 3639 tests, 1 e2e, front end 117 files and 1292 tests, 48 browser checks
   - Files: none
   - Acceptance: every earlier test is green. Known and expected until their cards: the copied test skeletons `tests/api/assistant-window.api.spec.ts` and `tests/api/suggested-question.api.spec.ts` show as suites with no test, and the front-end `tsc` reports 4 errors, all in copied S18 skeletons. Anything else stops the sprint.
+  - Completed: 2026-12-28 - baseline saved in test-results/regression/2026-12-28_baseline/: back end 3640 tests pass (only the 2 copied S18 skeleton suites have no test), e2e 1, front end 1292 of 1292 (2 ESLint tests timed out at 30 s in the full run and passed alone, rerun-two-timeouts.log), 48 browser checks, both structure checks, audit 0, back-end tsc 0, Storybook build ok. Front-end tsc and `next build` fail only on the 4 copied S18 skeletons.
 
 - [ ] Task 1: Build SettingsMissingException (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-12]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
@@ -158,7 +159,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/tests/ux/stage-complete.ux.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/tests/ux/stage-complete.ux.spec.ts
-  - Note: Plan note: `playwright.config.ts` runs only `hf-screens.ux.ts` and `def-*.ux.ts`; either put these checks in a file it runs or widen `testMatch`, so that the test really runs.
+  - Note: written and seen to fail **before** the screen code (skill `prd-from-lld`, UX fidelity task). Add the three states of HF-CUS-08 to `tests/ux/hf-screens.ux.ts` here and save the failing run to `test-results/ux/<date>_red/`. `playwright.config.ts` runs only `hf-screens.ux.ts` and `def-*.ux.ts`, so the checks go into the file it runs.
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
 
 - [ ] Task 21: Build StageText (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-07]
@@ -212,7 +213,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Tests first: Component test: the route renders its feature component inside the shell and holds no logic. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/src/app/(customer)/learn/[stage]/complete/page.tsx .
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/app/(customer)/learn/[stage]/complete/page.tsx
-  - Note: Plan note: `/prd` copied no `page.tsx` (decision D2); create it here from the pseudo-code. In the same task add HF-CUS-08 to `tests/ux/hf-screens.ux.ts` (three states).
+  - Note: Plan note: `/prd` copied no `page.tsx` (decision D2); create it here from the pseudo-code. The HF-CUS-08 entry in `tests/ux/hf-screens.ux.ts` is already there from the UX spec task.
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
 
 - [ ] Task 28: "Coming soon" placeholder for the quiz from the stage completion screen (front end; test first) (P0)  [PLAN]
@@ -237,4 +238,5 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Story / criterion: none (regression)
   - Tests first: none
   - Files: `docs/releases/R9/test-results/regression/<date>_release/`, `docs/releases/R9/RELEASE.md`, `docs/modules/CUS/test-results-index/INDEX.md`, the delivery status page
-  - Acceptance: UX fidelity line and go / no-go proposal written (the owner decides); the delivery status is refreshed.
+  - Reports: run `analyse-defect-trends` (`defect_trend.py`, `security_report.py`) on the register; save under `docs/reports/defects` and `docs/reports/security`; copy their first lines into the gate table.
+  - Acceptance: defect trend and security defect report saved; UX fidelity line and go / no-go proposal written (the owner decides); the delivery status is refreshed.
