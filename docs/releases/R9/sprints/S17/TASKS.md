@@ -202,12 +202,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 24: Build AssessmentPortStandIns in assessment-ports.fakes.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-11]
+- [x] Task 24: Build AssessmentPortStandIns in assessment-ports.fakes.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-11]
   - Story / criterion: US-CUS06-005 / supporting (no criterion of its own)
   - Tests first: Unit test: the stand-in answers as the port says and can be told what to return (seed, failNext). No case id of its own: it carries US-CUS06-005.
   - Files: source-code/backend/libs/assessment/src/ports/assessment-ports.fakes.ts; spec source-code/backend/libs/assessment/src/ports/assessment-ports.fakes.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/ports/assessment-ports.fakes.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 25: Build PublishedQuestionAdapter in published-question.adapter.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-07]
   - Story / criterion: US-CUS06-005 / supporting (no criterion of its own)
