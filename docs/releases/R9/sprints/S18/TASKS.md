@@ -234,13 +234,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 4 passed; red and green runs in test-results/unit/2026-12-28_task26/, gate note test-results/security/task26-gate.md.
 
-- [ ] Task 27: Build StageCompleteRoute (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-01]
+- [x] Task 27: Build StageCompleteRoute (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-01]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
   - Tests first: Component test: the route renders its feature component inside the shell and holds no logic. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/src/app/(customer)/learn/[stage]/complete/page.tsx .
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/app/(customer)/learn/[stage]/complete/page.tsx
   - Note: Plan note: `/prd` copied no `page.tsx` (decision D2); create it here from the pseudo-code. The HF-CUS-08 entry in `tests/ux/hf-screens.ux.ts` is already there from the UX spec task.
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 1 passed; red and green runs in test-results/unit/2026-12-28_task27/, gate note test-results/security/task27-gate.md.
 
 - [ ] Task 28: "Coming soon" placeholder for the quiz from the stage completion screen (front end; test first) (P0)  [PLAN]
   - Story / criterion: US-CUS03-011 / AC-US-CUS03-011-10, AC-US-CUS03-011-12

@@ -17,3 +17,5 @@ export { HomePage } from '@/features/programme/components/HomePage';
 export type { HomePageProps } from '@/features/programme/components/HomePage';
 export { LessonTipPage, refusalTarget } from '@/features/programme/components/LessonTipPage';
 export type { LessonTipPageProps } from '@/features/programme/components/LessonTipPage';
+export { StageCompletePage } from '@/features/programme/components/StageCompletePage';
+export type { StageCompletePageProps } from '@/features/programme/components/StageCompletePage';
