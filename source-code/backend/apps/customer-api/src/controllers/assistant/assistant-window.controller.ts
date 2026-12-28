@@ -3,12 +3,26 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/apps/customer-api/src/controllers/assistant/assistant-window.controller.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS04-001-BE-01
  * @story US-CUS04-001
  * @contract API-AST-01
  * @slice 1  @action new  @kind controller
  */
+import { Body, Controller, DefaultValuePipe, Headers, HttpCode, Inject, Post, Req } from '@nestjs/common';
+import { AssistantWindowService } from '@libs/assistant';
+import { StrictValidationPipe } from '@libs/core';
+import { NoStore, RateLimit, RequirePermission } from '@libs/security';
+import { AssistantWindowRequestDto } from '../../dtos/assistant/assistant-window-request.dto.js';
+import { AssistantWindowTransformer } from '../../transformer/assistant-window.transformer.js';
+import type { AssistantWindowResponse } from '../../transformer/assistant-window.transformer.js';
+
+export const ASSISTANT_USE_PERMISSION = 'customer.assistant.use';
+export const ASSISTANT_WINDOW_RATE = { name: 'customer-assistant-window', limit: 30, windowSeconds: 60 } as const;
+
+interface CallerRequest {
+  readonly caller?: { readonly userId?: string; readonly tenantId?: string };
+}
 
 /**
  * Class RTM: ST-CUS04-001-BE-01 | US-CUS04-001 | API-AST-01 | criteria none of its own (platform controls apply)
@@ -21,21 +35,25 @@
  * @dependencies AssistantWindowService.open (ST-CUS04-001-BE-05); RouteGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-001-BE-01); SessionGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-010-BE-08); IdempotencyInterceptor.intercept (LLD-EPIC-PLT-01, ST-PLT01-005-BE-03); StrictValidationPipe.transform (LLD-EPIC-PLT-01, ST-PLT01-002-BE-01); StandardErrorFilter.catch (LLD-EPIC-PLT-01, ST-PLT01-011-BE-06)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
+@Controller('api/customer/v1/assistant')
 export class AssistantWindowController {
+  constructor(
+    @Inject(AssistantWindowService) private readonly window: Pick<AssistantWindowService, 'open'>,
+    @Inject(AssistantWindowTransformer) private readonly out: Pick<AssistantWindowTransformer, 'toResponse'>,
+  ) {}
 
-  /**
-   * @story US-CUS04-001  @contract API-AST-01  @subtask ST-CUS04-001-BE-01
-   * In plain words: guards run first: RouteGuard needs the Customer permission, SessionGuard a valid session; a caller with no session is refused with the standard error and a security-log entry (same for ...
-   * @dependencies AssistantWindowService.open (ST-CUS04-001-BE-05); RouteGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-001-BE-01); SessionGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-010-BE-08); IdempotencyInterceptor.intercept (LLD-EPIC-PLT-01, ST-PLT01-005-BE-03); StrictValidationPipe.transform (LLD-EPIC-PLT-01, ST-PLT01-002-BE-01); StandardErrorFilter.catch (LLD-EPIC-PLT-01, ST-PLT01-011-BE-06)
-   */
-  open(): void {
-    // TODO: 1 Guards run first: RouteGuard needs the Customer permission, SessionGuard a valid
-    //       session; a caller with no session is refused with the standard error and a security-log entry
-    //       (same for every assistant operation, API-AST-01 to 06).
-    // TODO: 2 IdempotencyInterceptor handles the key (16 to 64 characters).
-    // TODO: 3 StrictValidationPipe checks the language (en or hi).
-    // TODO: 4 One call to AssistantWindowService.open.
-    // TODO: 5 Any failure goes to StandardErrorFilter: the standard body with no stack, provider name
-    //       or path.
+  /** API-AST-01: the welcome, the first suggested questions and the limits for the signed-in customer. */
+  @RateLimit(ASSISTANT_WINDOW_RATE)
+  @RequirePermission(ASSISTANT_USE_PERMISSION)
+  @NoStore()
+  @HttpCode(200)
+  @Post('window')
+  async open(
+    @Body(new DefaultValuePipe({}), new StrictValidationPipe(AssistantWindowRequestDto.schemas)) body: AssistantWindowRequestDto,
+    @Headers('idempotency-key') key: string | undefined,
+    @Req() request: CallerRequest,
+  ): Promise<AssistantWindowResponse> {
+    new StrictValidationPipe(AssistantWindowRequestDto.keySchemas).transform(key, { type: 'param', data: 'idempotencyKey' });
+    return this.out.toResponse(await this.window.open({ customerId: request.caller?.userId ?? '', ...(body.language === undefined ? {} : { language: body.language }) }));
   }
 }

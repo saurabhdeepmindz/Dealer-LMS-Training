@@ -17,7 +17,10 @@ import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { CertificateDownloadService, CertificateViewService, CertificatesModule, ShareService } from '@libs/certificates';
 import { AssessmentModule, AttemptSummaryService, QuizDrawService, ResultService, SubmitAttemptService } from '@libs/assessment';
+import { AssistantModule, AssistantWindowService } from '@libs/assistant';
 import { CustomerApiModule } from './module.js';
+import { AssistantWindowController } from './controllers/assistant/assistant-window.controller.js';
+import { AssistantWindowTransformer } from './transformer/assistant-window.transformer.js';
 import { ASSESSMENT_PICTURE_ADDRESS, AssessmentController } from './controllers/assessment/assessment.controller.js';
 import { AttemptSummaryTransformer } from './transformer/assessment/attempt-summary.transformer.js';
 import { AttemptTransformer } from './transformer/assessment/attempt.transformer.js';
@@ -27,7 +30,16 @@ import { CertificateTransformer } from './transformer/certificate/certificate.tr
 import { PdfAddressTransformer } from './transformer/certificate/pdf-address.transformer.js';
 import { ShareTransformer } from './transformer/certificate/share.transformer.js';
 
+@Module({ providers: [{ provide: AssistantWindowService, useValue: {} }], exports: [AssistantWindowService] })
+class FakeAssistant {}
+
 describe('CustomerApiModule', () => {
+  it('names the assistant controller, its transformer and the assistant module', () => {
+    expect(Reflect.getMetadata('controllers', CustomerApiModule)).toContain(AssistantWindowController);
+    expect(Reflect.getMetadata('providers', CustomerApiModule)).toContain(AssistantWindowTransformer);
+    expect(Reflect.getMetadata('imports', CustomerApiModule)).toContain(AssistantModule);
+  });
+
   it('names the certificate controller, its three transformers and the certificates module', () => {
     expect(Reflect.getMetadata('controllers', CustomerApiModule)).toContain(CertificateController);
     expect(Reflect.getMetadata('providers', CustomerApiModule)).toEqual(expect.arrayContaining([CertificateTransformer, PdfAddressTransformer, ShareTransformer]));
@@ -50,7 +62,7 @@ describe('CustomerApiModule', () => {
       exports: [CertificateViewService, CertificateDownloadService, ShareService, AttemptSummaryService, QuizDrawService, SubmitAttemptService, ResultService, ASSESSMENT_PICTURE_ADDRESS],
     })
     class FakeDoors {}
-    const ref = await Test.createTestingModule({ imports: [CustomerApiModule] }).overrideModule(CertificatesModule).useModule(FakeDoors).overrideModule(AssessmentModule).useModule(FakeDoors).compile();
+    const ref = await Test.createTestingModule({ imports: [CustomerApiModule] }).overrideModule(AssistantModule).useModule(FakeAssistant).overrideModule(CertificatesModule).useModule(FakeDoors).overrideModule(AssessmentModule).useModule(FakeDoors).compile();
     expect(ref.get(AssessmentController, { strict: false })).toBeInstanceOf(AssessmentController);
     expect(ref.get(AttemptTransformer, { strict: false })).toBeInstanceOf(AttemptTransformer);
     expect(ref.get(CertificateController, { strict: false })).toBeInstanceOf(CertificateController);
@@ -70,7 +82,7 @@ describe('CustomerApiModule', () => {
       exports: [AttemptSummaryService, QuizDrawService, SubmitAttemptService, ResultService, ASSESSMENT_PICTURE_ADDRESS],
     })
     class FakeAssessment {}
-    const ref = await Test.createTestingModule({ imports: [CustomerApiModule] }).overrideModule(CertificatesModule).useModule(FakeCertificates).overrideModule(AssessmentModule).useModule(FakeAssessment).compile();
+    const ref = await Test.createTestingModule({ imports: [CustomerApiModule] }).overrideModule(AssistantModule).useModule(FakeAssistant).overrideModule(CertificatesModule).useModule(FakeCertificates).overrideModule(AssessmentModule).useModule(FakeAssessment).compile();
     expect(ref.get(CertificateController, { strict: false })).toBeInstanceOf(CertificateController);
     expect(ref.get(CertificateTransformer, { strict: false })).toBeInstanceOf(CertificateTransformer);
   });

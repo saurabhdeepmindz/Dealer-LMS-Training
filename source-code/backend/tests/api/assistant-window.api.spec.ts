@@ -1,35 +1,59 @@
 /**
- * @lld EPIC-CUS-04 v0.1
- * @lld-file docs/modules/CUS/lld/EPIC-CUS-04/LLD-EPIC-CUS-04-avatar-card-window-v0.1.md
- * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/tests/api/assistant-window.api.spec.ts
- * @lld-synced v0.1
- * @status pseudo
+ * @file    assistant-window.api.spec.ts
+ * @module  Assistant
+ * @story   US-CUS04-001
  * @subtask ST-CUS04-001-IN-01
- * @story US-CUS04-001
- * @contract API-AST-01
- * @slice 1  @action new  @kind test
+ * @tc      supporting (US-CUS04-001)
+ * @status  built
+ * @since   2026-12-28
+ *
+ * In plain words: walks API-AST-01 from end to end: the window, a repeated key, a refused caller, missing tenant settings and two tenants side by side.
  */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { buildAssistantWorld } from './assistant-api.world.js';
+import type { AssistantWorld } from './assistant-api.world.js';
 
-/**
- * Class RTM: ST-CUS04-001-IN-01 | US-CUS04-001 | API-AST-01 | criteria none of its own (platform controls apply)
- * @class AssistantWindowApiSpec
- * In plain words: A test that walks API-AST-01 from end to end (story US-CUS04-001).
- * @dependencies none beyond the platform base
- * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
- */
-export class AssistantWindowApiSpec {
+let w: AssistantWorld;
+beforeEach(async () => { w = await buildAssistantWorld(); });
+afterEach(async () => w?.app.close());
 
-  /**
-   * @story US-CUS04-001  @contract API-AST-01  @subtask ST-CUS04-001-IN-01
-   * In plain words: runs the cases of the story
-   * @dependencies none
-   */
-  run(): void {
-    // TODO: 1 A signed-in customer gets the name, picture, label 'AI assistant', welcome, first
-    //       suggested questions with a video and the limits.
-    // TODO: 2 No session: refused with the standard error and a security-log entry. A repeated
-    //       Idempotency-Key gives the first result.
-    // TODO: 3 Missing tenant settings: the default character is used and the alarm is raised. Another
-    //       tenant's question or video is never returned.
-  }
-}
+describe('AssistantWindowApiSpec (API-AST-01)', () => {
+  it('gives the signed-in customer the character, the label, the welcome, the questions with a video and the limits', async () => {
+    w.questions.seed('t1', [{ chipId: 'v', language: 'en', text: 'With video', topic: 'Helmet', published: true, hasVideo: true, chosenOrder: 1 }, { chipId: 'n', language: 'en', text: 'No video', topic: 'Helmet', published: true, hasVideo: false, chosenOrder: 2 }]);
+    const { data } = (await w.open()).body;
+    expect(data.assistant.label).toBe('AI assistant');
+    expect(data.suggested).toEqual([{ chipId: 'v', text: 'With video' }]);
+    expect(data.welcome.text).toContain('Mitra');
+  });
+
+  it('gives the first result again for a repeated Idempotency-Key, with no second effect', async () => {
+    const first = await w.open({ key: 'repeat-key-00000001' });
+    w.settings.seed('t1', { name: 'Changed' });
+    const second = await w.open({ key: 'repeat-key-00000001' });
+    expect(second.body).toEqual(first.body);
+  });
+
+  it('refuses a caller with no session, and writes a security-log entry for a known caller without the right', async () => {
+    const none = await w.open({ token: null });
+    expect([none.status, none.body.code]).toEqual([401, expect.any(String)]);
+    const known = await w.open({ token: 'norights-token' });
+    expect([known.status, w.refusals.length]).toEqual([403, 1]);
+  });
+
+  it('uses the default character and raises the alarm when the tenant has no settings', async () => {
+    const fresh = await buildAssistantWorld();
+    fresh.settings.failNext(new (await import('@libs/assistant')).SettingsMissingException());
+    const res = await fresh.open();
+    expect(res.body.data.assistant.isDefaultCharacter).toBe(true);
+    expect(fresh.alarms).toEqual(['assistant_settings_missing']);
+    await fresh.app.close();
+  });
+
+  it('never gives one tenant the questions or the character of another', async () => {
+    const one = await w.open();
+    const two = await w.open({ token: 'tenant2-token' });
+    expect(JSON.stringify(one.body)).not.toMatch(/Tara|other-tenant/);
+    expect(two.body.data.suggested.map((s: { chipId: string }) => s.chipId)).toEqual(['other-tenant']);
+    expect(two.body.data.assistant.name).toBe('Tara');
+  });
+});

@@ -13,12 +13,15 @@
  */
 import { Module } from '@nestjs/common';
 import { AssessmentModule } from '@libs/assessment';
+import { AssistantModule } from '@libs/assistant';
 import { CertificatesModule } from '@libs/certificates';
 import { AssessmentController } from './controllers/assessment/assessment.controller.js';
+import { AssistantWindowController } from './controllers/assistant/assistant-window.controller.js';
 import { CertificateController } from './controllers/certificate/certificate.controller.js';
 import { AttemptSummaryTransformer } from './transformer/assessment/attempt-summary.transformer.js';
 import { AttemptTransformer } from './transformer/assessment/attempt.transformer.js';
 import { ResultTransformer } from './transformer/assessment/result.transformer.js';
+import { AssistantWindowTransformer } from './transformer/assistant-window.transformer.js';
 import { CertificateTransformer } from './transformer/certificate/certificate.transformer.js';
 import { PdfAddressTransformer } from './transformer/certificate/pdf-address.transformer.js';
 import { ShareTransformer } from './transformer/certificate/share.transformer.js';
@@ -27,13 +30,13 @@ import { ShareTransformer } from './transformer/certificate/share.transformer.js
  * Class RTM: ST-CUS07-002-BE-10 | US-CUS07-002 | none | criteria none of its own (platform controls apply)
  * @class CustomerApiModule
  * In plain words: Nest module of the customer API. For the certificate it imports the certificates module (the services) and names the certificate controller (API-CRT-01 to 03)
- * and its three transformers. For the quiz it imports the assessment module and names the assessment controller (API-ASM-01, 02, 05, 06) and its three transformers. The guards, interceptors and the doors of the certificates and assessment libraries (including the picture address door ASM_PICTURE_ADDRESS) are given by the app root (the release that builds the app roots).
+ * and its three transformers. For the quiz it imports the assessment module and names the assessment controller (API-ASM-01, 02, 05, 06) and its three transformers. For the conversation window it imports the assistant module and names the assistant controller (API-AST-01) and its transformer. The guards, interceptors and the doors of the certificates, assessment and assistant libraries (including the picture address door ASM_PICTURE_ADDRESS) are given by the app root (the release that builds the app roots).
  * @dependencies none beyond the platform base
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 @Module({
-  imports: [CertificatesModule, AssessmentModule],
-  controllers: [CertificateController, AssessmentController],
-  providers: [CertificateTransformer, PdfAddressTransformer, ShareTransformer, AttemptSummaryTransformer, AttemptTransformer, ResultTransformer],
+  imports: [CertificatesModule, AssessmentModule, AssistantModule],
+  controllers: [CertificateController, AssessmentController, AssistantWindowController],
+  providers: [CertificateTransformer, PdfAddressTransformer, ShareTransformer, AttemptSummaryTransformer, AttemptTransformer, ResultTransformer, AssistantWindowTransformer],
 })
 export class CustomerApiModule {}

@@ -104,7 +104,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 2 passed; red and green runs in test-results/unit/2026-12-28_task11/, gate note test-results/security/task11-gate.md (tsc, structure, Semgrep clean).
 
-- [ ] Task 12: Build AssistantWindowController (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-01]
+- [x] Task 12: Build AssistantWindowController (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-01]
   - Story / criterion: US-CUS04-001 / AC-US-CUS04-001-01, AC-US-CUS04-001-02, AC-US-CUS04-001-03, AC-US-CUS04-001-04, AC-US-CUS04-001-05, AC-US-CUS04-001-06, AC-US-CUS04-001-07, AC-US-CUS04-001-09
   - Tests first: Cases TC-CUS04-001-C01, TC-CUS04-001-P01, TC-CUS04-001-P02, TC-CUS04-001-P03, TC-CUS04-001-P04, TC-CUS04-001-P05, TC-CUS04-001-P06, TC-CUS04-001-S01, TC-CUS04-001-S03. API test (P cases): the route answers as the contract says for a good call and for each refusal it names.
   - Files: source-code/backend/apps/customer-api/src/controllers/assistant/assistant-window.controller.ts; spec source-code/backend/apps/customer-api/src/controllers/assistant/assistant-window.controller.spec.ts
@@ -112,13 +112,15 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Security: A01, A05 · AC-SEC-CUS-10-01; AC-SEC-CUS-10-14 · Every assistant operation is refused without a customer session, and the refusal is logged; A failure answers with the standard body, no stack, provider name or path
   - Note: Plan addition (no card names it): wire the controller, its service and the two stand-ins into `libs/assistant` (`module.ts`, `index.ts`) and `CustomerApiModule`; add API-AST-01 to the permission matrix test and the public-route check.
   - Acceptance: Every test of this card passes (TC-CUS04-001-C01, TC-CUS04-001-P01, TC-CUS04-001-P02, TC-CUS04-001-P03, TC-CUS04-001-P04, TC-CUS04-001-P05, TC-CUS04-001-P06, TC-CUS04-001-S01, TC-CUS04-001-S03). The security test TC-CUS04-001-S01 of AC-SEC-CUS-10-01 passes, and `@owasp A01 AC-SEC-CUS-10-01` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS04-001-S03 of AC-SEC-CUS-10-14 passes, and `@owasp A05 AC-SEC-CUS-10-14` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 13 route cases (C01, P01 to P06, S01, S03) and 4 permission checks green; wired into libs/assistant and CustomerApiModule (module.spec given the new door). S01: the 401 writes no log entry by the platform rule, see the decisions log (open for the owner). Red run first: test-results/api/2026-12-28_task12/; gate test-results/security/task12-gate.md.
 
-- [ ] Task 13: Build AssistantWindowApiSpec (back end; write the test first, then the code) (P0)  [ST-CUS04-001-IN-01]
+- [x] Task 13: Build AssistantWindowApiSpec (back end; write the test first, then the code) (P0)  [ST-CUS04-001-IN-01]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. No case id of its own: it carries US-CUS04-001.
   - Files: source-code/backend/tests/api/assistant-window.api.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/tests/api/assistant-window.api.spec.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 5 end-to-end cases green. Red run first: test-results/api/2026-12-28_task13/; gate test-results/security/task13-gate.md.
 
 - [ ] Task 14: Build SuggestedQuestionService (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-05]
   - Story / criterion: US-CUS04-002 / AC-US-CUS04-002-01, AC-US-CUS04-002-02, AC-US-CUS04-002-03
