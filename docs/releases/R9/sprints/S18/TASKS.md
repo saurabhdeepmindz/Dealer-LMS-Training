@@ -55,7 +55,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 4 passed; red and green runs in test-results/unit/2026-12-28_task5/, gate note test-results/security/task5-gate.md (tsc, structure, Semgrep clean).
 
-- [ ] Task 6: Build AssistantWindowService (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-05]
+- [x] Task 6: Build AssistantWindowService (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-05]
   - Story / criterion: US-CUS04-001 / AC-US-CUS04-001-01, AC-US-CUS04-001-02, AC-US-CUS04-001-03, AC-US-CUS04-001-04, AC-US-CUS04-001-05, AC-US-CUS04-001-06, AC-US-CUS04-001-08
   - Tests first: Cases TC-CUS04-001-J01, TC-CUS04-001-J02, TC-CUS04-001-J03, TC-CUS04-001-J04, TC-CUS04-001-J05, TC-CUS04-001-J06, TC-CUS04-001-S02. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/assistant/src/services/assistant-window.service.ts; spec source-code/backend/libs/assistant/src/services/assistant-window.service.spec.ts
@@ -78,6 +78,7 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task8/, gate note test-results/security/task8-gate.md (tsc, structure, Semgrep clean).
   - Completed: 2026-12-28 - 2 passed; red and green runs in test-results/unit/2026-12-28_task7/, gate note test-results/security/task7-gate.md (tsc, structure, Semgrep clean).
+  - Completed: 2026-12-28 - 12 passed; red and green runs in test-results/unit/2026-12-28_task6/, gate note test-results/security/task6-gate.md (tsc, structure, Semgrep clean).
 
 - [ ] Task 9: Build AssistantWindowRequestDto (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-02]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
