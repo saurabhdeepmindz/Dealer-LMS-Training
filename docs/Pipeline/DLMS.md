@@ -1,8 +1,8 @@
 # Skill pipeline tracker: Dealer-LMS-Training
 
-Updated 2026-12-28 · skills root `D:\Saurabh Verma\NewPresales\Skills\Project-Skills` · plan not yet agreed
+Updated 2026-12-29 · skills root `D:\Saurabh Verma\NewPresales\Skills\Project-Skills` · plan not yet agreed
 
-Status counts: Done 26, Deferred 11, Waiting on others 4, In progress 1, Not started 8
+Status counts: Done 26, Deferred 11, Waiting on others 4, In progress 2, Not started 7
 
 | # | Step | Skill | Status | Ran | Latest | Version check | Location of skill file |
 |---|---|---|---|---|---|---|---|
@@ -11,7 +11,7 @@ Status counts: Done 26, Deferred 11, Waiting on others 4, In progress 1, Not sta
 | S01 | FRD, information architecture, workflows and wireframe data (from transcripts or source documents) | frd-from-transcript-v2 | Done | 2.6 | 2.6 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\FRD-Template\frd-from-transcript-v2\SKILL.md` |
 | S02 | Role-wise wireframes and clickable screen mock-ups with customer queries | screen-mockups | Done | 1.4.0 | 1.4.0 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\screen-mockups\SKILL.md` |
 | S03 | High-Level Design (Markdown, Word, HTML site) | create-hld | Done | 2.6 | 2.6 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-hld\SKILL.md` |
-| S04 | Project structure document and checker profile | create-project-structure | Done | 1.7 | 1.9 | Re-run advised (ran v1.7, latest v1.9) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-project-structure\SKILL.md` |
+| S04 | Project structure document and checker profile | create-project-structure | Done | 1.7 | 1.10 | Re-run advised (ran v1.7, latest v1.10) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-project-structure\SKILL.md` |
 | S39 | Coding and documentation standard (placeholder skill, content to be defined) | create-coding-standard | Deferred | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-coding-standard\SKILL.md` |
 | S40 | API contract (OpenAPI / Swagger) and contract versioning | create-openapi-contract | Done | 1.0 | 1.1 | Re-run advised (ran v1.0, latest v1.1) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-openapi-contract\SKILL.md` |
 | S05 | Publish the review site to the customer (hosting step, not a skill) | (manual) | Waiting on others | - | - | - | `-` |
@@ -24,13 +24,13 @@ Status counts: Done 26, Deferred 11, Waiting on others 4, In progress 1, Not sta
 | S11 | Team answers to the review documents received | (manual) | Waiting on others | - | - | - | `-` |
 | S12 | High-fidelity mock-ups, Phase B: HF build per IA | create-high-fidelity-mockups | Done | 1.0 | 1.0 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-high-fidelity-mockups\SKILL.md` |
 | S13 | Secure-coding baseline | create-secure-coding-baseline | Done | 1.0 | 1.0 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-secure-coding-baseline\SKILL.md` |
-| S14 | Scaffold the repository from the structure profile | create-project-structure | Done | 1.8 | 1.9 | Re-run advised (ran v1.8, latest v1.9) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-project-structure\SKILL.md` |
+| S14 | Scaffold the repository from the structure profile | create-project-structure | Done | 1.8 | 1.10 | Re-run advised (ran v1.8, latest v1.10) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-project-structure\SKILL.md` |
 | S41 | Project wiring: CLAUDE.md, project commands (/prd /dev /test /merge-fix), make check gate (placeholder skill, content to be defined) | create-project-wiring | Deferred | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-project-wiring\SKILL.md` |
-| S42 | CI/CD, environments, containers, deploy and start/stop scripts, secret scan (placeholder skill, content to be defined) | create-ci-cd | Deferred | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-ci-cd\SKILL.md` |
+| S42 | CI/CD, environments, containers, deploy and start/stop scripts, secret scan (placeholder skill, content to be defined) | create-ci-cd | Deferred | - | 1.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-ci-cd\SKILL.md` |
 | S15 | Test data | create-test-data | Done | 1.1 | 1.2 | Re-run advised (ran v1.1, latest v1.2) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-data\SKILL.md` |
 | S16 | Epics | create-epics | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epics\SKILL.md` |
 | S17 | User stories (each names its HF screen) | create-user-stories | Done | 1.4 | 1.4 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-user-stories\SKILL.md` |
-| S18 | Epic low-level design | create-epic-lld | Done | 1.2 | 1.2 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epic-lld\SKILL.md` |
+| S18 | Epic low-level design | create-epic-lld | Done | 1.2 | 1.6 | Re-run advised (ran v1.2, latest v1.6) | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-epic-lld\SKILL.md` |
 | S19 | Sub-tasks | create-subtasks | Done | 1.3 | 1.3 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-subtasks\SKILL.md` |
 | S20 | Test cases: core | create-test-cases-core | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-core\SKILL.md` |
 | S21 | Test cases: functional | create-test-cases-functional | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-test-cases-functional\SKILL.md` |
@@ -41,10 +41,10 @@ Status counts: Done 26, Deferred 11, Waiting on others 4, In progress 1, Not sta
 | S25 | Workflow coverage check | check-workflow-coverage | Done | 1.0 | 1.0 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\check-workflow-coverage\SKILL.md` |
 | S26 | Requirements traceability matrix | maintain-rtm | Done | 1.1 | 1.1 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\maintain-rtm\SKILL.md` |
 | S27 | Module completion plan | plan-module-completion | Done | 1.3 | 1.3 | Current | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\plan-module-completion\SKILL.md` |
-| S28 | Sprint PRD from the LLD | prd-from-lld | In progress | - | 1.6 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\prd-from-lld\SKILL.md` |
-| S29 | Develop from the LLD | dev-from-lld | Not started | - | 1.5 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\dev-from-lld\SKILL.md` |
+| S28 | Sprint PRD from the LLD | prd-from-lld | In progress | - | 1.15 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\prd-from-lld\SKILL.md` |
+| S29 | Develop from the LLD | dev-from-lld | In progress | - | 1.14 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\dev-from-lld\SKILL.md` |
 | S30 | Run tests | run-tests | Not started | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\run-tests\SKILL.md` |
-| S31 | HF fidelity check of the built screens | check-hf-fidelity | Not started | - | 1.2 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\check-hf-fidelity\SKILL.md` |
+| S31 | HF fidelity check of the built screens | check-hf-fidelity | Not started | - | 1.3 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\check-hf-fidelity\SKILL.md` |
 | S44 | Client SDK for the API: packaging, samples, versioning (placeholder skill, content to be defined) | create-sdk | Deferred | - | 0.1 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\create-sdk\SKILL.md` |
 | S32 | Defect trend analysis | analyse-defect-trends | Not started | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\analyse-defect-trends\SKILL.md` |
 | S33 | Merge accepted fixes | merge-accepted-fixes | Not started | - | 1.0 | - | `D:\Saurabh Verma\NewPresales\Skills\Project-Skills\merge-accepted-fixes\SKILL.md` |
