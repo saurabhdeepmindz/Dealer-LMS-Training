@@ -81,3 +81,13 @@ export interface StageItem {
   readonly percent: number;
   readonly href?: string;
 }
+
+/**
+ * What the primary button of the home screen does, worked out from the server answer: open a lesson (start the first one or continue the next one), open a stage, or, when every
+ * stage is done, open the certificate and offer the quiz again. The lesson id always comes from the server answer; the screen only fills it into the address.
+ */
+export type NextStepView =
+  | { readonly kind: 'lesson'; readonly mode: 'start' | 'continue'; readonly href: string; readonly lessonName: string }
+  | { readonly kind: 'stage'; readonly href: string; readonly stageName: string }
+  | { readonly kind: 'finished'; readonly certificateHref: string; readonly quizHref: string }
+  | { readonly kind: 'none' };
