@@ -23,12 +23,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - NotEnoughQuestionsException built: a 409 refusal with the standard code NOT_ENOUGH_QUESTIONS, a fixed safe message and the reason kept for the log only (4 tests); red run first in jest/task1-not-enough-questions-exception-red.log; gate in test-results/security/task1-security-gate.md
 
-- [ ] Task 2: Build TriesUsedException in tries-used.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-05]
+- [x] Task 2: Build TriesUsedException in tries-used.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-05]
   - Story / criterion: US-CUS06-002 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-002-S04. Unit test: the error body holds the standard code and message and no personal data.
   - Files: source-code/backend/libs/assessment/src/errors/tries-used.exception.ts; spec source-code/backend/libs/assessment/src/errors/tries-used.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/errors/tries-used.exception.ts
   - Acceptance: Every test of this card passes (TC-CUS06-002-S04). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - TriesUsedException built: a 409 refusal with the standard code TRIES_USED for a new attempt when the tries are used up, a fixed safe message and the reason kept for the log only; TC-CUS06-002-S04 supporting test passes (4 tests); red run first in jest/task2-tries-used-exception-red.log; gate in test-results/security/task2-security-gate.md
 
 - [ ] Task 3: Build AttemptSubmittedException in attempt-submitted.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-12]
   - Story / criterion: US-CUS06-005 / see Tests first (criteria of the cases in section 2 of PRD.md)
