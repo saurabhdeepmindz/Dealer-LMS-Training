@@ -252,13 +252,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-005-S09, TC-CUS06-005-S10). The security test TC-CUS06-005-S10 of AC-SEC-CUS-14-04 passes, and `@owasp A04 AC-SEC-CUS-14-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 30: Build LessonRevisitBuilder in lesson-revisit-builder.service.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-05]
+- [x] Task 30: Build LessonRevisitBuilder in lesson-revisit-builder.service.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-05]
   - Story / criterion: US-CUS06-005 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS06-005.
   - Files: source-code/backend/libs/assessment/src/services/lesson-revisit-builder.service.ts; spec source-code/backend/libs/assessment/src/services/lesson-revisit-builder.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/services/lesson-revisit-builder.service.ts
   - Security: A01 · AC-SEC-CUS-15-03 · The lessons to look at again - when they are returned : only lesson ids and titles are given, never the right answers of the questions.
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 31: Build SubmitAttemptService in submit-attempt.service.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-03]
   - Story / criterion: US-CUS06-005 / see Tests first (criteria of the cases in section 2 of PRD.md)
