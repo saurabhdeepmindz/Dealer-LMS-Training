@@ -6,11 +6,12 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
 
 ## Preparation
 
-- [ ] Task 0: Baseline: run every earlier test (`npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end), structure check in both, audit and `tsc`; also run `next build` and record its failure (DEF-CUS-001) (P0)
+- [x] Task 0: Baseline: run every earlier test (`npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end), structure check in both, audit and `tsc`; also run `next build` and record its failure (DEF-CUS-001) (P0)
   - Story / criterion: none (regression)
   - Tests first: none; tests carried forward: 3638 back-end, 1292 front-end, 1 end-to-end
   - Files: none
   - Acceptance: every earlier test is green and the run is saved to `test-results/regression/<date>_baseline/`. If not, the sprint stops.
+  - Completed: 2026-12-28 - baseline green: 479 files and 3638 back-end tests, 1 e2e, 117 files and 1292 front-end tests, structure check passes in both, audit 0, tsc 0 errors. `next build` fails as expected, on five routes: /, /register, /consent, /code and the lesson page (DEF-CUS-001). Saved in test-results/regression/2026-12-28_baseline. New defect logged: DEF-CUS-011 (tab title), Open, not in this sprint.
 
 - [ ] Task 1: Build the UX harness of step S31: Playwright with the installed browser, the HF comparison helper, one spec for the built screens (HF-CUS-01 to 07 and 20 to 23) with mocked answers, dark scheme, reload and long content (P0)  [PA-02]
   - Story / criterion: none (prevention)
