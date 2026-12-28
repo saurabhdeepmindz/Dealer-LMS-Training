@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // Checks that the developer database answers as the project needs it (DEF-PLT-002, S20.1 task 3):
 // PostgreSQL 16; the application role is not a superuser, cannot bypass row-level security and owns no table;
-// a row of another tenant is not read, changed or added by it. Needs Docker; reads passwords from source-code/.env.
+// a row of another tenant is not read, changed or added by it. Needs Docker; reads passwords from .env at the repository root.
 'use strict';
 const { execFileSync } = require('node:child_process');
 const { readFileSync, existsSync } = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..', '..');
-const compose = ['compose', '--env-file', path.join(root, '.env'), '-f', path.join(root, 'docker', 'compose.dev.yaml')];
+const compose = ['compose', '--env-file', path.join(root, '..', '.env'), '-f', path.join(root, 'docker', 'compose.dev.yaml')];
 
 function settings() {
-  const file = path.join(root, '.env');
-  if (!existsSync(file)) throw new Error('source-code/.env is missing: copy .env.example and set the three database passwords');
+  const file = path.join(root, '..', '.env');
+  if (!existsSync(file)) throw new Error('the .env at the repository root is missing: see source-code/.env.example and set the three database passwords');
   return Object.fromEntries(readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l)).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 }
 

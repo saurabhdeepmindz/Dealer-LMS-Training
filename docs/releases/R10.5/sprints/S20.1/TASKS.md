@@ -40,6 +40,7 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Security: A05 · least rights; secrets from the environment
   - Acceptance: The container starts healthy, the version is 16, a role that is not superuser and not owner is refused another tenant's row by a sample row-level policy. No password in the repository. If it fails, stop and report. The application role is not a superuser and owns no table (C3).
   - Result: Done 29 Dec 2026. PostgreSQL 16 healthy on 127.0.0.1:55440; 8 of 8 checks pass.
+  - Note: The passwords file is `.env` at the repository root (moved from `source-code/` in task 7: the environment gate refuses it there).
 
 - [x] Task 4: LLD section "3a. Libraries from the HLD" and database items: EPIC-PLT-01 and PLT-02 (P0)
   - Defect: DEF-PLT-002 · S1 · Design · PA-03
@@ -62,18 +63,20 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Acceptance: as task 4, for every LLD (C5).
   - Result: Done 29 Dec 2026. 25 LLDs have section 3a; library check of the LLDs passes (red run saved).
 
-- [ ] Task 7: Integration test harness on a real database (P0)
+- [x] Task 7: Integration test harness on a real database (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: one test that fails because no connection exists
   - Files: `source-code/backend/vitest.config.int.ts`, `source-code/backend/tests/integration/db.world.ts`, `npm run test:int`
   - Acceptance: Each run gets an empty database, uses synthetic data only and removes it. The suite connects as that application role, never as the owner (C3).
+  - Result: Done 29 Dec 2026. 3 of 3 pass; `pg` added as a development dependency.
 
-- [ ] Task 8: Failing tests of the defect: migrations, one repository, tenant isolation (P0)
+- [x] Task 8: Failing tests of the defect: migrations, one repository, tenant isolation (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the three tests themselves, seen failing for the reason in the register
   - Files: `source-code/backend/tests/integration/`; red run in `test-results/integration/`
   - Security: A01 · AC-SEC tenant isolation · reuse TenantPolicyBuilder, RlsSessionService
   - Acceptance: All three fail because nothing connects. The isolation test runs against the real tables made by our migrations (C3).
+  - Result: Done 29 Dec 2026. Red as expected. Test data proven against the current table definitions (25 of 25).
 
 - [ ] Task 9: Fix proposal A: packages, settings, connection, tenant transaction (P0)
   - Defect: DEF-PLT-002 · S1 · Design
