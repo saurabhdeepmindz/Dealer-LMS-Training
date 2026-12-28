@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Front-end and source code review, 29 Dec 2026</title>
+<style>
+:root{--bg:#fff;--fg:#15171a;--muted:#5a5d62;--line:#dfe2e6;--head:#f4f5f7;--ok:#057a33;--okb:#e6f7ec;--mid:#7a4a00;--midb:#fff4e0;--bad:#b00012;--badb:#fde9e8;--link:#1f5fbf}
+@media (prefers-color-scheme:dark){:root{--bg:#131518;--fg:#e8eaed;--muted:#a3a8b0;--line:#30343b;--head:#1d2025;--ok:#6fd593;--okb:#12301f;--mid:#f0bd66;--midb:#33270f;--bad:#ff8a8f;--badb:#3a1719;--link:#8ab4f8}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,'Segoe UI',Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:40px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}h3{font-size:16px;margin:24px 0 8px}
+.meta{color:var(--muted);margin:0 0 20px}
+a{color:var(--link)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:8px 0 4px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--head)}
+code{background:var(--head);padding:1px 4px;border-radius:4px;font-size:13px}
+.t{display:inline-block;padding:1px 8px;border-radius:10px;font-weight:600;white-space:nowrap;font-size:13px}
+.ok{color:var(--ok);background:var(--okb)}.mid{color:var(--mid);background:var(--midb)}.bad{color:var(--bad);background:var(--badb)}
+.box{border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:6px;padding:12px 16px;margin:14px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Front-end and source code review</h1>
+<p class="meta">Dealer-LMS (Suraksha Mitra) &middot; 29 December 2026 &middot; commit 8c6ab146 &middot; read-only review, no source file edited</p>
+
+<div class="box">
+<b>Summary</b>
+<ul>
+<li>The review comment is <b>correct</b>. TanStack Query and Zustand are not installed and not used. State and server data are handled by hand-written classes.</li>
+<li>The HLD (v3) and the project's own rules F8 and F9 require both. I found no recorded decision to leave them out.</li>
+<li>The gap is wider than the two libraries: Tailwind, react-hook-form and zod are also missing.</li>
+<li>Outside the review comment, two issues are more serious: <b>the back-end apps cannot start</b> and <b>front-end lint fails with 60 errors</b>.</li>
+</ul>
+</div>
+<p>Contents: <a href="#a">1. State management</a> &middot; <a href="#b">2. Source code views</a> &middot; <a href="#c">3. HLD presentation stack cross-check</a> &middot; <a href="#d">4. Recommended next steps</a></p>
+
+<h2 id="a">1. State management analysis</h2>
+<h3>1.1 What is in the code</h3>
+<p><code>frontend/package.json</code> has three runtime dependencies: <code>next</code>, <code>react</code>, <code>react-dom</code>. In their place the code has its own store pattern (a class with a set of listeners, read through React's <code>useSyncExternalStore</code>), repeated in 14 files.</p>
+<div class="wrap"><table>
+<tr><th>Hand-written code (under <code>frontend/src</code>)</th><th>Kind of state</th><th>Should be</th></tr>
+<tr><td><code>features/programme/hooks/useProgramme.ts</code> (<code>ReadLoader</code>), used also by <code>useProgress</code>, <code>useLesson</code>, <code>useVehicleModels</code>, <code>useStageCompletion</code></td><td>Server data</td><td>TanStack <code>useQuery</code></td></tr>
+<tr><td><code>features/programme/hooks/programme.keys.ts</code></td><td>Query keys, with no query library to use them</td><td>Keep; pass to <code>useQuery</code></td></tr>
+<tr><td><code>features/auth/hooks/useSession.ts</code> (<code>SessionLoader</code>), <code>useEntry.ts</code>, <code>useConsentNotice.ts</code></td><td>Server data</td><td>TanStack <code>useQuery</code></td></tr>
+<tr><td><code>useSaveTip.ts</code>, <code>useRegister.ts</code>, <code>useRequestCode.ts</code>, <code>useVerifyCode.ts</code></td><td>Server writes, busy flag, double-tap guard</td><td>TanStack <code>useMutation</code></td></tr>
+<tr><td><code>store/session.store.ts</code>, <code>language.store.ts</code>, <code>guide-card.store.ts</code>, <code>registration-draft.store.ts</code></td><td>Client state</td><td>Zustand (with <code>persist</code> where it is stored today)</td></tr>
+<tr><td><code>providers/tenant.provider.tsx</code> (<code>TenantLookStore</code>)</td><td>Client state</td><td>Zustand store; provider only paints the theme</td></tr>
+<tr><td><code>RegisterFlow</code>, <code>CodeFlow</code>, <code>MenuController</code>, <code>SessionEndedController</code> inside the page components</td><td>Screen and form state</td><td>react-hook-form with zod for forms; mutations for calls</td></tr>
+<tr><td><code>useCountdown</code>, <code>useIdleTimer</code>, <code>useKioskReturn</code></td><td>Timers</td><td>Can stay as hooks; a state library adds little here</td></tr>
+</table></div>
+
+<h3>1.2 Effect of the current approach</h3>
+<ul>
+<li><b>No shared cache.</b> Each screen builds its own loader and clears it when it closes, so the same data is read again on the next screen. There is no standard retry or freshness rule.</li>
+<li><b>Full page reload on navigation.</b> Screens move with <code>window.location.assign</code> and <code>useRouter</code> is not used. A reload wipes all memory, so <b>adding TanStack Query alone would give no caching benefit</b>. Navigation must change in the same work. (The redirect on an ended session can stay a full reload.)</li>
+<li><b>Sign-out clearing is incomplete by design.</b> <code>DeviceDataCleaner</code> has a <code>queryCache</code> slot that nothing fills. When TanStack Query is added, <code>queryClient.clear()</code> must be wired there, because the kiosk is shared.</li>
+<li><b>More code to own.</b> Loading, error, stale-answer and subscription handling are written and tested by the team.</li>
+<li><b>Fair to the current code:</b> it is consistent, tested and uses an official React API. The problem is that it does not follow the agreed design, not that it is broken.</li>
+</ul>
+
+<h3>1.3 Likely root cause</h3>
+<p>This is my reading of the documents, not a recorded fact.</p>
+<ul>
+<li>The LLD pseudo-code gave plain class skeletons (for example <code>SessionStore</code> with <code>set</code> and <code>clear</code>). The hook skeletons said "query with the key from programmeKeys" without naming the library.</li>
+<li>No task installed the libraries.</li>
+<li>The structure checker marks F8 as checked, but it only stops components from importing the HTTP client. F9 and F10 have no check.</li>
+<li>The LLD for the assistant window (EPIC-CUS-04) plans <code>conversation.store.ts</code> in Zustand, and that front end is not built yet. <b>Decide before it is built</b>, or the gap will repeat.</li>
+</ul>
+
+<h2 id="b">2. Source code views</h2>
+<h3>2.1 Checks I ran</h3>
+<div class="wrap"><table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Front-end unit tests</td><td><span class="t ok">Pass</span> 1,325 tests in 125 files</td></tr>
+<tr><td>Back-end unit and API tests</td><td><span class="t ok">Pass</span> 3,771 tests in 513 files, plus 1 end-to-end test</td></tr>
+<tr><td>TypeScript (both)</td><td><span class="t ok">Pass</span></td></tr>
+<tr><td>Structure checker (both)</td><td><span class="t ok">Pass</span> 0 violations</td></tr>
+<tr><td>Front-end ESLint</td><td><span class="t bad">Fail</span> 60 errors, 9 warnings</td></tr>
+<tr><td>Browser (Playwright) tests, build, dependency audit</td><td><span class="t mid">Not run</span></td></tr>
+</table></div>
+<p>While I was reviewing, seven files under <code>backend/libs/security</code> and <code>backend/tests/api</code> changed (00:10 on 29 Dec), apparently from another working session. My test run had finished just before, so the results do not cover those edits.</p>
+
+<h3>2.2 What is good</h3>
+<ul>
+<li>Clear layering (component, hook, service, API client) and a structure checker that enforces part of it.</li>
+<li>One HTTP client with idempotency keys, token renewal and one error shape.</li>
+<li>Security care: tokens are not kept in browser storage, stored values are cleaned on reading, a content security policy with a nonce, and raw HTML is blocked by a lint rule.</li>
+<li>Storybook, screen comparison tests and English and Hindi text files are in place.</li>
+</ul>
+
+<h3>2.3 Concerns, most serious first</h3>
+<div class="wrap"><table>
+<tr><th>#</th><th>Finding</th><th>Why it matters</th></tr>
+<tr><td>1</td><td>All seven <code>backend/apps/*/src/main.ts</code> contain only <code>export {};</code>. The one program that starts is the NestJS starter in <code>backend/src</code>.</td><td>No API can be run. The local preview server says so and returns sample answers.</td></tr>
+<tr><td>2</td><td>No database connection. <code>SqlRunner</code> is an interface with no implementation that I found, <code>DatabaseModule</code> is empty, and <code>pg</code>, Knex and ObjectionJS are not installed.</td><td>Tests run on fakes. Queries, migrations and row-level tenant isolation are not proven on PostgreSQL.</td></tr>
+<tr><td>3</td><td>ESLint fails: 58 <code>react-hooks/refs</code> and 2 <code>set-state-in-effect</code> errors, all in <code>src/features</code>.</td><td><code>make check</code> cannot pass. The Jenkinsfile does not run ESLint, so the pipeline would not catch it. Many come from the hand-written hook pattern.</td></tr>
+<tr><td>4</td><td><code>OfflineAnswerQueue</code> is created only in tests, never in the app.</td><td>Offline saving of progress is not active.</td></tr>
+<tr><td>5</td><td>The gate script calls <code>npm run typecheck --if-present</code>, but the front end has no such script.</td><td>The type check is skipped silently.</td></tr>
+<tr><td>6</td><td>Page files mix logic and view (for example <code>CodePage.tsx</code>, <code>RegisterPage.tsx</code>).</td><td>Harder to review and reuse.</td></tr>
+<tr><td>7</td><td><code>source-code/README.md</code> still says no features are built; <code>CLAUDE.md</code> still has placeholders; comment headers are very long.</td><td>Misleads new readers and hides the code.</td></tr>
+</table></div>
+<p>Because of 1 and 2, stories marked Done are done against tests with fakes, not against a running product. With launch dated 10 January 2027 in the HLD, this needs a decision now.</p>
+
+<h2 id="c">3. HLD presentation stack cross-check</h2>
+<p>Source: <code>docs/HLD/HLD-v3.md</code>, Presentation / Client Layer (section 4, section 9, section 9.1).</p>
+<div class="wrap"><table>
+<tr><th>HLD item</th><th>Status</th><th>Evidence</th><th>Where it should be used</th></tr>
+<tr><td>Next.js 16, App Router</td><td><span class="t ok">Followed</span></td><td>16.5.3</td><td>-</td></tr>
+<tr><td><code>proxy.ts</code> for tenant and sign-in check</td><td><span class="t mid">Partly</span></td><td>The file only sets security headers and checks the origin of writes</td><td>Add tenant resolution from the address and the sign-in redirect, or correct the HLD</td></tr>
+<tr><td>React 19</td><td><span class="t ok">Followed</span></td><td>19.3.1</td><td>-</td></tr>
+<tr><td>TypeScript 5</td><td><span class="t ok">Followed</span></td><td>Type check passes</td><td>-</td></tr>
+<tr><td>Tailwind CSS 4 with design tokens</td><td><span class="t bad">Not followed</span></td><td>Not installed. Styles are in <code>styles/customer.css</code> (329 lines) with CSS variables; <code>tokens/</code> is empty</td><td>All components; tokens in <code>tokens/</code> (rule F11)</td></tr>
+<tr><td>TanStack Query 5</td><td><span class="t bad">Not followed</span></td><td>Not installed</td><td>All feature hooks that read or write server data (table 1.1)</td></tr>
+<tr><td>Zustand 5</td><td><span class="t bad">Not followed</span></td><td>Not installed</td><td><code>src/store/*</code>, tenant look, later the conversation and quiz-answer state</td></tr>
+<tr><td>react-hook-form</td><td><span class="t bad">Not followed</span></td><td>Not installed</td><td>Registration, code, consent; later staff console forms</td></tr>
+<tr><td>zod</td><td><span class="t bad">Not followed</span></td><td>Not installed; <code>RegisterSchema</code> and <code>CodeSchema</code> are hand-written</td><td><code>features/*/schemas/</code> (rule F10)</td></tr>
+<tr><td>Storybook for shared pieces</td><td><span class="t ok">Followed</span></td><td>Stories for shared pieces and screens</td><td>-</td></tr>
+<tr><td>Inter type</td><td><span class="t mid">Partly</span></td><td>Named in CSS but never loaded; <code>app/layout.tsx</code> loads Geist instead</td><td>Load Inter (and Noto Sans Devanagari) with <code>next/font</code></td></tr>
+<tr><td>Three shells: public, customer, console</td><td><span class="t mid">Partly</span></td><td>Public and customer exist; console not built</td><td>Matches the agreed customer-first order</td></tr>
+<tr><td>Tenant look and words at run time</td><td><span class="t ok">Followed</span></td><td><code>TenantProvider</code>, theme variables</td><td>-</td></tr>
+<tr><td>Text files per language (English, Hindi)</td><td><span class="t ok">Followed</span></td><td><code>src/resources/en</code> and <code>hi</code></td><td>Remove the empty <code>frontend/resources/</code> copy</td></tr>
+<tr><td>Vitest and Playwright</td><td><span class="t ok">Followed</span></td><td>Both configured and used</td><td>-</td></tr>
+<tr><td>axe-core accessibility tests</td><td><span class="t bad">Not followed</span></td><td>No test uses it</td><td>Browser tests for each screen</td></tr>
+</table></div>
+
+<h2 id="d">4. Recommended next steps</h2>
+<p>I recommend adopting the libraries, not changing the HLD: the HLD, the rules and later LLDs all depend on them.</p>
+<ol>
+<li>Tell the team the finding is accepted, and pause new front-end screens until steps 2 and 3 are in place.</li>
+<li>Install TanStack Query and Zustand, add the query provider, and wire cache clearing into <code>DeviceDataCleaner</code>.</li>
+<li>Replace full-reload navigation with the Next.js router.</li>
+<li>Move the programme reads and tip saving first, then sign-in and registration, then the stores. Keep the current cleaning of stored values and re-test hydration and the shared-kiosk clearing.</li>
+<li>Add react-hook-form and zod to the forms. Rewrite the unit tests that test the old classes.</li>
+<li>Add checks for F9 and F10, run ESLint and a type check in Jenkins, and fix the lint errors that remain.</li>
+<li>Decide on Tailwind separately. It touches every screen's look, so either plan it with screen comparison tests or record a change to the HLD and rule F11.</li>
+<li>Separately and urgently, plan the back-end work: startable apps and a real database connection.</li>
+</ol>
+</main>
+</body>
+</html>
