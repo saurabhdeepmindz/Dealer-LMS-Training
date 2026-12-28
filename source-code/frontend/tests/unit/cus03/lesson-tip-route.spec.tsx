@@ -29,19 +29,25 @@ const mem = () => { const m = new Map<string, string>(); return { getItem: (k: s
 const look = new TenantLookStore();
 look.setLook({ programmeName: 'Road Mitra', assistantName: 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] });
 
+/** The route draws <Suspense> around the part that reads the address: this returns what that part draws (DEF-CUS-001). */
+async function content(props: Parameters<typeof LessonTipRoute>[0]) {
+  const inner = (LessonTipRoute(props).props as { children: import('react').ReactElement }).children;
+  return (inner.type as (p: unknown) => Promise<import('react').ReactElement>)(inner.props);
+}
+
 describe('LessonTipRoute', () => {
   it('reads the stage and the lesson from the address and renders the tip page inside the customer shell', async () => {
-    const el = await LessonTipRoute(params('a', 'a1'));
+    const el = await content(params('a', 'a1'));
     expect(el.type).toBe(CustomerShell);
     const page = (el.props as { children: { type: unknown; props: Record<string, unknown> } }).children;
     expect(page.type).toBe(LessonTipPage);
     expect([page.props.stageId, page.props.lessonId]).toEqual(['a', 'a1']);
   });
   it('gives the shell the back arrow to the home screen', async () => {
-    expect(((await LessonTipRoute(params('a', 'a1'))).props as { backHref?: string }).backHref).toBe(ROUTES.home);
+    expect(((await content(params('a', 'a1'))).props as { backHref?: string }).backHref).toBe(ROUTES.home);
   });
   it('draws the shell and the loading line while the lesson is read', async () => {
-    const out = renderToStaticMarkup(await LessonTipRoute(params('a', 'a1')));
+    const out = renderToStaticMarkup(await content(params('a', 'a1')));
     expect(out).toContain('class="cx-app"');
     expect(out).toContain('Your tip is loading');
   });

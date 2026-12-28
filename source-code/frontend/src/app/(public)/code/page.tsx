@@ -11,6 +11,7 @@
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
 
+import { Suspense } from 'react';
 import { CustomerShell } from '@/components/layout/CustomerShell';
 import { ROUTES, routeWith } from '@/constants/addressMap';
 import { CodePage } from '@/features/auth';
@@ -24,7 +25,16 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
  * @dependencies CodePage (ST-CUS01-010-FE-02); CustomerShell (ST-CUS01-007-FE-15)
  */
-export default async function CodeRoute({ searchParams }: { searchParams: Search }) {
+export default function CodeRoute({ searchParams }: { searchParams: Search }) {
+  return (
+    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
+      <CodeContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
+async function CodeContent({ searchParams }: { searchParams: Search }) {
   const { dealerToken, lang } = await searchParams;
   return (
     <CustomerShell backHref={routeWith(ROUTES.register, { dealerToken: one(dealerToken), lang: one(lang) })}>

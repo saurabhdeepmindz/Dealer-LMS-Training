@@ -11,6 +11,7 @@
  * @hf HF-CUS-06-lesson-tip-awareness.html  (states: main, hindi-text, picture-slow-to-load, skipped-tips-offered-again)
  */
 
+import { Suspense } from 'react';
 import { CustomerShell } from '@/components/layout/CustomerShell';
 import { LessonTipPage } from '@/features/programme';
 import { ROUTES } from '@/constants/addressMap';
@@ -25,7 +26,17 @@ import { ROUTES } from '@/constants/addressMap';
  * @dependencies LessonTipPage (ST-CUS03-009-FE-02); RouteGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-001-BE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export default async function LessonTipRoute({ params }: { params: Promise<{ stage: string; lesson: string }> }) {
+type Params = Promise<{ stage: string; lesson: string }>;
+
+export default function LessonTipRoute({ params }: { params: Params }) {
+  return (
+    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
+      <LessonTipContent params={params} />
+    </Suspense>
+  );
+}
+
+async function LessonTipContent({ params }: { params: Params }) {
   const { stage, lesson } = await params;
   return (
     <CustomerShell backHref={ROUTES.home}>

@@ -11,6 +11,7 @@
  * @hf HF-CUS-02-registration-name-and-mobile-number.html  (states: main, mobile-number-already-registered, text-message-could-not-be-sent)
  */
 
+import { Suspense } from 'react';
 import { CustomerShell } from '@/components/layout/CustomerShell';
 import { ROUTES, routeWith } from '@/constants/addressMap';
 import { RegisterPage } from '@/features/auth';
@@ -24,7 +25,16 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
  * @dependencies RegisterPage (ST-CUS01-008-FE-02); CustomerShell (ST-CUS01-007-FE-15)
  */
-export default async function RegisterRoute({ searchParams }: { searchParams: Search }) {
+export default function RegisterRoute({ searchParams }: { searchParams: Search }) {
+  return (
+    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
+      <RegisterContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
+async function RegisterContent({ searchParams }: { searchParams: Search }) {
   const { dealerToken, lang } = await searchParams;
   return (
     <CustomerShell backHref={routeWith(ROUTES.welcome, { dealerToken: one(dealerToken), lang: one(lang) })}>

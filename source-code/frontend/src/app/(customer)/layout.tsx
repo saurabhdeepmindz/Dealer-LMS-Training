@@ -10,7 +10,7 @@
  * @slice 8  @action new  @kind lib
  * @hf HF-CUS-21-are-you-still-there.html  (states: main, counter-in-the-last-5-seconds-red, hindi-text)
  */
-import type { ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { IdleGuard } from '@/features/auth';
 
 /**
@@ -21,5 +21,10 @@ import { IdleGuard } from '@/features/auth';
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export default function CustomerLayout({ children }: { children: ReactNode }) {
-  return <IdleGuard>{children}</IdleGuard>;
+  // IdleGuard reads the path, which is not known at build time on the lesson route.
+  return (
+    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
+      <IdleGuard>{children}</IdleGuard>
+    </Suspense>
+  );
 }

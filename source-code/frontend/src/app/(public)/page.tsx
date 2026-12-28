@@ -11,6 +11,7 @@
  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
  */
 
+import { Suspense } from 'react';
 import { CustomerShell } from '@/components/layout/CustomerShell';
 import { WelcomePage } from '@/features/auth';
 import { one } from '@/lib/search-param';
@@ -23,7 +24,16 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
  * @dependencies WelcomePage.render (ST-CUS01-007-FE-02)
  */
-export default async function WelcomeRoute({ searchParams }: { searchParams: Search }) {
+export default function WelcomeRoute({ searchParams }: { searchParams: Search }) {
+  return (
+    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
+      <WelcomeContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
+async function WelcomeContent({ searchParams }: { searchParams: Search }) {
   const { dealerToken, lang } = await searchParams;
   return (
     <CustomerShell>

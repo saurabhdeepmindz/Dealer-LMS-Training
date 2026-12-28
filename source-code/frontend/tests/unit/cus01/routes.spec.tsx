@@ -21,7 +21,13 @@ import ConsentRoute from '@/app/(public)/consent/page';
 import RegisterRoute from '@/app/(public)/register/page';
 import { one } from '@/lib/search-param';
 
-type Route = (props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => Promise<ReactElement>;
+type Route = (props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => ReactElement;
+
+/** The route draws <Suspense> around the part that reads the address: this returns what that part draws (DEF-CUS-001). */
+async function content(route: Route, props: Parameters<Route>[0]): Promise<ReactElement> {
+  const inner = (route(props).props as { children: ReactElement }).children;
+  return (inner.type as (p: unknown) => Promise<ReactElement>)(inner.props);
+}
 const ROUTES: Array<[string, Route, unknown, string | undefined, string]> = [
   ['welcome', WelcomeRoute as Route, WelcomePage, undefined, '../../../src/app/(public)/page.tsx'],
   ['register', RegisterRoute as Route, RegisterPage, '/?dealerToken=tok&lang=hi', '../../../src/app/(public)/register/page.tsx'],
@@ -32,7 +38,7 @@ const params = (o: Record<string, string | string[] | undefined>) => ({ searchPa
 
 describe.each(ROUTES)('route %s', (_name, Route, Page, backHref, file) => {
   it('renders its screen inside the customer shell with the dealer token and the language of the address', async () => {
-    const el = await Route(params({ dealerToken: 'tok', lang: 'hi' }));
+    const el = await content(Route, params({ dealerToken: 'tok', lang: 'hi' }));
     expect(el.type).toBe(CustomerShell);
     const child = (el.props as { children: ReactElement }).children;
     expect(child.type).toBe(Page);
@@ -40,19 +46,19 @@ describe.each(ROUTES)('route %s', (_name, Route, Page, backHref, file) => {
   });
 
   it('gives the shell the back link of the screen before it', async () => {
-    const el = await Route(params({ dealerToken: 'tok', lang: 'hi' }));
+    const el = await content(Route, params({ dealerToken: 'tok', lang: 'hi' }));
     expect((el.props as { backHref?: string }).backHref).toBe(backHref);
   });
 
   it('takes the first value when a name comes twice and nothing when it is missing', async () => {
-    const twice = await Route(params({ dealerToken: ['a', 'b'], lang: undefined }));
+    const twice = await content(Route, params({ dealerToken: ['a', 'b'], lang: undefined }));
     expect(((twice.props as { children: ReactElement }).children.props as { dealerToken?: string; lang?: string })).toMatchObject({ dealerToken: 'a', lang: undefined });
-    const none = await Route(params({}));
+    const none = await content(Route, params({}));
     expect(((none.props as { children: ReactElement }).children.props as { dealerToken?: string }).dealerToken).toBeUndefined();
   });
 
   it('draws the shell and the first state of the screen', async () => {
-    const out = renderToStaticMarkup(await Route(params({ dealerToken: 'tok', lang: 'en' })));
+    const out = renderToStaticMarkup(await content(Route, params({ dealerToken: 'tok', lang: 'en' })));
     expect(out).toContain('class="cx-app"');
     expect(out).toContain('class="cx-head"');
   });
