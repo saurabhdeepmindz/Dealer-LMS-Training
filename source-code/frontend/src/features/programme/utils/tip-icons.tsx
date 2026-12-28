@@ -42,3 +42,23 @@ export function InfoIcon({ size = 20 }: { readonly size?: number }): ReactElemen
     </svg>
   );
 }
+
+/** The motorcycle sign in front of the model name. */
+export function BikeIcon({ size = 18 }: { readonly size?: number }): ReactElement {
+  return (
+    <svg width={size} height={size} {...BASE}>
+      <circle cx="5.5" cy="17.5" r="3.5" />
+      <circle cx="18.5" cy="17.5" r="3.5" />
+      <path d="M15 6h2l-3 6-3-3 3-2M12 17.5V14l-3-3" />
+    </svg>
+  );
+}
+
+/** The small arrow that shows the model list can be opened. */
+export function ChevronDownIcon({ size = 16 }: { readonly size?: number }): ReactElement {
+  return (
+    <svg width={size} height={size} {...BASE}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}

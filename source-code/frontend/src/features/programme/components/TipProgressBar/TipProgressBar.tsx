@@ -27,6 +27,8 @@ export interface TipProgressBarProps {
   readonly states: readonly BarState[];
   /** The left part of the heading line; the 'Safety tips' label when none is given. */
   readonly lead?: ReactNode;
+  /** False when the screen draws the heading line itself (the Education screen puts its model picker in it); the bar is drawn alone. */
+  readonly showHeading?: boolean;
   readonly store?: LanguageStore;
 }
 
@@ -50,17 +52,19 @@ export function barSegments(current: number, states: readonly BarState[]): BarSe
  * @dependencies UseText.useText (other epic or framework)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function TipProgressBar({ current, states, lead, store = languageStore }: TipProgressBarProps): ReactElement {
+export function TipProgressBar({ current, states, lead, showHeading = true, store = languageStore }: TipProgressBarProps): ReactElement {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
   const total = states.length;
   const counter = t('lesson.tipOf', { current, total });
   return (
     <>
-      <div className="cx-hd">
-        {lead ?? <b>{t('lesson.safetyTips')}</b>}
-        <span>{counter}</span>
-      </div>
+      {showHeading ? (
+        <div className="cx-hd">
+          {lead ?? <b>{t('lesson.safetyTips')}</b>}
+          <span>{counter}</span>
+        </div>
+      ) : null}
       <div className="cx-seg" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={current} aria-valuetext={counter}>
         {barSegments(current, states).map((seg, i) => (
           <i key={i} className={seg.className} title={t(seg.label)}><span className="sr-only">{t(seg.label)}</span></i>
