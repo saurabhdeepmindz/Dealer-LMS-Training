@@ -3,42 +3,161 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-03/LLD-EPIC-CUS-03-learning-stages-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/features/programme/components/LessonTipPage/LessonTipPage.tsx
  * @lld-synced v0.1
- * @status pseudo
- * @subtask ST-CUS03-010-FE-01
- * @story US-CUS03-010
+ * @status  built
+ * @subtask ST-CUS03-009-FE-02
+ * @story US-CUS03-009
  * @contract API-PRG-03
- * @slice 10  @action extend  @kind component
- * @hf HF-CUS-07-lesson-tip-education-know-your-bike.html  (states: main, model-not-covered-general-tips, hindi-text, point-note-open)
+ * @slice 9  @action create  @kind component
+ * @hf HF-CUS-06-lesson-tip-awareness.html  (states: main, hindi-text, picture-slow-to-load, skipped-tips-offered-again)
  */
+
+'use client';
+
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
+import { OutputEncoder } from '@/components/shared/OutputEncoder';
+import { ROUTES, learnCompletePath } from '@/constants/addressMap';
+import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
+import { languageStore, type LanguageStore } from '@/store/language.store';
+import type { GuideCardStore } from '@/store/guide-card.store';
+import type { ReadLoader } from '@/features/programme/hooks/useProgramme';
+import { useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
+import { useSaveTip } from '@/features/programme/hooks/useSaveTip';
+import type { ProgressApi } from '@/features/programme/services/progress.service';
+import type { LessonTip, LessonView } from '@/features/programme/services/lesson.service';
+import { SkippedTipsActions, SkippedTipsNotice } from '@/features/programme/components/SkippedTipsNotice';
+import { TipActions } from '@/features/programme/components/TipActions';
+import { TipPicture } from '@/features/programme/components/TipPicture';
+import { TipProgressBar } from '@/features/programme/components/TipProgressBar';
+import { usePictureStatus, type PictureStatus } from '@/features/programme/utils/picture-status';
+import { InfoIcon } from '@/features/programme/utils/tip-icons';
+import { backTarget, goBackToSkipped, initFlow, isLast, skippedNumbers, step, type FlowState } from '@/features/programme/utils/tip-flow';
+
+export interface LessonTipPageProps {
+  readonly stageId: string;
+  readonly lessonId: string;
+  readonly store?: LanguageStore;
+  /** The read of the lesson (API-PRG-03); the page makes its own when none is given. */
+  readonly lessonLoader?: ReadLoader<LessonRead>;
+  /** The progress client that saves a tip (API-PRG-04); the real one when none is given. */
+  readonly saveApi?: Pick<ProgressApi, 'save'>;
+  readonly guide?: GuideCardStore;
+  readonly card?: GuideCardPort;
+  readonly onAsk?: () => void;
+  /** The place of the Ask button (EPIC-CUS-04). */
+  readonly askSlot?: ReactNode;
+  /** Moves to another address; the browser address by default. */
+  readonly navigate?: (href: string) => void;
+  /** For tests and stories: the place in the tips at the start, and the state of the picture. */
+  readonly initialFlow?: FlowState;
+  readonly pictureStatus?: PictureStatus;
+}
+
+/** Where a refused lesson goes: the home screen, with no tip text. */
+export function refusalTarget(): string {
+  return ROUTES.home;
+}
+
+const go = (href: string): void => { window.location.assign(href); };
+const HEADING = { font: '700 22px/1.3 var(--font-body)', margin: 0 } as const;
+const TEXT = { font: '400 17px/1.6 var(--font-body)', margin: '8px 0 0' } as const;
+
+function Message({ children }: { readonly children: ReactNode }): ReactElement {
+  return <div className="cx-body">{children}</div>;
+}
+
+function TipBody({ tip, t, picture, store }: { readonly tip: LessonTip; readonly t: TFunction; readonly picture: ReturnType<typeof usePictureStatus>; readonly store: LanguageStore }): ReactElement {
+  return (
+    <>
+      <TipPicture address={tip.pictureAddress} alt={tip.pictureAlt} aiGenerated={tip.aiGenerated} status={picture.status} onLoad={picture.onLoad} onError={picture.onError} store={store} />
+      <div>
+        <h2 style={HEADING}>{OutputEncoder.encode(tip.heading)}</h2>
+        <p style={TEXT}>{OutputEncoder.encode(tip.text)}</p>
+      </div>
+      {picture.status === 'slow' ? <div className="cx-alert info" role="status"><InfoIcon /><div>{t('lesson.pictureSlow')}</div></div> : null}
+    </>
+  );
+}
+
+function BackButton({ onBack, t }: { readonly onBack: () => void; readonly t: TFunction }): ReactElement {
+  return (
+    <button type="button" className="cx-back" aria-label={t('lesson.back')} onClick={onBack}>
+      <svg className="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5" /></svg>
+    </button>
+  );
+}
 
 /**
- * Class RTM: ST-CUS03-010-FE-01 | US-CUS03-010 | API-PRG-03 | criteria none of its own (platform controls apply)
+ * Class RTM: ST-CUS03-009-FE-02 | US-CUS03-009 | API-PRG-03 | criteria AC-SEC-CUS-06-04
  * @class LessonTipPage
- * @owasp A01 AC-SEC-CUS-07-05
- * Control (A01): A locked Education lesson reached by a link shows the home screen [Reuse RouteGuard (LLD-EPIC-PLT-01); the refusal itself is StageUnlockPolicy of slice 2]
- * In plain words: Draws one part of the screen as the high-fidelity page shows it; all text comes from the text files, not from the code.
- * @dependencies RouteGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-001-BE-01); VehiclePicker (ST-CUS03-010-FE-02)
+ * @owasp A03 AC-SEC-CUS-06-04
+ * Control (A03): A tip heading or text with markup or script is shown as text and does not run [Reuse OutputEncoder.render (LLD-EPIC-PLT-01)]
+ * In plain words: Draws the Awareness tip screen (CUS-06): the stage name, the guide card line, the segmented bar, the picture, the heading and the text, and the buttons Continue and Skip.
+ * All text comes from UseText; the tip, its heading and the stage name come from the server and are drawn as text. Each tap saves the tip (seen or skipped) and then the flow of the tips
+ * (tip-flow) moves on; the skipped tips are offered again on the last tip; a finished lesson opens the stage-complete screen. A refused lesson shows no tip and opens the home screen.
+ * @dependencies useLesson (ST-CUS03-009-FE-07); useSaveTip (ST-CUS03-009-FE-08); TipProgressBar, TipPicture, SkippedTipsNotice, TipActions (FE-03 to FE-06); GuideCardSlot (EPIC-CUS-02); OutputEncoder (ST-PLT01-003-FE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function LessonTipPage(): unknown {
-
-  /**
-   * @story US-CUS03-010  @contract API-PRG-03  @subtask ST-CUS03-010-FE-01
-   * In plain words: A locked Education lesson reached by a link: the server refuses (StageUnlockPolicy) and the refusal is shown as the home screen; no tip is shown.
-   * @dependencies RouteGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-001-BE-01)
-   */
-  function showRefusal(): void {
-    // TODO: A locked Education lesson reached by a link: the server refuses (StageUnlockPolicy) and
-    //       the refusal is shown as the home screen; no tip is shown.
-  }
-
-  /**
-   * @story US-CUS03-010  @contract API-PRG-03  @subtask ST-CUS03-010-FE-01
-   * In plain words: hosts the vehicle picker for the Education stage
-   * @dependencies VehiclePicker (ST-CUS03-010-FE-02)
-   */
-  function hostPicker(): void {
-    // TODO: Show VehiclePicker only for a lesson that needs a model; the chosen model id goes with the
-    //       lesson read.
-  }
+export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonLoader, saveApi, guide, card, onAsk, askSlot, navigate = go, initialFlow, pictureStatus }: LessonTipPageProps): ReactElement {
+  const language = useLanguage(store);
+  const t = makeText({ current: () => language });
+  const read = useLesson({ lessonId, language }, lessonLoader);
+  const [local, setLocal] = useState<FlowState | undefined>(initialFlow);
+  const [failed, setFailed] = useState(false);
+  const saver = useSaveTip(saveApi);
+  const lesson = read.lesson;
+  const flow = local ?? (lesson ? initFlow(lesson.tips) : undefined);
+  const tip = lesson && flow ? lesson.tips[flow.position] : undefined;
+  const watch = usePictureStatus(tip?.pictureAddress ?? null);
+  const picture = pictureStatus ? { ...watch, status: pictureStatus } : watch;
+  useEffect(() => { if (read.refused) navigate(refusalTarget()); }, [read.refused]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (flow?.done) navigate(learnCompletePath(stageId)); }, [flow?.done]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (read.refused) return <Message><a className="cx-btn" href={refusalTarget()}>{t('lesson.back')}</a></Message>;
+  if (read.status === 'error') return <FailedCard t={t} onRetry={() => void read.reload()} />;
+  if (!lesson || !flow) return <Message><p className="cx-note" role="status">{t('lesson.loading')}</p></Message>;
+  if (lesson.tips.length === 0 || !tip) return <Message><h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1><p className="cx-note">{t('lesson.noTips')}</p></Message>;
+  const act = async (mark: 'seen' | 'skipped'): Promise<void> => {
+    try {
+      const out = await saver.save(lesson.lessonId, tip.index, mark);
+      if (out.kind === 'dropped') { setFailed(true); return; }
+      setFailed(false);
+      setLocal(step(flow, mark));
+    } catch {
+      setFailed(true);
+    }
+  };
+  return (
+    <>
+      <div className="cx-body withask">
+        {flow.position > 0 && !flow.review ? <BackButton t={t} onBack={() => { const b = backTarget(flow); if (b.kind === 'tip') setLocal(b.state); }} /> : null}
+        <h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1>
+        <GuideCardSlot variant="strip" text={tip.text} store={store} guide={guide} card={card} onAsk={onAsk} />
+        <div className="cx-stack">
+          <TipProgressBar current={flow.position + 1} states={flow.marks} store={store} />
+          {flow.review ? <SkippedTipsNotice skipped={skippedNumbers(flow)} stageName={lesson.name} store={store} /> : <TipBody tip={tip} t={t} picture={picture} store={store} />}
+          {failed ? <p className="cx-note" role="alert">{t('lesson.save.error')}</p> : null}
+        </div>
+      </div>
+      <div className="cx-action">
+        {askSlot}
+        {flow.review
+          ? <SkippedTipsActions onGoBack={() => setLocal(goBackToSkipped(flow))} store={store} />
+          : <TipActions last={isLast(flow, lesson.tips.length)} pending={saver.saving} onContinue={() => act('seen')} onSkip={() => act('skipped')} store={store} />}
+      </div>
+    </>
+  );
 }
+
+function FailedCard({ t, onRetry }: { readonly t: TFunction; readonly onRetry: () => void }): ReactElement {
+  return (
+    <div className="cx-body">
+      <div className="cb-ecard">
+        <div className="h"><span>{t('lesson.error.title')}</span></div>
+        <p>{t('lesson.error.body')}</p>
+        <button type="button" className="cx-btn sec" onClick={onRetry}>{t('lesson.error.retry')}</button>
+      </div>
+    </div>
+  );
+}
+
+export type { LessonView };
