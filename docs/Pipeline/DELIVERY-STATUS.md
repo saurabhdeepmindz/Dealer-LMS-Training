@@ -12,7 +12,7 @@ Written for: the product owner and the delivery team, to follow what is done and
 | User stories in the plan | 268 |
 | User stories built | 63 |
 | User stories pending | 205 |
-| Built stories with code on GitHub | 60 of 63 |
+| Built stories with code on GitHub | 63 of 63 |
 | Releases cut so far | 9 (R1 to R9) |
 | Sprints built so far | 19 (S01 to S18) |
 | Stories per release so far | 7.0 |
@@ -165,9 +165,9 @@ Select a release to open its sprints and stories. The mapping comes from the rel
 | S17 | US-CUS06-005 | Platform scores the attempt once on the server and issues the certificate on a pass | BE | Done | Yes |
 | S17 | US-CUS06-006 | Platform returns the result and the lessons to look at again | BE | Done | Yes |
 | S17 | US-CUS06-007 | Platform applies the tenant's quiz settings, tries rule and question bank to every attempt | BE | Done | Yes |
-| S18 | US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | Done | No |
-| S18 | US-CUS04-001 | Platform opens the conversation window with the assistant's face, welcome and suggested questions | BE | Done | No |
-| S18 | US-CUS04-002 | Platform lists more questions and matching questions a few at a time | BE | Done | No |
+| S18 | US-CUS03-011 | Customer sees the stage complete and moves to the next stage | FE | Done | Yes |
+| S18 | US-CUS04-001 | Platform opens the conversation window with the assistant's face, welcome and suggested questions | BE | Done | Yes |
+| S18 | US-CUS04-002 | Platform lists more questions and matching questions a few at a time | BE | Done | Yes |
 
 </details>
 <details id='rel-R10'><summary>Release R10 | sprints S19, S20 | 0 of 6 stories done | Planned</summary>
@@ -898,10 +898,10 @@ Other statuses (Planned, Not started, In progress, Waiting on others, Deferred) 
 
 | Folder under docs | Files | Last change |
 |---|---|---|
+| Pipeline | 8 | 2026-12-28 22:47 |
 | releases | 2968 | 2026-12-28 22:47 |
 | modules | 3899 | 2026-12-28 22:47 |
 | reports | 5 | 2026-12-28 22:46 |
-| Pipeline | 8 | 2026-12-28 22:46 |
 | defects | 67 | 2026-12-28 22:46 |
 | HF-Mockups | 369 | 2026-12-28 17:26 |
 | SystemDesign | 200 | 2026-12-28 12:28 |
