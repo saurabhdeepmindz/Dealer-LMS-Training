@@ -8,10 +8,16 @@
 import { expect, test } from '@playwright/test';
 import { ENTRY, mockApi } from './ux-app';
 
-// The kiosk side of the task ("the kiosk still shows the box") needs a rule for telling a kiosk; the fix proposal states it and brings that check.
+// A kiosk is told by `device: 'kiosk'` of the entry answer (the rule of the DEF-CUS-007 fix proposal).
 test('DEF-CUS-007: the welcome screen on a phone shows no kiosk dealer box', async ({ page }) => {
   await mockApi(page);
   await page.goto(ENTRY);
   await expect(page.locator('.cx-title')).toBeVisible();
   await expect(page.getByText('from the QR code on the kiosk', { exact: false })).toHaveCount(0);
+});
+
+test('DEF-CUS-007: a kiosk shows the dealer box of HF-CUS-01', async ({ page }) => {
+  await mockApi(page, {}, 'Singh Motors, Jaipur', 'kiosk');
+  await page.goto(ENTRY);
+  await expect(page.getByText('from the QR code on the kiosk', { exact: false })).toBeVisible();
 });

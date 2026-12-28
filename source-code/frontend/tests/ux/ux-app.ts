@@ -58,12 +58,12 @@ function lesson(id: string) {
 const SESSION = { name: 'Amit', language: 'en', idleSeconds: 3600, noticeSeconds: 20, deviceKind: 'phone' };
 
 /** Answers every API call of the screens. `session` changes the times, for the idle notice. */
-export async function mockApi(page: Page, session: Partial<typeof SESSION> = {}, dealer = 'Singh Motors, Jaipur'): Promise<void> {
+export async function mockApi(page: Page, session: Partial<typeof SESSION> = {}, dealer = 'Singh Motors, Jaipur', device?: 'kiosk'): Promise<void> {
   const current = { ...SESSION, ...session };
   await page.route('**/api/customer/v1/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/customer/v1/', '');
     const ok = (data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ data }) });
-    if (path === 'auth/entry') return ok({ state: 'ACTIVE', language: 'en', dealer: { name: dealer }, tenant: { programmeName: 'Suraksha Mitra', logo: '', assistantName: 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } });
+    if (path === 'auth/entry') return ok({ state: 'ACTIVE', language: 'en', dealer: { name: dealer }, ...(device ? { device } : {}), tenant: { programmeName: 'Suraksha Mitra', logo: '', assistantName: 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } });
     if (path === 'auth/consent-notice') return ok(NOTICE);
     if (path === 'auth/register') return ok({ registrationId: 'ux-registration', alreadyRegistered: false }, 201);
     if (path === 'auth/code/request') return ok({ resendAfterSeconds: 0, maskedMobile: '+91 98XXXX4821' });

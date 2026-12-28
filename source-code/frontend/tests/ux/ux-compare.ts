@@ -55,7 +55,7 @@ export const HF_ROOT = process.env.HF_ROOT ?? path.resolve(__dirname, '../../../
 const OUT = process.env.UX_OUT ?? `test-results/ux/${new Date().toISOString().slice(0, 10)}`;
 const NO_MOTION = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}';
 /** Parts of the HF pages that belong to the mock-up and not to the product. */
-const HF_ONLY = '.proto,.demo,#toasts,.toast-stack,.cx-ref,.cx-ask,nextjs-portal{display:none!important}';
+const HF_ONLY = '.proto,.demo,#toasts,.toast-stack,.cx-ref,.cx-ask,nextjs-portal{display:none!important}.cx-app{min-height:100vh!important}';
 const APP_ONLY = 'nextjs-portal{display:none!important}';
 
 /** Adds a stylesheet through the CSS object model, which a content security policy does not refuse. */
@@ -101,6 +101,7 @@ async function shootHf(browser: Browser, s: UxScreen, fixedTime: Date): Promise<
   await s.hf.steps?.(page);
   await settle(page);
   await paintMasks(page, s.mask);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const png = await page.screenshot({ fullPage: true });
   await context.close();
   return png;
@@ -117,6 +118,7 @@ async function shootApp(browser: Browser, baseURL: string, s: UxScreen, fixedTim
   await addSheet(page, NO_MOTION + APP_ONLY);
   await settle(page);
   await paintMasks(page, s.mask);
+  await page.evaluate(() => window.scrollTo(0, 0));
   const png = await page.screenshot({ fullPage: true });
   await context.close();
   return png;

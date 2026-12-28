@@ -72,7 +72,7 @@ test('UX-STATE reload: the home screen keeps the programme name after a full pag
 });
 
 test('UX-STATE long content: a very long dealer name does not push the welcome screen sideways', async ({ page }) => {
-  await mockApi(page, {}, 'Shree Balaji Venkateshwara Two Wheeler Sales and Service Private Limited, Sriperumbudur Industrial Area');
+  await mockApi(page, {}, 'Shree Balaji Venkateshwara Two Wheeler Sales and Service Private Limited, Sriperumbudur Industrial Area', 'kiosk');
   await page.goto(ENTRY);
   await expect(page.getByText('Shree Balaji', { exact: false })).toBeVisible();
   expect(await sideScroll(page)).toBe(0);
