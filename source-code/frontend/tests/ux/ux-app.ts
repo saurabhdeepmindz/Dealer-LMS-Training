@@ -6,7 +6,10 @@
  * Brings the application into the states of the HF pages. In plain words: answers the API calls of the screens with the words
  * of the mock-ups (no back end is needed) and walks the customer journey by clicking, so that what is lost on a page change shows.
  */
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { expect, type Page } from '@playwright/test';
+import { HF_ROOT } from './ux-compare';
 
 export const ENTRY = '/?dealerToken=ux';
 
@@ -88,3 +91,13 @@ export async function signIn(page: Page): Promise<void> {
   await expect(page).toHaveURL(/\/home/);
   await expect(page.getByText('Awareness').first()).toBeVisible();
 }
+
+/** Opens a mock-up page beside the application page, so that a check takes its expected value from the drawing itself. */
+export async function openHf(page: Page, file: string): Promise<Page> {
+  const hf = await page.context().newPage();
+  await hf.goto(pathToFileURL(path.join(HF_ROOT, file)).href, { waitUntil: 'load' });
+  return hf;
+}
+
+/** The shapes of an icon as the browser reads them, without the outer svg element. */
+export const shape = (svg: Element) => [...svg.querySelectorAll('*')].map((e) => [e.tagName, ...[...e.attributes].map((a) => `${a.name}=${a.value}`)].join(' ')).join(' | ');
