@@ -47,13 +47,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - AttemptStatus built: the fixed list of the five attempt states with an exact-name check (3 tests); red run first in jest/task4-attempt-status-enum-red.log; gate in test-results/security/task4-security-gate.md
 
-- [ ] Task 5: Build AttemptTransitions in attempt-transitions.policy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-11]
+- [x] Task 5: Build AttemptTransitions in attempt-transitions.policy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-11]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Unit test: each rule at its limit, one below and one above (the four allowed moves and every other move refused). Also TC-CUS06-005-S08 (only In progress to Submitted, and Submitted to Passed or Not passed, are accepted; the case has no card in the document, see the DECISIONS-LOG).
   - Files: source-code/backend/libs/assessment/src/policies/attempt-transitions.policy.ts; spec source-code/backend/libs/assessment/src/policies/attempt-transitions.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/policies/attempt-transitions.policy.ts
   - Security: A04 · AC-SEC-CUS-06-X-03; AC-SEC-CUS-12-06 · An attempt - when the status is changed : only the moves In progress to Submitted, and Submitted to Passed or Not passed, are accepted.; An attempt that is already submitted - when an answer is saved to it : the call is refused and the stored answers are unchanged.
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - AttemptTransitions built: the written table of the four allowed attempt moves, read by the platform StatusTransitionPolicy; TC-CUS06-005-S08 passes (every other move of the 25 pairs is refused with the standard 409) (5 tests); red run first in jest/task5-attempt-transitions-policy-red.log; gate in test-results/security/task5-security-gate.md
 
 - [ ] Task 6: Build AssessmentSettings in assessment-settings.interface.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-12]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
