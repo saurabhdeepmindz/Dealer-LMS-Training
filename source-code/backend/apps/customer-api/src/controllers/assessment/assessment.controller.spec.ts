@@ -1,20 +1,20 @@
 /**
  * @file    assessment.controller.spec.ts
  * @module  CustomerApi
- * @story   US-CUS06-001, US-CUS06-002
- * @subtask ST-CUS06-001-BE-01, ST-CUS06-002-BE-01
- * @tc      TC-CUS06-001-C01, TC-CUS06-001-P01, TC-CUS06-001-P02, TC-CUS06-001-P03, TC-CUS06-001-P04, TC-CUS06-001-P05, TC-CUS06-001-S01, TC-CUS06-007-P07, TC-CUS06-002-C02, TC-CUS06-002-P01, TC-CUS06-002-P02, TC-CUS06-002-P03, TC-CUS06-002-P04, TC-CUS06-002-P05, TC-CUS06-002-S01, TC-CUS06-002-S02, TC-CUS06-002-S05, TC-CUS06-007-P01, TC-CUS06-007-P02, TC-CUS06-007-P03, TC-CUS06-007-P04, TC-CUS06-007-P05, TC-CUS06-007-P06
+ * @story   US-CUS06-001, US-CUS06-002, US-CUS06-005
+ * @subtask ST-CUS06-001-BE-01, ST-CUS06-002-BE-01, ST-CUS06-005-BE-01
+ * @tc      TC-CUS06-001-C01, TC-CUS06-001-P01, TC-CUS06-001-P02, TC-CUS06-001-P03, TC-CUS06-001-P04, TC-CUS06-001-P05, TC-CUS06-001-S01, TC-CUS06-007-P07, TC-CUS06-002-C02, TC-CUS06-002-P01, TC-CUS06-002-P02, TC-CUS06-002-P03, TC-CUS06-002-P04, TC-CUS06-002-P05, TC-CUS06-002-S01, TC-CUS06-002-S02, TC-CUS06-002-S05, TC-CUS06-007-P01, TC-CUS06-007-P02, TC-CUS06-007-P03, TC-CUS06-007-P04, TC-CUS06-007-P05, TC-CUS06-007-P06, TC-CUS06-005-C05, TC-CUS06-005-P01, TC-CUS06-005-P02, TC-CUS06-005-P03, TC-CUS06-005-P04, TC-CUS06-005-P05, TC-CUS06-005-P06, TC-CUS06-005-P07, TC-CUS06-005-P08, TC-CUS06-005-S01
  * @status  built
  * @since   2026-12-28
  *
- * In plain words: the route POST /api/customer/v1/assessment/attempts over HTTP as the contract API-ASM-02 says: the signed-in customer starts an attempt with an Idempotency-Key and gets the drawn questions (text, picture address and options, never a key); a start again closes the old attempt; a limit of tries or a short bank is refused with the standard conflict; more than the stated number of calls is refused. And the route GET /api/customer/v1/assessment/summary over HTTP as the contract API-ASM-01 says: the signed-in customer reads the quiz introduction (the number of questions, the pass mark, the status, the answered and skipped counts of an unsubmitted attempt, the tries left) and never a question or a key. A call without a valid session or without the right is refused with the standard body. The route answers inside the data envelope, is not stored by browsers and is not on the public list.
+ * In plain words: the route POST /api/customer/v1/assessment/attempts/{attemptId}/submit over HTTP as the contract API-ASM-05 says: the customer submits the answers once (a key makes a repeat harmless), the server scores them, decides passed or not with the pass mark copied at the start, keeps the result, and issues the certificate in the same transaction when passed and all stages are done; a failure keeps nothing and the attempt can be submitted again. And the route POST /api/customer/v1/assessment/attempts over HTTP as the contract API-ASM-02 says: the signed-in customer starts an attempt with an Idempotency-Key and gets the drawn questions (text, picture address and options, never a key); a start again closes the old attempt; a limit of tries or a short bank is refused with the standard conflict; more than the stated number of calls is refused. And the route GET /api/customer/v1/assessment/summary over HTTP as the contract API-ASM-01 says: the signed-in customer reads the quiz introduction (the number of questions, the pass mark, the status, the answered and skipped counts of an unsubmitted attempt, the tries left) and never a question or a key. A call without a valid session or without the right is refused with the standard body. The route answers inside the data envelope, is not stored by browsers and is not on the public list.
  */
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AssessmentPortStandIns, AssessmentSettingsReader, AttemptSummaryService, AttemptTransitions, InMemoryAssessmentSettingsSource, InMemoryPictureAddress, QuestionPicker, QuizDrawService, RetryPolicy } from '@libs/assessment';
+import { AssessmentPortStandIns, AssessmentSettingsReader, AttemptSummaryService, AttemptTransitions, InMemoryAssessmentSettingsSource, InMemoryPictureAddress, LessonRevisitBuilder, PassMarkPolicy, QuestionPicker, QuizDrawService, ResultService, RetryPolicy, ScoringService, SubmitAttemptService } from '@libs/assessment';
 import { IdempotencyInterceptor, InMemoryIdempotencyRecordRepository, StandardErrorFilter, StatusTransitionPolicy } from '@libs/core';
 import type { ResultBodyStore } from '@libs/core';
 import { TenantContext } from '@libs/database';
@@ -25,9 +25,11 @@ import { AssessmentConfig } from '../../../../../config/assessment.js';
 import { PublicRoutes } from '../../../../../config/public-routes.js';
 import { InMemoryQuizAnswerRepository } from '../../../../../libs/assessment/src/repositories/quiz-answer/index.js';
 import { InMemoryQuizAttemptRepository } from '../../../../../libs/assessment/src/repositories/quiz-attempt/index.js';
+import { InMemoryQuizAttemptLessonRepository } from '../../../../../libs/assessment/src/repositories/quiz-attempt-lesson/index.js';
 import { AttemptSummaryTransformer } from '../../transformer/assessment/attempt-summary.transformer.js';
 import { AttemptTransformer } from '../../transformer/assessment/attempt.transformer.js';
-import { ASSESSMENT_PICTURE_ADDRESS, ASSESSMENT_START_RATE, ASSESSMENT_TAKE_PERMISSION, AssessmentController } from './assessment.controller.js';
+import { ResultTransformer } from '../../transformer/assessment/result.transformer.js';
+import { ASSESSMENT_PICTURE_ADDRESS, ASSESSMENT_START_RATE, ASSESSMENT_SUBMIT_RATE, ASSESSMENT_TAKE_PERMISSION, AssessmentController } from './assessment.controller.js';
 
 class MemoryCache extends CachePort {
   readonly counts = new Map<string, number>();
@@ -47,6 +49,7 @@ const NOW = new Date('2027-01-10T10:00:00.000Z');
 let app: INestApplication;
 let attempts: InMemoryQuizAttemptRepository;
 let answers: InMemoryQuizAnswerRepository;
+let lessons: InMemoryQuizAttemptLessonRepository;
 let settings: InMemoryAssessmentSettingsSource;
 let stand: AssessmentPortStandIns;
 
@@ -54,11 +57,34 @@ const seedBank = (tenant: string, n: number, over: Record<string, unknown> = {})
 let idCounter = 0;
 const uuid = () => `00000000-0000-4000-8000-${String(++idCounter).padStart(12, '0')}`;
 
+/** A transaction that runs one at a time and puts the repositories back as they were when the work throws, as the database does. */
+const rollingBack = (repos: { rows: unknown[] }[]) => {
+  let queue: Promise<unknown> = Promise.resolve();
+  return {
+    run: <T>(work: () => Promise<T>): Promise<T> => {
+      const turn = queue.then(async () => {
+        const saved = repos.map((r) => r.rows.map((x) => Object.assign(Object.create(Object.getPrototypeOf(x)), x)));
+        try {
+          return await work();
+        } catch (e) {
+          repos.forEach((r, i) => r.rows.splice(0, r.rows.length, ...(saved[i] as unknown[])));
+          throw e;
+        }
+      });
+      queue = turn.catch(() => undefined);
+      return turn;
+    },
+  };
+};
+
 const build = async (): Promise<INestApplication> => {
   attempts = new InMemoryQuizAttemptRepository();
   answers = new InMemoryQuizAnswerRepository((t, id) => attempts.customerOf(t, id));
+  lessons = new InMemoryQuizAttemptLessonRepository();
   settings = new InMemoryAssessmentSettingsSource();
   stand = new AssessmentPortStandIns();
+  stand.stageCompletion().seed('t1', 'c1', []);
+  stand.lessonTitles().seed('t1', 'en', [{ lessonId: 'l-1', title: 'Brakes' }, { lessonId: 'l-2', title: 'Tyres' }]);
   seedBank('t1', 12);
   seedBank('t2', 12);
   const tenantContext = new TenantContext();
@@ -72,6 +98,12 @@ const build = async (): Promise<INestApplication> => {
     settings: new AssessmentSettingsReader(settings, new AssessmentConfig({}).defaults()), retry: new RetryPolicy(), questions: stand.questionReader(), picker: new QuestionPicker({ bytes: (n) => Buffer.from(Array.from({ length: n }, (_, i) => (i * 29 + idCounter * 7 + 3) % 256)) }),
     attempts, answers, transaction: { run: (w) => w() }, transitions: new AttemptTransitions(new StatusTransitionPolicy()), audit: { record: async (e) => { audit.push(e as never); } }, newId: uuid, now: () => NOW,
   });
+  const transaction = rollingBack([attempts as never, answers as never, lessons as never]);
+  const submit = new SubmitAttemptService({
+    attempts, answers, lessons, scoring: new ScoringService(stand.questionReader()), passMark: new PassMarkPolicy(), revisit: new LessonRevisitBuilder(stand.questionReader()), stages: stand.stageCompletion(), certificates: stand.certificateIssuer(),
+    transaction, transitions: new AttemptTransitions(new StatusTransitionPolicy()), audit: { record: async (e) => { audit.push(e as never); } }, newId: uuid, now: () => NOW,
+  });
+  const result = new ResultService({ attempts, lessons, titles: stand.lessonTitles(), certificates: stand.certificateIssuer() });
   const bodies = new Map<string, unknown>();
   const store: ResultBodyStore = { async put(body) { const ref = `ref-${bodies.size + 1}`; bodies.set(ref, body); return ref; }, async get(ref) { return bodies.get(ref); } };
   const moduleRef = await Test.createTestingModule({
@@ -79,6 +111,7 @@ const build = async (): Promise<INestApplication> => {
     providers: [
       { provide: AttemptSummaryService, useValue: summary }, { provide: AttemptSummaryTransformer, useValue: new AttemptSummaryTransformer() },
       { provide: QuizDrawService, useValue: draw }, { provide: AttemptTransformer, useValue: new AttemptTransformer() }, { provide: ASSESSMENT_PICTURE_ADDRESS, useValue: new InMemoryPictureAddress() },
+      { provide: SubmitAttemptService, useValue: submit }, { provide: ResultService, useValue: result }, { provide: ResultTransformer, useValue: new ResultTransformer() },
     ],
   }).compile();
   const a = moduleRef.createNestApplication();
@@ -333,5 +366,154 @@ describe('TC-CUS06-002-C02, S02 and S05: the contract of API-ASM-02', () => {
     for (let i = 0; i < 11; i += 1) codes.push((await start()).status);
     expect(codes.slice(0, 10).every((c) => c === 201)).toBe(true);
     expect(codes[10]).toBe(429);
+  });
+});
+
+/** Starts an attempt through the route and returns its id and the question ids. */
+const begin = async (token = 'kiosk-token') => {
+  const res = await start(token);
+  return { id: res.body.data.attemptId as string, ids: res.body.data.questions.map((q: { questionId: string }) => q.questionId) as string[] };
+};
+const SUBMIT = (id: string) => `/api/customer/v1/assessment/attempts/${id}/submit`;
+const submit = (id: string, body: unknown, token: string | null = 'kiosk-token', key: string | null = freshKey()) => {
+  let r = request(app.getHttpServer()).post(SUBMIT(id));
+  if (token) r = r.set('Authorization', `Bearer ${token}`);
+  if (key) r = r.set('Idempotency-Key', key);
+  return r.send(body as object);
+};
+/** The bank's right option is 1 for every question: option 1 is right, 2 is wrong, no option is a skip. */
+const answersFor = (ids: string[], right: number, wrong = 0) => ({ answers: ids.map((questionId, i) => (i < right ? { questionId, option: 1 } : i < right + wrong ? { questionId, option: 2 } : { questionId })) });
+const NOBODY = '00000000-0000-4000-8000-0000000000ff';
+
+describe('TC-CUS06-005-P01 and P05: a submit is scored on the server', () => {
+  it('P01 answers 200 {data} with the counts, percent, pass mark, passed flag, lessons and the certificate, not stored by browsers', async () => {
+    stand.certificateIssuer().seed('t1', 'c1', { certificateId: 'cert-1', serial: 'CERT-1' });
+    const { id, ids } = await begin();
+    const res = await submit(id, answersFor(ids, 8, 2));
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body)).toEqual(['data']);
+    expect(res.body.data).toMatchObject({ attemptId: id, correct: 8, wrong: 2, skipped: 0, questionCount: 10, percent: 80, passMark: 70, passed: true, certificate: { certificateId: 'cert-1', serial: 'CERT-1' } });
+    expect(String(res.headers['cache-control'])).toMatch(/no-store/);
+  });
+
+  it('P05 the score is the count of answers equal to the stored right option; a device-sent score or pass flag is refused by name', async () => {
+    const { id, ids } = await begin();
+    const cheat = await submit(id, { ...answersFor(ids, 0, 10), score: 100, passed: true });
+    expect(cheat.status).toBe(422);
+    expect(cheat.body.fields.map((f: { field: string }) => f.field).sort()).toEqual(['passed', 'score']);
+    expect((await submit(id, answersFor(ids, 3, 7))).body.data).toMatchObject({ correct: 3, passed: false });
+  });
+});
+
+describe('TC-CUS06-005-P02, P03 and P06: skipped questions and the pass mark', () => {
+  it('P02 skipped questions are scored as not correct and counted as skipped', async () => {
+    const { id, ids } = await begin();
+    expect((await submit(id, answersFor(ids, 6, 0))).body.data).toMatchObject({ correct: 6, skipped: 4, passed: false });
+  });
+
+  it('P03 at the pass mark passes and below it does not', async () => {
+    const a = await begin();
+    expect((await submit(a.id, answersFor(a.ids, 7, 3))).body.data.passed).toBe(true);
+    const b = await begin('other-token');
+    expect((await submit(b.id, answersFor(b.ids, 6, 4), 'other-token')).body.data.passed).toBe(false);
+  });
+
+  it('P06 the pass mark copied at the start decides, not the setting of the moment of the submit', async () => {
+    settings.seed('t1', { passMarkPct: 90 });
+    const { id, ids } = await begin();
+    settings.seed('t1', { passMarkPct: 50 });
+    expect((await submit(id, answersFor(ids, 8, 2))).body.data).toMatchObject({ passed: false, passMark: 90 });
+  });
+});
+
+describe('TC-CUS06-005-P04: a failed submit', () => {
+  it('P04 keeps the earlier saved answers, leaves the attempt in progress and a new submit works', async () => {
+    const { id, ids } = await begin();
+    await answers.upsert('t1', id, ids[0] as string, 1, NOW.toISOString());
+    stand.certificateIssuer().failNext(new Error('certificate service down'));
+    const bad = await submit(id, answersFor(ids, 9, 1));
+    expect(bad.status).toBe(500);
+    expect(JSON.stringify(bad.body)).not.toMatch(/certificate service down|stack/);
+    expect((await attempts.findOwned('t1', 'c1', id))?.status).toBe('in_progress');
+    expect((await answers.listForAttempt('t1', id)).filter((a) => a.option_chosen !== null).map((a) => a.question_id)).toEqual([ids[0]]);
+    expect((await submit(id, answersFor(ids, 9, 1))).status).toBe(200);
+  });
+});
+
+describe('TC-CUS06-005-P07 and P08: the certificate and the stored result', () => {
+  it('P07 a pass with a stage still open gives no certificate; a fail gives none', async () => {
+    stand.stageCompletion().seed('t1', 'c1', ['s-2']);
+    const a = await begin();
+    expect((await submit(a.id, answersFor(a.ids, 9, 1))).body.data.certificate).toBeNull();
+    expect(stand.certificateIssuer().calls).toHaveLength(0);
+    stand.stageCompletion().seed('t1', 'c1', []);
+    const b = await begin();
+    expect((await submit(b.id, answersFor(b.ids, 2, 8))).body.data.certificate).toBeNull();
+  });
+
+  it('P08 the result is kept on the attempt of the customer for the reports', async () => {
+    const { id, ids } = await begin();
+    await submit(id, answersFor(ids, 5, 5));
+    expect(await attempts.findOwned('t1', 'c1', id)).toMatchObject({ customer_id: 'c1', status: 'not_passed', correct_count: 5, wrong_count: 5, skipped_count: 0, passed: false });
+  });
+
+  it('P08 the lessons to look at again come with the title and the count', async () => {
+    const { id, ids } = await begin();
+    const res = await submit(id, answersFor(ids, 4, 6));
+    expect(res.body.data.lessons.length).toBeGreaterThan(0);
+    for (const l of res.body.data.lessons) expect(Object.keys(l).sort()).toEqual(['lessonId', 'questionCount', 'title']);
+  });
+});
+
+describe('TC-CUS06-005-S01: the same key twice', () => {
+  it('S01 scores once, gives the same answer again and says it is a replay', async () => {
+    const { id, ids } = await begin();
+    const key = 'same-submit-key-0001';
+    const a = await submit(id, answersFor(ids, 9, 1), 'kiosk-token', key);
+    const b = await submit(id, answersFor(ids, 9, 1), 'kiosk-token', key);
+    expect(b.body).toEqual(a.body);
+    expect(b.headers['idempotent-replay']).toBe('true');
+    expect(audit.filter((e) => e.what === 'assessment.attempt.submit')).toHaveLength(1);
+  });
+});
+
+describe('TC-CUS06-005-C05: the contract of API-ASM-05', () => {
+  it('C05 another key on a submitted attempt is the standard 409 and the stored result is unchanged', async () => {
+    const { id, ids } = await begin();
+    await submit(id, answersFor(ids, 8, 2));
+    const again = await submit(id, answersFor(ids, 0, 10));
+    expect([again.status, again.body.code]).toEqual([409, 'ATTEMPT_SUBMITTED']);
+    expect((await attempts.findOwned('t1', 'c1', id))?.correct_count).toBe(8);
+  });
+
+  it('C05 another customer, another tenant or an unknown id is the same standard 404, and nothing changes', async () => {
+    const { id, ids } = await begin();
+    for (const res of [await submit(id, answersFor(ids, 8, 2), 'other-token'), await submit(id, answersFor(ids, 8, 2), 'tenant2-token'), await submit(NOBODY, answersFor(ids, 8, 2))]) {
+      expect([res.status, res.body.code]).toEqual([404, 'NOT_FOUND']);
+    }
+    expect((await attempts.findOwned('t1', 'c1', id))?.status).toBe('in_progress');
+  });
+
+  it('C05 a question not in the attempt, an option outside 1 to 3, a question twice, an odd attempt id or a missing key are refused naming the field', async () => {
+    const { id, ids } = await begin();
+    const field = async (res: Awaited<ReturnType<typeof submit>>) => [res.status, res.body.fields?.[0]?.field];
+    expect(await field(await submit(id, { answers: [{ questionId: 'q-99', option: 1 }] }))).toEqual([422, 'answers']);
+    expect(await field(await submit(id, { answers: [{ questionId: ids[0], option: 4 }] }))).toEqual([422, 'answers[0].option']);
+    expect(await field(await submit(id, { answers: [{ questionId: ids[0], option: 1 }, { questionId: ids[0], option: 2 }] }))).toEqual([422, 'answers']);
+    expect(await field(await submit('not-a-uuid', { answers: [] }))).toEqual([422, 'attemptId']);
+    expect(await field(await submit(id, { answers: [] }, 'kiosk-token', null))).toEqual([422, 'idempotencyKey']);
+    expect((await attempts.findOwned('t1', 'c1', id))?.status).toBe('in_progress');
+  });
+
+  it('C05 no session is 401, no right is 403 and the route is not public; the limit is 20 a minute', async () => {
+    expect((await submit(NOBODY, { answers: [] }, null)).status).toBe(401);
+    expect((await submit(NOBODY, { answers: [] }, 'norights-token')).status).toBe(403);
+    expect(new PublicRouteList(PublicRoutes).isPublic('POST', SUBMIT(NOBODY))).toBe(false);
+    expect(ASSESSMENT_SUBMIT_RATE).toEqual({ name: 'customer-assessment-submit', limit: 20, windowSeconds: 60 });
+  });
+
+  it('C05 the answer holds no right option, no question text and no question id', async () => {
+    const { id, ids } = await begin();
+    expect(JSON.stringify((await submit(id, answersFor(ids, 8, 2))).body)).not.toMatch(/rightOption|questionId|Text \d/);
   });
 });

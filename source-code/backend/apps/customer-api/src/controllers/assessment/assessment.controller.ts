@@ -9,17 +9,20 @@
  * @contract API-ASM-01, API-ASM-02, API-ASM-05, API-ASM-06
  * @slice 1  @action extend  @kind controller
  */
-import { Controller, Get, Headers, HttpCode, Inject, Post, Query, Req } from '@nestjs/common';
-import { AttemptSummaryService, QuizDrawService } from '@libs/assessment';
+import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req } from '@nestjs/common';
+import { AttemptSummaryService, QuizDrawService, ResultService, SubmitAttemptService } from '@libs/assessment';
 import type { PictureAddressDoor } from '@libs/assessment';
 import { StrictValidationPipe } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
 import { NoStore, RateLimit, RequirePermission } from '@libs/security';
 import { SubmitAnswersDto } from '../../dtos/assessment/submit-answers.dto.js';
+import type { SubmitAnswersBody } from '../../dtos/assessment/submit-answers.dto.js';
 import { AttemptSummaryTransformer } from '../../transformer/assessment/attempt-summary.transformer.js';
 import type { AttemptSummaryResponse } from '../../transformer/assessment/attempt-summary.transformer.js';
 import { AttemptTransformer } from '../../transformer/assessment/attempt.transformer.js';
 import type { AttemptResponse } from '../../transformer/assessment/attempt.transformer.js';
+import { ResultTransformer } from '../../transformer/assessment/result.transformer.js';
+import type { ResultResponse } from '../../transformer/assessment/result.transformer.js';
 
 export const ASSESSMENT_TAKE_PERMISSION = 'assessment.take';
 
@@ -29,6 +32,8 @@ export const ASSESSMENT_SUMMARY_RATE = { name: 'customer-assessment-summary', li
 export const ASSESSMENT_PICTURE_ADDRESS = 'ASM_PICTURE_ADDRESS';
 
 export const ASSESSMENT_START_RATE = { name: 'customer-assessment-start', limit: 10, windowSeconds: 60 } as const;
+
+export const ASSESSMENT_SUBMIT_RATE = { name: 'customer-assessment-submit', limit: 20, windowSeconds: 60 } as const;
 
 const PICTURE_SECONDS = 300;
 
@@ -57,6 +62,9 @@ export class AssessmentController {
     @Inject(QuizDrawService) private readonly draw: Pick<QuizDrawService, 'start'>,
     @Inject(AttemptTransformer) private readonly attemptOut: Pick<AttemptTransformer, 'toStartView'>,
     @Inject(ASSESSMENT_PICTURE_ADDRESS) private readonly pictures: PictureAddressDoor,
+    @Inject(SubmitAttemptService) private readonly submitting: Pick<SubmitAttemptService, 'submit'>,
+    @Inject(ResultService) private readonly results: Pick<ResultService, 'read'>,
+    @Inject(ResultTransformer) private readonly resultOut: Pick<ResultTransformer, 'toView'>,
   ) {}
 
   /** API-ASM-01: the introduction of the quiz for the signed-in customer. */
@@ -85,5 +93,24 @@ export class AssessmentController {
     const addresses: Record<string, string> = {};
     for (const q of started.questions) if (q.pictureId !== null) addresses[q.pictureId] = await this.pictures.addressFor(q.pictureId, customerId, PICTURE_SECONDS);
     return this.attemptOut.toStartView(started, addresses);
+  }
+
+  /** API-ASM-05: submits the answers once; the server scores, stores the result and gives it back (the same shape as the result route). */
+  @RateLimit(ASSESSMENT_SUBMIT_RATE)
+  @RequirePermission(ASSESSMENT_TAKE_PERMISSION)
+  @NoStore()
+  @HttpCode(200)
+  @Post('attempts/:attemptId/submit')
+  async submitAttempt(
+    @Param(new StrictValidationPipe(SubmitAnswersDto.paramSchemas)) params: { attemptId: string },
+    @Body(new StrictValidationPipe(SubmitAnswersDto.schemas)) body: SubmitAnswersBody,
+    @Headers('idempotency-key') key: string | undefined,
+    @Req() request: CallerRequest,
+  ): Promise<ResultResponse> {
+    new StrictValidationPipe(SubmitAnswersDto.keySchemas).transform(key, { type: 'param', data: 'idempotencyKey' });
+    const tenantId = request.caller?.tenantId ?? '';
+    const customerId = request.caller?.userId ?? '';
+    await this.submitting.submit(tenantId, customerId, params.attemptId, SubmitAnswersDto.toSubmitBody(body));
+    return this.resultOut.toView(await this.results.read(tenantId, customerId, params.attemptId));
   }
 }
