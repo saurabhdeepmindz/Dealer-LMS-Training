@@ -13,7 +13,7 @@ import { LEGACY_ADDRESSES, ROUTES, routeWith } from '@/constants/addressMap';
 
 describe('AddressMap', () => {
   it('names the addresses of the four screens, home, menu and the ended page', () => {
-    expect(ROUTES).toEqual({ welcome: '/', register: '/register', consent: '/consent', code: '/code', home: '/home', menu: '/menu', ended: '/ended', certificate: '/certificate' });
+    expect(ROUTES).toEqual({ welcome: '/', register: '/register', consent: '/consent', code: '/code', home: '/home', menu: '/menu', ended: '/ended', certificate: '/certificate', learnLesson: '/learn/:stage/:lesson', learnComplete: '/learn/:stage/complete', assessment: '/assessment' });
   });
 
   it('writes every address once, each starting with a slash', () => {
