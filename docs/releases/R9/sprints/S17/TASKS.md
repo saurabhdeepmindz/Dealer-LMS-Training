@@ -234,13 +234,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-001-J01, TC-CUS06-001-J02, TC-CUS06-001-J03, TC-CUS06-001-J04, TC-CUS06-001-J05). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 28: Build QuizDrawService in quiz-draw.service.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-02]
+- [x] Task 28: Build QuizDrawService in quiz-draw.service.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-02]
   - Story / criterion: US-CUS06-002 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-002-J01, TC-CUS06-002-J02, TC-CUS06-002-J03, TC-CUS06-002-J04, TC-CUS06-002-J05, TC-CUS06-002-S01, TC-CUS06-002-S04. Unit test beside the class: one case per step of the pseudo-code and one per refusal. Also TC-CUS06-007-J01, TC-CUS06-007-J02, TC-CUS06-007-J03, TC-CUS06-007-J04, TC-CUS06-007-J05, TC-CUS06-007-J06 (the tenant setting cases of the foundation story, written over the real draw).
   - Files: source-code/backend/libs/assessment/src/services/quiz-draw.service.ts; spec source-code/backend/libs/assessment/src/services/quiz-draw.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/services/quiz-draw.service.ts
   - Security: A04 · AC-SEC-CUS-15-01 · The tenant has set a limit of tries and it is reached - when the customer calls API-ASM-02 directly : it is refused with the conflict error and no attempt is created.
   - Acceptance: Every test of this card passes (TC-CUS06-002-J01, TC-CUS06-002-J02, TC-CUS06-002-J03, TC-CUS06-002-J04, TC-CUS06-002-J05, TC-CUS06-002-S01, TC-CUS06-002-S04). The security test TC-CUS06-002-S04 of AC-SEC-CUS-15-01 passes, and `@owasp A04 AC-SEC-CUS-15-01` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 29: Build ScoringService in scoring.service.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-04]
   - Story / criterion: US-CUS06-005 / see Tests first (criteria of the cases in section 2 of PRD.md)
