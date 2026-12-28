@@ -1,6 +1,6 @@
 # Release R9
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S17 planned, sprint S18 not yet planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Draft, sprint S17 built and closed, sprint S18 not yet planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -10,7 +10,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S17 | US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006, US-CUS06-007 | EPIC-CUS-06 | 46 (back end 46) | planned 28 Dec 2026: `sprints/S17/PRD.md`, `TASKS.md`: 48 tasks, `DECISIONS-LOG.md` |
+| S17 | US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006, US-CUS06-007 | EPIC-CUS-06 | 46 (back end 46) | built and closed 28 Dec 2026: `sprints/S17/PRD.md`, `TASKS.md`: 48 tasks, `DECISIONS-LOG.md` |
 | S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | not yet planned |
 
 ## 2. Stories, sub-tasks and sprint
@@ -32,8 +32,8 @@ R9 has one screen (the stage completion screen of US-CUS03-011, in S18); S17 has
 
 | Check | Result | Run date |
 |---|---|---|
-| Baseline of S17 | to be filled at Task 0 | |
-| Closing of S17 | to be filled at Task 47 | |
+| Baseline of S17 | back end 433 files, 3317 tests; front end 117 files, 1292 tests; e2e 1; lint, audit and tsc clean | 28 Dec 2026 |
+| Closing of S17 | back end 479 files, 3638 tests (+321), run twice, same names, none missing; front end 117 files, 1292 tests; e2e 1; lint:structure, npm audit (0) and tsc clean; `sprints/S17/test-results/summary.md` | 28 Dec 2026 |
 | Baseline of S18, closing of S18, release regression, `S` tests of R9, UX fidelity | to be filled in S18 (S18 closes R9) | |
 
 ## 5. Go / no-go
