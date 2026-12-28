@@ -1,6 +1,6 @@
 # Release R10
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S19 built and closed, sprint S20 not planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Draft, sprint S19 built and closed, sprint S20 planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -11,7 +11,7 @@ R10 builds the platform side of the assistant window of EPIC-CUS-04: the message
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S19 | US-CUS04-006, US-CUS04-007 | EPIC-CUS-04 | 12 | built and closed 28 Dec 2026: `sprints/S19/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
-| S20 | US-CUS04-003, US-CUS04-015, US-CUS04-016, US-CUS04-004 | EPIC-CUS-04 | 29 | not planned |
+| S20 | US-CUS04-003, US-CUS04-015, US-CUS04-016, US-CUS04-004 | EPIC-CUS-04 | 29 | planned 29 Dec 2026: `sprints/S20/PRD.md`, `TASKS.md` |
 
 ## 2. Stories, sub-tasks and sprint
 
