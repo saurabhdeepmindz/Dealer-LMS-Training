@@ -39,12 +39,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-005-S03). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - AttemptSubmittedException built: a 409 refusal with the standard code ATTEMPT_SUBMITTED for a second submit, a fixed safe message and the reason kept for the log only; TC-CUS06-005-S03 supporting test passes (4 tests); red run first in jest/task3-attempt-submitted-exception-red.log; gate in test-results/security/task3-security-gate.md
 
-- [ ] Task 4: Build AttemptStatus in attempt-status.enum.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-10]
+- [x] Task 4: Build AttemptStatus in attempt-status.enum.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-10]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS06-007.
   - Files: source-code/backend/libs/assessment/src/enums/attempt-status.enum.ts; spec source-code/backend/libs/assessment/src/enums/attempt-status.enum.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/enums/attempt-status.enum.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - AttemptStatus built: the fixed list of the five attempt states with an exact-name check (3 tests); red run first in jest/task4-attempt-status-enum-red.log; gate in test-results/security/task4-security-gate.md
 
 - [ ] Task 5: Build AttemptTransitions in attempt-transitions.policy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-11]
   - Story / criterion: US-CUS06-007 / see Tests first (criteria of the cases in section 2 of PRD.md)
