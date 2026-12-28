@@ -181,13 +181,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - GuideCardSlotStories built: empty, hosted, expanded, muted (7 tests); red run first in jest/task18-guide-card-slot-stories-red.log; gate in test-results/security/task18-security-gate.md
 
-- [ ] Task 19: Build HomeUxSpec in home.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-008-IN-01]
+- [x] Task 19: Build HomeUxSpec in home.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-008-IN-01]
   - Story / criterion: US-CUS03-008 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. It walks the five UX cases (main, first visit, all stages done, many stages, Hindi text) against the HF pages and checks that a locked item is not a link.
   - Files: source-code/frontend/tests/ux/home.ux.spec.ts; spec source-code/frontend/tests/unit/cus03/home-ux-spec.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/tests/ux/home.ux.spec.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-05-home-the-three-stages.html, HF-CUS-49-how-the-screens-grow-more-questions-and-.html; UX-CUS-05-main, UX-CUS-05-first-visit, UX-CUS-05-all-stages-done, UX-CUS-49-s-3-6-10-and-15-stages, UX-CUS-05-hindi-text)
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - HomeUxSpec built: five UX states walked against the HF pages, fails when controls are removed (10 tests); red run first in jest/task19-home-ux-spec-red.log; gate in test-results/security/task19-security-gate.md
 
 - [ ] Task 20: Build GuideCardSlotUxSpec in guide-card-slot.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-012-IN-02]
   - Story / criterion: US-CUS03-012 / supporting (no criterion of its own)
