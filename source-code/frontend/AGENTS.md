@@ -15,3 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## State and server data (owner's instruction, 29 Dec 2026)
+
+Client state is kept with **Zustand**; the backend APIs are called and cached with **TanStack Query** (structure rules F8 and F9). `tests/unit/structure/state-libraries.spec.ts` fails for a new file that skips either one. The older files it lists are DEF-CUS-036.
