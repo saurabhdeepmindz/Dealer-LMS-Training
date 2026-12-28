@@ -13,11 +13,12 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Acceptance: every earlier test is green and the run is saved to `test-results/regression/<date>_baseline/`. If not, the sprint stops.
   - Completed: 2026-12-28 - baseline green: 479 files and 3638 back-end tests, 1 e2e, 117 files and 1292 front-end tests, structure check passes in both, audit 0, tsc 0 errors. `next build` fails as expected, on five routes: /, /register, /consent, /code and the lesson page (DEF-CUS-001). Saved in test-results/regression/2026-12-28_baseline. New defect logged: DEF-CUS-011 (tab title), Open, not in this sprint.
 
-- [ ] Task 1: Build the UX harness of step S31: Playwright with the installed browser, the HF comparison helper, one spec for the built screens (HF-CUS-01 to 07 and 20 to 23) with mocked answers, dark scheme, reload and long content (P0)  [PA-02]
+- [x] Task 1: Build the UX harness of step S31: Playwright with the installed browser, the HF comparison helper, one spec for the built screens (HF-CUS-01 to 07 and 20 to 23) with mocked answers, dark scheme, reload and long content (P0)  [PA-02]
   - Story / criterion: none (prevention)
   - Tests first: the comparison runs and reports the known differences
   - Files: `source-code/frontend/tests/ux/` (with a local type declaration for `pngjs`, and `channel: 'msedge'`); `@playwright/test` and `pngjs` are already in `package.json` (D1)
   - Acceptance: `UX=1 npx playwright test ux/` runs on this computer and saves HF, app and difference pictures to `test-results/ux/<date>/`. No screen is fixed in this task.
+  - Completed: 2026-12-28 - `npm run test:ux` runs 11 screens and 3 conditions (dark scheme, reload, long content). All 11 screens differ by more than 0.5 % before any fix; dark scheme and reload fail (DEF-CUS-002, 003), long content passes. Saved in test-results/ux/2026-12-28_harness-first-run. New defect logged: DEF-CUS-012, Open, not in this sprint. S31 HF fidelity: NOT CHECKED: judged in Task 24, after the fixes.
 
 ## Failing tests
 
