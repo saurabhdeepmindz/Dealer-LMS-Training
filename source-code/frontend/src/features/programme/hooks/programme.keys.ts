@@ -3,7 +3,7 @@
  * @lld-file docs/modules/CUS/lld/EPIC-CUS-03/LLD-EPIC-CUS-03-learning-stages-v0.1.md
  * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/features/programme/hooks/programme.keys.ts
  * @lld-synced v0.1
- * @status pseudo
+ * @status built
  * @subtask ST-CUS03-008-FE-10
  * @story US-CUS03-008
  * @contract none
@@ -11,48 +11,30 @@
  * @hf HF-CUS-05-home-the-three-stages.html, HF-CUS-49-how-the-screens-grow-more-questions-and-.html  (states: main, first-visit, all-stages-done, s-3-6-10-and-15-stages, hindi-text)
  */
 
+export type QueryKey = readonly string[];
+
+const ROOT = 'programme';
+
 /**
  * Class RTM: ST-CUS03-008-FE-10 | US-CUS03-008 | none | criteria none of its own (platform controls apply)
  * @class programmeKeys
- * In plain words: Loads or sends data for the screen and hands the result to the component.
+ * In plain words: Loads or sends data for the screen and hands the result to the component. It names the cached reads of the programme feature: the root, the programme, the
+ * progress and one lesson with its vehicle model. Every key starts with the root, so one call can clear the whole feature when the session ends.
  * @dependencies none beyond the platform base
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function programmeKeys(): unknown {
+export const programmeKeys = {
+  /** The root key of the programme feature. */
+  all: (): QueryKey => [ROOT],
+  /** The root plus 'programme'. */
+  programme: (): QueryKey => [ROOT, 'programme'],
+  /** The root plus 'progress'. */
+  progress: (): QueryKey => [ROOT, 'progress'],
+  /** The root plus 'lesson', the lesson id and the model id (empty when no model is chosen). */
+  lesson: (lessonId: string, modelId?: string): QueryKey => [ROOT, 'lesson', lessonId, modelId ?? ''],
+} as const;
 
-  /**
-   * @story US-CUS03-008  @contract none  @subtask ST-CUS03-008-FE-10
-   * In plain words: root key
-   * @dependencies none
-   */
-  function all(): void {
-    // TODO: Return the root query key for the programme feature.
-  }
-
-  /**
-   * @story US-CUS03-008  @contract none  @subtask ST-CUS03-008-FE-10
-   * In plain words: key of the programme read
-   * @dependencies none
-   */
-  function programme(): void {
-    // TODO: Return the root key plus 'programme'.
-  }
-
-  /**
-   * @story US-CUS03-008  @contract none  @subtask ST-CUS03-008-FE-10
-   * In plain words: key of the progress read
-   * @dependencies none
-   */
-  function progress(): void {
-    // TODO: Return the root key plus 'progress'.
-  }
-
-  /**
-   * @story US-CUS03-008  @contract none  @subtask ST-CUS03-008-FE-10
-   * In plain words: key of one lesson
-   * @dependencies none
-   */
-  function lesson(): void {
-    // TODO: Return the root key plus 'lesson', the lesson id and the model id.
-  }
+/** One text for a key (the parts are written as a list, so an id that holds a separator cannot join two keys). */
+export function keyText(key: QueryKey): string {
+  return JSON.stringify(key);
 }
