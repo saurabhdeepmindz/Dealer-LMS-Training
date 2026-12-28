@@ -25,6 +25,8 @@ export interface AlertBannerProps {
   readonly children?: ReactNode;
   /** Buttons under the box (Try again, Change number). */
   readonly actions?: ReactNode;
+  /** Shapes of another icon than the one of the kind. */
+  readonly icon?: ReactNode;
 }
 
 const PATHS: Record<AlertKind, string> = {
@@ -40,7 +42,7 @@ const PATHS: Record<AlertKind, string> = {
  * In plain words: A message box with a kind (info, warning, error).
  * @dependencies UseText (ST-CUS01-007-FE-11); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01)
  */
-export function AlertBanner({ kind, title, text, children, actions }: AlertBannerProps): ReactElement {
+export function AlertBanner({ kind, title, text, children, actions, icon }: AlertBannerProps): ReactElement {
   const box = (
     <div
       className={kind === 'plain' ? 'cx-alert' : `cx-alert ${kind}`}
@@ -48,7 +50,7 @@ export function AlertBanner({ kind, title, text, children, actions }: AlertBanne
       style={kind === 'plain' ? { background: 'var(--neutral-50)', borderColor: 'var(--stroke-100)' } : undefined}
     >
       <svg className="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={PATHS[kind]} />
+        {icon ?? <path d={PATHS[kind]} />}
       </svg>
       <div>
         {title ? (

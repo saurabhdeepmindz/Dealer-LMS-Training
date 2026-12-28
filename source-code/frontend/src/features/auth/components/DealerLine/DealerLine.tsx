@@ -40,8 +40,9 @@ export function DealerLine({ name, variant = 'register', store = languageStore }
   const t = makeText({ current: () => language });
   const text = t(variant === 'kiosk' ? 'auth.welcome.dealerKiosk' : 'auth.register.dealerAt');
   const [before, after] = splitSlot(text, 'dealer') ?? [text, ''];
+  const pin = <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" /></>;
   return (
-    <AlertBanner kind={variant === 'kiosk' ? 'info' : 'plain'}>
+    <AlertBanner kind={variant === 'kiosk' ? 'info' : 'plain'} icon={pin}>
       {before}
       <strong>
         <OutputEncoder text={name} />

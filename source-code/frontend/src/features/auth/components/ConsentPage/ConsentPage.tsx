@@ -71,7 +71,7 @@ export function ConsentView({ state, values, onValues, dealerToken, onReload, ap
         <AssistantGreeting variant="compact" text={notice.summary} />
         <h1 className="cx-title">{t('auth.consent.title')}</h1>
         <ConsentChoices choices={notice.choices} values={values} onChange={onValues} draft={draft} store={store} />
-        <AlertBanner kind="plain">
+        <AlertBanner kind="plain" icon={<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></>}>
           <OutputEncoder text={notice.neverKept} />
         </AlertBanner>
         <FullTextPanel language={language} api={api} initial={panelInitial} store={store} />

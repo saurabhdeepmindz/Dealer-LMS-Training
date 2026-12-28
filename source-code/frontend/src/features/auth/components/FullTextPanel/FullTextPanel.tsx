@@ -74,6 +74,7 @@ export function FullTextPanel({ language, backHref, api, initial = { status: 'cl
     <div>
       <button type="button" className="cx-link" data-ft aria-expanded={open ? 'true' : 'false'} aria-busy={state.status === 'loading' ? 'true' : undefined} disabled={state.status === 'loading'} onClick={tap}>
         {open ? t('auth.consent.hideFull') : t('auth.consent.readFull')}
+        <svg className="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {state.status === 'failed' ? (
         <AlertBanner
