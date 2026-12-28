@@ -13,6 +13,13 @@
 import { SettingsMissingException } from '../errors/settings-missing.exception.js';
 import type { AssistantSettings, AssistantSettingsPort } from './assistant-settings.port.js';
 
+/**
+ * Class RTM: ST-CUS04-001-BE-09 | US-CUS04-001 | none | criteria none of its own (platform controls apply)
+ * @class InMemoryAssistantSettings
+ * In plain words: A stand-in for the port, used by tests until the owner epic gives the real class.
+ * @dependencies none beyond the platform base
+ * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ */
 export class InMemoryAssistantSettings implements AssistantSettingsPort {
   private readonly held = new Map<string, AssistantSettings>();
   private next: Error | undefined;

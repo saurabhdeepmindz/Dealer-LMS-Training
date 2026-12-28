@@ -10,7 +10,13 @@
  * @slice 1  @action new  @kind service
  */
 
-/** The limits of one tenant for typing, speaking and waiting. The screen is given them and never types these numbers itself. */
+/**
+ * Class RTM: ST-CUS04-001-BE-07 | US-CUS04-001 | none | criteria none of its own (platform controls apply)
+ * @class AssistantLimits
+ * In plain words: Does one job of the story: platform opens the conversation window with the assistant's face, welcome and suggested questions.
+ * @dependencies none beyond the platform base
+ * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ */
 export interface AssistantLimits {
   readonly maxChars: number;
   readonly rudeLimit: number;

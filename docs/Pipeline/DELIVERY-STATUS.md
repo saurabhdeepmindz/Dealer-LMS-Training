@@ -905,7 +905,7 @@ Other statuses (Planned, Not started, In progress, Waiting on others, Deferred) 
 | Folder under docs | Files | Last change |
 |---|---|---|
 | releases | 2755 | 2026-12-28 21:26 |
-| Pipeline | 8 | 2026-12-28 21:25 |
+| Pipeline | 8 | 2026-12-28 21:26 |
 | modules | 3894 | 2026-12-28 20:48 |
 | defects | 67 | 2026-12-28 17:58 |
 | HF-Mockups | 369 | 2026-12-28 17:26 |

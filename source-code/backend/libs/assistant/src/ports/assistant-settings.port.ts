@@ -23,6 +23,13 @@ export interface AssistantSettings {
   readonly limits?: Partial<AssistantLimits>;
 }
 
+/**
+ * Class RTM: ST-CUS04-001-BE-08 | US-CUS04-001 | none | criteria none of its own (platform controls apply)
+ * @class AssistantSettingsPort
+ * In plain words: A named door to something another epic builds. This epic only calls it; the owner epic gives the real class later. Others use it: Implemented over TenantSettingsReader.assistant of EPIC-TEN-01; tests use InMemoryAssistantSettings.
+ * @dependencies InMemoryAssistantSettings (ST-CUS04-001-BE-09)
+ * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ */
 export interface AssistantSettingsPort {
   /** The settings of one tenant. Throws SettingsMissingException when the tenant has none. */
   read(tenantId: string): Promise<AssistantSettings>;

@@ -43,6 +43,13 @@ export interface QuestionPage {
   readonly topics: readonly string[];
 }
 
+/**
+ * Class RTM: ST-CUS04-001-BE-10 | US-CUS04-001 | none | criteria none of its own (platform controls apply)
+ * @class ApprovedQuestionSourcePort
+ * In plain words: A named door to something another epic builds. This epic only calls it; the owner epic gives the real class later. Others use it: Implemented over the approved answers and videos of EPIC-CNT-03 and EPIC-CNT-04; tests use InMemoryApprovedQuestions.
+ * @dependencies InMemoryApprovedQuestions (ST-CUS04-001-BE-11)
+ * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ */
 export interface ApprovedQuestionSourcePort {
   firstChosen(tenantId: string, language: AssistantLanguage, max: number): Promise<FirstChosenQuestions>;
   page(input: QuestionPageInput): Promise<QuestionPage>;

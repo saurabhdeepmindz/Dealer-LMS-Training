@@ -12,6 +12,13 @@
 
 import { BaseException } from '@libs/common';
 
+/**
+ * Class RTM: ST-CUS04-001-BE-12 | US-CUS04-001 | none | criteria none of its own (platform controls apply)
+ * @class SettingsMissingException
+ * In plain words: A named refusal. The platform error filter turns it into the standard error body; the message holds no personal data.
+ * @dependencies none beyond the platform base
+ * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ */
 export class SettingsMissingException extends BaseException {
   static readonly CODE = 'SETTINGS_MISSING';
   static readonly MESSAGE = 'The assistant is not set up yet.';

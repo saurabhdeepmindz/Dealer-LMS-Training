@@ -27,6 +27,13 @@ export interface SeededApprovedQuestion {
 
 const view = (q: SeededApprovedQuestion): SuggestedQuestion => ({ chipId: q.chipId, text: q.text, topic: q.topic });
 
+/**
+ * Class RTM: ST-CUS04-001-BE-11 | US-CUS04-001 | none | criteria none of its own (platform controls apply)
+ * @class InMemoryApprovedQuestions
+ * In plain words: A stand-in for the port, used by tests until the owner epic gives the real class.
+ * @dependencies none beyond the platform base
+ * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+ */
 export class InMemoryApprovedQuestions implements ApprovedQuestionSourcePort {
   private readonly held = new Map<string, SeededApprovedQuestion[]>();
   private next: Error | undefined;
