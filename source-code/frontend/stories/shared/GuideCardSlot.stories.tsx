@@ -16,11 +16,14 @@ import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCard
 import { GuideCardStore } from '@/store/guide-card.store';
 import { LanguageStore } from '@/store/language.store';
 
-/** One story: a name and a function that draws the component in that state. No story viewer package is added, so a story is a plain object. */
+/** One story: a name and a function that draws the component in that state. Storybook reads it, and so does the unit test, which calls render itself. */
 export interface Story {
   readonly name: string;
   readonly render: () => ReactElement;
 }
+
+const meta = { title: 'shared/GuideCardSlot', component: GuideCardSlot, excludeStories: ['GuideCardSlotStories'] };
+export default meta;
 
 const memory = { getItem: (): string | null => null, setItem: (): void => undefined };
 const english = (): LanguageStore => new LanguageStore(memory, 'en');

@@ -12,7 +12,7 @@
 | 06 lesson, Awareness | passed | |
 | 07 lesson, Education | 1.3 % | The app shows a read-aloud button that the mock-up does not; sample picture text wraps differently. |
 | 20 menu | 3.6 % | The rows sit a few pixels higher than in the mock-up. Cause not found. |
-| 21 idle notice | 38.2 % | The cover stops about half way down the window and the header is not seen (DEF-CUS-015). |
+| 21 idle notice | 38.2 % | The cover stops about half way down the window and the header is not seen (DEF-CUS-017). |
 | 22 session ended | 2.6 % | The check opens the page directly: no name, no tenant look, and the phone line shows. The check needs the journey and the phone state. |
 | 23 error states | 43.8 % | The app's review page is not the screen of the mock-up: other card spacing and a different intro line. |
 

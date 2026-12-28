@@ -7,7 +7,7 @@
  * @status  built
  * @since   2026-12-28
  *
- * In plain words: the guide card slot has four stories (empty, hosted, expanded, muted) for design review; each one is a plain function that draws without an error and shows what its name says. The package of a story viewer is not added, so a story is a plain object.
+ * In plain words: the guide card slot has four stories (empty, hosted, expanded, muted) for design review; each one is a plain function that draws without an error and shows what its name says. Storybook shows the same stories; here each one is drawn by calling its render function.
  */
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GuideCardSlotStories, empty, hosted, expanded, muted } from '../../../stories/shared/GuideCardSlot.stories';

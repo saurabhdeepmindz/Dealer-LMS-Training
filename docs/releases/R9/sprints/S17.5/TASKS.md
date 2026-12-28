@@ -213,4 +213,4 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Tests first: none; the run is the test
   - Files: `test-results/regression/<date>_closing/`, `test-results/summary.md`, the register
   - Acceptance: no earlier test lost; no S1 or S2 open; `RELEASE.md` and the delivery status refreshed. The release gate of R9 stays with S18.
-  - Completed: 2026-12-28 - closing regression green: 479 files and 3638 back-end tests, 1 e2e, 117 files and 1292 front-end tests, structure check, tsc, audit of runtime packages 0 (5 in development-only packages under @nestjs/mau), Semgrep 0 findings in the changed files. DEF-CUS-001 to 013 Verified. New: DEF-CUS-014, 015 (Open).
+  - Completed: 2026-12-28 - closing regression green: 479 files and 3638 back-end tests, 1 e2e, 117 files and 1292 front-end tests, structure check, tsc, audit of runtime packages 0 (5 in development-only packages under @nestjs/mau), Semgrep 0 findings in the changed files. DEF-CUS-001 to 013 Verified. New: DEF-CUS-016, 017 (Open).
