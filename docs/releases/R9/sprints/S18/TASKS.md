@@ -215,13 +215,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Note: Screen checks: header `@hf HF-CUS-08-stage-complete.html`; stories `source-code/frontend/stories/` with one story per state (awareness complete, education complete, assessment complete).
   - Acceptance: Every test of this card passes (TC-CUS03-011-C06, TC-CUS03-011-E01, TC-CUS03-011-E02, TC-CUS03-011-E03, TC-CUS03-011-E04, TC-CUS03-011-E05, TC-CUS03-011-E06, TC-CUS03-011-E07, TC-CUS03-011-E08, TC-CUS03-011-E09, TC-CUS03-011-E10, TC-CUS03-011-E11, TC-CUS03-011-E12, TC-CUS03-011-E13, TC-CUS03-011-J01, TC-CUS03-011-J02, TC-CUS03-011-J03, TC-CUS03-011-J04, TC-CUS03-011-J05, TC-CUS03-011-J06, TC-CUS03-011-J07, TC-CUS03-011-J08, TC-CUS03-011-J09, TC-CUS03-011-J10, TC-CUS03-011-J11, TC-CUS03-011-J12, TC-CUS03-011-J13, TC-CUS03-011-S01). The security test TC-CUS03-011-S01 of AC-SEC-CUS-08-05 passes, and `@owasp A02 AC-SEC-CUS-08-05` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
 
-- [ ] Task 25: Build StageSummaryRow (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-03]
+- [x] Task 25: Build StageSummaryRow (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-03]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
   - Tests first: Component test (Vitest): each state of the screen with English and Hindi text. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/src/features/programme/components/StageSummaryRow/StageSummaryRow.tsx; spec source-code/frontend/tests/unit/cus03/StageSummaryRow.spec.tsx
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/features/programme/components/StageSummaryRow/StageSummaryRow.tsx
   - Note: Screen checks: stories of the component, one per state (done, open now, locked), as a file of this task.
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 4 passed; red and green runs in test-results/unit/2026-12-28_task25/, gate note test-results/security/task25-gate.md.
 
 - [ ] Task 26: Build CompletionMark (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-04]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
