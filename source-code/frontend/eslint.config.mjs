@@ -39,6 +39,8 @@ const noRawHtml = {
     "no-restricted-syntax": [
       "error",
       { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: RAW_HTML_MESSAGE },
+      // DEF-CUS-018: the content security policy refuses a style attribute written by the server.
+      { selector: "JSXOpeningElement[name.name=/^[a-z]/] > JSXAttribute[name.name='style']", message: "No inline style: the security policy refuses it. Use a rule in src/styles (data-s), or paint() from src/lib/paint.ts for a value known only at run time." },
       { selector: "AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]", message: RAW_HTML_MESSAGE },
       { selector: "CallExpression[callee.property.name='insertAdjacentHTML']", message: RAW_HTML_MESSAGE },
       { selector: "CallExpression[callee.object.name='document'][callee.property.name=/^(write|writeln)$/]", message: RAW_HTML_MESSAGE },

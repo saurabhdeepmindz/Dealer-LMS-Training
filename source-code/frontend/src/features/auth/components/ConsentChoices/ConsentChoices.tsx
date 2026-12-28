@@ -42,9 +42,6 @@ export interface ConsentChoicesProps {
   readonly store?: LanguageStore;
 }
 
-const CARD = { display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 56 } as const;
-const BOX = { width: 24, height: 24, accentColor: 'var(--primary-500)', flex: 'none', marginTop: 2 } as const;
-const TITLE = { font: '700 15px/1.3 var(--font-body)' } as const;
 
 /**
  * Class RTM: ST-CUS01-009-FE-03 | US-CUS01-009 | none | criteria none of its own (platform controls apply)
@@ -58,14 +55,14 @@ export function ConsentChoices({ choices, values, onChange, draft = registration
   const byKey = new Map(choices.map((c) => [c.key, c]));
   const record = byKey.get('learningRecord');
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div data-s="col g10">
       {record ? (
-        <label className="cx-card" style={CARD}>
-          <input type="checkbox" name="learningRecord" style={BOX} checked disabled readOnly />
+        <label className="cx-card" data-s="consent">
+          <input type="checkbox" name="learningRecord" checked disabled readOnly />
           <span>
-            <b style={TITLE}><OutputEncoder text={record.label} /></b> <span className="cx-note">· {t('auth.consent.needed')}</span>
+            <b data-s="consent-t"><OutputEncoder text={record.label} /></b> <span className="cx-note">· {t('auth.consent.needed')}</span>
             <br />
-            <span className="cx-note" style={{ fontSize: 14 }}><OutputEncoder text={record.text} /></span>
+            <span className="cx-note" data-s="fs14"><OutputEncoder text={record.text} /></span>
           </span>
         </label>
       ) : null}
@@ -73,12 +70,12 @@ export function ConsentChoices({ choices, values, onChange, draft = registration
         const c = byKey.get(key);
         if (!c) return null;
         return (
-          <label className="cx-card" style={CARD} key={key}>
-            <input type="checkbox" name={key} style={BOX} checked={values[key] === true} onChange={(e) => toggleChoice(draft, values, key, e.target.checked, onChange)} />
+          <label className="cx-card" data-s="consent" key={key}>
+            <input type="checkbox" name={key} checked={values[key] === true} onChange={(e) => toggleChoice(draft, values, key, e.target.checked, onChange)} />
             <span>
-              <b style={TITLE}><OutputEncoder text={c.label} /></b>
+              <b data-s="consent-t"><OutputEncoder text={c.label} /></b>
               <br />
-              <span className="cx-note" style={{ fontSize: 14 }}><OutputEncoder text={c.text} /></span>
+              <span className="cx-note" data-s="fs14"><OutputEncoder text={c.text} /></span>
             </span>
           </label>
         );

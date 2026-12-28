@@ -16,7 +16,7 @@ def spots(sp):
     return ''.join(f'<button type="button" class="cx-spot" data-sp="{k}" style="left:calc({x}% - 24px);top:calc({y}% - 24px)" aria-label="{l}"><i></i></button>' for k, (x, y, l, d) in enumerate(sp))
 
 def guide():
-    return (f'<div class="cx-guide">{avatar()}<div><b>Mitra</b><small>Guide &amp; transcript</small></div><a class="cx-iconbtn" href="{L(9)}" aria-label="Open guide and transcript">{I("expand", 20)}</a></div>')
+    return (f'<div class="cx-guide">{avatar()}<div><b>Mitra</b><small>Guide &amp; transcript</small></div><button type="button" class="cx-iconbtn" data-snd aria-label="Sound on">{I("volume", 22)}</button><a class="cx-iconbtn" href="{L(9)}" aria-label="Open guide and transcript">{I("expand", 20)}</a></div>')
 
 def chooser():
     rows = ''.join(f'<button type="button" class="cx-opt" data-model="{m}" data-group="mdl"><span class="r"></span>{m}</button>' for m in MODELS + ['Another model'])

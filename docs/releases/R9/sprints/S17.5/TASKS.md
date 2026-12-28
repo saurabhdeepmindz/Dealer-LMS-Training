@@ -201,7 +201,7 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Acceptance: each accepted defect merged or held with a reason; register updated; `merge-accepted-fixes` rules followed.
   - Completed: 2026-12-28 - 13 defects merged one by one (10 reviewed, plus 011, 012, 013 on the owner's instruction); after each, its test passed and 1292 front-end unit tests passed.
 
-- [ ] Task 24: Step S31: HF fidelity check of all built screens, and the production build (P0)  [PA-01, PA-02]
+- [x] Task 24: Step S31: HF fidelity check of all built screens, and the production build (P0)  [PA-01, PA-02]
   - Story / criterion: none
   - Tests first: the run is the test
   - Files: `test-results/ux/<date>/`, `test-results/summary.md`, `docs/releases/R9/RELEASE.md`
@@ -225,3 +225,38 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Completed: 2026-12-28 - failing test first, then fixed; 1292 front-end unit tests passed.
 - [x] Task 29: Fix DEF-CUS-017, idle notice covered the header and left grey ground (P0)  [DEF-CUS-017]
   - Completed: 2026-12-28 - failing test first, then fixed. Closing regression: 3638 back-end, 1 e2e, 1292 front-end (with storybook-static removed), build, Storybook build, tsc, structure check, audit 0, Semgrep 0. S31 HF fidelity: 11 screens, 3 passed, 0 accepted, 8 failed (Task 24 stays open).
+
+## Added by the owner on 28 December 2026: S31 review items
+
+- [x] Task 30: Fix DEF-CUS-018, Styles written on the element are refused by the content security policy on pages loaded from the server; the menu rows touch (P0)  [DEF-CUS-018]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 31: Fix DEF-CUS-019, After Exit session or the idle time-out the screen loses the kind of device and a kiosk never returns to the start (P0)  [DEF-CUS-019]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 32: Fix DEF-CUS-020, The back button draws a chevron where the mock-ups draw an arrow (P0)  [DEF-CUS-020]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 33: Fix DEF-CUS-021, The icons of the message cards are all black; the mock-ups use red, amber and grey (P0)  [DEF-CUS-021]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 34: Fix DEF-CUS-022, Base text is 16 px; the mock-ups use 14 px on 22 px (P0)  [DEF-CUS-022]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 35: Fix DEF-CUS-023, The text of the consent boxes starts 7 px left of the mock-up (P0)  [DEF-CUS-023]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 36: Fix DEF-CUS-024, Registration shows a note meant for reviewers about the consent wording (P0)  [DEF-CUS-024]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 37: Fix DEF-CUS-025, The consent sentence says 'the programme owner' instead of naming the owner (P0)  [DEF-CUS-025]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 38: Fix DEF-CUS-026, The consent screen says choices can be changed from the menu; the menu has no such option (P0)  [DEF-CUS-026]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 39: Fix DEF-CUS-027, Mock-up 04 did not show the new-code line as the screen says it (P0)  [DEF-CUS-027]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 40: Fix DEF-CUS-028, Mock-up 07 lacked the sound button that mock-up 06 and the screen have (P0)  [DEF-CUS-028]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 41: Fix DEF-CUS-029, Comparison test data repeated the bike model in the picture caption (P0)  [DEF-CUS-029]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 42: Fix DEF-CUS-030, Comparison of screen 21 counted the sample title behind the notice; the notice also started 8 px under the header (P0)  [DEF-CUS-030]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 43: Fix DEF-CUS-031, Comparison of screen 22 opened the page by its address and compared the wrong state (P0)  [DEF-CUS-031]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+- [x] Task 44: Fix DEF-CUS-032, Comparison of screen 23 counted a reviewer sentence and the second list (P0)  [DEF-CUS-032]
+  - Completed: 2026-12-28 - see the test named in the defect register and the closing regression note.
+
+Closing regression of DEF-CUS-018 to 032: 3639 back-end, 1 e2e, 1292 front-end, 48 browser checks, build, Storybook build, type checks, structure checks, audit 0 runtime findings, Semgrep 0. S31 HF fidelity: 11 screens, 11 passed, 0 failed.

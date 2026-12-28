@@ -27,13 +27,13 @@ def body(hi=False, o=False, f=False):
                 row('मेरा सीखने का रिकॉर्ड', 'कार्यक्रम पूरा करने और प्रमाणपत्र पाने के लिए मेरा नाम, मोबाइल नंबर, प्रगति और अंक रखें।', True, True, ' <span class="cx-note">· कार्यक्रम के लिए ज़रूरी</span>') +
                 row('संदेश', 'मेरी प्रगति और प्रमाणपत्र के बारे में मुझे संदेश भेजें।') + row('पाठों को बेहतर बनाएँ', 'मेरा नाम हटाकर, मेरे उत्तरों का उपयोग पाठों को बेहतर बनाने में करें।', False) + '</div>' +
                 f'<div class="cx-alert" style="background:var(--neutral-50);border-color:var(--stroke-100)">{I("shield", 18)}<div>हम बच्चों के बारे में कुछ नहीं रखते, कोई आधार नंबर नहीं, और कोई चेहरे या आवाज़ की रिकॉर्डिंग नहीं।</div></div>' +
-                f'<div><a class="cx-link" href="#">पूरा पाठ पढ़ें {I("down", 18)}</a></div><p class="cx-note">आप ये विकल्प बाद में मेनू से बदल सकते हैं।</p>')
+                f'<div><a class="cx-link" href="#">पूरा पाठ पढ़ें {I("down", 18)}</a></div>')
     return (asst('Here is what we keep and why, in a few lines. You can read the full text below.', True) + '<h1 class="cx-title">What you agree to</h1>' +
             '<div style="display:flex;flex-direction:column;gap:10px">' +
             row('My learning record', 'Keep my name, mobile number, progress and scores so I can finish the programme and get my certificate.', True, True, ' <span class="cx-note">· needed for the programme</span>') +
             row('Messages', 'Send me messages about my progress and certificate.') + row('Improve the lessons', 'Use my answers, without my name, to improve the lessons.', False) + '</div>' +
             f'<div class="cx-alert" style="background:var(--neutral-50);border-color:var(--stroke-100)">{I("shield", 18)}<div>We keep nothing about children, no Aadhaar number, and no face or voice recordings.</div></div>' +
-            full(o, f) + f'<p class="cx-note">You can change these choices later from the menu. One required choice and two optional ones, each its own tick box. {ref("K-D11")}</p>')
+            full(o, f) + f'')
 
 js = r"""
 document.addEventListener('click', function (e) {

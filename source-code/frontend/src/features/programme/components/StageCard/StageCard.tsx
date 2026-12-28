@@ -46,10 +46,10 @@ function Ring({ item }: { readonly item: StageItem }): ReactElement {
   const offset = (CIRCUMFERENCE * (1 - pct / 100)).toFixed(1);
   const label = done ? '✓' : String(item.number);
   return (
-    <svg width="52" height="52" viewBox="0 0 52 52" style={{ flex: 'none' }} role="img" aria-label={label}>
+    <svg width="52" height="52" viewBox="0 0 52 52" data-s="ring" role="img" aria-label={label}>
       <circle cx="26.0" cy="26.0" r="20" fill="none" stroke="var(--stroke-100)" strokeWidth="6" />
       <circle cx="26.0" cy="26.0" r="20" fill="none" stroke={done ? 'var(--success-default)' : 'var(--primary-500)'} strokeWidth="6" strokeDasharray="125.7" strokeDashoffset={offset} strokeLinecap="round" transform="rotate(-90 26.0 26.0)" />
-      <text x="26.0" y={done ? '31.4' : '31.04'} textAnchor="middle" style={{ fontFamily: 'var(--font-body)' }} fontWeight="700" fontSize={done ? '15' : '14'} fill="var(--text-default)">{label}</text>
+      <text x="26.0" y={done ? '31.4' : '31.04'} textAnchor="middle" data-s="ff" fontWeight="700" fontSize={done ? '15' : '14'} fill="var(--text-default)">{label}</text>
     </svg>
   );
 }

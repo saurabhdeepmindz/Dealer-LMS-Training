@@ -46,8 +46,8 @@ export function AlertBanner({ kind, title, text, children, actions, icon }: Aler
   const box = (
     <div
       className={kind === 'plain' ? 'cx-alert' : `cx-alert ${kind}`}
+      data-s={kind === 'plain' ? 'plain' : undefined}
       role={kind === 'err' ? 'alert' : 'status'}
-      style={kind === 'plain' ? { background: 'var(--neutral-50)', borderColor: 'var(--stroke-100)' } : undefined}
     >
       <svg className="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {icon ?? <path d={PATHS[kind]} />}
@@ -69,7 +69,7 @@ export function AlertBanner({ kind, title, text, children, actions, icon }: Aler
   return (
     <>
       {box}
-      <div style={{ marginTop: 8 }}>{actions}</div>
+      <div data-s="mt8">{actions}</div>
     </>
   );
 }

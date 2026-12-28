@@ -45,10 +45,10 @@ export function IdleNotice({ remaining, red, onStay, onExit, store = languageSto
     <div className="cx-idle-cover">
       <div className="cb-over">
         <div className="cb-ghost" aria-hidden="true">
-          <i style={{ height: 150, borderRadius: 16 }}></i>
-          <i style={{ width: '80%' }}></i>
-          <i style={{ width: '60%' }}></i>
-          <i style={{ height: 52, borderRadius: 12 }}></i>
+          <i data-s="ghost-pic"></i>
+          <i data-s="w80"></i>
+          <i data-s="w60"></i>
+          <i data-s="ghost-btn"></i>
         </div>
         <div className="cb-scrim">
           <div className="cb-dlg" role="alertdialog" aria-modal="true" aria-label={t('idle.title')}>

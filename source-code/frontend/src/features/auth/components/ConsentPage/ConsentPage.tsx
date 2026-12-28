@@ -75,7 +75,6 @@ export function ConsentView({ state, values, onValues, dealerToken, onReload, ap
           <OutputEncoder text={notice.neverKept} />
         </AlertBanner>
         <FullTextPanel language={language} api={api} initial={panelInitial} store={store} />
-        <p className="cx-note">{t('auth.consent.changeLater')}</p>
       </div>
       <ActionBar primary={back} />
     </>

@@ -16,6 +16,8 @@ import { ROUTES } from '@/constants/addressMap';
 
 /** What is kept on purpose: the language the customer chose. The encrypted offline queue is in the database, not in these stores. */
 const KEEP = ['cx-language', 'cx-offline-queue'];
+/** Kept for the tab after a session end: phone or kiosk. It is about the device, not about the customer. */
+const DEVICE_KEY = 'cx-device';
 
 interface Bag {
   readonly length: number;
@@ -44,7 +46,8 @@ function browserParts(): CleanerParts {
     session2: w?.sessionStorage,
     caches: typeof caches === 'undefined' ? undefined : caches,
     history: w?.history,
-    entryPath: ROUTES.welcome,
+    // DEF-CUS-019: Session ended keeps its own address. Changing it to the entry made the screen be drawn again, with nothing left to show.
+    entryPath: w?.location?.pathname === ROUTES.ended ? ROUTES.ended : ROUTES.welcome,
   };
 }
 
@@ -85,7 +88,7 @@ export class DeviceDataCleaner {
     await step('draft', () => p.draft.clear());
     await step('queryCache', () => p.queryCache?.clear());
     await step('local', () => emptyBag(p.local, KEEP));
-    await step('sessionStorage', () => emptyBag(p.session2, []));
+    await step('sessionStorage', () => emptyBag(p.session2, [DEVICE_KEY]));
     await step('cacheStorage', async () => {
       if (p.caches) for (const name of await p.caches.keys()) await p.caches.delete(name);
     });

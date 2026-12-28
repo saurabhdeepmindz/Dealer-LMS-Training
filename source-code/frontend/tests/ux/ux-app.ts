@@ -49,7 +49,7 @@ function lesson(id: string) {
     lessonId: id, stageId: bike ? 's2' : 's1', name: bike ? 'Education: know your bike' : 'Awareness', language: 'en', complete: false, rewardLink: null,
     tipCount: bike ? 4 : 5,
     tips: bike
-      ? tips(4, 'Your brakes', 'Know which lever works which wheel. Use both brakes together, and start braking early on wet roads.', 'Hero Splendor+ · Front brake and rear brake of the vehicle', false)
+      ? tips(4, 'Your brakes', 'Know which lever works which wheel. Use both brakes together, and start braking early on wet roads.', 'Front brake and rear brake of the vehicle', false)
       : tips(5, 'Walk round it before you ride', 'Tyres firm and not worn, both brakes firm, lights, indicators and horn working, mirrors set, side-stand up. It takes less than a minute.', 'Rider crouching to check the front tyre', true),
     vehicle: bike ? { general: false, modelId: 'm1', name: 'Hero Splendor+', points: [{ id: '1', title: 'Front brake', note: 'Right handle.' }, { id: '2', title: 'Rear brake', note: 'Right foot.' }] } : null,
   };
@@ -63,7 +63,7 @@ export async function mockApi(page: Page, session: Partial<typeof SESSION> = {},
   await page.route('**/api/customer/v1/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/customer/v1/', '');
     const ok = (data: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ data }) });
-    if (path === 'auth/entry') return ok({ state: 'ACTIVE', language: 'en', dealer: { name: dealer }, ...(device ? { device } : {}), tenant: { programmeName: 'Suraksha Mitra', logo: '', assistantName: 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } });
+    if (path === 'auth/entry') return ok({ state: 'ACTIVE', language: 'en', dealer: { name: dealer }, ...(device ? { device } : {}), tenant: { programmeName: 'Suraksha Mitra', logo: '', assistantName: 'Mitra', assistantLabel: 'AI assistant', ownerName: 'Hero MotoCorp', languages: ['en', 'hi'] } });
     if (path === 'auth/consent-notice') return ok(NOTICE);
     if (path === 'auth/register') return ok({ registrationId: 'ux-registration', alreadyRegistered: false }, 201);
     if (path === 'auth/code/request') return ok({ resendAfterSeconds: 0, maskedMobile: '+91 98XXXX4821' });

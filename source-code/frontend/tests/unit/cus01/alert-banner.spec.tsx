@@ -28,7 +28,7 @@ describe('AlertBanner', () => {
   });
 
   it('draws the plain kind with the neutral colours of the HF page', () => {
-    expect(html(<AlertBanner kind="plain" text="x" />)).toContain('background:var(--neutral-50);border-color:var(--stroke-100)');
+    expect(html(<AlertBanner kind="plain" text="x" />)).toContain('data-s="plain"');
   });
 
   it('shows a title or text that holds markup or script as plain text', () => {
@@ -44,6 +44,6 @@ describe('AlertBanner', () => {
 
   it('puts action buttons under the box', () => {
     const out = html(<AlertBanner kind="err" text="The full text did not load." actions={<a className="cx-btn sec" href="#">Try again</a>} />);
-    expect(out.endsWith('<div style="margin-top:8px"><a class="cx-btn sec" href="#">Try again</a></div>')).toBe(true);
+    expect(out.endsWith('<div data-s="mt8"><a class="cx-btn sec" href="#">Try again</a></div>')).toBe(true);
   });
 });

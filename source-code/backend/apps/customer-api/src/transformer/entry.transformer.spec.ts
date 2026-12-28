@@ -29,6 +29,11 @@ describe('EntryTransformer.toResponse', () => {
     });
   });
 
+  it('answers the legal name of the owner of the programme when the tenant gives one (DEF-CUS-025)', () => {
+    const data = new EntryTransformer().toResponse({ state: 'ACTIVE', language: 'en', dealerName: 'D', look: { programmeName: 'P', logo: 'l', assistantName: 'A', assistantLabel: 'L', languages: ['en'], ownerName: 'Ride Safe Motors Limited' } } as never).data;
+    expect(data.tenant).toMatchObject({ ownerName: 'Ride Safe Motors Limited' });
+  });
+
   it('keeps the tenant id inside: it is not in the answer', () => {
     expect(JSON.stringify(new EntryTransformer().toResponse(result))).not.toContain('t-internal-1');
   });

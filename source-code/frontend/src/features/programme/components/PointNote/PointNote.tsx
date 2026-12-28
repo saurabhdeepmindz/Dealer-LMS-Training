@@ -13,7 +13,7 @@
 
 'use client';
 
-import type { CSSProperties, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -27,7 +27,6 @@ export interface PointNoteProps {
   readonly store?: LanguageStore;
 }
 
-const BOX: CSSProperties = { background: 'var(--primary-50)', borderColor: 'var(--primary-100)', minHeight: 56, font: '500 14px/1.45 var(--font-body)' };
 
 /**
  * Class RTM: ST-CUS03-010-FE-04 | US-CUS03-010 | none | criteria none of its own (platform controls apply)
@@ -41,7 +40,7 @@ export function PointNote({ point = null, onClose, store = languageStore }: Poin
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
   return (
-    <div className="cx-card" style={BOX} aria-live="polite">
+    <div className="cx-card" data-s="pointnote" aria-live="polite">
       {point === null ? t('vehicle.hint') : (
         <>
           <b>{OutputEncoder.encode(point.title)}.</b> {OutputEncoder.encode(point.note)}

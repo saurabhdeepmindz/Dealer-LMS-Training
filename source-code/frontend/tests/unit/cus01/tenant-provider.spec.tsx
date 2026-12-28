@@ -34,7 +34,7 @@ describe('TenantProvider', () => {
   it('drops a field it does not know and a language that is not en or hi', () => {
     const store = new TenantLookStore();
     store.setLook({ ...RAW, secret: 'x', tenantId: 't-1', languages: ['en', 'fr', 'hi', 3] });
-    expect(Object.keys(store.look()).sort()).toEqual(['assistantLabel', 'assistantName', 'languages', 'logo', 'programmeName', 'theme']);
+    expect(Object.keys(store.look()).sort()).toEqual(['assistantLabel', 'assistantName', 'languages', 'logo', 'ownerName', 'programmeName', 'theme']);
     expect(store.look().languages).toEqual(['en', 'hi']);
   });
 
@@ -68,7 +68,7 @@ describe('TenantProvider', () => {
     const store = new TenantLookStore();
     store.setLook(RAW);
     const Name = () => <i>{useLook().programmeName}</i>;
-    expect(renderToStaticMarkup(<TenantProvider store={store}><Name /></TenantProvider>)).toBe('<div style="display:contents"><i>Road Mitra</i></div>');
+    expect(renderToStaticMarkup(<TenantProvider store={store}><Name /></TenantProvider>)).toBe('<div data-s="contents"><i>Road Mitra</i></div>');
     expect(renderToStaticMarkup(<Name />)).toBe('<i></i>');
   });
 });

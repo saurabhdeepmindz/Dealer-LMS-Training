@@ -6,7 +6,7 @@ def form(s, name='Amit Verma', mob='9876544821'):
 <div class="cx-field" id="fn{s}"><label class="cx-label" for="nm{s}">Your name</label><div class="cx-input-wrap"><input class="cx-input" id="nm{s}" value="{name}" placeholder="e.g. Rahul Verma" autocomplete="name"></div><div class="cx-err">Please enter your name.</div></div>
 <div class="cx-field" id="fm{s}"><label class="cx-label" for="mb{s}">Mobile number</label><div class="cx-input-wrap"><span class="cx-prefix">+91</span><input class="cx-input" id="mb{s}" value="{mob}" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX"></div><div class="cx-err">Enter a 10-digit mobile number.</div></div>
 <div id="fa{s}"><label class="cx-check"><input type="checkbox" id="ag{s}" checked><span>I agree that Hero MotoCorp and its dealer may keep my details to run this programme and issue my certificate. <a class="cx-link" style="min-height:0;display:inline" href="{L(3)}">Read what you agree to</a></span></label><div class="cx-err" style="margin-top:4px">Please agree to continue.</div></div>
-<p class="cx-note">The consent wording comes from Hero; we show a short summary and a link to the full text. {ref("K-D8")}</p>'''
+'''
 
 A = asst('Tell me your name and mobile number. I will send a code to check it is you.', True)
 send = btn('Send code', id='send', extra='data-form="main"')

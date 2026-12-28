@@ -38,7 +38,7 @@ export function AssistantGreeting({ text, variant = 'full' }: AssistantGreetingP
       <span className={compact ? 'cx-avatar sm' : 'cx-avatar '} aria-hidden="true">
         {initial}
       </span>
-      <div style={{ minWidth: 0 }}>
+      <div data-s="min0">
         <div className="cx-asst-name">
           <OutputEncoder text={look.assistantName} />
           {look.assistantLabel ? (

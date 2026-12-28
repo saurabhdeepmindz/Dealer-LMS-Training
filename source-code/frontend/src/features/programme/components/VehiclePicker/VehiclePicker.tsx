@@ -13,7 +13,7 @@
 
 'use client';
 
-import { useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import type { ReadLoader } from '@/features/programme/hooks/useProgramme';
@@ -45,8 +45,6 @@ export interface VehiclePickerProps {
   readonly store?: LanguageStore;
 }
 
-const CARD: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 8 };
-const QUESTION: CSSProperties = { font: '700 16px/1.3 var(--font-body)' };
 
 /** The models in the order of the chooser: covered first, the order of the server kept inside each group. */
 export function orderModels(models: readonly VehicleModel[]): VehicleModel[] {
@@ -97,8 +95,8 @@ export function VehiclePicker({ counter, selectedId, selectedName, check, onChos
         <span>{counter}</span>
       </div>
       {state.open ? (
-        <div className="cx-card sel" style={CARD} role="radiogroup" aria-label={t('vehicle.which')}>
-          <b style={QUESTION}>{t('vehicle.which')}</b>
+        <div className="cx-card sel" data-s="col g8" role="radiogroup" aria-label={t('vehicle.which')}>
+          <b data-s="q16">{t('vehicle.which')}</b>
           {state.message ? <div className="cx-alert warn" role="alert"><WarnIcon /><div>{t('vehicle.refused')}</div></div> : null}
           {list.status === 'loading' ? <p className="cx-note">{t('vehicle.loading')}</p> : null}
           {list.status === 'error' && list.models === undefined ? <><p className="cx-note">{t('vehicle.error')}</p><button type="button" className="cx-link" onClick={() => void list.reload()}>{t('vehicle.retry')}</button></> : null}

@@ -34,7 +34,7 @@ const count = (s: string, needle: string) => s.split(needle).length - 1;
 describe('StageList with four stages or fewer', () => {
   it('draws one card per stage in the order given inside the column of the HF page', () => {
     const out = draw(THREE);
-    expect(out).toContain('<div style="display:flex;flex-direction:column;gap:12px">');
+    expect(out).toContain('<div data-s="col g12">');
     expect(count(out, 'cx-stage ')).toBe(3);
     expect(out.indexOf('Stage 1')).toBeLessThan(out.indexOf('Stage 2'));
     expect(out.indexOf('Stage 2')).toBeLessThan(out.indexOf('Stage 3'));

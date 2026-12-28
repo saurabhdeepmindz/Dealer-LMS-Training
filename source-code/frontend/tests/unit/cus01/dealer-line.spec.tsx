@@ -17,7 +17,7 @@ import { LanguageStore } from '@/store/language.store';
 describe('DealerLine', () => {
   it('draws the registration line as the HF page does, with the name in bold', () => {
     const out = renderToStaticMarkup(<DealerLine name="Singh Motors, Jaipur" store={new LanguageStore()} />);
-    expect(out).toMatch(/^<div class="cx-alert" role="status" style="[^"]*"><svg .*<\/svg><div>You are at <strong><span>Singh Motors, Jaipur<\/span><\/strong> \(from the QR code\)<\/div><\/div>$/);
+    expect(out).toMatch(/^<div class="cx-alert" data-s="plain" role="status"><svg .*<\/svg><div>You are at <strong><span>Singh Motors, Jaipur<\/span><\/strong> \(from the QR code\)<\/div><\/div>$/);
   });
 
   it('draws the kiosk line of the welcome screen as an information box', () => {

@@ -65,7 +65,7 @@ export function ResendLink({ registrationId, seconds, waitMinutes = 0, onOutcome
   const send = useRef(action ?? new CodeSendAction());
   const counting = remaining > 0;
   return (
-    <div className="cx-center" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <div className="cx-center" data-s="col">
       <button
         type="button"
         className="cx-link"
@@ -78,7 +78,7 @@ export function ResendLink({ registrationId, seconds, waitMinutes = 0, onOutcome
       </button>
       <span className="cx-note">{t('auth.code.resendNote')}</span>
       {wait > 0 ? (
-        <div className="cx-err" role="alert" style={{ textAlign: 'center', fontSize: 14 }}>
+        <div className="cx-err" data-s="err-c" role="alert">
           {t('auth.code.rateLimited', { minutes: String(wait) })}
         </div>
       ) : null}

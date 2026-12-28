@@ -796,3 +796,17 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013, DEF-CUS-014, DEF-CUS-015, DEF-CUS-016 (see the notes "Changed on 28 Dec 2026") |
+
+**Changed on 28 Dec 2026 (DEF-CUS-020, S3): The back button draws a chevron where the mock-ups draw an arrow.** `CustomerHeader` draws the arrow of the mock-up.
+
+**Changed on 28 Dec 2026 (DEF-CUS-022, S4): Base text is 16 px; the mock-ups use 14 px on 22 px.** `body` is 14 px on 22 px.
+
+**Changed on 28 Dec 2026 (DEF-CUS-023, S4): The text of the consent boxes starts 7 px left of the mock-up.** The consent box keeps the side margins of the mock-up.
+
+**Changed on 28 Dec 2026 (DEF-CUS-024, S3): Registration shows a note meant for reviewers about the consent wording.** The note is removed from `RegisterPage`, its text keys and HF-CUS-02.
+
+**Changed on 28 Dec 2026 (DEF-CUS-025, S3): The consent sentence says 'the programme owner' instead of naming the owner.** API-AUTH-09 answers an optional `tenant.ownerName` (tenant settings port and entry transformer). `AgreeCheck` shows it, and 'the programme owner' when the tenant gives none. The legal wording is for the owner to confirm with a legal adviser.
+
+**Changed on 28 Dec 2026 (DEF-CUS-026, S2): The consent screen says choices can be changed from the menu; the menu has no such option.** The line is removed from `ConsentPage`, its text keys and HF-CUS-03.
+
+**Changed on 28 Dec 2026 (DEF-CUS-027, S4): Mock-up 04 did not show the new-code line as the screen says it.** HF-CUS-04 says the line as the screen does, with no decision tag.

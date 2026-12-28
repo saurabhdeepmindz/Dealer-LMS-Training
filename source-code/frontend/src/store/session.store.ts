@@ -29,6 +29,8 @@ export interface SessionInfo {
 }
 
 const KEY = 'cx-session';
+/** DEF-CUS-019: phone or kiosk, kept after the session ends so that a kiosk still returns to the start. */
+const DEVICE_KEY = 'cx-device';
 
 function tabStorage(): SessionStorageLike | null {
   try {
@@ -83,6 +85,7 @@ export class SessionStore {
     this.current = clean(info);
     try {
       this.storage?.setItem(KEY, JSON.stringify(this.current));
+      this.storage?.setItem(DEVICE_KEY, this.current.deviceKind);
     } catch {
       // the session then lives in memory only
     }
@@ -91,6 +94,16 @@ export class SessionStore {
 
   read(): SessionInfo | undefined {
     return this.current ? { ...this.current } : undefined;
+  }
+
+  /** The kind of device of the last session of this tab; known also after clear(). */
+  device(): DeviceKind | undefined {
+    try {
+      const kept = this.storage?.getItem(DEVICE_KEY);
+      return kept === 'kiosk' || kept === 'phone' ? kept : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** SessionStore.clear: forgets everything; called by the session-ended handler (EPIC-CUS-02). Answers still on their way are ignored. */

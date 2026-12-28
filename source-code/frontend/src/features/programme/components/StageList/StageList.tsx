@@ -31,7 +31,6 @@ export interface StageListProps {
 /** More stages than this fold the finished ones (CUS-49). */
 export const FOLD_AFTER = 4;
 const SHOWN_COMING = 3;
-const COLUMN = { display: 'flex', flexDirection: 'column', gap: '12px' } as const;
 
 export interface FoldLayout {
   readonly done: readonly StageItem[];
@@ -63,12 +62,12 @@ export function StageList({ items, store = languageStore, onLocked, initialShowD
   const [showAll, setShowAll] = useState(initialShowAll);
   if (items.length === 0) return null;
   if (items.length <= FOLD_AFTER) {
-    return <div style={COLUMN}>{items.map((i) => <StageCard key={i.stageId} item={i} store={store} onLocked={onLocked} />)}</div>;
+    return <div data-s="col g12">{items.map((i) => <StageCard key={i.stageId} item={i} store={store} onLocked={onLocked} />)}</div>;
   }
   const f = foldLayout(items, showDone, showAll);
   const row = (i: StageItem) => <StageRow key={i.stageId} item={i} store={store} />;
   return (
-    <div style={COLUMN}>
+    <div data-s="col g12">
       {f.done.length > 0 ? (
         <div>
           <button type="button" className="cx-link sdone" aria-expanded={showDone} onClick={() => setShowDone(!showDone)}>{showDone ? '▾ ' : '▸ '}{t('home.fold.done', { done: f.done.length, total: items.length })}</button>

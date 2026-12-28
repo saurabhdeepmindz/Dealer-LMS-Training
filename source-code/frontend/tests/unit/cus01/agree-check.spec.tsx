@@ -23,7 +23,7 @@ describe('AgreeCheck', () => {
     const out = html();
     expect(out).toContain('<div class="cx-field" id="field-agree"><label class="cx-check"><input type="checkbox" id="agree"');
     expect(out).toContain('I agree that the programme owner and its dealer may keep my details to run this programme and issue my certificate. ');
-    expect(out).toContain('<a class="cx-link" style="min-height:0;display:inline" href="/consent?dealerToken=t">Read what you agree to</a>');
+    expect(out).toContain('<a class="cx-link" data-s="link-inline" href="/consent?dealerToken=t">Read what you agree to</a>');
     expect(out).not.toContain('cx-err');
   });
 
@@ -35,7 +35,7 @@ describe('AgreeCheck', () => {
   it('shows "Please agree to continue." when the form was checked and the box is not ticked', () => {
     const out = html({ error: true });
     expect(out).toContain('class="cx-field invalid"');
-    expect(out).toContain('<div class="cx-err" id="agree-err" role="alert" style="margin-top:4px">Please agree to continue.</div>');
+    expect(out).toContain('<div class="cx-err" data-s="mt4" id="agree-err" role="alert">Please agree to continue.</div>');
     expect(out).toContain('aria-invalid="true"');
   });
 

@@ -221,7 +221,6 @@ export function RegisterView({ state, dealerName, dealerToken, flow, draft = reg
           draft={draft}
           store={store}
         />
-        <p className="cx-note">{t('auth.register.consentNote')}</p>
       </div>
       <ActionBar primary={primary} secondary={secondary} />
     </>

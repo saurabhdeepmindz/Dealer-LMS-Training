@@ -133,7 +133,7 @@ export function MenuView({ snapshot, store = languageStore, onLanguage, onExitTa
       <div className="cx-body withask">
         <h1 className="cx-title">{t('menu.title')}</h1>
         <AssistantGreeting variant="compact" text={greeting} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div data-s="col g12">
           <div className="cb-menu-lang">
             <span className="l">
               <svg className="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={LANG_ICON} /></svg>

@@ -20,6 +20,11 @@ const after = (path: string) => async (page: Page) => {
 };
 const idle = async (page: Page) => mockApi(page, { idleSeconds: 3, noticeSeconds: 20 });
 
+const hidePoints = async (page: Page) => {
+  await page.locator('.cx-spot').first().waitFor();
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>('.cx-spot').forEach((e) => (e.style.visibility = 'hidden')));
+};
+
 const screen = (id: string, file: string, url: string, extra: Partial<UxScreen['app']> = {}): UxScreen => ({ id, viewport: PHONE, hf: { file }, app: { url, prepare: mocked, ...extra } });
 
 const SCREENS: UxScreen[] = [
@@ -45,11 +50,44 @@ const SCREENS: UxScreen[] = [
   }),
   screen('UX-CUS-05-main', 'HF-CUS-05-home-the-three-stages.html', ENTRY, { steps: signIn }),
   screen('UX-CUS-06-main', 'HF-CUS-06-lesson-tip-awareness.html', ENTRY, { steps: after('/learn/s1/s1p1') }),
-  screen('UX-CUS-07-main', 'HF-CUS-07-lesson-tip-education-know-your-bike.html', ENTRY, { steps: after('/learn/s2/s2p1') }),
+  // Accepted by the owner on 28 December 2026: the test data gives no place for the red points, so they are hidden in both pictures.
+  { ...screen('UX-CUS-07-main', 'HF-CUS-07-lesson-tip-education-know-your-bike.html', ENTRY, { steps: async (page) => { await after('/learn/s2/s2p1')(page); await hidePoints(page); } }), hf: { file: 'HF-CUS-07-lesson-tip-education-know-your-bike.html', steps: hidePoints } },
   screen('UX-CUS-20-main', 'HF-CUS-20-menu.html', ENTRY, { steps: after('/menu') }),
-  { ...screen('UX-CUS-21-main', 'HF-CUS-21-are-you-still-there.html', ENTRY, { prepare: idle, steps: async (page) => { await signIn(page); await page.getByRole('button', { name: 'I am still here' }).waitFor(); } }), liveClock: true },
-  screen('UX-CUS-22-main', 'HF-CUS-22-session-ended.html', '/ended'),
-  screen('UX-CUS-23-main', 'HF-CUS-23-error-offline-empty-and-slow-network-sta.html', '/review/states'),
+  // DEF-CUS-030: the title of the drawing's sample page behind the notice is not part of the notice.
+  { ...screen('UX-CUS-21-main', 'HF-CUS-21-are-you-still-there.html', ENTRY, { prepare: idle, steps: async (page) => { await signIn(page); await page.getByRole('button', { name: 'I am still here' }).waitFor(); } }), liveClock: true, hf: { file: 'HF-CUS-21-are-you-still-there.html', steps: async (page) => page.evaluate(() => {
+      for (const t of document.querySelectorAll<HTMLElement>('.cx-title')) if (t.textContent === 'Hazard scenarios') t.style.display = 'none';
+    }) } },
+  // DEF-CUS-031: through Exit session, as a customer on a phone gets there; opened by its address the screen has no name.
+  { ...screen('UX-CUS-22-main', 'HF-CUS-22-session-ended.html', ENTRY, {
+    steps: async (page) => {
+      await signIn(page);
+      await page.locator('a.cx-menu-btn').click();
+      await page.getByText('11%').waitFor();
+      await page.waitForLoadState('networkidle');
+      await page.getByRole('button', { name: /Exit session/ }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Exit session' }).click();
+      await page.getByText('Thank you, Amit.', { exact: false }).waitFor();
+    },
+  }),
+    // A phone shows the come-back line, which the drawing has as its own state.
+    hf: { file: 'HF-CUS-22-session-ended.html', steps: async (page) => page.evaluate(() => {
+      for (const view of document.querySelectorAll<HTMLElement>('[data-view]')) view.hidden = view.dataset.view !== 'phone-with-a-come-back-any-time-line';
+    }) } },
+  // DEF-CUS-032: the first part only. The drawing's "Wording is ours ..." is a note to reviewers; the second list of the review page is another state of the drawing.
+  {
+    id: 'UX-CUS-23-main',
+    viewport: PHONE,
+    hf: { file: 'HF-CUS-23-error-offline-empty-and-slow-network-sta.html', steps: async (page) => page.evaluate(() => {
+      for (const p of document.querySelectorAll('.cx-sub')) p.textContent = (p.textContent ?? '').replace(/\s*Wording is ours until Hero sends theirs\.?/, '');
+    }) },
+    app: { url: ENTRY, prepare: mocked, steps: async (page) => {
+      await signIn(page);
+      await page.goto('/review/states');
+      await page.locator('.cb-ecard').first().waitFor();
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => (document.querySelectorAll<HTMLElement>('.cx-body')[1]!.style.display = 'none'));
+    } },
+  },
 ];
 
 for (const s of SCREENS) {

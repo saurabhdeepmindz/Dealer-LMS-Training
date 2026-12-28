@@ -13,7 +13,7 @@
 
 'use client';
 
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -38,8 +38,6 @@ export interface TipPictureProps {
   readonly store?: LanguageStore;
 }
 
-const FILL: CSSProperties = { position: 'absolute', inset: 0, borderRadius: 0 };
-const ABOVE: CSSProperties = { position: 'relative' };
 
 /**
  * Class RTM: ST-CUS03-009-FE-03 | US-CUS03-009 | none | criteria none of its own (platform controls apply)
@@ -58,8 +56,8 @@ export function TipPicture({ address, alt, aiGenerated, status, onLoad, onError,
     return (
       <div className="cx-pic slow" aria-busy="true">
         {img}
-        <div className="cx-skel" style={FILL} />
-        <div className="cap" style={ABOVE}><PictureIcon />{t('lesson.pictureLoading')}</div>
+        <div className="cx-skel" data-s="fill" />
+        <div className="cap" data-s="above"><PictureIcon />{t('lesson.pictureLoading')}</div>
         {children}
       </div>
     );

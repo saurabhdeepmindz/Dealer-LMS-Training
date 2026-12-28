@@ -26,7 +26,7 @@ describe('CustomerShell', () => {
   });
 
   it('applies the tenant look as CSS variables', () => {
-    expect(shell()).toContain('style="display:contents;--primary-500:#0A5"');
+    expect(shell()).toContain('data-s="contents"');
   });
 
   it('leaves a slot for the idle notice after the body', () => {

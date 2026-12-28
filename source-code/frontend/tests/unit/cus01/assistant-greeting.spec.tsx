@@ -17,12 +17,12 @@ import { TenantLookStore, TenantProvider } from '@/providers/tenant.provider';
 const store = new TenantLookStore();
 store.setLook({ programmeName: 'Road Mitra', assistantName: 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] });
 const html = (el: React.ReactElement): string => renderToStaticMarkup(<TenantProvider store={store}>{el}</TenantProvider>);
-const inner = (out: string): string => out.replace('<div style="display:contents">', '').replace(/<\/div>$/, '');
+const inner = (out: string): string => out.replace('<div data-s="contents">', '').replace(/<\/div>$/, '');
 
 describe('AssistantGreeting', () => {
   it('draws the full form with the name, the label and the greeting', () => {
     expect(inner(html(<AssistantGreeting text="Hi, I'm Mitra." />))).toBe(
-      '<div class="cx-asst"><span class="cx-avatar " aria-hidden="true">M</span><div style="min-width:0"><div class="cx-asst-name"><span>Mitra</span> <span>· <span>AI assistant</span></span></div><div class="cx-asst-text"><span>Hi, I&#x27;m Mitra.</span></div></div></div>',
+      '<div class="cx-asst"><span class="cx-avatar " aria-hidden="true">M</span><div data-s="min0"><div class="cx-asst-name"><span>Mitra</span> <span>· <span>AI assistant</span></span></div><div class="cx-asst-text"><span>Hi, I&#x27;m Mitra.</span></div></div></div>',
     );
   });
 

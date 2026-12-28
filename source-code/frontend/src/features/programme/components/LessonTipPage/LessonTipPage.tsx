@@ -69,8 +69,6 @@ export function refusalTarget(): string {
 }
 
 const go = (href: string): void => { window.location.assign(href); };
-const HEADING = { font: '700 22px/1.3 var(--font-body)', margin: 0 } as const;
-const TEXT = { font: '400 17px/1.6 var(--font-body)', margin: '8px 0 0' } as const;
 
 function Message({ children }: { readonly children: ReactNode }): ReactElement {
   return <div className="cx-body">{children}</div>;
@@ -81,8 +79,8 @@ type Watch = ReturnType<typeof usePictureStatus>;
 function TipText({ tip }: { readonly tip: LessonTip }): ReactElement {
   return (
     <div>
-      <h2 style={HEADING}>{OutputEncoder.encode(tip.heading)}</h2>
-      <p style={TEXT}>{OutputEncoder.encode(tip.text)}</p>
+      <h2 data-s="tip-h">{OutputEncoder.encode(tip.heading)}</h2>
+      <p data-s="tip-p">{OutputEncoder.encode(tip.text)}</p>
     </div>
   );
 }

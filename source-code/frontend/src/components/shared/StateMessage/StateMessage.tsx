@@ -32,6 +32,9 @@ const ICONS: Record<StateKind, ReactElement> = {
   blocked: <><path d="m2 2 20 20" /><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.7-1.3" /><path d="M5 11a7 7 0 0 0 11.2 5.6M19 11a7 7 0 0 1-.6 2.8M12 18v4" /></>,
 };
 
+/** DEF-CUS-021: the colour of each icon, as HF-CUS-23. */
+const TONES: Record<StateKind, string> = { offline: 'danger', server: 'danger', empty: 'muted', slow: 'warn', codeFailed: 'danger', blocked: 'warn' };
+
 /** The default link of a card: where the drawing sends the customer. A card without a link is a button. */
 const LINKS: Partial<Record<StateKind, string>> = { empty: ROUTES.home, codeFailed: ROUTES.register };
 
@@ -66,7 +69,7 @@ export function StateMessage({ kind, onAction, actionHref, store = languageStore
   return (
     <div className="cb-ecard">
       <div className="h">
-        <svg className="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <svg className="ic" data-s={TONES[kind]} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {ICONS[kind]}
         </svg>
         <span>{t(`states.${kind}.title`)}</span>

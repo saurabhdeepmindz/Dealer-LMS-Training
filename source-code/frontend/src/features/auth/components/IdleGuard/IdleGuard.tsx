@@ -34,7 +34,7 @@ export function IdleGuardView({ idle, onStay, onExit, store, children }: IdleGua
   const showing = idle.phase === 'notice';
   return (
     <>
-      <div style={{ display: 'contents' }} aria-hidden={showing ? 'true' : undefined}>{children}</div>
+      <div data-s="contents" aria-hidden={showing ? 'true' : undefined}>{children}</div>
       {showing ? <IdleNotice remaining={idle.remaining} red={idle.red} onStay={onStay} onExit={onExit} store={store} /> : null}
     </>
   );

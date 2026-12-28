@@ -12,6 +12,7 @@
  */
 'use client';
 
+import { paint } from '@/lib/paint';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { ROUTES, routeWith } from '@/constants/addressMap';
@@ -29,7 +30,7 @@ export interface Opened {
 }
 
 export interface EndedParts {
-  readonly session: { read(): SessionInfo | undefined };
+  readonly session: { read(): SessionInfo | undefined; device?(): DeviceKind | undefined };
   readonly cleaner: { clear(): Promise<unknown> };
   /** When there is an offline queue its exit does the flush and then the clean-up. */
   readonly queue?: { clearOnExit(): Promise<unknown> };
@@ -63,7 +64,7 @@ export class SessionEndedController {
     } catch {
       // the page still opens; the failure holds no detail of the customer
     }
-    return { name, deviceKind: info?.deviceKind };
+    return { name, deviceKind: info?.deviceKind ?? this.p.session.device?.() };
   }
 }
 
@@ -82,21 +83,21 @@ export function SessionEndedView({ state, name, returnSeconds = DEFAULT_RETURN_S
   return (
     <>
       <div className="cx-body">
-        <div className="cx-center" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, padding: '24px 0', textAlign: 'center' }}>
+        <div className="cx-center" data-s="col ended">
           <span className="cb-big-i">
             <svg className="ic" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
           </span>
-          <h1 className="cx-title lg" style={{ margin: 0 }}>{t('states.ended.title')}</h1>
-          <p className="cx-sub" style={{ maxWidth: 380 }}>
+          <h1 className="cx-title lg" data-s="m0">{t('states.ended.title')}</h1>
+          <p className="cx-sub" data-s="mw380">
             <OutputEncoder text={name ? t('states.ended.thanks', { name }) : t('states.ended.thanksNoName')} />
           </p>
           {state.showBar ? (
             <>
-              <div className="cb-bar" aria-hidden="true" style={{ width: '100%' }}><i style={{ width: `${percent}%` }}></i></div>
-              <p className="cx-sub" style={{ fontSize: 15 }}>{t('states.ended.kioskReturn', { seconds: state.remaining })}</p>
+              <div className="cb-bar" data-s="w100" aria-hidden="true"><i ref={paint({ width: `${percent}%` })}></i></div>
+              <p className="cx-sub" data-s="fs15">{t('states.ended.kioskReturn', { seconds: state.remaining })}</p>
             </>
           ) : null}
-          {state.showComeBack ? <p className="cx-sub" style={{ fontSize: 15 }}>{t('states.ended.phoneLine')}</p> : null}
+          {state.showComeBack ? <p className="cx-sub" data-s="fs15">{t('states.ended.phoneLine')}</p> : null}
         </div>
       </div>
       <div className="cx-action">

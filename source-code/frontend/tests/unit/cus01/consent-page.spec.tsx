@@ -97,8 +97,8 @@ describe('TC-CUS01-009-J04 and J05 the notes', () => {
     expect(textLines(view(await rig())).join(' ')).toMatch(/nothing about children, no Aadhaar number, and no face or voice recordings/);
   });
 
-  it('TC-CUS01-009-J05 says the choices can be changed later from the menu', async () => {
-    expect(textLines(view(await rig()))).toContain(translate('en', 'auth.consent.changeLater'));
+  it('TC-CUS01-009-J05 promises no change from the menu, which has no such option (DEF-CUS-026)', async () => {
+    expect(textLines(view(await rig())).join(' ')).not.toContain('from the menu');
   });
 });
 
@@ -118,7 +118,7 @@ describe('TC-CUS01-009-J07 Hindi', () => {
   it('shows the summary, choices, note and the link in Hindi', async () => {
     const r = await rig('hi');
     const text = textLines(view(r)).join(' ');
-    for (const key of ['auth.consent.title', 'auth.consent.readFull', 'auth.consent.back', 'auth.consent.needed', 'auth.consent.changeLater']) expect(text).toContain(translate('hi', key));
+    for (const key of ['auth.consent.title', 'auth.consent.readFull', 'auth.consent.back', 'auth.consent.needed']) expect(text).toContain(translate('hi', key));
     expect(text).toContain('मेरा सीखने का रिकॉर्ड');
     expect(text).toContain('हम बच्चों के बारे में कुछ नहीं रखते');
     expect(text).not.toContain('What you agree to');
@@ -175,7 +175,7 @@ describe('journeys through the real hook, services and client over an in-memory 
   it('TC-CUS01-009-E04 and TC-CUS01-009-E05 the notes of the server and of the screen are shown', async () => {
     const text = textLines(view(await rig())).join(' ');
     expect(text).toContain('no face or voice recordings');
-    expect(text).toContain('You can change these choices later from the menu.');
+    expect(text).not.toContain('from the menu');
   });
 
   it('TC-CUS01-009-E06 going back keeps the choices and the registration screen finds them again', async () => {

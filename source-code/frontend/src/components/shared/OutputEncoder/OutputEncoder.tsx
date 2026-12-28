@@ -17,9 +17,9 @@
  * OutputEncoder: render. Browser protections: text as text, the header set, allowed origins, changed files. In plain words: Show any server or user text through OutputEncoder; raw HTML is never set.
  */
 
-import type { CSSProperties, ReactElement } from 'react';
 
 type Tag = 'span' | 'p' | 'div' | 'strong' | 'em' | 'li' | 'td';
+import type { ReactElement } from 'react';
 const TAGS: ReadonlySet<string> = new Set<Tag>(['span', 'p', 'div', 'strong', 'em', 'li', 'td']);
 
 export interface OutputEncoderProps {
@@ -50,8 +50,7 @@ const BREAKS = /[\r\n\u2028\u2029]+/g;
 function OutputEncoderComponent({ text, as, multiline }: OutputEncoderProps): ReactElement {
   const Tag = (typeof as === 'string' && TAGS.has(as) ? as : 'span') as Tag;
   const clean = cleanText(text, multiline === true);
-  const style: CSSProperties | undefined = multiline === true ? { whiteSpace: 'pre-wrap' } : undefined;
-  return <Tag style={style}>{clean}</Tag>;
+  return <Tag data-s={multiline === true ? 'pre' : undefined}>{clean}</Tag>;
 }
 
 /** Text or a number as clean text; anything else as an empty text. */

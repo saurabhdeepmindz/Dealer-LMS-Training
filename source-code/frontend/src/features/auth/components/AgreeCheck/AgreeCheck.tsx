@@ -13,6 +13,7 @@
 
 'use client';
 
+import { useLook } from '@/providers/tenant.provider';
 import type { ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -52,19 +53,20 @@ export function openConsent(draft: RegistrationDraftStore, onBeforeRead?: () => 
 export function AgreeCheck({ checked, readHref, error, onChange, onBeforeRead, draft = registrationDraftStore, store = languageStore }: AgreeCheckProps): ReactElement {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
+  const look = useLook();
   return (
     <div className={error ? 'cx-field invalid' : 'cx-field'} id="field-agree">
       <label className="cx-check">
         <input type="checkbox" id="agree" name="agree" checked={checked} onChange={(e) => tickAgreement(draft, e.target.checked, onChange)} aria-invalid={error ? true : false} aria-describedby={error ? 'agree-err' : undefined} />
         <span>
-          {t('auth.register.agree')}{' '}
-          <a className="cx-link" style={{ minHeight: 0, display: 'inline' }} href={readHref} onClick={() => openConsent(draft, onBeforeRead)}>
+          {t('auth.register.agree', { owner: look.ownerName || t('auth.register.ownerUnnamed') })}{' '}
+          <a className="cx-link" data-s="link-inline" href={readHref} onClick={() => openConsent(draft, onBeforeRead)}>
             {t('auth.register.readAgree')}
           </a>
         </span>
       </label>
       {error ? (
-        <div className="cx-err" id="agree-err" role="alert" style={{ marginTop: 4 }}>
+        <div className="cx-err" data-s="mt4" id="agree-err" role="alert">
           {t('auth.register.agreeError')}
         </div>
       ) : null}

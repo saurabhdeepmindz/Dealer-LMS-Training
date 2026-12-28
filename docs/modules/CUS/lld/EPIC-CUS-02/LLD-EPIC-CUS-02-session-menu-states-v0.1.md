@@ -656,3 +656,15 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012, DEF-CUS-017 (see the notes "Changed on 28 Dec 2026") |
+
+**Changed on 28 Dec 2026 (DEF-CUS-018, S2): Styles written on the element are refused by the content security policy on pages loaded from the server; the menu rows touch.** Every `style` attribute in the screen code is now a rule in `styles/customer.css` chosen by `data-s`; a value known only when the screen runs is set by `lib/paint.ts`. A lint rule refuses a style attribute. The security policy is unchanged.
+
+**Changed on 28 Dec 2026 (DEF-CUS-019, S2): After Exit session or the idle time-out the screen loses the kind of device and a kiosk never returns to the start.** `SessionStore` also keeps `cx-device` (phone or kiosk, no detail of the customer), which `DeviceDataCleaner` leaves; `SessionEndedPage` falls back to it. On `/ended` the cleaner keeps the address `/ended`.
+
+**Changed on 28 Dec 2026 (DEF-CUS-021, S3): The icons of the message cards are all black; the mock-ups use red, amber and grey.** `StateMessage` gives each icon a tone: danger, muted or warn.
+
+**Changed on 28 Dec 2026 (DEF-CUS-030, S4): Comparison of screen 21 counted the sample title behind the notice; the notice also started 8 px under the header.** The comparison hides the sample title; `.cx-idle-cover` starts 69 px from the top, the height of the header.
+
+**Changed on 28 Dec 2026 (DEF-CUS-031, S4): Comparison of screen 22 opened the page by its address and compared the wrong state.** The comparison goes through Exit session and compares with the phone state.
+
+**Changed on 28 Dec 2026 (DEF-CUS-032, S4): Comparison of screen 23 counted a reviewer sentence and the second list.** The comparison takes the first part of the page.

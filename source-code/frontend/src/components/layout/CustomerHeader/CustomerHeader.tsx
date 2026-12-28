@@ -49,7 +49,7 @@ export function CustomerHeader({ backHref, homeHref = ROUTES.welcome, menuHref =
         {backHref ? (
           <a className="cx-back" href={backHref} aria-label={t('auth.common.back')}>
             <svg className="ic" {...ICON}>
-              <path d="M15 18l-6-6 6-6" />
+              <path d="m12 19-7-7 7-7M19 12H5" />
             </svg>
           </a>
         ) : null}

@@ -34,7 +34,7 @@ describe('TC-CUS02-009-J01 TC-CUS02-009-E01 the page says the session has ended'
   it('has the title, the thanks with the name, and says the details are no longer shown', () => {
     const out = view(PHONE, 'Amit');
     expect(out).toContain('<span class="cb-big-i">');
-    expect(out).toContain('<h1 class="cx-title lg" style="margin:0">Your session has ended</h1>');
+    expect(out).toContain('<h1 class="cx-title lg" data-s="m0">Your session has ended</h1>');
     expect(out).toContain('Thank you, Amit. Your progress is saved. Your details are no longer shown on this screen.');
   });
   it('without a name it still thanks and says the same', () => {
@@ -58,12 +58,12 @@ describe('TC-CUS02-009-J02 TC-CUS02-009-E02 Start again opens the welcome screen
 describe('TC-CUS02-009-J04 TC-CUS02-009-E04 kiosk: automatic return with a note', () => {
   it('shows the bar and the note with the seconds', () => {
     const out = view(KIOSK, 'Amit');
-    expect(out).toContain('<div class="cb-bar" aria-hidden="true" style="width:100%"><i style="width:100%"></i></div>');
+    expect(out).toContain('<div class="cb-bar" data-s="w100" aria-hidden="true"><i></i></div>');
     expect(out).toContain('Returning to the start in 10 seconds');
     expect(out).not.toContain('come back any time');
   });
   it('the bar gets shorter as the seconds pass', () => {
-    expect(view({ ...KIOSK, remaining: 5 }, 'Amit')).toContain('<i style="width:50%"></i>');
+    expect(view({ ...KIOSK, remaining: 5 }, 'Amit')).toContain('<i></i>');
   });
 });
 

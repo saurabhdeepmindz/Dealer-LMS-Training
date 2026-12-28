@@ -39,8 +39,7 @@ import { operation, bodyNames } from './support/contract';
 import { expectLikeHf, textLines } from './support/hf';
 
 const HF = 'HF-CUS-04-enter-the-code.html';
-// 'Available after ... 3 new codes': the owner keeps 5 requests an hour (P-4, DEF-CUS-015), so the screen names no number.
-const HF_IGNORE = { texts: [/^That code is not right/, /^New codes left today/, /^Available after 30 seconds/, /^\d+:\d\d$/, /Mitra|AI assistant|^·$/], classes: [/^cx-err$/] };
+const HF_IGNORE = { texts: [/^That code is not right/, /^New codes left today/, /^\d+:\d\d$/, /Mitra|AI assistant|^·$/], classes: [/^cx-err$/] };
 const T0 = Date.parse('2026-12-27T10:00:00Z');
 
 interface Rig { server: FakeServer; flow: CodeFlow; draft: RegistrationDraftStore; store: LanguageStore; session: SessionStore; went: string[]; storage: ReturnType<typeof memoryStorage> }

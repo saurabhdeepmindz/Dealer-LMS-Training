@@ -90,9 +90,9 @@ export function FullTextPanel({ language, backHref, api, initial = { status: 'cl
         />
       ) : null}
       {state.status === 'open' ? (
-        <div className="cx-card" style={{ maxHeight: 300, overflow: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="cx-card" data-s="fulltext">
           {state.text.split(/\n{2,}/).map((part, i) => (
-            <p key={i} className="cx-note" style={{ font: '400 14px/1.55 var(--font-body)' }}>
+            <p key={i} className="cx-note" data-s="fulltext-p">
               <OutputEncoder text={part} multiline />
             </p>
           ))}

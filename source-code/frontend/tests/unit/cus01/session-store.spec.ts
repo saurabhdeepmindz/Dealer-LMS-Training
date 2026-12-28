@@ -43,7 +43,9 @@ describe('SessionStore', () => {
     store.set(INFO);
     store.clear();
     expect(store.read()).toBeUndefined();
-    expect(storage.data.size).toBe(0);
+    // DEF-CUS-019: only the kind of device stays, which says nothing about the customer.
+    expect([...storage.data.keys()]).toEqual(['cx-device']);
+    expect(store.device()).toBe(INFO.deviceKind);
   });
 
   it('survives a page load in the same tab', () => {

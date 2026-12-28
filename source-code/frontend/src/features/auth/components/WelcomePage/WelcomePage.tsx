@@ -65,18 +65,18 @@ export function WelcomeView({ entry, dealerToken, onRetry, store = languageStore
   return (
     <>
       <div className="cx-body">
-        <div className="cx-center" style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center', padding: '12px 0' }}>
+        <div className="cx-center" data-s="col hello">
           {look.logo ? <img src={look.logo} alt="" width={64} height={64} /> : null}
           <span className="cx-avatar xl" aria-hidden="true">{initial}</span>
-          <h1 className="cx-title lg" style={{ margin: 0 }}>
+          <h1 className="cx-title lg" data-s="m0">
             <OutputEncoder text={t('auth.welcome.title', { programme: tenant.programmeName })} />
           </h1>
-          <p className="cx-sub" style={{ maxWidth: 420 }}>{t('auth.welcome.sub')}</p>
-          {kiosk && dealerName ? <div style={{ alignSelf: 'stretch' }}><DealerLine name={dealerName} variant="kiosk" store={store} /></div> : null}
-          <div style={{ width: '100%', maxWidth: 520, textAlign: 'left' }}>
+          <p className="cx-sub" data-s="mw420">{t('auth.welcome.sub')}</p>
+          {kiosk && dealerName ? <div data-s="stretch"><DealerLine name={dealerName} variant="kiosk" store={store} /></div> : null}
+          <div data-s="hello-box">
             <AssistantGreeting text={t('auth.welcome.greeting', { assistant: tenant.assistantName })} />
           </div>
-          <div className="cx-chips" style={{ justifyContent: 'center' }}>
+          <div className="cx-chips" data-s="jc">
             <span className="cx-pill">{t('auth.welcome.stage1')}</span>
             <span className="cx-pill">{t('auth.welcome.stage2')}</span>
             <span className="cx-pill">{t('auth.welcome.stage3')}</span>

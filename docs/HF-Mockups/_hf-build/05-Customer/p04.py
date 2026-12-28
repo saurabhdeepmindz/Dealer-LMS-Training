@@ -9,9 +9,9 @@ sent = 'Code sent to <b>+91 98XXXX4821</b>. ' + link('Change number', L(2))
 T = '<h1 class="cx-title">Enter the code</h1>'
 A = asst('I have sent a 6-digit code by text message. Type it here.', True)
 main = (T + A + f'<p class="cx-sub" style="font-size:15px">{sent}</p>' + boxes('a') + '<div class="cx-err" id="oerr" style="display:none;text-align:center;font-size:14px">That code is not right. Please try again.</div>' +
-        f'<div class="cx-center" style="display:flex;flex-direction:column;align-items:center"><a class="cx-link" href="#" id="resend">Resend code</a><span class="cx-note">Available after 30 seconds. You can ask for 3 new codes. {ref("K-D9")}</span></div>')
+        f'<div class="cx-center" style="display:flex;flex-direction:column;align-items:center"><a class="cx-link" href="#" id="resend">Resend code</a><span class="cx-note">Available after 30 seconds. The number of new codes is limited.</span></div>')
 exp = (T + A + alert('warn', '<strong>This code has expired.</strong><br>A code works for 5 minutes. Ask for a new one and type it here.', 'clock') + boxes('b', 'off', '482159', True) +
-       f'<p class="cx-note" style="text-align:center">New codes left today: 2 of 3. {ref("K-D9")}</p>')
+       f'<p class="cx-note" style="text-align:center">New codes left today: 2 of 3.</p>')
 lock = (T + A + alert('err', '<strong>Too many wrong codes.</strong><br>After 5 wrong tries we pause for 15 minutes to keep your number safe. Try again in <b>14:52</b>, or ask the salesperson at the dealer to help.', 'alert') + boxes('c', 'bad off', '', True) +
         f'<p class="cx-note" style="text-align:center">{ref("K-D9")}</p>')
 js = r"""

@@ -228,18 +228,18 @@ export function CodeView({ state, flow, dealerToken, resend, scheduler, store = 
         {view === 'expired' ? <AlertBanner kind="warn" title={t('auth.code.expiredTitle')} text={t('auth.code.expiredBody')} /> : null}
         {view === 'locked' ? <LockedAlert seconds={state.lockSeconds} t={t} onDone={() => flow.unlock()} scheduler={scheduler} /> : null}
         {view === 'main' && sent ? (
-          <p className="cx-sub" style={{ fontSize: 15 }}>
+          <p className="cx-sub" data-s="fs15">
             {sent[0]}<b><OutputEncoder text={state.maskedMobile} /></b>{sent[1]}{' '}
             <a className="cx-link" href={routeWith(ROUTES.register, next)} onClick={() => flow.changeNumber()}>{t('auth.code.changeNumber')}</a>
           </p>
         ) : null}
         <OtpBoxes value={state.code} onChange={(v) => flow.setCode(v)} bad={state.message === 'wrong' || view === 'locked'} off={view !== 'main' || state.busy} store={store} />
         {state.message ? (
-          <div className="cx-err" id="oerr" role="alert" style={{ textAlign: 'center', fontSize: 14 }}>
+          <div className="cx-err" data-s="err-c" id="oerr" role="alert">
             {t(MESSAGE_KEYS[state.message], { minutes: String(state.waitMinutes) })}
           </div>
         ) : null}
-        {state.message === 'wrong' && state.triesLeft !== undefined ? <div className="cx-note" style={{ textAlign: 'center' }}>{t('auth.code.triesLeft', { n: String(state.triesLeft) })}</div> : null}
+        {state.message === 'wrong' && state.triesLeft !== undefined ? <div className="cx-note" data-s="tc">{t('auth.code.triesLeft', { n: String(state.triesLeft) })}</div> : null}
         {view === 'main' ? <ResendLink registrationId={flow.registrationId()} seconds={state.resendSeconds} onOutcome={(o) => flow.resent(o)} action={resend?.action} scheduler={resend?.scheduler} store={store} /> : null}
       </div>
       <ActionBar primary={primary} secondary={view === 'locked' ? { label: t('auth.code.backToStart'), href: routeWith(ROUTES.welcome, next) } : undefined} />

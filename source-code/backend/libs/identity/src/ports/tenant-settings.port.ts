@@ -5,6 +5,8 @@ export interface TenantLook {
   readonly assistantName: string;
   readonly assistantLabel: string;
   readonly languages: readonly string[];
+  /** DEF-CUS-025: the legal name of the owner of the programme, named in the consent. A tenant that gives none leaves it out. */
+  readonly ownerName?: string;
 }
 
 /** The idle and notice times a tenant sets for phones only (EPIC-CUS-02); a tenant that sets none leaves the block out and phones use the kiosk times. */
@@ -43,7 +45,7 @@ const whole = (v: unknown): v is number => typeof v === 'number' && Number.isInt
 export const isTenantLook = (v: unknown): v is TenantLook => {
   if (typeof v !== 'object' || v === null) return false;
   const a = v as Record<string, unknown>;
-  return text(a.programmeName) && text(a.logo) && text(a.assistantName) && text(a.assistantLabel) && Array.isArray(a.languages) && a.languages.length > 0 && a.languages.every(text);
+  return text(a.programmeName) && text(a.logo) && text(a.assistantName) && text(a.assistantLabel) && Array.isArray(a.languages) && a.languages.length > 0 && a.languages.every(text) && (a.ownerName === undefined || text(a.ownerName));
 };
 
 const pair = (a: Record<string, unknown>): boolean => whole(a.idleSeconds) && whole(a.noticeSeconds) && (a.noticeSeconds as number) < (a.idleSeconds as number);

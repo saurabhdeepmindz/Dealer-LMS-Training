@@ -23,7 +23,7 @@ export interface EntryResponse {
   };
 }
 
-const LOOK_FIELDS = ['programmeName', 'logo', 'assistantName', 'assistantLabel', 'languages'] as const;
+const LOOK_FIELDS = ['programmeName', 'logo', 'assistantName', 'assistantLabel', 'languages', 'ownerName'] as const;
 
 /**
  * EntryTransformer: toResponse. The answer of API-AUTH-09.

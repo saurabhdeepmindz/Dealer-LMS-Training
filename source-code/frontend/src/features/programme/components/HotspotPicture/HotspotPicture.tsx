@@ -13,6 +13,7 @@
 
 'use client';
 
+import { paint } from '@/lib/paint';
 import type { CSSProperties, ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -72,7 +73,7 @@ export function HotspotPicture({ address, alt, aiGenerated, status, onLoad, onEr
   return (
     <TipPicture address={address} alt={alt} aiGenerated={aiGenerated} status={status} onLoad={onLoad} onError={onError} model={model} store={store}>
       {points.map((p, i) => (
-        <button key={p.id} type="button" className={p.id === chosenId ? 'cx-spot on' : 'cx-spot'} style={pointStyle(p, i, points.length)} aria-label={OutputEncoder.encode(p.title)} aria-pressed={p.id === chosenId} onClick={() => onPoint(nextChosen(chosenId, p.id))}><i /></button>
+        <button key={p.id} type="button" className={p.id === chosenId ? 'cx-spot on' : 'cx-spot'} ref={paint(pointStyle(p, i, points.length))} aria-label={OutputEncoder.encode(p.title)} aria-pressed={p.id === chosenId} onClick={() => onPoint(nextChosen(chosenId, p.id))}><i /></button>
       ))}
     </TipPicture>
   );

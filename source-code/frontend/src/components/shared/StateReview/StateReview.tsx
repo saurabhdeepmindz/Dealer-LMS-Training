@@ -43,12 +43,12 @@ export function StateReview({ store = languageStore }: { readonly store?: Langua
     <>
       <div className="cx-body">
         <h1 className="cx-title">{t('states.review.title')}</h1>
-        <p className="cx-sub" style={{ fontSize: 15 }}>{t('states.review.sub')}</p>
+        <p className="cx-sub" data-s="fs15">{t('states.review.sub')}</p>
         <StateCards store={store} />
       </div>
       <div className="cx-body">
         <h1 className="cx-title">{t('states.review.title')}</h1>
-        <p className="cx-sub" style={{ fontSize: 15 }}>{t('states.review.mapSub')}</p>
+        <p className="cx-sub" data-s="fs15">{t('states.review.mapSub')}</p>
         <div className="cb-map">
           {MAP.map((row) => (
             <a key={row.kind} className="cx-row" href={row.href}>

@@ -51,7 +51,7 @@ describe('OutputEncoder', () => {
   it('keeps line breaks only when asked (multiline), and then as a style, not as markup', () => {
     expect(html('a\nb')).toBe('<span>a b</span>');
     const out = html('a\nb', { multiline: true });
-    expect(out).toContain('white-space:pre-wrap');
+    expect(out).toContain('data-s="pre"');
     expect(out).toContain('a\nb');
   });
 

@@ -13,6 +13,7 @@
 
 'use client';
 
+import { paint } from '@/lib/paint';
 import { createContext, useContext, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 export interface TenantLook {
@@ -21,12 +22,14 @@ export interface TenantLook {
   readonly assistantName: string;
   readonly assistantLabel: string;
   readonly languages: readonly ('en' | 'hi')[];
+  /** DEF-CUS-025: the legal name of the owner of the programme, named in the consent; empty when the tenant gives none. */
+  readonly ownerName: string;
   /** Optional colour variables (for example --primary-500) that the tenant sets; only safe names and colour values are kept. */
   readonly theme: Readonly<Record<string, string>>;
 }
 
 /** The look before the entry answer arrives: no name, no logo, no colour of any tenant. */
-export const NEUTRAL_LOOK: TenantLook = { programmeName: '', logo: '', assistantName: 'Assistant', assistantLabel: '', languages: ['en', 'hi'], theme: {} };
+export const NEUTRAL_LOOK: TenantLook = { programmeName: '', logo: '', assistantName: 'Assistant', assistantLabel: '', languages: ['en', 'hi'], ownerName: '', theme: {} };
 
 const HIDDEN = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g;
 
@@ -55,6 +58,7 @@ export function cleanLook(raw: unknown): TenantLook {
     assistantName: text(r.assistantName, 40, NEUTRAL_LOOK.assistantName) || NEUTRAL_LOOK.assistantName,
     assistantLabel: text(r.assistantLabel, 60, ''),
     languages: languages.length ? languages : NEUTRAL_LOOK.languages,
+    ownerName: text(r.ownerName, 120, ''),
     theme: theme(r.theme),
   };
 }
@@ -138,7 +142,7 @@ export function TenantProvider({ store = tenantLookStore, children }: { store?: 
   const look = useSyncExternalStore(store.subscribe, () => store.look(), () => store.serverLook());
   return (
     <Context.Provider value={store}>
-      <div style={{ display: 'contents', ...lookStyle(look) }}>{children}</div>
+      <div data-s="contents" ref={paint(lookStyle(look))}>{children}</div>
     </Context.Provider>
   );
 }
