@@ -68,5 +68,80 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>The baseline run showed one structure violation (rule G5: the folder <code>apps/customer-api/src/services</code> held a <code>.gitkeep</code> and the copied <code>lesson-open.service.ts</code>); the <code>.gitkeep</code> was deleted and the run repeated; the first log is kept as <code>lint-structure-before-gitkeep-removed.log</code></td>
 <td>The structure check must pass at the baseline</td>
 </tr>
+<tr>
+<td>1 to 4</td>
+<td>The four refusals are built on <code>BaseException</code>. <code>LessonNotFoundException</code> has the code and message of every missing item (404 <code>NOT_FOUND</code>, as <code>ProgrammeNotFoundException</code>); <code>LessonLockedException</code> has the same code and message as <code>StageLockedException</code> (403 <code>ACCESS_DENIED</code>) so a locked lesson looks like a missing one; <code>FileChecksumException</code> has the code and message of the platform's refusal of a changed file (409 <code>FILE_REFUSED</code>); <code>StageNotCompleteException</code> has its own code <code>STAGE_NOT_COMPLETE</code> (409) because the contract says one fixed code for each cause. The contract operation API-PRG-06 lists no 409 answer; the story criterion AC-SEC-CUS-08-01 needs one. OWNER: add the 409 to the contract</td>
+<td>Layer rule (the content library may not import the security layer); contract gap</td>
+</tr>
+<tr>
+<td>5 to 16</td>
+<td>The release plan and the sub-task documents give no field list for a published lesson (EPIC-CNT-01 is not built). The shape built in <code>PublishedLessonSourcePort</code> is a suggestion that follows the story criteria: a lesson has an id, a stage, a name, a default language, a flag for the vehicle module, an optional reward link (https only, no user name) and tips; a tip has a number, a kind (plain tip, myth-or-fact item, fit and strap guide, ISI item, family story scene), a heading and text per language (the default language is required, the others are optional so a missing Hindi text falls back), an optional picture (file id, published checksum, alternative text, AI flag) and clip, and for items and scenes two or three choices that each lead to a result text, plus an explanation for the two helmet items. The content rules of AC-US-CUS03-003-09 to 15 are checked in <code>isPublishedLessonContent</code>, so a lesson that breaks them is refused by the reader. OWNER: confirm this shape with the content epic</td>
+<td>Contract gap the story leaves open</td>
+</tr>
+<tr>
+<td>6, 8, 12</td>
+<td><code>MediaAddressPort</code> gives a signed address (a path, or an https address with no user name or password) and its time limit, or nothing for a file that is not available. <code>LessonMediaAddressResolver</code> first reads the file of the tenant through <code>FileStore.get</code> (which checks the checksum stored with the file; a changed file or a file whose bytes differ gives FileChecksumException 409) and then compares the bytes with the checksum published with the lesson through <code>ChecksumGuard.verify</code>; a file that is not stored gives no address (the picture is then shown without one, the alternative text stays). The life of an address is 300 seconds unless the card is built with another value (the fake accepts 1 to 3600). The fake <code>FakeMediaAddress.redeem</code> shows what the file service does: it serves an address until its time limit and not after it</td>
+<td>Short life and checksum checks of the story criterion AC-US-CUS03-003-18</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Clips are not part of the first version (AC-US-CUS03-003-07 and 08): <code>LessonContentReader</code> takes a switch <code>clips</code> that is off by default; with it off no clip address is signed or given and the screen reads the text aloud; with it on a clip that is missing or not available also gives the text to be read aloud (<code>clipAddress</code> null, <code>readAloud</code> true). The reward link of the child-helmet offer is given only for a lesson that has a family story scene and only when the tenant supplied one; the owner epic decides where the offer comes from. The tip kinds and the choice texts are given with the tip; the reader never stores a choice (AC-US-CUS03-003-13)</td>
+<td>Story criteria</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>ContentLessonReader</code> takes the stage of a lesson from the published programme (<code>ContentProgrammeSource</code>, as the card says) and the tip count from the published lesson; the published lesson is reached through a small shape (<code>LessonTipSource</code>) that <code>PublishedLessonSourcePort</code> of the content library satisfies, so the learning library does not import the content library. A lesson in a hidden stage, not published, or without a tip gives nothing</td>
+<td>Layer rule; the programme holds no tip count</td>
+</tr>
+<tr>
+<td>15</td>
+<td>The Assessment stage is the last visible stage of the tenant (the programme has no stage kind). The next-step kinds built are <code>stage</code>, <code>assessment</code> and <code>result</code>; <code>certificate</code> stays in the allowed list of the answer but is not produced, because the quiz result is shown first (AC-US-CUS03-006-08). The Assessment stage counts as done only when the quiz is passed (AC-US-CUS03-006-09); a quiz not taken leaves it open with the next step the quiz. The button words are English text ('Start: <stage name>', 'Start the quiz', 'See your quiz result'); the screen translates them. The first name is given only when the caller asks for it (no route of S14 asks: the profile is not read here) and the log line of a summary holds neither the name nor the customer id; the name is not in the platform's list of sensitive fields (adding it would change older answers), so the builder keeps it out of its log line itself. OWNER: confirm where the assistant message gets the name from (EPIC-CUS-05)</td>
+<td>Story criteria AC-US-CUS03-006-04, 07 to 09 and AC-SEC-CUS-08-05</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>StageProgressService</code> gained one method, <code>tipCountsOf</code> (the place of a stage in the order, the tips seen and the counted tips; a skipped tip is not seen, a later-phase module that is switched off is not counted), with its own tests in the existing spec; no earlier test was changed. <code>StageCompletionService.summary</code> is the read of API-PRG-06; <code>complete</code> is the write that the progress save will call once when the last tip is saved (the save is not changed here: <code>StageProgressService.refresh</code> already marks the stage done and the next stage is opened by the unlock rule, so <code>complete</code> also keeps the row of the next stage and writes the audit entry). Both refuse a stage that is not complete with 409 (also a stage reached out of order while the unlock order is kept, and a stage with no counted tip) and a stage that is not the tenant's with 404. <code>complete</code> writes one audit entry each time it is called, so the save must call it once. OWNER: confirm that the save should call <code>complete</code></td>
+<td>Card text; the save wiring is out of scope</td>
+</tr>
+<tr>
+<td>Task 24</td>
+<td>A failing read of tips in the completion route answers the standard 403 (fail closed), not 500</td>
+<td>StageProgressService maps every read failure to PolicyLookupException (S12 design, fail closed); the route keeps that, no detail leaves</td>
+</tr>
+<tr>
+<td>Task 17</td>
+<td>LessonOpenService takes tenant and customer from the session input; answer shape LessonOpened</td>
+<td>No tenant or customer can be sent by the caller; vehicle points carry id, title, note (the content port has no coordinates); the model picture is a reference (pictureId) only; OWNER to confirm the shape (TBD-CUS03-03)</td>
+</tr>
+<tr>
+<td>Task 18</td>
+<td>Query holds language (en or hi) and modelId only; lesson id in the path</td>
+<td>Matches the contract suggestion; any other field is refused 422; OWNER to confirm the field names</td>
+</tr>
+<tr>
+<td>Task 19-22</td>
+<td>Response shapes of API-PRG-03 and API-PRG-06 are the suggested shapes of the contract; every other field is dropped at every level</td>
+<td>tips carry kind, readAloud, usedLanguage, choices and explanation; no correct-answer flag leaves; stage summary adds result, retake and assistant only for the Assessment; OWNER to confirm</td>
+</tr>
+<tr>
+<td>Task 23</td>
+<td>Route GET /api/customer/v1/programme/lessons/{lessonId}, right customer.lesson.read, 120 calls a minute, answer not cacheable</td>
+<td>Suggested names, same pattern as the progress routes; OWNER to confirm names and limits</td>
+</tr>
+<tr>
+<td>Task 24</td>
+<td>Route GET /api/customer/v1/programme/stages/{stageId}/completion, right customer.stage-completion.read, 120 calls a minute, answer not cacheable; the route only reads (summary), the completion is written by the progress save</td>
+<td>The contract lists no 409 for API-PRG-06; a stage not complete answers 409 STAGE_NOT_COMPLETE; OWNER to confirm 409 and names</td>
+</tr>
+<tr>
+<td>Task 25 and 26</td>
+<td>The two API specs have their red run against the copied skeleton (no test suite), then the spec is written; the clips switch stays off; the stage completion route only reads, and StageCompletionService.complete is not yet called by the progress save</td>
+<td>Same way as the API specs of S13; the call of complete belongs to the progress save wiring (not built here); OWNER to confirm where the completion is saved</td>
+</tr>
+<tr>
+<td>27 (close)</td>
+<td>R7 release gate is the whole-suite closing run of S14 (run twice), copied to 2026-12-28_release-gate; go is written as proposed, owner decides</td>
+<td>As in R5 and R6; no step is marked done</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
