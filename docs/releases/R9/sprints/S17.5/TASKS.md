@@ -202,6 +202,7 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
   - Completed: 2026-12-28 - 13 defects merged one by one (10 reviewed, plus 011, 012, 013 on the owner's instruction); after each, its test passed and 1292 front-end unit tests passed.
 
 - [x] Task 24: Step S31: HF fidelity check of all built screens, and the production build (P0)  [PA-01, PA-02]
+  - Completed: 2026-12-28 - after DEF-CUS-018 to 032 all 11 screens pass, on the development server, with the exclusions listed in test-results/ux/2026-12-28_after-018-032/SUMMARY.md; production build succeeds.
   - Story / criterion: none
   - Tests first: the run is the test
   - Files: `test-results/ux/<date>/`, `test-results/summary.md`, `docs/releases/R9/RELEASE.md`
