@@ -1,0 +1,189 @@
+# TASKS · Sprint S17.5 · Release R9 · Defect fixes
+
+Planned on 28 Dec 2026 with the defect sprint mode of `prd-from-lld`. **Not started.** Read `PRD.md` first; decision D1 there (two development packages) is taken and both are installed. One task per `/dev` run. A defect is never coded by `/dev`: it writes the failing test or the fix proposal; `merge-accepted-fixes` puts the code on main.
+
+Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
+
+## Preparation
+
+- [ ] Task 0: Baseline: run every earlier test (`npm test` and `npm run test:e2e` in `source-code/backend`, `npm run test:unit` for the front end), structure check in both, audit and `tsc`; also run `next build` and record its failure (DEF-CUS-001) (P0)
+  - Story / criterion: none (regression)
+  - Tests first: none; tests carried forward: 3638 back-end, 1292 front-end, 1 end-to-end
+  - Files: none
+  - Acceptance: every earlier test is green and the run is saved to `test-results/regression/<date>_baseline/`. If not, the sprint stops.
+
+- [ ] Task 1: Build the UX harness of step S31: Playwright with the installed browser, the HF comparison helper, one spec for the built screens (HF-CUS-01 to 07 and 20 to 23) with mocked answers, dark scheme, reload and long content (P0)  [PA-02]
+  - Story / criterion: none (prevention)
+  - Tests first: the comparison runs and reports the known differences
+  - Files: `source-code/frontend/tests/ux/` (with a local type declaration for `pngjs`, and `channel: 'msedge'`); `@playwright/test` and `pngjs` are already in `package.json` (D1)
+  - Acceptance: `UX=1 npx playwright test ux/` runs on this computer and saves HF, app and difference pictures to `test-results/ux/<date>/`. No screen is fixed in this task.
+
+## Failing tests
+
+- [ ] Task 2: Failing test of DEF-CUS-001: Production build (next build) fails on the /consent page (P0)  [DEF-CUS-001]
+  - Story / criterion: US-CUS01-009
+  - Defect: DEF-CUS-001 · S1 · Coding
+  - Tests first: next build of the whole front end succeeds
+  - Files: `npx next build` (saved log)
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 3: Failing test of DEF-CUS-002: Text is unreadable when the device is in dark mode (P0)  [DEF-CUS-002]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-002 · S2 · Coding
+  - Tests first: In dark colour scheme the welcome title, header name and assistant text have the design colours; page background and font are those of the design
+  - Files: `source-code/frontend/tests/ux/def-cus-002.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 4: Failing test of DEF-CUS-003: Programme name, logo and assistant name disappear after sign-in (header empty, 'Assistant / A') (P0)  [DEF-CUS-003]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-003 · S2 · Design
+  - Tests first: After sign-in and after a reload, home, menu and lesson show the programme name, logo and assistant name
+  - Files: `source-code/frontend/tests/ux/def-cus-003.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 5: Failing test of DEF-CUS-004: Bottom button bar does not stay on screen; Skip is hidden on a long lesson (P0)  [DEF-CUS-004]
+  - Story / criterion: US-CUS03-009
+  - Defect: DEF-CUS-004 · S3 · Coding
+  - Tests first: On a lesson taller than the window the button bar stays at the bottom and Skip is visible
+  - Files: `source-code/frontend/tests/ux/def-cus-004.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 6: Failing test of DEF-CUS-005: Menu: Exit session is not red and the progress percentage is not bold red (P0)  [DEF-CUS-005]
+  - Story / criterion: US-CUS02-007
+  - Defect: DEF-CUS-005 · S3 · Coding
+  - Tests first: The Exit session row is in the danger colour and the percentage is bold in the primary colour
+  - Files: `source-code/frontend/tests/ux/def-cus-005.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 7: Failing test of DEF-CUS-006: Assistant name is not bold in the assistant message (P0)  [DEF-CUS-006]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-006 · S3 · Coding
+  - Tests first: The assistant name is bold and the label after it is grey
+  - Files: `source-code/frontend/tests/ux/def-cus-006.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 8: Failing test of DEF-CUS-007: Welcome shows the kiosk dealer box on every device; the mockup shows it only for the kiosk state (P0)  [DEF-CUS-007]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-007 · S3 · Coding
+  - Tests first: On a phone the welcome screen matches the main state of HF-CUS-01; the kiosk state still shows the box
+  - Files: `source-code/frontend/tests/ux/def-cus-007.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 9: Failing test of DEF-CUS-008: Icons differ: three error and state cards, the slow-network card and the session-ended picture (P0)  [DEF-CUS-008]
+  - Story / criterion: US-CUS02-010
+  - Defect: DEF-CUS-008 · S3 · UX or HF
+  - Tests first: Each card and the session-ended picture draw the icon of the HF page
+  - Files: `source-code/frontend/tests/ux/def-cus-008.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 10: Failing test of DEF-CUS-009: Dealer line pin icon, consent shield icon and the arrow beside 'Read the full text' differ (P0)  [DEF-CUS-009]
+  - Story / criterion: US-CUS01-009
+  - Defect: DEF-CUS-009 · S4 · UX or HF
+  - Tests first: The three icons are those of the HF pages
+  - Files: `source-code/frontend/tests/ux/def-cus-009.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+- [ ] Task 11: Failing test of DEF-CUS-010: Blank strip of 40 px below the bottom button bar (P0)  [DEF-CUS-010]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-010 · S4 · UX or HF
+  - Tests first: The product fills the window: nothing is left below the button bar
+  - Files: `source-code/frontend/tests/ux/def-cus-010.ux.ts`
+  - Acceptance: the test fails on main for the reason in the register; the red run is saved. No product code changes.
+
+## Fix proposals (reviewed together)
+
+- [ ] Task 12: Fix proposal of DEF-CUS-001 (P0)  [DEF-CUS-001]
+  - Story / criterion: US-CUS01-009
+  - Defect: DEF-CUS-001 · S1 · recommended fix: Read the request data inside <Suspense> so that every route can be built
+  - Tests first: the failing test of Task 2
+  - Files: `docs/defects/fixes/DEF-CUS-001/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/app/(public)/consent/page.tsx
+  - Acceptance: fix marked with `@fix DEF-CUS-001`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 13: Fix proposal of DEF-CUS-002 (P0)  [DEF-CUS-002]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-002 · S2 · recommended fix: Remove the starter rules from globals.css so that the design styles apply in light and dark
+  - Tests first: the failing test of Task 3
+  - Files: `docs/defects/fixes/DEF-CUS-002/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/app/globals.css
+  - Acceptance: fix marked with `@fix DEF-CUS-002`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 14: Fix proposal of DEF-CUS-003 (P0)  [DEF-CUS-003]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-003 · S2 · recommended fix: Keep the tenant look for the browser session (cleared with the session) and restore it on load
+  - Tests first: the failing test of Task 4
+  - Files: `docs/defects/fixes/DEF-CUS-003/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/providers/tenant.provider.tsx
+  - Acceptance: fix marked with `@fix DEF-CUS-003`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 15: Fix proposal of DEF-CUS-004 (P0)  [DEF-CUS-004]
+  - Story / criterion: US-CUS03-009
+  - Defect: DEF-CUS-004 · S3 · recommended fix: Remove overflow-x:hidden from html and body (same file as DEF-CUS-002)
+  - Tests first: the failing test of Task 5
+  - Files: `docs/defects/fixes/DEF-CUS-004/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/app/globals.css
+  - Acceptance: fix marked with `@fix DEF-CUS-004`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 16: Fix proposal of DEF-CUS-005 (P0)  [DEF-CUS-005]
+  - Story / criterion: US-CUS02-007
+  - Defect: DEF-CUS-005 · S3 · recommended fix: Add the .cx-row.danger and .cx-row .pct rules of the HF page to customer.css
+  - Tests first: the failing test of Task 6
+  - Files: `docs/defects/fixes/DEF-CUS-005/` (copy of docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/styles/customer.css
+  - Acceptance: fix marked with `@fix DEF-CUS-005`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 17: Fix proposal of DEF-CUS-006 (P0)  [DEF-CUS-006]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-006 · S3 · recommended fix: Show the assistant name without the wrapping span, or narrow the .cx-asst-name span rule
+  - Tests first: the failing test of Task 7
+  - Files: `docs/defects/fixes/DEF-CUS-006/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/components/shared/AssistantGreeting/AssistantGreeting.tsx
+  - Acceptance: fix marked with `@fix DEF-CUS-006`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 18: Fix proposal of DEF-CUS-007 (P0)  [DEF-CUS-007]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-007 · S3 · recommended fix: Show the kiosk dealer box only on a kiosk; take the rule for kiosk detection from the LLD
+  - Tests first: the failing test of Task 8
+  - Files: `docs/defects/fixes/DEF-CUS-007/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/features/auth/components/WelcomePage/WelcomePage.tsx
+  - Acceptance: fix marked with `@fix DEF-CUS-007`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 19: Fix proposal of DEF-CUS-008 (P0)  [DEF-CUS-008]
+  - Story / criterion: US-CUS02-010
+  - Defect: DEF-CUS-008 · S3 · recommended fix: Use the icons of HF-CUS-22 and HF-CUS-23
+  - Tests first: the failing test of Task 9
+  - Files: `docs/defects/fixes/DEF-CUS-008/` (copy of docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/components/shared/StateMessage/StateMessage.tsx; source-code/frontend/src/features/auth/components/SessionEndedPage/SessionEndedPage.tsx
+  - Acceptance: fix marked with `@fix DEF-CUS-008`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 20: Fix proposal of DEF-CUS-009 (P0)  [DEF-CUS-009]
+  - Story / criterion: US-CUS01-009
+  - Defect: DEF-CUS-009 · S4 · recommended fix: Use the pin, shield and arrow icons of HF-CUS-02 and HF-CUS-03
+  - Tests first: the failing test of Task 10
+  - Files: `docs/defects/fixes/DEF-CUS-009/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/features/auth/components/DealerLine/DealerLine.tsx; source-code/frontend/src/features/auth/components/FullTextPanel/FullTextPanel.tsx; source-code/frontend/src/features/auth/components/ConsentPage/ConsentPage.tsx
+  - Acceptance: fix marked with `@fix DEF-CUS-009`; register status `Fix proposed`; **no code on main**.
+
+- [ ] Task 21: Fix proposal of DEF-CUS-010 (P0)  [DEF-CUS-010]
+  - Story / criterion: US-CUS01-007
+  - Defect: DEF-CUS-010 · S4 · recommended fix: Use min-height:100dvh for .cx-app; the 40 px belonged to the mockup review bar
+  - Tests first: the failing test of Task 11
+  - Files: `docs/defects/fixes/DEF-CUS-010/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/styles/customer.css
+  - Acceptance: fix marked with `@fix DEF-CUS-010`; register status `Fix proposed`; **no code on main**.
+
+## Review, merge and close
+
+- [ ] Task 22: REVIEW GATE (owner): review all 10 fix proposals together and decide Accepted or Changes needed for each (not a coding task) (P0)
+  - Story / criterion: none
+  - Tests first: none
+  - Files: `docs/defects/fixes/REVIEW-S17.5.md` (one table: defect, what changes, files, link, decision), `docs/defects/DEFECT-REGISTER.csv`
+  - Acceptance: prepare the review table, then **stop and wait**. The session never records a decision for the owner.
+
+- [ ] Task 23: `/merge-fix` on the merge list of the accepted defects, in the order of PRD section 4 (P0)
+  - Story / criterion: none
+  - Tests first: each failing test passes after its fix
+  - Files: as named in the accepted proposals
+  - Acceptance: each accepted defect merged or held with a reason; register updated; `merge-accepted-fixes` rules followed.
+
+- [ ] Task 24: Step S31: HF fidelity check of all built screens, and the production build (P0)  [PA-01, PA-02]
+  - Story / criterion: none
+  - Tests first: the run is the test
+  - Files: `test-results/ux/<date>/`, `test-results/summary.md`, `docs/releases/R9/RELEASE.md`
+  - Acceptance: every screen passes or has a difference the owner accepted; `next build` succeeds; the result line `S31 HF fidelity: ...` is written. `NOT CHECKED` leaves the sprint open.
+
+- [ ] Task 25: Retest, closing regression and close: run the baseline set and the new tests, compare by name, set each defect to `Verified` or `Reopened` (P0)
+  - Story / criterion: none (regression)
+  - Tests first: none; the run is the test
+  - Files: `test-results/regression/<date>_closing/`, `test-results/summary.md`, the register
+  - Acceptance: no earlier test lost; no S1 or S2 open; `RELEASE.md` and the delivery status refreshed. The release gate of R9 stays with S18.

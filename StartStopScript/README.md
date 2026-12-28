@@ -22,6 +22,32 @@ Not sure? Double-click **`vercel-menu.bat`**.
 
 There is no delete script on purpose. Deleting the project is done in the Vercel dashboard.
 
+## Run the application on this computer
+
+These run the code in `source-code/`, not the documents site.
+
+| I want to... | Run |
+|---|---|
+| Start it | `start-local.bat` (or `start-local.bat 3210` for another port) |
+| See whether it is running | `status-local.bat` |
+| Stop it | `stop-local.bat` |
+
+| Address | What it shows |
+|---|---|
+| <http://localhost:3200/preview> | Screens built so far and the delivery status, read again on every load |
+| <http://localhost:3200/?dealerToken=preview> | The application, from the welcome screen |
+
+- Needs Node.js 22 or newer. The first run installs the libraries if they are missing. Docker is not needed. The next port (3201) is used too.
+- `stop-local.bat` stops only what `start-local.bat` started. Each start writes its output to `logs/local-web-<date>.log`.
+- New screens appear on `/preview` by themselves. Code changes show without a restart (restart after changing `preview-server.mjs`).
+
+**All data is sample data** (checked on 28 Dec 2026)
+
+- No back end runs yet: every `main.ts` under `source-code/backend/apps/` is an empty skeleton. `preview-server.mjs` answers the screens' API calls with fixed samples, so nothing is checked or saved. A new screen that calls a new API needs a sample added there.
+- The web application runs in development mode, because `next build` fails on the `/consent` page. In this mode the browser console shows content security policy errors.
+
+When the back end gets its startable programs, replace the samples with the real API, database and cache in `local-app.ps1`.
+
 ## Token and password
 
 - The scripts read `VERCEL_TOKEN` from `.env` in the project root, and fall back to `SOW-HTML/.env`.

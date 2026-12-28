@@ -11,6 +11,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S17 | US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006, US-CUS06-007 | EPIC-CUS-06 | 46 (back end 46) | built and closed 28 Dec 2026: `sprints/S17/PRD.md`, `TASKS.md`: 48 tasks, `DECISIONS-LOG.md` |
+| S17.5 | Defect fixes only: `DEF-CUS-001` to `DEF-CUS-010` | - | 26 tasks | planned 28 Dec 2026, not started: `sprints/S17.5/PRD.md`, `TASKS.md` |
 | S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | not yet planned |
 
 ## 2. Stories, sub-tasks and sprint
@@ -23,6 +24,8 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 | US-CUS06-006 Platform returns the result and the lessons to look at again | 006-BE-01 to 006-BE-04 | S17 |
 | US-CUS06-007 Platform applies the tenant's quiz settings, tries rule and question bank rules | 007-BE-01 to 007-BE-20 | S17 |
 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | to be listed when S18 is planned | S18 |
+
+**S17.5 (defect sprint, decided by the owner on 28 Dec 2026).** It runs before S18 and builds no new feature; the S18 scope is unchanged. Defects: `docs/defects/UI-DIFFERENCES-R9-v0.1.md` and the defect register.
 
 ## 3. Client UAT
 

@@ -3,7 +3,7 @@
  * @module  Frontend
  *
  * @description
- * Test settings of the front end. In plain words: the front end has no test package of its own and none may be added, so its
+ * Test settings of the front end. In plain words: the front end has no unit-test package of its own, so its
  * unit specs (tests/unit) run with the vitest that is installed for the back end: `npm run test:unit`. The settings are a plain
  * object, because the helper `defineConfig` lives in a package this project does not have. Specs use the global `describe`, `it`
  * and `expect`.

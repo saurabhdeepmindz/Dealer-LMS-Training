@@ -460,6 +460,12 @@ Dependencies satisfied by: S03 (PLT01-001, PLT01-005); S04 (PLT01-002, PLT01-003
 
 Dependencies satisfied by: S01 (PLT01-007, PLT01-011, PLT01-013); S03 (PLT01-001, PLT01-005, PLT01-006, PLT01-008, PLT01-010, PLT01-012); S04 (PLT01-002).
 
+### S17.5 (release R9) · Defect fixes
+
+- Added on 28 Dec 2026 by the owner: defects only, before S18. The numbering and scope of S18 and later sprints do not change.
+- Defects: `DEF-CUS-001` to `DEF-CUS-010` (1 S1, 2 S2, 5 S3, 2 S4), see `docs/defects/UI-DIFFERENCES-R9-v0.1.md`.
+- Planned on 28 Dec 2026: 26 tasks in `docs/releases/R9/sprints/S17.5/`. Dates: to be set. The sprint and card totals of this plan do not include S17.5.
+
 ### S18 (release R9) · Customer epics
 
 - Epics: EPIC-CUS-03, EPIC-CUS-04; stories 3; cards 27; new test cases 51; test cases carried forward: 871 (from S01 to S17).
