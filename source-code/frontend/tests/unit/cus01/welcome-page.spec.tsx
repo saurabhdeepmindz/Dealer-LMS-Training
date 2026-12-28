@@ -39,7 +39,7 @@ function draw(entry: EntryStatus, lang: 'en' | 'hi' = 'en', token: string | unde
 
 const answer = (over: Partial<{ dealerName: string; programmeName: string; assistantName: string; logo: string }> = {}): EntryStatus => ({
   status: 'resolved',
-  answer: { state: 'ACTIVE', language: 'en', dealerName: over.dealerName ?? '', tenant: { programmeName: over.programmeName ?? 'Suraksha Mitra', logo: over.logo ?? '', assistantName: over.assistantName ?? 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } },
+  answer: { state: 'ACTIVE', language: 'en', dealerName: over.dealerName ?? '', kiosk: over.dealerName !== undefined, tenant: { programmeName: over.programmeName ?? 'Suraksha Mitra', logo: over.logo ?? '', assistantName: over.assistantName ?? 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } },
 });
 
 async function entryFrom(server: FakeServer, dealerToken?: string): Promise<EntryStatus> {
@@ -178,7 +178,9 @@ describe('journeys through the real hooks, services and client over an in-memory
 
   it('TC-CUS01-007-E05 the dealer name of the QR code is shown', async () => {
     const entry = await entryFrom(new FakeServer(), 'tok-active');
-    expect(textLines(draw(entry).out).join(' ')).toContain('You are at Singh Motors, Jaipur');
+    // The dealer box is the box of a kiosk (DEF-CUS-007): the answer of this journey is read as a kiosk's answer.
+    const onKiosk = entry.status === 'resolved' ? { ...entry, answer: { ...entry.answer, kiosk: true } } : entry;
+    expect(textLines(draw(onKiosk).out).join(' ')).toContain('You are at Singh Motors, Jaipur');
   });
 
   it('TC-CUS01-007-E06 a missing, altered or deactivated link does not offer Get started', async () => {

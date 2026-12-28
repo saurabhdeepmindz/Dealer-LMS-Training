@@ -40,6 +40,8 @@ export interface EntryAnswer {
   readonly language: Language;
   readonly tenant: TenantLook;
   readonly dealerName: string;
+  /** True when the entry answer says the device is a kiosk. */
+  readonly kiosk?: boolean;
 }
 
 /** The answer of API-AUTH-01. */

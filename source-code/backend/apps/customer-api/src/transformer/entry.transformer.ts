@@ -18,6 +18,8 @@ export interface EntryResponse {
     readonly language: string;
     readonly tenant: Record<string, unknown>;
     readonly dealer: Record<string, unknown>;
+    /** 'kiosk' on a kiosk; absent on any other device. */
+    readonly device?: 'kiosk';
   };
 }
 
@@ -45,6 +47,7 @@ export class EntryTransformer {
         language: result.language,
         tenant: this.mapper.map({ ...result.look } as Record<string, unknown>, LOOK_FIELDS),
         dealer: this.mapper.map({ name: result.dealerName }, ['name']),
+        ...(result.kiosk ? { device: 'kiosk' as const } : {}),
       },
     };
   }

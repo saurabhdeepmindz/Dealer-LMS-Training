@@ -29,6 +29,8 @@ export interface EntryResult {
   readonly look: TenantLook;
   /** The language the screen starts in: the one asked for when the tenant offers it, else the first of the tenant. */
   readonly language: string;
+  /** Present when the dealer token is the token of a kiosk. */
+  readonly kiosk?: true;
 }
 
 export interface EntryResolverDeps {
@@ -67,7 +69,7 @@ export class EntryResolver {
     const language = this.pickLanguage(input.language, look);
     if (!answer.dealerActive) return { state: 'DEALER_INACTIVE', tenantId: answer.tenantId, dealerName: answer.dealerName, look, language };
     if (answer.kioskId) await this.deps.kiosks.registerOnce(answer.tenantId, answer.dealerId, answer.kioskId);
-    return { state: 'ACTIVE', tenantId: answer.tenantId, dealerName: answer.dealerName, look, language };
+    return { state: 'ACTIVE', tenantId: answer.tenantId, dealerName: answer.dealerName, look, language, ...(answer.kioskId ? { kiosk: true as const } : {}) };
   }
 
   /** The token as plain text; a value that changes when cleaned held a line break or control character and is refused. */

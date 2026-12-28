@@ -59,7 +59,7 @@ export function WelcomeView({ entry, dealerToken, onRetry, store = languageStore
       </div>
     );
   }
-  const { tenant, dealerName } = entry.answer;
+  const { tenant, dealerName, kiosk } = entry.answer;
   const initial = (Array.from(tenant.assistantName)[0] ?? 'A').toUpperCase();
   const next = { dealerToken, lang: language };
   return (
@@ -72,7 +72,7 @@ export function WelcomeView({ entry, dealerToken, onRetry, store = languageStore
             <OutputEncoder text={t('auth.welcome.title', { programme: tenant.programmeName })} />
           </h1>
           <p className="cx-sub" style={{ maxWidth: 420 }}>{t('auth.welcome.sub')}</p>
-          {dealerName ? <div style={{ alignSelf: 'stretch' }}><DealerLine name={dealerName} variant="kiosk" store={store} /></div> : null}
+          {kiosk && dealerName ? <div style={{ alignSelf: 'stretch' }}><DealerLine name={dealerName} variant="kiosk" store={store} /></div> : null}
           <div style={{ width: '100%', maxWidth: 520, textAlign: 'left' }}>
             <AssistantGreeting text={t('auth.welcome.greeting', { assistant: tenant.assistantName })} />
           </div>

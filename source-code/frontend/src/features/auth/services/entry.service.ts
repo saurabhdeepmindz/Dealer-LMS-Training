@@ -35,13 +35,14 @@ export class EntryApi {
   async resolve(params: { dealerToken: string; language?: string }): Promise<EntryAnswer> {
     const query: Record<string, string> = { dealerToken: params.dealerToken };
     if (params.language) query.language = params.language;
-    const data = (await this.api.get<unknown>(PATH, query)) as { state?: unknown; language?: unknown; tenant?: unknown; dealer?: { name?: unknown } } | null;
+    const data = (await this.api.get<unknown>(PATH, query)) as { state?: unknown; language?: unknown; tenant?: unknown; dealer?: { name?: unknown }; device?: unknown } | null;
     if (!data || typeof data !== 'object' || !isEntryState(data.state) || typeof data.dealer?.name !== 'string') throw unexpected();
     return {
       state: data.state,
       language: isLanguage(data.language) ? data.language : 'en',
       tenant: cleanLook(data.tenant),
       dealerName: data.dealer.name.replace(HIDDEN, '').trim().slice(0, 120),
+      ...(data.device === 'kiosk' ? { kiosk: true } : {}),
     };
   }
 }
