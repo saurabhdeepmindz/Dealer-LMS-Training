@@ -11,7 +11,7 @@ R8 builds the screens of the learning stages of EPIC-CUS-03 (Learning: home, sta
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S15 | US-CUS03-008, US-CUS03-012 | EPIC-CUS-03 | 20 (front end 20) | closed 28 Dec 2026: `sprints/S15/PRD.md`, `TASKS.md`: 22 tasks, `DECISIONS-LOG.md`, `test-results/summary.md` |
-| S16 | US-CUS03-009, US-CUS03-010 | EPIC-CUS-03 | 20 (front end 20) | planned 28 Dec 2026: `sprints/S16/PRD.md`, `TASKS.md`: 22 tasks, `DECISIONS-LOG.md` |
+| S16 | US-CUS03-009, US-CUS03-010 | EPIC-CUS-03 | 20 (front end 20) | closed 28 Dec 2026: `sprints/S16/PRD.md`, `TASKS.md`: 22 tasks, `DECISIONS-LOG.md`, `test-results/summary.md` |
 
 ## 2. Stories, sub-tasks and sprint
 
@@ -34,12 +34,15 @@ Screens for the owner's UAT: CUS-05 Home (S15), CUS-06 Lesson tip, Awareness (S1
 |---|---|---|
 | Baseline of S15 | 433 files and 3317 back-end tests, 1 e2e, 77 files and 852 front-end tests pass; structure check pass (both, allow-list empty); audit 0; back-end tsc 0 errors (front-end tsc 2 errors, both in the copied skeleton of the home route) (`sprints/S15/test-results/regression/2026-12-28_baseline/`) | 28 Dec 2026 |
 | Closing of S15 | 433 files and 3317 back-end tests (run twice), 1 e2e, 97 files and 1063 front-end tests pass (211 new, 45 new test case ids, 2 new `S` tests: 186 in all); every baseline test by name still passes, 0 skipped; structure check pass (both, allow-list empty); audit 0; back-end tsc 0 and front-end tsc 0 errors (`sprints/S15/test-results/regression/2026-12-28_closing/`, `sprints/S15/test-results/summary.md`) | 28 Dec 2026 |
-
-The baseline of S16 and the release gate (sections 4 and 5 in full, the go / no-go result) are written by S16.
+| Baseline of S16 | 433 files and 3317 back-end tests, 1 e2e, 97 files and 1063 front-end tests pass; structure check pass (both, allow-list empty); audit 0; back-end tsc 0 errors (front-end tsc 2 errors, both in the copied skeleton of the lesson route) (`sprints/S16/test-results/regression/2026-12-28_baseline/`) | 28 Dec 2026 |
+| Closing of S16 | 433 files and 3317 back-end tests (run twice), 1 e2e, 117 files and 1292 front-end tests pass (229 new, 83 new test case ids, 6 new `S` tests: 192 in all); every baseline test by name still passes, 0 skipped; structure check pass (both, allow-list empty); audit 0; back-end tsc 0 and front-end tsc 0 errors (`sprints/S16/test-results/regression/2026-12-28_closing/`, `sprints/S16/test-results/summary.md`) | 28 Dec 2026 |
+| Release regression (all earlier releases and the sprints of R8) | the whole back-end suite (R1 to R8), the e2e test and the front-end suite (S04, S08, S10, S12, S15, S16) are green: 3317, 1 and 1292 tests, 0 skipped; by name no test of the closing run is missing; `sprints/S16/test-results/regression/2026-12-28_release-gate/summary.md` | 28 Dec 2026 |
+| Security (`S`) tests of R8 | S15 adds 2 (008: S01, S02) and S16 adds 6 (009: 3, 010: 3), all pass; 184 carried forward from R7; 192 in the project (`sprints/S16/test-results/security/s-tests.log`) | 28 Dec 2026 |
+| UX fidelity | the markup, class names and texts of the screens are compared with the high-fidelity pages HF-CUS-05, 06, 07 and 49 (texts in order, classes, labelled bar, named red points, locked cards not links, Hindi, narrow width, keyboard) by the four UX walks, which fail when the control they walk is removed; accepted differences are written in `sprints/S15/DECISIONS-LOG.md` and `sprints/S16/DECISIONS-LOG.md`. A pixel comparison and a Playwright run in a real browser were not run (no browser here) | 28 Dec 2026 |
 
 ## 5. Go / no-go
 
-Not decided yet: R8 closes with S16 (the result is written by the closing task of S16 as 'proposed: go, owner decides').
+**Proposed: go. The owner decides.** All tests of R1 to R8 are green by name (3317 back-end tests, 1 e2e test and 1292 front-end tests, 0 skipped), the structure allow-lists are empty, the audit is clean, both type checks are clean and the 192 security tests pass. R8 has three screens (CUS-05 Home, CUS-06 Lesson tip Awareness, CUS-07 Lesson tip Education); the client UAT week follows and is to be set by the owner. Not run, so not proved: Semgrep (decision L-38), a browser run (Playwright) and a pixel comparison with the high-fidelity pages, a real server, Docker, terraform, Jenkins, `next build`, the Nest module that wires the lesson and model routes into the running app, and the wiring of the real answer queue into the tip save. Stand-ins that remain until the owner epics are built: the chat guide card (another code base; a port with a fake card), and the content, signing and quiz sources named in R7. Open owner items are in `sprints/S16/DECISIONS-LOG.md` and `sprints/S15/DECISIONS-LOG.md`; the main ones are the places of the red points of the vehicle picture (API-PRG-03 gives none), what the server gives for 'Another model', the back arrow of the first Education tip (the criterion asks for the stage-complete screen of the stage before), the 3 second limit for a slow picture, a native-speaker check of the Hindi texts, and two earlier tests that failed once each under load (their logs are kept). Pipeline steps are not marked done.
 
 ## 6. Related documents
 
