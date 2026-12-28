@@ -17,7 +17,7 @@ import { Module } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { CertificateDownloadService, CertificateViewService, CertificatesModule, ShareService } from '@libs/certificates';
 import { AssessmentModule, AttemptSummaryService, QuizDrawService, ResultService, SubmitAttemptService } from '@libs/assessment';
-import { AssistantModule, AssistantWindowService, SuggestedQuestionService } from '@libs/assistant';
+import { AssistantMessagesService, AssistantModule, AssistantWindowService, SuggestedQuestionService } from '@libs/assistant';
 import { CustomerApiModule } from './module.js';
 import { AssistantWindowController } from './controllers/assistant/assistant-window.controller.js';
 import { AssistantWindowTransformer } from './transformer/assistant-window.transformer.js';
@@ -30,7 +30,7 @@ import { CertificateTransformer } from './transformer/certificate/certificate.tr
 import { PdfAddressTransformer } from './transformer/certificate/pdf-address.transformer.js';
 import { ShareTransformer } from './transformer/certificate/share.transformer.js';
 
-@Module({ providers: [{ provide: AssistantWindowService, useValue: {} }, { provide: SuggestedQuestionService, useValue: {} }], exports: [AssistantWindowService, SuggestedQuestionService] })
+@Module({ providers: [{ provide: AssistantWindowService, useValue: {} }, { provide: SuggestedQuestionService, useValue: {} }, { provide: AssistantMessagesService, useValue: {} }], exports: [AssistantWindowService, SuggestedQuestionService, AssistantMessagesService] })
 class FakeAssistant {}
 
 describe('CustomerApiModule', () => {

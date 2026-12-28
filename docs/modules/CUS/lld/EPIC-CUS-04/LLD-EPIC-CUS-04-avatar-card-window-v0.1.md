@@ -843,3 +843,12 @@ Counted from the stories: 16 stories, 134 acceptance criteria, of which 18 diffe
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 30 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S19 | 28 Dec 2026 | Two ports for EPIC-CUS-05, audit entry and masking decisions (see "Changed on 28 Dec 2026 (S19)") |
+
+**Changed on 28 Dec 2026 (S19).**
+
+- **Two ports for the classes of EPIC-CUS-05.** `UnansweredQuestionPort` (`record`) and `AnswerLogPort` (`append`), with `InMemoryUnansweredQuestions` and `InMemoryAnswerLog`, in `backend/libs/assistant/src/ports/`. They let `AnswerRecordingService` be built before US-CUS05-006 and 007 (sprint S23).
+- **The audit entry is written by AnswerRecordingService** through AuditWriter. When US-CUS05-007 builds `AssistantAnswerLog.append`, it must not write a second entry for the same answer, or this call is removed then.
+- **Personal details.** The service removes mobile and other long numbers, e-mail addresses and the customer's own name. Names of other people are removed only by `FreeTextMasker` of US-CUS05-006.
+- **No tenant message set.** `MessageSetMissingException` is caught inside `AssistantMessagesService`: the standard wording is returned and an alarm is raised, so API-AST-06 does not answer 404 (story: "the standard wording of the platform is used").
+- **Message cases** are the keys of `StandardWording` (mock-up HF-CUS-10); a wording over 500 characters keeps the standard one.

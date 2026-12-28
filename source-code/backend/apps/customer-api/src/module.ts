@@ -16,12 +16,14 @@ import { AssessmentModule } from '@libs/assessment';
 import { AssistantModule } from '@libs/assistant';
 import { CertificatesModule } from '@libs/certificates';
 import { AssessmentController } from './controllers/assessment/assessment.controller.js';
+import { AssistantMessagesController } from './controllers/assistant/assistant-messages.controller.js';
 import { AssistantWindowController } from './controllers/assistant/assistant-window.controller.js';
 import { SuggestedQuestionController } from './controllers/assistant/suggested-question.controller.js';
 import { CertificateController } from './controllers/certificate/certificate.controller.js';
 import { AttemptSummaryTransformer } from './transformer/assessment/attempt-summary.transformer.js';
 import { AttemptTransformer } from './transformer/assessment/attempt.transformer.js';
 import { ResultTransformer } from './transformer/assessment/result.transformer.js';
+import { AssistantMessagesTransformer } from './transformer/assistant-messages.transformer.js';
 import { AssistantWindowTransformer } from './transformer/assistant-window.transformer.js';
 import { SuggestedQuestionTransformer } from './transformer/suggested-question.transformer.js';
 import { CertificateTransformer } from './transformer/certificate/certificate.transformer.js';
@@ -38,7 +40,7 @@ import { ShareTransformer } from './transformer/certificate/share.transformer.js
  */
 @Module({
   imports: [CertificatesModule, AssessmentModule, AssistantModule],
-  controllers: [CertificateController, AssessmentController, AssistantWindowController, SuggestedQuestionController],
-  providers: [CertificateTransformer, PdfAddressTransformer, ShareTransformer, AttemptSummaryTransformer, AttemptTransformer, ResultTransformer, AssistantWindowTransformer, SuggestedQuestionTransformer],
+  controllers: [CertificateController, AssessmentController, AssistantWindowController, SuggestedQuestionController, AssistantMessagesController],
+  providers: [CertificateTransformer, PdfAddressTransformer, ShareTransformer, AttemptSummaryTransformer, AttemptTransformer, ResultTransformer, AssistantWindowTransformer, SuggestedQuestionTransformer, AssistantMessagesTransformer],
 })
 export class CustomerApiModule {}

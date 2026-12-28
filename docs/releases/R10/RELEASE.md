@@ -1,6 +1,6 @@
 # Release R10
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S19 planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Draft, sprint S19 built and closed, sprint S20 not planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -10,7 +10,7 @@ R10 builds the platform side of the assistant window of EPIC-CUS-04: the message
 
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
-| S19 | US-CUS04-006, US-CUS04-007 | EPIC-CUS-04 | 12 | planned 28 Dec 2026: `sprints/S19/PRD.md`, `TASKS.md` |
+| S19 | US-CUS04-006, US-CUS04-007 | EPIC-CUS-04 | 12 | built and closed 28 Dec 2026: `sprints/S19/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
 | S20 | US-CUS04-003, US-CUS04-015, US-CUS04-016, US-CUS04-004 | EPIC-CUS-04 | 29 | not planned |
 
 ## 2. Stories, sub-tasks and sprint
@@ -28,7 +28,8 @@ R10 has no screen.
 
 | Check | Result | Run date |
 |---|---|---|
-| To be filled in S19 and S20 (S20 closes R10) | | |
+| Closing of S19 | back end 513 files, 3771 tests, e2e 1, run twice; front end unchanged (1325 unit, 55 browser checks at the S19 baseline); `sprints/S19/test-results/` | 28 Dec 2026 |
+| Release gate | to be filled in S20 (S20 closes R10) | |
 
 ## 5. Go / no-go
 

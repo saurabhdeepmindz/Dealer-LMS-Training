@@ -14,7 +14,7 @@ const USE = 'customer.assistant.use';
 export class AssistantRbacEntries {
   register(): { readonly actions: readonly RbacAction[]; readonly roles: readonly RbacRole[] } {
     return {
-      actions: [{ name: 'API-AST-01 POST assistant/window', permission: USE }, { name: 'API-AST-02 GET assistant/questions', permission: USE }],
+      actions: [{ name: 'API-AST-01 POST assistant/window', permission: USE }, { name: 'API-AST-02 GET assistant/questions', permission: USE }, { name: 'API-AST-06 GET assistant/messages', permission: USE }],
       roles: [
         { name: 'customer', permissions: [USE] },
         { name: 'dealer-viewer', permissions: ['customer.progress.save'] },

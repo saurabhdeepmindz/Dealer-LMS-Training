@@ -11,6 +11,7 @@ import 'reflect-metadata';
 import { describe, expect, it } from 'vitest';
 import { InMemoryRolePermissionReader, PermissionResolver, PublicRouteList, RequirePermission } from '@libs/security';
 import { SuggestedQuestionController } from '../../apps/customer-api/src/controllers/assistant/suggested-question.controller.js';
+import { AssistantMessagesController } from '../../apps/customer-api/src/controllers/assistant/assistant-messages.controller.js';
 import { AssistantWindowController } from '../../apps/customer-api/src/controllers/assistant/assistant-window.controller.js';
 import { PublicRoutes } from '../../config/public-routes.js';
 import { AssistantRbacEntries } from './assistant.rbac.js';
@@ -19,10 +20,11 @@ import { RbacMatrix } from './rbac-matrix.js';
 const entries = new AssistantRbacEntries();
 
 describe('AssistantRbacEntries', () => {
-  it('lists API-AST-01 and 02 with the permission each route carries', () => {
+  it('lists API-AST-01, 02 and 06 with the permission each route carries', () => {
     const win = AssistantWindowController.prototype as unknown as Record<string, object>;
     const list = SuggestedQuestionController.prototype as unknown as Record<string, object>;
-    expect(entries.register().actions.map((a) => a.permission)).toEqual([RequirePermission.forRoute(win.open!, AssistantWindowController), RequirePermission.forRoute(list.list!, SuggestedQuestionController)]);
+    const messages = AssistantMessagesController.prototype as unknown as Record<string, object>;
+    expect(entries.register().actions.map((a) => a.permission)).toEqual([RequirePermission.forRoute(win.open!, AssistantWindowController), RequirePermission.forRoute(list.list!, SuggestedQuestionController), RequirePermission.forRoute(messages.list!, AssistantMessagesController)]);
   });
 
   it('lets the customer role pass and refuses every other role', async () => {
@@ -41,5 +43,6 @@ describe('AssistantRbacEntries', () => {
   it('is not on the public-route list', () => {
     expect(new PublicRouteList(PublicRoutes).isPublic('POST', '/api/customer/v1/assistant/window')).toBe(false);
     expect(new PublicRouteList(PublicRoutes).isPublic('GET', '/api/customer/v1/assistant/questions')).toBe(false);
+    expect(new PublicRouteList(PublicRoutes).isPublic('GET', '/api/customer/v1/assistant/messages')).toBe(false);
   });
 });

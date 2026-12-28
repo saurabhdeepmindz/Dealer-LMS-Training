@@ -11,7 +11,7 @@ import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AssistantWindowService, InMemoryApprovedQuestions, InMemoryAssistantSettings, SuggestedQuestionService } from '@libs/assistant';
+import { AssistantMessagesService, AssistantWindowService, InMemoryApprovedQuestions, InMemoryTenantMessages, InMemoryAssistantSettings, SuggestedQuestionService } from '@libs/assistant';
 import { IdempotencyInterceptor, InMemoryIdempotencyRecordRepository, StandardErrorFilter } from '@libs/core';
 import type { ResultBodyStore } from '@libs/core';
 import { TenantContext } from '@libs/database';
@@ -21,6 +21,8 @@ import { FailClosedRunner, InMemoryRolePermissionReader, PermissionResolver, Pub
 import { PublicRoutes } from '../../config/public-routes.js';
 import { ASSISTANT_USE_PERMISSION, AssistantWindowController } from '../../apps/customer-api/src/controllers/assistant/assistant-window.controller.js';
 import { SuggestedQuestionController } from '../../apps/customer-api/src/controllers/assistant/suggested-question.controller.js';
+import { AssistantMessagesController } from '../../apps/customer-api/src/controllers/assistant/assistant-messages.controller.js';
+import { AssistantMessagesTransformer } from '../../apps/customer-api/src/transformer/assistant-messages.transformer.js';
 import { SuggestedQuestionTransformer } from '../../apps/customer-api/src/transformer/suggested-question.transformer.js';
 import { AssistantWindowTransformer } from '../../apps/customer-api/src/transformer/assistant-window.transformer.js';
 
@@ -36,6 +38,7 @@ const WHO: Record<string, { userId: string; tenantId: string }> = {
 };
 export const WINDOW_PATH = '/api/customer/v1/assistant/window';
 export const QUESTIONS_PATH = '/api/customer/v1/assistant/questions';
+export const MESSAGES_PATH = '/api/customer/v1/assistant/messages';
 export const question = (chipId: string, chosenOrder: number, topic = 'Helmet') => ({ chipId, language: 'en' as const, text: `Question ${chipId}`, topic, published: true, hasVideo: true, chosenOrder });
 
 export interface AssistantWorld {
@@ -44,6 +47,8 @@ export interface AssistantWorld {
   readonly questions: InMemoryApprovedQuestions;
   readonly refusals: Array<{ what: string }>;
   readonly alarms: string[];
+  readonly messages: InMemoryTenantMessages;
+  readMessages(query?: string, token?: string | null): request.Test;
   open(options?: { token?: string | null; key?: string | null; body?: object }): request.Test;
   list(query?: string, token?: string | null): request.Test;
 }
@@ -65,11 +70,15 @@ export async function buildAssistantWorld(): Promise<AssistantWorld> {
   const guard = new RouteGuard({ verify }, new PermissionResolver(rights), new PublicRouteList(PublicRoutes), { async recordRefusal(e) { refusals.push(e as never); } }, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 200 }), 'customer-api');
   const window = new AssistantWindowService({ tenant: tenantContext, settings, questions, events: { emit: (kind) => void alarms.push(kind) } });
   const suggested = new SuggestedQuestionService({ tenant: tenantContext, questions, window });
+  const messages = new InMemoryTenantMessages();
+  messages.seed('t1', {});
+  messages.seed('t2', { messages: { think: { en: 'Tara is thinking.' } }, contact: { label: 'Other dealer' } });
+  const messageService = new AssistantMessagesService({ tenant: tenantContext, messages, events: { emit: (kind) => void alarms.push(kind) } });
   const bodies = new Map<string, unknown>();
   const store: ResultBodyStore = { async put(body) { const ref = `ref-${bodies.size + 1}`; bodies.set(ref, body); return ref; }, async get(ref) { return bodies.get(ref); } };
   const moduleRef = await Test.createTestingModule({
-    controllers: [AssistantWindowController, SuggestedQuestionController],
-    providers: [{ provide: AssistantWindowService, useValue: window }, { provide: AssistantWindowTransformer, useValue: new AssistantWindowTransformer() }, { provide: SuggestedQuestionService, useValue: suggested }, { provide: SuggestedQuestionTransformer, useValue: new SuggestedQuestionTransformer() }],
+    controllers: [AssistantWindowController, SuggestedQuestionController, AssistantMessagesController],
+    providers: [{ provide: AssistantWindowService, useValue: window }, { provide: AssistantWindowTransformer, useValue: new AssistantWindowTransformer() }, { provide: SuggestedQuestionService, useValue: suggested }, { provide: SuggestedQuestionTransformer, useValue: new SuggestedQuestionTransformer() }, { provide: AssistantMessagesService, useValue: messageService }, { provide: AssistantMessagesTransformer, useValue: new AssistantMessagesTransformer() }],
   }).compile();
   const app = moduleRef.createNestApplication();
   app.useGlobalFilters(new StandardErrorFilter(silent));
@@ -78,7 +87,11 @@ export async function buildAssistantWorld(): Promise<AssistantWorld> {
   await app.init();
   let n = 0;
   return {
-    app, settings, questions, refusals, alarms,
+    app, settings, questions, refusals, alarms, messages,
+    readMessages(query = '', token: string | null = 'kiosk-token') {
+      const r = request(app.getHttpServer()).get(MESSAGES_PATH + query);
+      return token ? r.set('Authorization', `Bearer ${token}`) : r;
+    },
     list(query = '', token: string | null = 'kiosk-token') {
       const r = request(app.getHttpServer()).get(QUESTIONS_PATH + query);
       return token ? r.set('Authorization', `Bearer ${token}`) : r;
