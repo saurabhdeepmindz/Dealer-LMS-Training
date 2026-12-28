@@ -9,15 +9,30 @@
  * @contract API-ASM-01, API-ASM-02, API-ASM-05, API-ASM-06
  * @slice 1  @action extend  @kind controller
  */
-import { Controller, Get, Inject, Req } from '@nestjs/common';
-import { AttemptSummaryService } from '@libs/assessment';
+import { Controller, Get, Headers, HttpCode, Inject, Post, Query, Req } from '@nestjs/common';
+import { AttemptSummaryService, QuizDrawService } from '@libs/assessment';
+import type { PictureAddressDoor } from '@libs/assessment';
+import { StrictValidationPipe } from '@libs/core';
+import type { PipeSchemas } from '@libs/core';
 import { NoStore, RateLimit, RequirePermission } from '@libs/security';
+import { SubmitAnswersDto } from '../../dtos/assessment/submit-answers.dto.js';
 import { AttemptSummaryTransformer } from '../../transformer/assessment/attempt-summary.transformer.js';
 import type { AttemptSummaryResponse } from '../../transformer/assessment/attempt-summary.transformer.js';
+import { AttemptTransformer } from '../../transformer/assessment/attempt.transformer.js';
+import type { AttemptResponse } from '../../transformer/assessment/attempt.transformer.js';
 
 export const ASSESSMENT_TAKE_PERMISSION = 'assessment.take';
 
 export const ASSESSMENT_SUMMARY_RATE = { name: 'customer-assessment-summary', limit: 60, windowSeconds: 60 } as const;
+
+/** The name the app root gives the door that makes a picture address (the file door). */
+export const ASSESSMENT_PICTURE_ADDRESS = 'ASM_PICTURE_ADDRESS';
+
+export const ASSESSMENT_START_RATE = { name: 'customer-assessment-start', limit: 10, windowSeconds: 60 } as const;
+
+const PICTURE_SECONDS = 300;
+
+const START_QUERY: PipeSchemas = Object.freeze({ query: Object.freeze({ language: { type: 'enum', values: ['en', 'hi'], optional: true } }) } as const) as PipeSchemas;
 
 interface CallerRequest {
   readonly caller?: { readonly userId?: string; readonly tenantId?: string };
@@ -39,6 +54,9 @@ export class AssessmentController {
   constructor(
     @Inject(AttemptSummaryService) private readonly summary: Pick<AttemptSummaryService, 'summarise'>,
     @Inject(AttemptSummaryTransformer) private readonly summaryOut: Pick<AttemptSummaryTransformer, 'toView'>,
+    @Inject(QuizDrawService) private readonly draw: Pick<QuizDrawService, 'start'>,
+    @Inject(AttemptTransformer) private readonly attemptOut: Pick<AttemptTransformer, 'toStartView'>,
+    @Inject(ASSESSMENT_PICTURE_ADDRESS) private readonly pictures: PictureAddressDoor,
   ) {}
 
   /** API-ASM-01: the introduction of the quiz for the signed-in customer. */
@@ -48,5 +66,24 @@ export class AssessmentController {
   @Get('summary')
   async getSummary(@Req() request: CallerRequest): Promise<AttemptSummaryResponse> {
     return this.summaryOut.toView(await this.summary.summarise(request.caller?.tenantId ?? '', request.caller?.userId ?? ''));
+  }
+
+  /** API-ASM-02: starts an attempt (an unsubmitted one is closed) and gives the drawn questions. */
+  @RateLimit(ASSESSMENT_START_RATE)
+  @RequirePermission(ASSESSMENT_TAKE_PERMISSION)
+  @NoStore()
+  @HttpCode(201)
+  @Post('attempts')
+  async startAttempt(
+    @Query(new StrictValidationPipe(START_QUERY)) query: { language?: 'en' | 'hi' },
+    @Headers('idempotency-key') key: string | undefined,
+    @Req() request: CallerRequest,
+  ): Promise<AttemptResponse> {
+    new StrictValidationPipe(SubmitAnswersDto.keySchemas).transform(key, { type: 'param', data: 'idempotencyKey' });
+    const customerId = request.caller?.userId ?? '';
+    const started = await this.draw.start(request.caller?.tenantId ?? '', customerId, query.language ?? 'en');
+    const addresses: Record<string, string> = {};
+    for (const q of started.questions) if (q.pictureId !== null) addresses[q.pictureId] = await this.pictures.addressFor(q.pictureId, customerId, PICTURE_SECONDS);
+    return this.attemptOut.toStartView(started, addresses);
   }
 }
