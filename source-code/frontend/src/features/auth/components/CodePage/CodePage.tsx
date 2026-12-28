@@ -71,7 +71,11 @@ export class CodeFlow {
   private running: Promise<void> | null = null;
   private readonly listeners = new Set<() => void>();
 
+  /** 'kiosk' once the entry answer has said so. */
+  private device?: DeviceKind;
+
   constructor(private readonly deps: CodeDeps) {
+    this.device = deps.deviceKind;
     const d = deps.draft.read();
     this.current = { code: '', view: 'main', busy: false, lockSeconds: 0, waitMinutes: 0, maskedMobile: d?.maskedMobile ?? '', resendSeconds: d?.resendAfterSeconds ?? 0 };
   }
@@ -86,6 +90,10 @@ export class CodeFlow {
   /** The handle of the registration (from the draft); empty when the customer did not come through registration. */
   registrationId(): string {
     return this.deps.draft.read()?.registrationId ?? '';
+  }
+
+  useDevice(kind: DeviceKind): void {
+    this.device = kind;
   }
 
   setCode(raw: string): void {
@@ -142,7 +150,7 @@ export class CodeFlow {
   }
 
   private async finish(answer: { name: string; language: Language; idleSeconds: number; noticeSeconds?: number }, ticket: number): Promise<void> {
-    this.deps.session.set({ name: answer.name, language: answer.language, deviceKind: this.deps.deviceKind ?? 'phone', idleSeconds: answer.idleSeconds, noticeSeconds: answer.noticeSeconds }, ticket);
+    this.deps.session.set({ name: answer.name, language: answer.language, deviceKind: this.device ?? 'phone', idleSeconds: answer.idleSeconds, noticeSeconds: answer.noticeSeconds }, ticket);
     try {
       await this.deps.profile.saveLanguage(this.deps.language());
     } catch {
@@ -268,6 +276,11 @@ export function CodePage({ dealerToken, entryQuery, flow, lookStore = tenantLook
   const known = made.current.registrationId() !== '';
   const hydrating = useHydrating();
   useEffect(() => applyEntryLook(lookStore, entry), [entry, lookStore]);
+  // The entry answer is the one that says the device is a kiosk (DEF-CUS-007, DEF-CUS-016).
+  const kiosk = entry.status === 'resolved' && entry.answer.kiosk === true;
+  useEffect(() => {
+    if (kiosk) made.current?.useDevice('kiosk');
+  }, [kiosk]);
   // A customer who comes with "I already registered" has no registration in this tab: registration finds the number and offers the code.
   useEffect(() => {
     if (!known) go(routeWith(ROUTES.register, { dealerToken, lang: store.current() }));
