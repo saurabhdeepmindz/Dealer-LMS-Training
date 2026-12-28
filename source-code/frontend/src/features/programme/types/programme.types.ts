@@ -80,6 +80,8 @@ export interface StageItem {
   readonly state: StageState;
   readonly percent: number;
   readonly href?: string;
+  /** The name of the stage that must be finished first (only for a locked stage). */
+  readonly blockedBy?: string;
 }
 
 /**
