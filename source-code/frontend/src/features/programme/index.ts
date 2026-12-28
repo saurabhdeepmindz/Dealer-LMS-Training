@@ -13,3 +13,5 @@
  */
 export { ProgressApi } from '@/features/programme/services/progress.service';
 export type { ProgressView } from '@/features/programme/services/progress.service';
+export { HomePage } from '@/features/programme/components/HomePage';
+export type { HomePageProps } from '@/features/programme/components/HomePage';
