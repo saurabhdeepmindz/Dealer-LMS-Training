@@ -12,3 +12,4 @@
  * @status  pseudo
  */
 export { StageCompletePage } from './StageCompletePage';
+export type { StageCompletePageProps } from './StageCompletePage';

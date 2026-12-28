@@ -36,3 +36,8 @@
 - "Next: {stage}" opens the first lesson of the next stage (from the programme), else the home screen.
 - The blue box of the Assessment view in HF-CUS-08 is a note to reviewers: the app does not show it, and the screen comparison removes it from the mock-up picture. **To accept by the owner.**
 - "Next: Assessment" and "See my result" open `/coming-soon?feature=quiz` (US-CUS06-010). `/assessment` now redirects there, so the home screen's quiz links no longer lead to a missing page.
+
+## Found at step S31 (28 Dec 2026)
+
+- A screen with little text shrank to the width of its content (`body` is a flex column). Fixed for every screen: `.cx-app` takes the full width up to its maximum.
+- DEF-CUS-033 (S4, open): logo mark letter differs from the mock-ups. Not fixed in this sprint: it is header code of an earlier sprint and goes through the defect process.

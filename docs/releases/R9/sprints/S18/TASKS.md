@@ -250,11 +250,12 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: no dead link on CUS-08; the placeholder is in the Coming soon register. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task28/, gate note test-results/security/task28-gate.md.
 
-- [ ] Task 29: Step S31: HF fidelity check of all built screens, and the production build (P0)  [S31]
+- [x] Task 29: Step S31: HF fidelity check of all built screens, and the production build (P0)  [S31]
   - Story / criterion: none
   - Tests first: the run is the test (`npm run test:ux`), including the three states of HF-CUS-08 at 390 px
   - Files: `test-results/ux/<date>/`
   - Acceptance: every screen passes or has a difference the owner accepted; `next build` and the Storybook build succeed; the line `S31 HF fidelity: ...` is written. `NOT CHECKED` leaves the sprint open.
+  - Completed: 2026-12-28 - HF FIDELITY: 14 of 14 screen states within 0.5 % (three new CUS-08 states 0.03 to 0.06 %), 51 browser checks; next build and Storybook build ok; pictures in test-results/ux/2026-12-28_s31/. Found and fixed: a screen with little text shrank to its content width (CSS). Found and logged: DEF-CUS-033 (logo letter, S4). STORYBOOK: 3 CUS-08 states, rows, mark and coming soon have stories; the stories were built, and were not compared with the mock-up one by one (the screens themselves were).
 
 - [ ] Task 30: Closing regression: re-run the baseline set plus the new tests (51 new test cases of the three stories: 21 J, 13 E, 8 P, 6 S, 3 C) and compare with the baseline by test name (P0)  [CLOSE]
   - Story / criterion: none (regression)
