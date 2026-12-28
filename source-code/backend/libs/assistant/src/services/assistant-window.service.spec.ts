@@ -122,6 +122,14 @@ describe('settings that are missing or cannot be read', () => {
   });
 });
 
+describe('firstButtonIds', () => {
+  it('names the questions on the first buttons of the tenant in context', async () => {
+    const w = world();
+    w.settings.seed('t1', { suggestedButtons: 3 });
+    await expect(w.tenant.run({ tenantId: 't1' }, () => w.service.firstButtonIds('en'))).resolves.toEqual(['a0', 'a1', 'a2']);
+  });
+});
+
 describe('limitsFor', () => {
   it('fills each missing or unusable value from the defaults', async () => {
     const w = world();

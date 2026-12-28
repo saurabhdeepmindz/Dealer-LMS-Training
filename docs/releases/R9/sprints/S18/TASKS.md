@@ -122,13 +122,14 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 5 end-to-end cases green. Red run first: test-results/api/2026-12-28_task13/; gate test-results/security/task13-gate.md.
 
-- [ ] Task 14: Build SuggestedQuestionService (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-05]
+- [x] Task 14: Build SuggestedQuestionService (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-05]
   - Story / criterion: US-CUS04-002 / AC-US-CUS04-002-01, AC-US-CUS04-002-02, AC-US-CUS04-002-03
   - Tests first: Cases TC-CUS04-002-J01, TC-CUS04-002-J02, TC-CUS04-002-S01. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/assistant/src/services/suggested-question.service.ts; spec source-code/backend/libs/assistant/src/services/suggested-question.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/services/suggested-question.service.ts
   - Security: A01 · AC-SEC-CUS-10-02 · The question list is read inside the caller's tenant only
   - Acceptance: Every test of this card passes (TC-CUS04-002-J01, TC-CUS04-002-J02, TC-CUS04-002-S01). The security test TC-CUS04-002-S01 of AC-SEC-CUS-10-02 passes, and `@owasp A01 AC-SEC-CUS-10-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 7 passed; red and green runs in test-results/unit/2026-12-28_task14/, gate note test-results/security/task14-gate.md (tsc, structure, Semgrep clean).
 
 - [ ] Task 15: Build SuggestedQuestionQueryDto (back end; write the test first, then the code) (P0)  [ST-CUS04-002-BE-02]
   - Story / criterion: US-CUS04-002 / supporting (no criterion of its own)

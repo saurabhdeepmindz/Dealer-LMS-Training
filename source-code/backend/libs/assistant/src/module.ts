@@ -17,6 +17,8 @@ import { Module } from '@nestjs/common';
 import type { Provider } from '@nestjs/common';
 import { TenantContext } from '@libs/database';
 import { AssistantWindowService } from './services/assistant-window.service.js';
+import { SuggestedQuestionService } from './services/suggested-question.service.js';
+import type { SuggestedQuestionDeps } from './services/suggested-question.service.js';
 import type { AssistantWindowDeps } from './services/assistant-window.service.js';
 
 /** The names of the doors the app gives this library. */
@@ -36,11 +38,17 @@ const PROVIDERS: Provider[] = [
       new AssistantWindowService({ tenant, settings, questions, events, savedLanguage }),
     inject: [TenantContext, T.SETTINGS, T.QUESTIONS, T.SECURITY_EVENTS, { token: T.SAVED_LANGUAGE, optional: true }],
   },
+  {
+    provide: SuggestedQuestionService,
+    useFactory: (tenant: SuggestedQuestionDeps['tenant'], questions: SuggestedQuestionDeps['questions'], window: AssistantWindowService, savedLanguage?: SuggestedQuestionDeps['savedLanguage']) =>
+      new SuggestedQuestionService({ tenant, questions, window, savedLanguage }),
+    inject: [TenantContext, T.QUESTIONS, AssistantWindowService, { token: T.SAVED_LANGUAGE, optional: true }],
+  },
 ];
 
 /**
  * @class AssistantModule
- * In plain words: provides the services of the conversation window; the stand-ins are never bound here, so no app can run on made-up data by accident.
+ * In plain words: provides the services of the conversation window and its question lists; the stand-ins are never bound here, so no app can run on made-up data by accident.
  */
-@Module({ providers: PROVIDERS, exports: [AssistantWindowService] })
+@Module({ providers: PROVIDERS, exports: [AssistantWindowService, SuggestedQuestionService] })
 export class AssistantModule {}

@@ -24,3 +24,5 @@ export { ASSISTANT_LABEL, DefaultCharacter } from './services/default-character.
 export type { AssistantCharacter } from './services/default-character.service.js';
 export { AssistantWindowService, SETTINGS_MISSING_EVENT } from './services/assistant-window.service.js';
 export type { AssistantWindow, AssistantWindowDeps, AssistantWindowInput } from './services/assistant-window.service.js';
+export { QUESTION_PAGE, RELATED_QUESTIONS, SuggestedQuestionService } from './services/suggested-question.service.js';
+export type { RelatedQuestionInput, SuggestedQuestionDeps, SuggestedQuestionListInput } from './services/suggested-question.service.js';

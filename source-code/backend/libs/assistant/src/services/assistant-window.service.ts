@@ -83,6 +83,14 @@ export class AssistantWindowService {
     };
   }
 
+  /** The ids of the questions on the first buttons of the window, so that the list of more questions does not repeat them. */
+  async firstButtonIds(language: AssistantLanguage): Promise<string[]> {
+    const tenantId = this.deps.tenant.requireTenant();
+    const buttons = this.buttonsOf(await this.settingsOf(tenantId));
+    const chosen = await this.deps.questions.firstChosen(tenantId, language, buttons);
+    return chosen.items.slice(0, buttons).map((q) => q.chipId);
+  }
+
   /** The limits of the tenant in context, each missing or unusable value filled from the defaults. */
   async limitsFor(): Promise<AssistantLimits> {
     return this.merge(await this.settingsOf(this.deps.tenant.requireTenant()));
