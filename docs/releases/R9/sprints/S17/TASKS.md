@@ -64,12 +64,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - AssessmentSettings built: the typed quiz settings with the ranges of every number in one place and the guard isAssessmentSettings (4 tests); red run first in jest/task6-assessment-settings-interface-red.log; gate in test-results/security/task6-security-gate.md
 
-- [ ] Task 7: Build AssessmentConfig in assessment.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-16]
+- [x] Task 7: Build AssessmentConfig in assessment.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-16]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
   - Tests first: Unit test: values are read from settings, the defaults hold, a missing or bad value stops the start-up. No case id of its own: it carries US-CUS06-007.
   - Files: source-code/backend/config/assessment.ts; spec source-code/backend/config/assessment.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/config/assessment.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - AssessmentConfig built: the quiz defaults (10 questions, 70 percent, no limit, 7 days) read from four settings, a bad value stops the start-up naming the setting only (3 tests); red run first in jest/task7-assessment-config-red.log; gate in test-results/security/task7-security-gate.md
 
 - [ ] Task 8: Build AssessmentSettingsReader in assessment-settings-reader.service.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-13]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
