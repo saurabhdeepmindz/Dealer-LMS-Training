@@ -22,3 +22,23 @@ export function PictureIcon({ size = 40 }: { readonly size?: number }): ReactEle
     </svg>
   );
 }
+
+/** The sign of a warning notice (a tip was skipped). */
+export function WarnIcon({ size = 20 }: { readonly size?: number }): ReactElement {
+  return (
+    <svg width={size} height={size} {...BASE}>
+      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+      <path d="M12 9v4M12 17h.01" />
+    </svg>
+  );
+}
+
+/** The sign of an information notice (slow picture, general tips). */
+export function InfoIcon({ size = 20 }: { readonly size?: number }): ReactElement {
+  return (
+    <svg width={size} height={size} {...BASE}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 16v-4M12 8h.01" />
+    </svg>
+  );
+}

@@ -53,5 +53,45 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <td>The E cases are Playwright cases; no browser is available, so they are written as component tests that carry the same ids. The UX proof is a markup comparison with the HF pages (English and Hindi). OWNER: the Playwright run and the pixel comparison at 390 px and 1440 px are still to do</td>
 <td>No browser here</td>
 </tr>
+<tr>
+<td>1, 2</td>
+<td>The screen text is in <code>src/resources/{en,hi}/programme-lesson.ts</code> (29 keys) and <code>programme-vehicle.ts</code> (15 keys), read through <code>UseText</code> (the four tables were added to its list). No stage name and no model name is written in the text (they come from the tenant); the stage name in the skipped-tips line is a hole <code>{stage}</code>. The label 'AI-generated picture' is translated in Hindi ('AI से बनी तस्वीर'); the HF page keeps it in English in its Hindi view. OWNER: a Hindi speaker should read all Hindi text of S16</td>
+<td>The HF page shows the English label under Hindi text; a Hindi screen should not mix languages</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>LessonClient.getLesson(lessonId, {modelId, language})</code> sends the model id and the language as query values (the back end lists both) and keeps only the contract fields; the choices and explanation fields of other kinds of tip are accepted but not kept (the tip screens show text and pictures only). The contract (<code>customer.v1.json</code>) gives no answer schema for API-PRG-03, so the client follows the back end DTO of S14</td>
+<td>The contract gives only the path</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>VehicleModelClient.listModels({limit, cursor, search})</code> checks the page size (1 to 100) and the search (up to 50 characters) before the call, as the back end does</td>
+<td>Fail early with the same rule</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>useLesson</code> gives 403, 404 and 422 for the lesson as a refusal (<code>refused: true</code>, no lesson), not as an error and not as a lost session (the shared <code>ReadLoader</code> would send a 404 to the session-expired handler). A 422 is a refusal because a changed identifier in the link may be badly written; the page shows the home screen and no tip text in all three cases</td>
+<td>AC-SEC-CUS-06-01 and AC-SEC-CUS-07-05: the refusal is shown as the home screen</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>useSaveTip</code> is built on a plain class <code>TipSaver</code>: one save at a time (a second tap while one is on its way gets the same answer and sends nothing), the key of the action kept by ProgressApi until it has an answer (so a retry carries the same key), the progress read again only after a save that reached the server. The hook takes the ProgressApi to use (the one with the answer queue, when wired) and a callback; the Nest-style wiring that binds the real queue is not part of S16. The tip number sent is the <code>index</code> of the tip as the server gave it</td>
+<td>The save of a tip uses <code>index</code> as the server matches rows on it</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>programmeKeys.vehicleModels(search)</code> was added to the keys of S15</td>
+<td>One place for the keys</td>
+</tr>
+<tr>
+<td>8</td>
+<td>The picture status (loading, slow, loaded, failed) is kept in <code>utils/picture-status.ts</code>; the page owns it with <code>usePictureStatus</code> and passes it to <code>TipPicture</code>, so the slow-to-load note under the text (a notice of the page, as in the HF page) and the picture box agree. The picture is shown after it loads; the HF picture box with its caption is used while it loads. The slow note appears after 3 seconds without the picture (a suggestion; the LLD gives no time). The HF review note ('Sample content ...') is not drawn. One rule was added to <code>customer.css</code> for the real picture (<code>.cx-pic img</code>). OWNER: confirm the 3 seconds</td>
+<td>The HF page has the state but no time</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Earlier test, not changed: <code>tests/unit/cus02/offline-answer-queue.spec.ts</code> (TC-CUS02-011-S01, 'on exit flushes once and clears the device') failed once in the whole-suite run of Task 9: its check that the encrypted store holds no <code>l1</code>, <code>seen</code> or ten digits matches random characters of the ciphertext now and then (about one run in twenty). The next run passed. The failing log is kept in <code>jest/task9-tip-progress-bar-full-flaky-run1.log</code>. OWNER: decide whether to make that test deterministic (as was done for the request-id test in S13)</td>
+<td>Same kind of flake as S13; not hidden</td>
+</tr>
 </tbody>
 </table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
