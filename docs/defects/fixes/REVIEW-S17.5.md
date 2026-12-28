@@ -6,6 +6,8 @@ Please write your decision for each defect in the last column: **Accepted**, **C
 
 **DEF-CUS-001 to 013 were closed by the owner on 28 December 2026.**
 
+**DEF-CUS-014 to 017 were fixed on the owner's instruction, without a separate proposal here, and closed by the owner on 28 December 2026.**
+
 ## What was checked
 
 | Check | Result with all ten fixes (in a throwaway copy of the code) |
