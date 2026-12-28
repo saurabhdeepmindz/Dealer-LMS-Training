@@ -10,6 +10,7 @@
  * @slice 7  @action new  @kind provider
  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-003): TenantLookStore keeps the cleaned look in the session storage (cx-look) and reads it back, cleaned again, after a full page load. The server draws the neutral look for a restored value (serverLook), so there is no hydration error. The exit of the session empties the session storage and so removes it.
 
 /**
  * Class RTM: ST-CUS01-007-FE-14 | US-CUS01-007 | API-AUTH-09 | criteria none of its own (platform controls apply)

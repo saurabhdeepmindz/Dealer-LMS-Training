@@ -10,6 +10,7 @@
  * @slice 7  @action new  @kind api
  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-007): The entry answer (API-AUTH-09) says when the device is a kiosk. EntryResolver returns kiosk: true when the dealer token carries a kiosk id (the rule of slice 1, step 5); EntryTransformer adds device: "kiosk"; the field is absent on any other device. The front end draws the dealer box on the welcome screen only for a kiosk. The registration, consent and code screens keep their dealer line.
 
 /**
  * Class RTM: ST-CUS01-007-FE-05 | US-CUS01-007 | API-AUTH-09 | criteria none of its own (platform controls apply)

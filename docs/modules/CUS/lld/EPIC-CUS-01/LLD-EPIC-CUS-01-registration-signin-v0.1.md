@@ -427,6 +427,20 @@ Steps of the main methods (control steps in bold words):
 
 ### Slice 7: Welcome screen and the shared front-end frame (CUS-01) (US-CUS01-007)
 
+**Changed on 28 Dec 2026 (DEF-CUS-013, S3): Icons larger than in the mock-ups.** `styles/customer.css` gains the icon rules of the mock-up style sheet `hf-ui.css` (`svg.ic` 18 px, `svg.ic.sm` 14 px).
+
+**Changed on 28 Dec 2026 (DEF-CUS-011, S4): Browser tab title is the starter text.** `app/layout.tsx` has a title and description of the product, without a tenant name (F19).
+
+**Changed on 28 Dec 2026 (DEF-CUS-007, S3): The welcome screen shows the kiosk dealer box on every device.** The entry answer (API-AUTH-09) says when the device is a kiosk. `EntryResolver` returns `kiosk: true` when the dealer token carries a kiosk id (the rule of slice 1, step 5); `EntryTransformer` adds `device: "kiosk"`; the field is absent on any other device. The front end draws the dealer box on the welcome screen only for a kiosk. The registration, consent and code screens keep their dealer line.
+
+**Changed on 28 Dec 2026 (DEF-CUS-003, S2): Programme name, logo and assistant name disappear after sign-in.** `TenantLookStore` keeps the cleaned look in the session storage (`cx-look`) and reads it back, cleaned again, after a full page load. The server draws the neutral look for a restored value (`serverLook`), so there is no hydration error. The exit of the session empties the session storage and so removes it.
+
+**Changed on 28 Dec 2026 (DEF-CUS-006, S3): The assistant name is not bold.** `styles/customer.css`: the first span inside `.cx-asst-name` is the name and takes the font and colour of the line; the grey rule stays for the label. The markup does not change, so the earlier markup tests stay as they are.
+
+**Changed on 28 Dec 2026 (DEF-CUS-010, S4): A blank strip of 40 px below the button bar.** `styles/customer.css`: `.cx-app` has `min-height:100dvh`. The 40 px belonged to the review bar of the mock-up.
+
+**Changed on 28 Dec 2026 (DEF-CUS-002, S2): Text is unreadable in dark mode.** `app/globals.css` loses the starter rules of the project template: the colour variables with their dark values, the body colour, background and Arial font, and `color-scheme: dark`. The design style sheet then applies in light and dark. No dark theme is designed.
+
 Story: Customer sees the welcome screen and chooses how to start. Size: Medium. Layer: front end. Contract: API-AUTH-09, API-AUTH-10 (clients). Criteria served: 01-03 (AC-SEC-CUS-nn).
 
 HF screens and states of this slice (the HF pages are the design; the stylesheet port and the shared frame come from the foundation rows of slice 7):
@@ -526,6 +540,10 @@ Steps of the main methods (control steps in bold words):
 | RegisterPage.render | Dealer line read-only (DealerLine), Name, Mobile number with +91 prefix, AgreeCheck with the link Read what you agree to (opens the consent route; the draft is saved first), ActionBar. Hindi labels from UseText. Usable at 390 px and on the kiosk touch screen (F21). | FormField.render, AgreeCheck.render, DealerLine.render, RegistrationDraftStore.save |
 
 ### Slice 9: Consent screen (CUS-03) (US-CUS01-009)
+
+**Changed on 28 Dec 2026 (DEF-CUS-009, S4): Pin, shield and arrow icons differ.** `AlertBanner` takes an optional `icon`. `DealerLine` passes the pin of HF-CUS-02, `ConsentPage` the shield of HF-CUS-03, and the link Read the full text gets the down arrow of HF-CUS-03.
+
+**Changed on 28 Dec 2026 (DEF-CUS-001, S1): The production build fails on five routes.** Every route that reads the address values of the request draws the part that reads them inside `<Suspense>` (welcome, registration, consent, code, lesson). The signed-in layout puts `IdleGuard` inside `<Suspense>`, because it reads the path, which is not known at build time on the lesson route. The fallback is the empty page column.
 
 Story: Customer reads what the programme keeps and chooses. Size: Medium. Layer: front end. Contract: API-AUTH-08 (client). Criteria served: 03-06 (AC-SEC-CUS-nn).
 
@@ -771,3 +789,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013 (see the notes "Changed on 28 Dec 2026") |

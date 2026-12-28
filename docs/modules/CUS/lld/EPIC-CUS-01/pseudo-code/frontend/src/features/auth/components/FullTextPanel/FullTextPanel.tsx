@@ -10,6 +10,7 @@
  * @slice 9  @action new  @kind component
  * @hf HF-CUS-03-consent.html  (states: main, hindi-text, full-text-failed-to-load)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-009): AlertBanner takes an optional icon. DealerLine passes the pin of HF-CUS-02, ConsentPage the shield of HF-CUS-03, and the link Read the full text gets the down arrow of HF-CUS-03.
 
 /**
  * Class RTM: ST-CUS01-009-FE-04 | US-CUS01-009 | API-AUTH-08 | criteria none of its own (platform controls apply)

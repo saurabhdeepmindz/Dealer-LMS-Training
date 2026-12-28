@@ -346,6 +346,8 @@ Steps of the main methods (control steps in bold words):
 
 ### Slice 7: Menu screen (CUS-20) (US-CUS02-007)
 
+**Changed on 28 Dec 2026 (DEF-CUS-005, S3): Menu: Exit session is not red and the percentage is not bold red.** `styles/customer.css` gains the two rules of HF-CUS-20: `.cx-row .pct` and `.cx-row.danger b, .cx-row.danger .ic`.
+
 Story: Customer opens the menu and chooses language, progress, certificate or exit. Size: Medium. Layer: front end. Contract: API-AUTH-05, API-AUTH-06, API-PRG-02 (clients). Criteria served: 20-01, 20-03, 20-04 (AC-SEC-CUS-nn).
 
 HF screens and states of this slice (the HF pages are the design; the stylesheet port and the shared frame come from the foundation rows of slice 7 of LLD-EPIC-CUS-01):
@@ -386,6 +388,8 @@ Steps of the main methods (control steps in bold words):
 | SessionExpiredHandler.handle | On a 401 or 404 of the session: SessionStore.clear, DeviceDataCleaner.clear, route to Session ended with no earlier detail (also after the browser Back button). | SessionStore.clear, DeviceDataCleaner.clear |
 
 ### Slice 8: Are you still there? notice (CUS-21) (US-CUS02-008)
+
+**Changed on 28 Dec 2026 (DEF-CUS-012, S4): Rendering mismatch on a full page load.** New hook `useHydrating` (`lib/use-hydrating.ts`): true only while React takes over the HTML of the server. In that pass `CodePage` and `MenuPage` draw what the server drew, without the values of the browser storage.
 
 Story: Customer is asked "Are you still there?" before the session ends. Size: High. Layer: front end. Contract: API-AUTH-06, API-AUTH-05 (clients). Criteria served: 21-01 (AC-SEC-CUS-nn).
 
@@ -458,6 +462,8 @@ Steps of the main methods (control steps in bold words):
 | SessionEndedUxCheck.scanLogs | UX test: end the session, press Back, assert no earlier screen or detail; scan the test-run log for a mobile number or a name in the clear. | LogMasker.mask |
 
 ### Slice 10: Error, offline, empty and slow-network cards (CUS-23) (US-CUS02-010)
+
+**Changed on 28 Dec 2026 (DEF-CUS-008, S3): Icons differ on the state cards and the session-ended picture.** `StateMessage` draws the shapes of HF-CUS-23 (one per card); `SessionEndedPage` draws the exit icon of HF-CUS-22 at its size of 32.
 
 Story: Customer sees a clear message for every error, offline, empty and slow situation. Size: Medium. Layer: front end. Contract: none (display only). Criteria served: 23-01, 23-02 (AC-SEC-CUS-nn).
 
@@ -647,3 +653,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012 (see the notes "Changed on 28 Dec 2026") |

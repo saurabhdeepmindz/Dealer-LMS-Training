@@ -10,6 +10,7 @@
  * @slice 7  @action new  @kind component
  * @hf HF-CUS-20-menu.html  (states: main, hindi-labels, certificate-earned)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-012): New hook useHydrating (lib/use-hydrating.ts): true only while React takes over the HTML of the server. In that pass CodePage and MenuPage draw what the server drew, without the values of the browser storage.
 
 /**
  * Class RTM: ST-CUS02-007-FE-02 | US-CUS02-007 | API-AUTH-05, API-PRG-02 | criteria AC-SEC-CUS-20-04

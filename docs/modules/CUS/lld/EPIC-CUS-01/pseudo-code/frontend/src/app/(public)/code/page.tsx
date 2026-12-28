@@ -10,6 +10,7 @@
  * @slice 10  @action new  @kind route
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-001): Every route that reads the address values of the request draws the part that reads them inside <Suspense> (welcome, registration, consent, code, lesson). The signed-in layout puts IdleGuard inside <Suspense>, because it reads the path, which is not known at build time on the lesson route. The fallback is the empty page column.
 
 /**
  * Class RTM: ST-CUS01-010-FE-01 | US-CUS01-010 | none | criteria none of its own (platform controls apply)

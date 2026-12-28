@@ -10,6 +10,7 @@
  * @slice 9  @action new  @kind route
  * @hf HF-CUS-06-lesson-tip-awareness.html  (states: main, hindi-text, picture-slow-to-load, skipped-tips-offered-again)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-001): Every route that reads the address values of the request draws the part that reads them inside <Suspense> (welcome, registration, consent, code, lesson). The signed-in layout puts IdleGuard inside <Suspense>, because it reads the path, which is not known at build time on the lesson route. The fallback is the empty page column.
 
 /**
  * Class RTM: ST-CUS03-009-FE-01 | US-CUS03-009 | none | criteria none of its own (platform controls apply)

@@ -10,6 +10,7 @@
  * @slice 10  @action new  @kind component
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-012): New hook useHydrating (lib/use-hydrating.ts): true only while React takes over the HTML of the server. In that pass CodePage and MenuPage draw what the server drew, without the values of the browser storage.
 
 /**
  * Class RTM: ST-CUS01-010-FE-02 | US-CUS01-010 | API-AUTH-03 | criteria AC-SEC-CUS-04-03

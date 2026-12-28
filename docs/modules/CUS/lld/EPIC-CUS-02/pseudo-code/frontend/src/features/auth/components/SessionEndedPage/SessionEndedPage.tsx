@@ -10,6 +10,7 @@
  * @slice 9  @action new  @kind component
  * @hf HF-CUS-22-session-ended.html  (states: main, kiosk-with-automatic-return, phone-with-a-come-back-any-time-line)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-008): StateMessage draws the shapes of HF-CUS-23 (one per card); SessionEndedPage draws the exit icon of HF-CUS-22 at its size of 32.
 
 /**
  * Class RTM: ST-CUS02-009-FE-02 | US-CUS02-009 | none | criteria none of its own (platform controls apply)

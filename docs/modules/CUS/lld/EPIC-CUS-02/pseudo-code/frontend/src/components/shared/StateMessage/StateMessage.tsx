@@ -10,6 +10,7 @@
  * @slice 10  @action new  @kind component
  * @hf HF-CUS-23-error-offline-empty-and-slow-network-sta.html  (states: main, each-card-is-a-state-of-a-real-screen)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-008): StateMessage draws the shapes of HF-CUS-23 (one per card); SessionEndedPage draws the exit icon of HF-CUS-22 at its size of 32.
 
 /**
  * Class RTM: ST-CUS02-010-FE-02 | US-CUS02-010 | none | criteria none of its own (platform controls apply)

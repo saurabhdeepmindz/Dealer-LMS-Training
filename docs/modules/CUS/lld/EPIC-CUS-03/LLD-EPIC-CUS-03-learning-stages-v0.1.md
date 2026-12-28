@@ -516,6 +516,8 @@ Steps of the main methods (control steps in bold words):
 
 ### Slice 9: Awareness tips, one at a time, with skip (US-CUS03-009)
 
+**Changed on 28 Dec 2026 (DEF-CUS-004, S3): The bottom button bar does not stay on screen.** `app/globals.css` loses `overflow-x:hidden` on `html` and `body`; it stopped the button bar from sticking to the bottom of the window.
+
 Story: Customer reads the Awareness tips one at a time and can skip. Type: FE. Size: High. Contracts owned: none. Screens: CUS-06. Layer and phase: front end, phase 1 (customer).
 
 | Sub-task | File | Class: methods | Story | Contract | Action |
@@ -786,3 +788,4 @@ Counted from the stories: 12 stories, 173 acceptance criteria, of which 30 diffe
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 30 Dec 2026 | First draft (pass 1) |
+| 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-004 (see the notes "Changed on 28 Dec 2026") |

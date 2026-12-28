@@ -10,6 +10,7 @@
  * @slice 8  @action new  @kind lib
  * @hf HF-CUS-21-are-you-still-there.html  (states: main, counter-in-the-last-5-seconds-red, hindi-text)
  */
+// Changed on 28 Dec 2026 (DEF-CUS-001): Every route that reads the address values of the request draws the part that reads them inside <Suspense> (welcome, registration, consent, code, lesson). The signed-in layout puts IdleGuard inside <Suspense>, because it reads the path, which is not known at build time on the lesson route. The fallback is the empty page column.
 
 /**
  * Class RTM: ST-CUS02-008-FE-01 | US-CUS02-008 | none | criteria none of its own (platform controls apply)
