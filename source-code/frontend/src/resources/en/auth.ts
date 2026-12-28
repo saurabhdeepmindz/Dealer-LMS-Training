@@ -84,7 +84,7 @@ export const authTextEn: Readonly<Record<string, string>> = {
   'auth.code.triesLeft': 'Tries left: {n}',
   'auth.code.resend': 'Resend code',
   'auth.code.resendIn': 'Resend code in {seconds} seconds',
-  'auth.code.resendNote': 'Available after 30 seconds. You can ask for 3 new codes.',
+  'auth.code.resendNote': 'Available after 30 seconds. The number of new codes is limited.',
   'auth.code.verify': 'Verify',
   'auth.code.verifying': 'Checking...',
   'auth.code.expiredTitle': 'This code has expired.',

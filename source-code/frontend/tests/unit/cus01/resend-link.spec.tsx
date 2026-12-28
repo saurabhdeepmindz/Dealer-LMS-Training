@@ -39,7 +39,7 @@ describe('ResendLink markup', () => {
     expect(out).toContain('Resend code in 30 seconds');
     expect(out).toContain('aria-disabled="true"');
     expect(out).toContain('disabled=""');
-    expect(out).toContain('Available after 30 seconds. You can ask for 3 new codes.');
+    expect(out).toContain('Available after 30 seconds. The number of new codes is limited.');
   });
 
   it('is tappable at zero seconds', () => {

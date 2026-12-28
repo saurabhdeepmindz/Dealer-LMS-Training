@@ -84,7 +84,7 @@ export const authTextHi: Readonly<Record<string, string>> = {
   'auth.code.triesLeft': 'बचे प्रयास: {n}',
   'auth.code.resend': 'कोड दोबारा भेजें',
   'auth.code.resendIn': '{seconds} सेकंड में कोड दोबारा भेजें',
-  'auth.code.resendNote': '30 सेकंड बाद उपलब्ध। आप 3 नए कोड माँग सकते हैं।',
+  'auth.code.resendNote': '30 सेकंड बाद उपलब्ध। नए कोड की संख्या सीमित है।',
   'auth.code.verify': 'जाँचें',
   'auth.code.verifying': 'जाँच हो रही है...',
   'auth.code.expiredTitle': 'इस कोड की अवधि पूरी हो गई।',
