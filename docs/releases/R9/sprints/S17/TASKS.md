@@ -80,12 +80,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - AssessmentSettingsReader built: reads one tenant's quiz settings through the settings door, fills the empty values from the defaults, refuses a bad value naming the setting, keeps nothing between calls (7 tests); red run first in jest/task8-assessment-settings-reader-red.log; gate in test-results/security/task8-security-gate.md
 
-- [ ] Task 9: Build PassMarkPolicy in pass-mark.policy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-14]
+- [x] Task 9: Build PassMarkPolicy in pass-mark.policy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-14]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
   - Tests first: Unit test: each rule at its limit, one below and one above. No case id of its own: it carries US-CUS06-007.
   - Files: source-code/backend/libs/assessment/src/policies/pass-mark.policy.ts; spec source-code/backend/libs/assessment/src/policies/pass-mark.policy.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/policies/pass-mark.policy.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - PassMarkPolicy built: passed or not passed from the counts and the pass mark copied at the start, decided on the exact figure; the percent as a whole number (7 tests); red run first in jest/task9-pass-mark-policy-red.log; gate in test-results/security/task9-security-gate.md
 
 - [ ] Task 10: Build RetryPolicy in retry.policy.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-15]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
