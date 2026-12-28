@@ -103,79 +103,90 @@ Results go to `docs/releases/R9/sprints/S17.5/test-results/`.
 
 ## Fix proposals (reviewed together)
 
-- [ ] Task 12: Fix proposal of DEF-CUS-001 (P0)  [DEF-CUS-001]
+- [x] Task 12: Fix proposal of DEF-CUS-001 (P0)  [DEF-CUS-001]
   - Story / criterion: US-CUS01-009
   - Defect: DEF-CUS-001 · S1 · recommended fix: Read the request data inside <Suspense> so that every route can be built
   - Tests first: the failing test of Task 2
   - Files: `docs/defects/fixes/DEF-CUS-001/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/app/(public)/consent/page.tsx
   - Acceptance: fix marked with `@fix DEF-CUS-001`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-001/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 13: Fix proposal of DEF-CUS-002 (P0)  [DEF-CUS-002]
+- [x] Task 13: Fix proposal of DEF-CUS-002 (P0)  [DEF-CUS-002]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-002 · S2 · recommended fix: Remove the starter rules from globals.css so that the design styles apply in light and dark
   - Tests first: the failing test of Task 3
   - Files: `docs/defects/fixes/DEF-CUS-002/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/app/globals.css
   - Acceptance: fix marked with `@fix DEF-CUS-002`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-002/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 14: Fix proposal of DEF-CUS-003 (P0)  [DEF-CUS-003]
+- [x] Task 14: Fix proposal of DEF-CUS-003 (P0)  [DEF-CUS-003]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-003 · S2 · recommended fix: Keep the tenant look for the browser session (cleared with the session) and restore it on load
   - Tests first: the failing test of Task 4
   - Files: `docs/defects/fixes/DEF-CUS-003/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/providers/tenant.provider.tsx
   - Acceptance: fix marked with `@fix DEF-CUS-003`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-003/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 15: Fix proposal of DEF-CUS-004 (P0)  [DEF-CUS-004]
+- [x] Task 15: Fix proposal of DEF-CUS-004 (P0)  [DEF-CUS-004]
   - Story / criterion: US-CUS03-009
   - Defect: DEF-CUS-004 · S3 · recommended fix: Remove overflow-x:hidden from html and body (same file as DEF-CUS-002)
   - Tests first: the failing test of Task 5
   - Files: `docs/defects/fixes/DEF-CUS-004/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/app/globals.css
   - Acceptance: fix marked with `@fix DEF-CUS-004`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-004/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 16: Fix proposal of DEF-CUS-005 (P0)  [DEF-CUS-005]
+- [x] Task 16: Fix proposal of DEF-CUS-005 (P0)  [DEF-CUS-005]
   - Story / criterion: US-CUS02-007
   - Defect: DEF-CUS-005 · S3 · recommended fix: Add the .cx-row.danger and .cx-row .pct rules of the HF page to customer.css
   - Tests first: the failing test of Task 6
   - Files: `docs/defects/fixes/DEF-CUS-005/` (copy of docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/styles/customer.css
   - Acceptance: fix marked with `@fix DEF-CUS-005`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-005/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 17: Fix proposal of DEF-CUS-006 (P0)  [DEF-CUS-006]
+- [x] Task 17: Fix proposal of DEF-CUS-006 (P0)  [DEF-CUS-006]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-006 · S3 · recommended fix: Show the assistant name without the wrapping span, or narrow the .cx-asst-name span rule
   - Tests first: the failing test of Task 7
   - Files: `docs/defects/fixes/DEF-CUS-006/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/components/shared/AssistantGreeting/AssistantGreeting.tsx
   - Acceptance: fix marked with `@fix DEF-CUS-006`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-006/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 18: Fix proposal of DEF-CUS-007 (P0)  [DEF-CUS-007]
+- [x] Task 18: Fix proposal of DEF-CUS-007 (P0)  [DEF-CUS-007]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-007 · S3 · recommended fix: Show the kiosk dealer box only on a kiosk; take the rule for kiosk detection from the LLD
   - Tests first: the failing test of Task 8
   - Files: `docs/defects/fixes/DEF-CUS-007/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/features/auth/components/WelcomePage/WelcomePage.tsx
   - Acceptance: fix marked with `@fix DEF-CUS-007`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-007/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 19: Fix proposal of DEF-CUS-008 (P0)  [DEF-CUS-008]
+- [x] Task 19: Fix proposal of DEF-CUS-008 (P0)  [DEF-CUS-008]
   - Story / criterion: US-CUS02-010
   - Defect: DEF-CUS-008 · S3 · recommended fix: Use the icons of HF-CUS-22 and HF-CUS-23
   - Tests first: the failing test of Task 9
   - Files: `docs/defects/fixes/DEF-CUS-008/` (copy of docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/components/shared/StateMessage/StateMessage.tsx; source-code/frontend/src/features/auth/components/SessionEndedPage/SessionEndedPage.tsx
   - Acceptance: fix marked with `@fix DEF-CUS-008`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-008/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 20: Fix proposal of DEF-CUS-009 (P0)  [DEF-CUS-009]
+- [x] Task 20: Fix proposal of DEF-CUS-009 (P0)  [DEF-CUS-009]
   - Story / criterion: US-CUS01-009
   - Defect: DEF-CUS-009 · S4 · recommended fix: Use the pin, shield and arrow icons of HF-CUS-02 and HF-CUS-03
   - Tests first: the failing test of Task 10
   - Files: `docs/defects/fixes/DEF-CUS-009/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/features/auth/components/DealerLine/DealerLine.tsx; source-code/frontend/src/features/auth/components/FullTextPanel/FullTextPanel.tsx; source-code/frontend/src/features/auth/components/ConsentPage/ConsentPage.tsx
   - Acceptance: fix marked with `@fix DEF-CUS-009`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-009/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
-- [ ] Task 21: Fix proposal of DEF-CUS-010 (P0)  [DEF-CUS-010]
+- [x] Task 21: Fix proposal of DEF-CUS-010 (P0)  [DEF-CUS-010]
   - Story / criterion: US-CUS01-007
   - Defect: DEF-CUS-010 · S4 · recommended fix: Use min-height:100dvh for .cx-app; the 40 px belonged to the mockup review bar
   - Tests first: the failing test of Task 11
   - Files: `docs/defects/fixes/DEF-CUS-010/` (copy of docs/modules/CUS/lld/EPIC-CUS-01/LLD-EPIC-CUS-01-registration-signin-v0.1.md, pseudo-code and `FIX-HEADER.md`); code files the fix will touch: source-code/frontend/src/styles/customer.css
   - Acceptance: fix marked with `@fix DEF-CUS-010`; register status `Fix proposed`; **no code on main**.
+  - Completed: 2026-12-28 - proposal in docs/defects/fixes/DEF-CUS-010/; tried in a throwaway copy with the other fixes. Status Fix proposed. No product code on main changed.
 
 ## Review, merge and close
 
 - [ ] Task 22: REVIEW GATE (owner): review all 10 fix proposals together and decide Accepted or Changes needed for each (not a coding task) (P0)
+  - Note 2026-12-28: the review sheet docs/defects/fixes/REVIEW-S17.5.md is ready. **Waiting for the owner's decision**; the sprint stops here.
   - Story / criterion: none
   - Tests first: none
   - Files: `docs/defects/fixes/REVIEW-S17.5.md` (one table: defect, what changes, files, link, decision), `docs/defects/DEFECT-REGISTER.csv`

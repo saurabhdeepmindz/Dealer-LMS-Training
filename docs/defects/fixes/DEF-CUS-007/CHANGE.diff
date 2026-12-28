@@ -1,0 +1,110 @@
+--- a/source-code/backend/libs/identity/src/services/entry-resolver.service.ts
++++ b/source-code/backend/libs/identity/src/services/entry-resolver.service.ts
+@@ -29,6 +29,8 @@
+   readonly look: TenantLook;
+   /** The language the screen starts in: the one asked for when the tenant offers it, else the first of the tenant. */
+   readonly language: string;
++  /** Present when the dealer token is the token of a kiosk. */
++  readonly kiosk?: true;
+ }
+ 
+ export interface EntryResolverDeps {
+@@ -67,7 +69,7 @@
+     const language = this.pickLanguage(input.language, look);
+     if (!answer.dealerActive) return { state: 'DEALER_INACTIVE', tenantId: answer.tenantId, dealerName: answer.dealerName, look, language };
+     if (answer.kioskId) await this.deps.kiosks.registerOnce(answer.tenantId, answer.dealerId, answer.kioskId);
+-    return { state: 'ACTIVE', tenantId: answer.tenantId, dealerName: answer.dealerName, look, language };
++    return { state: 'ACTIVE', tenantId: answer.tenantId, dealerName: answer.dealerName, look, language, ...(answer.kioskId ? { kiosk: true as const } : {}) };
+   }
+ 
+   /** The token as plain text; a value that changes when cleaned held a line break or control character and is refused. */
+--- a/source-code/backend/apps/customer-api/src/transformer/entry.transformer.ts
++++ b/source-code/backend/apps/customer-api/src/transformer/entry.transformer.ts
+@@ -18,6 +18,8 @@
+     readonly language: string;
+     readonly tenant: Record<string, unknown>;
+     readonly dealer: Record<string, unknown>;
++    /** 'kiosk' on a kiosk; absent on any other device. */
++    readonly device?: 'kiosk';
+   };
+ }
+ 
+@@ -45,6 +47,7 @@
+         language: result.language,
+         tenant: this.mapper.map({ ...result.look } as Record<string, unknown>, LOOK_FIELDS),
+         dealer: this.mapper.map({ name: result.dealerName }, ['name']),
++        ...(result.kiosk ? { device: 'kiosk' as const } : {}),
+       },
+     };
+   }
+--- a/source-code/frontend/src/features/auth/types/auth.types.ts
++++ b/source-code/frontend/src/features/auth/types/auth.types.ts
+@@ -40,6 +40,8 @@
+   readonly language: Language;
+   readonly tenant: TenantLook;
+   readonly dealerName: string;
++  /** True when the entry answer says the device is a kiosk. */
++  readonly kiosk?: boolean;
+ }
+ 
+ /** The answer of API-AUTH-01. */
+--- a/source-code/frontend/src/features/auth/services/entry.service.ts
++++ b/source-code/frontend/src/features/auth/services/entry.service.ts
+@@ -35,13 +35,14 @@
+   async resolve(params: { dealerToken: string; language?: string }): Promise<EntryAnswer> {
+     const query: Record<string, string> = { dealerToken: params.dealerToken };
+     if (params.language) query.language = params.language;
+-    const data = (await this.api.get<unknown>(PATH, query)) as { state?: unknown; language?: unknown; tenant?: unknown; dealer?: { name?: unknown } } | null;
++    const data = (await this.api.get<unknown>(PATH, query)) as { state?: unknown; language?: unknown; tenant?: unknown; dealer?: { name?: unknown }; device?: unknown } | null;
+     if (!data || typeof data !== 'object' || !isEntryState(data.state) || typeof data.dealer?.name !== 'string') throw unexpected();
+     return {
+       state: data.state,
+       language: isLanguage(data.language) ? data.language : 'en',
+       tenant: cleanLook(data.tenant),
+       dealerName: data.dealer.name.replace(HIDDEN, '').trim().slice(0, 120),
++      ...(data.device === 'kiosk' ? { kiosk: true } : {}),
+     };
+   }
+ }
+--- a/source-code/frontend/src/features/auth/components/WelcomePage/WelcomePage.tsx
++++ b/source-code/frontend/src/features/auth/components/WelcomePage/WelcomePage.tsx
+@@ -59,7 +59,7 @@
+       </div>
+     );
+   }
+-  const { tenant, dealerName } = entry.answer;
++  const { tenant, dealerName, kiosk } = entry.answer;
+   const initial = (Array.from(tenant.assistantName)[0] ?? 'A').toUpperCase();
+   const next = { dealerToken, lang: language };
+   return (
+@@ -72,7 +72,7 @@
+             <OutputEncoder text={t('auth.welcome.title', { programme: tenant.programmeName })} />
+           </h1>
+           <p className="cx-sub" style={{ maxWidth: 420 }}>{t('auth.welcome.sub')}</p>
+-          {dealerName ? <div style={{ alignSelf: 'stretch' }}><DealerLine name={dealerName} variant="kiosk" store={store} /></div> : null}
++          {kiosk && dealerName ? <div style={{ alignSelf: 'stretch' }}><DealerLine name={dealerName} variant="kiosk" store={store} /></div> : null}
+           <div style={{ width: '100%', maxWidth: 520, textAlign: 'left' }}>
+             <AssistantGreeting text={t('auth.welcome.greeting', { assistant: tenant.assistantName })} />
+           </div>
+--- a/source-code/frontend/tests/unit/cus01/welcome-page.spec.tsx
++++ b/source-code/frontend/tests/unit/cus01/welcome-page.spec.tsx
+@@ -39,7 +39,7 @@
+ 
+ const answer = (over: Partial<{ dealerName: string; programmeName: string; assistantName: string; logo: string }> = {}): EntryStatus => ({
+   status: 'resolved',
+-  answer: { state: 'ACTIVE', language: 'en', dealerName: over.dealerName ?? '', tenant: { programmeName: over.programmeName ?? 'Suraksha Mitra', logo: over.logo ?? '', assistantName: over.assistantName ?? 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } },
++  answer: { state: 'ACTIVE', language: 'en', dealerName: over.dealerName ?? '', kiosk: over.dealerName !== undefined, tenant: { programmeName: over.programmeName ?? 'Suraksha Mitra', logo: over.logo ?? '', assistantName: over.assistantName ?? 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] } },
+ });
+ 
+ async function entryFrom(server: FakeServer, dealerToken?: string): Promise<EntryStatus> {
+@@ -178,7 +178,9 @@
+ 
+   it('TC-CUS01-007-E05 the dealer name of the QR code is shown', async () => {
+     const entry = await entryFrom(new FakeServer(), 'tok-active');
+-    expect(textLines(draw(entry).out).join(' ')).toContain('You are at Singh Motors, Jaipur');
++    // The dealer box is the box of a kiosk (DEF-CUS-007): the answer of this journey is read as a kiosk's answer.
++    const onKiosk = entry.status === 'resolved' ? { ...entry, answer: { ...entry.answer, kiosk: true } } : entry;
++    expect(textLines(draw(onKiosk).out).join(' ')).toContain('You are at Singh Motors, Jaipur');
+   });
+ 
+   it('TC-CUS01-007-E06 a missing, altered or deactivated link does not offer Get started', async () => {

@@ -1,0 +1,226 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Review of the S17.5 fix proposals</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Review of the S17.5 fix proposals</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#what-was-checked'>What was checked</a></li><li><a href='#decisions'>Decisions</a></li><li><a href='#questions-for-you'>Questions for you</a></li><li><a href='#found-during-the-sprint-not-fixed-in-it'>Found during the sprint, not fixed in it</a></li><li><a href='#the-screen-comparison-task-24'>The screen comparison (Task 24)</a></li></ul></nav><div class='wrap'><h1 id="review-of-the-s175-fix-proposals">Review of the S17.5 fix proposals</h1>
+<p>Sprint S17.5, Release R9. Prepared on 28 December 2026 for the owner. <strong>Nothing is merged. No product code on main has changed.</strong></p>
+<p>Please write your decision for each defect in the last column: <strong>Accepted</strong>, <strong>Changes needed</strong> or <strong>Rejected</strong>. Then give the merge list to <code>/merge-fix</code>.</p>
+<h2 id="what-was-checked">What was checked</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result with all ten fixes (in a throwaway copy of the code)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browser checks of the ten defects</td>
+<td>all pass; on main today they fail</td>
+</tr>
+<tr>
+<td>Front-end unit tests</td>
+<td>1292 of 1292 pass, with the earlier-test changes of DEF-CUS-001 and 007</td>
+</tr>
+<tr>
+<td><code>next build</code></td>
+<td>succeeds (on main it fails on five routes)</td>
+</tr>
+<tr>
+<td><code>tsc</code>, structure check</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Lint</td>
+<td>67 findings, the same number as on main</td>
+</tr>
+<tr>
+<td>Back-end tests</td>
+<td>3637 of 3638; one log test failed in the full run and passed when its file was run alone</td>
+</tr>
+<tr>
+<td>Screen comparison with the mock-ups</td>
+<td>the 11 screens are still above the limit of 0.5 %; see below</td>
+</tr>
+</tbody>
+</table>
+<p>The fixes were tried together, not one by one. <code>/merge-fix</code> proves each one again.</p>
+<h2 id="decisions">Decisions</h2>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Defect</th>
+<th>Sev.</th>
+<th>What changes</th>
+<th>Proposal</th>
+<th>Your decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>DEF-CUS-001</td>
+<td>S1</td>
+<td>The five routes read the address values inside <code>&lt;Suspense&gt;</code>, so the build works.</td>
+<td><a href="DEF-CUS-001/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>DEF-CUS-002</td>
+<td>S2</td>
+<td>The template's starter style rules are removed (dark colours, Arial).</td>
+<td><a href="DEF-CUS-002/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>DEF-CUS-004</td>
+<td>S3</td>
+<td><code>overflow-x:hidden</code> is removed, so the button bar stays on screen.</td>
+<td><a href="DEF-CUS-004/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>DEF-CUS-010</td>
+<td>S4</td>
+<td>The page is as high as the window; the 40 px strip goes.</td>
+<td><a href="DEF-CUS-010/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>DEF-CUS-005</td>
+<td>S3</td>
+<td>Two style rules of the menu mock-up are added.</td>
+<td><a href="DEF-CUS-005/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>DEF-CUS-006</td>
+<td>S3</td>
+<td>One style rule makes the assistant name bold again.</td>
+<td><a href="DEF-CUS-006/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>7</td>
+<td>DEF-CUS-003</td>
+<td>S2</td>
+<td>The tenant look is kept for the browser session.</td>
+<td><a href="DEF-CUS-003/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>8</td>
+<td>DEF-CUS-007</td>
+<td>S3</td>
+<td>The dealer box shows only on a kiosk. <strong>Changes the back end and contract API-AUTH-09.</strong></td>
+<td><a href="DEF-CUS-007/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>DEF-CUS-008</td>
+<td>S3</td>
+<td>The state cards and the session-ended picture use the icons of the mock-ups.</td>
+<td><a href="DEF-CUS-008/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+<tr>
+<td>10</td>
+<td>DEF-CUS-009</td>
+<td>S4</td>
+<td>Pin, shield and arrow icons of the mock-ups.</td>
+<td><a href="DEF-CUS-009/FIX-HEADER.md">header</a></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Linked groups (same file): 002 with 004; 005, 006 and 010.</p>
+<h2 id="questions-for-you">Questions for you</h2>
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Question</th>
+<th>Suggested answer - to confirm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>DEF-CUS-001 and 007 change earlier tests that assert the old behaviour (a helper in two route tests; two welcome tests say the device is a kiosk). Accept?</td>
+<td>Accept: no expectation about what the customer sees is weakened.</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>DEF-CUS-007 adds the optional field <code>device</code> to API-AUTH-09 and changes the back end. Accept?</td>
+<td>Accept: without it the front end cannot tell a kiosk.</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>DEF-CUS-003: the kept look is cleared at exit, so the Session ended page has no programme name after a full load. Keep the look instead?</td>
+<td>Keep it: it holds no personal data.</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>The code screen is never told the device kind, so the front end always stores <code>phone</code>. Raise a defect?</td>
+<td>Yes.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="found-during-the-sprint-not-fixed-in-it">Found during the sprint, not fixed in it</h2>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Sev.</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEF-CUS-011</td>
+<td>S4</td>
+<td>The browser tab reads 'Create Next App'.</td>
+</tr>
+<tr>
+<td>DEF-CUS-012</td>
+<td>S4</td>
+<td>A full load of the code or menu screen draws differently on server and browser; React draws it again.</td>
+</tr>
+<tr>
+<td>DEF-CUS-013</td>
+<td>S3</td>
+<td>Icons are drawn larger than in the mock-ups: the rule <code>svg.ic</code> of the mock-up style sheet is missing.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-screen-comparison-task-24">The screen comparison (Task 24)</h2>
+<p>The check of step S31 will not pass at 0.5 % after these fixes alone. Three causes remain:</p>
+<ol>
+<li><strong>DEF-CUS-013</strong> (icon sizes), on almost every screen.</li>
+<li><strong>Sample data</strong> in the check differs from the mock-ups (names, filled form fields, the AI-picture label, the screen behind the idle notice).</li>
+<li><strong>Parts not built yet</strong> or different by design (the tenant's logo letter).</li>
+</ol>
+<p>For Task 24, either bring DEF-CUS-013 into this sprint, or accept it as a known difference. The sample data is corrected in Task 24 itself.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

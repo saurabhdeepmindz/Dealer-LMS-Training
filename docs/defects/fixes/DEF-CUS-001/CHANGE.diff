@@ -1,0 +1,245 @@
+--- a/source-code/frontend/src/app/(public)/page.tsx
++++ b/source-code/frontend/src/app/(public)/page.tsx
+@@ -11,6 +11,7 @@
+  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
+  */
+ 
++import { Suspense } from 'react';
+ import { CustomerShell } from '@/components/layout/CustomerShell';
+ import { WelcomePage } from '@/features/auth';
+ import { one } from '@/lib/search-param';
+@@ -23,7 +24,16 @@
+  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
+  * @dependencies WelcomePage.render (ST-CUS01-007-FE-02)
+  */
+-export default async function WelcomeRoute({ searchParams }: { searchParams: Search }) {
++export default function WelcomeRoute({ searchParams }: { searchParams: Search }) {
++  return (
++    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
++      <WelcomeContent searchParams={searchParams} />
++    </Suspense>
++  );
++}
++
++/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
++async function WelcomeContent({ searchParams }: { searchParams: Search }) {
+   const { dealerToken, lang } = await searchParams;
+   return (
+     <CustomerShell>
+--- a/source-code/frontend/src/app/(public)/register/page.tsx
++++ b/source-code/frontend/src/app/(public)/register/page.tsx
+@@ -11,6 +11,7 @@
+  * @hf HF-CUS-02-registration-name-and-mobile-number.html  (states: main, mobile-number-already-registered, text-message-could-not-be-sent)
+  */
+ 
++import { Suspense } from 'react';
+ import { CustomerShell } from '@/components/layout/CustomerShell';
+ import { ROUTES, routeWith } from '@/constants/addressMap';
+ import { RegisterPage } from '@/features/auth';
+@@ -24,7 +25,16 @@
+  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
+  * @dependencies RegisterPage (ST-CUS01-008-FE-02); CustomerShell (ST-CUS01-007-FE-15)
+  */
+-export default async function RegisterRoute({ searchParams }: { searchParams: Search }) {
++export default function RegisterRoute({ searchParams }: { searchParams: Search }) {
++  return (
++    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
++      <RegisterContent searchParams={searchParams} />
++    </Suspense>
++  );
++}
++
++/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
++async function RegisterContent({ searchParams }: { searchParams: Search }) {
+   const { dealerToken, lang } = await searchParams;
+   return (
+     <CustomerShell backHref={routeWith(ROUTES.welcome, { dealerToken: one(dealerToken), lang: one(lang) })}>
+--- a/source-code/frontend/src/app/(public)/code/page.tsx
++++ b/source-code/frontend/src/app/(public)/code/page.tsx
+@@ -11,6 +11,7 @@
+  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
+  */
+ 
++import { Suspense } from 'react';
+ import { CustomerShell } from '@/components/layout/CustomerShell';
+ import { ROUTES, routeWith } from '@/constants/addressMap';
+ import { CodePage } from '@/features/auth';
+@@ -24,7 +25,16 @@
+  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
+  * @dependencies CodePage (ST-CUS01-010-FE-02); CustomerShell (ST-CUS01-007-FE-15)
+  */
+-export default async function CodeRoute({ searchParams }: { searchParams: Search }) {
++export default function CodeRoute({ searchParams }: { searchParams: Search }) {
++  return (
++    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
++      <CodeContent searchParams={searchParams} />
++    </Suspense>
++  );
++}
++
++/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
++async function CodeContent({ searchParams }: { searchParams: Search }) {
+   const { dealerToken, lang } = await searchParams;
+   return (
+     <CustomerShell backHref={routeWith(ROUTES.register, { dealerToken: one(dealerToken), lang: one(lang) })}>
+--- a/source-code/frontend/src/app/(public)/consent/page.tsx
++++ b/source-code/frontend/src/app/(public)/consent/page.tsx
+@@ -11,6 +11,7 @@
+  * @hf HF-CUS-03-consent.html  (states: main, hindi-text, full-text-failed-to-load)
+  */
+ 
++import { Suspense } from 'react';
+ import { CustomerShell } from '@/components/layout/CustomerShell';
+ import { ROUTES, routeWith } from '@/constants/addressMap';
+ import { ConsentPage } from '@/features/auth';
+@@ -24,7 +25,16 @@
+  * In plain words: A thin route: it reads the address and renders one feature component. It holds no logic.
+  * @dependencies ConsentPage (ST-CUS01-009-FE-02); CustomerShell (ST-CUS01-007-FE-15)
+  */
+-export default async function ConsentRoute({ searchParams }: { searchParams: Search }) {
++export default function ConsentRoute({ searchParams }: { searchParams: Search }) {
++  return (
++    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
++      <ConsentContent searchParams={searchParams} />
++    </Suspense>
++  );
++}
++
++/** Reads the address values of the request; inside <Suspense> so that the route can be built. */
++async function ConsentContent({ searchParams }: { searchParams: Search }) {
+   const { dealerToken, lang } = await searchParams;
+   return (
+     <CustomerShell backHref={routeWith(ROUTES.register, { dealerToken: one(dealerToken), lang: one(lang) })}>
+--- a/source-code/frontend/src/app/(customer)/learn/[stage]/[lesson]/page.tsx
++++ b/source-code/frontend/src/app/(customer)/learn/[stage]/[lesson]/page.tsx
+@@ -11,6 +11,7 @@
+  * @hf HF-CUS-06-lesson-tip-awareness.html  (states: main, hindi-text, picture-slow-to-load, skipped-tips-offered-again)
+  */
+ 
++import { Suspense } from 'react';
+ import { CustomerShell } from '@/components/layout/CustomerShell';
+ import { LessonTipPage } from '@/features/programme';
+ import { ROUTES } from '@/constants/addressMap';
+@@ -25,7 +26,17 @@
+  * @dependencies LessonTipPage (ST-CUS03-009-FE-02); RouteGuard.canActivate (LLD-EPIC-PLT-01, ST-PLT01-001-BE-01)
+  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+  */
+-export default async function LessonTipRoute({ params }: { params: Promise<{ stage: string; lesson: string }> }) {
++type Params = Promise<{ stage: string; lesson: string }>;
++
++export default function LessonTipRoute({ params }: { params: Params }) {
++  return (
++    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
++      <LessonTipContent params={params} />
++    </Suspense>
++  );
++}
++
++async function LessonTipContent({ params }: { params: Params }) {
+   const { stage, lesson } = await params;
+   return (
+     <CustomerShell backHref={ROUTES.home}>
+--- a/source-code/frontend/src/app/(customer)/layout.tsx
++++ b/source-code/frontend/src/app/(customer)/layout.tsx
+@@ -10,7 +10,7 @@
+  * @slice 8  @action new  @kind lib
+  * @hf HF-CUS-21-are-you-still-there.html  (states: main, counter-in-the-last-5-seconds-red, hindi-text)
+  */
+-import type { ReactNode } from 'react';
++import { Suspense, type ReactNode } from 'react';
+ import { IdleGuard } from '@/features/auth';
+ 
+ /**
+@@ -21,5 +21,10 @@
+  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
+  */
+ export default function CustomerLayout({ children }: { children: ReactNode }) {
+-  return <IdleGuard>{children}</IdleGuard>;
++  // IdleGuard reads the path, which is not known at build time on the lesson route.
++  return (
++    <Suspense fallback={<div className="cx-app" aria-busy="true" />}>
++      <IdleGuard>{children}</IdleGuard>
++    </Suspense>
++  );
+ }
+--- a/source-code/frontend/tests/unit/cus01/routes.spec.tsx
++++ b/source-code/frontend/tests/unit/cus01/routes.spec.tsx
+@@ -21,7 +21,13 @@
+ import RegisterRoute from '@/app/(public)/register/page';
+ import { one } from '@/lib/search-param';
+ 
+-type Route = (props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => Promise<ReactElement>;
++type Route = (props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => ReactElement;
++
++/** The route draws <Suspense> around the part that reads the address: this returns what that part draws (DEF-CUS-001). */
++async function content(route: Route, props: Parameters<Route>[0]): Promise<ReactElement> {
++  const inner = (route(props).props as { children: ReactElement }).children;
++  return (inner.type as (p: unknown) => Promise<ReactElement>)(inner.props);
++}
+ const ROUTES: Array<[string, Route, unknown, string | undefined, string]> = [
+   ['welcome', WelcomeRoute as Route, WelcomePage, undefined, '../../../src/app/(public)/page.tsx'],
+   ['register', RegisterRoute as Route, RegisterPage, '/?dealerToken=tok&lang=hi', '../../../src/app/(public)/register/page.tsx'],
+@@ -32,7 +38,7 @@
+ 
+ describe.each(ROUTES)('route %s', (_name, Route, Page, backHref, file) => {
+   it('renders its screen inside the customer shell with the dealer token and the language of the address', async () => {
+-    const el = await Route(params({ dealerToken: 'tok', lang: 'hi' }));
++    const el = await content(Route, params({ dealerToken: 'tok', lang: 'hi' }));
+     expect(el.type).toBe(CustomerShell);
+     const child = (el.props as { children: ReactElement }).children;
+     expect(child.type).toBe(Page);
+@@ -40,19 +46,19 @@
+   });
+ 
+   it('gives the shell the back link of the screen before it', async () => {
+-    const el = await Route(params({ dealerToken: 'tok', lang: 'hi' }));
++    const el = await content(Route, params({ dealerToken: 'tok', lang: 'hi' }));
+     expect((el.props as { backHref?: string }).backHref).toBe(backHref);
+   });
+ 
+   it('takes the first value when a name comes twice and nothing when it is missing', async () => {
+-    const twice = await Route(params({ dealerToken: ['a', 'b'], lang: undefined }));
++    const twice = await content(Route, params({ dealerToken: ['a', 'b'], lang: undefined }));
+     expect(((twice.props as { children: ReactElement }).children.props as { dealerToken?: string; lang?: string })).toMatchObject({ dealerToken: 'a', lang: undefined });
+-    const none = await Route(params({}));
++    const none = await content(Route, params({}));
+     expect(((none.props as { children: ReactElement }).children.props as { dealerToken?: string }).dealerToken).toBeUndefined();
+   });
+ 
+   it('draws the shell and the first state of the screen', async () => {
+-    const out = renderToStaticMarkup(await Route(params({ dealerToken: 'tok', lang: 'en' })));
++    const out = renderToStaticMarkup(await content(Route, params({ dealerToken: 'tok', lang: 'en' })));
+     expect(out).toContain('class="cx-app"');
+     expect(out).toContain('class="cx-head"');
+   });
+--- a/source-code/frontend/tests/unit/cus03/lesson-tip-route.spec.tsx
++++ b/source-code/frontend/tests/unit/cus03/lesson-tip-route.spec.tsx
+@@ -29,19 +29,25 @@
+ const look = new TenantLookStore();
+ look.setLook({ programmeName: 'Road Mitra', assistantName: 'Mitra', assistantLabel: 'AI assistant', languages: ['en', 'hi'] });
+ 
++/** The route draws <Suspense> around the part that reads the address: this returns what that part draws (DEF-CUS-001). */
++async function content(props: Parameters<typeof LessonTipRoute>[0]) {
++  const inner = (LessonTipRoute(props).props as { children: import('react').ReactElement }).children;
++  return (inner.type as (p: unknown) => Promise<import('react').ReactElement>)(inner.props);
++}
++
+ describe('LessonTipRoute', () => {
+   it('reads the stage and the lesson from the address and renders the tip page inside the customer shell', async () => {
+-    const el = await LessonTipRoute(params('a', 'a1'));
++    const el = await content(params('a', 'a1'));
+     expect(el.type).toBe(CustomerShell);
+     const page = (el.props as { children: { type: unknown; props: Record<string, unknown> } }).children;
+     expect(page.type).toBe(LessonTipPage);
+     expect([page.props.stageId, page.props.lessonId]).toEqual(['a', 'a1']);
+   });
+   it('gives the shell the back arrow to the home screen', async () => {
+-    expect(((await LessonTipRoute(params('a', 'a1'))).props as { backHref?: string }).backHref).toBe(ROUTES.home);
++    expect(((await content(params('a', 'a1'))).props as { backHref?: string }).backHref).toBe(ROUTES.home);
+   });
+   it('draws the shell and the loading line while the lesson is read', async () => {
+-    const out = renderToStaticMarkup(await LessonTipRoute(params('a', 'a1')));
++    const out = renderToStaticMarkup(await content(params('a', 'a1')));
+     expect(out).toContain('class="cx-app"');
+     expect(out).toContain('Your tip is loading');
+   });
