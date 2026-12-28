@@ -1,6 +1,6 @@
 # Release R10
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S19 built and closed, sprint S20 planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Sprints S19 and S20 built and closed; release gate run; go / no-go waits for the owner · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -11,7 +11,7 @@ R10 builds the platform side of the assistant window of EPIC-CUS-04: the message
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S19 | US-CUS04-006, US-CUS04-007 | EPIC-CUS-04 | 12 | built and closed 28 Dec 2026: `sprints/S19/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
-| S20 | US-CUS04-003, US-CUS04-015, US-CUS04-016, US-CUS04-004 | EPIC-CUS-04 | 29 | planned 29 Dec 2026: `sprints/S20/PRD.md`, `TASKS.md` |
+| S20 | US-CUS04-003, US-CUS04-015, US-CUS04-016, US-CUS04-004 | EPIC-CUS-04 | 29 | built and closed 29 Dec 2026: `sprints/S20/PRD.md`, `TASKS.md`, `WALKTHROUGH.md`; STACK: NOT CHECKED |
 
 ## 2. Stories, sub-tasks and sprint
 
@@ -29,11 +29,24 @@ R10 has no screen.
 | Check | Result | Run date |
 |---|---|---|
 | Closing of S19 | back end 513 files, 3771 tests, e2e 1, run twice; front end unchanged (1325 unit, 55 browser checks at the S19 baseline); `sprints/S19/test-results/` | 28 Dec 2026 |
-| Release gate | to be filled in S20 (S20 closes R10) | |
+| Closing of S20 and release regression | back end 521 files, 3826 tests, run twice; e2e 1; front end 126 files, 1329 tests; 55 browser checks; production build passes; `sprints/S20/test-results/regression/2026-12-29_closing/` | 29 Dec 2026 |
+| Security | S tests of R10 pass; Semgrep 0; npm audit 0; `docs/reports/security/SECURITY-DEFECT-REPORT-R10.md` (1 security defect, closed) | 29 Dec 2026 |
+| Defects | `docs/reports/defects/DEFECT-TREND-R10.md`; 11 open | 29 Dec 2026 |
+| Stack check | **STACK: NOT CHECKED** (owner, 29 Dec 2026; the rules apply from S20.1) | 29 Dec 2026 |
 
 ## 5. Go / no-go
 
-To be written at the release gate of S20.
+**Proposed: go for R10 as tested code, not for any deployment. The owner decides.**
+
+| Point to accept | Detail |
+|---|---|
+| Open S1 and S2 defects | `DEF-PLT-001` (no app starts), `DEF-PLT-002` (no database connection), `DEF-PLT-003`, `DEF-CUS-039`, `DEF-CUS-040`; assigned to R10.5 by the owner |
+| Stand-ins | The chat and the speech provider are stand-ins until EPIC-CUS-05 |
+| Stack check | Not run for S20 |
+| Threat note | Waits for the reviewer's signature |
+| Clip length | Checked for WAV only |
+
+R10.5 (`docs/releases/planned/R10.5-code-review-gap-v0.1.md`) starts after this release closes; S21 starts after R10.5.
 
 ## 6. Related documents
 

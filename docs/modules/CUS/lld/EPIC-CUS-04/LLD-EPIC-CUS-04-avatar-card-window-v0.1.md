@@ -844,6 +844,7 @@ Counted from the stories: 16 stories, 134 acceptance criteria, of which 18 diffe
 |---|---|---|
 | 0.1 | 30 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S19 | 28 Dec 2026 | Two ports for EPIC-CUS-05, audit entry and masking decisions (see "Changed on 28 Dec 2026 (S19)") |
+| 0.1 rev. S20 | 29 Dec 2026 | Typed and spoken questions built against stand-ins for chat and speech (see "Changed on 29 Dec 2026 (S20)") |
 
 **Changed on 28 Dec 2026 (S19).**
 
@@ -852,3 +853,20 @@ Counted from the stories: 16 stories, 134 acceptance criteria, of which 18 diffe
 - **Personal details.** The service removes mobile and other long numbers, e-mail addresses and the customer's own name. Names of other people are removed only by `FreeTextMasker` of US-CUS05-006.
 - **No tenant message set.** `MessageSetMissingException` is caught inside `AssistantMessagesService`: the standard wording is returned and an alarm is raised, so API-AST-06 does not answer 404 (story: "the standard wording of the platform is used").
 - **Message cases** are the keys of `StandardWording` (mock-up HF-CUS-10); a wording over 500 characters keeps the standard one.
+
+**Changed on 29 Dec 2026 (S20).**
+
+| Item | Change | Why |
+|---|---|---|
+| `ConversationPort`, `InMemoryConversation` (libs/assistant), `SpeechPort`, `InMemorySpeech`, `AudioClip` (libs/speech) | Written in S20 as ports and stand-ins; `ChatGatewayAdapter` and `SpeechAdapter` stay with EPIC-CUS-05 | Owner, 29 Dec 2026 |
+| `QuestionRefusedException`, `ClipRefusedException` | New | A refusal names the field and repeats nothing typed |
+| Empty text | An empty string is refused (422). A box with only blanks answers kind `empty` without calling the chat | AC-SEC-CUS-10-03 and TC-CUS04-003-J03 both hold |
+| Other script, marks only | The platform answers `wrong-language` or `unreadable` itself; the chat is not called | TC-CUS04-003-J04 |
+| Clip type and length | `SpeechClipPolicy` reads the type from the first bytes itself; `FileChecker` knows no sound types. The length is read from WAV only; for WebM, Ogg, MP4 and MP3 the size limit (100,000 bytes for each allowed second, at most 6 MB) bounds the clip | No reliable length in those headers without a new package |
+| `AssistantAnswer` of API-AST-03 and 04 | Two optional fields: `suggestions` (questions to tap after too many outside or rude messages) and, for API-AST-04, `question` (the words heard) | TC-CUS04-003-J06, J07, C04 |
+| Session of the question state | Tenant and customer (the verified caller carries no session id) | |
+| `CachePort.delete` | New method (platform, EPIC-PLT-01) | The in-progress mark must be cleared, and outside questions are counted in a row |
+| Language of a spoken question | Hindi when the words are in Devanagari, else English | API-AST-04 has no language field |
+| `AssistantModule` | Now provides `AssistantMessagesService` (it exported it without providing it since S19, so the module could not start) and the two intake services | Found by the new module test |
+| Unit tests | Grouped as `question-rules.spec.ts`, `speech-call.spec.ts` and `assistant-outside-calls.spec.ts` in place of one spec file for each class | |
+

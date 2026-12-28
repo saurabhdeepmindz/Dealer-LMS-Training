@@ -17,6 +17,7 @@ Map only: the results live with the sprint (`docs/releases/R<n>/sprints/S<nn>/te
 | R8 | S16 | US-CUS03-009, US-CUS03-010 | TC-CUS03-009-J01..J24, E01..E24, C03, S01..S03; TC-CUS03-010-J01..J13, E01..E13, C03, C05, S01..S03 (83 cases, 6 `S` tests), with the unit tests of the 20 cards | 3317 pass (back end) and 1292 (front end; 229 new) | `docs/releases/R8/sprints/S16/test-results/` | closed 28 Dec 2026 |
 | R9 | S18 | US-CUS04-001, US-CUS04-002, US-CUS03-011 | 51 cases (21 J, 13 E, 8 P, 6 S, 3 C) | 3640 (back end) and 1292 (front end) | `docs/releases/R9/sprints/S18/test-results/` | closed 28 Dec 2026; back end 3726, front end 1325, e2e 1, browser 55 pass |
 | R10 | S19 | US-CUS04-006, US-CUS04-007 | 18 cases (7 J, 7 P, 3 S, 1 C) | 3726 (back end) and 1325 (front end) | `docs/releases/R10/sprints/S19/test-results/` | closed 28 Dec 2026; back end 3771 pass, e2e 1; front end unchanged |
+| R10 | S20 | US-CUS04-003, 004, 015, 016 | see the four test-case files | 3771 (back end) and 1329 (front end) | `docs/releases/R10/sprints/S20/test-results/` | closed 29 Dec 2026; back end 3826 pass, e2e 1, front end 1329, browser 55; STACK: NOT CHECKED |
 
 Release gate of R8 (28 Dec 2026): `docs/releases/R8/sprints/S16/test-results/regression/2026-12-28_release-gate/`; 3317 back-end, 1 e2e and 1292 front-end tests green, 0 skipped, S tests 192 of 192; proposed: go, owner decides; UAT week to be set.
 
@@ -32,3 +33,5 @@ Release gate of R4 (27 Dec 2026): `docs/releases/R4/test-results/regression/2026
 
 
 Release gate of R9 (28 Dec 2026): `docs/releases/R9/test-results/regression/2026-12-28_release/`; same totals, 0 newly skipped; proposed: go with one point to accept, owner decides; UAT week to be set.
+
+Release gate of R10 (29 Dec 2026): `docs/releases/R10/sprints/S20/test-results/regression/2026-12-29_closing/`; 3826 back-end, 1 e2e, 1329 front-end and 55 browser checks green; proposed: go as tested code, open S1 and S2 carried to R10.5, owner decides; STACK: NOT CHECKED; R10 has no screen.
