@@ -295,13 +295,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 35: Build SubmitAnswersDto in submit-answers.dto.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-02]
+- [x] Task 35: Build SubmitAnswersDto in submit-answers.dto.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-02]
   - Story / criterion: US-CUS06-005 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-005-S04. Unit test: each field accepts the good value and refuses the bad one by name; unknown fields are refused.
   - Files: source-code/backend/apps/customer-api/src/dtos/assessment/submit-answers.dto.ts; spec source-code/backend/apps/customer-api/src/dtos/assessment/submit-answers.dto.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/apps/customer-api/src/dtos/assessment/submit-answers.dto.ts
   - Security: A03 · AC-SEC-CUS-13-04 · A submit that lists a questionId not in the attempt, or an option outside 1 to 3 - when it is sent : it is refused and nothing is scored.
   - Acceptance: Every test of this card passes (TC-CUS06-005-S04). The security test TC-CUS06-005-S04 of AC-SEC-CUS-13-04 passes, and `@owasp A03 AC-SEC-CUS-13-04` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 36: Build AttemptSummaryTransformer in attempt-summary.transformer.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-02]
   - Story / criterion: US-CUS06-001 / see Tests first (criteria of the cases in section 2 of PRD.md)
