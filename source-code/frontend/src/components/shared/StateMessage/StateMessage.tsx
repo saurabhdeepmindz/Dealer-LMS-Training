@@ -22,13 +22,14 @@ import { ConnectionStatus } from '@/lib/connection-status';
 export const STATE_KINDS = ['offline', 'server', 'empty', 'slow', 'codeFailed', 'blocked'] as const;
 export type StateKind = (typeof STATE_KINDS)[number];
 
-const ICONS: Record<StateKind, string> = {
-  offline: 'M3 3l18 18M8.5 16.5a5 5 0 017 0M5 12.5a10 10 0 015-2.7M12 20h.01',
-  server: 'M12 8v5M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18z',
-  empty: 'M4 7h16M4 12h16M4 17h10',
-  slow: 'M12 6v6l4 2M12 3a9 9 0 100 18 9 9 0 000-18z',
-  codeFailed: 'M4 5h16v11H8l-4 4V5z',
-  blocked: 'M12 3a3 3 0 013 3v5a3 3 0 01-6 3zM5 11a7 7 0 0014 0M3 3l18 18',
+/** The shapes of HF-CUS-23, one per card. */
+const ICONS: Record<StateKind, ReactElement> = {
+  offline: <><path d="m2 2 20 20" /><path d="M8.5 16.4a5 5 0 0 1 7 0M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M16.8 11.2a10 10 0 0 1 2.2 1.7M12 20h.01" /></>,
+  server: <><rect x="3" y="3" width="18" height="8" rx="2" /><rect x="3" y="13" width="18" height="8" rx="2" /><path d="M7 7h.01M7 17h.01" /></>,
+  empty: <><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z" /></>,
+  slow: <path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4A2 2 0 0 0 17 6.2V2" />,
+  codeFailed: <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="m9.5 7.5 5 5M14.5 7.5l-5 5" /></>,
+  blocked: <><path d="m2 2 20 20" /><path d="M9 9v2a3 3 0 0 0 5.1 2.1M15 9.3V5a3 3 0 0 0-5.7-1.3" /><path d="M5 11a7 7 0 0 0 11.2 5.6M19 11a7 7 0 0 1-.6 2.8M12 18v4" /></>,
 };
 
 /** The default link of a card: where the drawing sends the customer. A card without a link is a button. */
@@ -66,7 +67,7 @@ export function StateMessage({ kind, onAction, actionHref, store = languageStore
     <div className="cb-ecard">
       <div className="h">
         <svg className="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d={ICONS[kind]} />
+          {ICONS[kind]}
         </svg>
         <span>{t(`states.${kind}.title`)}</span>
       </div>
