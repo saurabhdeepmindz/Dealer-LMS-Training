@@ -1,13 +1,13 @@
 /**
  * @file    assessment.controller.spec.ts
  * @module  CustomerApi
- * @story   US-CUS06-001, US-CUS06-002, US-CUS06-005
- * @subtask ST-CUS06-001-BE-01, ST-CUS06-002-BE-01, ST-CUS06-005-BE-01
- * @tc      TC-CUS06-001-C01, TC-CUS06-001-P01, TC-CUS06-001-P02, TC-CUS06-001-P03, TC-CUS06-001-P04, TC-CUS06-001-P05, TC-CUS06-001-S01, TC-CUS06-007-P07, TC-CUS06-002-C02, TC-CUS06-002-P01, TC-CUS06-002-P02, TC-CUS06-002-P03, TC-CUS06-002-P04, TC-CUS06-002-P05, TC-CUS06-002-S01, TC-CUS06-002-S02, TC-CUS06-002-S05, TC-CUS06-007-P01, TC-CUS06-007-P02, TC-CUS06-007-P03, TC-CUS06-007-P04, TC-CUS06-007-P05, TC-CUS06-007-P06, TC-CUS06-005-C05, TC-CUS06-005-P01, TC-CUS06-005-P02, TC-CUS06-005-P03, TC-CUS06-005-P04, TC-CUS06-005-P05, TC-CUS06-005-P06, TC-CUS06-005-P07, TC-CUS06-005-P08, TC-CUS06-005-S01
+ * @story   US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006
+ * @subtask ST-CUS06-001-BE-01, ST-CUS06-002-BE-01, ST-CUS06-005-BE-01, ST-CUS06-006-BE-01
+ * @tc      TC-CUS06-001-C01, TC-CUS06-001-P01, TC-CUS06-001-P02, TC-CUS06-001-P03, TC-CUS06-001-P04, TC-CUS06-001-P05, TC-CUS06-001-S01, TC-CUS06-007-P07, TC-CUS06-002-C02, TC-CUS06-002-P01, TC-CUS06-002-P02, TC-CUS06-002-P03, TC-CUS06-002-P04, TC-CUS06-002-P05, TC-CUS06-002-S01, TC-CUS06-002-S02, TC-CUS06-002-S05, TC-CUS06-007-P01, TC-CUS06-007-P02, TC-CUS06-007-P03, TC-CUS06-007-P04, TC-CUS06-007-P05, TC-CUS06-007-P06, TC-CUS06-005-C05, TC-CUS06-005-P01, TC-CUS06-005-P02, TC-CUS06-005-P03, TC-CUS06-005-P04, TC-CUS06-005-P05, TC-CUS06-005-P06, TC-CUS06-005-P07, TC-CUS06-005-P08, TC-CUS06-005-S01, TC-CUS06-006-C06, TC-CUS06-006-P01, TC-CUS06-006-P02, TC-CUS06-006-P03, TC-CUS06-006-P04, TC-CUS06-006-P05, TC-CUS06-006-P06, TC-CUS06-006-P07, TC-CUS06-006-P08, TC-CUS06-006-P09, TC-CUS06-006-S03, TC-CUS06-006-S07
  * @status  built
  * @since   2026-12-28
  *
- * In plain words: the route POST /api/customer/v1/assessment/attempts/{attemptId}/submit over HTTP as the contract API-ASM-05 says: the customer submits the answers once (a key makes a repeat harmless), the server scores them, decides passed or not with the pass mark copied at the start, keeps the result, and issues the certificate in the same transaction when passed and all stages are done; a failure keeps nothing and the attempt can be submitted again. And the route POST /api/customer/v1/assessment/attempts over HTTP as the contract API-ASM-02 says: the signed-in customer starts an attempt with an Idempotency-Key and gets the drawn questions (text, picture address and options, never a key); a start again closes the old attempt; a limit of tries or a short bank is refused with the standard conflict; more than the stated number of calls is refused. And the route GET /api/customer/v1/assessment/summary over HTTP as the contract API-ASM-01 says: the signed-in customer reads the quiz introduction (the number of questions, the pass mark, the status, the answered and skipped counts of an unsubmitted attempt, the tries left) and never a question or a key. A call without a valid session or without the right is refused with the standard body. The route answers inside the data envelope, is not stored by browsers and is not on the public list.
+ * In plain words: the route GET /api/customer/v1/assessment/attempts/{attemptId}/result over HTTP as the contract API-ASM-06 says: the customer reads the stored result of their own submitted attempt (counts, percent, pass mark used, passed flag, lessons to look at again, certificate), never a key; another customer's or an unknown attempt is the same 404; the answer is not stored by browsers and a failure is the standard body. And the route POST /api/customer/v1/assessment/attempts/{attemptId}/submit over HTTP as the contract API-ASM-05 says: the customer submits the answers once (a key makes a repeat harmless), the server scores them, decides passed or not with the pass mark copied at the start, keeps the result, and issues the certificate in the same transaction when passed and all stages are done; a failure keeps nothing and the attempt can be submitted again. And the route POST /api/customer/v1/assessment/attempts over HTTP as the contract API-ASM-02 says: the signed-in customer starts an attempt with an Idempotency-Key and gets the drawn questions (text, picture address and options, never a key); a start again closes the old attempt; a limit of tries or a short bank is refused with the standard conflict; more than the stated number of calls is refused. And the route GET /api/customer/v1/assessment/summary over HTTP as the contract API-ASM-01 says: the signed-in customer reads the quiz introduction (the number of questions, the pass mark, the status, the answered and skipped counts of an unsubmitted attempt, the tries left) and never a question or a key. A call without a valid session or without the right is refused with the standard body. The route answers inside the data envelope, is not stored by browsers and is not on the public list.
  */
 import 'reflect-metadata';
 import type { INestApplication } from '@nestjs/common';
@@ -515,5 +515,108 @@ describe('TC-CUS06-005-C05: the contract of API-ASM-05', () => {
   it('C05 the answer holds no right option, no question text and no question id', async () => {
     const { id, ids } = await begin();
     expect(JSON.stringify((await submit(id, answersFor(ids, 8, 2))).body)).not.toMatch(/rightOption|questionId|Text \d/);
+  });
+});
+
+const RESULT = (id: string) => `/api/customer/v1/assessment/attempts/${id}/result`;
+const result = (id: string, token: string | null = 'kiosk-token') => {
+  let r = request(app.getHttpServer()).get(RESULT(id));
+  if (token) r = r.set('Authorization', `Bearer ${token}`);
+  return r;
+};
+const submitted = async (right: number, wrong: number, token = 'kiosk-token') => {
+  const { id, ids } = await begin(token);
+  await submit(id, answersFor(ids, right, wrong), token);
+  return id;
+};
+
+describe('TC-CUS06-006-P01 to P03: the stored result', () => {
+  it('P01 gives the number correct out of the total and the percent for the ring, inside {data}', async () => {
+    const id = await submitted(8, 1);
+    const res = await result(id);
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body)).toEqual(['data']);
+    expect(res.body.data).toMatchObject({ attemptId: id, correct: 8, questionCount: 10, percent: 80, passed: true });
+  });
+
+  it('P02 gives the pass mark that was used for this attempt', async () => {
+    settings.seed('t1', { passMarkPct: 60 });
+    const id = await submitted(6, 4);
+    expect((await result(id)).body.data).toMatchObject({ passMark: 60, passed: true });
+  });
+
+  it('P03 gives the breakdown of correct, wrong and skipped, and skipped is not correct', async () => {
+    const id = await submitted(5, 3);
+    expect((await result(id)).body.data).toMatchObject({ correct: 5, wrong: 3, skipped: 2 });
+  });
+});
+
+describe('TC-CUS06-006-P04 to P06 and P08: passed or not', () => {
+  it('P04, P05 and P06 below the pass mark the passed flag is false and the pass mark needed is given with the count out of the total', async () => {
+    const id = await submitted(4, 6);
+    expect((await result(id)).body.data).toMatchObject({ passed: false, correct: 4, questionCount: 10, percent: 40, passMark: 70, certificate: null });
+  });
+
+  it('P08 at the pass mark the passed flag is true', async () => {
+    const id = await submitted(7, 3);
+    expect((await result(id)).body.data.passed).toBe(true);
+  });
+});
+
+describe('TC-CUS06-006-P07 and P09: the lessons and the wording', () => {
+  it('P07 lists the lessons to look at again with title and count of the missed questions', async () => {
+    const id = await submitted(4, 6);
+    const lessonsOut = (await result(id)).body.data.lessons as Array<{ lessonId: string; title: string; questionCount: number }>;
+    expect(lessonsOut.map((l) => l.title).sort()).toEqual(['Brakes', 'Tyres']);
+    expect(lessonsOut.reduce((n, l) => n + l.questionCount, 0)).toBe(6);
+  });
+
+  it('P09 the answer holds numbers, flags, ids and lesson titles only: no wording that presents the score as a licence or a riding test', async () => {
+    const id = await submitted(8, 2);
+    const body = (await result(id)).body.data;
+    expect(Object.keys(body).sort()).toEqual(['attemptId', 'certificate', 'correct', 'lessons', 'passMark', 'passed', 'percent', 'questionCount', 'skipped', 'wrong']);
+    expect(JSON.stringify(body)).not.toMatch(/licen[cs]e|riding test|skill/i);
+  });
+});
+
+describe('TC-CUS06-006-S03 and S07: no-store and the standard failure', () => {
+  it('S03 the result is marked not to be stored by browsers or proxies', async () => {
+    const id = await submitted(8, 2);
+    const res = await result(id);
+    expect(String(res.headers['cache-control'])).toMatch(/no-store/);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+
+  it('S07 a failure inside is the standard body without stack, query, path or library names', async () => {
+    const id = await submitted(4, 6);
+    stand.lessonTitles().failNext(new Error('select * from lessons at C:/secret/path.ts'));
+    const res = await result(id);
+    expect(res.status).toBe(500);
+    expect(Object.keys(res.body).sort()).toEqual(['code', 'fields', 'message', 'requestId']);
+    expect(JSON.stringify(res.body)).not.toMatch(/select|secret|\.ts|stack/i);
+  });
+});
+
+describe('TC-CUS06-006-C06: the contract of API-ASM-06', () => {
+  it('C06 another customer, another tenant, an unknown id and an attempt not yet submitted are the same standard 404 with nothing of the result', async () => {
+    const id = await submitted(8, 2);
+    const open = await begin('other-token');
+    for (const res of [await result(id, 'other-token'), await result(id, 'tenant2-token'), await result(NOBODY), await result(open.id, 'other-token')]) {
+      expect([res.status, res.body.code]).toEqual([404, 'NOT_FOUND']);
+      expect(JSON.stringify(res.body)).not.toMatch(/correct|passMark/);
+    }
+  });
+
+  it('C06 an attempt id that is not a UUID is 422 naming the field; no session is 401; no right is 403; the route is not public', async () => {
+    const odd = await result('not-a-uuid');
+    expect([odd.status, odd.body.fields[0].field]).toEqual([422, 'attemptId']);
+    expect((await result(NOBODY, null)).status).toBe(401);
+    expect((await result(NOBODY, 'norights-token')).status).toBe(403);
+    expect(new PublicRouteList(PublicRoutes).isPublic('GET', RESULT(NOBODY))).toBe(false);
+  });
+
+  it('C06 holds no key, no question and no per-question right or wrong', async () => {
+    const id = await submitted(8, 2);
+    expect(JSON.stringify((await result(id)).body)).not.toMatch(/rightOption|questionId|options|answerKey/);
   });
 });

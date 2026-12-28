@@ -33,6 +33,8 @@ export const ASSESSMENT_PICTURE_ADDRESS = 'ASM_PICTURE_ADDRESS';
 
 export const ASSESSMENT_START_RATE = { name: 'customer-assessment-start', limit: 10, windowSeconds: 60 } as const;
 
+export const ASSESSMENT_RESULT_RATE = { name: 'customer-assessment-result', limit: 60, windowSeconds: 60 } as const;
+
 export const ASSESSMENT_SUBMIT_RATE = { name: 'customer-assessment-submit', limit: 20, windowSeconds: 60 } as const;
 
 const PICTURE_SECONDS = 300;
@@ -112,5 +114,14 @@ export class AssessmentController {
     const customerId = request.caller?.userId ?? '';
     await this.submitting.submit(tenantId, customerId, params.attemptId, SubmitAnswersDto.toSubmitBody(body));
     return this.resultOut.toView(await this.results.read(tenantId, customerId, params.attemptId));
+  }
+
+  /** API-ASM-06: the stored result of the customer's own submitted attempt. */
+  @RateLimit(ASSESSMENT_RESULT_RATE)
+  @RequirePermission(ASSESSMENT_TAKE_PERMISSION)
+  @NoStore()
+  @Get('attempts/:attemptId/result')
+  async getResult(@Param(new StrictValidationPipe(SubmitAnswersDto.paramSchemas)) params: { attemptId: string }, @Req() request: CallerRequest): Promise<ResultResponse> {
+    return this.resultOut.toView(await this.results.read(request.caller?.tenantId ?? '', request.caller?.userId ?? '', params.attemptId));
   }
 }
