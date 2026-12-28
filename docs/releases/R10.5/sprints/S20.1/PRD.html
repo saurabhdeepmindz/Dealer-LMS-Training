@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>PRD · Sprint S20.1 · Release R10.5 · Database foundation and gates</title><style>body{font:15px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;max-width:1100px;margin:2rem auto;padding:0 1.2rem}h1{font-size:1.6rem;border-bottom:3px solid #1f4e79;padding-bottom:.4rem;color:#1f4e79}h2{margin-top:1.8rem;color:#1f4e79}table{border-collapse:collapse;width:100%;margin:.6rem 0 1.2rem;font-size:.92rem}th{background:#1f4e79;color:#fff;text-align:left}th,td{border:1px solid #cbd5e1;padding:.4rem .55rem;vertical-align:top}tr:nth-child(even) td{background:#f4f7fb}code{background:#eef2f7;padding:0 .25rem;border-radius:3px}pre{background:#f3f4f6;padding:.7rem;overflow:auto}blockquote{border-left:4px solid #94a3b8;margin:.6rem 0;padding:.1rem .9rem;color:#475569}</style></head><body>
+<h1>PRD · Sprint S20.1 · Release R10.5 · Database foundation and gates</h1>
+<p>29 Dec 2026. A defect sprint made with <code>/prd</code> (skill <code>prd-from-lld</code> v1.15), built with <code>dev-from-lld</code> v1.14.</p>
+<p>[TOC]</p>
+<h2>1. Overview</h2>
+<p>The back end has repositories written against an interface with no implementation, and migrations that have never run. This sprint connects the back end to PostgreSQL with ObjectionJS on Knex, as the HLD says, and adds the checks that would have caught the gap.</p>
+<h2>2. Goals</h2>
+<ul><li>The HLD technology stack is written as <code>docs/foundation/stack-map.json</code> and checked by <code>check_stack.py</code>.</li><li>PostgreSQL 16 runs in Docker on the developer computer and in the pipeline.</li><li>Every migration runs up and down.</li><li>Every database repository passes its tests on PostgreSQL.</li><li>A test proves that one tenant cannot read or change another tenant&#x27;s rows.</li><li>Lint and type check run in the pipeline and refuse a new error.</li></ul>
+<h2>3. Defects</h2>
+<table><tr><th>Defect</th><th>Severity</th><th>In this sprint</th></tr><tr><td>DEF-PLT-002 No database connection; libraries not installed; migrations cannot run</td><td>S1</td><td>fixed and retested</td></tr><tr><td>DEF-CUS-034 Front-end lint errors; no lint or type check in the pipeline</td><td>S4</td><td>the gates only; the errors are fixed up to S20.4, so the defect stays open</td></tr></table>
+<h2>4. Architecture</h2>
+<p>The repository contracts stay. Only the <code>database.ts</code> implementations change, from hand-written SQL on <code>SqlRunner</code> to ObjectionJS models on Knex. A transaction helper sets the tenant for row-level security before any tenant query. The database user of the application is not a superuser and does not own the tables, so row-level security applies to it.</p>
+<h2>5. Out of scope</h2>
+<p>Starting the apps and wiring the repositories at run time (S20.2), other HLD libraries of the back end (S20.2), the front end (S20.3 to S20.5), any new feature, AWS.</p>
+<h2>6. Dependencies and risks</h2>
+<ul><li>Docker 29.7.2 is running (checked 29 Dec 2026). PostgreSQL in it has not been tried: task 3.</li><li>New packages: <code>objection</code>, <code>knex</code>, <code>pg</code>, <code>@types/pg</code> (HLD; owner decision &quot;Follow the HLD&quot;).</li><li>The specs of the 23 database repositories assert hand-written SQL. They will be <strong>rewritten</strong> to run on PostgreSQL, not deleted. Approving this task list approves that change to earlier tests.</li><li>The back-end tests then need Docker. The unit suite stays runnable without it; the integration suite is a separate script.</li></ul>
+<h2>7. Tests carried forward</h2>
+<table><tr><th>From</th><th>Count that must stay green</th><th>Where</th></tr><tr><td>R1 to R10 (S01 to S20)</td><td>back end 521 files, 3826 tests; e2e 1; front end 126 files, 1329 tests; 55 browser checks</td><td><code>npm test</code>, <code>npm run test:e2e</code>, <code>npm run test:unit</code>, <code>npm run test:ux</code></td></tr></table>
+<p>The per-sprint case list is in <code>docs/modules/*/test-results-index/INDEX.md</code>. A rewritten repository spec keeps its case names, so the count can be compared.</p>
+<h2>8. Stack check at planning</h2>
+<p><strong>NOT CHECKED.</strong> The stack map does not exist yet; it is task 2.</p>
+</body></html>

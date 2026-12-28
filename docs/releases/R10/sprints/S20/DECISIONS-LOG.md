@@ -14,3 +14,5 @@
 - A spoken question is answered in Hindi when the words are in Devanagari, else in English.
 - A chat call is limited to 15 seconds and a speech call to 8 seconds, from settings.
 - Owner, 29 Dec 2026: S20 closes under `dev-from-lld` v1.13 and records **STACK: NOT CHECKED**. The new stack rules apply from S20.1.
+- Owner, 29 Dec 2026: R10 is GO as tested code only, not for deployment. The threat note signature stays open.
+- Owner, 29 Dec 2026: the empty-question and spoken-language choices are accepted for now (`DEF-CUS-043`, `DEF-CUS-044` logged); the two new fields are accepted, being in the API contract (`make_contract.py` and `customer.v1.json`).

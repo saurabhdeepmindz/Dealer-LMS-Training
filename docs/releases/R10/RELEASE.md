@@ -1,6 +1,6 @@
 # Release R10
 
-**Version 0.1** · 28 Dec 2026 · Sprints S19 and S20 built and closed; release gate run; go / no-go waits for the owner · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Sprints S19 and S20 built and closed; release gate run; owner: go as tested code only, not for deployment (29 Dec 2026) · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -31,14 +31,14 @@ R10 has no screen.
 | Closing of S19 | back end 513 files, 3771 tests, e2e 1, run twice; front end unchanged (1325 unit, 55 browser checks at the S19 baseline); `sprints/S19/test-results/` | 28 Dec 2026 |
 | Closing of S20 and release regression | back end 521 files, 3826 tests, run twice; e2e 1; front end 126 files, 1329 tests; 55 browser checks; production build passes; `sprints/S20/test-results/regression/2026-12-29_closing/` | 29 Dec 2026 |
 | Security | S tests of R10 pass; Semgrep 0; npm audit 0; `docs/reports/security/SECURITY-DEFECT-REPORT-R10.md` (1 security defect, closed) | 29 Dec 2026 |
-| Defects | `docs/reports/defects/DEFECT-TREND-R10.md`; 11 open | 29 Dec 2026 |
+| Defects | `docs/reports/defects/DEFECT-TREND-R10.md`; 11 open at the gate, 13 after the two logged at the go decision | 29 Dec 2026 |
 | Stack check | **STACK: NOT CHECKED** (owner, 29 Dec 2026; the rules apply from S20.1) | 29 Dec 2026 |
 
 ## 5. Go / no-go
 
-**Proposed: go for R10 as tested code, not for any deployment. The owner decides.**
+**Owner, 29 Dec 2026: GO for R10 as tested code only. Not for deployment.** The threat note signature stays open. Defects `DEF-CUS-043` (clip length) and `DEF-CUS-044` (Hinglish) were logged at this decision.
 
-| Point to accept | Detail |
+| Point accepted or carried | Detail |
 |---|---|
 | Open S1 and S2 defects | `DEF-PLT-001` (no app starts), `DEF-PLT-002` (no database connection), `DEF-PLT-003`, `DEF-CUS-039`, `DEF-CUS-040`; assigned to R10.5 by the owner |
 | Stand-ins | The chat and the speech provider are stand-ins until EPIC-CUS-05 |
