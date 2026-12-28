@@ -194,13 +194,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LessonTipUxSpec: walk of the four UX states, 12 tests
 
-- [ ] Task 20: Build EducationTipUxSpec in education-tip.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-010-IN-01]
+- [x] Task 20: Build EducationTipUxSpec in education-tip.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-010-IN-01]
   - Story / criterion: US-CUS03-010 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. It walks the four UX cases of CUS-07 (main, model not covered, Hindi text, point note open) against the HF page and checks the picker, the red points and the notice.
   - Files: source-code/frontend/tests/ux/education-tip.ux.spec.ts; spec source-code/frontend/tests/unit/cus03/education-tip-ux-spec.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/tests/ux/education-tip.ux.spec.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-07-lesson-tip-education-know-your-bike.html; UX-CUS-07-main, UX-CUS-07-model-not-covered-general-tips, UX-CUS-07-hindi-text, UX-CUS-07-point-note-open)
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - EducationTipUxSpec: walk of the four UX states, 10 tests
 
 ## Closing
 
