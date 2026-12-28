@@ -31,12 +31,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-002-S04). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - TriesUsedException built: a 409 refusal with the standard code TRIES_USED for a new attempt when the tries are used up, a fixed safe message and the reason kept for the log only; TC-CUS06-002-S04 supporting test passes (4 tests); red run first in jest/task2-tries-used-exception-red.log; gate in test-results/security/task2-security-gate.md
 
-- [ ] Task 3: Build AttemptSubmittedException in attempt-submitted.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-12]
+- [x] Task 3: Build AttemptSubmittedException in attempt-submitted.exception.ts (write the test first, then the code) (P0)  [ST-CUS06-005-BE-12]
   - Story / criterion: US-CUS06-005 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-005-S03. Unit test: the error body holds the standard code and message and no personal data.
   - Files: source-code/backend/libs/assessment/src/errors/attempt-submitted.exception.ts; spec source-code/backend/libs/assessment/src/errors/attempt-submitted.exception.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/errors/attempt-submitted.exception.ts
   - Acceptance: Every test of this card passes (TC-CUS06-005-S03). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - AttemptSubmittedException built: a 409 refusal with the standard code ATTEMPT_SUBMITTED for a second submit, a fixed safe message and the reason kept for the log only; TC-CUS06-005-S03 supporting test passes (4 tests); red run first in jest/task3-attempt-submitted-exception-red.log; gate in test-results/security/task3-security-gate.md
 
 - [ ] Task 4: Build AttemptStatus in attempt-status.enum.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-10]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
