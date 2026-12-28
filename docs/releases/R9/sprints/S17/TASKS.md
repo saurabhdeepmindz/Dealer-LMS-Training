@@ -218,12 +218,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 26: Build QuestionPicker in question-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-03]
+- [x] Task 26: Build QuestionPicker in question-picker.service.ts (write the test first, then the code) (P0)  [ST-CUS06-002-BE-03]
   - Story / criterion: US-CUS06-002 / see Tests first (criteria of the cases in section 2 of PRD.md)
   - Tests first: Cases TC-CUS06-002-S03. Unit test beside the class: one case per step of the pseudo-code and one per refusal.
   - Files: source-code/backend/libs/assessment/src/services/question-picker.service.ts; spec source-code/backend/libs/assessment/src/services/question-picker.service.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/services/question-picker.service.ts
   - Acceptance: Every test of this card passes (TC-CUS06-002-S03). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 27: Build AttemptSummaryService in attempt-summary.service.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-03]
   - Story / criterion: US-CUS06-001 / see Tests first (criteria of the cases in section 2 of PRD.md)
