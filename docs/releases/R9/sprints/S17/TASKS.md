@@ -367,12 +367,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-006-C06, TC-CUS06-006-P01, TC-CUS06-006-P02, TC-CUS06-006-P03, TC-CUS06-006-P04, TC-CUS06-006-P05, TC-CUS06-006-P06, TC-CUS06-006-P07, TC-CUS06-006-P08, TC-CUS06-006-P09, TC-CUS06-006-S03, TC-CUS06-006-S07). The security test TC-CUS06-006-S03 of AC-SEC-CUS-14-03 passes, and `@owasp A02 AC-SEC-CUS-14-03` is in the class block of the pseudo-code; the class is not marked built before. The security test TC-CUS06-006-S07 of AC-SEC-CUS-06-X-07 passes, and `@owasp A05 AC-SEC-CUS-06-X-07` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 43: Extend CustomerApiModule in module.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-05]
+- [x] Task 43: Extend CustomerApiModule in module.ts (write the test first, then the code) (P0)  [ST-CUS06-001-BE-05]
   - Story / criterion: US-CUS06-001 / supporting (no criterion of its own)
   - Tests first: Unit test beside the class: one case per step of the pseudo-code and one per refusal. No case id of its own: it carries US-CUS06-001.
   - Files: source-code/backend/apps/customer-api/src/module.ts; spec source-code/backend/apps/customer-api/src/module.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/apps/customer-api/src/module.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 44: Build AnswerKeyLeakTest in answer-key-leak.spec.ts (write the test first, then the code) (P0)  [ST-CUS06-006-BE-04]
   - Story / criterion: US-CUS06-006 / see Tests first (criteria of the cases in section 2 of PRD.md)
