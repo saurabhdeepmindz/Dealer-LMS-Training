@@ -27,3 +27,5 @@ Release gate of R5 (28 Dec 2026): `docs/releases/R5/test-results/regression/2026
 Release gate of R3 (27 Dec 2026): `docs/releases/R3/test-results/regression/2026-12-27_release/`; 2117 tests green, 0 skipped, S tests 94 of 94; proposed: go, owner decides; UAT week to be set.
 
 Release gate of R4 (27 Dec 2026): `docs/releases/R4/test-results/regression/2026-12-27_release/`; 2150 back-end, 1 e2e and 568 front-end tests green, 0 skipped, S tests 100 of 100; proposed: go, owner decides; UAT week to be set.
+
+Sprint S18 (R9), planned 28 Dec 2026: US-CUS04-001, US-CUS04-002, US-CUS03-011; 51 new cases (21 J, 13 E, 8 P, 6 S, 3 C); results in `docs/releases/R9/sprints/S18/test-results/`.

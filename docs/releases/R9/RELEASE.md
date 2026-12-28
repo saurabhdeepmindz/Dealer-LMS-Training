@@ -12,7 +12,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 |---|---|---|---|---|
 | S17 | US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006, US-CUS06-007 | EPIC-CUS-06 | 46 (back end 46) | built and closed 28 Dec 2026: `sprints/S17/PRD.md`, `TASKS.md`: 48 tasks, `DECISIONS-LOG.md` |
 | S17.5 | Defect fixes only: `DEF-CUS-001` to `DEF-CUS-032` | - | 45 tasks | built and closed 28 Dec 2026: `sprints/S17.5/PRD.md`, `TASKS.md`: 45 tasks, `S31-review/DECISIONS.md` |
-| S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | not yet planned |
+| S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | planned 28 Dec 2026, not started: `sprints/S18/PRD.md`, `TASKS.md`: 32 tasks, `DECISIONS-LOG.md` |
 
 ## 2. Stories, sub-tasks and sprint
 
@@ -23,7 +23,9 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 | US-CUS06-005 Platform scores the attempt once on the server and issues the certificate on a pass | 005-BE-01 to 005-BE-12 | S17 |
 | US-CUS06-006 Platform returns the result and the lessons to look at again | 006-BE-01 to 006-BE-04 | S17 |
 | US-CUS06-007 Platform applies the tenant's quiz settings, tries rule and question bank rules | 007-BE-01 to 007-BE-20 | S17 |
-| US-CUS03-011, US-CUS04-001, US-CUS04-002 | to be listed when S18 is planned | S18 |
+| US-CUS04-001 Platform opens the conversation window with the assistant's face, welcome and suggested questions | 001-BE-01 to 001-BE-12 and IN-01 | S18 |
+| US-CUS04-002 Platform lists more questions and matching questions a few at a time | 002-BE-01 to 002-BE-05 and IN-01 | S18 |
+| US-CUS03-011 Customer sees the stage complete and moves to the next stage | 011-FE-01 to 011-FE-07 and IN-01 | S18 |
 
 **S17.5 (defect sprint, decided by the owner on 28 Dec 2026).** It ran before S18 and built no new feature; the S18 scope is unchanged. All 32 defects are closed. Defects: `docs/defects/UI-DIFFERENCES-R9-v0.1.md`, the S31 screen review in `sprints/S17.5/S31-review/` and the defect register. Left open at closing: the live consent sentence says 'the programme owner' until the tenant settings service (not built) gives the owner's name, and the owner is to confirm that wording with a legal adviser; the screens were compared on the development server, not on a production build.
 
