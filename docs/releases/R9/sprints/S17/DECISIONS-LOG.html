@@ -1,0 +1,67 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Decisions log, Sprint S17 (made during /prd and /dev, smallest sensible choice)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Decisions log, Sprint S17 (made during /prd and /dev, smallest sensible choice)</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="decisions-log-sprint-s17-made-during-prd-and-dev-smallest-sensible-choice">Decisions log, Sprint S17 (made during /prd and /dev, smallest sensible choice)</h1>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 (PRD)</td>
+<td>S17 is built as the release plan lists it: five stories (US-CUS06-001, 002, 005, 006, 007), 46 cards, all back end (5 + 5 + 12 + 4 + 20); it is the first sprint of the new release R9 (S17 and S18), so it does not close the release and has no release gate. R9 has one screen (the stage completion screen of US-CUS03-011 in S18), so RELEASE.md gets a UAT line 'to be set'</td>
+<td>The plan and the sprint rules are the source</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td><code>copy_pseudo.py</code> was run once per story (<code>--docs-root docs --lld-dir modules/CUS/lld/EPIC-CUS-06 --target source-code --only backend/</code>): 3 + 4 + 11 + 4 + 18 = 40 files copied. Three existing files were not overwritten (the script said EXISTS-DIFFERENT): <code>apps/customer-api/src/module.ts</code> (extended in Task 43), <code>libs/assessment/src/module.ts</code> (Task 33) and <code>libs/assessment/src/index.ts</code> (Task 34); the skeleton of each is extended by its card, not replaced. The script does not make the <code>database.ts</code> and <code>index.ts</code> of a repository folder, so six skeletons were added by hand (rule B5). <code>check_pseudo.py</code> (61 back-end files of EPIC-CUS-06) and <code>check_owasp.py --require</code> print PASS; <code>lint:structure</code> passes in both repositories</td>
+<td>Same method as S13 and S14</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td>The task order is one build order across the five stories (see the head of TASKS.md). One controller file serves four cards (ST-CUS06-001-BE-01, 002-BE-01, 005-BE-01, 006-BE-01): four tasks (39 to 42), the first builds the controller with <code>getSummary</code>, each later one adds its route. The test pack that each document gives to its controller card is written in the task of the card that owns each behaviour</td>
+<td>The user asked for one task per card; no red suite between tasks</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td>The document of US-CUS06-007 gives the J01 to J07 and P01 to P07 cases (tenant settings: vehicle types, number of questions, versions and pass mark copied at the start, not enough questions, tries limit, unlimited tries, no tries left) to the migration card BE-01, which cannot test them. They are written where the behaviour is: J01 to J06 in Task 28 (QuizDrawService), J07 in Task 27 (AttemptSummaryService), P01 to P06 in Task 40 (startAttempt) and P07 in Task 39 (getSummary). The migration cards keep S02</td>
+<td>A test needs the code that shows the behaviour</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td>Two security cases of US-CUS06-005 have no card in the document (S02, two submits at the same moment without a key; S08, only the allowed moves). S02 is written in Task 31 (SubmitAttemptService, which takes the row lock) and S08 in Task 5 (AttemptTransitions)</td>
+<td>A case without a card must still be tested</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td>The document lists the same three-table text under each of the three migration cards. Each migration here makes its own table (quiz_attempt, quiz_answer, quiz_attempt_lesson), each with the tenant column and <code>TenantPolicyBuilder.apply</code>, and a <code>down</code> that removes it; the LLD table names (<code>quiz_attempt</code>, <code>quiz_answer</code>, <code>quiz_attempt_lesson</code>) are used, not the <code>_model</code> names of the card text</td>
+<td>One table per file; the LLD section 5 is the source</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td>The tasks are 48: Task 0, 46 cards and the closing task. The counts in the plan (773 carried forward, 98 new) are story-level case ids; the real figures that must stay green are 3317 backend, 1 e2e and 1292 front-end tests, compared by name. The 98 new ids are 34 J, 34 P, 26 S and 4 C</td>
+<td>As in S07 to S16</td>
+</tr>
+<tr>
+<td>0 (PRD)</td>
+<td>The release plan and the story documents give the answer shapes of API-ASM-01 and API-ASM-02 only as the suggestion on the transformer cards; the contract file gives the shape of API-ASM-05 and 06 (counts, pass mark, passed flag, lessons to revisit, certificate). The shapes built here follow those and are marked in each task. OWNER: confirm the four answer shapes, the four route names (<code>GET /api/customer/v1/assessment/summary</code>, <code>POST /api/customer/v1/assessment/attempts</code>, <code>POST /api/customer/v1/assessment/attempts/{attemptId}/submit</code>, <code>GET /api/customer/v1/assessment/attempts/{attemptId}/result</code>, all from the contract file) and the permission name <code>assessment.take</code> before the screens are built</td>
+<td>Contract gaps the story leaves open</td>
+</tr>
+</tbody>
+</table></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
