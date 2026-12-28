@@ -1,6 +1,10 @@
 'use client';
 
 /**
+ * @lld EPIC-CUS-03 v0.1
+ * @lld-file docs/modules/CUS/lld/EPIC-CUS-03/LLD-EPIC-CUS-03-learning-stages-v0.1.md
+ * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/components/shared/ComingSoon/ComingSoon.tsx
+ * @lld-synced v0.1
  * @file    ComingSoon.tsx
  * @module  Frontend
  * @story   US-CUS03-011

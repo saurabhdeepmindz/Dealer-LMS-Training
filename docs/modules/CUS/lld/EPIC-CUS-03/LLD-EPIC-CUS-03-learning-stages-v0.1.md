@@ -789,7 +789,16 @@ Counted from the stories: 12 stories, 173 acceptance criteria, of which 30 diffe
 |---|---|---|
 | 0.1 | 30 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-004 (see the notes "Changed on 28 Dec 2026") |
+| 0.1 rev. S18 | 28 Dec 2026 | Added the "Coming soon" placeholder for parts a later release builds (see "Changed on 28 Dec 2026 (S18)") |
 
 **Changed on 28 Dec 2026 (DEF-CUS-028, S4): Mock-up 07 lacked the sound button that mock-up 06 and the screen have.** HF-CUS-07 shows the sound button.
 
 **Changed on 28 Dec 2026 (DEF-CUS-029, S4): Comparison test data repeated the bike model in the picture caption.** The picture text of the test data no longer names the model.
+
+**Changed on 28 Dec 2026 (S18): "Coming soon" placeholder.** The stage-complete screen leads to the quiz, which a later release builds. No button may lead to a missing page. Register of placeholders: `docs/modules/CUS/HF-MAP.md`. The name in the guide message is encoded by GuideCardSlot, which the page passes it to.
+
+| File | Class: method | What it does |
+|---|---|---|
+| `frontend/src/components/shared/ComingSoon/ComingSoon.tsx` | ComingSoon: render | Show the name of the part only when it is in the known list (`quiz`), never the text of the address; say it is coming; one button leads to the home screen. |
+| `frontend/src/app/(customer)/coming-soon/page.tsx` | ComingSoonRoute: default | Read `feature` from the address and draw ComingSoon inside the customer frame, with the back arrow to home. |
+| `frontend/src/app/(customer)/assessment/page.tsx` | AssessmentRoute: default | Until the quiz screens are built, the quiz address redirects to the placeholder with `feature=quiz`. |

@@ -1,4 +1,8 @@
 /**
+ * @lld EPIC-CUS-03 v0.1
+ * @lld-file docs/modules/CUS/lld/EPIC-CUS-03/LLD-EPIC-CUS-03-learning-stages-v0.1.md
+ * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/app/(customer)/assessment/page.tsx
+ * @lld-synced v0.1
  * @story   US-CUS03-011
  * @status  built
  * @hf none

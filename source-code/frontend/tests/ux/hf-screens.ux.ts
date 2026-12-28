@@ -113,6 +113,42 @@ for (const s of SCREENS) {
   });
 }
 
+/** TC-CUS03-011-E05, E08, E09 and E12: what each button of the stage-complete screen really opens. */
+const stageScreen = async (page: Page, stageId: string) => {
+  await mockApi(page);
+  await signIn(page);
+  await page.goto(`/learn/${stageId}/complete`);
+  await page.locator('.cx-stage-row').nth(2).waitFor();
+};
+
+test('UX-CUS-08 tap: Next: Education opens the first Education tip', async ({ page }) => {
+  await stageScreen(page, 's1');
+  await page.getByRole('link', { name: 'Next: Education' }).click();
+  await expect(page).toHaveURL(/\/learn\/s2\/s2p1$/);
+  await expect(page.getByText('Your brakes')).toBeVisible();
+});
+
+test('UX-CUS-08 tap: Back to home opens the home screen', async ({ page }) => {
+  await stageScreen(page, 's1');
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await expect(page).toHaveURL(/\/home$/);
+});
+
+test('UX-CUS-08 tap: the quiz buttons open the Coming soon page', async ({ page }) => {
+  await stageScreen(page, 's3');
+  await page.getByRole('link', { name: 'See my result' }).click();
+  await expect(page).toHaveURL(/\/coming-soon\?feature=quiz$/);
+  await expect(page.getByText('Coming soon')).toBeVisible();
+});
+
+test('UX-CUS-08 not complete: a stage that is not complete shows the home screen', async ({ page }) => {
+  await mockApi(page);
+  await page.route('**/programme/stages/*/completion', (route) => route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ code: 'STAGE_NOT_COMPLETE', message: 'Not complete.', requestId: 'ux-409', fields: [] }) }));
+  await signIn(page);
+  await page.goto('/learn/s2/complete');
+  await expect(page).toHaveURL(/\/home$/);
+});
+
 /** The three conditions that a picture at one moment does not show: dark scheme, a reload, long content. */
 const ground = (page: Page) => page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color]);
 const sideScroll = (page: Page) => page.evaluate(() => Math.max(0, ...[...document.querySelectorAll('.cx-app *')].map((e) => Math.round(e.getBoundingClientRect().right - window.innerWidth))));

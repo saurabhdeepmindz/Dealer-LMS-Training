@@ -14,7 +14,6 @@
  */
 import { useEffect, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
-import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { ROUTES, comingSoonPath, learnLessonPath } from '@/constants/addressMap';
 import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';

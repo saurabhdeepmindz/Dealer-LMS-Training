@@ -257,11 +257,12 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: every screen passes or has a difference the owner accepted; `next build` and the Storybook build succeed; the line `S31 HF fidelity: ...` is written. `NOT CHECKED` leaves the sprint open.
   - Completed: 2026-12-28 - HF FIDELITY: 14 of 14 screen states within 0.5 % (three new CUS-08 states 0.03 to 0.06 %), 51 browser checks; next build and Storybook build ok; pictures in test-results/ux/2026-12-28_s31/. Found and fixed: a screen with little text shrank to its content width (CSS). Found and logged: DEF-CUS-033 (logo letter, S4). STORYBOOK: 3 CUS-08 states, rows, mark and coming soon have stories; the stories were built, and were not compared with the mock-up one by one (the screens themselves were).
 
-- [ ] Task 30: Closing regression: re-run the baseline set plus the new tests (51 new test cases of the three stories: 21 J, 13 E, 8 P, 6 S, 3 C) and compare with the baseline by test name (P0)  [CLOSE]
+- [x] Task 30: Closing regression: re-run the baseline set plus the new tests (51 new test cases of the three stories: 21 J, 13 E, 8 P, 6 S, 3 C) and compare with the baseline by test name (P0)  [CLOSE]
   - Story / criterion: none (regression)
   - Tests first: none
   - Files: `test-results/regression/<date>_closing/`, `test-results/summary.md`
   - Acceptance: no earlier test lost or newly skipped; new tests pass; the `S` tests of all sprints pass; suites run twice with the same result; no open S1 or S2 defect.
+  - Completed: 2026-12-28 - all suites twice with the same result (back end 3726, e2e 1, front-end unit 1325, browser 55); no test title removed or newly skipped; 51 new cases named in tests; two S4 defects open (DEF-CUS-033, 034). See test-results/summary.md.
 
 - [ ] Task 31: Release gate of R9 (S18 closes the release): run the regression of all releases and of S17, S17.5 and S18, and write the result into `RELEASE.md` (P0)  [GATE]
   - Story / criterion: none (regression)

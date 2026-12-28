@@ -92,6 +92,20 @@ describe('StageCompletePage: Education and Assessment', () => {
   });
 });
 
+describe('TC-CUS03-011-J06 and J13', () => {
+  it('J06: shows no points and no badges in any state', async () => {
+    for (const s of [S1, S2, S3]) expect(await draw(s)).not.toMatch(/points|badge/i);
+  });
+
+  it('J13: a quiz not passed leaves the Assessment open, not done, and the result can still be opened', async () => {
+    const out = await draw({ ...S3, stages: stages('done', 'done', 'open'), result: { score: 5, passMark: 7, passed: false, total: 10 } });
+    expect(out).toContain('Quiz result: 5 out of 10');
+    expect(out.match(/>Done</g)).toHaveLength(2);
+    expect(out).toContain('Open now');
+    expect(out).toContain('See my result');
+  });
+});
+
 describe('StageCompletePage: other states and Hindi', () => {
   it('shows loading, then an error with a retry, and only a way home when not complete', async () => {
     expect(await draw('loading')).toContain('role="status"');
