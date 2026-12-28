@@ -154,12 +154,13 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS06-007-S02). The security test TC-CUS06-007-S02 of AC-SEC-CUS-06-X-02 passes, and `@owasp A01 AC-SEC-CUS-06-X-02` is in the class block of the pseudo-code; the class is not marked built before. Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - red then green, gate OK
 
-- [ ] Task 18: Build QuizAnswerRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-08]
+- [x] Task 18: Build QuizAnswerRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-08]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
   - Tests first: Integration test on the test database: each method with two tenants; the other tenant's rows never appear. No case id of its own: it carries US-CUS06-007.
   - Files: source-code/backend/libs/assessment/src/repositories/quiz-answer/contract.ts; also backend/libs/assessment/src/repositories/quiz-answer/database.ts, backend/libs/assessment/src/repositories/quiz-answer/in-memory.fakes.ts and backend/libs/assessment/src/repositories/quiz-answer/index.ts (rule B5); specs source-code/backend/libs/assessment/src/repositories/quiz-answer/contract.spec.ts and source-code/backend/libs/assessment/src/repositories/quiz-answer/database.spec.ts (no real database here: the database class is tested over a recording SQL runner and the stand-in in memory, as in S09 to S14)
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-06/pseudo-code/backend/libs/assessment/src/repositories/quiz-answer/contract.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the back end, `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - red then green, gate OK
 
 - [ ] Task 19: Build QuizAttemptLessonRepository in contract.ts (write the test first, then the code) (P0)  [ST-CUS06-007-BE-09]
   - Story / criterion: US-CUS06-007 / supporting (no criterion of its own)
