@@ -20,6 +20,7 @@ import { AssistantGreeting } from '@/components/shared/AssistantGreeting';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { ROUTES, routeWith } from '@/constants/addressMap';
 import { makeText, splitSlot, useLanguage, type TFunction } from '@/lib/use-text';
+import { useHydrating } from '@/lib/use-hydrating';
 import { tenantLookStore, type TenantLookStore } from '@/providers/tenant.provider';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import { registrationDraftStore, type RegistrationDraftStore } from '@/store/registration-draft.store';
@@ -265,11 +266,12 @@ export function CodePage({ dealerToken, entryQuery, flow, lookStore = tenantLook
   const state = useSyncExternalStore(made.current.subscribe, made.current.state, made.current.state);
   const entry = useEntry({ dealerToken }, entryQuery);
   const known = made.current.registrationId() !== '';
+  const hydrating = useHydrating();
   useEffect(() => applyEntryLook(lookStore, entry), [entry, lookStore]);
   // A customer who comes with "I already registered" has no registration in this tab: registration finds the number and offers the code.
   useEffect(() => {
     if (!known) go(routeWith(ROUTES.register, { dealerToken, lang: store.current() }));
   }, [known, go, dealerToken, store]);
-  if (!known) return <div className="cx-body" aria-busy="true" />;
+  if (hydrating || !known) return <div className="cx-body" aria-busy="true" />;
   return <CodeView state={state} flow={made.current} dealerToken={dealerToken} resend={resend} store={store} />;
 }

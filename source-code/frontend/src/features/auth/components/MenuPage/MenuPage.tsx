@@ -12,6 +12,7 @@
  */
 'use client';
 
+import { useHydrating } from '@/lib/use-hydrating';
 import { useEffect, useRef, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
 import { AssistantGreeting } from '@/components/shared/AssistantGreeting';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
@@ -189,10 +190,12 @@ export function MenuPage({ store = languageStore, controller, go = browserGo, as
   ref.current ??= controller ?? new MenuController({ progress: new ProgressApi(), profile: new ProfileApi(), session: sessionStore, exit: () => exitRef.current() });
   const c = ref.current;
   const snapshot = useSyncExternalStore(c.subscribe, c.snapshot, c.snapshot);
+  // The name comes from the browser's storage, which the server does not have.
+  const hydrating = useHydrating();
   useEffect(() => { void c.load(); }, [c]);
   return (
     <MenuView
-      snapshot={snapshot}
+      snapshot={hydrating ? { ...snapshot, firstName: undefined } : snapshot}
       store={store}
       askSlot={askSlot}
       onLanguage={(l) => chooseLanguage(store, l, (next) => void c.saveLanguage(next))}
