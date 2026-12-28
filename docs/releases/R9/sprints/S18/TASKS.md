@@ -198,12 +198,13 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 4 passed; red and green runs in test-results/unit/2026-12-28_task22/, gate note test-results/security/task22-gate.md.
 
-- [ ] Task 23: Build useStageCompletion (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-05]
+- [x] Task 23: Build useStageCompletion (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-05]
   - Story / criterion: US-CUS03-011 / supporting (no criterion of its own)
   - Tests first: Unit test (Vitest): loading, success and each error state. No case id of its own: it carries US-CUS03-011.
   - Files: source-code/frontend/src/features/programme/hooks/useStageCompletion.ts; spec source-code/frontend/tests/unit/cus03/useStageCompletion.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/src/features/programme/hooks/useStageCompletion.ts
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - 3 passed; red and green runs in test-results/unit/2026-12-28_task23/, gate note test-results/security/task23-gate.md.
 
 - [ ] Task 24: Build StageCompletePage (front end; write the test first, then the code) (P0)  [ST-CUS03-011-FE-02]
   - Story / criterion: US-CUS03-011 / AC-US-CUS03-011-01, AC-US-CUS03-011-02, AC-US-CUS03-011-03, AC-US-CUS03-011-04, AC-US-CUS03-011-05, AC-US-CUS03-011-06, AC-US-CUS03-011-07, AC-US-CUS03-011-08, AC-US-CUS03-011-09, AC-US-CUS03-011-10, AC-US-CUS03-011-11, AC-US-CUS03-011-12, AC-US-CUS03-011-13, AC-US-CUS03-011-14
