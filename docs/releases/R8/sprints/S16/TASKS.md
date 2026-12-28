@@ -185,13 +185,14 @@ Rules for every task: write the test first and see it fail (red run saved, an ho
   - Acceptance: Every test of this card passes (TC-CUS03-009-S01). The security test TC-CUS03-009-S01 of AC-SEC-CUS-06-01 passes, and `@owasp A01 AC-SEC-CUS-06-01` is in the class block of the pseudo-code; the class is not marked built before. The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
   - Completed: 2026-12-28 - LessonTipRoute: thin async route, 5 tests (S01)
 
-- [ ] Task 19: Build LessonTipUxSpec in lesson-tip.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-009-IN-01]
+- [x] Task 19: Build LessonTipUxSpec in lesson-tip.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-009-IN-01]
   - Story / criterion: US-CUS03-009 / supporting (no criterion of its own)
   - Tests first: This card is itself a test: it must run green in the pipeline and fail when the control it walks is removed. It walks the four UX cases of CUS-06 (main, Hindi text, picture slow to load, skipped tips offered again) against the HF page and checks the back arrow, the labelled bar and the buttons.
   - Files: source-code/frontend/tests/ux/lesson-tip.ux.spec.ts; spec source-code/frontend/tests/unit/cus03/lesson-tip-ux-spec.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-03/pseudo-code/frontend/tests/ux/lesson-tip.ux.spec.ts
   - HF reference: No drawing of its own (logic or shared helper): proved through the UX cases of the screen it serves (HF-CUS-06-lesson-tip-awareness.html; UX-CUS-06-main, UX-CUS-06-hindi-text, UX-CUS-06-picture-slow-to-load, UX-CUS-06-skipped-tips-offered-again)
   - Acceptance: Every test of this card passes (its supporting tests). The UX test of its states passes (or an accepted difference is recorded). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc on the front end (the whole front end, no error outside the skeleton files of cards not yet built), the whole front-end suite (`npm run test:unit`), `lint:structure` (back end and front end), `npm audit --omit=dev`, hand check for secrets, shell calls and string-built queries (Semgrep is not run, decision L-38), gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - LessonTipUxSpec: walk of the four UX states, 12 tests
 
 - [ ] Task 20: Build EducationTipUxSpec in education-tip.ux.spec.ts (write the test first, then the code) (P0)  [ST-CUS03-010-IN-01]
   - Story / criterion: US-CUS03-010 / supporting (no criterion of its own)
