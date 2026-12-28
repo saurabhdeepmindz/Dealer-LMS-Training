@@ -1,6 +1,6 @@
 # PRD · Sprint S17.5 · Release R9 · Defect fixes
 
-28 Dec 2026 · For the owner and the session that runs the sprint · Planned, not started.
+28 Dec 2026 · For the owner and the session that runs the sprint · Built and closed 28 Dec 2026. The plan below covers the first 10 defects; the owner added DEF-CUS-011 to 032 during the sprint (see TASKS.md).
 
 [TOC]
 

@@ -1,6 +1,6 @@
 # Release R9
 
-**Version 0.1** · 28 Dec 2026 · Draft, sprint S17 built and closed, sprint S18 not yet planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
+**Version 0.1** · 28 Dec 2026 · Draft, sprints S17 and S17.5 built and closed, sprint S18 not yet planned · Dates: UAT week to be set by the owner. Plan: `docs/releases/RELEASE-PLAN-v0.2.md`.
 
 [TOC]
 
@@ -11,7 +11,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 | Sprint | Stories | Epic | Cards | Status |
 |---|---|---|---|---|
 | S17 | US-CUS06-001, US-CUS06-002, US-CUS06-005, US-CUS06-006, US-CUS06-007 | EPIC-CUS-06 | 46 (back end 46) | built and closed 28 Dec 2026: `sprints/S17/PRD.md`, `TASKS.md`: 48 tasks, `DECISIONS-LOG.md` |
-| S17.5 | Defect fixes only: `DEF-CUS-001` to `DEF-CUS-010` | - | 26 tasks | planned 28 Dec 2026, not started: `sprints/S17.5/PRD.md`, `TASKS.md` |
+| S17.5 | Defect fixes only: `DEF-CUS-001` to `DEF-CUS-032` | - | 45 tasks | built and closed 28 Dec 2026: `sprints/S17.5/PRD.md`, `TASKS.md`: 45 tasks, `S31-review/DECISIONS.md` |
 | S18 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | EPIC-CUS-03, EPIC-CUS-04 | 27 | not yet planned |
 
 ## 2. Stories, sub-tasks and sprint
@@ -25,7 +25,7 @@ R9 builds the back end of the quiz of EPIC-CUS-06 (Assessment) and the stage com
 | US-CUS06-007 Platform applies the tenant's quiz settings, tries rule and question bank rules | 007-BE-01 to 007-BE-20 | S17 |
 | US-CUS03-011, US-CUS04-001, US-CUS04-002 | to be listed when S18 is planned | S18 |
 
-**S17.5 (defect sprint, decided by the owner on 28 Dec 2026).** It runs before S18 and builds no new feature; the S18 scope is unchanged. Defects: `docs/defects/UI-DIFFERENCES-R9-v0.1.md` and the defect register.
+**S17.5 (defect sprint, decided by the owner on 28 Dec 2026).** It ran before S18 and built no new feature; the S18 scope is unchanged. All 32 defects are closed. Defects: `docs/defects/UI-DIFFERENCES-R9-v0.1.md`, the S31 screen review in `sprints/S17.5/S31-review/` and the defect register. Left open at closing: the live consent sentence says 'the programme owner' until the tenant settings service (not built) gives the owner's name, and the owner is to confirm that wording with a legal adviser; the screens were compared on the development server, not on a production build.
 
 ## 3. Client UAT
 
@@ -37,6 +37,8 @@ R9 has one screen (the stage completion screen of US-CUS03-011, in S18); S17 has
 |---|---|---|
 | Baseline of S17 | back end 433 files, 3317 tests; front end 117 files, 1292 tests; e2e 1; lint, audit and tsc clean | 28 Dec 2026 |
 | Closing of S17 | back end 479 files, 3638 tests (+321), run twice, same names, none missing; front end 117 files, 1292 tests; e2e 1; lint:structure, npm audit (0) and tsc clean; `sprints/S17/test-results/summary.md` | 28 Dec 2026 |
+| Closing of S17.5 | back end 479 files, 3639 tests; e2e 1; front end 117 files, 1292 tests; 48 browser checks; build, Storybook build, type checks and structure checks pass; npm audit 0 (runtime dependencies); Semgrep 0 on the changed source files; front-end lint: 60 errors, as many as before the last fixes; `sprints/S17.5/test-results/regression/2026-12-28_closing-018-032/` | 28 Dec 2026 |
+| UX fidelity of the screens built so far (S31) | 11 screens, 11 passed, with the exclusions the owner accepted; `sprints/S17.5/test-results/ux/2026-12-28_after-018-032/SUMMARY.md` | 28 Dec 2026 |
 | Baseline of S18, closing of S18, release regression, `S` tests of R9, UX fidelity | to be filled in S18 (S18 closes R9) | |
 
 ## 5. Go / no-go
