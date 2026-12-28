@@ -23,19 +23,21 @@ Rules for every task: write the test first and see it fail (red run saved), buil
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
   - Completed: 2026-12-28 - 2 passed; red and green runs in test-results/unit/2026-12-28_task1/, gate note test-results/security/task1-gate.md (tsc, structure, Semgrep clean).
 
-- [ ] Task 2: Build AssistantSettingsPort (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-08]
+- [x] Task 2: Build AssistantSettingsPort (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-08]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give. No case id of its own: it carries US-CUS04-001.
   - Files: source-code/backend/libs/assistant/src/ports/assistant-settings.port.ts; spec source-code/backend/libs/assistant/src/ports/assistant-settings.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/ports/assistant-settings.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - contract test green (2 cases) against the stand-in of Task 4; red run in test-results/unit/2026-12-28_task2/; gate test-results/security/task2-gate.md.
 
-- [ ] Task 3: Build ApprovedQuestionSourcePort (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-10]
+- [x] Task 3: Build ApprovedQuestionSourcePort (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-10]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
   - Tests first: Contract test of the port against the stand-in: same inputs and answers as the owner epic will give. No case id of its own: it carries US-CUS04-001.
   - Files: source-code/backend/libs/assistant/src/ports/approved-question-source.port.ts; spec source-code/backend/libs/assistant/src/ports/approved-question-source.port.spec.ts
   - Pseudo-code: docs/modules/CUS/lld/EPIC-CUS-04/pseudo-code/backend/libs/assistant/src/ports/approved-question-source.port.ts
   - Acceptance: Every test of this card passes (its supporting tests). Class within 250 lines and methods within 30 lines; the pseudo-code status goes from pseudo to built; the LLD is updated if anything differs. Gate: tsc, `lint:structure` (back end and front end), `npm audit --omit=dev`, Semgrep on the changed files, check for secrets, gate note in `test-results/security/`.
+  - Completed: 2026-12-28 - contract test green (2 cases) against the stand-in of Task 5; red run in test-results/unit/2026-12-28_task3/; gate test-results/security/task3-gate.md.
 
 - [x] Task 4: Build InMemoryAssistantSettings (back end; write the test first, then the code) (P0)  [ST-CUS04-001-BE-09]
   - Story / criterion: US-CUS04-001 / supporting (no criterion of its own)
