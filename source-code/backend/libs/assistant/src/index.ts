@@ -26,3 +26,17 @@ export { AssistantWindowService, SETTINGS_MISSING_EVENT } from './services/assis
 export type { AssistantWindow, AssistantWindowDeps, AssistantWindowInput } from './services/assistant-window.service.js';
 export { QUESTION_PAGE, RELATED_QUESTIONS, SuggestedQuestionService } from './services/suggested-question.service.js';
 export type { RelatedQuestionInput, SuggestedQuestionDeps, SuggestedQuestionListInput } from './services/suggested-question.service.js';
+export { MESSAGE_KEYS, StandardWording } from './constants/standard-wording.js';
+export type { MessageKey, WaitSeconds } from './constants/standard-wording.js';
+export { MessageSetMissingException } from './errors/message-set-missing.exception.js';
+export { RecordWriteException } from './errors/record-write.exception.js';
+export type { TenantMessages, TenantMessagesPort } from './ports/tenant-messages.port.js';
+export { InMemoryTenantMessages } from './ports/tenant-messages.fakes.js';
+export type { UnansweredQuestion, UnansweredQuestionPort } from './ports/unanswered-question.port.js';
+export { InMemoryUnansweredQuestions } from './ports/unanswered-question.fakes.js';
+export type { AnswerLogEntry, AnswerLogPort } from './ports/answer-log.port.js';
+export { InMemoryAnswerLog } from './ports/answer-log.fakes.js';
+export { AssistantMessagesService, MESSAGES_MISSING_EVENT } from './services/assistant-messages.service.js';
+export type { AssistantMessage, AssistantMessages, AssistantMessagesDeps } from './services/assistant-messages.service.js';
+export { ANSWER_RECORD_FAILED_EVENT, AnswerRecordingService, MODEL_LABEL } from './services/answer-recording.service.js';
+export type { AnsweredQuestion, AnswerRecordingDeps } from './services/answer-recording.service.js';

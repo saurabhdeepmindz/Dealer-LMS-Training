@@ -16,6 +16,8 @@
 import { Module } from '@nestjs/common';
 import type { Provider } from '@nestjs/common';
 import { TenantContext } from '@libs/database';
+import { AssistantMessagesService } from './services/assistant-messages.service.js';
+import type { AssistantMessagesDeps } from './services/assistant-messages.service.js';
 import { AssistantWindowService } from './services/assistant-window.service.js';
 import { SuggestedQuestionService } from './services/suggested-question.service.js';
 import type { SuggestedQuestionDeps } from './services/suggested-question.service.js';
@@ -27,6 +29,7 @@ export const ASSISTANT_TOKENS = Object.freeze({
   QUESTIONS: 'AST_QUESTIONS',
   SECURITY_EVENTS: 'AST_SECURITY_EVENTS',
   SAVED_LANGUAGE: 'AST_SAVED_LANGUAGE',
+  MESSAGES: 'AST_MESSAGES',
 } as const);
 
 const T = ASSISTANT_TOKENS;
@@ -50,5 +53,5 @@ const PROVIDERS: Provider[] = [
  * @class AssistantModule
  * In plain words: provides the services of the conversation window and its question lists; the stand-ins are never bound here, so no app can run on made-up data by accident.
  */
-@Module({ providers: PROVIDERS, exports: [AssistantWindowService, SuggestedQuestionService] })
+@Module({ providers: PROVIDERS, exports: [AssistantWindowService, SuggestedQuestionService, AssistantMessagesService] })
 export class AssistantModule {}
