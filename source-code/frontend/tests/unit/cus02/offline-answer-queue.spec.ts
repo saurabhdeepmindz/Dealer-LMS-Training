@@ -180,7 +180,8 @@ describe('TC-CUS02-011-S01 (A02) after sign-out nothing personal stays other tha
     expect(w.cleaned).toEqual(['clear']);
     expect((await w.rows.all()).length).toBe(1);
     const raw = JSON.stringify((await w.rows.all()).map((r) => ({ iv: r.iv, data: r.data })));
-    expect(raw).not.toMatch(/cust-1|l1|seen|Asha|\d{10}/);
+    // Distinct words only: a 2-character word such as the lesson id and a bare run of 10 digits turn up by chance in random base64 text (about 1 run in 20).
+    expect(raw).not.toMatch(/cust-1|seen|Asha|(?<![A-Za-z0-9+/=])\d{10}(?![A-Za-z0-9+/=])/);
   });
   it('removes the steps once they are sent', async () => {
     const w = world();
