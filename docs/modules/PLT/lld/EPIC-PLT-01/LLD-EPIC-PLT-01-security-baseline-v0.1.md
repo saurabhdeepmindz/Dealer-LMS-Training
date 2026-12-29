@@ -221,6 +221,8 @@ The database library opens the connection (`createDatabase`, node-postgres throu
 
 **Open.** The outbox repository still names the `SqlRunner` handle because its contract takes it. Public sign-in routes and `TenantContextInterceptor` are DEF-PLT-005.
 
+**The reserved platform id (DEF-PLT-006).** `PLATFORM_TENANT_ID` (database library) holds the audit entries of actions that belong to no dealer. `RecordPlatformActionCommand` stores it for `--tenant=platform`. No real tenant can use it: the tenant resolver never gives it out, and migration `202612291000_create_platform_tenant_guard` makes every tenant table except `audit_entry` refuse it; a later tenant table adds the same check, and an integration test fails if it does not. The code that creates tenants (not built yet) takes a generated version 4 id. The tenant list of the audit chain check must include this id (S20.2).
+
 ## 3c. Gates (DEF-CUS-034, DEF-PLT-002)
 
 `scripts/check.sh` and the pipeline stage "Tests and structure" run: back-end lint over all product code, the type check of both sides, `check_lint_gate.py` (today's front-end lint errors are a committed count per file and rule in `lint-baseline.json`, counted with inline comments ignored; it may only fall), `check_stack_gate.py` and the integration suite on PostgreSQL. In the pipeline the database is made for the run and removed after it.

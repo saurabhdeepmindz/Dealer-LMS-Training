@@ -9,9 +9,10 @@
  * @contract none (platform)
  * @slice 3  @action new  @kind other
  * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
+ * @fix     DEF-PLT-006 (2026-12-29): --tenant=platform is stored as PLATFORM_TENANT_ID
  */
 
-import { TenantContext } from '@libs/database';
+import { PLATFORM_TENANT_ID, TenantContext } from '@libs/database';
 
 /** What the command needs from AuditWriter.record. */
 export interface PlatformAuditSink {
@@ -23,7 +24,7 @@ export interface PlatformTransaction {
 }
 
 const KINDS = ['environment-change', 'deployment', 'tenant-creation'] as const;
-/** A tenant id, or the word the platform security tests use for an action of no one tenant. */
+/** A tenant id, or the word platform for an action of no one tenant, stored under the reserved id (DEF-PLT-006). */
 const TENANT = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|platform)$/;
 const NAME = /^[A-Za-z0-9._:/-]{1,128}$/;
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
@@ -76,6 +77,6 @@ export class RecordPlatformActionCommand {
     if (!operator || !NAME.test(operator)) return fail('--operator is missing or not valid');
     if (!tenant || !TENANT.test(tenant)) return fail('--tenant is missing or not valid');
     if (!from || !(IPV4.test(from) || (IPV6.test(from) && from.includes(':')))) return fail('--from (the source address) is missing or not valid');
-    return { kind, target, operator, tenant, from };
+    return { kind, target, operator, tenant: tenant === 'platform' ? PLATFORM_TENANT_ID : tenant, from };
   }
 }

@@ -12,6 +12,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { CachePort } from '@libs/infrastructure';
+import { PLATFORM_TENANT_ID } from '@libs/database';
 import { InMemoryTenantResolver, isResolvedTenant } from '../ports/index.js';
 import type { TenantResolverPort } from '../ports/index.js';
 import { TenantResolverService } from './tenant-resolver.service.js';
@@ -166,5 +167,17 @@ describe('TenantResolverService takes the tenant from the request address only (
   it('refuses a time to live that is not a whole number of seconds above zero', async () => {
     const source = new InMemoryTenantResolver();
     for (const bad of [0, -5, 1.5]) await expect(new TenantResolverService(source, new MemoryCache(), () => ({ cacheSeconds: bad })).resolveFromHost('a.example.test')).rejects.toThrow(/options/);
+  });
+});
+
+describe('TenantResolverService and the reserved platform id (DEF-PLT-006)', () => {
+  it('never gives the platform as the tenant of a host, a code or a key, and gives it no status', async () => {
+    const { service, source, cache } = make();
+    source.seed({ tenantId: PLATFORM_TENANT_ID, code: 'platform', status: 'open', hosts: ['platform.example.test'], keyIds: ['key-platform'] });
+    expect(await service.resolveFromHost('platform.example.test')).toBeNull();
+    expect(await service.resolveFromCode('platform')).toBeNull();
+    expect(await service.resolveFromKeyId('key-platform')).toBeNull();
+    expect(await service.statusOf(PLATFORM_TENANT_ID)).toBeNull();
+    expect((cache as MemoryCache).store.size).toBe(0);
   });
 });

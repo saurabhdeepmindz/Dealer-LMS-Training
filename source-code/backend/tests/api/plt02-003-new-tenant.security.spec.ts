@@ -19,6 +19,7 @@ import { BaseModel, TenantContext } from '@libs/database';
 import { ChecksumGuard, FileChecker, FileStore, InMemoryFileStorage } from '@libs/infrastructure';
 import type { StoredFileRow } from '@libs/infrastructure';
 import { InMemoryTenantResolver } from '@libs/tenants';
+import { PLATFORM_TENANT_ID } from '../../libs/database/src/index.js';
 import { RecordPlatformActionCommand } from '../../apps/control-panel/src/commands/record-platform-action.command.js';
 import { NewTenantIsolationProbe } from '../tenancy/new-tenant-isolation.probe.js';
 import type { NewTenantWorld } from '../tenancy/new-tenant-isolation.probe.js';
@@ -110,12 +111,12 @@ describe('US-PLT02-003 security tests', () => {
     expect(repo.rows).toHaveLength(3);
     for (const row of repo.rows) {
       expect(row.actor_id).toBe('ops-pipeline');
-      expect(row.tenant_id).toBe('platform');
+      expect(row.tenant_id).toBe(PLATFORM_TENANT_ID);
       expect(row.what).toContain('203.0.113.7');
       expect(Number.isNaN(Date.parse(row.occurred_at))).toBe(false);
     }
     expect(repo.rows.map((r) => r.what.split(':')[0])).toEqual(['platform action environment-change', 'platform action deployment', 'platform action tenant-creation']);
-    expect((await new AuditChainVerifier(repo, hasher).verify('platform')).ok).toBe(true);
+    expect((await new AuditChainVerifier(repo, hasher).verify(PLATFORM_TENANT_ID)).ok).toBe(true);
   });
 
   it('TC-PLT02-003-S02 an action without a known source or operator writes no entry and prints nothing', async () => {

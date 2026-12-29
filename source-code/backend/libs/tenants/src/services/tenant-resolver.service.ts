@@ -10,6 +10,7 @@
  * @slice 3  @action new  @kind other
  */
 
+import { PLATFORM_TENANT_ID } from '@libs/database';
 import { isResolvedTenant } from '../ports/tenant-resolver.port.js';
 import type { ResolvedTenant, TenantResolverPort, TenantStatus } from '../ports/tenant-resolver.port.js';
 
@@ -67,7 +68,7 @@ export class TenantResolverService implements TenantResolverPort {
 
   /** The status of a tenant, read fresh from the record every time (never cached: a suspended tenant is refused at once). */
   async statusOf(tenantId: string): Promise<TenantStatus | null> {
-    return typeof tenantId === 'string' && TENANT_ID.test(tenantId) ? this.source.statusOf(tenantId) : null;
+    return typeof tenantId === 'string' && tenantId !== PLATFORM_TENANT_ID && TENANT_ID.test(tenantId) ? this.source.statusOf(tenantId) : null;
   }
 
   private none(): Promise<null> {
@@ -86,7 +87,7 @@ export class TenantResolverService implements TenantResolverPort {
     const cached = await this.fromCache(key);
     if (cached) return cached;
     const found = await load();
-    if (!found || !isResolvedTenant(found)) return null;
+    if (!found || !isResolvedTenant(found) || found.tenantId === PLATFORM_TENANT_ID) return null;
     await this.cache.setIfAbsent(key, JSON.stringify(found), ttl).catch(() => false);
     return found;
   }
@@ -95,7 +96,7 @@ export class TenantResolverService implements TenantResolverPort {
     try {
       const raw = await this.cache.get(key);
       const value: unknown = raw === null ? null : JSON.parse(raw);
-      return isResolvedTenant(value) ? { tenantId: value.tenantId, code: value.code, status: value.status } : null;
+      return isResolvedTenant(value) && value.tenantId !== PLATFORM_TENANT_ID ? { tenantId: value.tenantId, code: value.code, status: value.status } : null;
     } catch {
       return null;
     }

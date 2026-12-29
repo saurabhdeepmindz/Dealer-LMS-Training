@@ -10,6 +10,7 @@
  * transaction and prints the entry id; a missing or odd argument writes nothing; if the entry cannot be written the action is refused.
  */
 import { describe, expect, it } from 'vitest';
+import { PLATFORM_TENANT_ID } from '@libs/database';
 import { RecordPlatformActionCommand } from './record-platform-action.command.js';
 
 const good = ['--kind=deployment', '--target=staging', '--operator=ops-pipeline', '--tenant=platform', '--from=203.0.113.7'];
@@ -32,7 +33,7 @@ describe('RecordPlatformActionCommand.run', () => {
     expect(await command.run(good)).toBe('entry-1');
     expect(order).toEqual(['begin', 'record', 'commit']);
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ kind: 'action', result: 'applied', actorId: 'ops-pipeline', tenantId: 'platform' });
+    expect(events[0]).toMatchObject({ kind: 'action', result: 'applied', actorId: 'ops-pipeline', tenantId: PLATFORM_TENANT_ID });
     expect(String(events[0]?.what)).toContain('deployment');
     expect(String(events[0]?.what)).toContain('staging');
     expect(String(events[0]?.what)).toContain('203.0.113.7');
