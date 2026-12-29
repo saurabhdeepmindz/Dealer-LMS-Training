@@ -1,6 +1,6 @@
 # Sprint S20.1 walkthrough · database foundation and gates
 
-29 Dec 2026. Release R10.5. All 25 tasks are done. **The close waits for the owner's review; tasks 22 to 25 are on branch `sprint/S20.1-close`, not merged.**
+29 Dec 2026. Release R10.5. All 25 tasks are done. **Closed by the owner on 29 Dec 2026 and merged into main.**
 
 [TOC]
 
@@ -37,8 +37,8 @@ Run all of them with `bash source-code/scripts/check.sh` (Docker running, the ro
 
 1. DEF-PLT-006: the proposal for platform audit entries (`docs/defects/fixes/DEF-PLT-006/PROPOSAL.md`).
 2. DEF-PLT-007: the pipeline fix needs a change to a security test case.
-3. The 33 entries of `.gitleaksignore`.
-4. Review of this close, then the merge of `sprint/S20.1-close`.
+
+The 33 entries of `.gitleaksignore` and the close were accepted on 29 Dec 2026.
 
 ## Evidence
 

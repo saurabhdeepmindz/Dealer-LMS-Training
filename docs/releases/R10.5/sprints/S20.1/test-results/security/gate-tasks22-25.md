@@ -13,4 +13,4 @@
 
 ## The first gitleaks run
 
-33 findings, none a real secret: made-up values in tests, the placeholder token of the NestJS starter README and minified library code in the built Storybook site. Each is listed as a single finding in `source-code/.gitleaksignore`; no rule and no folder is switched off. **This list needs the owner's agreement.**
+33 findings, none a real secret: made-up values in tests, the placeholder token of the NestJS starter README and minified library code in the built Storybook site. Each is listed as a single finding in `source-code/.gitleaksignore`; no rule and no folder is switched off. **The owner accepted this list on 29 Dec 2026.**

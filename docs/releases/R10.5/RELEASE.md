@@ -1,6 +1,6 @@
 # Release R10.5: code review gaps
 
-**Version 0.1** · 29 Dec 2026 · S20.1 planned; not started. Plan: `docs/releases/planned/R10.5-code-review-gap-v0.1.md`.
+**Version 0.1** · 29 Dec 2026 · S20.1 closed; S20.2 not started. Plan: `docs/releases/planned/R10.5-code-review-gap-v0.1.md`.
 
 [TOC]
 
@@ -12,7 +12,7 @@ Close the gaps between the code and the HLD (v3) found by the code review, befor
 
 | Sprint | Subject | Defects | Status |
 |---|---|---|---|
-| S20.1 | Database foundation and gates | DEF-PLT-002; DEF-CUS-034 (starts) | planned: `sprints/S20.1/PRD.md`, `TASKS.md` |
+| S20.1 | Database foundation and gates | DEF-PLT-002; DEF-CUS-034 (starts) | built and closed 29 Dec 2026: `sprints/S20.1/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
 | S20.2 | Back end starts | DEF-PLT-001, DEF-PLT-003 | not planned |
 | S20.3 | Server data | DEF-CUS-036 (starts) | not planned |
 | S20.4 | Client state, forms, front-end behaviour | DEF-CUS-034, 036, 038, 039, 040 | not planned |
