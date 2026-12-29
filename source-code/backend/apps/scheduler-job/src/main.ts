@@ -8,6 +8,7 @@
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { frameworkLogger } from '@libs/observability';
 import { StandardErrorFilter, serveApplication } from '@libs/core';
 import { SecurityHeadersInterceptor } from '@libs/security';
 import { LocalConfig } from '../../../config/local.js';
@@ -20,7 +21,7 @@ const local = start.appEnv === 'local' ? new LocalConfig(start.env).values() : u
 const resources = start.open();
 const scheduler = composeScheduler({ appEnv: start.appEnv, env: start.env, security: start.security, ...(local && { local }) }, resources);
 
-const app = await NestFactory.create(SchedulerJobModule, { logger: ['error', 'warn'] });
+const app = await NestFactory.create(SchedulerJobModule, { logger: frameworkLogger() });
 await serveApplication(app as never, {
   ...start.host,
   pieces: { securityHeadersInterceptor: new SecurityHeadersInterceptor(), standardErrorFilter: new StandardErrorFilter(scheduler.logger) },

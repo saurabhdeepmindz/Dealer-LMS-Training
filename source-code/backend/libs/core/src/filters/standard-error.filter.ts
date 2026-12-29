@@ -43,7 +43,7 @@ const FIXED: Readonly<Record<number, readonly [string, string]>> = {
   429: ['TOO_MANY_REQUESTS', 'Too many requests. Try again later.'],
 };
 const GENERIC: readonly [string, string] = ['REQUEST_FAILED', 'The request could not be completed.'];
-const SAFE_REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/;
+export const SAFE_REQUEST_ID = /^[A-Za-z0-9-]{8,64}$/;
 
 /**
  * StandardErrorFilter: catch. Nothing sensitive in answers and logs, no failure detail.

@@ -17,6 +17,9 @@
  */
 
 import { LogMasker } from '@libs/common';
+import { pino } from 'pino';
+import type { Logger } from 'pino';
+import { lineOptions, maskedDestination } from './log-pipeline.js';
 
 export type LogLevel = 'log' | 'warn' | 'error';
 export type LogSink = (level: LogLevel, line: string) => void;
@@ -39,66 +42,40 @@ const defaultSink: LogSink = (level, line) => {
  */
 export class MaskedLogger {
   private readonly masker = new LogMasker();
+  private readonly lines: Logger;
+  private level: LogLevel = 'log';
 
-  constructor(private readonly sink: LogSink = defaultSink) {}
+  constructor(private readonly sink: LogSink = defaultSink) {
+    this.lines = pino(lineOptions('info'), maskedDestination((line) => this.sink(this.level, line)));
+  }
 
-  /**
-   * MaskedLogger.log: writes an information line.
-   * In plain words: writes an information line with the sensitive values masked.
-   *
-   * @story    US-PLT01-011
-   * @subtask  ST-PLT01-011-BE-03
-   * @contract none
-   * @ac       AC-US-PLT01-011-01
-   * @ac       AC-US-PLT01-011-04
-   */
   log(message: string, context?: unknown): void {
     this.write('log', message, context);
   }
 
-  /**
-   * MaskedLogger.warn: writes a warning line.
-   * In plain words: writes a warning line with the sensitive values masked.
-   *
-   * @story    US-PLT01-011
-   * @subtask  ST-PLT01-011-BE-03
-   * @contract none
-   * @ac       AC-US-PLT01-011-01
-   * @ac       AC-US-PLT01-011-04
-   */
   warn(message: string, context?: unknown): void {
     this.write('warn', message, context);
   }
 
-  /**
-   * MaskedLogger.error: writes an error line.
-   * In plain words: writes an error line with the sensitive values masked; an error object is reduced to name and message.
-   *
-   * @story    US-PLT01-011
-   * @subtask  ST-PLT01-011-BE-03
-   * @contract none
-   * @ac       AC-US-PLT01-011-01
-   * @ac       AC-US-PLT01-011-04
-   */
   error(message: string, context?: unknown): void {
     this.write('error', message, context);
   }
 
   private write(level: LogLevel, message: string, context: unknown): void {
-    const entry: Record<string, unknown> = {
-      level,
-      time: new Date().toISOString(),
-      message: this.masker.maskLine(String(message)),
-    };
-    if (context !== undefined) entry.context = this.masker.mask(context);
-    this.sink(level, this.masker.maskLine(this.toText(entry)));
+    let text = String(message);
+    let fields: { context?: unknown } = {};
+    try {
+      if (context !== undefined) fields = { context: this.plain(this.masker.mask(context)) };
+    } catch {
+      text = 'log entry could not be written';
+    }
+    this.level = level;
+    this.lines[level === 'log' ? 'info' : level](fields, text);
   }
 
-  private toText(entry: Record<string, unknown>): string {
-    try {
-      return JSON.stringify(entry, (_key, value) => (typeof value === 'bigint' ? value.toString() : value));
-    } catch {
-      return JSON.stringify({ level: entry.level, time: entry.time, message: 'log entry could not be written' });
-    }
+  // Plain JSON data before pino sees it: a bigint becomes text.
+  private plain(value: unknown): unknown {
+    const json = JSON.stringify(value, (_key, v) => (typeof v === 'bigint' ? v.toString() : v));
+    return json === undefined ? undefined : (JSON.parse(json) as unknown);
   }
 }

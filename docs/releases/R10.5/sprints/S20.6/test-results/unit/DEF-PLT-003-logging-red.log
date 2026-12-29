@@ -1,0 +1,78 @@
+
+ RUN  v5.1.2 D:/Saurabh Verma/COE/Dealer-LMS-Training/source-code/backend
+
+ ❯ tests/api/logging.spec.ts (7 tests | 4 failed) 49ms
+   ❯ DEF-PLT-003 the framework logs one masked JSON line (2)
+     × masks secrets in the text, in fields and in an error, and writes no stack 17ms
+     × keeps to warnings and errors, as the applications did before 4ms
+   ❯ DEF-PLT-003 our own lines keep their masking and gain the ids (4)
+     × adds the tenant id of the request, and nothing when there is none 16ms
+   ❯ DEF-PLT-003 in a started application (1)
+     × gives the caller and the lines one request id, and writes no header, cookie or body 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/api/logging.spec.ts > DEF-PLT-003 the framework logs one masked JSON line > masks secrets in the text, in fields and in an error, and writes no stack
+TypeError: frameworkLogger is not a function
+ ❯ tests/api/logging.spec.ts:48:23
+     46|   it('masks secrets in the text, in fields and in an error, and writes…
+     47|     capture();
+     48|     const framework = frameworkLogger();
+       |                       ^
+     49|     framework.error('refused token=tok-777 for Bearer abc.def.ghi', 'P…
+     50|     framework.warn({ password: 'p@ss-1', nested: { otp: '482913' }, mo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/api/logging.spec.ts > DEF-PLT-003 the framework logs one masked JSON line > keeps to warnings and errors, as the applications did before
+TypeError: frameworkLogger is not a function
+ ❯ tests/api/logging.spec.ts:61:5
+     59|   it('keeps to warnings and errors, as the applications did before', (…
+     60|     capture();
+     61|     frameworkLogger().log('a start-up message', 'Probe');
+       |     ^
+     62|     expect(written).toEqual([]);
+     63|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/api/logging.spec.ts > DEF-PLT-003 our own lines keep their masking and gain the ids > adds the tenant id of the request, and nothing when there is none
+AssertionError: expected { level: 'log', …(2) } to match object { tenantId: 'tenant-7', …(1) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "message": "inside",
+-   "tenantId": "tenant-7",
+  }
+
+ ❯ tests/api/logging.spec.ts:87:33
+     85|     new TenantContext().run({ tenantId: 'tenant-7' }, () => logger.log…
+     86|     expect(JSON.parse(out[0]!)).not.toHaveProperty('tenantId');
+     87|     expect(JSON.parse(out[1]!)).toMatchObject({ tenantId: 'tenant-7', …
+       |                                 ^
+     88|   });
+     89| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/api/logging.spec.ts > DEF-PLT-003 in a started application > gives the caller and the lines one request id, and writes no header, cookie or body
+TypeError: frameworkLogger is not a function
+ ❯ tests/api/logging.spec.ts:107:67
+    105|     const own = new MaskedLogger((_level, line) => out.push(line));
+    106|     capture();
+    107|     const app = await NestFactory.create(FailingModule, { logger: fram…
+       |                                                                   ^
+    108|     open.push(app);
+    109|     const port = await freePort();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  18:30:42
+   Duration  8.57s (import 76%, transform 23%, tests 1%)
+

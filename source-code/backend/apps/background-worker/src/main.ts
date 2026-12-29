@@ -8,6 +8,7 @@
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { frameworkLogger } from '@libs/observability';
 import { StandardErrorFilter, serveApplication } from '@libs/core';
 import { createDatabase } from '@libs/database';
 import { SecurityHeadersInterceptor } from '@libs/security';
@@ -24,7 +25,7 @@ const jobsSettings = DatabaseSettings.read(start.env, 'jobs');
 const jobsDatabase = createDatabase(jobsSettings.connection, jobsSettings.pool);
 const worker = composeWorker({ appEnv: start.appEnv, env: start.env, publicBaseUrl: start.host.publicBaseUrl, ...(local && { local }) }, resources, jobsDatabase);
 
-const app = await NestFactory.create(BackgroundWorkerModule, { logger: ['error', 'warn'] });
+const app = await NestFactory.create(BackgroundWorkerModule, { logger: frameworkLogger() });
 await serveApplication(app as never, {
   ...start.host,
   pieces: { securityHeadersInterceptor: new SecurityHeadersInterceptor(), standardErrorFilter: new StandardErrorFilter(worker.logger) },
