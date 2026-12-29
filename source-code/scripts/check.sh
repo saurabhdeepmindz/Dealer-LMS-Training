@@ -6,9 +6,9 @@ FAIL=0
 step() { echo "== $1"; shift; "$@" || { echo "FAILED: $1"; FAIL=1; }; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-[ -f backend/package.json ] && step "structure and lint (back end)" bash -c "cd backend && npm run lint --if-present"
+[ -f backend/package.json ] && step "structure and lint (back end)" bash -c "cd backend && npm run lint"
 [ -f backend/package.json ] && step "types (back end)" bash -c "cd backend && npm run typecheck"
-[ -f backend/package.json ] && step "tests (back end)" bash -c "cd backend && npm test --if-present"
+[ -f backend/package.json ] && step "tests (back end)" bash -c "cd backend && npm test"
 # The integration suite needs PostgreSQL (docker/compose.dev.yaml); without it the gate fails.
 [ -f backend/package.json ] && step "integration tests (PostgreSQL)" bash -c "cd backend && npm run test:int"
 PY=$(command -v python || command -v python3)

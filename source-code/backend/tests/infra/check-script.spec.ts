@@ -25,3 +25,9 @@ describe('DEF-PLT-012 the gate runs the front-end unit tests', () => {
     expect(step).not.toContain('--if-present');
   });
 });
+
+describe('DEF-PLT-012 no step of the gate is skipped quietly', () => {
+  it('no step runs a script only if it is there', () => {
+    expect(readFileSync(join(ROOT, 'scripts', 'check.sh'), 'utf8')).not.toContain('--if-present');
+  });
+});
