@@ -35,7 +35,8 @@ describe('Jenkinsfile (PipelineGates)', () => {
   it('scans the repository for secrets before anything is installed, with the project rules', () => {
     expect(at('gitleaks')).toBeGreaterThan(-1);
     expect(at('gitleaks')).toBeLessThan(at('npm ci'));
-    expect(stage('Secret scan')).toContain('backend/.gitleaks.toml');
+    expect(stage('Secret scan')).toContain('--config .gitleaks.toml ');
+    expect(existsSync(join(ROOT, '.gitleaks.toml'))).toBe(true);
   });
 
   it('scans test logs and the environment files after the tests, and the image folder is the one .dockerignore covers', () => {

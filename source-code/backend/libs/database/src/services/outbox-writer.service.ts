@@ -19,7 +19,8 @@
 import { randomUUID } from 'node:crypto';
 import { OutboxEntry } from '../models/outbox-entry.model.js';
 import type { OutboxEntryRepository } from '../repositories/outbox-entry/contract.js';
-import type { SqlRunner } from '../sql-runner.js';
+// @fix DEF-PLT-009
+import type { UnitOfWork } from './transaction-helper.service.js';
 
 /** What the writer needs from TenantContext (structural). */
 export interface TenantSource {
@@ -49,7 +50,7 @@ export class OutboxWriter {
    * Writes the effect to the outbox on the handle of the action's own transaction (`within`), so it commits or rolls back with the action.
    * The tenant is the one of the request scope. Returns the entry id.
    */
-  async add(within: SqlRunner, effect: string, payload: Record<string, unknown>): Promise<string> {
+  async add(within: UnitOfWork, effect: string, payload: Record<string, unknown>): Promise<string> {
     if (!within || typeof within.query !== 'function') throw new Error('Outbox: an effect is written only inside an open transaction');
     const at = new Date(this.now()).toISOString();
     const entry = OutboxEntry.from({

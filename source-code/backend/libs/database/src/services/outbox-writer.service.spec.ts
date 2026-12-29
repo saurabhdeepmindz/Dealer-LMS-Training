@@ -12,10 +12,11 @@
 import { describe, expect, it } from 'vitest';
 import { InMemoryOutboxEntryRepository } from '../repositories/outbox-entry/in-memory.fakes.js';
 import { TenantContext } from '../tenant-context.js';
+import type { UnitOfWork } from './transaction-helper.service.js';
 import { OutboxWriter } from './outbox-writer.service.js';
 
 const ctx = new TenantContext();
-const trx = { query: async () => ({ rows: [], rowCount: 1 }) };
+const trx = { query: async () => ({ rows: [], rowCount: 1 }) } as unknown as UnitOfWork;
 const NOW = Date.parse('2026-12-27T10:00:00.000Z');
 const make = () => {
   const repo = new InMemoryOutboxEntryRepository();

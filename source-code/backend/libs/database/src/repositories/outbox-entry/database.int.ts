@@ -32,16 +32,17 @@ describe('DatabaseOutboxEntryRepository', () => {
   it('add writes on the handle of the open transaction, not on the pool (same commit, same rollback)', async () => {
     const tenant = id();
     await expect(world.as(tenant, () => world.tx.run(async (trx) => {
-      await repo().add(make(tenant), trx as never);
+      await repo().add(make(tenant), trx);
       throw new Error('synthetic failure');
     }))).rejects.toThrow();
     expect(await stored(tenant)).toHaveLength(0);
-    const calls: { sql: string; bindings: readonly unknown[] }[] = [];
-    await world.as(tenant, () => repo().add(make(tenant), { query: async (sql: string, bindings: readonly unknown[]) => { calls.push({ sql, bindings }); return { rows: [], rowCount: 1 }; } } as never));
-    expect(calls).toHaveLength(1);
-    expect(calls[0]!.sql.replace(/"/g, '')).toMatch(/insert into outbox_entry .*\$8/);
-    expect(await stored(tenant)).toHaveLength(0);
-    await world.as(tenant, () => world.tx.run((trx) => repo().add(make(tenant), trx as never)));
+    // DEF-PLT-009: the handle is the transaction itself; the row is there inside it, gone after a rollback, kept after a commit
+    await world.as(tenant, () => world.tx.run(async (trx) => {
+      await repo().add(make(tenant), trx);
+      const inside = await (trx as unknown as { raw(sql: string): Promise<{ rows: unknown[] }> }).raw('select id from outbox_entry');
+      expect(inside.rows).toHaveLength(1);
+      expect(await stored(tenant)).toHaveLength(0);
+    }));
     expect(await stored(tenant)).toHaveLength(1);
   });
 
