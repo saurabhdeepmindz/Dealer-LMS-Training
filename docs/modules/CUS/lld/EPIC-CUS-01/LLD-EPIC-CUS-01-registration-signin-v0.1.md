@@ -258,6 +258,7 @@ As built:
 - The history row is written by the consent-record repository, in the same transaction as the change, so that no caller can change a choice without it. `ConsentService` only passes the channel.
 - New: `RegistrationCleanupRepository` (libs/identity) and the job `code cleanup` of the scheduler; keeping times are `JOB_CODE_KEEP_SECONDS` (86400) and `JOB_SESSION_KEEP_SECONDS` (2592000). The jobs role reads only the columns the removal filters by.
 - A replaced registration of a known customer is `used` and names the customer, so it is kept.
+- The jobs role cannot delete a customer's consent history (owner, 30 Dec 2026): a `BEFORE DELETE` trigger on `consent_record` and `consent_event` refuses it a row that names a customer, or whose registration finished. A trigger, not a policy, so that it also holds when the role sets a tenant.
 
 ## 6. Slices
 

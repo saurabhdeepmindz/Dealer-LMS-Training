@@ -376,6 +376,43 @@ describe('DEF-PLT-013 clean-up of old sessions, codes and unfinished registratio
     expect(await ids('registration')).toEqual([finished, recent].sort());
     expect(await ids('one_time_code')).toEqual([recentCode]);
   });
+
+  it('the jobs role cannot delete the consent history of a customer, with or without a tenant set', async () => {
+    const TABLES = ['consent_record', 'consent_event'];
+    const customerId = await add('customer', { customer_code: randomUUID(), mobile_hash: hex() });
+    const finished = await registration(1, { status: 'used', customer_id: customerId });
+    const choice = (table: string, over: Row) => add(table, { choice: 'learning-record', given: true, ...over });
+    const kept: Record<string, string[]> = {
+      consent_record: [await choice('consent_record', { customer_id: customerId, registration_id: null })],
+      // The second row was written before the customer existed: it names only the registration.
+      consent_event: [await choice('consent_event', { customer_id: customerId, registration_id: null }), await choice('consent_event', { customer_id: null, registration_id: finished })],
+    };
+    const jobs = await productDatabase(jobsWorld.connection('jobs'));
+    // The role filters by registration_id: it may read neither id nor customer_id.
+    const remove = (tenant: string, table: string, where = '', bindings: unknown[] = []) =>
+      jobs.transaction(async (trx: any) => {
+        await trx.raw("select set_config('app.tenant_id', ?, true)", [tenant]);
+        return (await trx.raw(`delete from ${table}${where}`, bindings)).rowCount as number;
+      });
+    try {
+      for (const tenant of ['', TENANT]) {
+        for (const table of TABLES) {
+          await expect(remove(tenant, table), `${table}, everything, tenant "${tenant}"`).rejects.toThrow(/never removed/);
+          await expect(remove(tenant, table, ' where registration_id is null'), `${table}, customer rows, tenant "${tenant}"`).rejects.toThrow(/never removed/);
+          // An unfinished registration's choices still go, also when it names a known customer.
+          for (const over of [{ status: 'code-requested' }, { status: 'new', customer_id: customerId }]) {
+            const abandoned = await registration(1, over);
+            await choice(table, { customer_id: null, registration_id: abandoned });
+            expect(await remove(tenant, table, ' where registration_id = ?', [abandoned])).toBe(1);
+          }
+        }
+        await expect(remove(tenant, 'consent_event', ' where registration_id = ?', [finished])).rejects.toThrow(/never removed/);
+      }
+      for (const table of TABLES) expect(await ids(table)).toEqual(expect.arrayContaining(kept[table]!));
+    } finally {
+      await jobs.destroy();
+    }
+  });
 });
 
 describe('DEF-PLT-013 the clean-up keeps a finished registration and its consent history (owner, 30 Dec 2026)', () => {

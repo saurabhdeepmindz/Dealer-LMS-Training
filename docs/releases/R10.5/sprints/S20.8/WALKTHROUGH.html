@@ -13,8 +13,8 @@ nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 1
 nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
 .menubtn{display:none}
 @media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
-.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-please-check-these'>1. Please check these</a></li><li><a href='#2-what-was-built'>2. What was built</a></li><li><a href='#3-what-differs-from-the-design'>3. What differs from the design</a></li><li><a href='#4-test-data'>4. Test data</a></li><li><a href='#5-what-existing-data-gets-on-upgrade'>5. What existing data gets on upgrade</a></li><li><a href='#6-closing-checks'>6. Closing checks</a></li><li><a href='#7-still-open'>7. Still open</a></li></ul></nav><div class='wrap'><h1 id="walkthrough-sprint-s208-release-r105-schema-corrections">WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</h1>
-<p>30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). <strong>Waiting for your review. Not merged into <code>main</code>.</strong></p>
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-please-check-these'>1. Please check these</a></li><li><a href='#2-what-was-built'>2. What was built</a></li><li><a href='#3-what-differs-from-the-design'>3. What differs from the design</a></li><li><a href='#4-test-data'>4. Test data</a></li><li><a href='#5-what-existing-data-gets-on-upgrade'>5. What existing data gets on upgrade</a></li><li><a href='#6-closing-checks'>6. Closing checks</a></li><li><a href='#6a-change-asked-for-at-your-review'>6a. Change asked for at your review</a></li><li><a href='#7-still-open'>7. Still open</a></li></ul></nav><div class='wrap'><h1 id="walkthrough-sprint-s208-release-r105-schema-corrections">WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</h1>
+<p>30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). <strong>Reviewed by you on 30 Dec 2026: the two security test changes accepted this time; one change asked for before the merge (section 6a).</strong></p>
 <div class="toc">
 <ul>
 <li><a href="#1-please-check-these">1. Please check these</a></li>
@@ -23,6 +23,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <li><a href="#4-test-data">4. Test data</a></li>
 <li><a href="#5-what-existing-data-gets-on-upgrade">5. What existing data gets on upgrade</a></li>
 <li><a href="#6-closing-checks">6. Closing checks</a></li>
+<li><a href="#6a-change-asked-for-at-your-review">6a. Change asked for at your review</a></li>
 <li><a href="#7-still-open">7. Still open</a></li>
 </ul>
 </div>
@@ -37,7 +38,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tbody>
 <tr>
 <td>Jobs role</td>
-<td>It now reaches 5 more tables: <code>one_time_code</code>, <code>registration</code>, <code>consent_record</code>, <code>consent_event</code>, <code>session</code>. It reads only the columns the removal filters by, deletes, and cannot read a name, mobile number or code</td>
+<td>It now reaches 5 more tables: <code>one_time_code</code>, <code>registration</code>, <code>consent_record</code>, <code>consent_event</code>, <code>session</code>. It reads only the columns the removal filters by, deletes, and cannot read a name, mobile number or code. On <code>consent_record</code> and <code>consent_event</code> it cannot delete a customer's history (added at your review, section 6a)</td>
 </tr>
 <tr>
 <td>Two security tests changed</td>
@@ -203,9 +204,39 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 </table>
 <p>The first gate run of the close <strong>failed</strong> on one test: TC-PLT01-014-S04, a scan of the whole repository, timed out (25 s against 20 s) while Semgrep was running beside it. Alone it passes; the whole gate was rerun with nothing beside it and passed. Both logs are kept. The timeout is tight and can fail again on a loaded machine.</p>
 <p>Semgrep: 0 findings on the 86 changed files. <code>check_stack.py --manifests</code> lists the 42 known front-end gaps (DEF-CUS-036 to 038), so it reports FAIL on its own; the gate counts them as known. Logs: <code>test-results/regression/2026-12-30_S20.8_closing/</code>.</p>
+<h2 id="6a-change-asked-for-at-your-review">6a. Change asked for at your review</h2>
+<p>The jobs role can delete a consent row only when it names no customer <strong>and</strong> its registration did not finish. The second condition is needed: choices made at registration are stored with no customer, and are part of that customer's history afterwards.</p>
+<p>It is a <code>BEFORE DELETE</code> trigger (migration 0906), tested on PostgreSQL with and without a tenant set; the test failed before the trigger existed. A row-level policy would have meant changing the security test that lists each table's policies, so I did not use one. No security test changed in this step. From now on I ask before changing one.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result on 30 Dec 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Semgrep</td>
+<td>0 findings; 455 rules on 86 files</td>
+</tr>
+<tr>
+<td><code>npm audit --omit=dev</code>, back end and front end</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>npm audit</code>, front end</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>npm audit</code>, back end</td>
+<td>5 (2 high <code>tmp</code>, <code>undici</code>; 1 moderate; 2 low), development only, already DEF-PLT-004</td>
+</tr>
+</tbody>
+</table>
 <h2 id="7-still-open">7. Still open</h2>
 <ul>
-<li><strong>DEF-PLT-016 (new, S3):</strong> stored repeat-protection records are never removed, and an expired one is never replaced. Not fixed.</li>
+<li><strong>The 20-second test limit is tight.</strong> TC-PLT01-014-S04 scans the whole repository. It took 25 s on a loaded machine and failed the first closing run; alone it takes about 1 s. It can fail again in a busy pipeline.</li>
+<li><strong>DEF-PLT-016 (S3):</strong> stored repeat-protection records are never removed, and an expired one is never replaced. Agreed; added to S20.9.</li>
 <li><strong>DEF-PLT-014:</strong> planned as sprint S20.9, after S20.4 and before S20.5.</li>
 <li>The request hash is not keyed. That is fine for today's bodies. Before a staff password operation is protected this way, key it or leave that body out.</li>
 <li>The developer database of the main folder does not have the new migrations. Run them after the merge. If it holds a row with no parent, the upgrade stops and names the table. Compose was not started from the worktree.</li>

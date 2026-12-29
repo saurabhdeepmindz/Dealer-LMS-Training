@@ -1,6 +1,6 @@
 # WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections
 
-30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). **Waiting for your review. Not merged into `main`.**
+30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). **Reviewed by you on 30 Dec 2026: the two security test changes accepted this time; one change asked for before the merge (section 6a).**
 
 [TOC]
 
@@ -8,7 +8,7 @@
 
 | Point | What it means |
 |---|---|
-| Jobs role | It now reaches 5 more tables: `one_time_code`, `registration`, `consent_record`, `consent_event`, `session`. It reads only the columns the removal filters by, deletes, and cannot read a name, mobile number or code |
+| Jobs role | It now reaches 5 more tables: `one_time_code`, `registration`, `consent_record`, `consent_event`, `session`. It reads only the columns the removal filters by, deletes, and cannot read a name, mobile number or code. On `consent_record` and `consent_event` it cannot delete a customer's history (added at your review, section 6a) |
 | Two security tests changed | `jobs-role.int.ts` and `tenant-isolation.int.ts` now list those tables, and test that the jobs role is refused other columns, inserts and updates |
 | One behaviour test changed | A reused `Idempotency-Key` with another body used to replay the first result. It now answers 409 `IDEMPOTENCY_KEY_REUSED`, as test case TC-PLT01-005-N01 says |
 | A replaced registration of a known customer | It is `used` and names the customer, so the clean-up keeps it (your rule A). It holds the same encrypted name and mobile as the customer record |
@@ -69,9 +69,23 @@ The first gate run of the close **failed** on one test: TC-PLT01-014-S04, a scan
 
 Semgrep: 0 findings on the 86 changed files. `check_stack.py --manifests` lists the 42 known front-end gaps (DEF-CUS-036 to 038), so it reports FAIL on its own; the gate counts them as known. Logs: `test-results/regression/2026-12-30_S20.8_closing/`.
 
+## 6a. Change asked for at your review
+
+The jobs role can delete a consent row only when it names no customer **and** its registration did not finish. The second condition is needed: choices made at registration are stored with no customer, and are part of that customer's history afterwards.
+
+It is a `BEFORE DELETE` trigger (migration 0906), tested on PostgreSQL with and without a tenant set; the test failed before the trigger existed. A row-level policy would have meant changing the security test that lists each table's policies, so I did not use one. No security test changed in this step. From now on I ask before changing one.
+
+| Check | Result on 30 Dec 2026 |
+|---|---|
+| Semgrep | 0 findings; 455 rules on 86 files |
+| `npm audit --omit=dev`, back end and front end | 0 |
+| `npm audit`, front end | 0 |
+| `npm audit`, back end | 5 (2 high `tmp`, `undici`; 1 moderate; 2 low), development only, already DEF-PLT-004 |
+
 ## 7. Still open
 
-- **DEF-PLT-016 (new, S3):** stored repeat-protection records are never removed, and an expired one is never replaced. Not fixed.
+- **The 20-second test limit is tight.** TC-PLT01-014-S04 scans the whole repository. It took 25 s on a loaded machine and failed the first closing run; alone it takes about 1 s. It can fail again in a busy pipeline.
+- **DEF-PLT-016 (S3):** stored repeat-protection records are never removed, and an expired one is never replaced. Agreed; added to S20.9.
 - **DEF-PLT-014:** planned as sprint S20.9, after S20.4 and before S20.5.
 - The request hash is not keyed. That is fine for today's bodies. Before a staff password operation is protected this way, key it or leave that body out.
 - The developer database of the main folder does not have the new migrations. Run them after the merge. If it holds a row with no parent, the upgrade stops and names the table. Compose was not started from the worktree.
