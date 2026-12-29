@@ -36,3 +36,4 @@ export { KnexTransactionRunner } from './services/knex-transaction-runner.servic
 export { currentTransaction } from './services/transaction-helper.service.js';
 export { DATABASE_CONNECTION, DatabaseModule } from './module.js';
 export { TenantDatabase, columnsOf } from './services/tenant-database.service.js';
+export { PLATFORM_TENANT_ID } from './platform-tenant.js';

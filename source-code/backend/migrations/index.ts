@@ -32,6 +32,7 @@ import { CreateStageStateMigration } from './202612271143_create_stage_state.js'
 import { CreateStoredFileMigration } from './202612271144_create_stored_file.js';
 import { CreateTipStateMigration } from './202612271145_create_tip_state.js';
 import { CreateJobPoliciesMigration } from './202612271146_create_job_policies.js';
+import { CreatePlatformTenantGuardMigration } from './202612291000_create_platform_tenant_guard.js';
 
 type Migration = new () => { up(db: StatementRunner): Promise<void>; down(db: StatementRunner): Promise<void> };
 type Step = readonly [name: string, migration: Migration];
@@ -58,6 +59,7 @@ const STEPS: readonly Step[] = [
   ['202612271144_create_stored_file', CreateStoredFileMigration],
   ['202612271145_create_tip_state', CreateTipStateMigration],
   ['202612271146_create_job_policies', CreateJobPoliciesMigration],
+  ['202612291000_create_platform_tenant_guard', CreatePlatformTenantGuardMigration],
 ];
 
 const runner = (db: Knex): StatementRunner => ({ raw: async (sql: string) => db.raw(sql) });

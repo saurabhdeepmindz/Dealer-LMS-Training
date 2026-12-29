@@ -1,6 +1,8 @@
 # DEF-PLT-006 · Platform actions cannot be audited on PostgreSQL · fix proposal
 
-29 Dec 2026. Status: **Fix proposed. Nothing is built.**
+29 Dec 2026. Status: **accepted, built and merged.**
+
+**As built, two differences.** The constant is in the database library (`libs/database/src/platform-tenant.ts`), because the tenant resolver and the migration need it too. To meet the owner's condition that no real tenant can be created with it, a migration adds a check to every tenant table except `audit_entry`, and the tenant resolver never gives it out. The text below is the proposal as approved.
 
 ## What happens
 
