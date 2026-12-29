@@ -1,0 +1,80 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Fix proposal · DEF-PLT-013 schema corrections of the built tables</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Fix proposal · DEF-PLT-013 schema corrections of the built tables</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-where-the-design-is'>1. Where the design is</a></li><li><a href='#2-what-changes'>2. What changes</a></li><li><a href='#3-to-decide-at-the-gate'>3. To decide at the gate</a></li><li><a href='#4-not-in-this-fix'>4. Not in this fix</a></li></ul></nav><div class='wrap'><h1 id="fix-proposal-def-plt-013-schema-corrections-of-the-built-tables">Fix proposal · DEF-PLT-013 schema corrections of the built tables</h1>
+<p>29 Dec 2026. Severity S2. Sprint S20.8. <strong>To be decided at the review gate (task 2).</strong></p>
+<div class="toc">
+<ul>
+<li><a href="#1-where-the-design-is">1. Where the design is</a></li>
+<li><a href="#2-what-changes">2. What changes</a></li>
+<li><a href="#3-to-decide-at-the-gate">3. To decide at the gate</a></li>
+<li><a href="#4-not-in-this-fix">4. Not in this fix</a></li>
+</ul>
+</div>
+<h2 id="1-where-the-design-is">1. Where the design is</h2>
+<p>The LLD changes are already merged, in section "5a. Schema corrections" of these LLDs: PLT-01, CUS-01, CUS-02, CUS-06 and CUS-07. So there is no separate marked LLD copy.</p>
+<h2 id="2-what-changes">2. What changes</h2>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Effect on the running system</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code> on changeable tables</td>
+<td>Added with defaults; a trigger sets <code>updated_at</code></td>
+</tr>
+<tr>
+<td>Foreign keys with <code>tenant_id</code></td>
+<td>A row with no parent is refused; the migration stops if such rows exist</td>
+</tr>
+<tr>
+<td><code>consent_event</code> history</td>
+<td>Every consent choice is kept; current rows are copied in as the first entry</td>
+</tr>
+<tr>
+<td><code>request_hash</code></td>
+<td>A reused key with a different request is refused with 409</td>
+</tr>
+<tr>
+<td><code>last_error</code>, <code>ended_at</code>, <code>completed_at</code>, attempt <code>dealer_id</code></td>
+<td>New columns; older rows may be empty</td>
+</tr>
+<tr>
+<td>Unique signed code</td>
+<td>A second certificate with the same code is refused</td>
+</tr>
+<tr>
+<td>Clean-up</td>
+<td>Codes after 24 hours, ended sessions after 30 days, unfinished registrations after 24 hours</td>
+</tr>
+</tbody>
+</table>
+<p>No existing migration is edited.</p>
+<h2 id="3-to-decide-at-the-gate">3. To decide at the gate</h2>
+<ol>
+<li>Unfinished registrations are removed after 24 hours (suggested; the HLD says nothing).</li>
+<li>The 409 answer for a reused key must fit the contract's standard error. If it needs a contract change, show it at the gate.</li>
+<li>Rows that break a new foreign key on an existing database: the migration stops and names the table (suggested), and nothing is deleted.</li>
+</ol>
+<h2 id="4-not-in-this-fix">4. Not in this fix</h2>
+<p>Corrections to tables that are not built (staff, tenant, stage, planned table names) are built with their own epics. The items marked Decide in the dictionary check, and HLD Appendix A, are unchanged.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
