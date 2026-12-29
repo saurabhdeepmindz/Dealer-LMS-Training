@@ -14,4 +14,19 @@
 - [x] Task 4: Build the forwarding, `npm run dev:local` and the local allowed origin (P0)
 - [x] Task 5: Retest: the tests, then register and sign-in in a real browser (P0)
   - Acceptance: DEF-PLT-011 `Verified` or `Reopened`.
-- [ ] Task 6: Closing regression run twice, `check.sh`, walkthrough, delivery status; stop for the owner's review (P0)
+- [x] Task 6: Closing regression run twice, `check.sh`, walkthrough, delivery status; stop for the owner's review (P0)
+
+## Closing numbers (29 Dec 2026)
+
+| Check | Result |
+|---|---|
+| `check.sh`, secret scan included | PASS, twice |
+| Back-end unit | 4,120 pass, twice |
+| Integration on PostgreSQL | 252 pass, twice |
+| Front-end unit | 1,333 pass, twice |
+| UI (Playwright) | 55 pass, twice |
+| End-to-end | 2 pass, twice |
+| Front-end production build | succeeds |
+| Semgrep `p/default`, `p/secrets` on the changed files | 0 findings |
+| `npm audit` | 0 runtime; 5 development only (DEF-PLT-004) |
+
