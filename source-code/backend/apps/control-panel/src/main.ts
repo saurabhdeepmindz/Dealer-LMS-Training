@@ -17,13 +17,13 @@ import { startSettings } from '../../../config/start.js';
 import { RecordPlatformActionCommand } from './commands/record-platform-action.command.js';
 import { ControlPanelModule } from './module.js';
 
-const start = startSettings(process.env);
+const start = startSettings();
 const args = process.argv.slice(3);
 const resources = start.open();
 
 if (args.length > 0) {
   // the key that signs the audit chain: only the local stand-in exists, so outside local the command stops here
-  const local = start.appEnv === 'local' ? new LocalConfig(process.env).values() : undefined;
+  const local = start.appEnv === 'local' ? new LocalConfig(start.env).values() : undefined;
   const keys = localStandIn(start.appEnv, 'KeyServicePort', local && { keySeed: local.keySeed, smsFile: local.smsFile, tenantIds: [] });
   const data = openData(resources, keys);
   try {

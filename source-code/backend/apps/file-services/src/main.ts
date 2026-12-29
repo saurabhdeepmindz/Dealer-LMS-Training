@@ -13,7 +13,7 @@ import { SecurityHeadersInterceptor } from '@libs/security';
 import { startSettings } from '../../../config/start.js';
 import { FileServicesModule } from './module.js';
 
-const start = startSettings(process.env);
+const start = startSettings();
 const app = await NestFactory.create(FileServicesModule, { logger: ['error', 'warn'] });
 await serveApplication(app as never, {
   ...start.host,

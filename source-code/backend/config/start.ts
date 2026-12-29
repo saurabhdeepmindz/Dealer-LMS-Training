@@ -13,11 +13,12 @@ import { EnvSchema } from './env.js';
 import { SecurityConfig } from './security.js';
 import type { SettingsSource } from './security.js';
 
-export function startSettings(source: SettingsSource) {
+export function startSettings(source: SettingsSource = process.env) {
   const env = new StartupCheck({ envSchema: new EnvSchema(), securityConfig: (s) => new SecurityConfig(s) }).run(source).env;
   const security = new SecurityConfig(source);
   const database = DatabaseSettings.read(source, 'app');
   return {
+    env: source,
     appEnv: env.appEnv as 'local' | 'test' | 'staging' | 'production',
     security,
     database,

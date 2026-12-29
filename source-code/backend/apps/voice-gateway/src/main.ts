@@ -13,7 +13,7 @@ import { SecurityHeadersInterceptor } from '@libs/security';
 import { startSettings } from '../../../config/start.js';
 import { VoiceGatewayModule } from './module.js';
 
-const start = startSettings(process.env);
+const start = startSettings();
 const app = await NestFactory.create(VoiceGatewayModule, { logger: ['error', 'warn'] });
 await serveApplication(app as never, {
   ...start.host,

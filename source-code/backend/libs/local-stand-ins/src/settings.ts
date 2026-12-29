@@ -12,4 +12,6 @@ export interface StandInSettings {
   readonly smsFile: string;
   /** The tenants the scheduled jobs walk. */
   readonly tenantIds: readonly string[];
+  /** What a signed-in customer may do; only the customer API names them. */
+  readonly customerPermissions?: readonly string[];
 }

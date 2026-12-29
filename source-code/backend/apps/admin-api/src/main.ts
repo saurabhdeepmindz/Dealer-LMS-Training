@@ -13,7 +13,7 @@ import { SecurityHeadersInterceptor } from '@libs/security';
 import { startSettings } from '../../../config/start.js';
 import { AdminApiModule } from './module.js';
 
-const start = startSettings(process.env);
+const start = startSettings();
 const app = await NestFactory.create(AdminApiModule, { logger: ['error', 'warn'] });
 await serveApplication(app as never, {
   ...start.host,

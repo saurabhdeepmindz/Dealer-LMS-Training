@@ -1,15 +1,40 @@
 /**
  * @file    main.ts
  * @module  SchedulerJob
+ * @fix     DEF-PLT-001
  *
- * @description
- * Entry point of scheduler-job (scheduler). In plain words: starts the program; settings come from config/.
- *
- * @author  Deepmindz presales
- * @version 0.1.0
- * @since   2026-12-27
- *
- * @status  skeleton
+ * In plain words: starts the scheduled jobs. It answers the health routes and runs each job once at start-up and then at
+ * its interval, never two passes of one job at a time. Parts other epics build exist only for a local run.
  */
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { StandardErrorFilter, serveApplication } from '@libs/core';
+import { SecurityHeadersInterceptor } from '@libs/security';
+import { LocalConfig } from '../../../config/local.js';
+import { startSettings } from '../../../config/start.js';
+import { SchedulerJobModule } from './module.js';
+import { composeScheduler } from './wiring/compose.js';
 
-export {};
+const start = startSettings();
+const local = start.appEnv === 'local' ? new LocalConfig(start.env).values() : undefined;
+const resources = start.open();
+const scheduler = composeScheduler({ appEnv: start.appEnv, env: start.env, security: start.security, ...(local && { local }) }, resources);
+
+const app = await NestFactory.create(SchedulerJobModule, { logger: ['error', 'warn'] });
+await serveApplication(app as never, {
+  ...start.host,
+  pieces: { securityHeadersInterceptor: new SecurityHeadersInterceptor(), standardErrorFilter: new StandardErrorFilter(scheduler.logger) },
+  resources,
+});
+
+for (const job of scheduler.jobs) {
+  const pass = async (): Promise<void> => {
+    try {
+      await job.run();
+    } catch (error) {
+      scheduler.onError(error);
+    }
+    setTimeout(pass, job.seconds * 1000);
+  };
+  void pass();
+}

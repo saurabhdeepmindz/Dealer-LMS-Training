@@ -20,6 +20,9 @@ export interface LocalSettings {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const TOKEN = /^[A-Za-z0-9._~-]{8,512}$/;
 
+/** The synthetic look of the one local tenant. */
+export const LOCAL_LOOK = { programmeName: 'Safe Rider', logo: 'logo.png', assistantName: 'Asha', assistantLabel: 'Your guide', languages: ['en', 'hi'], ownerName: 'Local Motors' };
+
 export class LocalConfig {
   constructor(private readonly env: SettingsSource = process.env) {}
 

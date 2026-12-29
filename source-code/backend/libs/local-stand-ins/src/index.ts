@@ -17,8 +17,11 @@ import { InMemoryTenantMinimumSetReader } from '@libs/reports';
 import { InMemoryRolePermissionReader } from '@libs/security';
 import { InMemorySpeech } from '@libs/speech';
 import { InMemoryTenantResolver } from '@libs/tenants';
+import { LocalCertificateStore } from './certificate-store.js';
+import { LocalCustomerRights } from './customer-rights.js';
 import { LocalKeyService } from './key-service.js';
 import { LocalTextMessage } from './text-message.js';
+import { LocalResultBodyStore } from './result-body-store.js';
 import type { StandInSettings } from './settings.js';
 import { LocalTenantLister } from './tenant-lister.js';
 
@@ -63,6 +66,9 @@ const BUILDERS = {
   'TenantResolverPort': () => new InMemoryTenantResolver(),
   KeyServicePort: (s: StandInSettings) => new LocalKeyService(s.keySeed),
   TenantLister: (s: StandInSettings) => new LocalTenantLister(s.tenantIds),
+  CustomerRights: (s: StandInSettings) => new LocalCustomerRights(s.tenantIds, s.customerPermissions),
+  CertificateStore: () => new LocalCertificateStore(),
+  ResultBodyStore: () => new LocalResultBodyStore(),
 } as const;
 
 export type StandInName = keyof typeof BUILDERS;
