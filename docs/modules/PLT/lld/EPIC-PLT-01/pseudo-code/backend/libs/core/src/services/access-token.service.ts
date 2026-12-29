@@ -1,3 +1,5 @@
+// @fix DEF-PLT-003 (proposal D) · pseudo-code · built in S20.6
+// Change: issue: JwtService.signAsync(claims, secret = signing key, HS256); verify: keep length and exact-header check, then JwtService.verifyAsync(algorithms HS256, audience, clockTimestamp = now), then keep claim types and iat <= now; every failure is SessionExpiredException.
 /**
  * @file    access-token.service.ts
  * @module  Core

@@ -1,3 +1,5 @@
+// @fix DEF-PLT-003 (proposal D) · pseudo-code · built in S20.6
+// Change: hash: argon2.hash(secret, argon2id, memoryCost 19456, timeCost 2, parallelism 1, hashLength 32, salt from SecureRandom); verify: strict PHC pattern first, then argon2.verify, any throw gives false; all three methods return promises; needsRehash unchanged.
 /**
  * @file    password-hasher.service.ts
  * @module  Common

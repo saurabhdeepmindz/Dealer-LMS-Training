@@ -1,3 +1,5 @@
+// @fix DEF-PLT-003 (proposal D) · pseudo-code · built in S20.6
+// Change: history: for each stored hash, await hasher.verify; refuse on the first true (never .some with a promise).
 /**
  * @file    password-policy.service.ts
  * @module  Identity

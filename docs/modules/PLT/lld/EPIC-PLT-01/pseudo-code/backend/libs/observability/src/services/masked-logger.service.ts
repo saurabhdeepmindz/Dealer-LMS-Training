@@ -1,3 +1,5 @@
+// @fix DEF-PLT-003 (proposal D) · pseudo-code · built in S20.6
+// Change: default sink writes through pino (level as label, keys time and message, no pid or hostname); LogMasker on message and context, then on the finished line; new module registers nestjs-pino with the same hooks, autoLogging off, no request serializers; mixin adds tenantId and requestId when known.
 /**
  * @file    masked-logger.service.ts
  * @module  Observability

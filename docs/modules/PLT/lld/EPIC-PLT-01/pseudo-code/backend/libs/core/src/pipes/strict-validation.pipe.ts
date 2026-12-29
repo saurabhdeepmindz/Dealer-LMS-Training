@@ -1,3 +1,5 @@
+// @fix DEF-PLT-003 (proposal D) · pseudo-code · built in S20.6
+// Change: 1) refuse a non-plain object and unknown field names on the RAW input; 2) build the DTO with plainToInstance; 3) check each value with class-validator decorators: own length decorator (value.length), Matches for pattern, email, uuid and date; 4) map failures to today's messages in today's order; rule objects use the same decorators.
 /**
  * @file    strict-validation.pipe.ts
  * @module  Core

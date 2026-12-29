@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.6 · Release R10.5 (back-end libraries)
 
-29 Dec 2026. **Tasks 0 to 9 done; stopped for the owner's review before the merge into `main`.** Proposal D accepted (argon2, decorated DTO classes), and the `await` changes in five test files approved, 29 Dec 2026. Results: `WALKTHROUGH.md`. The full product image was not built. One review gate (task 4). No screen, so no S31 task.
+29 Dec 2026. **Closed and merged.** Tasks 0 to 9 done; the owner approved the merge. Proposal D accepted (argon2, decorated DTO classes), and the `await` changes in five test files approved, 29 Dec 2026. Results: `WALKTHROUGH.md`. The full product image was not built (not checked). One review gate (task 4). No screen, so no S31 task.
 
 [TOC]
 

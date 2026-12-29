@@ -205,7 +205,7 @@ Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_s
 |---|---|---|
 | Data access | `objection` 3 on `knex` 3, `pg` | Models extend the ORM base model; a repository keeps its contract and its `database.ts` uses Knex. No hand-written SQL interface, no Prisma |
 | Passwords | `argon2` | argon2id |
-| Tokens | `@nestjs/jwt` | Access and refresh tokens; keys from the secrets store |
+| Tokens | `@nestjs/jwt` | Access tokens (refresh values are random and stored as keyed hashes); keys from the secrets store |
 | Logging | `nestjs-pino` | JSON lines with tenant and request id; masked |
 | Look | `tailwindcss` 4 with design tokens | Screens built from the tokens |
 
@@ -255,6 +255,19 @@ As built and merged in S20.2 (29 Dec 2026).
 
 Proposals, with what was tried: `docs/defects/fixes/DEF-PLT-001/`, `DEF-PLT-005/`, `DEF-PLT-007/`, `DEF-PLT-009/`.
 **The screen's address (DEF-PLT-011, S20.3).** In a local run `npm run dev:local` serves the front end over HTTPS on 127.0.0.1 only, with a certificate made on the machine, and the development server forwards `/api/*` to `API_ORIGIN`, which must be an address of that machine. The browser's `Origin` header passes unchanged, so the front end's and the API's origin checks both apply. A production build forwards nothing: the load balancer routes `/api` by path (HLD).
+
+## 3e. Libraries of the HLD, as built (DEF-PLT-003, S20.6)
+
+| Class | As built | Unchanged |
+|---|---|---|
+| `StrictValidationPipe` (slice 2) | Value checks are `class-validator` decorators (`Field` rule); DTOs are decorated classes; `class-transformer` is given only scalar values | Constructor, messages, unknown-field and plain-object checks on the raw input, length count, the three format patterns, query and path coercion, depth limit; the rule-object form |
+| `PasswordHasher` (slice 8) | `argon2` (argon2id, 19456 KiB, 2 passes, 1 lane); `hash`, `verify`, `verifyDummy` return promises. The lint rules `no-floating-promises` and `no-misused-promises` are errors | PHC format, `needsRehash`, dummy check |
+| `PasswordPolicy`, `ResetLinkService` (slice 9) | Await the hasher; history is checked one by one | Rules and refusals |
+| `AccessTokenService` (slice 10) | `@nestjs/jwt` signs and checks the signature (HS256 only) | Exact header, length limit, claims, audience, issued-at not in the future, key of 32 bytes or more |
+| `MaskedLogger` (slice 11) | Writes through `pino`; masks context and the finished line. The framework's messages go through `nestjs-pino` classes (its module is not registered, so no headers or cookies are logged) and are JSON, masked. The request id is set at the start-up gate | Interface and line shape, `LogMasker` |
+| `serveApplication` (slice 14) | Swagger page at `/api-docs` over the committed contract, only when `APP_ENV` is `local` and `DOCS_ENABLED` is true (customer and admin APIs) | Production refuses `DOCS_ENABLED=true` |
+
+Open: the HLD says the OpenAPI file is generated from code; it is still kept by hand. The full product image was not built with `argon2` (not checked).
 
 ## 4. Architecture
 
@@ -986,3 +999,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 rev. S20.2 | 29 Dec 2026 | Section 3d added: start-up, wiring, tenant context and cookie sign-in, as built |
 | 0.1 rev. S20.3 | 29 Dec 2026 | Section 3d: how the screen reaches the API in a local run, as built |
 | 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |
+| 0.1 rev. S20.6 | 29 Dec 2026 | Section 3e: the libraries of the HLD, as built (DEF-PLT-003); tokens row of section 3a |

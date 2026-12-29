@@ -1,3 +1,5 @@
+// @fix DEF-PLT-003 (proposal D) · pseudo-code · built in S20.6
+// Change: await hasher.hash(newPassword) before saving.
 /**
  * @file    reset-link.service.ts
  * @module  Identity

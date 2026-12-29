@@ -1,6 +1,6 @@
 # WALKTHROUGH · Sprint S20.6 · Release R10.5 · Back-end libraries of the HLD
 
-29 Dec 2026. DEF-PLT-003. Built as proposal D (accepted: `argon2`, decorated DTO classes). **Not merged into `main`: waiting for your review.** The full product image was **not built**.
+29 Dec 2026. DEF-PLT-003. Built as proposal D (accepted: `argon2`, decorated DTO classes). **Approved by the owner, merged into `main` and closed.** The full product image was **not built**: recorded as not checked, accepted by the owner.
 
 [TOC]
 
