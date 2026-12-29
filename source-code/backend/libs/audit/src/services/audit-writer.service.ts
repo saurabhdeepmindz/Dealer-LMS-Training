@@ -14,6 +14,7 @@
  * @since   2026-12-27
  *
  * AuditWriter: record, recordRefusal. Audit: tamper-evident entries. In plain words: Call record(event) in the action's transaction for any administrator action or privilege change.
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
 import { AuditWriteFailedException } from '../errors/audit-write-failed.exception.js';
@@ -62,6 +63,12 @@ export class AuditWriter {
     private readonly masker: TextMasker,
     private readonly now: () => number,
     private readonly newId: () => string,
+    /**
+     * TransactionHelper: the read of the last entry and the append are one transaction, so the lock of the read holds until
+     * the entry is written and two writers cannot fork the chain (S2). The default runs them as they are, for in-memory
+     * entries; the application wiring must pass TransactionHelper (DEF-PLT-005).
+     */
+    private readonly transaction: { run<T>(work: () => Promise<T>): Promise<T> } = { run: (work) => work() },
   ) {}
 
   /**
@@ -77,18 +84,23 @@ export class AuditWriter {
       });
       if (typeof event.what !== 'string' || event.what.trim() === '') throw new Error('AuditWriter: what happened is missing');
       const what = this.masker.maskLine(event.what).slice(0, MAX_WHAT);
-      const last = await this.entries.last(ctx.tenantId);
-      const occurredAt = new Date(Math.max(this.now(), last ? Date.parse(last.occurred_at) + 1 : 0)).toISOString();
-      const prev = last?.hash ?? GENESIS_HASH;
-      const id = this.newId();
-      const unit = ctx.unitId ?? null;
-      const hash = await this.hasher.link(prev, { id, tenantId: ctx.tenantId, unitId: unit, kind: event.kind, actorId: ctx.actorId, what, result: event.result, occurredAt });
-      const entry = AuditEntry.from({ id, tenant_id: ctx.tenantId, unit_id: unit, kind: event.kind, actor_id: ctx.actorId, what, result: event.result, occurred_at: occurredAt, prev_hash: prev, hash });
-      await this.entries.append(entry);
-      return entry;
+      return await this.transaction.run(() => this.chain(event.kind, event.result, ctx, what));
     } catch (cause) {
       throw new AuditWriteFailedException(cause);
     }
+  }
+
+  /** The new entry, linked to the last one of the tenant and appended. */
+  private async chain(kind: AuditKind, result: AuditResult, ctx: ReturnType<AuditContextBuilder['fromRequest']>, what: string): Promise<AuditEntry> {
+    const last = await this.entries.last(ctx.tenantId);
+    const occurredAt = new Date(Math.max(this.now(), last ? Date.parse(last.occurred_at) + 1 : 0)).toISOString();
+    const prev = last?.hash ?? GENESIS_HASH;
+    const id = this.newId();
+    const unit = ctx.unitId ?? null;
+    const hash = await this.hasher.link(prev, { id, tenantId: ctx.tenantId, unitId: unit, kind, actorId: ctx.actorId, what, result, occurredAt });
+    const entry = AuditEntry.from({ id, tenant_id: ctx.tenantId, unit_id: unit, kind, actor_id: ctx.actorId, what, result, occurred_at: occurredAt, prev_hash: prev, hash });
+    await this.entries.append(entry);
+    return entry;
   }
 
   /** A refusal (no access, rate limit, illegal step): kind refusal, result refused. */

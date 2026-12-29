@@ -14,9 +14,11 @@
  * @since   2026-12-27
  *
  * RouteGuard: canActivate, readCaller. Guarded request: who may do what, and one tenant never sees another. In plain words: Add @RequirePermission('x') on the route; the guard is global, nothing else to write.
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { TenantContext } from '@libs/database';
 import { SessionExpiredException } from '@libs/identity';
 import { MaskedLogger, SecurityEventEmitter } from '@libs/observability';
 import { AccessDeniedException } from '../errors/access-denied.exception.js';
@@ -74,6 +76,8 @@ export class RouteGuard implements CanActivate {
     private readonly audience: string,
     /** The security log. Given by default, so that wiring a guard cannot leave the logging out. */
     private readonly events: Pick<SecurityEventEmitter, 'emit'> = new SecurityEventEmitter(new MaskedLogger()),
+    /** Gives the tenant and unit to the repositories (guards run before any interceptor). Stateless, so it is given by default. */
+    private readonly tenant: Pick<TenantContext, 'run'> = new TenantContext(),
   ) {}
 
   /**
@@ -93,14 +97,21 @@ export class RouteGuard implements CanActivate {
       throw new SessionExpiredException();
     }
     if (!verdict.allowed) {
-      await this.audit.recordRefusal({
-        what: `${method} ${path} refused: ${verdict.why}`,
-        ...(verdict.caller ? { actorId: verdict.caller.userId, tenantId: verdict.caller.tenantId, unitId: verdict.caller.unitId } : {}),
-      });
+      await this.recordRefusal(`${method} ${path} refused: ${verdict.why}`, verdict.caller);
       throw new AccessDeniedException();
     }
     request.caller = verdict.caller;
     return true;
+  }
+
+  /** The entry is written inside the tenant and unit of the caller; with no caller there is no tenant to write it for. */
+  private async recordRefusal(what: string, caller: CallerIdentity | undefined): Promise<void> {
+    if (!caller) {
+      await this.audit.recordRefusal({ what });
+      return;
+    }
+    const who = { actorId: caller.userId, tenantId: caller.tenantId, unitId: caller.unitId };
+    await this.tenant.run({ tenantId: caller.tenantId, unitId: caller.unitId }, () => this.audit.recordRefusal({ what, ...who }));
   }
 
   /** The caller of a good token (never from the body, query, path or other headers). No or bad token: 401. */

@@ -8,7 +8,9 @@
  * @story US-CUS01-011
  * @contract none (outbox effect sms.send-code)
  * @slice 11  @action new  @kind service
+ * @fix     DEF-PLT-002 (2026-12-29): onDeadLetter gives the tenant of the entry to its repository call
  */
+import { TenantContext } from '@libs/database';
 import type { FieldCipher } from '@libs/infrastructure';
 import type { MaskedLogger, SecurityEventEmitter } from '@libs/observability';
 import { ProviderFailedException } from '../errors/provider-failed.exception.js';
@@ -38,6 +40,8 @@ export interface SmsSendJobDeps {
   readonly logger: Pick<MaskedLogger, 'error'>;
   /** The programme name and the life of the code in minutes that the text states (from tenant settings and OneTimeCodeConfig). */
   readonly settings: { readonly programmeName: string; readonly lifeMinutes: number };
+  /** Gives the tenant of the entry to the repository; the outbox processor runs with no tenant in context. */
+  readonly tenant?: Pick<TenantContext, 'run'>;
 }
 
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
@@ -92,7 +96,8 @@ export class SmsSendJob {
     if (!text(tenantId)) throw new Error('SmsSendJob.onDeadLetter: the entry has no tenant');
     this.deps.events.emit(SMS_DEAD_LETTER_EVENT, { tenant: tenantId });
     this.deps.logger.error('text message given up', { effect: SMS_SEND_EFFECT, tenant: tenantId });
-    await this.deps.codes.markUnsent(tenantId, p.codeRecordId);
+    const tenant = this.deps.tenant ?? new TenantContext();
+    await tenant.run({ tenantId }, () => this.deps.codes.markUnsent(tenantId, p.codeRecordId));
   }
 
   private read(payload: Record<string, unknown>): SendCodePayload {

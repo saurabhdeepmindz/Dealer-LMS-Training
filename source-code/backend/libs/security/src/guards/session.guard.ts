@@ -14,17 +14,19 @@
  * @since   2026-12-27
  *
  * SessionGuard: canActivate. Sessions: token, expiry, rotation, one way to end. In plain words: Global; runs before RouteGuard.
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { SessionExpiredException } from '@libs/identity';
+import { TenantContext } from '@libs/database';
 import { MaskedLogger, SecurityEventEmitter } from '@libs/observability';
 import { FailClosedRunner } from '../services/fail-closed-runner.service.js';
 import { UNAUTHENTICATED_EVENT } from './route.guard.js';
 
 /** What the guard needs from AccessTokenService.verify. */
 export interface TokenVerifier {
-  verify(token: string, audience: string): Promise<{ userId: string; tenantId: string; sessionId: string }>;
+  verify(token: string, audience: string): Promise<{ userId: string; tenantId: string; sessionId: string; unitId?: string }>;
 }
 
 /** What the guard needs from SessionService.validate. */
@@ -66,6 +68,8 @@ export class SessionGuard implements CanActivate {
     private readonly audience: string,
     /** The security log. Given by default, so that wiring a guard cannot leave the logging out. */
     private readonly events: Pick<SecurityEventEmitter, 'emit'> = new SecurityEventEmitter(new MaskedLogger()),
+    /** Gives the tenant and unit to the repositories (guards run before any interceptor). Stateless, so it is given by default. */
+    private readonly tenant: Pick<TenantContext, 'run'> = new TenantContext(),
   ) {}
 
   /** True for a public route, or when the token is good and the session is live; otherwise 401 (or a fail-closed refusal when a check breaks). */
@@ -82,7 +86,8 @@ export class SessionGuard implements CanActivate {
       try {
         const claims = await this.tokens.verify(token, this.audience);
         tenant = claims.tenantId;
-        await this.sessions.validate(claims.tenantId, claims.sessionId);
+        const scope = { tenantId: claims.tenantId, ...(claims.unitId ? { unitId: claims.unitId } : {}) };
+        await this.tenant.run(scope, () => this.sessions.validate(claims.tenantId, claims.sessionId));
         return { ok: true as const, session: { sessionId: claims.sessionId, ownerId: claims.userId, tenantId: claims.tenantId } };
       } catch (error) {
         if (error instanceof SessionExpiredException) return { ok: false as const, tenant };

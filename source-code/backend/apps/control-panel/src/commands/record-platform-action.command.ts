@@ -8,7 +8,10 @@
  * @story US-PLT02-003
  * @contract none (platform)
  * @slice 3  @action new  @kind other
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
+
+import { TenantContext } from '@libs/database';
 
 /** What the command needs from AuditWriter.record. */
 export interface PlatformAuditSink {
@@ -20,6 +23,8 @@ export interface PlatformTransaction {
 }
 
 const KINDS = ['environment-change', 'deployment', 'tenant-creation'] as const;
+/** A tenant id, or the word the platform security tests use for an action of no one tenant. */
+const TENANT = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|platform)$/;
 const NAME = /^[A-Za-z0-9._:/-]{1,128}$/;
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
 const IPV6 = /^[0-9A-Fa-f:.]{2,45}$/;
@@ -42,13 +47,16 @@ export class RecordPlatformActionCommand {
     private readonly audit: PlatformAuditSink,
     private readonly transaction: PlatformTransaction,
     private readonly print: (line: string) => void,
+    /** Gives the tenant of --tenant to the repositories. */
+    private readonly tenant: Pick<TenantContext, 'run'> = new TenantContext(),
   ) {}
 
   /** Reads the arguments, writes the entry in one transaction and prints the entry id; returns the id. Any problem writes nothing. */
   async run(argv: readonly string[]): Promise<string> {
     const args = this.read(argv);
     const what = `platform action ${args.kind}: target ${args.target} from ${args.from}`;
-    const entry = await this.transaction.run(() => this.audit.record({ kind: 'action', what, result: 'applied', actorId: args.operator, tenantId: args.tenant }));
+    const record = () => this.audit.record({ kind: 'action', what, result: 'applied', actorId: args.operator, tenantId: args.tenant });
+    const entry = await this.tenant.run({ tenantId: args.tenant }, () => this.transaction.run(record));
     this.print(entry.id);
     return entry.id;
   }
@@ -66,7 +74,7 @@ export class RecordPlatformActionCommand {
     if (!kind || !(KINDS as readonly string[]).includes(kind)) return fail('--kind must be environment-change, deployment or tenant-creation');
     if (!target || !NAME.test(target)) return fail('--target is missing or not valid');
     if (!operator || !NAME.test(operator)) return fail('--operator is missing or not valid');
-    if (!tenant || !NAME.test(tenant)) return fail('--tenant is missing or not valid');
+    if (!tenant || !TENANT.test(tenant)) return fail('--tenant is missing or not valid');
     if (!from || !(IPV4.test(from) || (IPV6.test(from) && from.includes(':')))) return fail('--from (the source address) is missing or not valid');
     return { kind, target, operator, tenant, from };
   }

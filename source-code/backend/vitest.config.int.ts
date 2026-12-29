@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['tests/integration/**/*.int.ts'],
+    include: ['tests/integration/**/*.int.ts', 'libs/**/*.int.ts'],
     testTimeout: 60000,
     hookTimeout: 60000,
     fileParallelism: false,

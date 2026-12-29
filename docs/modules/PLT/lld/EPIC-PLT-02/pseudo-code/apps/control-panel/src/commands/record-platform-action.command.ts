@@ -29,7 +29,8 @@ export class RecordPlatformActionCommand {
   run(): void {
     // TODO: 1 Read the action kind (environment change, deployment, tenant creation), the target and
     //       the operator or pipeline identity from the arguments.
-    // TODO: 2 Add the source address of the caller.
+    // TODO: 2 Add the source address of the caller. --tenant is a UUID or the word platform; the
+    //       audit write runs in TenantContext with it (DEF-PLT-002).
     // TODO: 3 AuditWriter.record in one transaction (who, what, when, from where).
     // TODO: 4 Print the entry id.
   }

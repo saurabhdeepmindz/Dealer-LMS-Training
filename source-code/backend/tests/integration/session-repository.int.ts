@@ -38,7 +38,7 @@ describe('DEF-PLT-002 one repository against a real database', () => {
       absolute_expires_at: '2026-12-29T18:00:00.000Z', ended_reason: null,
     } as never);
     const inTenant = <T>(tenant: string, work: (repo: any) => Promise<T>): Promise<T> =>
-      scope.run({ tenantId: tenant }, () => helper.run((trx) => work(new (DatabaseSessionRepository as any)(trx))));
+      scope.run({ tenantId: tenant }, () => helper.run((trx) => work(new DatabaseSessionRepository(new lib.TenantDatabase(db, new RlsSession(scope))))));
 
     await inTenant(tenantId, (repo) => repo.insert(session));
     const found: any = await inTenant(tenantId, (repo) => repo.findById(tenantId, session.id));

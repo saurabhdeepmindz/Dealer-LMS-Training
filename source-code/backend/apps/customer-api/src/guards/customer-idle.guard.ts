@@ -8,15 +8,17 @@
  * @story US-CUS02-003
  * @contract all signed-in routes
  * @slice 3  @action new  @kind service
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { TenantContext } from '@libs/database';
 import { SessionExpiredException } from '@libs/identity';
 import type { CustomerSessionService, IdleSessionPolicy, SessionDeviceKinds, SessionRepository, SessionService } from '@libs/identity';
 import type { FailClosedRunner } from '@libs/security';
 
 /** What the guard needs of AccessTokenService.verify. */
 export interface IdleTokenVerifier {
-  verify(token: string, audience: string): Promise<{ userId: string; tenantId: string; sessionId: string }>;
+  verify(token: string, audience: string): Promise<{ userId: string; tenantId: string; sessionId: string; unitId?: string }>;
 }
 
 /** What the guard needs of PublicRouteList.isPublic. */
@@ -36,6 +38,8 @@ export interface CustomerIdleGuardDeps {
   readonly runner: FailClosedRunner;
   readonly deviceKinds?: SessionDeviceKinds;
   readonly audience: string;
+  /** Gives the tenant and unit to the repositories; TenantContext by default. */
+  readonly tenant?: Pick<TenantContext, 'run'>;
 }
 
 interface GuardRequest {
@@ -44,7 +48,9 @@ interface GuardRequest {
   headers?: Record<string, unknown>;
 }
 
-type Verdict = { readonly kind: 'ok' } | { readonly kind: 'gone' } | { readonly kind: 'idle'; readonly tenantId: string; readonly familyId: string };
+type Claims = { userId: string; tenantId: string; sessionId: string; unitId?: string };
+type Scope = { readonly tenantId: string; readonly unitId?: string };
+type Verdict = { readonly kind: 'ok' } | { readonly kind: 'gone' } | { readonly kind: 'idle'; readonly scope: Scope; readonly familyId: string };
 
 const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/;
 
@@ -82,27 +88,36 @@ export class CustomerIdleGuard implements CanActivate {
     const verdict = await this.deps.runner.runOrThrow(() => this.check(token), { route: `${method} ${path}` });
     if (verdict.kind === 'gone') throw new SessionExpiredException();
     if (verdict.kind === 'idle') {
-      await this.deps.ender.end({ tenantId: verdict.tenantId, familyId: verdict.familyId, reason: 'idle' }).catch(() => undefined);
+      await this.inScope(verdict.scope, () => this.deps.ender.end({ tenantId: verdict.scope.tenantId, familyId: verdict.familyId, reason: 'idle' })).catch(() => undefined);
       throw new SessionExpiredException();
     }
     return true;
   }
 
   private async check(token: string): Promise<Verdict> {
-    let claims: { userId: string; tenantId: string; sessionId: string };
+    let claims: Claims;
     try {
       claims = await this.deps.tokens.verify(token, this.deps.audience);
     } catch (error) {
       if (error instanceof SessionExpiredException) return { kind: 'gone' };
       throw error;
     }
+    const scope: Scope = { tenantId: claims.tenantId, ...(claims.unitId ? { unitId: claims.unitId } : {}) };
+    return this.inScope(scope, () => this.checkSession(claims, scope));
+  }
+
+  private inScope<T>(scope: Scope, work: () => T): T {
+    return (this.deps.tenant ?? new TenantContext()).run(scope, work);
+  }
+
+  private async checkSession(claims: Claims, scope: Scope): Promise<Verdict> {
     const session = await this.deps.sessions.findById(claims.tenantId, claims.sessionId);
     if (!session || !session.isActive()) return { kind: 'gone' };
     const kind = (await this.deps.deviceKinds?.kindOf(claims.tenantId, session.id)) ?? 'kiosk';
     try {
       await this.deps.policy.assertActive(session, kind);
     } catch (error) {
-      if (error instanceof SessionExpiredException) return { kind: 'idle', tenantId: claims.tenantId, familyId: session.family_id };
+      if (error instanceof SessionExpiredException) return { kind: 'idle', scope, familyId: session.family_id };
       throw error;
     }
     await this.deps.touch.touch(claims.tenantId, session.id);

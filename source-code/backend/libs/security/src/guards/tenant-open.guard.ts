@@ -8,9 +8,11 @@
  * @story US-PLT02-003
  * @contract none (platform)
  * @slice 3  @action new  @kind other
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { TenantContext } from '@libs/database';
 import { AccessDeniedException } from '../errors/access-denied.exception.js';
 import type { FailClosedRunner } from '../services/fail-closed-runner.service.js';
 import type { CallerIdentity } from '../services/permission-resolver.service.js';
@@ -61,6 +63,8 @@ export class TenantOpenGuard implements CanActivate {
     private readonly sessions: TenantSessionEnder,
     private readonly audit: RefusalRecorder,
     private readonly runner: FailClosedRunner,
+    /** Gives the tenant and unit to the repositories (guards run before any interceptor). Stateless, so it is given by default. */
+    private readonly tenant: Pick<TenantContext, 'run'> = new TenantContext(),
   ) {}
 
   /** True for a public route or an open tenant; a tenant that is being set up lets in only its set-up rights; a closed one refuses everybody. */
@@ -71,7 +75,8 @@ export class TenantOpenGuard implements CanActivate {
     if (method !== '' && path !== '' && this.publicRoutes.isPublic(method, path)) return true;
     const verdict = await this.runner.runOrThrow<Verdict>(() => this.decide(request), { route: `${method} ${path}` });
     if (verdict.allowed) return true;
-    await this.refuse(verdict.caller, `${method} ${path} refused: ${verdict.why}`);
+    const { tenantId, unitId } = verdict.caller;
+    await this.tenant.run({ tenantId, ...(unitId ? { unitId } : {}) }, () => this.refuse(verdict.caller, `${method} ${path} refused: ${verdict.why}`));
     throw new AccessDeniedException();
   }
 

@@ -49,6 +49,7 @@ export class SmsSendJob {
    * @dependencies OneTimeCodeRepository.markUnsent (ST-CUS01-004-BE-09); SecurityEventEmitter.emit (LLD-EPIC-PLT-01, ST-PLT01-013-BE-01); OutboxEntryRepository.markFailed (LLD-EPIC-PLT-01, ST-PLT01-006-BE-04); RetryPolicy.canRetry (LLD-EPIC-PLT-01, ST-PLT01-016-BE-04)
    */
   onDeadLetter(): void {
+    // TODO: Run the repository call in TenantContext with the tenant of the entry (DEF-PLT-002).
     // TODO: After the third failure: OneTimeCodeRepository.markUnsent (so that no usable code exists
     //       that was never sent), SecurityEventEmitter.emit raises the alarm, the entry stays visible with
     //       the attempts.

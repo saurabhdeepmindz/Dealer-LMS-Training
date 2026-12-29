@@ -71,6 +71,6 @@ export class AuditEntry extends BaseModel {
     if (typeof row.occurred_at !== 'string' || Number.isNaN(Date.parse(row.occurred_at))) throw new Error('AuditEntry: the date is not valid');
     if (typeof row.hash !== 'string' || !HASH.test(row.hash) || typeof row.prev_hash !== 'string' || !HASH.test(row.prev_hash)) throw new Error('AuditEntry: a hash is not 64 hex characters');
     const { unit_id: unit, ...rest } = row;
-    return Object.freeze(Object.assign(new AuditEntry(), rest, unit ? { unit_id: unit } : {}));
+    return Object.freeze(Object.assign(new AuditEntry(), rest, unit ? { unit_id: unit } : {})) as AuditEntry;
   }
 }
