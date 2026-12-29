@@ -31,3 +31,7 @@ export type { OutboxRow, OutboxStatus } from './models/outbox-entry.model.js';
 export { OutboxEntryRepository, DatabaseOutboxEntryRepository, InMemoryOutboxEntryRepository } from './repositories/outbox-entry/index.js';
 export { OutboxWriter } from './services/outbox-writer.service.js';
 export type { TenantSource } from './services/outbox-writer.service.js';
+export { createDatabase } from './services/database.factory.js';
+export { KnexTransactionRunner } from './services/knex-transaction-runner.service.js';
+export { currentTransaction } from './services/transaction-helper.service.js';
+export { DATABASE_CONNECTION, DatabaseModule } from './module.js';

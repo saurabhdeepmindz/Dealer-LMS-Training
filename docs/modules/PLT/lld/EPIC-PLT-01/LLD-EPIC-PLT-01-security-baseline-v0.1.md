@@ -211,6 +211,10 @@ Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_s
 
 **Database items.** Tables of section 5: `audit_entry`, `idempotency_record`, `outbox_entry`, `credential`, `sign_in_attempt_state`, `password_history`, `reset_link`, `second_step_secret`, `session`, `stored_file`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
 
+## 3b. Database connection and migrations (DEF-PLT-002, proposals A and B)
+
+The database library opens the connection (`createDatabase`, node-postgres through Knex 3). `DatabaseSettings` (config) gives each role its connection: `dealer_app` for the application, `dealer_owner` for migrations, `dealer_jobs` for the two cross-tenant jobs; no role is a superuser or can bypass row-level security. The app registers `DatabaseModule` with those settings. `KnexTransactionRunner` gives `TransactionHelper` real transactions; `RlsSession` sets the tenant for that transaction only. Migrations have timestamp names, are listed in `migrations/index.ts` and run with `npm run db:migrate` as the owner. `dealer_jobs` has its own policies on `outbox_entry` (UPDATE of `status`, `attempts`, `next_attempt_at` only) and `idempotency_record` (SELECT and DELETE). `certificate_file` refers to `certificate` by `(tenant_id, certificate_id)`, so the database refuses another tenant's certificate. The repositories (proposal C) are not merged yet.
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -921,6 +925,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 | 29 Dec 2026 | First draft (pass 1), pilot of the epic LLD step for the platform security classes |
 | 0.1 rev. S20 | 29 Dec 2026 | SessionGuard and RouteGuard write a security-log line for every 401 |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DEF-PLT-002 | 29 Dec 2026 | Section 3b: connection, roles and migrations (accepted proposals A and B) |
 
 **Changed on 29 Dec 2026 (S20, DEF-CUS-035, accepted by the owner).** `SessionGuard` and `RouteGuard` emit the security event `access_unauthenticated` through `SecurityEventEmitter` for every request refused with 401. The line holds the method and path without its query, and the tenant only when the token itself was good; never the token. No audit entry is written for a 401, because nobody is known to write one for. Each guard builds its own emitter unless one is passed in, so wiring cannot leave the logging out.
 

@@ -1,12 +1,396 @@
-<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>Proposal C · The 23 repositories as ObjectionJS models on Knex</title><style>body{font:15px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;max-width:1100px;margin:2rem auto;padding:0 1.2rem}h1{font-size:1.6rem;border-bottom:3px solid #1f4e79;padding-bottom:.4rem;color:#1f4e79}h2{margin-top:1.8rem;color:#1f4e79}table{border-collapse:collapse;width:100%;margin:.6rem 0 1.2rem;font-size:.92rem}th{background:#1f4e79;color:#fff;text-align:left}th,td{border:1px solid #cbd5e1;padding:.4rem .55rem;vertical-align:top}tr:nth-child(even) td{background:#f4f7fb}code{background:#eef2f7;padding:0 .25rem;border-radius:3px}pre{background:#f3f4f6;padding:.7rem;overflow:auto}blockquote{border-left:4px solid #94a3b8;margin:.6rem 0;padding:.1rem .9rem;color:#475569}</style></head><body>
-<h1>Proposal C · The 23 repositories as ObjectionJS models on Knex</h1>
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Proposal C · The 23 repositories as ObjectionJS models on Knex</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Proposal C · The 23 repositories as ObjectionJS models on Knex</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#repositories-and-the-specs-that-change'>Repositories and the specs that change</a></li><li><a href='#condition-of-the-owner-29-dec-2026'>Condition of the owner (29 Dec 2026)</a></li><li><a href='#every-repository-caller-and-its-tenant'>Every repository caller and its tenant</a></li><li><a href='#writes-that-must-survive-a-refusal'>Writes that must survive a refusal</a></li><li><a href='#changes-to-services-that-need-the-owner-not-made'>Changes to services that need the owner (not made)</a></li><li><a href='#integration-tests-of-the-condition-with-the-merge-of-c'>Integration tests of the condition (with the merge of C)</a></li></ul></nav><div class='wrap'><h1 id="proposal-c-the-23-repositories-as-objectionjs-models-on-knex">Proposal C · The 23 repositories as ObjectionJS models on Knex</h1>
 <p>Merge tasks 16 to 21. Conditions C1 and C2.</p>
 <p><strong>Pattern</strong> (<a href="pseudo-code/source-code/backend/libs/identity/src/repositories/session/database.ts">session repository, tried</a>):</p>
-<ul><li>The contract file does not change. Only the constructor of the database class takes <code>Knex</code> in place of <code>SqlRunner</code>.</li><li>Each query joins the open transaction (<code>currentTransaction()</code>), where the tenant is bound.</li><li>Each method keeps its tenant condition: the policy is the second wall, not the only one.</li><li>Values are always bound. Where a statement needs <code>knex.raw</code>, it uses <code>?</code> bindings.</li></ul>
+<ul>
+<li>The contract file does not change. Only the constructor of the database class takes <code>Knex</code> in place of <code>SqlRunner</code>.</li>
+<li>Each query joins the open transaction (<code>currentTransaction()</code>), where the tenant is bound.</li>
+<li>Each method keeps its tenant condition: the policy is the second wall, not the only one.</li>
+<li>Values are always bound. Where a statement needs <code>knex.raw</code>, it uses <code>?</code> bindings.</li>
+</ul>
 <p><strong>Models</strong> (<a href="pseudo-code/source-code/backend/libs/database/src/models/base.model.ts">BaseModel</a> extends the ObjectionJS <code>Model</code>). Seen in the trial: <code>toJSON</code> in <code>Credential</code> and <code>Session</code> and the return of <code>AuditEntry.from</code> need a type-only change; a field never set must be left out of the statement. To handle in the merge: two-column ids, <code>jsonb</code> values.</p>
-<h2>Repositories and the specs that change</h2>
+<h2 id="repositories-and-the-specs-that-change">Repositories and the specs that change</h2>
 <p>The case names stay; each rewritten case runs on PostgreSQL and checks the stored or returned rows where it checked the SQL text before. A case that checked an order or a lock is kept as a check on a real database (two transactions where needed). No case is dropped or skipped.</p>
-<table><tr><th>Library</th><th>Repository</th><th>Cases today</th><th>Note</th></tr><tr><td>assessment</td><td>quiz-answer</td><td>6</td><td>join in <code>answeredQuestionIds</code>; <code>::timestamptz</code> values</td></tr><tr><td>assessment</td><td>quiz-attempt-lesson</td><td>3</td><td></td></tr><tr><td>assessment</td><td>quiz-attempt</td><td>8</td><td>count; guarded updates; <code>CASE</code> through <code>knex.raw</code> with bindings</td></tr><tr><td>audit</td><td>audit-entry</td><td>6</td><td>advisory lock through <code>knex.raw</code>; insert a plain copy (the entry is frozen)</td></tr><tr><td>certificates</td><td>certificate-file</td><td>7</td><td><code>onConflict().ignore()</code></td></tr><tr><td>certificates</td><td>certificate-serial-counter</td><td>4</td><td><code>onConflict().merge()</code> with a raw increment; two-column id</td></tr><tr><td>certificates</td><td>certificate</td><td>9</td><td>advisory lock; counts grouped by status</td></tr><tr><td>core</td><td>idempotency-record</td><td>7</td><td><code>onConflict().ignore()</code>; <code>&quot;key&quot;</code> column; clean-up runs as the job role (Q1)</td></tr><tr><td>database</td><td>outbox-entry</td><td>7</td><td><code>forUpdate().skipLocked()</code>; jobs role (Q1); contract unchanged: <code>add</code> joins the open transaction</td></tr><tr><td>identity</td><td>consent-notice</td><td>4</td><td><code>choices</code> is jsonb</td></tr><tr><td>identity</td><td>consent-record</td><td>5</td><td>ordered by a <code>CASE</code></td></tr><tr><td>identity</td><td>credential</td><td>5</td><td></td></tr><tr><td>identity</td><td>customer</td><td>5</td><td></td></tr><tr><td>identity</td><td>one-time-code</td><td>6</td><td>one statement raises tries and locks: <code>knex.raw</code> in the patch</td></tr><tr><td>identity</td><td>password-history</td><td>3</td><td></td></tr><tr><td>identity</td><td>registration</td><td>4</td><td><code>COALESCE</code> through <code>knex.raw</code></td></tr><tr><td>identity</td><td>reset-link</td><td>5</td><td></td></tr><tr><td>identity</td><td>second-step-secret</td><td>3</td><td>two-column id</td></tr><tr><td>identity</td><td>session</td><td>12</td><td>done in the trial: the pattern</td></tr><tr><td>identity</td><td>sign-in-attempt-state</td><td>5</td><td>upsert with raw expressions; two-column id</td></tr><tr><td>learning</td><td>progress</td><td>6</td><td><code>forUpdate</code>; upsert; delete with a limited sub-query</td></tr><tr><td>learning</td><td>stage-state</td><td>5</td><td>upsert</td></tr><tr><td>learning</td><td>tip-state</td><td>6</td><td>upsert; <code>whereIn</code> for the lesson list</td></tr><tr><td><strong>Total</strong></td><td>23</td><td>131</td><td></td></tr></table>
-<p>Also changed: none of the contract specs, service specs or in-memory fakes. <code>plt01-008</code> (security test): see question Q2 in the <a href="FIX-HEADER.html">header</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Repository</th>
+<th>Cases today</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>assessment</td>
+<td>quiz-answer</td>
+<td>6</td>
+<td>join in <code>answeredQuestionIds</code>; <code>::timestamptz</code> values</td>
+</tr>
+<tr>
+<td>assessment</td>
+<td>quiz-attempt-lesson</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>assessment</td>
+<td>quiz-attempt</td>
+<td>8</td>
+<td>count; guarded updates; <code>CASE</code> through <code>knex.raw</code> with bindings</td>
+</tr>
+<tr>
+<td>audit</td>
+<td>audit-entry</td>
+<td>6</td>
+<td>advisory lock through <code>knex.raw</code>; insert a plain copy (the entry is frozen)</td>
+</tr>
+<tr>
+<td>certificates</td>
+<td>certificate-file</td>
+<td>7</td>
+<td><code>onConflict().ignore()</code></td>
+</tr>
+<tr>
+<td>certificates</td>
+<td>certificate-serial-counter</td>
+<td>4</td>
+<td><code>onConflict().merge()</code> with a raw increment; two-column id</td>
+</tr>
+<tr>
+<td>certificates</td>
+<td>certificate</td>
+<td>9</td>
+<td>advisory lock; counts grouped by status</td>
+</tr>
+<tr>
+<td>core</td>
+<td>idempotency-record</td>
+<td>7</td>
+<td><code>onConflict().ignore()</code>; <code>"key"</code> column; clean-up runs as the job role (Q1)</td>
+</tr>
+<tr>
+<td>database</td>
+<td>outbox-entry</td>
+<td>7</td>
+<td><code>forUpdate().skipLocked()</code>; jobs role (Q1); contract unchanged: <code>add</code> joins the open transaction</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>consent-notice</td>
+<td>4</td>
+<td><code>choices</code> is jsonb</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>consent-record</td>
+<td>5</td>
+<td>ordered by a <code>CASE</code></td>
+</tr>
+<tr>
+<td>identity</td>
+<td>credential</td>
+<td>5</td>
+<td></td>
+</tr>
+<tr>
+<td>identity</td>
+<td>customer</td>
+<td>5</td>
+<td></td>
+</tr>
+<tr>
+<td>identity</td>
+<td>one-time-code</td>
+<td>6</td>
+<td>one statement raises tries and locks: <code>knex.raw</code> in the patch</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>password-history</td>
+<td>3</td>
+<td></td>
+</tr>
+<tr>
+<td>identity</td>
+<td>registration</td>
+<td>4</td>
+<td><code>COALESCE</code> through <code>knex.raw</code></td>
+</tr>
+<tr>
+<td>identity</td>
+<td>reset-link</td>
+<td>5</td>
+<td></td>
+</tr>
+<tr>
+<td>identity</td>
+<td>second-step-secret</td>
+<td>3</td>
+<td>two-column id</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>session</td>
+<td>12</td>
+<td>done in the trial: the pattern</td>
+</tr>
+<tr>
+<td>identity</td>
+<td>sign-in-attempt-state</td>
+<td>5</td>
+<td>upsert with raw expressions; two-column id</td>
+</tr>
+<tr>
+<td>learning</td>
+<td>progress</td>
+<td>6</td>
+<td><code>forUpdate</code>; upsert; delete with a limited sub-query</td>
+</tr>
+<tr>
+<td>learning</td>
+<td>stage-state</td>
+<td>5</td>
+<td>upsert</td>
+</tr>
+<tr>
+<td>learning</td>
+<td>tip-state</td>
+<td>6</td>
+<td>upsert; <code>whereIn</code> for the lesson list</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>23</td>
+<td>131</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Also changed: none of the contract specs, service specs or in-memory fakes. <code>plt01-008</code> (security test): see question Q2 in the <a href="FIX-HEADER.md">header</a>.</p>
 <p><strong>Trial result.</strong> With only the session repository converted, 11 of its 12 old cases fail (they read SQL text from a fake runner) and every other unit test passes.</p>
-</body></html>
+<h2 id="condition-of-the-owner-29-dec-2026">Condition of the owner (29 Dec 2026)</h2>
+<p>A repository call outside <code>TransactionHelper.run</code> must still be bound to the tenant, handled in one shared place; no tenant in context is an error.</p>
+<p><strong>The shared place</strong> (one function of the database library, used by every repository):</p>
+<pre><code class="language-text">inTenant(work):
+  joined = currentTransaction()
+  IF joined: RETURN work(joined)                 # the tenant is bound already
+  RETURN database.transaction(trx):
+           rls.bind(trx)                          # requireTenant(): raises when there is no tenant
+           RETURN work(trx)                       # database errors go up unchanged
+</code></pre>
+<p>It needs no contract change. The customer repository's <code>insert</code> additionally runs in a savepoint, because <code>CustomerProvisioner</code> catches a failed insert and reads again in the same transaction, and PostgreSQL refuses every statement after an error until it is rolled back. This also needs no contract or service change.</p>
+<p>The two cross-tenant calls do not use it: <code>claimBatch</code>, <code>markDone</code>, <code>markFailed</code> and <code>purgeOlderThan</code> get the <code>dealer_jobs</code> connection.</p>
+<p><strong>Not built yet.</strong> The points below need the owner's answer first. Everything in this section comes from reading the code; none of it has been run.</p>
+<h2 id="every-repository-caller-and-its-tenant">Every repository caller and its tenant</h2>
+<p>"Context" is <code>TenantContext</code>, which only <code>TenantContextInterceptor</code>, a job's <code>forTenant</code> or an explicit <code>tenant.run</code> sets.</p>
+<table>
+<thead>
+<tr>
+<th>Caller</th>
+<th>Repositories reached</th>
+<th>Where the tenant comes from</th>
+<th>With the shared place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Controllers of programme, assessment, certificate, assistant, consent withdrawal, profile, session read, session end, token refresh, and the services under them</td>
+<td>most of the 23</td>
+<td>verified caller, set in context by <code>TenantContextInterceptor</code></td>
+<td>works <strong>once the interceptor is registered</strong> (see below)</td>
+</tr>
+<tr>
+<td><code>IdempotencyInterceptor</code> (find, save)</td>
+<td>idempotency record</td>
+<td>the same context, if the tenant interceptor runs before it</td>
+<td>works once ordered so</td>
+</tr>
+<tr>
+<td><code>AuditInterceptor</code> (no route uses <code>@Audited</code> today)</td>
+<td>audit entry</td>
+<td>the same</td>
+<td>works</td>
+</tr>
+<tr>
+<td><code>RegistrationService.register</code></td>
+<td>registration, customer, consent, audit</td>
+<td>dealer token, then <code>tenant.run</code></td>
+<td>works</td>
+</tr>
+<tr>
+<td><code>OneTimeCodeService.request</code></td>
+<td>registration, one-time code, outbox, audit</td>
+<td>registration handle, then <code>tenant.run</code></td>
+<td>works</td>
+</tr>
+<tr>
+<td><code>CodeVerificationService.verify</code></td>
+<td>registration, one-time code, customer, consent, session, audit</td>
+<td>registration handle, then <code>tenant.run</code></td>
+<td>works</td>
+</tr>
+<tr>
+<td><code>SessionCleanup</code>, <code>CustomerIdleSweep</code>, <code>ProgressRetentionJob</code>, <code>AuditChainCheck</code></td>
+<td>session, progress, audit</td>
+<td>tenant list, then <code>runner.forTenant</code> (an interface; no implementation yet)</td>
+<td>works if S20.2 implements it with <code>tenant.run</code></td>
+</tr>
+<tr>
+<td><code>OutboxProcessor</code></td>
+<td>outbox entry</td>
+<td>all tenants: <code>dealer_jobs</code></td>
+<td>works</td>
+</tr>
+<tr>
+<td><code>OutboxWriter.add</code></td>
+<td>outbox entry</td>
+<td>context; joins the caller's transaction</td>
+<td>works</td>
+</tr>
+<tr>
+<td><strong><code>SessionGuard</code></strong></td>
+<td>session (through <code>SessionService.validate</code>)</td>
+<td>token claims, passed as an argument. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>CustomerIdleGuard</code></strong></td>
+<td>session, audit</td>
+<td>token claims. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>RouteGuard</code></strong></td>
+<td>audit (refusal)</td>
+<td><code>request.caller</code>. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>TenantOpenGuard</code></strong></td>
+<td>session, audit</td>
+<td><code>request.caller</code>. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>DownloadPermissionGuard</code></strong></td>
+<td>audit (refusal)</td>
+<td><code>request.caller</code>. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>CertificateRenderProcessor</code></strong></td>
+<td>certificate, certificate file</td>
+<td>the outbox message. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>ProgressRetentionJob.auditFailure</code></strong></td>
+<td>audit</td>
+<td>loop variable, outside <code>forTenant</code>. <strong>No context</strong></td>
+<td><strong>raises</strong></td>
+</tr>
+<tr>
+<td><strong><code>RecordPlatformActionCommand</code></strong></td>
+<td>audit</td>
+<td><code>--tenant</code>. <strong>No context</strong></td>
+<td><strong>raises</strong> (it would already, in <code>TransactionHelper.run</code>)</td>
+</tr>
+<tr>
+<td><code>HolderPolicy</code>, <code>LockoutPolicy</code>, <code>ResetLinkService</code>, <code>PasswordPolicy</code>, <code>SecondStepCheck</code>, <code>CertificateStoreAdapter</code>, <code>purgeOlderThan</code></td>
+<td>audit, sign-in state, reset link, credential, history, secret, certificate, idempotency</td>
+<td>argument</td>
+<td>no caller in any app yet</td>
+</tr>
+</tbody>
+</table>
+<p>Guards always run before interceptors in NestJS, so no guard can have the context from the interceptor.</p>
+<p><strong>Found on the way, for S20.2 (DEF-PLT-001).</strong> <code>SecureBootstrap</code> registers <code>securityHeadersInterceptor</code> and <code>idempotencyInterceptor</code> only: nothing registers <code>TenantContextInterceptor</code>. As written, it would also refuse the public routes, which have no caller.</p>
+<h2 id="writes-that-must-survive-a-refusal">Writes that must survive a refusal</h2>
+<table>
+<thead>
+<tr>
+<th>Write</th>
+<th>Where</th>
+<th>Inside a transaction that the refusal rolls back?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong one-time code count (<code>addTry</code>)</td>
+<td><code>CodeVerificationService.check</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Sign-in failure count (<code>increment</code>)</td>
+<td><code>LockoutPolicy</code> (no caller yet)</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Refusal audit entries</td>
+<td>code verification, consent withdrawal, guards</td>
+<td>No: written before or after <code>tx.run</code></td>
+</tr>
+<tr>
+<td>Family revocation on a reused refresh value</td>
+<td><code>RefreshRotation</code></td>
+<td>No: the outcome is returned, the transaction commits, then it throws</td>
+</tr>
+<tr>
+<td>Expired or idle session ended, then refused</td>
+<td><code>SessionService.validate</code>, <code>CustomerTokenRefresher</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>Anything written by an <code>@Audited</code> handler before it refuses</td>
+<td><code>AuditInterceptor</code></td>
+<td>Yes, but no route is <code>@Audited</code> today</td>
+</tr>
+</tbody>
+</table>
+<p>No change is needed for this.</p>
+<p><strong>A different gap the check showed.</strong> <code>AuditWriter.record</code> reads the last entry (which takes a lock until the transaction ends) and then appends. Outside a transaction the two are separate, so the lock is gone before the append and two writers can chain to the same previous entry: the chain check would then report tampering. Holding it needs <code>AuditWriter</code> to run both in one transaction.</p>
+<h2 id="changes-to-services-that-need-the-owner-not-made">Changes to services that need the owner (not made)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Change</th>
+<th>Contract changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>The five guards, the render processor, the retention failure audit and the platform command run their repository work in <code>tenantContext.run({ tenantId })</code> with the tenant they already verified; each gets <code>TenantContext</code> injected. The command also checks <code>--tenant</code> is a UUID.</td>
+<td>none</td>
+</tr>
+<tr>
+<td>S2</td>
+<td><code>AuditWriter.record</code> runs <code>last</code> and <code>append</code> in one transaction (<code>TransactionHelper</code> injected).</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The other way for S1, without touching callers, is for the shared place to take the tenant from the repository's <code>tenantId</code> argument when there is no context. It is not proposed: row-level security would then trust whatever the code passes, and it is against the condition.</p>
+<h2 id="integration-tests-of-the-condition-with-the-merge-of-c">Integration tests of the condition (with the merge of C)</h2>
+<p>As <code>dealer_app</code>, with no outer transaction: every service in the table that "works", one case each, reading its row back; a case per guard and job after S1; a call with no tenant raises; two audit writes at once keep one chain (S2); a duplicate customer insert inside sign-in finds the winner.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
