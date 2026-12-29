@@ -32,3 +32,10 @@ Questions for the owner:
 2. The outbox repository still names the hand-made `SqlRunner` handle because `OutboxEntryRepository.add` takes it. It stays on the known stack failures under DEF-PLT-002. Removing it needs a contract change; is S20.2 the place?
 3. Added to DEF-PLT-005 (S20.2), both there before this change: the public consent notice has no input that names a tenant, and token refresh takes its tenant from a caller that the contract does not ask for.
 
+## 29 Dec 2026: owner's decision, proposal C merged
+
+- `SmsSendJob.onDeadLetter` sets the tenant from the queued entry, with an integration test that calls it with no outer transaction (approved, done).
+- The `--tenant` check of the platform command (part of S1) is added: a UUID, or the exact word `platform`, which the existing unit and security tests pass. Dropping the exception means changing those two test files; that needs the owner.
+- The 7 Semgrep findings are not real (gate file of tasks 16 to 21).
+- The search for further callers with no tenant context found none that needs a change. Merge and push approved.
+

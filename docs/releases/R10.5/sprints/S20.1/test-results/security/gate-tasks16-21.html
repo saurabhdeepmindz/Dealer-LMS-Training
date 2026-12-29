@@ -1,0 +1,116 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Security gate · tasks 16 to 21 (merge of proposal C)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Security gate · tasks 16 to 21 (merge of proposal C)</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="security-gate-tasks-16-to-21-merge-of-proposal-c">Security gate · tasks 16 to 21 (merge of proposal C)</h1>
+<p>29 Dec 2026.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Integration tests on PostgreSQL as <code>dealer_app</code></td>
+<td>228 of 228</td>
+</tr>
+<tr>
+<td>Unit and end-to-end tests</td>
+<td>3,716 of 3,716; 1 of 1</td>
+</tr>
+<tr>
+<td>Lint, structure, types, database check</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Stack gate</td>
+<td>56 known failures, 0 new</td>
+</tr>
+<tr>
+<td><code>npm audit --omit=dev</code></td>
+<td>0 (<code>audit-merge-C.log</code>)</td>
+</tr>
+<tr>
+<td>Semgrep <code>p/default</code>, <code>p/secrets</code> on <code>libs</code>, <code>apps</code>, <code>tests/integration</code>, <code>config</code></td>
+<td>7 findings, none real (<code>semgrep-merge-C.log</code>, table below)</td>
+</tr>
+<tr>
+<td>gitleaks</td>
+<td>not run: not installed on this machine</td>
+</tr>
+<tr>
+<td>A01 tenant isolation</td>
+<td>every repository call bound to a tenant or refused; with the binding removed 10 of 12 service tests fail</td>
+</tr>
+<tr>
+<td>A03 injection</td>
+<td>no value is put into SQL text by the new code</td>
+</tr>
+</tbody>
+</table>
+<h2 id="semgrep-findings">Semgrep findings</h2>
+<p>The earlier merges scanned only the changed files. This one scanned whole folders. The same 7 findings are on <code>main</code> before this merge, in files it does not change.</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Place</th>
+<th>Judgement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pattern built from a variable</td>
+<td><code>answer-recording.service.ts:105</code></td>
+<td>the word is escaped first and the pattern has no nested repetition</td>
+</tr>
+<tr>
+<td>Pattern built from a variable</td>
+<td><code>serial-number.service.ts:40</code></td>
+<td>prefix and digit count are checked against a strict form first</td>
+</tr>
+<tr>
+<td>Pattern built from a variable</td>
+<td><code>search-term.util.spec.ts:28</code></td>
+<td>test helper</td>
+</tr>
+<tr>
+<td>Unknown value with a script tag</td>
+<td><code>certificate-renderer.service.spec.ts:44</code></td>
+<td>hostile input of a test</td>
+</tr>
+<tr>
+<td>JWT token</td>
+<td><code>log-masker.service.spec.ts:76</code></td>
+<td>made-up value that the masker must hide</td>
+</tr>
+<tr>
+<td>Password in a URI</td>
+<td><code>startup-check.service.spec.ts:31</code></td>
+<td>made-up value of a test</td>
+</tr>
+<tr>
+<td>GCM tag length not given</td>
+<td><code>field-cipher.service.ts:64</code></td>
+<td>the tag passed is always the last 16 bytes of a body longer than 16, so a shorter tag cannot reach it; giving <code>authTagLength</code> would be hardening only</td>
+</tr>
+</tbody>
+</table>
+<p>None is recorded in the defect register.</p>
+<p>One file is scanned only in part: Semgrep cannot read one pattern in <code>notice-text-cleaner.service.ts:14</code>.</p>
+<h2 id="callers-with-no-tenant-in-context-searched-again">Callers with no tenant in context, searched again</h2>
+<p>Searched: outbox effect and dead-letter registrations, timer, event, queue and start-up hooks, jobs, processors, commands, guards and detached promises. The only effect registered with the dispatcher is <code>sms.send-code</code>; its dead-letter handler now sets the tenant. The timers are call time limits and reach no repository. No further service or contract change is needed. Public sign-in routes and <code>TenantOpenGuard</code> remain in DEF-PLT-005.</p>
+<p>Open: nothing registers the tenant interceptor yet and no module builds the repositories (DEF-PLT-001, DEF-PLT-005, sprint S20.2). Wiring must pass <code>TransactionHelper</code> to <code>AuditWriter</code>.</p></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

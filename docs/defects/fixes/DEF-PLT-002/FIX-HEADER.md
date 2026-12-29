@@ -1,6 +1,6 @@
 # Fix proposal DEF-PLT-002 · No database connection
 
-Proposed 29 Dec 2026, sprint S20.1 (tasks 9 to 11). **29 Dec 2026: accepted (C with a condition). A and B merged; C not merged: the condition needs two service changes, see [proposal C](PROPOSAL-C.md).**
+Proposed 29 Dec 2026, sprint S20.1 (tasks 9 to 11). **29 Dec 2026: accepted (C with a condition). All three merged: C with S1, S2 and the dead-letter change approved by the owner, see [proposal C](PROPOSAL-C.md).**
 
 | Item | Value |
 |---|---|

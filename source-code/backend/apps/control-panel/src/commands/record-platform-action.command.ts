@@ -23,6 +23,8 @@ export interface PlatformTransaction {
 }
 
 const KINDS = ['environment-change', 'deployment', 'tenant-creation'] as const;
+/** A tenant id, or the word the platform security tests use for an action of no one tenant. */
+const TENANT = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|platform)$/;
 const NAME = /^[A-Za-z0-9._:/-]{1,128}$/;
 const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
 const IPV6 = /^[0-9A-Fa-f:.]{2,45}$/;
@@ -72,7 +74,7 @@ export class RecordPlatformActionCommand {
     if (!kind || !(KINDS as readonly string[]).includes(kind)) return fail('--kind must be environment-change, deployment or tenant-creation');
     if (!target || !NAME.test(target)) return fail('--target is missing or not valid');
     if (!operator || !NAME.test(operator)) return fail('--operator is missing or not valid');
-    if (!tenant || !NAME.test(tenant)) return fail('--tenant is missing or not valid');
+    if (!tenant || !TENANT.test(tenant)) return fail('--tenant is missing or not valid');
     if (!from || !(IPV4.test(from) || (IPV6.test(from) && from.includes(':')))) return fail('--from (the source address) is missing or not valid');
     return { kind, target, operator, tenant, from };
   }

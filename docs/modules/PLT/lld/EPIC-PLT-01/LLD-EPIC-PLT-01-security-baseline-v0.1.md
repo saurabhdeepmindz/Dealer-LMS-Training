@@ -217,9 +217,9 @@ The database library opens the connection (`createDatabase`, node-postgres throu
 
 **Repositories (proposal C).** Every `database.ts` repository is an ObjectionJS model on Knex, with its contract unchanged. Each call goes through `TenantDatabase.run`: it joins the open transaction, or opens a short one and binds the tenant; with no tenant in context it raises `CONTEXT_MISSING` and does not return an empty result. The idempotency purge and the outbox claim and mark calls use the `dealer_jobs` connection. `columnsOf` drops the undefined fields of a model before a write or a row check.
 
-**Who sets the tenant.** A guard or job that already knows the tenant runs its repository calls inside `TenantContext.run`, with the unit where it has one: the session, route, tenant-open, download-permission and customer-idle guards, the certificate render processor, the progress retention job and the platform action command. `AuditWriter` takes a transaction runner so that concurrent writes make one chain; wiring must pass `TransactionHelper`.
+**Who sets the tenant.** A guard or job that already knows the tenant runs its repository calls inside `TenantContext.run`, with the unit where it has one: the session, route, tenant-open, download-permission and customer-idle guards, the certificate render processor, the progress retention job, the dead-letter handler of the text message job and the platform action command (which also refuses a `--tenant` that is neither a UUID nor the word `platform`). `AuditWriter` takes a transaction runner so that concurrent writes make one chain; wiring must pass `TransactionHelper`.
 
-**Open.** `SmsSendJob.onDeadLetter` sets no tenant (not wired into an app yet). The outbox repository still names the `SqlRunner` handle because its contract takes it. Public sign-in routes and `TenantContextInterceptor` are DEF-PLT-005.
+**Open.** The outbox repository still names the `SqlRunner` handle because its contract takes it. Public sign-in routes and `TenantContextInterceptor` are DEF-PLT-005.
 
 ## 4. Architecture
 

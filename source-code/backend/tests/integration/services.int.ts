@@ -33,6 +33,7 @@ import { DatabaseQuizAttemptLessonRepository } from '../../libs/assessment/src/r
 import { DatabaseQuizAttemptRepository } from '../../libs/assessment/src/repositories/quiz-attempt/database.js';
 import { DatabaseStageStateRepository } from '../../libs/learning/src/repositories/stage-state/database.js';
 import { DatabaseTipStateRepository } from '../../libs/learning/src/repositories/tip-state/database.js';
+import { SmsSendJob } from '../../libs/messaging/src/index.js';
 import { useRepoWorld } from './repo.world.js';
 
 const world = useRepoWorld();
@@ -321,5 +322,20 @@ describe('DEF-PLT-002 jobs, called with no tenant in context', () => {
     const processor = new OutboxProcessor({ repository: outboxRepo(), dispatcher: { dispatch: async () => undefined }, retry: { canRetry: () => false, nextDelay: () => 0 }, events: { emit: () => undefined }, batchSize: 500, leaseSeconds: 60 });
     expect((await processor.run()).done).toBeGreaterThanOrEqual(2);
     for (const t of tenants) expect(await count(t, 'outbox_entry', "status = 'done'")).toBe(1);
+  });
+});
+
+describe('DEF-PLT-002 the dead-letter handler of the text message job, called with no tenant in context', () => {
+  it('marks the code that was never sent as unsent', async () => {
+    const w = identity();
+    await signUp(w);
+    const codeRecordId = String((await world.read(w.tenantId, 'select id from one_time_code'))[0]!.id);
+    const job = new SmsSendJob({
+      cipher: w.cipher, template: { render: () => 'text' }, port: { send: async () => undefined as never },
+      codes: new DatabaseOneTimeCodeRepository(world.tenants),
+      events: { emit: () => undefined }, logger: { error: () => undefined }, settings: { programmeName: 'Programme', lifeMinutes: 5 },
+    });
+    await job.onDeadLetter({ codeRecordId, codeEncrypted: 'enc:123456', mobileEncrypted: 'enc:9000000001' }, { tenantId: w.tenantId });
+    expect(await world.read(w.tenantId, 'select status from one_time_code')).toEqual([{ status: 'unsent' }]);
   });
 });

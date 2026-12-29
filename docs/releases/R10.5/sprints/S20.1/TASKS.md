@@ -130,44 +130,44 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Acceptance: Up, down, up on an empty database; every tenant-owned table has a policy. Row-level security is proven on every real tenant table as the application role (C3).
   - Done: 20 migrations (19 renamed, 1 for the jobs role); Q4 included; `npm run db:migrate` and `db:rollback` run on the developer database.
 
-**Tasks 16 to 21 wait for the owner:** the condition on C needs two changes to services (S1, S2 in `PROPOSAL-C.md`).
+**Tasks 16 to 21 done (29 Dec 2026):** merged with the owner's approval of S1, S2 and the `SmsSendJob.onDeadLetter` change. Gate: `test-results/security/gate-tasks16-21.md`.
 
-- [ ] Task 16: Merge C: repositories of database, audit and core (P0)
+- [x] Task 16: Merge C: repositories of database, audit and core (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the 3 repository specs rewritten to run on PostgreSQL, seen failing
   - Files: their models, `database.ts` and specs
   - Security: A03 · parameterised queries only
   - Acceptance: Same case names as before; all pass on PostgreSQL; hostile text stays text. Contract unchanged; each rewritten case checks at least as much as before; none dropped or skipped (C1, C2).
 
-- [ ] Task 17: Merge C: repositories of identity, first half (customer, registration, consent, one-time code) (P0)
+- [x] Task 17: Merge C: repositories of identity, first half (customer, registration, consent, one-time code) (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the 5 repository specs rewritten to run on PostgreSQL, seen failing
   - Files: their models, `database.ts` and specs
   - Security: A03 · parameterised queries only
   - Acceptance: Same case names as before; all pass on PostgreSQL; hostile text stays text. Contract unchanged; each rewritten case checks at least as much as before; none dropped or skipped (C1, C2).
 
-- [ ] Task 18: Merge C: repositories of identity, second half (credential, password history, reset link, session, second step, sign-in attempts) (P0)
+- [x] Task 18: Merge C: repositories of identity, second half (credential, password history, reset link, session, second step, sign-in attempts) (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the 6 repository specs rewritten to run on PostgreSQL, seen failing
   - Files: their models, `database.ts` and specs
   - Security: A03 · parameterised queries only
   - Acceptance: Same case names as before; all pass on PostgreSQL; hostile text stays text. Contract unchanged; each rewritten case checks at least as much as before; none dropped or skipped (C1, C2).
 
-- [ ] Task 19: Merge C: repositories of learning (P0)
+- [x] Task 19: Merge C: repositories of learning (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the 3 repository specs rewritten to run on PostgreSQL, seen failing
   - Files: their models, `database.ts` and specs
   - Security: A03 · parameterised queries only
   - Acceptance: Same case names as before; all pass on PostgreSQL; hostile text stays text. Contract unchanged; each rewritten case checks at least as much as before; none dropped or skipped (C1, C2).
 
-- [ ] Task 20: Merge C: repositories of assessment (P0)
+- [x] Task 20: Merge C: repositories of assessment (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the 3 repository specs rewritten to run on PostgreSQL, seen failing
   - Files: their models, `database.ts` and specs
   - Security: A03 · parameterised queries only
   - Acceptance: Same case names as before; all pass on PostgreSQL; hostile text stays text. Contract unchanged; each rewritten case checks at least as much as before; none dropped or skipped (C1, C2).
 
-- [ ] Task 21: Merge C: repositories of certificates (P0)
+- [x] Task 21: Merge C: repositories of certificates (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the 3 repository specs rewritten to run on PostgreSQL, seen failing
   - Files: their models, `database.ts` and specs

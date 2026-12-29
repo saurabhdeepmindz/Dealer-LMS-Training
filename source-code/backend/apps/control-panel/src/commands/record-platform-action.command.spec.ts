@@ -74,6 +74,20 @@ describe('RecordPlatformActionCommand.run', () => {
     }
   });
 
+  it('accepts a tenant id and writes its entry for that tenant', async () => {
+    const tenantId = '7f3d2c1a-9b8e-4f60-8a1b-2c3d4e5f6a7b';
+    const { command, events } = build();
+    await command.run(good.map((a) => (a.startsWith('--tenant=') ? `--tenant=${tenantId}` : a)));
+    expect(events[0]).toMatchObject({ tenantId });
+  });
+
+  it.each(['dealer-7', 'Platform', '7f3d2c1a-9b8e-4f60-8a1b', '7f3d2c1a9b8e4f608a1b2c3d4e5f6a7b'])('writes nothing when --tenant is %s: not a tenant id and not the word platform', async (tenant) => {
+    const { command, events, order } = build();
+    await expect(command.run(good.map((a) => (a.startsWith('--tenant=') ? `--tenant=${tenant}` : a)))).rejects.toThrow(/--tenant/);
+    expect(events).toHaveLength(0);
+    expect(order).toEqual([]);
+  });
+
   it('refuses when the entry cannot be written: nothing is printed and the error reaches the caller', async () => {
     const { command, printed, order } = build({ recordError: true });
     await expect(command.run(good)).rejects.toThrow(/audit down/);
