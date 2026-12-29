@@ -102,7 +102,7 @@ export interface ConsentPageProps {
  */
 export function ConsentPage({ dealerToken, query, entryQuery, api, lookStore = tenantLookStore, draft = registrationDraftStore, store = languageStore }: ConsentPageProps): ReactElement {
   const language = useLanguage(store);
-  const { state, reload } = useConsentNotice(language, query);
+  const { state, reload } = useConsentNotice(language, query, dealerToken);
   const entry = useEntry({ dealerToken }, entryQuery);
   const [values, setValues] = useState<ChoiceValues>(() => ({ messages: draft.read()?.messages ?? true, improveLessons: draft.read()?.improveLessons ?? false }));
   useEffect(() => applyEntryLook(lookStore, entry), [entry, lookStore]);

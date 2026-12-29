@@ -45,9 +45,10 @@ function cleanChoice(raw: unknown): ConsentNotice['choices'][number] | null {
 export class ConsentApi {
   constructor(private readonly api: Pick<ApiClient, 'get' | 'post'> = getApiClient()) {}
 
-  /** ConsentApi.notice: GET API-AUTH-08 in the chosen language; returns summary, choices, never-kept note, full text and version. */
-  async notice(language: Language): Promise<ConsentNotice> {
-    const data = (await this.api.get<unknown>(NOTICE_PATH, { language: language === 'hi' ? 'hi' : 'en' })) as Record<string, unknown> | null;
+  // @fix DEF-PLT-005: the dealer token of the address says whose notice it is
+  /** ConsentApi.notice: GET API-AUTH-08 in the chosen language, for the dealer of the token; returns summary, choices, never-kept note, full text and version. */
+  async notice(language: Language, dealerToken?: string): Promise<ConsentNotice> {
+    const data = (await this.api.get<unknown>(NOTICE_PATH, { language: language === 'hi' ? 'hi' : 'en', dealerToken: dealerToken ?? '' })) as Record<string, unknown> | null;
     const summary = clean(data?.summary);
     const neverKept = clean(data?.neverKept);
     const fullText = clean(data?.fullText);
