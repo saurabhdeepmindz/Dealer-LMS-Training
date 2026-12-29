@@ -1,6 +1,6 @@
 # WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections
 
-30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). **Reviewed by you on 30 Dec 2026: the two security test changes accepted this time; one change asked for before the merge (section 6a).**
+30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). **Reviewed by you on 30 Dec 2026: the two security test changes accepted this time; one change asked for before the merge (section 6a). Merged into `main` and closed.**
 
 [TOC]
 
@@ -82,11 +82,13 @@ It is a `BEFORE DELETE` trigger (migration 0906), tested on PostgreSQL with and 
 | `npm audit`, front end | 0 |
 | `npm audit`, back end | 5 (2 high `tmp`, `undici`; 1 moderate; 2 low), development only, already DEF-PLT-004 |
 
+The full gate passed again before the merge: back-end unit 4,210, integration 318, front-end unit 1,333. Screen and end-to-end tests were not rerun after this step, which changed only a migration and its test. Log: `test-results/regression/2026-12-30_S20.8_pre-merge/`.
+
 ## 7. Still open
 
 - **The 20-second test limit is tight.** TC-PLT01-014-S04 scans the whole repository. It took 25 s on a loaded machine and failed the first closing run; alone it takes about 1 s. It can fail again in a busy pipeline.
 - **DEF-PLT-016 (S3):** stored repeat-protection records are never removed, and an expired one is never replaced. Agreed; added to S20.9.
 - **DEF-PLT-014:** planned as sprint S20.9, after S20.4 and before S20.5.
 - The request hash is not keyed. That is fine for today's bodies. Before a staff password operation is protected this way, key it or leave that body out.
-- The developer database of the main folder does not have the new migrations. Run them after the merge. If it holds a row with no parent, the upgrade stops and names the table. Compose was not started from the worktree.
+- The developer database got all ten migrations on 30 Dec 2026, after the merge; none reported a row with no parent. Compose was not started from the worktree.
 - The full product image was not built.

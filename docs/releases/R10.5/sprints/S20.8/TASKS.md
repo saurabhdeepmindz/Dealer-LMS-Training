@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.8 · Release R10.5 (schema corrections)
 
-29 Dec 2026. **Built 30 Dec 2026; waiting for the owner's review. Not merged.** Started when S20.6 was closed and merged. One review gate (task 2). No screen, so no S31 task.
+29 Dec 2026. **Built, approved by the owner, merged into `main` and closed on 30 Dec 2026.** Started when S20.6 was closed and merged. One review gate (task 2). No screen, so no S31 task.
 
 Migration files get real timestamp names, later than the last one in the project, in task order.
 
