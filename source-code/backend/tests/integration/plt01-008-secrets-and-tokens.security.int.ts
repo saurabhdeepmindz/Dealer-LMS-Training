@@ -41,7 +41,7 @@ describe('US-PLT01-008 security tests', () => {
     const db = new DatabaseCredentialRepository(world.tenants);
     const memory = new InMemoryCredentialRepository();
     const rows = [
-      Credential.from({ id: randomUUID(), tenant_id: tenant, owner_id: owner, kind: 'password', hash: hasher.hash(password), algorithm: 'argon2id', created_at: '2026-12-27T10:00:00.000Z' }),
+      Credential.from({ id: randomUUID(), tenant_id: tenant, owner_id: owner, kind: 'password', hash: await hasher.hash(password), algorithm: 'argon2id', created_at: '2026-12-27T10:00:00.000Z' }),
       Credential.from({ id: randomUUID(), tenant_id: tenant, owner_id: owner, kind: 'token', hash: token.stored, algorithm: 'hmac-sha256', created_at: '2026-12-27T10:00:01.000Z' }),
     ];
     for (const c of rows) {
@@ -60,9 +60,9 @@ describe('US-PLT01-008 security tests', () => {
     expect(stored[1]!.hash).toMatch(/^[0-9a-f]{64}$/);
 
     // The password hash is salted (the same password gives another hash) and verifies only the right password.
-    expect(hasher.hash(password)).not.toBe(rows[0]!.hash);
-    expect(hasher.verify(password, rows[0]!.hash)).toBe(true);
-    expect(hasher.verify('Another-1', rows[0]!.hash)).toBe(false);
+    expect(await hasher.hash(password)).not.toBe(rows[0]!.hash);
+    expect(await hasher.verify(password, rows[0]!.hash)).toBe(true);
+    expect(await hasher.verify('Another-1', rows[0]!.hash)).toBe(false);
 
     // An original value cannot be stored: the model refuses it, and a response view leaves the hash out.
     expect(() => Credential.from({ ...rows[0]!, hash: password } as never)).toThrow();

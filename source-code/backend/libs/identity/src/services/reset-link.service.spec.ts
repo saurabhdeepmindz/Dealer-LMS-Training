@@ -82,7 +82,7 @@ describe('ResetLinkService.redeem', () => {
     await service.redeem('t1', value, NEW);
     const saved = [...baseCredentials.rows.values()][0]!;
     expect(saved).toMatchObject({ tenant_id: 't1', owner_id: 'a1', kind: 'password' });
-    expect(hasher.verify(NEW, saved.hash)).toBe(true);
+    expect(await hasher.verify(NEW, saved.hash)).toBe(true);
     expect(saved.hash).not.toContain(NEW);
     expect(await history.recent('t1', 'a1', 3)).toEqual([saved.hash]);
     expect([...links.rows.values()][0]!.usedAt).not.toBeNull();

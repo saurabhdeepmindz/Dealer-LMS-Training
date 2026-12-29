@@ -64,7 +64,10 @@ export class PasswordPolicy {
     if (newPassword.length > rules.maxLength) return refuse('too_long', `The password must have at most ${rules.maxLength} characters.`);
     if (this.breached.contains(newPassword)) return refuse('breached', 'The password is on the list of common or breached passwords. Choose another one.');
     const recent = await this.history.recent(tenantId, accountId, rules.historyDepth);
-    if (recent.some((stored) => this.hasher.verify(newPassword, stored))) return refuse('recent', `The password was used recently. Choose one that is not among the last ${rules.historyDepth}.`);
+    // One at a time and awaited: a promise is always "true", so .some() here would refuse every password.
+    for (const stored of recent) {
+      if (await this.hasher.verify(newPassword, stored)) return refuse('recent', `The password was used recently. Choose one that is not among the last ${rules.historyDepth}.`);
+    }
     return { ok: true };
   }
 

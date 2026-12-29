@@ -16,7 +16,7 @@
  * PasswordHasher: hash, verify, needsRehash, verifyDummy. Secrets: salted hashes and secure random. In plain words: Hash any password-like secret; never store the original.
  */
 
-import { argon2Sync, timingSafeEqual } from 'node:crypto';
+import argon2 from 'argon2';
 import { HashingFailedException } from '../errors/hashing-failed.exception.js';
 import { SecureRandom } from './secure-random.service.js';
 
@@ -30,7 +30,6 @@ export interface HashCost {
 const DEFAULT_COST: HashCost = { memoryKib: 19456, passes: 2, parallelism: 1 };
 const SALT_BYTES = 16;
 const TAG_BYTES = 32;
-const VERSION = 19;
 const PHC = /^\$argon2id\$v=19\$m=(\d+),t=(\d+),p=(\d+)\$([A-Za-z0-9+/]+)\$([A-Za-z0-9+/]+)$/;
 
 /**
@@ -46,34 +45,26 @@ const PHC = /^\$argon2id\$v=19\$m=(\d+),t=(\d+),p=(\d+)\$([A-Za-z0-9+/]+)\$([A-Z
  * @dependencies SecureRandom.bytes
  */
 export class PasswordHasher {
-  private dummyTag: Buffer | undefined;
+  private dummy: Promise<string> | undefined;
 
   constructor(private readonly random: SecureRandom = new SecureRandom(), private readonly cost: HashCost = DEFAULT_COST) {}
 
   /** Salted argon2id hash in the standard encoded form; the original is never part of it. */
-  hash(secret: string): string {
+  async hash(secret: string): Promise<string> {
     if (typeof secret !== 'string' || secret.length === 0) throw new HashingFailedException();
     try {
-      const salt = this.random.bytes(SALT_BYTES);
-      const tag = this.derive(secret, salt, this.cost);
-      const { memoryKib: m, passes: t, parallelism: p } = this.cost;
-      return `$argon2id$v=${VERSION}$m=${m},t=${t},p=${p}$${b64(salt)}$${b64(tag)}`;
+      return await this.make(secret, this.random.bytes(SALT_BYTES));
     } catch (cause) {
       throw new HashingFailedException(cause);
     }
   }
 
   /** True only when the secret matches the stored hash; a stored value that is not a valid hash is simply false. */
-  verify(secret: string, stored: string): boolean {
-    if (typeof secret !== 'string' || typeof stored !== 'string') return false;
-    const m = PHC.exec(stored);
-    if (!m) return false;
+  async verify(secret: string, stored: string): Promise<boolean> {
+    // Only our own format is handed to the library: anything else is simply not verified.
+    if (typeof secret !== 'string' || typeof stored !== 'string' || !PHC.test(stored)) return false;
     try {
-      const cost = { memoryKib: Number(m[1]), passes: Number(m[2]), parallelism: Number(m[3]) };
-      const salt = Buffer.from(m[4] as string, 'base64');
-      const expected = Buffer.from(m[5] as string, 'base64');
-      const actual = this.derive(secret, salt, cost, expected.length);
-      return actual.length === expected.length && timingSafeEqual(actual, expected);
+      return await argon2.verify(stored, secret);
     } catch {
       return false;
     }
@@ -87,30 +78,20 @@ export class PasswordHasher {
   }
 
   /** For an unknown account: does the same work as a real check against a stored hash, then always says false. */
-  verifyDummy(secret: string): boolean {
+  async verifyDummy(secret: string): Promise<boolean> {
     // Same argon2id work (same cost) as a real check; the stored value is a fixed one made on first use.
     try {
-      this.dummyTag ??= this.derive('dummy-secret-for-unknown-accounts', Buffer.alloc(SALT_BYTES, 1), this.cost);
-      const actual = this.derive(typeof secret === 'string' ? secret : '', Buffer.alloc(SALT_BYTES, 1), this.cost);
-      timingSafeEqual(actual, this.dummyTag);
+      this.dummy ??= this.make('dummy-secret-for-unknown-accounts', Buffer.alloc(SALT_BYTES, 1));
+      await argon2.verify(await this.dummy, typeof secret === 'string' ? secret : '');
     } catch {
       // A failure still ends as "not verified".
     }
     return false;
   }
 
-  private derive(secret: string, salt: Buffer, cost: HashCost, tagLength: number = TAG_BYTES): Buffer {
-    return argon2Sync('argon2id', {
-      message: Buffer.from(secret, 'utf8'),
-      nonce: salt,
-      parallelism: cost.parallelism,
-      tagLength,
-      memory: cost.memoryKib,
-      passes: cost.passes,
-    });
+  // The cost is always given: the library's own defaults are different from ours.
+  private make(secret: string, salt: Buffer): Promise<string> {
+    const { memoryKib: memoryCost, passes: timeCost, parallelism } = this.cost;
+    return argon2.hash(secret, { type: argon2.argon2id, memoryCost, timeCost, parallelism, hashLength: TAG_BYTES, salt });
   }
-}
-
-function b64(buf: Buffer): string {
-  return buf.toString('base64').replace(/=+$/, '');
 }

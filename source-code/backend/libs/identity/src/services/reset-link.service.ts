@@ -86,7 +86,7 @@ export class ResetLinkService {
     const at = this.now();
     if (!link || link.usedAt !== null || at >= Date.parse(link.expiresAt)) throw invalid();
     await this.policy.assertAcceptable(tenantId, link.accountId, newPassword);
-    const hash = this.hasher.hash(newPassword);
+    const hash = await this.hasher.hash(newPassword);
     const when = new Date(at).toISOString();
     await this.transaction.run(async () => {
       if (!(await this.links.markUsed(tenantId, link.id, when))) throw invalid();
