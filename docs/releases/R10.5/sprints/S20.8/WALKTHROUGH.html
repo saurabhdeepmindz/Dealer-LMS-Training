@@ -1,0 +1,218 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-please-check-these'>1. Please check these</a></li><li><a href='#2-what-was-built'>2. What was built</a></li><li><a href='#3-what-differs-from-the-design'>3. What differs from the design</a></li><li><a href='#4-test-data'>4. Test data</a></li><li><a href='#5-what-existing-data-gets-on-upgrade'>5. What existing data gets on upgrade</a></li><li><a href='#6-closing-checks'>6. Closing checks</a></li><li><a href='#7-still-open'>7. Still open</a></li></ul></nav><div class='wrap'><h1 id="walkthrough-sprint-s208-release-r105-schema-corrections">WALKTHROUGH · Sprint S20.8 · Release R10.5 · Schema corrections</h1>
+<p>30 Dec 2026. DEF-PLT-013 and DEF-PLT-015. Built after your decision at the review gate (A for all three questions). <strong>Waiting for your review. Not merged into <code>main</code>.</strong></p>
+<div class="toc">
+<ul>
+<li><a href="#1-please-check-these">1. Please check these</a></li>
+<li><a href="#2-what-was-built">2. What was built</a></li>
+<li><a href="#3-what-differs-from-the-design">3. What differs from the design</a></li>
+<li><a href="#4-test-data">4. Test data</a></li>
+<li><a href="#5-what-existing-data-gets-on-upgrade">5. What existing data gets on upgrade</a></li>
+<li><a href="#6-closing-checks">6. Closing checks</a></li>
+<li><a href="#7-still-open">7. Still open</a></li>
+</ul>
+</div>
+<h2 id="1-please-check-these">1. Please check these</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jobs role</td>
+<td>It now reaches 5 more tables: <code>one_time_code</code>, <code>registration</code>, <code>consent_record</code>, <code>consent_event</code>, <code>session</code>. It reads only the columns the removal filters by, deletes, and cannot read a name, mobile number or code</td>
+</tr>
+<tr>
+<td>Two security tests changed</td>
+<td><code>jobs-role.int.ts</code> and <code>tenant-isolation.int.ts</code> now list those tables, and test that the jobs role is refused other columns, inserts and updates</td>
+</tr>
+<tr>
+<td>One behaviour test changed</td>
+<td>A reused <code>Idempotency-Key</code> with another body used to replay the first result. It now answers 409 <code>IDEMPOTENCY_KEY_REUSED</code>, as test case TC-PLT01-005-N01 says</td>
+</tr>
+<tr>
+<td>A replaced registration of a known customer</td>
+<td>It is <code>used</code> and names the customer, so the clean-up keeps it (your rule A). It holds the same encrypted name and mobile as the customer record</td>
+</tr>
+<tr>
+<td>Deployment</td>
+<td>The scheduler now needs <code>DB_JOBS_PASSWORD</code>. The developer set-up already has it</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-what-was-built">2. What was built</h2>
+<table>
+<thead>
+<tr>
+<th>Correction</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consent history <code>consent_event</code>: one row for every choice; the application cannot change or delete it</td>
+<td>migration 0900, consent-record repository</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>updated_at</code></td>
+<td>migration 0901</td>
+</tr>
+<tr>
+<td>14 foreign keys inside the tenant; the upgrade stops and names the table if a row has no parent</td>
+<td>migration 0902</td>
+</tr>
+<tr>
+<td>Request hash on repeat protection; not compared for the speech upload</td>
+<td>migration 0903, interceptor</td>
+</tr>
+<tr>
+<td>Masked reason of a failed outbox try</td>
+<td>migration 0904, outbox processor</td>
+</tr>
+<tr>
+<td>Session end time; sessions removed 30 days after they end</td>
+<td>migration 0905, scheduler</td>
+</tr>
+<tr>
+<td>Codes and unfinished registrations removed after 24 hours (your decision)</td>
+<td>migration 0906, scheduler job <code>code cleanup</code></td>
+</tr>
+<tr>
+<td>Lesson completion time, set once</td>
+<td>migration 0907</td>
+</tr>
+<tr>
+<td>Dealer on a quiz attempt</td>
+<td>migration 0908, assessment</td>
+</tr>
+<tr>
+<td>One signed code for each certificate in a tenant</td>
+<td>migration 0909</td>
+</tr>
+<tr>
+<td>Secret scan fails when it reads no commits, and reads history from a worktree (DEF-PLT-015)</td>
+<td><code>scripts/check.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>On PostgreSQL, a test shows that the clean-up keeps finished registrations and their consent history.</p>
+<h2 id="3-what-differs-from-the-design">3. What differs from the design</h2>
+<table>
+<thead>
+<tr>
+<th>Difference</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The history row is written by the consent-record repository, not by <code>ConsentService</code></td>
+<td>a choice cannot change without its history</td>
+</tr>
+<tr>
+<td><code>ended_at</code> and <code>completed_at</code> are set by the repositories</td>
+<td>every way of ending or saving passes through them</td>
+</tr>
+<tr>
+<td>The migration runner passes name bindings</td>
+<td>so that no table name is put into SQL text by hand</td>
+</tr>
+<tr>
+<td>The migrations lift forced row-level security for their own transaction</td>
+<td>it binds the table owner too, so a backfill would find no rows</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-test-data">4. Test data</h2>
+<p>Older tests used made-up parent ids, which the new keys refuse. They now make real synthetic parents (<code>tests/integration/parents.world.ts</code>). A few tests of the exact SQL or binding count follow the new columns. No check was removed.</p>
+<h2 id="5-what-existing-data-gets-on-upgrade">5. What existing data gets on upgrade</h2>
+<ul>
+<li><code>created_at</code> and <code>updated_at</code> of old rows hold the time of the upgrade.</li>
+<li>Consent in force is copied into the history. Choices that were replaced earlier cannot be recovered.</li>
+<li>Lessons already done get their last saved time as completion time; ended sessions get their last-seen time.</li>
+<li>Old quiz attempts have no dealer.</li>
+</ul>
+<h2 id="6-closing-checks">6. Closing checks</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Baseline (29 Dec)</th>
+<th>Close (30 Dec)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check.sh</code> (includes the secret scan)</td>
+<td>PASS; the scan read 0 commits in the worktree</td>
+<td>PASS; the scan read 826 commits, no leaks</td>
+</tr>
+<tr>
+<td>Back-end unit</td>
+<td>4,201</td>
+<td>4,210</td>
+</tr>
+<tr>
+<td>Integration (PostgreSQL)</td>
+<td>252</td>
+<td>317</td>
+</tr>
+<tr>
+<td>Front-end unit</td>
+<td>1,333</td>
+<td>1,333</td>
+</tr>
+<tr>
+<td>Screen tests</td>
+<td>55</td>
+<td>55</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Back-end lint warnings</td>
+<td>158</td>
+<td>158, no errors</td>
+</tr>
+<tr>
+<td>HLD stack</td>
+<td>42 known, 0 new</td>
+<td>42 known, 0 new</td>
+</tr>
+</tbody>
+</table>
+<p>The first gate run of the close <strong>failed</strong> on one test: TC-PLT01-014-S04, a scan of the whole repository, timed out (25 s against 20 s) while Semgrep was running beside it. Alone it passes; the whole gate was rerun with nothing beside it and passed. Both logs are kept. The timeout is tight and can fail again on a loaded machine.</p>
+<p>Semgrep: 0 findings on the 86 changed files. <code>check_stack.py --manifests</code> lists the 42 known front-end gaps (DEF-CUS-036 to 038), so it reports FAIL on its own; the gate counts them as known. Logs: <code>test-results/regression/2026-12-30_S20.8_closing/</code>.</p>
+<h2 id="7-still-open">7. Still open</h2>
+<ul>
+<li><strong>DEF-PLT-016 (new, S3):</strong> stored repeat-protection records are never removed, and an expired one is never replaced. Not fixed.</li>
+<li><strong>DEF-PLT-014:</strong> planned as sprint S20.9, after S20.4 and before S20.5.</li>
+<li>The request hash is not keyed. That is fine for today's bodies. Before a staff password operation is protected this way, key it or leave that body out.</li>
+<li>The developer database of the main folder does not have the new migrations. Run them after the merge. If it holds a row with no parent, the upgrade stops and names the table. Compose was not started from the worktree.</li>
+<li>The full product image was not built.</li>
+</ul></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

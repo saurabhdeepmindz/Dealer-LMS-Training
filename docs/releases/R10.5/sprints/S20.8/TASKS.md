@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.8 · Release R10.5 (schema corrections)
 
-29 Dec 2026. **In progress: stopped at the review gate (task 2).** Started when S20.6 was closed and merged. One review gate (task 2). No screen, so no S31 task.
+29 Dec 2026. **Built 30 Dec 2026; waiting for the owner's review. Not merged.** Started when S20.6 was closed and merged. One review gate (task 2). No screen, so no S31 task.
 
 Migration files get real timestamp names, later than the last one in the project, in task order.
 
@@ -71,5 +71,5 @@ Migration files get real timestamp names, later than the last one in the project
 - [x] Task 13: Retest DEF-PLT-013 (P0)
   - Files: `source-code/backend/tests/integration/def-plt-013-schema.int.ts`
   - Acceptance: all cases pass; migrations run up and down on an empty database and on the seeded one; register set to Verified or Reopened.
-- [ ] Task 14: Closing regression, `check.sh`, `check_stack.py --manifests`, walkthrough, delivery status (P0)
+- [x] Task 14: Closing regression, `check.sh`, `check_stack.py --manifests`, walkthrough, delivery status (P0)
   - Acceptance: no earlier case fails or is newly skipped; `test-results/summary.md` written; stop for the owner's review.
