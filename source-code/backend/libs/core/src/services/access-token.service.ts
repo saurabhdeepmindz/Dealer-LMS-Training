@@ -16,7 +16,7 @@
  * AccessTokenService: issue, verify. Sessions: token, expiry, rotation, one way to end. In plain words: Idle and absolute limits; sign-out ends the session on the server; refresh rotated.
  */
 
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { JwtService } from '@nestjs/jwt';
 import { SessionExpiredException } from '@libs/identity';
 
 /** Only what the service needs from the key service (KeyServicePort fits it). */
@@ -63,6 +63,8 @@ const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== 
  * @dependencies none (framework only)
  */
 export class AccessTokenService {
+  private readonly jwt = new JwtService();
+
   constructor(
     private readonly keys: SigningKeyProvider,
     private readonly now: () => number,
@@ -75,24 +77,22 @@ export class AccessTokenService {
   async issue(input: AccessTokenInput): Promise<string> {
     if (!text(input?.userId) || !text(input.tenantId) || !text(input.sessionId) || !text(input.audience)) throw new Error('AccessTokenService.issue: a claim is missing');
     const iat = Math.floor(this.now() / 1000);
-    const payload = Buffer.from(JSON.stringify({
+    const claims = {
       sub: input.userId, tid: input.tenantId, ...(text(input.unitId) ? { uid: input.unitId } : {}), sid: input.sessionId, aud: input.audience,
       iat, exp: iat + this.settings.accessTokenSeconds,
-    })).toString('base64url');
-    return `${HEADER}.${payload}.${await this.signature(`${HEADER}.${payload}`)}`;
+    };
+    return this.jwt.signAsync(claims, { secret: await this.key(), algorithm: 'HS256' });
   }
 
   /** The claims of a good token for `audience`. Any problem (form, algorithm, signature, audience, time) is the same SessionExpiredException. */
   async verify(token: string, audience: string): Promise<AccessClaims> {
     const parts = typeof token === 'string' && token.length <= MAX_TOKEN_LENGTH ? token.split('.') : [];
     if (parts.length !== 3) throw new SessionExpiredException();
-    const [header, payload, signature] = parts as [string, string, string];
     try {
-      if (header !== HEADER) throw new SessionExpiredException();
-      const expected = Buffer.from(await this.signature(`${header}.${payload}`));
-      const given = Buffer.from(signature);
-      if (expected.length !== given.length || !timingSafeEqual(expected, given)) throw new SessionExpiredException();
-      const body = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as Record<string, unknown>;
+      // Only our own header: the library would also take other header fields.
+      if (parts[0] !== HEADER) throw new SessionExpiredException();
+      const body = await this.jwt.verifyAsync<Record<string, unknown>>(token, { secret: await this.key(), algorithms: ['HS256'], audience, clockTimestamp: this.now() / 1000 });
+      // The claims are checked here too: the library does not require an end time or refuse a token issued in the future.
       const nowSeconds = this.now() / 1000;
       const valid =
         body.aud === audience && text(body.sub) && text(body.tid) && text(body.sid) &&
@@ -107,9 +107,9 @@ export class AccessTokenService {
     }
   }
 
-  private async signature(signingInput: string): Promise<string> {
+  private async key(): Promise<Buffer> {
     const key = await this.keys.getKey(KEY_NAME);
     if (!Buffer.isBuffer(key) || key.length < MIN_KEY_BYTES) throw new Error('AccessTokenService: the signing key must be at least 32 bytes');
-    return createHmac('sha256', key).update(signingInput).digest('base64url');
+    return key;
   }
 }
