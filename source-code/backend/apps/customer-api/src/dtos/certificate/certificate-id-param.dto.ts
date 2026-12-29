@@ -9,7 +9,9 @@
  * @contract none
  * @slice 3  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /**
  * Class RTM: ST-CUS07-003-BE-02 | US-CUS07-003 | none | criteria none of its own (platform controls apply)
@@ -20,15 +22,12 @@ import type { PipeSchemas } from '@libs/core';
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class CertificateIdParamDto {
+  @Field({ type: 'string', max: 36, format: 'uuid' })
   certificateId!: string;
 
   /** The path value: the certificate id, a UUID. */
-  static readonly schemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ certificateId: { type: 'string', max: 36, format: 'uuid' } }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ param: CertificateIdParamDto });
 
   /** The Idempotency-Key header of the share call (the controller reads it and names it idempotencyKey): 16 to 64 plain characters, and it is needed. */
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 }

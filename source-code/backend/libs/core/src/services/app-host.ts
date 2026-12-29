@@ -6,7 +6,9 @@
  * In plain words: what every application does to start: apply the secure start-up, add the two health routes and listen.
  * It also opens the database and the cache, and closes them when the application stops.
  */
+import { SwaggerModule } from '@nestjs/swagger';
 import { Redis } from 'ioredis';
+import { readFileSync } from 'node:fs';
 import { createDatabase } from '@libs/database';
 import { mountHealth } from '@libs/observability';
 import { ConfigInvalidException } from '../errors/config-invalid.exception.js';
@@ -27,6 +29,8 @@ export interface HostOptions {
   readonly extraOrigins?: string;
   readonly pieces: GlobalPieces;
   readonly resources: AppResources;
+  /** @fix DEF-PLT-003: the documentation page over a committed contract file. Shown only when APP_ENV is local. */
+  readonly apiDocs?: { readonly enabled: boolean; readonly contractFile: string };
 }
 
 export interface AppResources {
@@ -75,8 +79,11 @@ export function openResources(settings: { connection: Parameters<typeof createDa
 export async function serveApplication(app: HostedApp, options: HostOptions): Promise<void> {
   const port = Number(options.port);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new ConfigInvalidException('PORT', options.port ? 'invalid' : 'missing');
+  const docs = options.apiDocs;
   new SecureBootstrap().apply(app, {
-    appEnv: options.appEnv, publicBaseUrl: options.publicBaseUrl, maxBodyBytes: options.maxBodyBytes, docsEnabled: false, trustForwardedProto: true,
+    appEnv: options.appEnv, publicBaseUrl: options.publicBaseUrl, maxBodyBytes: options.maxBodyBytes, docsEnabled: options.appEnv === 'local' && docs?.enabled === true, trustForwardedProto: true,
+    // The contract is shown as committed: nothing is generated from the code, so the page cannot change it.
+    ...(docs && { mountDocs: () => SwaggerModule.setup('api-docs', app as never, JSON.parse(readFileSync(docs.contractFile, 'utf8')) as never) }),
     allowedOrigins: allowedOrigins(options.publicBaseUrl, options.extraOrigins), pieces: options.pieces,
   });
   mountHealth(app.getHttpAdapter() as never, () => options.resources.ready());

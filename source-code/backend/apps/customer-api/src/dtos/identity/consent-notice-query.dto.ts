@@ -9,6 +9,7 @@
  * @contract API-AUTH-08
  * @slice 2  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
 
 /**
@@ -23,14 +24,11 @@ import type { PipeSchemas } from '@libs/core';
  * @dependencies StrictValidationPipe (ST-PLT01-002-BE-01)
  */
 export class ConsentNoticeQueryDto {
+  @Field({ type: 'enum', values: ['en', 'hi'], optional: true })
   language?: 'en' | 'hi';
   // DEF-PLT-005: required by the contract and enforced by ConsentNoticeTenantInterceptor, which resolves the tenant from it
+  @Field({ type: 'string', min: 1, max: 512, pattern: /^[A-Za-z0-9._~-]+$/, optional: true })
   dealerToken?: string;
 
-  static readonly schemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({
-      language: { type: 'enum', values: ['en', 'hi'], optional: true },
-      dealerToken: { type: 'string', min: 1, max: 512, pattern: /^[A-Za-z0-9._~-]+$/, optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ query: ConsentNoticeQueryDto });
 }

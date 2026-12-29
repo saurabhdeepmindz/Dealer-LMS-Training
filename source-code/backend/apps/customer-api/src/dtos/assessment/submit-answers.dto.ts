@@ -9,11 +9,27 @@
  * @contract none
  * @slice 5  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /** The body as the pipe gives it: a skip is an answer with no option. */
 export interface SubmitAnswersBody {
   readonly answers: readonly { readonly questionId: string; readonly option?: 1 | 2 | 3 }[];
+}
+
+/** One answer of a submit: the question and the chosen option; no option is a skip. */
+class SubmittedAnswer {
+  @Field({ type: 'string', min: 1, max: 64, pattern: /^[A-Za-z0-9_-]+$/ })
+  questionId!: string;
+  @Field({ type: 'integer', min: 1, max: 3, optional: true })
+  option?: 1 | 2 | 3;
+}
+
+/** The attempt id of the path. */
+class AttemptIdParams {
+  @Field({ type: 'string', max: 36, format: 'uuid' })
+  attemptId!: string;
 }
 
 /**
@@ -26,31 +42,14 @@ export interface SubmitAnswersBody {
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class SubmitAnswersDto {
+  @Field({ type: 'array', max: 100, items: { type: 'object', fields: SubmittedAnswer } })
   answers!: SubmitAnswersBody['answers'];
 
-  static readonly schemas: PipeSchemas = Object.freeze({
-    body: Object.freeze({
-      answers: {
-        type: 'array',
-        max: 100,
-        items: {
-          type: 'object',
-          fields: Object.freeze({
-            questionId: { type: 'string', min: 1, max: 64, pattern: /^[A-Za-z0-9_-]+$/ },
-            option: { type: 'integer', min: 1, max: 3, optional: true },
-          }),
-        },
-      },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ body: SubmitAnswersDto });
 
-  static readonly paramSchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ attemptId: { type: 'string', max: 36, format: 'uuid' } }),
-  } as const) as PipeSchemas;
+  static readonly paramSchemas: PipeSchemas = Object.freeze({ param: AttemptIdParams });
 
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 
   /** The body for the submit service: an answer with no option becomes a skip (null). */
   static toSubmitBody(body: SubmitAnswersBody): { answers: { questionId: string; option: 1 | 2 | 3 | null }[] } {

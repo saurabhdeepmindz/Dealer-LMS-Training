@@ -10,7 +10,9 @@
  * @slice 3  @action new  @kind dto
  */
 
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /**
  * Class RTM: ST-CUS04-003-BE-02 | US-CUS04-003 | API-AST-03 | criteria none of its own (platform controls apply)
@@ -20,23 +22,18 @@ import type { PipeSchemas } from '@libs/core';
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class AskTextRequestDto {
+  @Field({ type: 'string', max: 2000, multiline: true })
   text!: string;
+  @Field({ type: 'enum', values: ['en', 'hi'] })
   language!: 'en' | 'hi';
+  @Field({ type: 'string', max: 64, pattern: /^[A-Za-z0-9_-]+$/, optional: true })
   chipId?: string | null;
 
   /** The tenant's own limit is checked by the service; this is the hard ceiling of the input. */
-  static readonly schemas: PipeSchemas = Object.freeze({
-    body: Object.freeze({
-      text: { type: 'string', max: 2000, multiline: true },
-      language: { type: 'enum', values: ['en', 'hi'] },
-      chipId: { type: 'string', max: 64, pattern: /^[A-Za-z0-9_-]+$/, optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ body: AskTextRequestDto });
 
   /** The Idempotency-Key header of the call. */
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 
   /** A chipId of null means that no suggested question was tapped. */
   static withoutNullChip(body: unknown): unknown {

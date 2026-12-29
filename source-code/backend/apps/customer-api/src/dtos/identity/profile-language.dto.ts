@@ -9,7 +9,9 @@
  * @contract API-AUTH-10
  * @slice 6  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /**
  * ProfileLanguageDto: fields of API-AUTH-10 (the body and the Idempotency-Key header of a language change).
@@ -23,14 +25,11 @@ import type { PipeSchemas } from '@libs/core';
  * @dependencies StrictValidationPipe (ST-PLT01-002-BE-01)
  */
 export class ProfileLanguageDto {
+  @Field({ type: 'enum', values: ['en', 'hi'] })
   language!: 'en' | 'hi';
 
-  static readonly schemas: PipeSchemas = Object.freeze({
-    body: Object.freeze({ language: { type: 'enum', values: ['en', 'hi'] } }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ body: ProfileLanguageDto });
 
   /** The schema of the Idempotency-Key header, checked on its own (the controller reads the header and names it idempotencyKey). */
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 }

@@ -17,19 +17,17 @@
  * @dependencies StrictValidationPipe (LLD-EPIC-PLT-01, ST-PLT01-002-BE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
 
 export class VehicleModelQueryDto {
+  @Field({ type: 'integer', min: 1, max: 100, optional: true })
   limit?: number;
+  @Field({ type: 'string', min: 1, max: 9, pattern: /^[0-9]+$/, optional: true })
   cursor?: string;
+  @Field({ type: 'string', min: 0, max: 50, pattern: /^[\p{L}\p{N} ._'-]*$/u, optional: true })
   search?: string;
 
   /** The query of API-PRG-05: a page size from 1 to 100, a cursor of digits and a search of up to 50 plain characters; any other field is refused. */
-  static readonly schemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({
-      limit: { type: 'integer', min: 1, max: 100, optional: true },
-      cursor: { type: 'string', min: 1, max: 9, pattern: /^[0-9]+$/, optional: true },
-      search: { type: 'string', min: 0, max: 50, pattern: /^[\p{L}\p{N} ._'-]*$/u, optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ query: VehicleModelQueryDto });
 }

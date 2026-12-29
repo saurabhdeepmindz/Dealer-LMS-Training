@@ -19,4 +19,5 @@ await serveApplication(app as never, {
   ...start.host,
   pieces: { securityHeadersInterceptor: new SecurityHeadersInterceptor(), standardErrorFilter: new StandardErrorFilter(new MaskedLogger()) },
   resources: start.open(),
+  apiDocs: start.apiDocs('admin'),
 });
