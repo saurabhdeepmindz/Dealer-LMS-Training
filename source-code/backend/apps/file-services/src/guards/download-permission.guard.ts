@@ -14,9 +14,11 @@
  * @since   2026-12-27
  *
  * DownloadPermissionGuard: canActivate. Files: checked by content, kept safe, changes detected. In plain words: Put on the download route of the files epic.
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
+import { TenantContext } from '@libs/database';
 import { AccessDeniedException } from '@libs/security';
 import type { CallerIdentity, FailClosedRunner } from '@libs/security';
 
@@ -54,6 +56,8 @@ export class DownloadPermissionGuard implements CanActivate {
     private readonly access: FileAccessChecker,
     private readonly runner: FailClosedRunner,
     private readonly audit: DownloadRefusalRecorder,
+    /** Gives the tenant and unit to the repositories (guards run before any interceptor). Stateless, so it is given by default. */
+    private readonly tenant: Pick<TenantContext, 'run'> = new TenantContext(),
   ) {}
 
   /**
@@ -73,6 +77,11 @@ export class DownloadPermissionGuard implements CanActivate {
     const id = req.params?.id ?? req.params?.fileId;
     if (!text(caller?.userId) || !text(caller?.tenantId) || typeof id !== 'string' || !WORD.test(id)) throw new AccessDeniedException();
     const who = caller as CallerIdentity;
+    const scope = { tenantId: who.tenantId, ...(text(who.unitId) ? { unitId: who.unitId } : {}) };
+    return this.tenant.run(scope, () => this.decide(who, id));
+  }
+
+  private async decide(who: CallerIdentity, id: string): Promise<boolean> {
     const yes = await this.runner.runOrThrow(() => this.access.canDownload(who, id), { tenant: who.tenantId });
     if (yes !== true) {
       await this.record(who, id);

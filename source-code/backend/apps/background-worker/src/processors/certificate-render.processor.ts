@@ -8,8 +8,10 @@
  * @story US-CUS07-011
  * @contract none
  * @slice 11  @action new  @kind service
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 import type { PlainDataReader } from '@libs/core';
+import { TenantContext } from '@libs/database';
 import type { CertificateRenderer, CertificateDesignReader, CertificateRepository, CertificateFileRepository } from '@libs/certificates';
 import { CertificateRenderMessage } from '../messages/certificate-render.message.js';
 
@@ -31,6 +33,8 @@ export interface CertificateRenderDeps {
   /** CertificateConfig.defaults: how many tries each file gets. */
   readonly settings: { readonly renderAttempts: number };
   readonly sleep: (ms: number) => Promise<void>;
+  /** Gives the tenant of the message to the repositories; TenantContext by default. */
+  readonly tenant?: Pick<TenantContext, 'run'>;
 }
 
 const FAILED_EVENT = 'certificate_render_failed';
@@ -61,6 +65,10 @@ export class CertificateRenderProcessor {
     const tenantId = message?.tenantId;
     if (!text(tenantId)) throw new Error('CertificateRenderProcessor.handle: a tenant of the outbox entry is needed');
     const { certificateId } = CertificateRenderMessage.parse(message.body, this.deps.reader);
+    return (this.deps.tenant ?? new TenantContext()).run({ tenantId }, () => this.render(tenantId, certificateId));
+  }
+
+  private async render(tenantId: string, certificateId: string): Promise<Record<Kind, RenderOutcome>> {
     const certificate = await this.deps.certificates.findForRender(tenantId, certificateId);
     if (certificate === undefined) return { pdf: 'missing', share_image: 'missing' };
     const design = await this.deps.design.read(tenantId);

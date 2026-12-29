@@ -7,73 +7,84 @@
  * @status  built
  * @since   2026-12-27
  *
- * In plain words: SessionRepository on the database, through the small SqlRunner door. Every statement names the tenant; values go
+ * In plain words: SessionRepository on the database, as ObjectionJS queries on Knex. Every statement names the tenant; values go
  * as bindings only; the read for a refresh locks the row (FOR UPDATE) so two requests with the same value cannot both win.
+ * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
  */
-import type { SqlRunner } from '@libs/database';
+import { columnsOf } from '@libs/database';
+import type { TenantDatabase } from '@libs/database';
 import { Session } from '../../models/session.model.js';
 import type { SessionRow } from '../../models/session.model.js';
 import { SessionRepository } from './contract.js';
 
-const COLUMNS = 'id, tenant_id, owner_id, family_id, refresh_hash, status, issued_at, last_seen_at, absolute_expires_at, ended_reason';
+const COLUMNS = ['id', 'tenant_id', 'owner_id', 'family_id', 'refresh_hash', 'status', 'issued_at', 'last_seen_at', 'absolute_expires_at', 'ended_reason'];
 const iso = (v: unknown): string => new Date(v as string | Date).toISOString();
-const toSession = (row: Record<string, unknown>): Session =>
-  Session.from({ ...row, issued_at: iso(row.issued_at), last_seen_at: iso(row.last_seen_at), absolute_expires_at: iso(row.absolute_expires_at), ended_reason: (row.ended_reason as string | null) ?? null } as unknown as SessionRow);
+const toSession = (row: object): Session => {
+  const r = columnsOf(row);
+  return Session.from({ ...r, issued_at: iso(r.issued_at), last_seen_at: iso(r.last_seen_at), absolute_expires_at: iso(r.absolute_expires_at), ended_reason: (r.ended_reason as string | null) ?? null } as unknown as SessionRow);
+};
 
 export class DatabaseSessionRepository extends SessionRepository {
-  constructor(private readonly db: SqlRunner) {
+  constructor(private readonly db: TenantDatabase) {
     super();
   }
 
   override async insert(s: Session): Promise<void> {
-    await this.db.query(`INSERT INTO session (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`, [
-      s.id, s.tenant_id, s.owner_id, s.family_id, s.refresh_hash, s.status, s.issued_at, s.last_seen_at, s.absolute_expires_at, s.ended_reason ?? null,
-    ]);
+    const row = Object.fromEntries(COLUMNS.map((c) => [c, (s as unknown as Record<string, unknown>)[c] ?? null]));
+    await this.db.run(async (trx) => {
+      await Session.query(trx).insert(row as never);
+    });
   }
 
   override async findById(tenantId: string, id: string): Promise<Session | undefined> {
-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND id = $2`, [tenantId, id]);
-    return res.rows[0] ? toSession(res.rows[0]) : undefined;
+    return this.db.run(async (trx) => {
+      const row = await Session.query(trx).select(COLUMNS).where('tenant_id', tenantId).where('id', id).first();
+      return row ? toSession(row) : undefined;
+    });
   }
 
   override async lockByRefreshHash(tenantId: string, refreshHash: string): Promise<Session | undefined> {
-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND refresh_hash = $2 FOR UPDATE`, [tenantId, refreshHash]);
-    return res.rows[0] ? toSession(res.rows[0]) : undefined;
+    return this.db.run(async (trx) => {
+      const row = await Session.query(trx).select(COLUMNS).where('tenant_id', tenantId).where('refresh_hash', refreshHash).forUpdate().first();
+      return row ? toSession(row) : undefined;
+    });
   }
 
   override async markUsed(tenantId: string, id: string): Promise<boolean> {
-    const res = await this.db.query("UPDATE session SET status = 'used' WHERE tenant_id = $1 AND id = $2 AND status = 'active'", [tenantId, id]);
-    return res.rowCount === 1;
+    return this.db.run(async (trx) => (await Session.query(trx).patch({ status: 'used' }).where('tenant_id', tenantId).where('id', id).where('status', 'active')) === 1);
   }
 
   override async revokeFamily(tenantId: string, familyId: string, reason: string): Promise<number> {
-    const res = await this.db.query("UPDATE session SET status = 'revoked', ended_reason = $3 WHERE tenant_id = $1 AND family_id = $2 AND status <> 'revoked'", [tenantId, familyId, reason]);
-    return res.rowCount ?? 0;
+    return this.db.run(async (trx) => Session.query(trx).patch({ status: 'revoked', ended_reason: reason }).where('tenant_id', tenantId).where('family_id', familyId).whereNot('status', 'revoked'));
   }
 
   override async listActive(tenantId: string, ownerId: string): Promise<Session[]> {
-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND owner_id = $2 AND status = 'active' ORDER BY issued_at`, [tenantId, ownerId]);
-    return res.rows.map(toSession);
+    return this.db.run(async (trx) => (await Session.query(trx).select(COLUMNS).where('tenant_id', tenantId).where('owner_id', ownerId).where('status', 'active').orderBy('issued_at')).map(toSession));
   }
 
   override async touch(tenantId: string, id: string, lastSeenAt: string): Promise<void> {
-    await this.db.query("UPDATE session SET last_seen_at = $3 WHERE tenant_id = $1 AND id = $2 AND status = 'active'", [tenantId, id, lastSeenAt]);
+    await this.db.run(async (trx) => {
+      await Session.query(trx).patch({ last_seen_at: lastSeenAt }).where('tenant_id', tenantId).where('id', id).where('status', 'active');
+    });
   }
 
   override async listExpired(tenantId: string, idleCutoff: string, now: string, limit: number): Promise<Session[]> {
-    const res = await this.db.query<Record<string, unknown>>(
-      `SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND status = 'active' AND (last_seen_at < $2 OR absolute_expires_at <= $3) ORDER BY issued_at LIMIT $4`,
-      [tenantId, idleCutoff, now, limit],
-    );
-    return res.rows.map(toSession);
+    return this.db.run(async (trx) => {
+      const rows = await Session.query(trx)
+        .select(COLUMNS)
+        .where('tenant_id', tenantId)
+        .where('status', 'active')
+        .where((q) => q.where('last_seen_at', '<', idleCutoff).orWhere('absolute_expires_at', '<=', now))
+        .orderBy('issued_at')
+        .limit(limit);
+      return rows.map(toSession);
+    });
   }
 
   override async listIdleBefore(tenantId: string, idleCutoff: string, limit: number): Promise<Session[]> {
     if (!Number.isInteger(limit) || limit < 1) throw new Error('SessionRepository.listIdleBefore: the limit must be a whole number from 1 up');
-    const res = await this.db.query<Record<string, unknown>>(
-      `SELECT ${COLUMNS} FROM session WHERE tenant_id = $1 AND status = 'active' AND last_seen_at < $2 ORDER BY last_seen_at LIMIT $3`,
-      [tenantId, idleCutoff, limit],
+    return this.db.run(async (trx) =>
+      (await Session.query(trx).select(COLUMNS).where('tenant_id', tenantId).where('status', 'active').where('last_seen_at', '<', idleCutoff).orderBy('last_seen_at').limit(limit)).map(toSession),
     );
-    return res.rows.map(toSession);
   }
 }

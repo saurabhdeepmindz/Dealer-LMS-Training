@@ -7,42 +7,63 @@
  * @status  built
  * @since   2026-12-27
  *
- * In plain words: SignInAttemptStateRepository on the database, through the small SqlRunner door. The count is made in one statement
+ * In plain words: SignInAttemptStateRepository on the database, as ObjectionJS queries on Knex. The count is made in one statement
  * (insert or update), so two failed sign-ins at the same moment both count; every statement names the tenant; values go as bindings only.
+ * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
  */
-import type { SqlRunner } from '@libs/database';
+import { columnsOf } from '@libs/database';
+import type { TenantDatabase } from '@libs/database';
 import { SignInAttemptState } from '../../models/sign-in-attempt-state.model.js';
 import { SignInAttemptStateRepository } from './contract.js';
 import type { FailureInput } from './contract.js';
 
-const COLUMNS = 'tenant_id, account_id, failed_count, last_failed_at, locked_until';
+const COLUMNS = ['tenant_id', 'account_id', 'failed_count', 'last_failed_at', 'locked_until'];
 const iso = (v: unknown): string | null => (v === null || v === undefined ? null : new Date(v as string | Date).toISOString());
-const toState = (row: Record<string, unknown>): SignInAttemptState =>
-  SignInAttemptState.from({ tenant_id: row.tenant_id as string, account_id: row.account_id as string, failed_count: Number(row.failed_count), last_failed_at: iso(row.last_failed_at), locked_until: iso(row.locked_until) });
+const toState = (row: object): SignInAttemptState => {
+  const r = columnsOf(row);
+  return SignInAttemptState.from({ tenant_id: r.tenant_id as string, account_id: r.account_id as string, failed_count: Number(r.failed_count), last_failed_at: iso(r.last_failed_at), locked_until: iso(r.locked_until) });
+};
 
-const NEW_COUNT = 'CASE WHEN sign_in_attempt_state.last_failed_at IS NULL OR sign_in_attempt_state.last_failed_at < $4 THEN 1 ELSE sign_in_attempt_state.failed_count + 1 END';
-const INCREMENT =
-  `INSERT INTO sign_in_attempt_state (${COLUMNS}) VALUES ($1, $2, 1, $3, CASE WHEN 1 >= $5 THEN $6::timestamptz ELSE NULL END) ` +
-  `ON CONFLICT (tenant_id, account_id) DO UPDATE SET failed_count = ${NEW_COUNT}, last_failed_at = $3, ` +
-  `locked_until = CASE WHEN ${NEW_COUNT} >= $5 THEN $6::timestamptz ELSE sign_in_attempt_state.locked_until END RETURNING ${COLUMNS}`;
+/** The count inside the window: one more, or 1 when the last failure is older than the window start (the first binding). */
+const NEW_COUNT = 'CASE WHEN sign_in_attempt_state.last_failed_at IS NULL OR sign_in_attempt_state.last_failed_at < ? THEN 1 ELSE sign_in_attempt_state.failed_count + 1 END';
 
 export class DatabaseSignInAttemptStateRepository extends SignInAttemptStateRepository {
-  constructor(private readonly db: SqlRunner) {
+  constructor(private readonly db: TenantDatabase) {
     super();
   }
 
   override async find(tenantId: string, accountId: string): Promise<SignInAttemptState | undefined> {
-    const res = await this.db.query<Record<string, unknown>>(`SELECT ${COLUMNS} FROM sign_in_attempt_state WHERE tenant_id = $1 AND account_id = $2`, [tenantId, accountId]);
-    return res.rows[0] ? toState(res.rows[0]) : undefined;
+    return this.db.run(async (trx) => {
+      const row = await SignInAttemptState.query(trx).select(COLUMNS).where('tenant_id', tenantId).where('account_id', accountId).first();
+      return row ? toState(row) : undefined;
+    });
   }
 
   override async increment(i: FailureInput): Promise<SignInAttemptState> {
-    const res = await this.db.query<Record<string, unknown>>(INCREMENT, [i.tenantId, i.accountId, i.at, i.windowStart, i.maxFailures, i.lockedUntil]);
-    if (!res.rows[0]) throw new Error('SignInAttemptStateRepository.increment: the database gave no row back');
-    return toState(res.rows[0]);
+    return this.db.run(async (trx) => {
+      const rows = await trx(SignInAttemptState.tableName)
+        .insert({
+          tenant_id: i.tenantId,
+          account_id: i.accountId,
+          failed_count: 1,
+          last_failed_at: i.at,
+          locked_until: trx.raw('CASE WHEN 1 >= ? THEN ?::timestamptz ELSE NULL END', [i.maxFailures, i.lockedUntil]),
+        })
+        .onConflict(['tenant_id', 'account_id'])
+        .merge({
+          failed_count: trx.raw(NEW_COUNT, [i.windowStart]),
+          last_failed_at: i.at,
+          locked_until: trx.raw(`CASE WHEN ${NEW_COUNT} >= ? THEN ?::timestamptz ELSE sign_in_attempt_state.locked_until END`, [i.windowStart, i.maxFailures, i.lockedUntil]),
+        })
+        .returning(COLUMNS);
+      if (!rows[0]) throw new Error('SignInAttemptStateRepository.increment: the database gave no row back');
+      return toState(rows[0] as object);
+    });
   }
 
   override async reset(tenantId: string, accountId: string): Promise<void> {
-    await this.db.query('DELETE FROM sign_in_attempt_state WHERE tenant_id = $1 AND account_id = $2', [tenantId, accountId]);
+    await this.db.run(async (trx) => {
+      await SignInAttemptState.query(trx).delete().where('tenant_id', tenantId).where('account_id', accountId);
+    });
   }
 }

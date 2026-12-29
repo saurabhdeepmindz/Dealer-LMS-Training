@@ -35,3 +35,4 @@ export { createDatabase } from './services/database.factory.js';
 export { KnexTransactionRunner } from './services/knex-transaction-runner.service.js';
 export { currentTransaction } from './services/transaction-helper.service.js';
 export { DATABASE_CONNECTION, DatabaseModule } from './module.js';
+export { TenantDatabase, columnsOf } from './services/tenant-database.service.js';

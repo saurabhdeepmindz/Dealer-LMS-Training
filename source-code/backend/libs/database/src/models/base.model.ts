@@ -17,6 +17,8 @@
  */
 
 import { BaseException } from '@libs/common';
+import { Model } from 'objection';
+import type { Pojo } from 'objection';
 import { TenantContext } from '../tenant-context.js';
 
 /** The part of a query builder that BaseModel needs (kept minimal: no database package is added). */
@@ -39,7 +41,7 @@ const REFUSED = 'The request could not be allowed.';
  * @owasp A01 AC-SEC-PLT-02
  * @dependencies TenantContext.requireTenant
  */
-export abstract class BaseModel {
+export abstract class BaseModel extends Model {
   /** Column that holds the tenant in every tenant-owned table. */
   static readonly tenantColumn: string = 'tenant_id';
   /** Column of the unit for a table that has one; null for a table without a unit. */
@@ -58,7 +60,14 @@ export abstract class BaseModel {
   }
 
   /** Called before an insert: the tenant (and unit) come from the request scope; a row for another tenant is refused. */
-  $beforeInsert(): void {
+  /** A field that was never set is left out of the statement. */
+  override $formatDatabaseJson(json: Pojo): Pojo {
+    const row = super.$formatDatabaseJson(json);
+    for (const key of Object.keys(row)) if (row[key] === undefined) delete row[key];
+    return row;
+  }
+
+  override $beforeInsert(): void {
     const own = this.constructor as typeof BaseModel;
     const tenantId = scope.requireTenant();
     if (this.tenant_id !== undefined && this.tenant_id !== tenantId) throw new BaseException('CONTEXT_MISMATCH', REFUSED, 403);

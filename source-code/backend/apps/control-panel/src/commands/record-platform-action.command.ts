@@ -8,7 +8,10 @@
  * @story US-PLT02-003
  * @contract none (platform)
  * @slice 3  @action new  @kind other
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
+
+import { TenantContext } from '@libs/database';
 
 /** What the command needs from AuditWriter.record. */
 export interface PlatformAuditSink {
@@ -42,13 +45,16 @@ export class RecordPlatformActionCommand {
     private readonly audit: PlatformAuditSink,
     private readonly transaction: PlatformTransaction,
     private readonly print: (line: string) => void,
+    /** Gives the tenant of --tenant to the repositories. */
+    private readonly tenant: Pick<TenantContext, 'run'> = new TenantContext(),
   ) {}
 
   /** Reads the arguments, writes the entry in one transaction and prints the entry id; returns the id. Any problem writes nothing. */
   async run(argv: readonly string[]): Promise<string> {
     const args = this.read(argv);
     const what = `platform action ${args.kind}: target ${args.target} from ${args.from}`;
-    const entry = await this.transaction.run(() => this.audit.record({ kind: 'action', what, result: 'applied', actorId: args.operator, tenantId: args.tenant }));
+    const record = () => this.audit.record({ kind: 'action', what, result: 'applied', actorId: args.operator, tenantId: args.tenant });
+    const entry = await this.tenant.run({ tenantId: args.tenant }, () => this.transaction.run(record));
     this.print(entry.id);
     return entry.id;
   }

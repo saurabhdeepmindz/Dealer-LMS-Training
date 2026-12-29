@@ -7,42 +7,53 @@
  * @status  built
  * @since   2026-12-27
  *
- * In plain words: OutboxEntryRepository on the database, through the small SqlRunner door. Values go as bindings only.
+ * In plain words: OutboxEntryRepository on the database, as ObjectionJS queries on Knex. Values go as bindings only.
  * The worker role that calls claimBatch reads across tenants (it is the one role that bypasses the row-level policy).
+ * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
  */
+import type { Knex } from 'knex';
+import { columnsOf } from '../../services/tenant-database.service.js';
+import type { TenantDatabase } from '../../services/tenant-database.service.js';
 import { OutboxEntry } from '../../models/outbox-entry.model.js';
 import type { OutboxRow } from '../../models/outbox-entry.model.js';
 import type { SqlRunner } from '../../sql-runner.js';
 import { OutboxEntryRepository } from './contract.js';
 
-const COLUMNS = 'id, tenant_id, effect, payload, status, attempts, next_attempt_at, created_at';
+const COLUMNS = ['id', 'tenant_id', 'effect', 'payload', 'status', 'attempts', 'next_attempt_at', 'created_at'];
 const MAX_BATCH = 500;
 const iso = (v: unknown): string => new Date(v as string | Date).toISOString();
 
 export class DatabaseOutboxEntryRepository extends OutboxEntryRepository {
-  constructor(private readonly db: SqlRunner) {
+  /** The processor serves every tenant, so claiming and marking run on the jobs connection. */
+  constructor(private readonly db: TenantDatabase, private readonly jobs: Knex) {
     super();
   }
 
   override async add(entry: OutboxEntry, within?: SqlRunner): Promise<void> {
-    await (within ?? this.db).query(
-      `INSERT INTO outbox_entry (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [entry.id, entry.tenant_id, entry.effect, JSON.stringify(entry.payload), entry.status, entry.attempts, entry.next_attempt_at, entry.created_at],
-    );
+    const row = { id: entry.id, tenant_id: entry.tenant_id, effect: entry.effect, payload: JSON.stringify(entry.payload), status: entry.status, attempts: entry.attempts, next_attempt_at: entry.next_attempt_at, created_at: entry.created_at };
+    if (within) {
+      // The handle of the caller's transaction is a SqlRunner: the statement is built here and run on that handle.
+      const { sql, bindings } = this.jobs(OutboxEntry.tableName).insert(row).toSQL().toNative();
+      await within.query(sql, bindings);
+      return;
+    }
+    await this.db.run(async (trx) => {
+      await OutboxEntry.query(trx).insert(row as never);
+    });
   }
 
   override async claimBatch(limit: number, now: Date, leaseSeconds: number): Promise<OutboxEntry[]> {
     if (!Number.isInteger(limit) || limit < 1 || limit > MAX_BATCH) throw new Error('Outbox claim: the batch size must be a whole number from 1 to 500');
     if (!Number.isFinite(leaseSeconds) || leaseSeconds <= 0) throw new Error('Outbox claim: the lease must be positive');
     const leaseEnds = new Date(now.getTime() + leaseSeconds * 1000);
-    const res = await this.db.query<Record<string, unknown>>(
-      `UPDATE outbox_entry SET attempts = attempts + 1, next_attempt_at = $3 WHERE id IN (` +
-        `SELECT id FROM outbox_entry WHERE status = 'new' AND next_attempt_at <= $1 ORDER BY created_at LIMIT $2 FOR UPDATE SKIP LOCKED) RETURNING ${COLUMNS}`,
-      [now.toISOString(), limit, leaseEnds.toISOString()],
-    );
-    return res.rows.map((r) =>
+    const due = this.jobs(OutboxEntry.tableName).select('id').where('status', 'new').where('next_attempt_at', '<=', now.toISOString()).orderBy('created_at').limit(limit).forUpdate().skipLocked();
+    const rows = await OutboxEntry.query(this.jobs)
+      .patch({ attempts: this.jobs.raw('attempts + 1'), next_attempt_at: leaseEnds.toISOString() } as never)
+      .whereIn('id', due as never)
+      .returning(COLUMNS);
+    return (rows as unknown as Record<string, unknown>[]).map((r) =>
       OutboxEntry.from({
-        ...r,
+        ...columnsOf(r),
         payload: typeof r.payload === 'string' ? JSON.parse(r.payload) : r.payload,
         next_attempt_at: iso(r.next_attempt_at),
         created_at: iso(r.created_at),
@@ -51,11 +62,11 @@ export class DatabaseOutboxEntryRepository extends OutboxEntryRepository {
   }
 
   override async markDone(id: string): Promise<void> {
-    await this.db.query(`UPDATE outbox_entry SET status = 'done' WHERE id = $1`, [id]);
+    await OutboxEntry.query(this.jobs).patch({ status: 'done' } as never).where('id', id);
   }
 
   override async markFailed(id: string, retryAt: Date | null): Promise<void> {
-    if (retryAt) await this.db.query('UPDATE outbox_entry SET next_attempt_at = $2 WHERE id = $1', [id, retryAt.toISOString()]);
-    else await this.db.query(`UPDATE outbox_entry SET status = 'failed' WHERE id = $1`, [id]);
+    const change = retryAt ? { next_attempt_at: retryAt.toISOString() } : { status: 'failed' };
+    await OutboxEntry.query(this.jobs).patch(change as never).where('id', id);
   }
 }

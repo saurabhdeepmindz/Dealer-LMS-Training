@@ -8,7 +8,9 @@
  * @story US-CUS02-006
  * @contract none (timed job)
  * @slice 6  @action new  @kind service
+ * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
+import { TenantContext } from '@libs/database';
 import { RetentionFailedException } from '@libs/learning';
 import type { ProgressRepository, RetentionPolicy } from '@libs/learning';
 
@@ -36,6 +38,8 @@ export interface RetentionDeps {
   readonly transaction: { run<T>(work: () => Promise<T>): Promise<T> };
   readonly audit: RetentionAuditSink;
   readonly batchSize: number;
+  /** Gives the tenant to the failure entry, written outside `runner`; TenantContext by default. */
+  readonly tenant?: Pick<TenantContext, 'run'>;
   /** Where a failure is reported (the platform log, masked); a failure here never stops the job. */
   readonly onError?: (error: unknown) => void;
 }
@@ -100,7 +104,8 @@ export class ProgressRetentionJob {
 
   private async auditFailure(tenantId: string): Promise<void> {
     try {
-      await this.deps.audit.record({ kind: 'action', actorId: 'system', tenantId, what: 'progress retention failed', result: 'failure' });
+      const tenant = this.deps.tenant ?? new TenantContext();
+      await tenant.run({ tenantId }, () => this.deps.audit.record({ kind: 'action', actorId: 'system', tenantId, what: 'progress retention failed', result: 'failure' }));
     } catch (cause) {
       this.report(new RetentionFailedException(cause));
     }

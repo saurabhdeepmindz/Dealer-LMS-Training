@@ -13,7 +13,7 @@ nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 1
 nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
 .menubtn{display:none}
 @media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
-.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Decisions · Sprint S20.1</h1><p></p></div></header><div class='layout nomenu'><div class='wrap'><h1 id="decisions-sprint-s201">Decisions · Sprint S20.1</h1>
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Decisions · Sprint S20.1</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#owner-29-dec-2026'>Owner, 29 Dec 2026</a></li><li><a href='#owner-29-dec-2026-review-gate-task-12'>Owner, 29 Dec 2026: review gate (task 12)</a></li><li><a href='#owner-29-dec-2026-service-changes-for-proposal-c'>Owner, 29 Dec 2026: service changes for proposal C</a></li><li><a href='#29-dec-2026-proposal-c-built-on-branch-fixdef-plt-002-c-not-merged'>29 Dec 2026: proposal C built on branch fix/DEF-PLT-002-C, not merged</a></li></ul></nav><div class='wrap'><h1 id="decisions-sprint-s201">Decisions · Sprint S20.1</h1>
 <h2 id="owner-29-dec-2026">Owner, 29 Dec 2026</h2>
 <ul>
 <li>The S20.1 task list is approved, including rewriting the repository tests, with conditions C1 to C6 (see <code>TASKS.md</code>).</li>
@@ -29,4 +29,23 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
   check needs a change to a contract or a service.</li>
 <li>Q1: a third role; its UPDATE on <code>outbox_entry</code> only on <code>status</code>, <code>attempts</code>, <code>next_attempt_at</code>.</li>
 <li>Q2: yes, same cases and checks. Q3: yes, import path only. Q4: yes, same merge. Q5: stay on ObjectionJS 3.</li>
-</ul></div></div><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
+</ul>
+<h2 id="owner-29-dec-2026-service-changes-for-proposal-c">Owner, 29 Dec 2026: service changes for proposal C</h2>
+<ul>
+<li>S1 and S2 approved. In S1 the unit is passed as well as the tenant wherever the caller has one.</li>
+<li>The interceptor gap is recorded now (DEF-PLT-005, sprint S20.2).</li>
+<li>Build tasks 16 to 21 with S1, S2 and the integration tests of proposal C. Stop and ask for any contract change or other service change.</li>
+</ul>
+<h2 id="29-dec-2026-proposal-c-built-on-branch-fixdef-plt-002-c-not-merged">29 Dec 2026: proposal C built on branch fix/DEF-PLT-002-C, not merged</h2>
+<p>Built: the 23 repositories, S1, S2 and the integration tests (repository, tenant scope and service level). Checks: 227 integration, 3,711 unit and 1 end-to-end tests pass; lint, types, database check and stack gate (no new failure) pass; semgrep reports only findings in files this branch does not change; npm audit finds nothing. gitleaks is not installed on this machine, so it did not run.</p>
+<p>Questions for the owner:</p>
+<ol>
+<li><code>SmsSendJob.onDeadLetter</code> calls the one-time code repository with no tenant in context, so it would raise once wired. It was not in the proposal's caller list. Fix: run that call inside <code>TenantContext.run</code> with the entry's tenant, as in S1. This is a service change outside S1.</li>
+<li>The outbox repository still names the hand-made <code>SqlRunner</code> handle because <code>OutboxEntryRepository.add</code> takes it. It stays on the known stack failures under DEF-PLT-002. Removing it needs a contract change; is S20.2 the place?</li>
+<li>Added to DEF-PLT-005 (S20.2), both there before this change: the public consent notice has no input that names a tenant, and token refresh takes its tenant from a caller that the contract does not ask for.</li>
+</ol></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

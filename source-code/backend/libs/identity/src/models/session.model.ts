@@ -98,7 +98,7 @@ export class Session extends BaseModel {
   }
 
   /** A session never writes its refresh hash into JSON. */
-  toJSON(): Omit<SessionRow, 'refresh_hash'> {
+  override toJSON(): any {
     return this.toSafeView();
   }
 }

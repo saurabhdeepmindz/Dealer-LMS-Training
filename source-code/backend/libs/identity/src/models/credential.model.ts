@@ -79,7 +79,7 @@ export class Credential extends BaseModel {
   }
 
   /** A credential never writes its hash into JSON. */
-  toJSON(): Omit<CredentialRow, 'hash'> {
+  override toJSON(): any {
     return this.toSafeView();
   }
 }

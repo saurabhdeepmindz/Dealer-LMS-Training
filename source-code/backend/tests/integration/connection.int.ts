@@ -69,4 +69,46 @@ describe('DEF-PLT-002 the connection of the product (OWASP A01, A05)', () => {
     }))).rejects.toThrow();
     expect(await inTenant(tenantA, () => tx.run((trx: any) => sessions(trx)))).toBe(before);
   });
+
+  it('the handle of a transaction runs a statement with $ bindings too (OutboxWriter needs it)', async () => {
+    const found = await inTenant(tenantA, () => tx.run(async (trx: any) => (await trx.query("select $1::int as n, current_setting('app.tenant_id', true) as tenant", [7])).rows[0]));
+    expect(found).toEqual({ n: 7, tenant: tenantA });
+  });
+
+  describe('TenantDatabase, the one place a repository gets its transaction (condition of proposal C)', () => {
+    let tenants: any;
+    beforeAll(async () => {
+      const product = await import(/* @vite-ignore */ lib);
+      tenants = new product.TenantDatabase(db, new product.RlsSession(context));
+    });
+
+    it('opens a short transaction bound to the tenant of the context, and commits it', async () => {
+      const seen: any = await inTenant(tenantA, () => tenants.run(async (trx: any) => (await trx.raw(TENANT)).rows[0]));
+      expect(seen.tenant).toBe(tenantA);
+      expect((await db.raw(TENANT)).rows[0].tenant ?? '').toBe('');
+    });
+
+    it('joins the transaction that is open, so both roll back together', async () => {
+      const before = await inTenant(tenantA, () => tx.run((trx: any) => sessions(trx)));
+      await expect(inTenant(tenantA, () => tx.run(async (outer: any) => {
+        const inner: any = await tenants.run(async (trx: any) => {
+          await insert(trx);
+          return trx;
+        });
+        expect(inner).toBe(outer);
+        throw new Error('synthetic failure');
+      }))).rejects.toThrow();
+      expect(await inTenant(tenantA, () => tx.run((trx: any) => sessions(trx)))).toBe(before);
+    });
+
+    it('raises when there is no tenant in context, and runs nothing', async () => {
+      const work = vi.fn();
+      await expect(tenants.run(work)).rejects.toMatchObject({ code: 'CONTEXT_MISSING' });
+      expect(work).not.toHaveBeenCalled();
+    });
+
+    it('lets a database error reach the caller unchanged', async () => {
+      await expect(inTenant(tenantA, () => tenants.run((trx: any) => trx.raw('select * from no_such_table')))).rejects.toMatchObject({ code: '42P01' });
+    });
+  });
 });

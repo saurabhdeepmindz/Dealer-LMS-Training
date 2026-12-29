@@ -42,6 +42,7 @@ const dateOrNull = (v: unknown): boolean => v === null || (typeof v === 'string'
  */
 export class SignInAttemptState extends BaseModel {
   static readonly tableName = 'sign_in_attempt_state';
+  static readonly idColumn = ['tenant_id', 'account_id'];
 
   account_id!: string;
   failed_count!: number;

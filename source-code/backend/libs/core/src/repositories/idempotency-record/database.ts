@@ -7,40 +7,43 @@
  * @status  built
  * @since   2026-12-27
  *
- * In plain words: IdempotencyRecordRepository on the database, through the small SqlRunner door. Values go as bindings only;
+ * In plain words: IdempotencyRecordRepository on the database, as ObjectionJS queries on Knex. Values go as bindings only;
  * the table is unique on tenant, caller, route and key, so a second identical request cannot be saved.
+ * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
  */
-import type { SqlRunner } from '@libs/database';
+import type { Knex } from 'knex';
+import { columnsOf } from '@libs/database';
+import type { TenantDatabase } from '@libs/database';
 import { IdempotencyRecord } from '../../models/idempotency-record.model.js';
 import type { IdempotencyRow } from '../../models/idempotency-record.model.js';
 import { IdempotencyRecordRepository } from './contract.js';
 
-const COLUMNS = 'id, tenant_id, "key", route, caller_id, result_status, result_body_ref, created_at';
+const COLUMNS = ['id', 'tenant_id', 'key', 'route', 'caller_id', 'result_status', 'result_body_ref', 'created_at'];
 
 export class DatabaseIdempotencyRecordRepository extends IdempotencyRecordRepository {
-  constructor(private readonly db: SqlRunner) {
+  /** The purge covers every tenant, so it runs on the jobs connection, never on the request connection. */
+  constructor(private readonly db: TenantDatabase, private readonly jobs: Knex) {
     super();
   }
 
   override async find(tenantId: string, callerId: string, route: string, key: string): Promise<IdempotencyRecord | undefined> {
-    const res = await this.db.query<Record<string, unknown>>(
-      `SELECT ${COLUMNS} FROM idempotency_record WHERE tenant_id = $1 AND caller_id = $2 AND route = $3 AND "key" = $4`,
-      [tenantId, callerId, route, key],
-    );
-    const row = res.rows[0];
-    return row ? IdempotencyRecord.from({ ...row, created_at: new Date(row.created_at as string | Date).toISOString() } as unknown as IdempotencyRow) : undefined;
+    return this.db.run(async (trx) => {
+      const row = await IdempotencyRecord.query(trx).select(COLUMNS).where('tenant_id', tenantId).where('caller_id', callerId).where('route', route).where('key', key).first();
+      if (!row) return undefined;
+      const r = columnsOf(row);
+      return IdempotencyRecord.from({ ...r, created_at: new Date(r.created_at as string | Date).toISOString() } as unknown as IdempotencyRow);
+    });
   }
 
   override async save(record: IdempotencyRecord): Promise<boolean> {
-    const res = await this.db.query(
-      `INSERT INTO idempotency_record (${COLUMNS}) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (tenant_id, caller_id, route, "key") DO NOTHING`,
-      [record.id, record.tenant_id, record.key, record.route, record.caller_id, record.result_status, record.result_body_ref, record.created_at],
-    );
-    return res.rowCount === 1;
+    const row = Object.fromEntries(COLUMNS.map((c) => [c, (record as unknown as Record<string, unknown>)[c]]));
+    return this.db.run(async (trx) => {
+      const written = await trx(IdempotencyRecord.tableName).insert(row).onConflict(['tenant_id', 'caller_id', 'route', 'key']).ignore().returning('id');
+      return written.length === 1;
+    });
   }
 
   override async purgeOlderThan(cutoff: Date): Promise<number> {
-    const res = await this.db.query('DELETE FROM idempotency_record WHERE created_at < $1', [cutoff.toISOString()]);
-    return res.rowCount ?? 0;
+    return IdempotencyRecord.query(this.jobs).delete().where('created_at', '<', cutoff.toISOString());
   }
 }
