@@ -221,6 +221,12 @@ The database library opens the connection (`createDatabase`, node-postgres throu
 
 **Open.** The outbox repository still names the `SqlRunner` handle because its contract takes it. Public sign-in routes and `TenantContextInterceptor` are DEF-PLT-005.
 
+## 3c. Gates (DEF-CUS-034, DEF-PLT-002)
+
+`scripts/check.sh` and the pipeline stage "Tests and structure" run: back-end lint over all product code, the type check of both sides, `check_lint_gate.py` (today's front-end lint errors are a committed count per file and rule in `lint-baseline.json`, counted with inline comments ignored; it may only fall), `check_stack_gate.py` and the integration suite on PostgreSQL. In the pipeline the database is made for the run and removed after it.
+
+The local gate runs gitleaks over the whole history, from the PATH or from its pinned image with no network; if neither can run it fails with NOT CHECKED. `.gitleaksignore` holds single judged findings, never a folder or a rule. The pipeline's own secret scan step is broken (DEF-PLT-007). The pipeline has no server yet: NOT RUN.
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
