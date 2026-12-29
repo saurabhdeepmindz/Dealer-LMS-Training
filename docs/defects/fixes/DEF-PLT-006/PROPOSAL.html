@@ -1,0 +1,82 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>DEF-PLT-006 · Platform actions cannot be audited on PostgreSQL · fix proposal</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>DEF-PLT-006 · Platform actions cannot be audited on PostgreSQL · fix proposal</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#what-happens'>What happens</a></li><li><a href='#proposed-fix-your-suggestion-option-a'>Proposed fix (your suggestion, option A)</a></li><li><a href='#tests'>Tests</a></li><li><a href='#two-existing-tests-would-need-new-expected-values'>Two existing tests would need new expected values</a></li><li><a href='#option-b-not-proposed'>Option B, not proposed</a></li></ul></nav><div class='wrap'><h1 id="def-plt-006-platform-actions-cannot-be-audited-on-postgresql-fix-proposal">DEF-PLT-006 · Platform actions cannot be audited on PostgreSQL · fix proposal</h1>
+<p>29 Dec 2026. Status: <strong>Fix proposed. Nothing is built.</strong></p>
+<h2 id="what-happens">What happens</h2>
+<p><code>record-platform-action --tenant=platform</code> is how a deployment or an environment change is recorded: it belongs to no one dealer. <code>audit_entry.tenant_id</code> is <code>uuid NOT NULL</code>, so on PostgreSQL the write fails with <code>invalid input syntax for type uuid: "platform"</code> (<a href="../../evidence/DEF-PLT-006/reproduction.log">reproduction</a>). The command reports that nothing was changed. No platform action reaches the audit trail.</p>
+<p>The unit test and the security test <code>TC-PLT02-003-S02</code> pass because they use the in-memory repository, which takes any text.</p>
+<h2 id="proposed-fix-your-suggestion-option-a">Proposed fix (your suggestion, option A)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>One constant, <code>PLATFORM_TENANT_ID = '00000000-0000-0000-0000-000000000001'</code>, in the audit library. A generated tenant id is a version 4 UUID, so it can never equal this one.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>RecordPlatformActionCommand</code> turns <code>--tenant=platform</code> into the constant, then binds the tenant and writes the entry with it. Other values must still be a UUID.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>S20.2 wiring: the tenant list given to <code>AuditChainCheck</code> includes the constant, so the platform chain is checked like any other. No tenant list is built yet, so no service changes now.</td>
+</tr>
+</tbody>
+</table>
+<p>No migration and no contract change. Row-level security is unchanged: the platform entries are a chain of their own, which no dealer tenant can read.</p>
+<h2 id="tests">Tests</h2>
+<p>New integration test on PostgreSQL, as <code>dealer_app</code>, seen failing first:</p>
+<ul>
+<li>an environment change, a deployment and a tenant creation with <code>--tenant=platform</code> are each stored under the constant, with who, what, when and from where;</li>
+<li>the platform chain verifies;</li>
+<li>a dealer tenant reads none of these entries, and the platform context reads none of a dealer's.</li>
+</ul>
+<h2 id="two-existing-tests-would-need-new-expected-values">Two existing tests would need new expected values</h2>
+<p>The command would now store the constant, not the word. The argument <code>--tenant=platform</code> stays in both files.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Assertion today</th>
+<th>Becomes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>record-platform-action.command.spec.ts</code></td>
+<td><code>tenantId: 'platform'</code></td>
+<td><code>tenantId: PLATFORM_TENANT_ID</code></td>
+</tr>
+<tr>
+<td><code>plt02-003-new-tenant.security.spec.ts</code> (<code>TC-PLT02-003-S02</code>)</td>
+<td><code>row.tenant_id</code> is <code>'platform'</code>; the chain of <code>'platform'</code> verifies</td>
+<td>the same two checks with <code>PLATFORM_TENANT_ID</code></td>
+</tr>
+</tbody>
+</table>
+<p>Both check as much as before. One is a security test, so <strong>this needs your approval</strong>.</p>
+<h2 id="option-b-not-proposed">Option B, not proposed</h2>
+<p>Keep the word <code>platform</code> in the command and translate it to the constant inside the audit repository and the tenant binding. Both tests stay as they are. But the special case then sits in shared code that every tenant passes through, and the value that is hashed differs from the value stored.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
