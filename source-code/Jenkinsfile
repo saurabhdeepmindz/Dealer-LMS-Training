@@ -127,6 +127,9 @@ pipeline {
           PROJECT="dealer-ci-$BUILD_NUMBER"
           export DB_PORT="${CI_DB_PORT:-55441}"
           echo "DB_PORT=$DB_PORT" > "$ENV_FILE"
+          export CACHE_PORT="${CI_CACHE_PORT:-56380}"
+          export CACHE_URL="redis://127.0.0.1:$CACHE_PORT"
+          echo "CACHE_PORT=$CACHE_PORT" >> "$ENV_FILE"
           for role in ADMIN OWNER APP JOBS; do echo "DB_${role}_PASSWORD=$(openssl rand -hex 24)" >> "$ENV_FILE"; done
           trap 'docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f docker/compose.dev.yaml down -v; rm -f "$ENV_FILE"' EXIT
           docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f docker/compose.dev.yaml up -d --wait
