@@ -93,3 +93,7 @@ export type { StageSummary, StageSummaryDeps, StageSummaryInput, SummaryNext, Su
 export { StageCompletionService } from './services/stage-completion.service.js';
 export type { CompletionAuditEvent, StageCompletionDeps, StageCompletionInput } from './services/stage-completion.service.js';
 export type { StageTipCounts } from './services/stage-progress.service.js';
+// @fix DEF-PLT-001
+export { DatabaseStageStateRepository } from './repositories/stage-state/database.js';
+// @fix DEF-PLT-001
+export { DatabaseTipStateRepository } from './repositories/tip-state/database.js';

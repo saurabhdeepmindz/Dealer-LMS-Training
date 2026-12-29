@@ -24,8 +24,13 @@ import type { PipeSchemas } from '@libs/core';
  */
 export class ConsentNoticeQueryDto {
   language?: 'en' | 'hi';
+  // DEF-PLT-005: required by the contract and enforced by ConsentNoticeTenantInterceptor, which resolves the tenant from it
+  dealerToken?: string;
 
   static readonly schemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({ language: { type: 'enum', values: ['en', 'hi'], optional: true } }),
+    query: Object.freeze({
+      language: { type: 'enum', values: ['en', 'hi'], optional: true },
+      dealerToken: { type: 'string', min: 1, max: 512, pattern: /^[A-Za-z0-9._~-]+$/, optional: true },
+    }),
   } as const) as PipeSchemas;
 }

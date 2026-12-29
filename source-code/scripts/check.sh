@@ -16,7 +16,7 @@ PY=$(command -v python || command -v python3)
 [ -f frontend/package.json ] && step "lint (front end, no new error)" "${PY:-python}" scripts/check_lint_gate.py frontend
 [ -f frontend/package.json ] && step "lint gate (its own tests)" bash -c 'cd scripts && "$1" test_check_lint_gate.py' _ "${PY:-python}"
 [ -f frontend/package.json ] && step "types (front end)" bash -c "cd frontend && npm run typecheck"
-[ -f frontend/package.json ] && step "tests (front end)" bash -c "cd frontend && npm test --if-present"
+[ -f frontend/package.json ] && step "tests (front end)" bash -c "cd frontend && npm run test:unit"
 
 # The libraries the HLD names (DEF-PLT-002). Never skipped: without Python the gate fails.
 step "HLD stack" "${PY:-python}" scripts/check_stack_gate.py

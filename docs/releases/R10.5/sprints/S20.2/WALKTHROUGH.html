@@ -1,0 +1,141 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>S20.2 WALKTHROUGH</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>S20.2 WALKTHROUGH</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#what-works-now'>What works now</a></li><li><a href='#what-it-does-not-do'>What it does not do</a></li><li><a href='#run-it-on-a-developer-machine'>Run it on a developer machine</a></li><li><a href='#the-conditions-of-the-task-7-gate'>The conditions of the task 7 gate</a></li><li><a href='#checks'>Checks</a></li><li><a href='#choices-for-the-reviewer'>Choices for the reviewer</a></li><li><a href='#also-noticed-not-changed'>Also noticed, not changed</a></li></ul></nav><div class='wrap'><h1 id="sprint-s202-walkthrough-the-back-end-starts">Sprint S20.2 walkthrough: the back end starts</h1>
+<p><strong>Status:</strong> built, waiting for the owner's review. Not merged. Branch <code>sprint/S20.2</code>.</p>
+<h2 id="what-works-now">What works now</h2>
+<p>All seven back-end applications start and answer <code>/health/live</code> and <code>/health/ready</code>. On the started applications and PostgreSQL, a customer registers, gets a code by (local) text message, signs in, reads the session and refreshes it.</p>
+<table>
+<thead>
+<tr>
+<th>Application</th>
+<th>What it does in a local run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>customer-api</td>
+<td>the customer routes, with guards, tenant context, rate limit and idempotency</td>
+</tr>
+<tr>
+<td>background-worker</td>
+<td>sends the queued text messages and renders certificate files</td>
+</tr>
+<tr>
+<td>scheduler-job</td>
+<td>ends expired and idle sessions, removes old progress, checks the audit chain</td>
+</tr>
+<tr>
+<td>control-panel</td>
+<td>records a platform action when given one; otherwise serves health</td>
+</tr>
+<tr>
+<td>admin-api, file-services, voice-gateway</td>
+<td>health routes only: they have no routes yet</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li><strong>Outside a local run</strong> the customer API, worker and scheduler stop at start-up. Parts that other epics build exist only as local stand-ins.</li>
+<li><strong>In a browser</strong> the screens cannot reach the API: nothing forwards <code>/api</code> from the front end (new defect DEF-PLT-011, open).</li>
+<li><strong>Lessons, quiz, certificate and assistant</strong> have no local data. Their routes are wired but have nothing to show.</li>
+<li><strong>The pipeline has never run.</strong> The secret-scan path and the new cache settings in the Jenkinsfile are checked by reading the file, not by a pipeline run.</li>
+</ul>
+<h2 id="run-it-on-a-developer-machine">Run it on a developer machine</h2>
+<p>First add to the <code>.env</code> at the repository root (it is not in git), with your own synthetic values:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOCAL_TENANT_ID</code>, <code>LOCAL_DEALER_ID</code></td>
+<td>a random version 4 UUID each</td>
+</tr>
+<tr>
+<td><code>LOCAL_DEALER_TOKEN</code></td>
+<td>the token the screen sends</td>
+</tr>
+<tr>
+<td><code>LOCAL_SMS_FILE</code></td>
+<td><code>sms.local.log</code> (git-ignored; the one-time code is written there)</td>
+</tr>
+<tr>
+<td><code>LOCAL_KEY_SEED</code></td>
+<td>at least 32 random characters</td>
+</tr>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td><code>postgresql://&lt;DB_HOST&gt;:&lt;DB_PORT&gt;/&lt;DB_NAME&gt;</code>, with the values your <code>.env</code> already has</td>
+</tr>
+</tbody>
+</table>
+<p><code>CACHE_URL</code> needs no line unless you set <code>CACHE_PORT</code>. Then, in Git Bash:</p>
+<ol>
+<li>In <code>source-code</code>: <code>docker compose --env-file ../.env -f docker/compose.dev.yaml up -d --wait</code></li>
+<li>In <code>source-code/backend</code>: <code>npm run db:migrate</code>, then <code>npm run db:seed:local</code>, then <code>npm run build:apps</code></li>
+<li><code>PORT=3101 npm run start:app customer-api</code></li>
+<li>In a second terminal: <code>PORT=3102 npm run start:app background-worker</code></li>
+</ol>
+<p>Check: <code>http://127.0.0.1:3101/health/ready</code> answers 200.</p>
+<p>These steps were run once as written on 29 Dec 2026. The first start failed, because <code>DATABASE_URL</code> and <code>CACHE_URL</code> did not match the compose database and cache; the settings above and the example file are the correction. After it, register, code, sign-in and session read all worked. PowerShell sets <code>PORT</code> differently and was not tried.</p>
+<h2 id="the-conditions-of-the-task-7-gate">The conditions of the task 7 gate</h2>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Where it is shown</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A changed, badly formed or platform tenant id in the refresh value gets 401 and writes nothing; reuse ends the session family</td>
+<td><code>backend/tests/integration/refresh.int.ts</code></td>
+</tr>
+<tr>
+<td>A cookie change from a disallowed origin, another subdomain included, is refused on a started application</td>
+<td><code>backend/tests/integration/sign-in-journey.int.ts</code></td>
+</tr>
+<tr>
+<td>The front-end <code>consent.service</code> change and its tests are in the tasks and PRD</td>
+<td>task 21</td>
+</tr>
+<tr>
+<td>Semgrep and the dependency audit before any merge</td>
+<td><code>test-results/security/</code></td>
+</tr>
+</tbody>
+</table>
+<p>No security test and no contract needed a further change.</p>
+<h2 id="checks">Checks</h2>
+<p>See <code>TASKS.md</code> for the closing numbers and <code>test-results/regression/2026-12-29_S20.2_close/</code> for the logs.</p>
+<h2 id="choices-for-the-reviewer">Choices for the reviewer</h2>
+<p><code>DECISIONS-LOG.md</code> lists each one. Three differ from what was approved or expected:</p>
+<ol>
+<li>Each application is wired in one typed file of its own, not by providers inside the libraries as proposal B worded it.</li>
+<li>Three stand-ins were added beyond the gate list: reply store, certificate file store and customer rights.</li>
+<li><code>tests/integration/refresh.int.ts</code> was written after its code, so it has no saved failing run.</li>
+</ol>
+<h2 id="also-noticed-not-changed">Also noticed, not changed</h2>
+<p><code>source-code/.env.example</code> is not in git: the ignore rule <code>**/.env.*</code> matches it.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -11,20 +11,19 @@
  */
 import { Controller, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
 import { ValidationFailedException } from '@libs/core';
-import { CustomerTokenRefresher } from '@libs/identity';
-import { NoStore, RateLimit, RequirePermission } from '@libs/security';
+import { CustomerTokenRefresher, SessionExpiredException, tenantOfRefreshValue } from '@libs/identity';
+// @fix DEF-PLT-010
+import { TenantContext } from '@libs/database';
+import { NoStore, RateLimit } from '@libs/security';
 
 /** The name of the refresh cookie the platform cookie writer sets at sign-in. */
-export const REFRESH_COOKIE_NAME = 'refresh';
+// @fix DEF-PLT-010: the name of customer.v1.json
+export const REFRESH_COOKIE_NAME = 'refresh_token';
 
 /** The limit of the route for one address: 30 calls in a minute. */
 export const TOKEN_REFRESH_RATE = { name: 'customer-token-refresh', limit: 30, windowSeconds: 60 } as const;
 
-/** The right of a signed-in customer to renew the own token pair (a suggested name, see the DECISIONS-LOG). */
-export const TOKEN_REFRESH_PERMISSION = 'customer.session.refresh';
-
 interface RefreshRequest {
-  readonly caller?: { readonly tenantId?: string };
   readonly headers?: { readonly cookie?: string };
 }
 
@@ -53,13 +52,16 @@ export class TokenRefreshController {
   constructor(@Inject(CustomerTokenRefresher) private readonly refresher: Pick<CustomerTokenRefresher, 'refresh'>) {}
 
   @RateLimit(TOKEN_REFRESH_RATE)
-  @RequirePermission(TOKEN_REFRESH_PERMISSION)
   @NoStore()
   @HttpCode(204)
   @Post('token/refresh')
   async refresh(@Req() request: RefreshRequest, @Res({ passthrough: true }) res: unknown): Promise<void> {
     const refreshValue = cookieValue(request.headers?.cookie, REFRESH_COOKIE_NAME);
     if (refreshValue === '') throw new ValidationFailedException([{ field: REFRESH_COOKIE_NAME, message: 'required' }]);
-    await this.refresher.refresh({ tenantId: request.caller?.tenantId ?? '', refreshValue, res });
+    // @fix DEF-PLT-010: no signed-in caller here (the access token has expired). The tenant part only says where to look;
+    // a value with no session row there is refused and nothing is written.
+    const tenantId = tenantOfRefreshValue(refreshValue);
+    if (tenantId === undefined) throw new SessionExpiredException();
+    await new TenantContext().run({ tenantId }, () => this.refresher.refresh({ tenantId, refreshValue, res }));
   }
 }

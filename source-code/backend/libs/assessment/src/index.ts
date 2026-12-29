@@ -53,3 +53,5 @@ export { SubmitAttemptService } from './services/submit-attempt.service.js';
 export type { SubmitBody, SubmittedAnswer, SubmittedResult, SubmitAttemptDeps } from './services/submit-attempt.service.js';
 export { ResultService } from './services/result.service.js';
 export type { AttemptResult, LessonToLookAt, ResultDeps } from './services/result.service.js';
+// @fix DEF-PLT-001
+export { assessmentStorage } from './services/assessment-storage.js';

@@ -14,6 +14,7 @@ import { describe, expect, it } from 'vitest';
 import { OutboxEntry } from '../../models/outbox-entry.model.js';
 import { OutboxEntryRepository } from './contract.js';
 import { InMemoryOutboxEntryRepository } from './in-memory.fakes.js';
+import type { UnitOfWork } from '../../services/transaction-helper.service.js';
 
 const NOW = new Date('2026-12-27T10:00:00.000Z');
 const entry = (id: string, over: Record<string, unknown> = {}) =>
@@ -65,10 +66,10 @@ describe('OutboxEntryRepository contract (in-memory)', () => {
 
   it('an entry added within a transaction that is rolled back is never seen (the effect never happens)', async () => {
     const repo = new InMemoryOutboxEntryRepository();
-    await repo.add(entry('a'), { query: async () => ({ rows: [], rowCount: 1 }) });
+    await repo.add(entry('a'), { query: async () => ({ rows: [], rowCount: 1 }) } as unknown as UnitOfWork);
     repo.discard();
     expect(await repo.claimBatch(10, NOW, 60)).toHaveLength(0);
-    await repo.add(entry('b'), { query: async () => ({ rows: [], rowCount: 1 }) });
+    await repo.add(entry('b'), { query: async () => ({ rows: [], rowCount: 1 }) } as unknown as UnitOfWork);
     repo.commit();
     expect((await repo.claimBatch(10, NOW, 60)).map((e) => e.id)).toEqual(['b']);
   });

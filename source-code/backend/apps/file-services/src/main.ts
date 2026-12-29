@@ -1,15 +1,22 @@
 /**
  * @file    main.ts
  * @module  FileServices
+ * @fix     DEF-PLT-001
  *
- * @description
- * Entry point of file-services (rest). In plain words: starts the program; settings come from config/.
- *
- * @author  Deepmindz presales
- * @version 0.1.0
- * @since   2026-12-27
- *
- * @status  skeleton
+ * In plain words: starts the file services. It checks its settings first and stops if one is missing or unsafe.
  */
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { StandardErrorFilter, serveApplication } from '@libs/core';
+import { MaskedLogger } from '@libs/observability';
+import { SecurityHeadersInterceptor } from '@libs/security';
+import { startSettings } from '../../../config/start.js';
+import { FileServicesModule } from './module.js';
 
-export {};
+const start = startSettings();
+const app = await NestFactory.create(FileServicesModule, { logger: ['error', 'warn'] });
+await serveApplication(app as never, {
+  ...start.host,
+  pieces: { securityHeadersInterceptor: new SecurityHeadersInterceptor(), standardErrorFilter: new StandardErrorFilter(new MaskedLogger()) },
+  resources: start.open(),
+});

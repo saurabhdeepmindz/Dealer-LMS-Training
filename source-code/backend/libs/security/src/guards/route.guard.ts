@@ -17,6 +17,8 @@
  * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
+// @fix DEF-PLT-010
+import { readAccessToken } from '../services/access-token-reader.js';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { TenantContext } from '@libs/database';
 import { SessionExpiredException } from '@libs/identity';
@@ -44,7 +46,6 @@ interface GuardRequest {
   caller?: CallerIdentity;
 }
 
-const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/;
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 type Verdict = { allowed: true; caller: CallerIdentity } | { allowed: false; caller?: CallerIdentity; why: string; unauthenticated?: true };
 void (null as unknown as TokenVerifier);
@@ -116,8 +117,8 @@ export class RouteGuard implements CanActivate {
 
   /** The caller of a good token (never from the body, query, path or other headers). No or bad token: 401. */
   async readCaller(request: GuardRequest): Promise<{ userId: string; tenantId: string; unitId?: string }> {
-    const header = request?.headers?.authorization;
-    const token = typeof header === 'string' ? BEARER.exec(header)?.[1] : undefined;
+    // @fix DEF-PLT-010
+    const token = readAccessToken(request?.headers);
     if (token === undefined) throw new SessionExpiredException();
     const claims = await this.tokens.verify(token, this.audience);
     return { userId: claims.userId, tenantId: claims.tenantId, ...(text(claims.unitId) ? { unitId: claims.unitId } : {}) };

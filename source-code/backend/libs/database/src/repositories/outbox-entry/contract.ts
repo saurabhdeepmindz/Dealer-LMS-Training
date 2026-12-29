@@ -17,7 +17,8 @@
  */
 
 import type { OutboxEntry } from '../../models/outbox-entry.model.js';
-import type { SqlRunner } from '../../sql-runner.js';
+// @fix DEF-PLT-009
+import type { UnitOfWork } from '../../services/transaction-helper.service.js';
 
 /**
  * OutboxEntryRepository: add, claimBatch, markDone, markFailed. All-or-nothing actions and effects after commit.
@@ -32,7 +33,7 @@ import type { SqlRunner } from '../../sql-runner.js';
  */
 export abstract class OutboxEntryRepository {
   /** Writes an entry. Give the handle of the open transaction as `within` so the entry commits or rolls back with the action. */
-  abstract add(entry: OutboxEntry, within?: SqlRunner): Promise<void>;
+  abstract add(entry: OutboxEntry, within?: UnitOfWork): Promise<void>;
 
   /** Takes up to `limit` new entries that are due, counts the attempt and leases each for `leaseSeconds` (a second worker does not see it). */
   abstract claimBatch(limit: number, now: Date, leaseSeconds: number): Promise<OutboxEntry[]>;

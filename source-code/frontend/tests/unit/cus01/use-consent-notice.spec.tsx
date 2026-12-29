@@ -20,8 +20,8 @@ const NOTICE: ConsentNotice = { noticeVersion: 'v1', language: 'en', summary: 's
 describe('ConsentNoticeQuery', () => {
   it('asks for the notice in the language and returns it as loaded', async () => {
     const notice = vi.fn(async () => NOTICE);
-    await expect(new ConsentNoticeQuery({ notice }).query('hi')).resolves.toEqual({ status: 'loaded', notice: NOTICE });
-    expect(notice).toHaveBeenCalledWith('hi');
+    await expect(new ConsentNoticeQuery({ notice }).query('hi', 'signed.token')).resolves.toEqual({ status: 'loaded', notice: NOTICE });
+    expect(notice).toHaveBeenCalledWith('hi', 'signed.token');
   });
 
   it('returns failed for a refusal and keeps the server text out', async () => {

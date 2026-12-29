@@ -41,7 +41,7 @@ interface Rig { server: FakeServer; draft: RegistrationDraftStore; store: Langua
 
 async function rig(lang: Language = 'en', server = new FakeServer(), draftStorage = memoryStorage()): Promise<Rig> {
   const api = new ConsentApi(clientFor(server));
-  const state = await new ConsentNoticeQuery(api).query(lang);
+  const state = await new ConsentNoticeQuery(api).query(lang, 'tok-active');
   return { server, draft: new RegistrationDraftStore(draftStorage), store: new LanguageStore(memoryStorage(), lang), state, api };
 }
 const values = (r: Rig): ChoiceValues => ({ messages: r.draft.read()?.messages ?? true, improveLessons: r.draft.read()?.improveLessons ?? false });
@@ -150,7 +150,7 @@ describe('UX: markup of each state against the HF page', () => {
 describe('journeys through the real hook, services and client over an in-memory server', () => {
   it('TC-CUS01-009-E01 the notice is asked for in the chosen language and shown', async () => {
     const r = await rig();
-    expect(r.server.callsTo('/consent-notice')[0]!.query).toEqual({ language: 'en' });
+    expect(r.server.callsTo('/consent-notice')[0]!.query).toEqual({ language: 'en', dealerToken: 'tok-active' });
     expect(r.state.status).toBe('loaded');
   });
 
@@ -187,7 +187,7 @@ describe('journeys through the real hook, services and client over an in-memory 
 
   it('TC-CUS01-009-E07 in Hindi the notice is asked for in Hindi and shown in Hindi', async () => {
     const r = await rig('hi');
-    expect(r.server.callsTo('/consent-notice')[0]!.query).toEqual({ language: 'hi' });
+    expect(r.server.callsTo('/consent-notice')[0]!.query).toEqual({ language: 'hi', dealerToken: 'tok-active' });
     expect(textLines(view(r)).join(' ')).toContain('संदेश');
   });
 

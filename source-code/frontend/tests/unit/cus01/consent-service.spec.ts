@@ -27,18 +27,19 @@ const NOTICE = {
 };
 
 describe('ConsentApi.notice', () => {
-  it('sends GET /api/customer/v1/auth/consent-notice with the language', async () => {
+  it('sends GET /api/customer/v1/auth/consent-notice with the language and the dealer token', async () => {
     const get = vi.fn(async () => NOTICE);
-    await expect(new ConsentApi({ get, post: vi.fn() }).notice('en')).resolves.toEqual(NOTICE);
-    expect(get).toHaveBeenCalledWith('/api/customer/v1/auth/consent-notice', { language: 'en' });
+    await expect(new ConsentApi({ get, post: vi.fn() }).notice('en', 'signed.token')).resolves.toEqual(NOTICE);
+    expect(get).toHaveBeenCalledWith('/api/customer/v1/auth/consent-notice', { language: 'en', dealerToken: 'signed.token' });
   });
 
   it('sends Hindi as hi and any other value as en', async () => {
     const get = vi.fn(async () => NOTICE);
     const api = new ConsentApi({ get, post: vi.fn() });
-    await api.notice('hi');
-    await api.notice('fr' as never);
-    expect(get.mock.calls.map((c) => (c as unknown[])[1])).toEqual([{ language: 'hi' }, { language: 'en' }]);
+    await api.notice('hi', 't1');
+    await api.notice('fr' as never, 't1');
+    await api.notice('en', undefined);
+    expect(get.mock.calls.map((c) => (c as unknown[])[1])).toEqual([{ language: 'hi', dealerToken: 't1' }, { language: 'en', dealerToken: 't1' }, { language: 'en', dealerToken: '' }]);
   });
 
   it.each([null, 'text', {}, { ...NOTICE, summary: 5 }, { ...NOTICE, choices: 'x' }, { ...NOTICE, fullText: undefined }])('refuses an answer that is not a notice (%o)', async (bad) => {

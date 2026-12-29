@@ -1,15 +1,28 @@
 /**
  * @file    main.ts
  * @module  CustomerApi
+ * @fix     DEF-PLT-001
  *
- * @description
- * Entry point of customer-api (rest). In plain words: starts the program; settings come from config/.
- *
- * @author  Deepmindz presales
- * @version 0.1.0
- * @since   2026-12-27
- *
- * @status  skeleton
+ * In plain words: starts the customer API. It checks its settings first and stops if one is missing or unsafe. Parts that
+ * other epics build exist only for a local run, so any other environment stops here until they are built.
  */
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import { serveApplication } from '@libs/core';
+import { LocalConfig } from '../../../config/local.js';
+import { startSettings } from '../../../config/start.js';
+import { composeCustomerApi } from './wiring/compose.js';
+import { CustomerApiRoot } from './wiring/root.js';
+import { seedLocal } from './wiring/seed.js';
 
-export {};
+const start = startSettings();
+const local = start.appEnv === 'local' ? new LocalConfig(start.env).values() : undefined;
+const resources = start.open();
+const api = composeCustomerApi(
+  { appEnv: start.appEnv, env: start.env, security: start.security, publicBaseUrl: start.host.publicBaseUrl, ...(local && { local }) },
+  resources,
+);
+if (local) await seedLocal(api.seed, local);
+const app = await NestFactory.create(CustomerApiRoot.with([...api.libraryParts, ...api.controllerParts]), { logger: ['error', 'warn'], abortOnError: false });
+app.useGlobalInterceptors(api.consentNoticeTenant);
+await serveApplication(app as never, { ...start.host, pieces: api.pieces, resources });

@@ -90,7 +90,8 @@ export class RefreshRotation {
   }
 
   private async next(row: Session, audience: string): Promise<IssuedSession> {
-    const refresh = await this.tokens.create();
+    // @fix DEF-PLT-010
+    const refresh = await this.tokens.create(undefined, row.tenant_id as string);
     const at = new Date(this.now()).toISOString();
     const session = Session.from({
       id: randomUUID(), tenant_id: row.tenant_id as string, owner_id: row.owner_id, family_id: row.family_id, refresh_hash: refresh.stored, status: 'active',

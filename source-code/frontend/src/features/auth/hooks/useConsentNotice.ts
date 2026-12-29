@@ -27,9 +27,9 @@ export class ConsentNoticeQuery {
   constructor(private readonly api: Pick<ConsentApi, 'notice'> = new ConsentApi()) {}
 
   /** useConsentNotice.query: calls ConsentApi.notice in the chosen language; returns loaded or failed (no server text is passed on). */
-  async query(language: Language): Promise<ConsentNoticeState> {
+  async query(language: Language, dealerToken?: string): Promise<ConsentNoticeState> {
     try {
-      return { status: 'loaded', notice: await this.api.notice(language) };
+      return { status: 'loaded', notice: await this.api.notice(language, dealerToken) };
     } catch {
       return { status: 'failed' };
     }
@@ -42,19 +42,19 @@ export class ConsentNoticeQuery {
  * In plain words: Loads the consent notice.
  * @dependencies ConsentApi.notice (ST-CUS01-009-FE-06)
  */
-export function useConsentNotice(language: Language, query: ConsentNoticeQuery = new ConsentNoticeQuery()): { state: ConsentNoticeState; reload: () => void } {
+export function useConsentNotice(language: Language, query: ConsentNoticeQuery = new ConsentNoticeQuery(), dealerToken?: string): { state: ConsentNoticeState; reload: () => void } {
   const [state, setState] = useState<ConsentNoticeState>({ status: 'loading' });
   const [round, setRound] = useState(0);
   useEffect(() => {
     let live = true;
     setState({ status: 'loading' });
-    void query.query(language).then((next) => live && setState(next));
+    void query.query(language, dealerToken).then((next) => live && setState(next));
     return () => {
       live = false;
     };
     // the notice is asked for again when the language changes or the customer taps Try again
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, round]);
+  }, [language, round, dealerToken]);
   const reload = useCallback(() => setRound((n) => n + 1), []);
   return { state, reload };
 }

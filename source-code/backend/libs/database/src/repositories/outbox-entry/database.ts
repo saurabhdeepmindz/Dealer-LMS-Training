@@ -16,7 +16,8 @@ import { columnsOf } from '../../services/tenant-database.service.js';
 import type { TenantDatabase } from '../../services/tenant-database.service.js';
 import { OutboxEntry } from '../../models/outbox-entry.model.js';
 import type { OutboxRow } from '../../models/outbox-entry.model.js';
-import type { SqlRunner } from '../../sql-runner.js';
+// @fix DEF-PLT-009
+import type { UnitOfWork } from '../../services/transaction-helper.service.js';
 import { OutboxEntryRepository } from './contract.js';
 
 const COLUMNS = ['id', 'tenant_id', 'effect', 'payload', 'status', 'attempts', 'next_attempt_at', 'created_at'];
@@ -29,12 +30,12 @@ export class DatabaseOutboxEntryRepository extends OutboxEntryRepository {
     super();
   }
 
-  override async add(entry: OutboxEntry, within?: SqlRunner): Promise<void> {
+  override async add(entry: OutboxEntry, within?: UnitOfWork): Promise<void> {
     const row = { id: entry.id, tenant_id: entry.tenant_id, effect: entry.effect, payload: JSON.stringify(entry.payload), status: entry.status, attempts: entry.attempts, next_attempt_at: entry.next_attempt_at, created_at: entry.created_at };
     if (within) {
-      // The handle of the caller's transaction is a SqlRunner: the statement is built here and run on that handle.
-      const { sql, bindings } = this.jobs(OutboxEntry.tableName).insert(row).toSQL().toNative();
-      await within.query(sql, bindings);
+      // the handle is the open transaction of the caller: the row is written on it through ObjectionJS
+      // @fix DEF-PLT-009
+      await OutboxEntry.query(within as unknown as Knex.Transaction).insert(row as never);
       return;
     }
     await this.db.run(async (trx) => {
