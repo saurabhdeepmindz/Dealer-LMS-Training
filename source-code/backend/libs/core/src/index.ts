@@ -41,3 +41,7 @@ export { AccessTokenService } from './services/access-token.service.js';
 export type { AccessClaims, AccessTokenInput, AccessTokenSettings, SigningKeyProvider } from './services/access-token.service.js';
 export { SessionEnd } from './services/session-end.service.js';
 export type { SessionEndAuditSink, SessionEndReason, SessionEndResult, SessionEndTransaction } from './services/session-end.service.js';
+// @fix DEF-PLT-001
+export { allowedOrigins, assertSameDatabase, openResources, serveApplication } from './services/app-host.js';
+export type { AppResources, HostedApp, HostOptions } from './services/app-host.js';
+export { openData } from './services/data-access.js';

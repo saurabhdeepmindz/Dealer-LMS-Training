@@ -8,7 +8,7 @@
  * it again. All values are synthetic; database passwords come from the same place as every integration test.
  */
 import { spawn, type ChildProcess } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import type { World } from './db.world.js';
@@ -17,6 +17,22 @@ export const APPS = ['admin-api', 'background-worker', 'control-panel', 'custome
 export type AppName = (typeof APPS)[number];
 
 const START = fileURLToPath(new URL('../../scripts/start-app.mjs', import.meta.url));
+
+// the security numbers and limits of a developer machine; the settings below them are the test's own
+const EXAMPLE = Object.fromEntries(
+  readFileSync(new URL('../../config/settings.example.env', import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => /^[A-Z_0-9]+=/.test(line))
+    .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
+);
+
+export const LOCAL = {
+  LOCAL_TENANT_ID: '3f2b8c1e-9d4a-4c7b-8a21-5e6f7a8b9c0d',
+  LOCAL_DEALER_ID: '4f2b8c1e-9d4a-4c7b-8a21-5e6f7a8b9c0d',
+  LOCAL_DEALER_TOKEN: 'local-dealer-token-synthetic',
+  LOCAL_SMS_FILE: 'dist/sms-synthetic.log',
+  LOCAL_KEY_SEED: 'synthetic-seed-of-the-integration-tests',
+};
 
 export interface RunningApp {
   readonly url: string;
@@ -36,6 +52,8 @@ const freePort = (): Promise<number> =>
 export function localSettings(world: World, port: number, extra: Record<string, string> = {}): Record<string, string> {
   const app = world.connection('app');
   return {
+    ...EXAMPLE,
+    ...LOCAL,
     APP_ENV: 'local',
     PORT: String(port),
     DB_HOST: app.host,
