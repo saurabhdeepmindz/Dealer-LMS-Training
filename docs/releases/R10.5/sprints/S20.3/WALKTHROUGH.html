@@ -1,0 +1,99 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>R10.5 WALKTHROUGH</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>R10.5 WALKTHROUGH</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#what-works-now'>What works now</a></li><li><a href='#run-it'>Run it</a></li><li><a href='#what-was-checked'>What was checked</a></li><li><a href='#noticed-not-changed'>Noticed, not changed</a></li></ul></nav><div class='wrap'><h1 id="sprint-s203-walkthrough-the-screen-reaches-the-api">Sprint S20.3 walkthrough: the screen reaches the API</h1>
+<p>29 Dec 2026. Release R10.5. <strong>Built, waiting for the owner's review. Not merged.</strong> Branch <code>sprint/S20.3</code>.</p>
+<div class="toc">
+<ul>
+<li><a href="#what-works-now">What works now</a></li>
+<li><a href="#run-it">Run it</a></li>
+<li><a href="#what-was-checked">What was checked</a></li>
+<li><a href="#noticed-not-changed">Noticed, not changed</a></li>
+</ul>
+</div>
+<h2 id="what-works-now">What works now</h2>
+<p>In a local run a person registers, gets a code, signs in and reaches the home screen in a browser. The home screen has no lessons to show: no local programme data exists yet.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/api</code> is forwarded to the customer API, in development only and only to an address on this machine</td>
+<td><code>frontend/next.config.ts</code></td>
+</tr>
+<tr>
+<td><code>npm run dev:local</code> runs the front end over HTTPS on 127.0.0.1, with a certificate it makes once</td>
+<td><code>frontend/scripts/dev-local.mjs</code></td>
+</tr>
+<tr>
+<td>The two back-end steps of the gate fail when their script cannot run (DEF-PLT-012)</td>
+<td><code>scripts/check.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>A production build forwards nothing: the load balancer routes <code>/api</code> by path.</p>
+<h2 id="run-it">Run it</h2>
+<p>Follow the steps of the S20.2 walkthrough up to the two back-end applications, with one more line in the root <code>.env</code>:</p>
+<p><code>ALLOWED_ORIGINS=https://localhost:3000</code></p>
+<p>The customer API must be on port 3101 (or set <code>API_ORIGIN</code>). Then, in <code>source-code/frontend</code>:</p>
+<p><code>npm run dev:local</code></p>
+<p>Open <code>https://localhost:3000/?dealerToken=&lt;your LOCAL_DEALER_TOKEN&gt;</code>. The browser warns once about the self-made certificate; choose to continue. Use <code>localhost</code>: <code>127.0.0.1</code> is another origin, and writes from it are refused.</p>
+<h2 id="what-was-checked">What was checked</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Both origin checks through the forwarding</td>
+<td><code>front-forwarding.int.ts</code>: sibling subdomain refused by the front end; an origin only the front end lists refused by the API</td>
+</tr>
+<tr>
+<td>Listens on 127.0.0.1 only</td>
+<td>the same test tries every network address of the machine; also done by hand, three addresses, none answers</td>
+</tr>
+<tr>
+<td>API headers survive the forwarding</td>
+<td>the same test</td>
+</tr>
+<tr>
+<td>A production build forwards nothing</td>
+<td><code>api-forwarding.spec.ts</code></td>
+</tr>
+<tr>
+<td>Browser (Edge), on the built code and the real commands</td>
+<td>register 201, code, sign-in 200, session 200, home; cookies <code>Secure</code>, <code>HttpOnly</code>, <code>SameSite=Strict</code>; a write from <code>https://127.0.0.1:3000</code> got 403. <code>test-results/browser/</code></td>
+</tr>
+</tbody>
+</table>
+<p>"Real build" means the code as built, run with <code>dev:local</code>. A <code>next build</code> production build is not the case here, since it forwards nothing by design.</p>
+<h2 id="noticed-not-changed">Noticed, not changed</h2>
+<ul>
+<li><code>npm run dev</code>, the older command, listens on all network addresses (Next's default).</li>
+<li>Under <code>next dev</code>, the Next development badge is blocked from styling by the security headers and sits over the top left of the screen.</li>
+<li>The pipeline has never run; the new test needs <code>openssl</code>, the front-end packages and a network address there.</li>
+</ul></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
