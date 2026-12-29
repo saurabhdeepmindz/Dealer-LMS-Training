@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.2 · Release R10.5 (the back end starts)
 
-29 Dec 2026. **Approved by the owner on 29 Dec 2026. Build tasks 0 to 7 and stop.** One review gate (task 7). No screen, so no S31 task. No release gate: R10.5 closes in S20.5.
+29 Dec 2026. **Approved by the owner on 29 Dec 2026. Tasks 0 to 6 done; stopped at the task 7 [review gate](REVIEW-task7.md).** One review gate (task 7). No screen, so no S31 task. No release gate: R10.5 closes in S20.5.
 
 Rules for every task: test first and see it fail; then the security gate (security tests, semgrep, audit, gitleaks); commit naming the defect. No security test is changed without the owner's approval.
 
@@ -8,28 +8,28 @@ Rules for every task: test first and see it fail; then the security gate (securi
 
 ## Before the proposals
 
-- [ ] Task 0: Baseline: run every test and save the run (P0)
+- [x] Task 0: Baseline: run every test and save the run (P0)
   - Acceptance: the counts of the PRD, all green. Not green: the sprint stops.
-- [ ] Task 1: Failing tests of the defects (P0)
+- [x] Task 1: Failing tests of the defects (P0)
   - Defect: DEF-PLT-001, DEF-PLT-005, DEF-PLT-007, DEF-PLT-009
   - Tests first: each of the 7 apps starts and answers its health routes; register, code, sign in and a signed-in read through `customer-api` on PostgreSQL; a public route is not refused; a request of one tenant reads nothing of another; the pipeline rules file exists; the outbox repository takes no `SqlRunner`
   - Acceptance: all fail today for the reasons in the register.
 
 ## Fix proposals (no code on main)
 
-- [ ] Task 2: Proposal A: start-up (P0)
+- [x] Task 2: Proposal A: start-up (P0)
   - Defect: DEF-PLT-001
   - Acceptance: `main.ts` per app with `SecureBootstrap` and the settings checks; the two health routes of `public.v1.json`.
-- [ ] Task 3: Proposal B: wiring and stand-ins (P0)
+- [x] Task 3: Proposal B: wiring and stand-ins (P0)
   - Defect: DEF-PLT-001
   - Acceptance: a table of every port with its local provider; every stand-in listed with the test that proves it is refused outside `local`; `AuditWriter` is given the `TransactionHelper`.
-- [ ] Task 4: Proposal C: the tenant of each request and each job (P0)
+- [x] Task 4: Proposal C: the tenant of each request and each job (P0)
   - Defect: DEF-PLT-005
   - Acceptance: every route and job listed with where its tenant comes from; public routes; the consent notice and token refresh contract points.
-- [ ] Task 5: Proposal E: the pipeline secret scan and the outbox handle (P0)
+- [x] Task 5: Proposal E: the pipeline secret scan and the outbox handle (P0)
   - Defect: DEF-PLT-007, DEF-PLT-009
   - Acceptance: the exact security test change and the exact contract change are shown.
-- [ ] Task 6: LLD sections and pseudo-code copies for proposals A, B, C and E (P0)
+- [x] Task 6: LLD sections and pseudo-code copies for proposals A, B, C and E (P0)
 - [ ] Task 7: REVIEW GATE: the owner reviews proposals A, B, C and E (P0)
   - Acceptance: Accepted or Changes needed. **Building stops here until the owner answers.**
 
