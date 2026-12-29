@@ -14,6 +14,7 @@ import { SessionRepository } from './contract.js';
 
 export class InMemorySessionRepository extends SessionRepository {
   readonly rows = new Map<string, Session>();
+  readonly endedAt = new Map<string, Date>();
 
   private put(s: Session, change: Partial<SessionRow>): void {
     this.rows.set(s.id, Session.from({ ...(s as unknown as SessionRow), ...change }));
@@ -38,6 +39,7 @@ export class InMemorySessionRepository extends SessionRepository {
     const s = await this.findById(tenantId, id);
     if (!s || s.status !== 'active') return false;
     this.put(s, { status: 'used' });
+    this.endedAt.set(s.id, new Date());
     return true;
   }
 
@@ -46,9 +48,20 @@ export class InMemorySessionRepository extends SessionRepository {
     for (const s of [...this.rows.values()]) {
       if (s.tenant_id !== tenantId || s.family_id !== familyId || s.status === 'revoked') continue;
       this.put(s, { status: 'revoked', ended_reason: reason });
+      if (!this.endedAt.has(s.id)) this.endedAt.set(s.id, new Date());
       changed += 1;
     }
     return changed;
+  }
+
+  override async deleteEndedBefore(cutoff: Date): Promise<number> {
+    let removed = 0;
+    for (const [id, at] of this.endedAt) {
+      if (at >= cutoff) continue;
+      this.endedAt.delete(id);
+      if (this.rows.delete(id)) removed += 1;
+    }
+    return removed;
   }
 
   override async listActive(tenantId: string, ownerId: string): Promise<Session[]> {

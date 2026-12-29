@@ -14,12 +14,13 @@
  */
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { CertificateRepository, DuplicateCertificateError } from './contract.js';
 import { DatabaseCertificateRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseCertificateRepository(world.tenants);
-const certificate = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, customer_id: id(), attempt_id: id(), serial: `SR-2027-${id()}`, signed_code: 'sig.1', status: 'issued', issued_on: '2027-01-05T10:00:00.000Z', holder_name: 'Asha K', dealer_name: null, certificate_name: 'Safety Ready certificate', issuer: 'Issuer', design_ref: 'default', language: 'en', ...over }) as never as any;
+const repo = () => withParents(world, new DatabaseCertificateRepository(world.tenants));
+const certificate = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, customer_id: id(), attempt_id: id(), serial: `SR-2027-${id()}`, signed_code: `sig.${id()}`, status: 'issued', issued_on: '2027-01-05T10:00:00.000Z', holder_name: 'Asha K', dealer_name: null, certificate_name: 'Safety Ready certificate', issuer: 'Issuer', design_ref: 'default', language: 'en', ...over }) as never as any;
 const given = async (over: Record<string, unknown> = {}) => {
   const tenant = id();
   const made = certificate(tenant, over);

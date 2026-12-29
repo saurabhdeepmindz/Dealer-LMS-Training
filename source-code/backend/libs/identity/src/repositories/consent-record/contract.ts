@@ -9,6 +9,7 @@
  * @contract API-AUTH-07
  * @slice 2  @action new  @kind repository
  */
+import type { ConsentChannel } from '../../models/consent-event.model.js';
 import type { ConsentChoiceKey, ConsentRecord, ConsentRecordRow } from '../../models/consent-record.model.js';
 
 /** Who a consent record belongs to: one customer or one registration. */
@@ -27,8 +28,8 @@ export type ConsentOwner = { readonly customerId: string } | { readonly registra
  * @dependencies BaseModel.forTenant (ST-PLT01-001-BE-10)
  */
 export abstract class ConsentRecordRepository {
-  /** Stores the rows (one per choice) in the tenant and gives the stored rows. A repeated owner and choice is refused with an error. */
-  abstract insertChoices(tenantId: string, rows: readonly ConsentRecordRow[]): Promise<ConsentRecord[]>;
+  /** Stores the rows (one per choice) in the tenant and gives the stored rows. A repeated owner and choice is refused with an error. Each row is added to the history, with the channel it was given on. */
+  abstract insertChoices(tenantId: string, rows: readonly ConsentRecordRow[], channel?: ConsentChannel): Promise<ConsentRecord[]>;
 
   /** The rows of one owner in the tenant, in the order learning-record, messages, improve-lessons; an empty list when none. */
   abstract findByOwner(tenantId: string, owner: ConsentOwner): Promise<ConsentRecord[]>;

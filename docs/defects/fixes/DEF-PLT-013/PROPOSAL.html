@@ -13,18 +13,26 @@ nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 1
 nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
 .menubtn{display:none}
 @media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
-.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Fix proposal · DEF-PLT-013 schema corrections of the built tables</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-where-the-design-is'>1. Where the design is</a></li><li><a href='#2-what-changes'>2. What changes</a></li><li><a href='#3-to-decide-at-the-gate'>3. To decide at the gate</a></li><li><a href='#4-not-in-this-fix'>4. Not in this fix</a></li></ul></nav><div class='wrap'><h1 id="fix-proposal-def-plt-013-schema-corrections-of-the-built-tables">Fix proposal · DEF-PLT-013 schema corrections of the built tables</h1>
-<p>29 Dec 2026. Severity S2. Sprint S20.8. <strong>To be decided at the review gate (task 2).</strong></p>
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Fix proposal · DEF-PLT-013 schema corrections of the built tables</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-where-the-design-is'>1. Where the design is</a></li><li><a href='#2-what-changes'>2. What changes</a></li><li><a href='#3-to-decide-at-the-gate'>3. To decide at the gate</a><ul><li><a href='#31-which-registrations-are-removed-and-when'>3.1 Which registrations are removed, and when</a></li><li><a href='#32-a-repeat-protection-key-reused-with-a-different-request'>3.2 A repeat-protection key reused with a different request</a></li><li><a href='#33-rows-already-stored-that-break-a-new-foreign-key'>3.3 Rows already stored that break a new foreign key</a></li></ul></li><li><a href='#3a-owner-decisions-30-dec-2026'>3a. Owner decisions (30 Dec 2026)</a></li><li><a href='#4-design-points-found-while-writing-the-tests'>4. Design points found while writing the tests</a></li><li><a href='#5-found-outside-this-fix'>5. Found, outside this fix</a></li><li><a href='#6-not-in-this-fix'>6. Not in this fix</a></li></ul></nav><div class='wrap'><h1 id="fix-proposal-def-plt-013-schema-corrections-of-the-built-tables">Fix proposal · DEF-PLT-013 schema corrections of the built tables</h1>
+<p>29 Dec 2026. Severity S2. Sprint S20.8. <strong>Decided at the review gate on 30 Dec 2026</strong> (section 3a).</p>
 <div class="toc">
 <ul>
 <li><a href="#1-where-the-design-is">1. Where the design is</a></li>
 <li><a href="#2-what-changes">2. What changes</a></li>
-<li><a href="#3-to-decide-at-the-gate">3. To decide at the gate</a></li>
-<li><a href="#4-not-in-this-fix">4. Not in this fix</a></li>
+<li><a href="#3-to-decide-at-the-gate">3. To decide at the gate</a><ul>
+<li><a href="#31-which-registrations-are-removed-and-when">3.1 Which registrations are removed, and when</a></li>
+<li><a href="#32-a-repeat-protection-key-reused-with-a-different-request">3.2 A repeat-protection key reused with a different request</a></li>
+<li><a href="#33-rows-already-stored-that-break-a-new-foreign-key">3.3 Rows already stored that break a new foreign key</a></li>
+</ul>
+</li>
+<li><a href="#3a-owner-decisions-30-dec-2026">3a. Owner decisions (30 Dec 2026)</a></li>
+<li><a href="#4-design-points-found-while-writing-the-tests">4. Design points found while writing the tests</a></li>
+<li><a href="#5-found-outside-this-fix">5. Found, outside this fix</a></li>
+<li><a href="#6-not-in-this-fix">6. Not in this fix</a></li>
 </ul>
 </div>
 <h2 id="1-where-the-design-is">1. Where the design is</h2>
-<p>The LLD changes are already merged, in section "5a. Schema corrections" of these LLDs: PLT-01, CUS-01, CUS-02, CUS-06 and CUS-07. So there is no separate marked LLD copy.</p>
+<p>The LLD changes are merged, in section "5a. Schema corrections" of these LLDs: PLT-01, CUS-01, CUS-02, CUS-06 and CUS-07. So there is no separate marked LLD copy.</p>
 <h2 id="2-what-changes">2. What changes</h2>
 <table>
 <thead>
@@ -40,15 +48,15 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 </tr>
 <tr>
 <td>Foreign keys with <code>tenant_id</code></td>
-<td>A row with no parent is refused; the migration stops if such rows exist</td>
+<td>A row with no parent is refused</td>
 </tr>
 <tr>
 <td><code>consent_event</code> history</td>
-<td>Every consent choice is kept; current rows are copied in as the first entry</td>
+<td>Every consent choice is kept; the choices in force are copied in as the first entries</td>
 </tr>
 <tr>
 <td><code>request_hash</code></td>
-<td>A reused key with a different request is refused with 409</td>
+<td>A reused key with a different request is refused</td>
 </tr>
 <tr>
 <td><code>last_error</code>, <code>ended_at</code>, <code>completed_at</code>, attempt <code>dealer_id</code></td>
@@ -60,18 +68,174 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 </tr>
 <tr>
 <td>Clean-up</td>
-<td>Codes after 24 hours, ended sessions after 30 days, unfinished registrations after 24 hours</td>
+<td>Codes after 24 hours, ended sessions after 30 days, unfinished registrations (question 1)</td>
 </tr>
 </tbody>
 </table>
 <p>No existing migration is edited.</p>
 <h2 id="3-to-decide-at-the-gate">3. To decide at the gate</h2>
-<ol>
-<li>Unfinished registrations are removed after 24 hours (suggested; the HLD says nothing).</li>
-<li>The 409 answer for a reused key must fit the contract's standard error. If it needs a contract change, show it at the gate.</li>
-<li>Rows that break a new foreign key on an existing database: the migration stops and names the table (suggested), and nothing is deleted.</li>
-</ol>
-<h2 id="4-not-in-this-fix">4. Not in this fix</h2>
+<h3 id="31-which-registrations-are-removed-and-when">3.1 Which registrations are removed, and when</h3>
+<p>The HLD (19.8) says codes are deleted after 24 hours and sessions 30 days after they end. It says nothing about registrations, which hold a name and a mobile number (both encrypted).</p>
+<p>In today's code <code>used</code> does not mean finished: when the same mobile registers again, the earlier registration is marked <code>used</code> although no customer was made. A known customer's new registration also carries the customer id before the code is checked. The planned pseudo-code ("not used, with no customer") would miss both.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What is removed</th>
+<th>Contract</th>
+<th>Existing data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A (recommended)</strong></td>
+<td>After 24 hours: every registration that is not <code>used</code>, and every <code>used</code> one with no customer. Finished ones stay</td>
+<td>No change. An old handle gets the answer an unknown one gets today; the person registers again</td>
+<td>The first run of the job removes all such old rows with their codes and pre-customer consent. This cannot be undone</td>
+</tr>
+<tr>
+<td>B</td>
+<td>After 24 hours: every registration, finished ones too</td>
+<td>No change</td>
+<td>Also removes finished copies. The consent history keeps the old registration id, so that column gets no foreign key</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Codes only</td>
+<td>No change</td>
+<td>Nothing else removed; names and mobile numbers of people who never finished stay for good</td>
+</tr>
+</tbody>
+</table>
+<p>With A, the history of a registration that became a customer is written again under the customer id, so nothing about a real customer's consent is lost.</p>
+<h3 id="32-a-repeat-protection-key-reused-with-a-different-request">3.2 A repeat-protection key reused with a different request</h3>
+<p>Today the second request gets the first answer, and the caller does not learn that its change was ignored.</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Answer</th>
+<th>Contract</th>
+<th>Existing data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A (recommended)</strong></td>
+<td>409, new code <code>IDEMPOTENCY_KEY_REUSED</code></td>
+<td>No OpenAPI file changes: all 67 operations with the header already list 409 with the standard error, and <code>code</code> is free text. API-RULES counts a new error code as "not breaking, announced"</td>
+<td>Rows already stored have no hash and replay as today; they age out in 24 hours. Nothing is rewritten</td>
+</tr>
+<tr>
+<td>B</td>
+<td>422, same new code</td>
+<td>No file change either (all 67 list 422). It reads as a field validation error, which it is not</td>
+<td>Same as A</td>
+</tr>
+<tr>
+<td>C</td>
+<td>First answer, as today; log a line</td>
+<td>None</td>
+<td>Same as A</td>
+</tr>
+</tbody>
+</table>
+<p>The front end needs no change for A: it keeps a key after a network failure, so an edited form can be resent with the same key; it releases the key on any answer, so the next press succeeds.</p>
+<p>One limit, with A or B: the speech question is a file upload, and the global interceptor runs before the file is read. <strong>Recommended:</strong> no hash on that one operation (it behaves as today). The other way is to move the interceptor to route level there.</p>
+<h3 id="33-rows-already-stored-that-break-a-new-foreign-key">3.3 Rows already stored that break a new foreign key</h3>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What the upgrade does</th>
+<th>Contract</th>
+<th>Existing data</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A (recommended)</strong></td>
+<td>Stops, names the table and the number of rows</td>
+<td>None</td>
+<td>Nothing deleted or changed. Someone corrects the rows and runs it again</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Adds the keys as <code>NOT VALID</code> and goes on</td>
+<td>None</td>
+<td>Bad rows stay; only new writes are checked. A later step validates</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Moves or deletes the bad rows</td>
+<td>None</td>
+<td>Rows are lost from their tables</td>
+</tr>
+</tbody>
+</table>
+<p>On the local developer database no row breaks a key today (consent, registration and code rows checked; the other child tables are empty). No other database was checked.</p>
+<h2 id="3a-owner-decisions-30-dec-2026">3a. Owner decisions (30 Dec 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3.1 Registrations</td>
+<td>A. Removal after 24 hours is the owner's decision. A test on PostgreSQL shows that finished registrations and their consent history are kept</td>
+</tr>
+<tr>
+<td>3.2 Reused key</td>
+<td>A: 409 <code>IDEMPOTENCY_KEY_REUSED</code>, added to the API rules. No request hash on the speech upload</td>
+</tr>
+<tr>
+<td>3.3 Bad rows</td>
+<td>A: the upgrade stops and names the table</td>
+</tr>
+<tr>
+<td>DEF-PLT-015</td>
+<td>Agreed: fixed in S20.8</td>
+</tr>
+<tr>
+<td>DEF-PLT-014</td>
+<td>Agreed: not fixed here; its own sprint (S20.9) before S20.5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-design-points-found-while-writing-the-tests">4. Design points found while writing the tests</h2>
+<p>These need no decision unless you disagree.</p>
+<ul>
+<li><strong>Consent channel.</strong> A withdrawal carries no device kind, and <code>consent_record</code> never stored one. <code>channel</code> will be empty for withdrawals and for copied rows.</li>
+<li><strong>Older consent changes.</strong> Only the choice in force can be copied into the history; earlier changes were overwritten and cannot be recovered.</li>
+<li><strong>Test data.</strong> The synthetic rows of the integration tests have random parents. Task 5 gives them real ones.</li>
+</ul>
+<h2 id="5-found-outside-this-fix">5. Found, outside this fix</h2>
+<p>Both are logged as open defects with a proposed severity. Neither is fixed in this sprint unless you say so.</p>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>What</th>
+<th>How it was found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEF-PLT-014 (S3 proposed)</td>
+<td>Repeat protection does nothing on the operations with no signed-in caller: register, code request, code verify and token refresh. The interceptor passes any request without a caller through, although the contract says a repeat returns the first result</td>
+<td>Reading the code; not tested</td>
+</tr>
+<tr>
+<td>DEF-PLT-015 (S2 proposed)</td>
+<td>In a git worktree the secret scan of <code>check.sh</code> scans nothing ("0 commits scanned") and passes. It was run again by hand on the main repository: 822 commits, no leaks</td>
+<td>The baseline log of this sprint</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-not-in-this-fix">6. Not in this fix</h2>
 <p>Corrections to tables that are not built (staff, tenant, stage, planned table names) are built with their own epics. The items marked Decide in the dictionary check, and HLD Appendix A, are unchanged.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
 <script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
 var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});

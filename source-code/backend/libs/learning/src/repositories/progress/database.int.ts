@@ -13,11 +13,12 @@
  */
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { ProgressRepository } from './contract.js';
 import { DatabaseProgressRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseProgressRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseProgressRepository(world.tenants));
 const row = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, customer_id: id(), lesson_id: id(), state: 'seen', tip_index: 1, saved_at: '2026-12-27T10:00:00.000Z', ...over }) as never as any;
 const given = async (over: Record<string, unknown> = {}) => {
   const tenant = id();
@@ -51,13 +52,13 @@ describe('DatabaseProgressRepository', () => {
     expect(await world.as(tenant, () => repo().findForUpdate(tenant, made.customer_id, id()))).toBeUndefined();
   });
 
-  it('upsertStep is one insert that updates on the unique key, with seven bindings; a row for another tenant is refused', async () => {
+  it('upsertStep is one insert that updates on the unique key, with eight bindings; a row for another tenant is refused', async () => {
     const { tenant, made } = await given();
     const out = await world.as(tenant, () => repo().upsertStep(tenant, { ...made, id: id(), state: 'done', tip_index: 3, saved_at: '2026-12-27T11:00:00.000Z' }));
     expect([out.id, out.state, out.tip_index, out.saved_at]).toEqual([made.id, 'done', 3, '2026-12-27T11:00:00.000Z']);
     expect(world.seen).toHaveLength(1);
-    expect(world.seen[0]!.sql).toMatch(/^insert into progress .* on conflict \(tenant_id, customer_id, lesson_id\) do update set state = excluded.state, tip_index = excluded.tip_index, saved_at = excluded.saved_at returning/);
-    expect(world.seen[0]!.bindings).toHaveLength(7);
+    expect(world.seen[0]!.sql).toMatch(/^insert into progress .* on conflict \(tenant_id, customer_id, lesson_id\) do update set state = excluded.state,tip_index = excluded.tip_index,saved_at = excluded.saved_at,completed_at = coalesce\(progress.completed_at, excluded.completed_at\) returning/);
+    expect(world.seen[0]!.bindings).toHaveLength(8);
     await expect(world.as(tenant, () => repo().upsertStep(id(), made))).rejects.toThrow(/another tenant/);
     expect(await world.read(tenant, 'select count(*)::int as n from progress')).toEqual([{ n: 1 }]);
   });

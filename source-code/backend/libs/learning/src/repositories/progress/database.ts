@@ -7,6 +7,7 @@
  * @status  built
  * @since   2026-12-27
  * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
+ * @fix     DEF-PLT-013 (2026-12-30): completed_at is set the first time a lesson is done and never changed.
  */
 import { columnsOf } from '@libs/database';
 import type { TenantDatabase } from '@libs/database';
@@ -41,9 +42,9 @@ export class DatabaseProgressRepository extends ProgressRepository {
     if (row.tenant_id !== tenantId) throw new Error('Progress: a row for another tenant is refused');
     return this.db.run(async (trx) => {
       const [saved] = await trx(Progress.tableName)
-        .insert({ id: row.id, tenant_id: tenantId, customer_id: row.customer_id, lesson_id: row.lesson_id, state: row.state, tip_index: row.tip_index, saved_at: row.saved_at })
+        .insert({ id: row.id, tenant_id: tenantId, customer_id: row.customer_id, lesson_id: row.lesson_id, state: row.state, tip_index: row.tip_index, saved_at: row.saved_at, completed_at: row.state === 'done' ? row.saved_at : null })
         .onConflict(['tenant_id', 'customer_id', 'lesson_id'])
-        .merge(['state', 'tip_index', 'saved_at'])
+        .merge({ state: trx.raw('excluded.state'), tip_index: trx.raw('excluded.tip_index'), saved_at: trx.raw('excluded.saved_at'), completed_at: trx.raw('coalesce(progress.completed_at, excluded.completed_at)') })
         .returning(COLUMNS);
       return toProgress(saved as object);
     });

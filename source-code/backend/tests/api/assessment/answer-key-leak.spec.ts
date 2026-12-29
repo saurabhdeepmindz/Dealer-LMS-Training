@@ -79,7 +79,7 @@ const build = async (): Promise<INestApplication> => {
   const auditor = { record: async (e: unknown) => { record('audit', e); } };
   const transitions = new AttemptTransitions(new StatusTransitionPolicy());
   const summary = new AttemptSummaryService({ settings: settingsReader, questions: adapter, attempts, answers, retry: new RetryPolicy(), events: { emit: (kind, detail) => record('event', kind, detail) }, now: () => NOW });
-  const draw = new QuizDrawService({ settings: settingsReader, retry: new RetryPolicy(), questions: adapter, picker: new QuestionPicker({ bytes: (len) => Buffer.from(Array.from({ length: len }, (_, i) => (i * 31 + n * 5 + 1) % 256)) }), attempts, answers, transaction: { run: (w) => w() }, transitions, audit: auditor, newId: uuid, now: () => NOW });
+  const draw = new QuizDrawService({ dealers: { dealerOf: async () => undefined }, settings: settingsReader, retry: new RetryPolicy(), questions: adapter, picker: new QuestionPicker({ bytes: (len) => Buffer.from(Array.from({ length: len }, (_, i) => (i * 31 + n * 5 + 1) % 256)) }), attempts, answers, transaction: { run: (w) => w() }, transitions, audit: auditor, newId: uuid, now: () => NOW });
   const submit = new SubmitAttemptService({ attempts, answers, lessons, scoring: new ScoringService(adapter), passMark: new PassMarkPolicy(), revisit: new LessonRevisitBuilder(adapter), stages: stand.stageCompletion(), certificates: stand.certificateIssuer(), transaction: { run: (w) => w() }, transitions, audit: auditor, newId: uuid, now: () => NOW });
   const result = new ResultService({ attempts, lessons, titles: stand.lessonTitles(), certificates: stand.certificateIssuer() });
   const rights = new InMemoryRolePermissionReader();

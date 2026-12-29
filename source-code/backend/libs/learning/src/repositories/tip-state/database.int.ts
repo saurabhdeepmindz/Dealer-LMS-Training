@@ -12,11 +12,12 @@
  */
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { TipStateRepository } from './contract.js';
 import { DatabaseTipStateRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseTipStateRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseTipStateRepository(world.tenants));
 const AT = '2026-12-28T10:00:00.000Z';
 const row = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, customer_id: id(), lesson_id: id(), tip_index: 0, state: 'seen', updated_at: AT, ...over }) as never as any;
 const given = async (over: Record<string, unknown> = {}) => {

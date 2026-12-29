@@ -14,7 +14,7 @@ import type { QuizAttemptRow } from '../../models/quiz-attempt.model.js';
 import { DuplicateAttemptError, QuizAttemptRepository, assertScore, assertTenant } from './contract.js';
 import type { ScoreResult } from './contract.js';
 
-const COLUMNS = ['id', 'tenant_id', 'customer_id', 'status', 'question_count', 'pass_mark_pct', 'language', 'started_at', 'submitted_at', 'correct_count', 'wrong_count', 'skipped_count', 'passed'];
+const COLUMNS = ['id', 'tenant_id', 'customer_id', 'dealer_id', 'status', 'question_count', 'pass_mark_pct', 'language', 'started_at', 'submitted_at', 'correct_count', 'wrong_count', 'skipped_count', 'passed'];
 const iso = (v: unknown): string | null => (v === null || v === undefined ? null : new Date(v as string | Date).toISOString());
 const toAttempt = (row: object): QuizAttempt => {
   const r = columnsOf(row);
@@ -58,7 +58,7 @@ export class DatabaseQuizAttemptRepository extends QuizAttemptRepository {
     assertTenant(tenantId);
     if (row.tenant_id !== tenantId) throw new Error('QuizAttempt: a row for another tenant is refused');
     const m = QuizAttempt.from(row);
-    const values = { id: m.id, tenant_id: tenantId, customer_id: m.customer_id, status: m.status, question_count: m.question_count, pass_mark_pct: m.pass_mark_pct, language: m.language, started_at: m.started_at, submitted_at: m.submitted_at, correct_count: m.correct_count, wrong_count: m.wrong_count, skipped_count: m.skipped_count, passed: m.passed };
+    const values = { id: m.id, tenant_id: tenantId, customer_id: m.customer_id, dealer_id: m.dealer_id ?? null, status: m.status, question_count: m.question_count, pass_mark_pct: m.pass_mark_pct, language: m.language, started_at: m.started_at, submitted_at: m.submitted_at, correct_count: m.correct_count, wrong_count: m.wrong_count, skipped_count: m.skipped_count, passed: m.passed };
     try {
       // A savepoint: a refusal must leave the caller's transaction usable.
       return await this.db.run((trx) => trx.transaction(async (step) => toAttempt(await QuizAttempt.query(step).insert(values as never).returning(COLUMNS))));

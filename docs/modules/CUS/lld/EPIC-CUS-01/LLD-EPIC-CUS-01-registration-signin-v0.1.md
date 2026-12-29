@@ -244,14 +244,21 @@ Read and write per story:
 
 ## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
 
-The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).
 
 | Table | Change | Files | Sub-task |
 |---|---|---|---|
-| `consent_event (new)` | insert-only history of every choice, with `channel`; `consent_record` keeps the choice in force | `backend/migrations/YYYYMMDDHHmm_create_consent_event.ts`, `consent-event.model.ts`, `repositories/consent-event/contract.ts` (plus its database implementation and fake), `ConsentService` | ST-CUS01-002-BE-16 |
-| `one_time_code, registration` | codes deleted after 24 hours; unfinished registrations after 24 hours (suggested) | `backend/migrations/YYYYMMDDHHmm_add_code_cleanup_access.ts`, `code-cleanup.service.ts` | ST-CUS01-004-BE-13 |
+| `consent_event (new)` | insert-only history of every choice, with `channel`; `consent_record` keeps the choice in force | `backend/migrations/202612300900_create_consent_event.ts`, `consent-event.model.ts`, `repositories/consent-event/contract.ts` (plus its database implementation and fake), `ConsentService` | ST-CUS01-002-BE-16 |
+| `one_time_code, registration` | codes deleted after 24 hours; unfinished registrations after 24 hours (owner's decision, 30 Dec 2026). Unfinished: not `used`, or `used` with no customer | `backend/migrations/202612300906_add_code_cleanup_access.ts`, `code-cleanup.service.ts` | ST-CUS01-004-BE-13 |
 
 The new migrations of EPIC-PLT-01 (timestamps, foreign keys) run after the consent history table exists.
+
+As built:
+
+- The history row is written by the consent-record repository, in the same transaction as the change, so that no caller can change a choice without it. `ConsentService` only passes the channel.
+- New: `RegistrationCleanupRepository` (libs/identity) and the job `code cleanup` of the scheduler; keeping times are `JOB_CODE_KEEP_SECONDS` (86400) and `JOB_SESSION_KEEP_SECONDS` (2592000). The jobs role reads only the columns the removal filters by.
+- A replaced registration of a known customer is `used` and names the customer, so it is kept.
+- The jobs role cannot delete a customer's consent history (owner, 30 Dec 2026): a `BEFORE DELETE` trigger on `consent_record` and `consent_event` refuses it a row that names a customer, or whose registration finished. A trigger, not a policy, so that it also holds when the role sets a tenant.
 
 ## 6. Slices
 

@@ -37,7 +37,7 @@ describe('DEF-PLT-002 migrations on a real database', () => {
     const source = await migrationSource();
     const names: string[] = await Promise.all((await source.getMigrations([])).map((m: unknown) => source.getMigrationName(m)));
     expect(names.length).toBeGreaterThanOrEqual(19);
-    for (const name of names) expect(name).toMatch(/^20\d{10}_create_[a-z_]+$/);
+    for (const name of names) expect(name).toMatch(/^20\d{10}_(create|add)_[a-z_]+$/);
     expect(new Set(names.map((n) => n.slice(0, 12))).size).toBe(names.length);
     expect(names).toEqual([...names].sort());
   });

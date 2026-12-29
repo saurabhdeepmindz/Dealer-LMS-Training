@@ -13,10 +13,12 @@ import { OutboxEntry } from '../../models/outbox-entry.model.js';
 // @fix DEF-PLT-009
 import type { UnitOfWork } from '../../services/transaction-helper.service.js';
 import { OutboxEntryRepository } from './contract.js';
+import { maskedReason } from './reason.js';
 
 export class InMemoryOutboxEntryRepository extends OutboxEntryRepository {
   readonly entries = new Map<string, OutboxEntry>();
   private pending: OutboxEntry[] = [];
+  readonly lastErrors = new Map<string, string>();
 
   /** An entry added "within" a transaction is only visible after `commit()`; `discard()` is the rollback. */
   override async add(entry: OutboxEntry, within?: UnitOfWork): Promise<void> {
@@ -50,9 +52,10 @@ export class InMemoryOutboxEntryRepository extends OutboxEntryRepository {
     if (e) e.status = 'done';
   }
 
-  override async markFailed(id: string, retryAt: Date | null): Promise<void> {
+  override async markFailed(id: string, retryAt: Date | null, reason?: string): Promise<void> {
     const e = this.entries.get(id);
     if (!e) return;
+    if (reason) this.lastErrors.set(id, maskedReason(reason));
     if (retryAt) e.next_attempt_at = retryAt.toISOString();
     else e.status = 'failed';
   }

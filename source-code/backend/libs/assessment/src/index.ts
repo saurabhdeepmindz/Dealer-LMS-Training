@@ -29,6 +29,7 @@ export { QUESTION_READER_METHODS, isQuestionRef, isDrawableQuestion, isQuestionV
 export type { QuestionReaderPort, QuestionRef, DrawableQuestion, QuestionView, QuestionKey, VehicleTypes } from './ports/question-reader.port.js';
 export { isOpenStageList, isStageCompletionReaderPort } from './ports/stage-completion-reader.port.js';
 export type { StageCompletionReaderPort } from './ports/stage-completion-reader.port.js';
+export type { CustomerDealerPort } from './ports/customer-dealer.port.js';
 export { isLessonTitle, isLessonTitleReaderPort } from './ports/lesson-title-reader.port.js';
 export type { LessonTitle, LessonTitleReaderPort } from './ports/lesson-title-reader.port.js';
 export { isIssuedCertificate, isCertificateIssuerPort } from './ports/certificate-issuer.port.js';

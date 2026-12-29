@@ -8,9 +8,11 @@
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { createDatabase } from '@libs/database';
 import { frameworkLogger } from '@libs/observability';
 import { StandardErrorFilter, serveApplication } from '@libs/core';
 import { SecurityHeadersInterceptor } from '@libs/security';
+import { DatabaseSettings } from '../../../config/database.js';
 import { LocalConfig } from '../../../config/local.js';
 import { startSettings } from '../../../config/start.js';
 import { SchedulerJobModule } from './module.js';
@@ -19,7 +21,9 @@ import { composeScheduler } from './wiring/compose.js';
 const start = startSettings();
 const local = start.appEnv === 'local' ? new LocalConfig(start.env).values() : undefined;
 const resources = start.open();
-const scheduler = composeScheduler({ appEnv: start.appEnv, env: start.env, security: start.security, ...(local && { local }) }, resources);
+const jobsSettings = DatabaseSettings.read(start.env, 'jobs');
+const jobsDatabase = createDatabase(jobsSettings.connection, jobsSettings.pool);
+const scheduler = composeScheduler({ appEnv: start.appEnv, env: start.env, security: start.security, ...(local && { local }) }, resources, jobsDatabase);
 
 const app = await NestFactory.create(SchedulerJobModule, { logger: frameworkLogger() });
 await serveApplication(app as never, {

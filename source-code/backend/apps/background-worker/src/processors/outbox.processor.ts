@@ -78,12 +78,14 @@ export class OutboxProcessor {
       await dispatcher.dispatch(entry);
       await repository.markDone(entry.id);
       return 'done';
-    } catch {
+    } catch (error) {
+      // Kept with the entry (the repository masks it); it never goes into an event line.
+      const reason = error instanceof Error ? `${error.name}: ${error.message}` : 'unknown failure';
       if (retry.canRetry(entry.attempts)) {
-        await repository.markFailed(entry.id, new Date(now.getTime() + retry.nextDelay(entry.attempts)));
+        await repository.markFailed(entry.id, new Date(now.getTime() + retry.nextDelay(entry.attempts)), reason);
         return 'retried';
       }
-      await repository.markFailed(entry.id, null);
+      await repository.markFailed(entry.id, null, reason);
       events.emit(GAVE_UP_EVENT, { tenant: entry.tenant_id });
       await this.deadLetter(entry);
       return 'gaveUp';

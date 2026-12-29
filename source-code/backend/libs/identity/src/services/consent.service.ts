@@ -13,6 +13,7 @@ import type { AuditWriter } from '@libs/audit';
 import { BaseException } from '@libs/common';
 import type { TransactionHelper } from '@libs/database';
 import { NoticeNotFoundException } from '../errors/notice-not-found.exception.js';
+import type { ConsentChannel } from '../models/consent-event.model.js';
 import type { ConsentChoiceKey, ConsentRecordRow } from '../models/consent-record.model.js';
 import type { ConsentChoicePolicy } from '../policies/consent-choice.policy.js';
 import type { TenantSettingsPort } from '../ports/tenant-settings.port.js';
@@ -56,6 +57,8 @@ export interface RecordInput {
   readonly improveLessons: boolean;
   readonly noticeVersion: string;
   readonly languageShown: string;
+  /** Where the consent was given; kept in the history. */
+  readonly channel?: ConsentChannel;
 }
 
 export interface WithdrawInput {
@@ -114,7 +117,7 @@ export class ConsentService {
       id: this.deps.newId(), tenant_id: tenantId, customer_id: 'customerId' in owner ? owner.customerId : null, registration_id: 'registrationId' in owner ? owner.registrationId : null,
       choice, given: on, notice_version: input.noticeVersion, language_shown: input.languageShown, changed_at: at,
     }));
-    await this.deps.records.insertChoices(tenantId, rows);
+    await this.deps.records.insertChoices(tenantId, rows, input.channel);
     await this.deps.audit.record({ kind: 'action', result: 'applied', tenantId, actorId: 'customerId' in owner ? owner.customerId : owner.registrationId, what: `consent given: ${given.filter(([, on]) => on).map(([c]) => c).join(', ')} (notice ${input.noticeVersion})` });
   }
 

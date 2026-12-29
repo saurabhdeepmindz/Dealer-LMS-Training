@@ -49,6 +49,7 @@ const audit: unknown[] = [];
     { provide: T.SETTINGS_SOURCE, useValue: new InMemoryAssessmentSettingsSource() },
     { provide: T.SETTINGS_DEFAULTS, useValue: new AssessmentConfig({}).defaults() },
     { provide: T.QUESTION_SOURCE, useValue: stand.questionReader() },
+    { provide: T.CUSTOMER_DEALER, useValue: { dealerOf: async () => undefined } },
     { provide: T.STAGE_READER, useValue: stand.stageCompletion() },
     { provide: T.TITLE_READER, useValue: stand.lessonTitles() },
     { provide: T.CERTIFICATE_ISSUER, useValue: stand.certificateIssuer() },
@@ -60,7 +61,7 @@ const audit: unknown[] = [];
     { provide: T.CLOCK, useValue: () => NOW },
     { provide: T.NEW_ID, useValue: (() => { let n = 0; return () => `id-${++n}`; })() },
   ],
-  exports: [QuizAttemptRepository, QuizAnswerRepository, QuizAttemptLessonRepository, T.SETTINGS_SOURCE, T.SETTINGS_DEFAULTS, T.QUESTION_SOURCE, T.STAGE_READER, T.TITLE_READER, T.CERTIFICATE_ISSUER, T.RANDOM, T.TRANSACTION, T.TRANSITION_POLICY, T.SECURITY_EVENTS, T.AUDIT, T.CLOCK, T.NEW_ID],
+  exports: [QuizAttemptRepository, QuizAnswerRepository, QuizAttemptLessonRepository, T.SETTINGS_SOURCE, T.SETTINGS_DEFAULTS, T.QUESTION_SOURCE, T.CUSTOMER_DEALER, T.STAGE_READER, T.TITLE_READER, T.CERTIFICATE_ISSUER, T.RANDOM, T.TRANSACTION, T.TRANSITION_POLICY, T.SECURITY_EVENTS, T.AUDIT, T.CLOCK, T.NEW_ID],
 })
 class DoorsModule {}
 

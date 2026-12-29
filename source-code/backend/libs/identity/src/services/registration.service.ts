@@ -102,7 +102,7 @@ export class RegistrationService {
       await this.deps.tx.run(async () => {
         await this.closeOpen(tenantId, mobileHash);
         await this.deps.registrations.insert(tenantId, { ...base, ...names });
-        if (!known && notice) await this.deps.consent.record({ owner: { registrationId: base.id }, messages: choices.messages, improveLessons: choices.improveLessons, noticeVersion: notice.noticeVersion, languageShown: notice.language });
+        if (!known && notice) await this.deps.consent.record({ owner: { registrationId: base.id }, messages: choices.messages, improveLessons: choices.improveLessons, noticeVersion: notice.noticeVersion, languageShown: notice.language, channel: device });
         await this.deps.audit.record({
           kind: 'action', result: 'applied', tenantId, actorId: maskedNumber(digits),
           what: known ? 'registration repeated for a known number' : `registration made; consent: ${['learning-record', ...(choices.messages ? ['messages'] : []), ...(choices.improveLessons ? ['improve-lessons'] : [])].join(', ')} (notice ${notice?.noticeVersion})`,

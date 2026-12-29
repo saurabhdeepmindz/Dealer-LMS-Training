@@ -12,11 +12,12 @@
  */
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { parents, withParents } from '../../../../../tests/integration/parents.world.js';
 import { QuizAnswerRepository } from './contract.js';
 import { DatabaseQuizAnswerRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseQuizAnswerRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseQuizAnswerRepository(world.tenants));
 const AT = '2027-01-05T10:01:00.000Z';
 const make = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, attempt_id: id(), question_id: id(), question_version: 1, number: 1, option_chosen: null, skipped: false, answered_at: null, ...over }) as never as any;
 const given = async (over: Record<string, unknown> = {}) => {
@@ -26,8 +27,10 @@ const given = async (over: Record<string, unknown> = {}) => {
   world.seen.length = 0;
   return { tenant, made };
 };
-const attempt = (tenant: string, attemptId: string, customerId: string) =>
-  world.read(tenant, "insert into quiz_attempt (id, tenant_id, customer_id, status, question_count, pass_mark_pct, language, started_at) values (?, ?, ?, 'submitted', 10, 70, 'en', now()) returning 1", [attemptId, tenant, customerId]);
+const attempt = async (tenant: string, attemptId: string, customerId: string) => {
+  await parents(world, tenant, { customer_id: customerId });
+  await world.read(tenant, "insert into quiz_attempt (id, tenant_id, customer_id, status, question_count, pass_mark_pct, language, started_at) values (?, ?, ?, 'submitted', 10, 70, 'en', now()) returning 1", [attemptId, tenant, customerId]);
+};
 
 describe('DatabaseQuizAnswerRepository', () => {
   it('is a QuizAnswerRepository', () => {

@@ -33,6 +33,16 @@ import { CreateStoredFileMigration } from './202612271144_create_stored_file.js'
 import { CreateTipStateMigration } from './202612271145_create_tip_state.js';
 import { CreateJobPoliciesMigration } from './202612271146_create_job_policies.js';
 import { CreatePlatformTenantGuardMigration } from './202612291000_create_platform_tenant_guard.js';
+import { CreateConsentEventMigration } from './202612300900_create_consent_event.js';
+import { AddRecordTimestampsMigration } from './202612300901_add_record_timestamps.js';
+import { AddTenantForeignKeysMigration } from './202612300902_add_tenant_foreign_keys.js';
+import { AddRequestHashMigration } from './202612300903_add_request_hash.js';
+import { AddOutboxLastErrorMigration } from './202612300904_add_outbox_last_error.js';
+import { AddSessionEndedAtMigration } from './202612300905_add_session_ended_at.js';
+import { AddCodeCleanupAccessMigration } from './202612300906_add_code_cleanup_access.js';
+import { AddProgressCompletedAtMigration } from './202612300907_add_progress_completed_at.js';
+import { AddQuizAttemptDealerMigration } from './202612300908_add_quiz_attempt_dealer.js';
+import { AddCertificateCodeIndexMigration } from './202612300909_add_certificate_code_index.js';
 
 type Migration = new () => { up(db: StatementRunner): Promise<void>; down(db: StatementRunner): Promise<void> };
 type Step = readonly [name: string, migration: Migration];
@@ -60,9 +70,19 @@ const STEPS: readonly Step[] = [
   ['202612271145_create_tip_state', CreateTipStateMigration],
   ['202612271146_create_job_policies', CreateJobPoliciesMigration],
   ['202612291000_create_platform_tenant_guard', CreatePlatformTenantGuardMigration],
+  ['202612300900_create_consent_event', CreateConsentEventMigration],
+  ['202612300901_add_record_timestamps', AddRecordTimestampsMigration],
+  ['202612300902_add_tenant_foreign_keys', AddTenantForeignKeysMigration],
+  ['202612300903_add_request_hash', AddRequestHashMigration],
+  ['202612300904_add_outbox_last_error', AddOutboxLastErrorMigration],
+  ['202612300905_add_session_ended_at', AddSessionEndedAtMigration],
+  ['202612300906_add_code_cleanup_access', AddCodeCleanupAccessMigration],
+  ['202612300907_add_progress_completed_at', AddProgressCompletedAtMigration],
+  ['202612300908_add_quiz_attempt_dealer', AddQuizAttemptDealerMigration],
+  ['202612300909_add_certificate_code_index', AddCertificateCodeIndexMigration],
 ];
 
-const runner = (db: Knex): StatementRunner => ({ raw: async (sql: string) => db.raw(sql) });
+const runner = (db: Knex): StatementRunner => ({ raw: async (sql: string, bindings?: readonly string[]) => (bindings ? db.raw(sql, [...bindings]) : db.raw(sql)) });
 
 export const migrationSource: Knex.MigrationSource<Step> = {
   getMigrations: async () => [...STEPS],

@@ -832,7 +832,7 @@ Colours: black text is stated or agreed; <span class="blue">blue text is Suggest
 </tbody>
 </table>
 <h2 id="5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026">5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</h2>
-<p>The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.</p>
+<p>The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).</p>
 <table>
 <thead>
 <tr>
@@ -846,18 +846,25 @@ Colours: black text is stated or agreed; <span class="blue">blue text is Suggest
 <tr>
 <td><code>consent_event (new)</code></td>
 <td>insert-only history of every choice, with <code>channel</code>; <code>consent_record</code> keeps the choice in force</td>
-<td><code>backend/migrations/YYYYMMDDHHmm_create_consent_event.ts</code>, <code>consent-event.model.ts</code>, <code>repositories/consent-event/contract.ts</code> (plus its database implementation and fake), <code>ConsentService</code></td>
+<td><code>backend/migrations/202612300900_create_consent_event.ts</code>, <code>consent-event.model.ts</code>, <code>repositories/consent-event/contract.ts</code> (plus its database implementation and fake), <code>ConsentService</code></td>
 <td>ST-CUS01-002-BE-16</td>
 </tr>
 <tr>
 <td><code>one_time_code, registration</code></td>
-<td>codes deleted after 24 hours; unfinished registrations after 24 hours (suggested)</td>
-<td><code>backend/migrations/YYYYMMDDHHmm_add_code_cleanup_access.ts</code>, <code>code-cleanup.service.ts</code></td>
+<td>codes deleted after 24 hours; unfinished registrations after 24 hours (owner's decision, 30 Dec 2026). Unfinished: not <code>used</code>, or <code>used</code> with no customer</td>
+<td><code>backend/migrations/202612300906_add_code_cleanup_access.ts</code>, <code>code-cleanup.service.ts</code></td>
 <td>ST-CUS01-004-BE-13</td>
 </tr>
 </tbody>
 </table>
 <p>The new migrations of EPIC-PLT-01 (timestamps, foreign keys) run after the consent history table exists.</p>
+<p>As built:</p>
+<ul>
+<li>The history row is written by the consent-record repository, in the same transaction as the change, so that no caller can change a choice without it. <code>ConsentService</code> only passes the channel.</li>
+<li>New: <code>RegistrationCleanupRepository</code> (libs/identity) and the job <code>code cleanup</code> of the scheduler; keeping times are <code>JOB_CODE_KEEP_SECONDS</code> (86400) and <code>JOB_SESSION_KEEP_SECONDS</code> (2592000). The jobs role reads only the columns the removal filters by.</li>
+<li>A replaced registration of a known customer is <code>used</code> and names the customer, so it is kept.</li>
+<li>The jobs role cannot delete a customer's consent history (owner, 30 Dec 2026): a <code>BEFORE DELETE</code> trigger on <code>consent_record</code> and <code>consent_event</code> refuses it a row that names a customer, or whose registration finished. A trigger, not a policy, so that it also holds when the role sets a tenant.</li>
+</ul>
 <h2 id="6-slices">6. Slices</h2>
 <p>11 slices (7 back end, 4 front end), 127 files (sub-tasks), 127 classes. Sub-task kinds: <strong>BE</strong> back-end code (78), <strong>FE</strong> front-end code (47), <strong>IN</strong> infrastructure, pipeline, rule and document items (2; <span class="blue">Suggested - to confirm: the skill defines IN as integration, this LLD uses it for items that are not application code, as the Security Baseline LLD does</span>). Each class is planned within 250 lines and each method within 30 lines. Admin screens are phase 2; this epic has no administrator screen: all four slices of the front end are customer screens (phase 1) and all back-end slices are phase 1.</p>
 <p><strong>Front-end foundation rows.</strong> The HF pages share one stylesheet port (<code>hf-tokens.css</code>, <code>hf-ui.css</code>, <code>customer.css</code>) and one frame (header with logo and language switch, a body, an action bar). The foundation list of the front end does not exist yet, so the first screen of this epic (slice 7) reserves the shared pieces once: <code>CustomerShell</code>, <code>CustomerHeader</code>, <code>LanguageSwitch</code>, <code>AssistantGreeting</code>, <code>FormField</code>, <code>AlertBanner</code>, <code>ActionBar</code>, <code>ApiClient</code>, <code>IdempotencyKey</code>, <code>UseText</code>, <code>TenantProvider</code>, <code>AddressMap</code>. Slices 8 to 10 and the other customer epics use them. <span class="blue">Suggested - to confirm: the owner moves them into a front-end foundation epic if one is made.</span></p>

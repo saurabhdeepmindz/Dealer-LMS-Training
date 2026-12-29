@@ -35,6 +35,8 @@ export interface CleanupEnder {
 
 export interface CleanupOptions {
   readonly batchSize: number;
+  /** Removal of sessions that ended longer ago than `keepSeconds` (30 days in the HLD). Left out: nothing is removed. */
+  readonly removal?: { readonly sessions: Pick<SessionRepository, 'deleteEndedBefore'>; readonly keepSeconds: number };
   /** Called with an error that did not stop the job; never put its text in a log with a personal value. */
   readonly onError?: (error: unknown) => void;
 }
@@ -43,6 +45,8 @@ export interface CleanupReport {
   readonly tenants: number;
   readonly ended: number;
   readonly failed: number;
+  /** Old ended sessions removed; present when removal is set. */
+  readonly removed?: number;
 }
 
 /**
@@ -85,7 +89,16 @@ export class SessionCleanup {
         this.report(error);
       }
     }
-    return { tenants: ids.length, ended, failed };
+    const { removal } = this.options;
+    if (!removal) return { tenants: ids.length, ended, failed };
+    let removed = 0;
+    try {
+      removed = await removal.sessions.deleteEndedBefore(new Date(this.now() - removal.keepSeconds * 1000));
+    } catch (error) {
+      failed += 1;
+      this.report(error);
+    }
+    return { tenants: ids.length, ended, failed, removed };
   }
 
   private async cleanTenant(tenantId: string): Promise<{ ended: number; failed: number }> {

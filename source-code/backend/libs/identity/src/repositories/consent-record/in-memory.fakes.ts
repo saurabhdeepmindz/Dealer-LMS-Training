@@ -1,4 +1,7 @@
+import type { ConsentChannel } from '../../models/consent-event.model.js';
 import { ConsentRecord } from '../../models/consent-record.model.js';
+import { InMemoryConsentEventRepository } from '../consent-event/in-memory.fakes.js';
+import { eventOf } from './event-of.js';
 import type { ConsentChoiceKey, ConsentRecordRow } from '../../models/consent-record.model.js';
 import { ConsentRecordRepository } from './contract.js';
 import type { ConsentOwner } from './contract.js';
@@ -7,8 +10,9 @@ const ORDER: readonly ConsentChoiceKey[] = ['learning-record', 'messages', 'impr
 
 export class InMemoryConsentRecordRepository extends ConsentRecordRepository {
   readonly rows: ConsentRecord[] = [];
+  readonly history = new InMemoryConsentEventRepository();
 
-  override async insertChoices(tenantId: string, rows: readonly ConsentRecordRow[]): Promise<ConsentRecord[]> {
+  override async insertChoices(tenantId: string, rows: readonly ConsentRecordRow[], channel?: ConsentChannel): Promise<ConsentRecord[]> {
     const made = rows.map((r) => {
       if (r.tenant_id !== tenantId) throw new Error('ConsentRecord: a row for another tenant is refused');
       return ConsentRecord.from(r);
@@ -19,6 +23,7 @@ export class InMemoryConsentRecordRepository extends ConsentRecordRepository {
       }
     }
     this.rows.push(...made);
+    await this.history.append(tenantId, made.map((r) => eventOf(r, channel ?? null)));
     return made;
   }
 
@@ -33,6 +38,7 @@ export class InMemoryConsentRecordRepository extends ConsentRecordRepository {
     if (!row || !row.given || choice === 'learning-record') return 0;
     row.given = false;
     row.changed_at = changedAt;
+    await this.history.append(tenantId, [eventOf(row, null)]);
     return 1;
   }
 
@@ -42,6 +48,7 @@ export class InMemoryConsentRecordRepository extends ConsentRecordRepository {
       r.customer_id = customerId;
       r.registration_id = null;
     }
+    await this.history.append(tenantId, mine.map((r) => eventOf(r, null)));
     return mine.length;
   }
 }

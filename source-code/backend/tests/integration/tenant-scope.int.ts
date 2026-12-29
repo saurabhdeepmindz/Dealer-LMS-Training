@@ -19,6 +19,7 @@ import { RecordPlatformActionCommand } from '../../apps/control-panel/src/comman
 import { CustomerIdleGuard } from '../../apps/customer-api/src/guards/customer-idle.guard.js';
 import { DownloadPermissionGuard } from '../../apps/file-services/src/guards/download-permission.guard.js';
 import { ProgressRetentionJob } from '../../apps/scheduler-job/src/services/progress-retention.service.js';
+import { parents } from './parents.world.js';
 import { useRepoWorld } from './repo.world.js';
 
 const world = useRepoWorld();
@@ -133,8 +134,10 @@ describe('DEF-PLT-002 S1: guards and jobs give the tenant and the unit to their 
     const certificateId = id();
     const certificates = new DatabaseCertificateRepository(world.tenants);
     const files = new DatabaseCertificateFileRepository(world.tenants);
+    const [customerId, attemptId] = [id(), id()];
+    await parents(world, tenantId, { customer_id: customerId, attempt_id: attemptId });
     await world.as(tenantId, async () => {
-      await certificates.insert(tenantId, { id: certificateId, tenant_id: tenantId, customer_id: id(), attempt_id: id(), serial: 'SR-2027-000001', signed_code: 'sig.1', status: 'issued', issued_on: '2027-01-05T10:00:00.000Z', holder_name: 'A Learner', dealer_name: null, certificate_name: 'Safety Ready certificate', issuer: 'Issuer', design_ref: 'default', language: 'en' } as never);
+      await certificates.insert(tenantId, { id: certificateId, tenant_id: tenantId, customer_id: customerId, attempt_id: attemptId, serial: 'SR-2027-000001', signed_code: 'sig.1', status: 'issued', issued_on: '2027-01-05T10:00:00.000Z', holder_name: 'A Learner', dealer_name: null, certificate_name: 'Safety Ready certificate', issuer: 'Issuer', design_ref: 'default', language: 'en' } as never);
       for (const kind of ['pdf', 'share_image'] as const) await files.insertPending(tenantId, { id: id(), certificate_id: certificateId, kind });
     });
     const bytes = { bytes: new Uint8Array([1]) };

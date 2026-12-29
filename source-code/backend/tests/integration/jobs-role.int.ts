@@ -4,8 +4,9 @@
  * @story   DEF-PLT-002
  * @since   2026-12-29
  *
- * In plain words: the role of the two cross-tenant jobs (question Q1) reaches the rows of every tenant in two tables only,
- * and can do there no more than the jobs need: claim and close outbox entries, delete old idempotency records.
+ * In plain words: the role of the cross-tenant jobs (question Q1) reaches the rows of every tenant in the tables its jobs
+ * need only, and can do there no more than they need: claim and close outbox entries, delete old idempotency records and,
+ * since DEF-PLT-013, remove old sessions, codes and unfinished registrations without reading what is in them.
  */
 import { randomUUID } from 'node:crypto';
 import { createWorld, type World } from './db.world.js';
@@ -13,6 +14,8 @@ import { migrate } from './fix.world.js';
 import { rows, TABLES } from './tables.world.js';
 
 const OPEN = ['idempotency_record', 'outbox_entry'];
+/** Tables where the role may delete and read only the columns the removal filters by. */
+const REMOVAL = ['consent_event', 'consent_record', 'one_time_code', 'registration', 'session'];
 
 describe('DEF-PLT-002 the jobs role (OWASP A01, least rights)', () => {
   let world: World;
@@ -67,7 +70,19 @@ describe('DEF-PLT-002 the jobs role (OWASP A01, least rights)', () => {
     expect((await jobs.query('DELETE FROM idempotency_record WHERE created_at <= now()')).rowCount).toBe(2);
   });
 
-  it.each(TABLES.filter((t) => !OPEN.includes(t)))('reads nothing from %s', async (table) => {
+  it.each(TABLES.filter((t) => !OPEN.includes(t) && !REMOVAL.includes(t)))('reads nothing from %s', async (table) => {
     await denied(`SELECT 1 FROM ${table}`);
+  });
+
+  it.each([
+    ['registration', 'name_encrypted'], ['registration', 'mobile_encrypted'], ['registration', 'mobile_hash'], ['registration', 'handle_hash'],
+    ['one_time_code', 'code_hash'], ['session', 'refresh_hash'], ['session', 'owner_id'], ['consent_record', 'given'], ['consent_event', 'customer_id'],
+  ])('does not read %s.%s', async (table, column) => {
+    await denied(`SELECT ${column} FROM ${table}`);
+  });
+
+  it.each(REMOVAL)('cannot add or change a row of %s', async (table) => {
+    await denied(`INSERT INTO ${table} DEFAULT VALUES`);
+    await denied(`UPDATE ${table} SET tenant_id = tenant_id`);
   });
 });

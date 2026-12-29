@@ -202,14 +202,14 @@ describe('TC-CUS02-005-S04: the same key sent twice has no second effect', () =>
     expect(b.body).toEqual(a.body);
     expect((await stored('c1')).filter((r) => r[0] === 'l2')).toHaveLength(1);
   });
-  it('S04 the same key with a different body is not run as a second save (the first result stands)', async () => {
+  it('S04 the same key with a different body is refused with 409 and not run as a second save (DEF-PLT-013)', async () => {
     const key = 'same-key-diff-body';
     const first = await save('l1', { state: 'seen', tipIndex: 0 }, 'other-token', key);
     const second = await save('l1', { state: 'done', tipIndex: 4 }, 'other-token', key);
     expect(first.status).toBe(200);
-    expect(second.status).toBe(200);
-    expect(second.body).toEqual(first.body);
-    expect(second.headers['idempotent-replay']).toBe('true');
+    expect(second.status).toBe(409);
+    expect(second.body.code).toBe('IDEMPOTENCY_KEY_REUSED');
+    expect(second.headers['idempotent-replay']).toBeUndefined();
     expect((await stored('c2')).find((r) => r[0] === 'l1')?.[1]).toBe('seen');
   });
 });

@@ -13,11 +13,12 @@
 
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { OneTimeCodeRepository } from './contract.js';
 import { DatabaseOneTimeCodeRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseOneTimeCodeRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseOneTimeCodeRepository(world.tenants));
 const row = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, registration_id: id(), code_hash: 'h'.repeat(64), issued_at: '2026-12-27T10:00:00.000Z', expires_at: '2026-12-27T10:05:00.000Z', tries: 0, locked_until: null, status: 'issued', ...over }) as never as any;
 const AT = '2026-12-27T10:01:00.000Z';
 const given = async (over: Record<string, unknown> = {}) => {

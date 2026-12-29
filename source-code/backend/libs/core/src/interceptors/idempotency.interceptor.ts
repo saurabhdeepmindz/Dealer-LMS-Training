@@ -16,7 +16,7 @@
  * IdempotencyInterceptor: intercept. Status steps, repeated actions and threat notes. In plain words: Put on every state-changing route that has the Idempotency-Key header in the contract.
  */
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Observable, from, lastValueFrom } from 'rxjs';
 import type { CallHandler, ExecutionContext, NestInterceptor } from '@nestjs/common';
 import { BaseException } from '@libs/common';
@@ -43,6 +43,7 @@ interface HttpRequest {
   url?: string;
   headers?: Record<string, unknown>;
   caller?: { userId?: unknown; tenantId?: unknown };
+  body?: unknown;
 }
 interface HttpResponse {
   statusCode?: number;
@@ -54,6 +55,24 @@ const KEY_HEADER = 'idempotency-key';
 const KEY_PATTERN = /^[A-Za-z0-9_-]{8,128}$/;
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const text = (v: unknown): v is string => typeof v === 'string' && v !== '';
+
+/** The same JSON value gives the same text, whatever order its fields came in. */
+const ordered = (v: unknown): unknown => {
+  if (Array.isArray(v)) return v.map(ordered);
+  if (v === null || typeof v !== 'object') return v;
+  return Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordered((v as Record<string, unknown>)[k])]));
+};
+
+/**
+ * What makes two requests to one route the same: the query and the body. A file upload has none: this interceptor runs before
+ * the file is read (owner's decision, 30 Dec 2026).
+ */
+const requestHash = (request: HttpRequest): string | null => {
+  const type = request.headers?.['content-type'];
+  if (typeof type === 'string' && type.startsWith('multipart/')) return null;
+  const query = (request.originalUrl ?? request.url ?? '').split('?')[1] ?? '';
+  return createHash('sha256').update(JSON.stringify([query, ordered(request.body ?? null)])).digest('hex');
+};
 
 /**
  * IdempotencyInterceptor: intercept. Status steps, repeated actions and threat notes.
@@ -74,7 +93,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
 
   /**
    * A write that carries an Idempotency-Key runs once: the first result is stored, a repeat gets that result back and does not run,
-   * a request that arrives while the first still runs gets 409. Reads, requests with no key and requests with no verified caller pass.
+   * a request that arrives while the first still runs gets 409. The key with another request is refused with 409 and nothing runs. Reads, requests with no key and requests with no verified caller pass.
    */
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const http = context.switchToHttp();
@@ -87,14 +106,17 @@ export class IdempotencyInterceptor implements NestInterceptor {
       throw new BaseException('IDEMPOTENCY_KEY_INVALID', 'The repeat-protection key is not valid.', 400);
     }
     const route = `${method} ${(request.originalUrl ?? request.url ?? '').split('?')[0]}`;
-    return from(this.run(caller.tenantId, caller.userId, route, key, http.getResponse<HttpResponse>(), next));
+    return from(this.run(caller.tenantId, caller.userId, route, key, requestHash(request), http.getResponse<HttpResponse>(), next));
   }
 
-  private async run(tenantId: string, callerId: string, route: string, key: string, response: HttpResponse, next: CallHandler): Promise<unknown> {
+  private async run(tenantId: string, callerId: string, route: string, key: string, hash: string | null, response: HttpResponse, next: CallHandler): Promise<unknown> {
     const { repository, store, maxAgeSeconds } = this.options;
     const nowMs = (this.options.now ?? Date.now)();
     const found = await repository.find(tenantId, callerId, route, key);
     if (found && !found.isExpired(nowMs, maxAgeSeconds)) {
+      if (hash && found.request_hash && found.request_hash !== hash) {
+        throw new BaseException('IDEMPOTENCY_KEY_REUSED', 'This repeat-protection key was used for another request.', 409);
+      }
       response.status?.(found.result_status);
       response.setHeader?.('Idempotent-Replay', 'true');
       return store.get(found.result_body_ref);
@@ -106,7 +128,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
       const result = await lastValueFrom(next.handle(), { defaultValue: undefined });
       const record = IdempotencyRecord.from({
         id: randomUUID(), tenant_id: tenantId, key, route, caller_id: callerId,
-        result_status: response.statusCode ?? 200, result_body_ref: await store.put(result), created_at: new Date(nowMs).toISOString(),
+        result_status: response.statusCode ?? 200, result_body_ref: await store.put(result), created_at: new Date(nowMs).toISOString(), request_hash: hash,
       });
       await repository.save(record);
       return result;

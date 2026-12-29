@@ -10,7 +10,9 @@
  * In plain words: SessionRepository on the database, as ObjectionJS queries on Knex. Every statement names the tenant; values go
  * as bindings only; the read for a refresh locks the row (FOR UPDATE) so two requests with the same value cannot both win.
  * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
+ * @fix     DEF-PLT-013 (2026-12-30): an ending sets ended_at; old ended sessions are removed on the jobs connection.
  */
+import type { Knex } from 'knex';
 import { columnsOf } from '@libs/database';
 import type { TenantDatabase } from '@libs/database';
 import { Session } from '../../models/session.model.js';
@@ -25,7 +27,7 @@ const toSession = (row: object): Session => {
 };
 
 export class DatabaseSessionRepository extends SessionRepository {
-  constructor(private readonly db: TenantDatabase) {
+  constructor(private readonly db: TenantDatabase, private readonly jobs?: Knex) {
     super();
   }
 
@@ -50,12 +52,17 @@ export class DatabaseSessionRepository extends SessionRepository {
     });
   }
 
+  override async deleteEndedBefore(cutoff: Date): Promise<number> {
+    if (!this.jobs) throw new Error('Session: removing ended sessions needs the jobs connection');
+    return Session.query(this.jobs).delete().where('ended_at', '<', cutoff.toISOString());
+  }
+
   override async markUsed(tenantId: string, id: string): Promise<boolean> {
-    return this.db.run(async (trx) => (await Session.query(trx).patch({ status: 'used' }).where('tenant_id', tenantId).where('id', id).where('status', 'active')) === 1);
+    return this.db.run(async (trx) => (await Session.query(trx).patch({ status: 'used', ended_at: trx.fn.now() } as never).where('tenant_id', tenantId).where('id', id).where('status', 'active')) === 1);
   }
 
   override async revokeFamily(tenantId: string, familyId: string, reason: string): Promise<number> {
-    return this.db.run(async (trx) => Session.query(trx).patch({ status: 'revoked', ended_reason: reason }).where('tenant_id', tenantId).where('family_id', familyId).whereNot('status', 'revoked'));
+    return this.db.run(async (trx) => Session.query(trx).patch({ status: 'revoked', ended_reason: reason, ended_at: trx.raw('coalesce(ended_at, now())') } as never).where('tenant_id', tenantId).where('family_id', familyId).whereNot('status', 'revoked'));
   }
 
   override async listActive(tenantId: string, ownerId: string): Promise<Session[]> {

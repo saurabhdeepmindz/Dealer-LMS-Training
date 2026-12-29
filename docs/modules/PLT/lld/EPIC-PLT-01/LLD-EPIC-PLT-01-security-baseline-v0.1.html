@@ -1436,7 +1436,7 @@ Colours: black text is stated or agreed; <span class="blue">blue text is Suggest
 </tbody>
 </table>
 <h2 id="5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026">5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</h2>
-<p>The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.</p>
+<p>The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).</p>
 <table>
 <thead>
 <tr>
@@ -1450,35 +1450,43 @@ Colours: black text is stated or agreed; <span class="blue">blue text is Suggest
 <tr>
 <td><code>changeable tables</code></td>
 <td><code>created_at</code>, <code>updated_at</code> (set by a trigger)</td>
-<td><code>backend/migrations/YYYYMMDDHHmm_add_record_timestamps.ts</code></td>
+<td><code>backend/migrations/202612300901_add_record_timestamps.ts</code></td>
 <td>ST-PLT01-001-BE-19</td>
 </tr>
 <tr>
 <td><code>built tables that point at another</code></td>
 <td>foreign keys on <code>(tenant_id, id)</code></td>
-<td><code>backend/migrations/YYYYMMDDHHmm_add_tenant_foreign_keys.ts</code></td>
+<td><code>backend/migrations/202612300902_add_tenant_foreign_keys.ts</code></td>
 <td>ST-PLT01-001-BE-20</td>
 </tr>
 <tr>
 <td><code>idempotency_record</code></td>
 <td><code>request_hash</code>; same key with another request is refused (409)</td>
-<td><code>backend/migrations/YYYYMMDDHHmm_add_request_hash.ts</code>, <code>IdempotencyInterceptor</code>, model</td>
+<td><code>backend/migrations/202612300903_add_request_hash.ts</code>, <code>IdempotencyInterceptor</code>, model</td>
 <td>ST-PLT01-005-BE-08</td>
 </tr>
 <tr>
 <td><code>outbox_entry</code></td>
 <td><code>last_error</code></td>
-<td><code>backend/migrations/YYYYMMDDHHmm_add_outbox_last_error.ts</code>, <code>OutboxDispatcher</code>, model</td>
+<td><code>backend/migrations/202612300904_add_outbox_last_error.ts</code>, outbox processor, repository</td>
 <td>ST-PLT01-006-BE-09</td>
 </tr>
 <tr>
 <td><code>session</code></td>
 <td><code>ended_at</code>; deleted 30 days after it ends</td>
-<td><code>backend/migrations/YYYYMMDDHHmm_add_session_ended_at.ts</code>, <code>SessionEnd</code>, <code>SessionCleanup</code></td>
+<td><code>backend/migrations/202612300905_add_session_ended_at.ts</code>, session repository, <code>SessionCleanup</code></td>
 <td>ST-PLT01-010-BE-13</td>
 </tr>
 </tbody>
 </table>
+<p>As built:</p>
+<ul>
+<li>A time the application gives for <code>updated_at</code> (stage and tip states) is kept; otherwise a trigger sets it. Rows written before the upgrade hold the time of the upgrade as <code>created_at</code> and <code>updated_at</code>.</li>
+<li>The foreign-key migration and the backfills lift the forced row-level security for their own transaction (<code>migrations/owner-sight.ts</code>), because it binds the table owner too.</li>
+<li>The request hash is SHA-256 of the query and the key-sorted body; a multipart upload is not compared (owner's decision, 30 Dec 2026). It is not keyed: before a staff password operation is protected this way, key it or leave that body out.</li>
+<li>The reason of a failed try is masked by <code>libs/database/src/repositories/outbox-entry/reason.ts</code> and passed by the background worker's outbox processor.</li>
+<li><code>ended_at</code> is set by the session repository (<code>markUsed</code>, <code>revokeFamily</code>). <code>SessionCleanup</code> removes through a second repository on the jobs connection, so the scheduler now needs <code>DB_JOBS_PASSWORD</code>. The jobs role may read only <code>tenant_id</code> and <code>ended_at</code>, and delete.</li>
+</ul>
 <h2 id="6-slices">6. Slices</h2>
 <p>This epic has no screens, so a <strong>slice is one story</strong> with its classes. 17 slices, 164 files (sub-tasks), 164 classes. Sub-task kinds: <strong>BE</strong> back-end code (131), <strong>FE</strong> front-end code (6), <strong>IN</strong> infrastructure, pipeline, rule and document items (27; <span class="blue">Suggested - to confirm: the skill defines IN as integration, this LLD also uses it for items that are not application code</span>). A migration file is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines.</p>
 <h3 id="slice-1-guarded-request-who-may-do-what-and-one-tenant-never-sees-another-us-plt01-001">Slice 1: Guarded request: who may do what, and one tenant never sees another (US-PLT01-001)</h3>
