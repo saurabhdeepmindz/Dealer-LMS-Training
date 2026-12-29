@@ -26,7 +26,7 @@ async function make() {
   const history = new InMemoryPasswordHistoryRepository();
   const policy = new PasswordPolicy(hasher, new BreachedPasswordList(['password1234', 'Welcome-2026-x']), history, () => RULES);
   const remember = async (id: string, pw: string, day: number) =>
-    history.add({ id, tenantId: 't1', accountId: 'a1', hash: hasher.hash(pw), createdAt: new Date(Date.UTC(2026, 11, day)).toISOString() });
+    history.add({ id, tenantId: 't1', accountId: 'a1', hash: await hasher.hash(pw), createdAt: new Date(Date.UTC(2026, 11, day)).toISOString() });
   return { policy, remember };
 }
 

@@ -21,23 +21,23 @@ export class CreateLessonVersionMigration {
 
   /**
    * @story US-CNT01-002  @contract none (internal)  @subtask ST-CNT01-002-BE-12
-   * In plain words: create table lesson_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table lesson with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table lesson_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table lesson with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
-    // TODO: Create table lesson_version_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table lesson_version with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CNT01-002  @contract none (internal)  @subtask ST-CNT01-002-BE-12
-   * In plain words: drop lesson_model, lesson_version_model in reverse order of creation (policy first, then table).
+   * In plain words: drop lesson, lesson_version in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop lesson_model, lesson_version_model in reverse order of creation (policy first, then
+    // TODO: Drop lesson, lesson_version in reverse order of creation (policy first, then
     //       table).
   }
 }

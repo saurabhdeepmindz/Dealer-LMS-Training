@@ -23,8 +23,8 @@ describe('Credential.from', () => {
     expect(Credential.tableName).toBe('credential');
   });
 
-  it('accepts a real hash made by PasswordHasher', () => {
-    const hash = new PasswordHasher(new SecureRandom(), { memoryKib: 64, passes: 1, parallelism: 1 }).hash('Secret-1');
+  it('accepts a real hash made by PasswordHasher', async () => {
+    const hash = await new PasswordHasher(new SecureRandom(), { memoryKib: 64, passes: 1, parallelism: 1 }).hash('Secret-1');
     expect(() => Credential.from({ ...base, hash })).not.toThrow();
   });
 

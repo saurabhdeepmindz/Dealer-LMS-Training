@@ -211,7 +211,7 @@ The foundation data model does not exist yet (step deferred). {blue}Suggested - 
 
 | Table | Library (owner) | Main columns | Rule | Criteria |
 |---|---|---|---|---|
-| tenant | libs/tenants (platform-owned) | id, name, short_code (unique ignoring case), region, default_language, programme_name, state (Active, Suspended, Offboarded), created_at, created_by | No tenant_id; short code letters only, 3 to 6 | 42-03, 43-02 |
+| tenant | libs/tenants (platform-owned) | id, name, short_code (unique ignoring case), region, default_language, programme_name, timezone (default Asia/Kolkata), state (Active, Suspended, Offboarded), created_at, created_by | No tenant_id; short code letters only, 3 to 6 | 42-03, 43-02 |
 | tenant_history | libs/tenants (platform-owned) | id, tenant_id (key), change, from_state, to_state, by_user, reason, at, prev_hash, hash | Append only; every row chained to the one before with HmacSigner | 44-08 |
 | offboarding_record | libs/tenants (platform-owned) | tenant_id, reason, by_user, at, deletion_due_on, data_deleted_at | Kept after the data is deleted | 44-05, 44-06 |
 | tenant_deletion_step | libs/tenants (platform-owned) | tenant_id, step, done_at | Lets the deletion job repeat safely | 44-06 |
@@ -232,6 +232,14 @@ Read and write per story (tables of other epics are read only):
 | 007 | every tenant-owned table | none |
 | 008 | none | staff_mail_record (STF-01) |
 | 009 to 011 | none (screens use the operations above) | none |
+
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `tenant` | `timezone`, default Asia/Kolkata | tenant migration | existing |
 
 ## 6. Slices
 
@@ -729,3 +737,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) of the epic LLD step |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |

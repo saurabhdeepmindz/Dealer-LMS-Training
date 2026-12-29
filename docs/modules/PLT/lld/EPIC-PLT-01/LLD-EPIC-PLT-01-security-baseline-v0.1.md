@@ -347,6 +347,18 @@ Read and write per story (tables of other epics are read only):
 | 016 | none | cache (breaker state) |
 | 017 | cache (replay records) | cache |
 
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `changeable tables` | `created_at`, `updated_at` (set by a trigger) | `backend/migrations/YYYYMMDDHHmm_add_record_timestamps.ts` | ST-PLT01-001-BE-19 |
+| `built tables that point at another` | foreign keys on `(tenant_id, id)` | `backend/migrations/YYYYMMDDHHmm_add_tenant_foreign_keys.ts` | ST-PLT01-001-BE-20 |
+| `idempotency_record` | `request_hash`; same key with another request is refused (409) | `backend/migrations/YYYYMMDDHHmm_add_request_hash.ts`, `IdempotencyInterceptor`, model | ST-PLT01-005-BE-08 |
+| `outbox_entry` | `last_error` | `backend/migrations/YYYYMMDDHHmm_add_outbox_last_error.ts`, `OutboxDispatcher`, model | ST-PLT01-006-BE-09 |
+| `session` | `ended_at`; deleted 30 days after it ends | `backend/migrations/YYYYMMDDHHmm_add_session_ended_at.ts`, `SessionEnd`, `SessionCleanup` | ST-PLT01-010-BE-13 |
+
 ## 6. Slices
 
 This epic has no screens, so a **slice is one story** with its classes. 17 slices, 164 files (sub-tasks), 164 classes. Sub-task kinds: **BE** back-end code (131), **FE** front-end code (6), **IN** infrastructure, pipeline, rule and document items (27; {blue}Suggested - to confirm: the skill defines IN as integration, this LLD also uses it for items that are not application code{/blue}). A migration file is listed as a class named `<Name>Migration` so that it has an ID. Each class is planned within 250 lines and each method within 30 lines.
@@ -973,3 +985,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 **Changed on 29 Dec 2026 (S20, US-CUS04-003).** `CachePort` has a fourth method, `delete(key)`: an absent key is not an error. `RedisCacheAdapter.delete` calls `DEL`; a client without it raises an error.
 | 0.1 rev. S20.2 | 29 Dec 2026 | Section 3d added: start-up, wiring, tenant context and cookie sign-in, as built |
 | 0.1 rev. S20.3 | 29 Dec 2026 | Section 3d: how the screen reaches the API in a local run, as built |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |

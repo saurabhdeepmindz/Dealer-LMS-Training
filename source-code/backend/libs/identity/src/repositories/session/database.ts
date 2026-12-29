@@ -74,7 +74,9 @@ export class DatabaseSessionRepository extends SessionRepository {
         .select(COLUMNS)
         .where('tenant_id', tenantId)
         .where('status', 'active')
-        .where((q) => q.where('last_seen_at', '<', idleCutoff).orWhere('absolute_expires_at', '<=', now))
+        .where((q) => {
+          void q.where('last_seen_at', '<', idleCutoff).orWhere('absolute_expires_at', '<=', now);
+        })
         .orderBy('issued_at')
         .limit(limit);
       return rows.map(toSession);

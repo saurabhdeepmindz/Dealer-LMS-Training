@@ -9,7 +9,11 @@
  * @contract API-AST-02
  * @slice 2  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+
+/** Letters, marks, digits, space and . _ ' ? , - */
+const WORDS = /^[\p{L}\p{M}\p{N} ._'?,-]*$/u;
 
 /**
  * Class RTM: ST-CUS04-002-BE-02 | US-CUS04-002 | API-AST-02 | criteria none of its own (platform controls apply)
@@ -19,20 +23,15 @@ import type { PipeSchemas } from '@libs/core';
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class SuggestedQuestionQueryDto {
+  @Field({ type: 'integer', min: 1, max: 100, optional: true })
   limit?: number;
+  @Field({ type: 'string', min: 1, max: 9, pattern: /^[0-9]+$/, optional: true })
   cursor?: string;
+  @Field({ type: 'string', min: 0, max: 50, pattern: WORDS, optional: true })
   search?: string;
+  @Field({ type: 'string', min: 1, max: 80, pattern: WORDS, optional: true })
   topic?: string;
 
   /** Words in any script, with their vowel signs (Hindi), numbers and simple punctuation; no markup. */
-  private static readonly WORDS = /^[\p{L}\p{M}\p{N} ._'?,-]*$/u;
-
-  static readonly schemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({
-      limit: { type: 'integer', min: 1, max: 100, optional: true },
-      cursor: { type: 'string', min: 1, max: 9, pattern: /^[0-9]+$/, optional: true },
-      search: { type: 'string', min: 0, max: 50, pattern: SuggestedQuestionQueryDto.WORDS, optional: true },
-      topic: { type: 'string', min: 1, max: 80, pattern: SuggestedQuestionQueryDto.WORDS, optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ query: SuggestedQuestionQueryDto });
 }

@@ -21,20 +21,20 @@ export class CreateFallbackReviewMigration {
 
   /**
    * @story US-CUS05-008  @contract none  @subtask ST-CUS05-008-BE-01
-   * In plain words: create table fallback_review_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table fallback_review with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table fallback_review_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table fallback_review with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CUS05-008  @contract none  @subtask ST-CUS05-008-BE-01
-   * In plain words: drop fallback_review_model in reverse order of creation (policy first, then table).
+   * In plain words: drop fallback_review in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop fallback_review_model in reverse order of creation (policy first, then table).
+    // TODO: Drop fallback_review in reverse order of creation (policy first, then table).
   }
 }

@@ -21,20 +21,20 @@ export class CreateBrandingMigration {
 
   /**
    * @story US-TEN01-002  @contract none  @subtask ST-TEN01-002-BE-01
-   * In plain words: create table branding_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table branding with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table branding_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table branding with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-TEN01-002  @contract none  @subtask ST-TEN01-002-BE-01
-   * In plain words: drop branding_model in reverse order of creation (policy first, then table).
+   * In plain words: drop branding in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop branding_model in reverse order of creation (policy first, then table).
+    // TODO: Drop branding in reverse order of creation (policy first, then table).
   }
 }

@@ -21,20 +21,20 @@ export class CreateScoreFormulaMigration {
 
   /**
    * @story US-DLR01-007  @contract TBD-DLR01-10, TBD-DLR01-11 (TBD-Future)  @subtask ST-DLR01-007-BE-11
-   * In plain words: create table score_formula_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table score_formula with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table score_formula_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table score_formula with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-DLR01-007  @contract TBD-DLR01-10, TBD-DLR01-11 (TBD-Future)  @subtask ST-DLR01-007-BE-11
-   * In plain words: drop score_formula_model in reverse order of creation (policy first, then table).
+   * In plain words: drop score_formula in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop score_formula_model in reverse order of creation (policy first, then table).
+    // TODO: Drop score_formula in reverse order of creation (policy first, then table).
   }
 }

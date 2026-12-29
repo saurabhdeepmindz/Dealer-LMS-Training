@@ -21,20 +21,20 @@ export class CreateExportJobMigration {
 
   /**
    * @story US-DLR01-003  @contract TBD-DLR01-03, TBD-DLR01-04 (TBD-Future)  @subtask ST-DLR01-003-BE-14
-   * In plain words: create table export_job_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table export_job with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table export_job_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table export_job with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-DLR01-003  @contract TBD-DLR01-03, TBD-DLR01-04 (TBD-Future)  @subtask ST-DLR01-003-BE-14
-   * In plain words: drop export_job_model in reverse order of creation (policy first, then table).
+   * In plain words: drop export_job in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop export_job_model in reverse order of creation (policy first, then table).
+    // TODO: Drop export_job in reverse order of creation (policy first, then table).
   }
 }

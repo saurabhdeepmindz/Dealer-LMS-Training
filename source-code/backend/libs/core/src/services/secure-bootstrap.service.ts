@@ -16,6 +16,10 @@
  * SecureBootstrap: apply. Secure settings, transport, encryption, least rights. In plain words: Called by main.ts of every app.
  */
 
+import { randomUUID } from 'node:crypto';
+import { runInRequestScope } from '@libs/observability';
+import { SAFE_REQUEST_ID } from '../filters/standard-error.filter.js';
+
 /** The part of a Nest app that the start-up uses (the real INestApplication has all of it). */
 export interface BootstrapApp {
   use(handler: (req: any, res: any, next: () => void) => void): unknown;
@@ -130,7 +134,11 @@ export class SecureBootstrap {
         res.status(403).json(SecureBootstrap.body('ACCESS_DENIED', 'You are not allowed to do this.'));
         return;
       }
-      next();
+      // @fix DEF-PLT-003: one id per request, for the answer of a failure and for every line logged while serving it
+      const sent = req.headers?.['x-request-id'];
+      const requestId = typeof sent === 'string' && SAFE_REQUEST_ID.test(sent) ? sent : randomUUID();
+      if (req.headers) req.headers['x-request-id'] = requestId;
+      runInRequestScope(requestId, next);
     };
   }
 

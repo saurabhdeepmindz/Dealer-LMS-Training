@@ -224,6 +224,14 @@ Read and write per story:
 | 006 | progress, tenant settings (retention) | progress (delete), audit_entry |
 | 007 to 011 | none (the screens use the contracts); browser memory and the device queue | browser memory cleared at session end; the offline queue (device only) |
 
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `progress` | `completed_at`, set once | `backend/migrations/YYYYMMDDHHmm_add_progress_completed_at.ts`, `ProgressSaveService`, model and repository | ST-CUS02-004-BE-14 |
+
 ## 6. Slices
 
 11 slices (6 back end, 5 front end), 62 files (sub-tasks), 62 classes. Sub-task kinds: **BE** back-end code (37), **FE** front-end code (25), **IN** infrastructure, pipeline, rule and document items (0; {blue}Suggested - to confirm: the skill defines IN as integration, this LLD uses it for items that are not application code, as the Security Baseline LLD does{/blue}). Each class is planned within 250 lines and each method within 30 lines. Admin screens are phase 2; this epic has no administrator screen: the five front-end slices are customer screens (phase 1) and all back-end slices are phase 1.
@@ -672,6 +680,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012, DEF-CUS-017 (see the notes "Changed on 28 Dec 2026") |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |
 
 **Changed on 28 Dec 2026 (DEF-CUS-018, S2): Styles written on the element are refused by the content security policy on pages loaded from the server; the menu rows touch.** Every `style` attribute in the screen code is now a rule in `styles/customer.css` chosen by `data-s`; a value known only when the screen runs is set by `lib/paint.ts`. A lint rule refuses a style attribute. The security policy is unchanged.
 

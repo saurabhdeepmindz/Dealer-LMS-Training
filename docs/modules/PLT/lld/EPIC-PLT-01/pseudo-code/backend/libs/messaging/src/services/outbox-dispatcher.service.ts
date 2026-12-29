@@ -40,6 +40,7 @@ export class OutboxDispatcher {
    * @ac       AC-US-PLT01-006-02
    */
   dispatch(): unknown {
+    // TODO: 0 When a try fails, store last_error (passed through SecretMasker, at most 500 characters).
     // TODO: 1 Make AC-SEC-PLT-26 true: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened; and when it commits, they follow, through an outbox where delivery must not be lost ...
   }
 }

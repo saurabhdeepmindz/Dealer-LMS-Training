@@ -9,6 +9,7 @@
  * @contract API-AUTH-09
  * @slice 1  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
 
 /**
@@ -26,14 +27,11 @@ import type { PipeSchemas } from '@libs/core';
  * @dependencies StrictValidationPipe (ST-PLT01-002-BE-01); SafeHeaderValue.clean (ST-PLT01-002-BE-03)
  */
 export class EntryQueryDto {
+  @Field({ type: 'string', min: 1, max: 512, pattern: /^[A-Za-z0-9._~-]+$/ })
   dealerToken!: string;
+  @Field({ type: 'enum', values: ['en', 'hi'], optional: true })
   language?: 'en' | 'hi';
 
   /** The schema that StrictValidationPipe applies to the query of the route; only the query is accepted. */
-  static readonly schemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({
-      dealerToken: { type: 'string', min: 1, max: 512, pattern: /^[A-Za-z0-9._~-]+$/ },
-      language: { type: 'enum', values: ['en', 'hi'], optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ query: EntryQueryDto });
 }

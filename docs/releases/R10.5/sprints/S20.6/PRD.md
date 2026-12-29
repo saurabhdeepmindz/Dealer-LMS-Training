@@ -1,6 +1,6 @@
 # PRD · Sprint S20.6 · Release R10.5 · Back-end libraries of the HLD
 
-29 Dec 2026. A defect sprint. **Not started.** It runs after S20.2 and before S20.3 (owner, 29 Dec 2026).
+29 Dec 2026. A defect sprint. **Built; waiting for the owner's review before the merge.** It runs after S20.3 and before S20.7 (owner, 29 Dec 2026).
 
 [TOC]
 

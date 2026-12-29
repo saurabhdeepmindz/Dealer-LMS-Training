@@ -29,7 +29,7 @@ export class StaffUserRepository {
     //       (BaseModel.forTenant); return nothing when absent.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -42,7 +42,7 @@ export class StaffUserRepository {
     //       (BaseModel.forTenant); return nothing when absent.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -55,7 +55,7 @@ export class StaffUserRepository {
     //       caller; return the stored row.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -68,7 +68,7 @@ export class StaffUserRepository {
     //       state), so that two callers at the same moment cannot both win; say how many rows changed.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -81,7 +81,7 @@ export class StaffUserRepository {
     //       state), so that two callers at the same moment cannot both win; say how many rows changed.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -94,7 +94,7 @@ export class StaffUserRepository {
     //       state), so that two callers at the same moment cannot both win; say how many rows changed.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -106,7 +106,7 @@ export class StaffUserRepository {
     // TODO: Query table staff_user through the model with the tenant filter and bound values.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 
   /**
@@ -118,6 +118,6 @@ export class StaffUserRepository {
     // TODO: Query table staff_user through the model with the tenant filter and bound values.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id, name,
     //       email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated),
-    //       password_hash, password_changed_at, version, created_by
+    //       dealer_id (dealer roles only), version, created_by
   }
 }

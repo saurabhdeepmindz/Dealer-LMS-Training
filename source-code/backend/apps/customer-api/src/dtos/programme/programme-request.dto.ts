@@ -9,8 +9,14 @@
  * @contract API-PRG-01
  * @slice 1  @action new  @kind dto
  */
-import { StrictValidationPipe } from '@libs/core';
+import { Field, StrictValidationPipe } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+
+/** The If-None-Match header, checked like a query value. */
+class IfNoneMatchHeader {
+  @Field({ type: 'string', min: 1, max: 300, pattern: /^[A-Za-z0-9"/,\s*_=+-]+$/, optional: true })
+  ifNoneMatch?: string;
+}
 
 /**
  * Class RTM: ST-CUS03-001-BE-02 | US-CUS03-001 | API-PRG-01 | criteria none of its own (platform controls apply)
@@ -28,11 +34,7 @@ export class ProgrammeRequestDto {
   static readonly schemas: PipeSchemas = Object.freeze({ query: Object.freeze({}) } as const) as PipeSchemas;
 
   /** The schema of the header value (checked as a plain value; the pipe has no header kind). */
-  static readonly headerSchemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({
-      ifNoneMatch: { type: 'string', min: 1, max: 300, pattern: /^[A-Za-z0-9"/,\s*_=+-]+$/, optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly headerSchemas: PipeSchemas = Object.freeze({ query: IfNoneMatchHeader });
 
   private static readonly headerPipe = new StrictValidationPipe(ProgrammeRequestDto.headerSchemas);
 

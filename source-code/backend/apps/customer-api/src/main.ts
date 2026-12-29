@@ -8,6 +8,7 @@
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { frameworkLogger } from '@libs/observability';
 import { serveApplication } from '@libs/core';
 import { LocalConfig } from '../../../config/local.js';
 import { startSettings } from '../../../config/start.js';
@@ -23,6 +24,6 @@ const api = composeCustomerApi(
   resources,
 );
 if (local) await seedLocal(api.seed, local);
-const app = await NestFactory.create(CustomerApiRoot.with([...api.libraryParts, ...api.controllerParts]), { logger: ['error', 'warn'], abortOnError: false });
+const app = await NestFactory.create(CustomerApiRoot.with([...api.libraryParts, ...api.controllerParts]), { logger: frameworkLogger(), abortOnError: false });
 app.useGlobalInterceptors(api.consentNoticeTenant);
-await serveApplication(app as never, { ...start.host, pieces: api.pieces, resources });
+await serveApplication(app as never, { ...start.host, pieces: api.pieces, resources, apiDocs: start.apiDocs('customer') });

@@ -21,20 +21,20 @@ export class CreateAnswerVideoMigration {
 
   /**
    * @story US-CNT04-001  @contract none (internal)  @subtask ST-CNT04-001-BE-09
-   * In plain words: create table answer_video_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table answer_video with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table answer_video_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table answer_video with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-CNT04-001  @contract none (internal)  @subtask ST-CNT04-001-BE-09
-   * In plain words: drop answer_video_model in reverse order of creation (policy first, then table).
+   * In plain words: drop answer_video in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop answer_video_model in reverse order of creation (policy first, then table).
+    // TODO: Drop answer_video in reverse order of creation (policy first, then table).
   }
 }

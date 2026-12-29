@@ -234,7 +234,7 @@ The foundation data model does not exist yet (step deferred). {blue}Suggested - 
 
 | Table | Library (owner) | Main columns | Rule | Criteria |
 |---|---|---|---|---|
-| staff_user | libs/staff (tenant-owned) | id, tenant_id, name, email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated), password_hash, password_changed_at, version, created_by | T1; the hash comes from PasswordHasher; one e-mail once per tenant | 25-04, 39-02, 39-04, 39-09 |
+| staff_user | libs/staff (tenant-owned) | id, tenant_id, name, email (lower case, unique in the tenant), role_code, status (Invited, Active, Deactivated), dealer_id (dealer roles only), version, created_by, created_at, updated_at | T1; the password is held in `credential`, never on this table; one e-mail once per tenant | 25-04, 39-02, 39-04, 39-09 |
 | platform_staff | libs/staff (platform-owned) | id, name, email, password_hash, password_changed_at, status | No tenant_id (T1); only platform administrators | 41-02 |
 | staff_role | libs/staff (platform-owned) | code, scope (platform, tenant, dealer), level, permissions, menu_items, assignable_by_level, description | Five seeded rows; read once and cached; changed only by a migration or a platform action | X-01, X-02 |
 | staff_invitation | libs/staff (tenant-owned) | id, tenant_id, user_id, value_hash, expires_at, used_at, invalidated_at, sent_by | Hash only (TokenFactory.hashForStore); one open invitation per user | 39-07 |
@@ -258,6 +258,17 @@ Read and write per story (tables of other epics are read only):
 | 009 | staff_role | security-log entry (through SecurityEventEmitter) |
 | 010 | none | staff_mail_record |
 | 011 to 015 | none (screens read and write only through the operations above) | none |
+
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `staff_user` | add `dealer_id`; no password columns, the password is a `credential` row | staff-user model, repository, migration | existing |
+| `platform_staff` | platform table: no `tenant_id`; keeps `password_hash` | platform-staff migration | existing |
+
+Open point: `password_history` and `sign_in_attempt_state` are tenant tables and refuse the platform id, so password history and lock-out of platform staff still need a design.
 
 ## 6. Slices
 
@@ -848,3 +859,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) of the epic LLD step |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |

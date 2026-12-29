@@ -42,6 +42,8 @@ export class SessionCleanup {
    * @ac       AC-US-PLT01-010-04
    */
   run(): unknown {
+    // TODO: 0 End sessions past their idle or absolute time (sets ended_at), then delete sessions whose
+    //       ended_at is more than 30 days old (HLD retention), on the jobs connection.
     // TODO: 1 Make AC-SEC-PLT-41 true: Given an idle or old session, when a request arrives after the limit, then it is refused; sign-out ends the session on the server; refresh values are rotated.
     // TODO: 2 Make AC-SEC-PLT-47 true: Given a session that ends for any reason (sign-out, idle or absolute time-out, reuse, account lock, role removal, administrator action), when it ends, then it is revoked, removed from the user's list of active sessions and an audit entry is written, all by ...
   }

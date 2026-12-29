@@ -21,23 +21,23 @@ export class CreateApprovedAnswerMigration {
 
   /**
    * @story US-CNT03-001  @contract none (internal)  @subtask ST-CNT03-001-BE-12
-   * In plain words: create table approved_answer_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table approved_answer with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table approved_answer_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table approved_answer with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
-    // TODO: Create table approved_answer_version_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table approved_answer_version with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CNT03-001  @contract none (internal)  @subtask ST-CNT03-001-BE-12
-   * In plain words: drop approved_answer_model, approved_answer_version_model in reverse order of creation (policy first, then table).
+   * In plain words: drop approved_answer, approved_answer_version in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop approved_answer_model, approved_answer_version_model in reverse order of creation
+    // TODO: Drop approved_answer, approved_answer_version in reverse order of creation
     //       (policy first, then table).
   }
 }

@@ -9,7 +9,14 @@
  * @contract API-PRG-03
  * @slice 3  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+
+/** The lesson id of the path. */
+class LessonIdParams {
+  @Field({ type: 'string', min: 1, max: 64, pattern: /^[A-Za-z0-9_-]+$/ })
+  lessonId!: string;
+}
 
 /**
  * Class RTM: ST-CUS03-003-BE-02 | US-CUS03-003 | API-PRG-03 | criteria none of its own (platform controls apply)
@@ -19,19 +26,14 @@ import type { PipeSchemas } from '@libs/core';
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class LessonQueryDto {
+  @Field({ type: 'enum', values: ['en', 'hi'], optional: true })
   language?: 'en' | 'hi';
+  @Field({ type: 'string', min: 1, max: 64, pattern: /^[A-Za-z0-9_-]+$/, optional: true })
   modelId?: string;
 
   /** The query: the language and the vehicle model id; any other field is refused. */
-  static readonly schemas: PipeSchemas = Object.freeze({
-    query: Object.freeze({
-      language: { type: 'enum', values: ['en', 'hi'], optional: true },
-      modelId: { type: 'string', min: 1, max: 64, pattern: /^[A-Za-z0-9_-]+$/, optional: true },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ query: LessonQueryDto });
 
   /** The lesson id of the path (the controller reads it and names it lessonId). */
-  static readonly paramSchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ lessonId: { type: 'string', min: 1, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly paramSchemas: PipeSchemas = Object.freeze({ param: LessonIdParams });
 }

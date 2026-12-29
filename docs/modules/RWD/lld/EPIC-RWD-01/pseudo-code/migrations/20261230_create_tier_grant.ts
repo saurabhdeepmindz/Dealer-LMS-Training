@@ -21,20 +21,20 @@ export class CreateTierGrantMigration {
 
   /**
    * @story US-RWD01-002  @contract TBD-RWD01-03 (TBD-Future)  @subtask ST-RWD01-002-BE-11
-   * In plain words: create table tier_grant_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table tier_grant with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table tier_grant_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table tier_grant with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-RWD01-002  @contract TBD-RWD01-03 (TBD-Future)  @subtask ST-RWD01-002-BE-11
-   * In plain words: drop tier_grant_model in reverse order of creation (policy first, then table).
+   * In plain words: drop tier_grant in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop tier_grant_model in reverse order of creation (policy first, then table).
+    // TODO: Drop tier_grant in reverse order of creation (policy first, then table).
   }
 }

@@ -17,3 +17,5 @@ export { SECURITY_EVENT_MARKER, SecurityEventEmitter } from './services/security
 export type { SecurityEventDetail } from './services/security-event-emitter.service.js';
 export { mountHealth } from './health.js';
 export type { HealthServer } from './health.js';
+export { frameworkLogger } from './services/framework-logger.js';
+export { currentRequestId, runInRequestScope } from './services/request-scope.js';

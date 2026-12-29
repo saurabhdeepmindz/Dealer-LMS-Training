@@ -9,7 +9,9 @@
  * @contract API-AUTH-07
  * @slice 2  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /**
  * ConsentWithdrawDto: fields of API-AUTH-07 (the body and the Idempotency-Key header of a withdrawal).
@@ -24,15 +26,13 @@ import type { PipeSchemas } from '@libs/core';
  * @dependencies StrictValidationPipe (ST-PLT01-002-BE-01)
  */
 export class ConsentWithdrawDto {
+  @Field({ type: 'boolean', optional: true })
   messages?: boolean;
+  @Field({ type: 'boolean', optional: true })
   improveLessons?: boolean;
 
-  static readonly schemas: PipeSchemas = Object.freeze({
-    body: Object.freeze({ messages: { type: 'boolean', optional: true }, improveLessons: { type: 'boolean', optional: true } }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ body: ConsentWithdrawDto });
 
   /** The schema of the Idempotency-Key header, checked on its own (the controller reads the header and names it idempotencyKey). */
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 }

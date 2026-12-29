@@ -1,35 +1,588 @@
-<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>LLD · EPIC-TNT-01 Tenant onboarding and lifecycle</title><style>body{font:15px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;max-width:1100px;margin:2rem auto;padding:0 1.2rem}h1{font-size:1.6rem;border-bottom:3px solid #1f4e79;padding-bottom:.4rem;color:#1f4e79}h2{margin-top:1.8rem;color:#1f4e79}table{border-collapse:collapse;width:100%;margin:.6rem 0 1.2rem;font-size:.92rem}th{background:#1f4e79;color:#fff;text-align:left}th,td{border:1px solid #cbd5e1;padding:.4rem .55rem;vertical-align:top}tr:nth-child(even) td{background:#f4f7fb}code{background:#eef2f7;padding:0 .25rem;border-radius:3px}pre{background:#f3f4f6;padding:.7rem;overflow:auto}blockquote{border-left:4px solid #94a3b8;margin:.6rem 0;padding:.1rem .9rem;color:#475569}</style></head><body>
-<h1>LLD · EPIC-TNT-01 Tenant onboarding and lifecycle</h1>
-<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)   Colours: black text is stated or agreed; {blue}blue text is Suggested - to confirm{/blue}.</p>
-<p>[TOC]</p>
-<h2>1. Purpose, scope, status</h2>
-<p>This is the Low-Level Design of <strong>EPIC-TNT-01</strong>. It designs the <strong>tenant record and its lifecycle</strong>: list, create (with the default programme and the invitation of the first administrator), read with history, suspend, reactivate, offboard, the deletion of an offboarded tenant&#x27;s customer data on the due date, and the checks that keep one tenant apart from another. Back-end slices are phase 1; the three platform screens (PLT-42, PLT-43, PLT-44) are phase 2. Security controls are <strong>reused</strong> from LLD-EPIC-PLT-01; the first administrator&#x27;s invitation is the one of LLD-EPIC-STF-01.</p>
-<table><tr><th>Item</th><th>Value</th></tr><tr><td>Stories</td><td>11 (US-TNT01-001 to 011): 8 back end or integration (phase 1), 3 front end (phase 2)</td></tr><tr><td>Epic criteria</td><td>27 (AC-SEC-TNT01-nn), all placed in section 7a</td></tr><tr><td>Contracts</td><td>6 owned: API-PLT-01 to API-PLT-06; used from EPIC-STF-01: API-ACC-03 (resend invitation, from the creation screen)</td></tr><tr><td>Screens</td><td>PLT-42 (tenants), PLT-43 (create a tenant), PLT-44 (tenant details and lifecycle); 15 screen states; screens are phase 2</td></tr><tr><td>Sources read</td><td>The epic and its stories; the platform security LLD (LLD-EPIC-PLT-01, the reuse register); the project structure v0.6; the back-end and front-end scaffold; the HLD; the contract files under <code>docs/openapi</code>; the high-fidelity pages named in the stories</td></tr><tr><td>Status</td><td>Draft v0.1 for review</td></tr></table>
-<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are those of the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the tables of section 5 are {blue}Suggested - to confirm{/blue} and move into the foundation data model when that step is done.</p>
-<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>. A file-table row is one file, or one small folder unit named in the row (a repository folder holds <code>contract.ts</code>, <code>database.ts</code> and <code>index.ts</code>; a DTO row holds the request and the result class of one operation): one reserved ID per row, and the sub-task step may split it without changing the ID {blue}(point P-1){/blue}.</p>
-<h2>2. Approach in plain words</h2>
-<ul><li><strong>Reuse first.</strong> Every security control is taken from the platform security classes of LLD-EPIC-PLT-01 (section 3, &quot;Platform security classes (reuse register)&quot;); this LLD never redesigns them. It writes only what is specific to its own operations and screens.</li><li><strong>Thin controllers, small classes.</strong> A controller has a route, a permission, a DTO and one service call (B4). One class, one file; 250 lines and 30 lines per method at most. Repositories are the only code that touches the database (B5).</li><li><strong>One owner per contract.</strong> The story that owns a contract owns its controller and service; other epics call the service, never copy it.</li><li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in and marked TBD-Future (section 8).</li><li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li><li><strong>Use cases in the app, rules in the library.</strong> A lifecycle action touches several libraries (tenants, staff, sessions, audit). The use cases <code>CreateTenantService</code>, <code>TenantLifecycleService</code> and <code>TenantOffboardingService</code> sit in <code>apps/admin-api/src/services</code> (structure: use-case services that join domain services); <code>libs/tenants</code> holds only the tenant rules (state table, history, short code) and imports no higher layer.</li><li><strong>One state table.</strong> Active, Suspended and Offboarded are the only states; <code>StatusTransitionPolicy</code> (platform) is given the table as data. A change writes the new state and one history row in the same transaction.</li><li><strong>Sessions and effects after commit.</strong> Sessions end through the platform <code>SessionEnd</code> and the mail goes out only after the data is committed (rollback leaves nothing behind).</li></ul>
-<h2>3. Reuse and change register</h2>
-<h3>3.1 What exists in the source today</h3>
-<table><tr><th>Item</th><th>What is there</th><th>Action</th><th>Why</th></tr><tr><td>backend/libs/tenants</td><td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty); LLD-EPIC-TNT-02 adds models, limits and usage</td><td>Keep, extend</td><td>Tenant record, state table, history, short code, retention, erasure steps</td></tr><tr><td>backend/libs/security</td><td>Empty module; PLT-01, PLT-02 and STF-01 fill it</td><td>Reuse</td><td>The suspended-tenant gate is <code>TenantOpenGuard</code> of LLD-EPIC-PLT-02; nothing is added here</td></tr><tr><td>backend/libs/staff</td><td>Empty module; filled by LLD-EPIC-STF-01</td><td>Reuse</td><td><code>InvitationService.inviteFirstAdministrator</code> and <code>StaffMailSender.sendInvitation</code> are called</td></tr><tr><td>backend/apps/admin-api</td><td><code>main.ts</code>, <code>module.ts</code>, empty folders with <code>.gitkeep</code></td><td>Keep, extend</td><td>Controllers in <code>controllers/tenants/</code>, DTOs, transformers; use-case services in <code>services/</code></td></tr><tr><td>backend/apps/scheduler-job</td><td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td><td>Keep, extend</td><td><code>OffboardingDeletionJob</code></td></tr><tr><td>backend/apps/control-panel</td><td><code>main.ts</code>, <code>module.ts</code>; structure names a create-tenant command</td><td>Keep for now</td><td>Until the console is released the command tool may call <code>CreateTenantService</code> (decision P-6); not designed here</td></tr><tr><td>backend/config/</td><td>Only <code>.gitkeep</code></td><td>Extend</td><td>New <code>tenants.ts</code> (short code length 3 to 6, retention days, suspend reason length)</td></tr><tr><td>backend/migrations/, seeds/, scripts/</td><td>Only <code>.gitkeep</code>; <code>scripts/</code> holds the structure checker</td><td>Extend</td><td>Four migrations; two small check scripts</td></tr><tr><td>backend/tests/tenancy, rbac, api</td><td>Only <code>.gitkeep</code></td><td>Extend</td><td>Tenant isolation suite, role matrix entries, API tests</td></tr><tr><td>frontend/src/features/platform</td><td>Not in the scaffold (LLD-EPIC-TNT-02 also adds it)</td><td>New</td><td>Tenant list, create and details screens</td></tr><tr><td>frontend/src/app/(platform)</td><td>Not in the scaffold; rule F16 says later</td><td>New</td><td>Routes <code>platform/tenants</code>, <code>platform/tenants/new</code>, <code>platform/tenants/[tenantId]</code> (point P-3)</td></tr></table>
-<h3>3.2 Platform and domain</h3>
-<p><strong>Domain</strong> (the tenant itself) except the two check scripts, which are <strong>platform</strong> protection added to the epic&#x27;s register with the action &quot;epic-specific&quot;. Nothing here is specific to one manufacturer (T4). Platform classes called are in section 3.4.</p>
-<h3>3.3 Story hint and class name</h3>
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD · EPIC-TNT-01 Tenant onboarding and lifecycle</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD · EPIC-TNT-01 Tenant onboarding and lifecycle</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01'>3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</a></li><li><a href='#epic-classes-other-epics-may-call-register-of-this-epic'>Epic classes other epics may call (register of this epic)</a></li></ul></li><li><a href='#3a-libraries-from-the-hld'>3a. Libraries from the HLD</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-tenant-state-the-one-lifecycle-of-this-epic'>4.2 Tenant state (the one lifecycle of this epic)</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026'>5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#slice-1-list-every-tenant-with-its-state-us-tnt01-001'>Slice 1: List every tenant with its state (US-TNT01-001)</a></li><li><a href='#slice-2-create-a-tenant-and-invite-its-first-administrator-us-tnt01-002'>Slice 2: Create a tenant and invite its first administrator (US-TNT01-002)</a></li><li><a href='#slice-3-read-one-tenant-with-its-history-us-tnt01-003'>Slice 3: Read one tenant with its history (US-TNT01-003)</a></li><li><a href='#slice-4-suspend-and-reactivate-a-tenant-us-tnt01-004'>Slice 4: Suspend and reactivate a tenant (US-TNT01-004)</a></li><li><a href='#slice-5-offboard-a-tenant-us-tnt01-005'>Slice 5: Offboard a tenant (US-TNT01-005)</a></li><li><a href='#slice-6-delete-an-offboarded-tenants-customer-data-and-keys-on-the-due-date-us-tnt01-006'>Slice 6: Delete an offboarded tenant&#x27;s customer data and keys on the due date (US-TNT01-006)</a></li><li><a href='#slice-7-tenants-are-kept-apart-and-tenant-specifics-stay-data-proofs-and-gates-us-tnt01-007'>Slice 7: Tenants are kept apart and tenant specifics stay data (proofs and gates) (US-TNT01-007)</a></li><li><a href='#slice-8-first-administrator-receives-the-invitation-us-tnt01-008'>Slice 8: First administrator receives the invitation (US-TNT01-008)</a></li><li><a href='#slice-9-tenants-list-and-suspend-phase-2-us-tnt01-009'>Slice 9: Tenants list and suspend (phase 2) (US-TNT01-009)</a></li><li><a href='#slice-10-create-a-tenant-in-four-steps-phase-2-us-tnt01-010'>Slice 10: Create a tenant in four steps (phase 2) (US-TNT01-010)</a></li><li><a href='#slice-11-tenant-details-suspend-reactivate-and-offboard-phase-2-us-tnt01-011'>Slice 11: Tenant details, suspend, reactivate and offboard (phase 2) (US-TNT01-011)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-classes-cited-from-other-epics'>8.3 Classes cited from other epics</a></li><li><a href='#84-risks'>8.4 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-tnt-01-tenant-onboarding-and-lifecycle">LLD · EPIC-TNT-01 Tenant onboarding and lifecycle</h1>
+<p><strong>Version 0.1</strong> · 29 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01">3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</a></li>
+<li><a href="#epic-classes-other-epics-may-call-register-of-this-epic">Epic classes other epics may call (register of this epic)</a></li>
+</ul>
+</li>
+<li><a href="#3a-libraries-from-the-hld">3a. Libraries from the HLD</a></li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-tenant-state-the-one-lifecycle-of-this-epic">4.2 Tenant state (the one lifecycle of this epic)</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026">5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#slice-1-list-every-tenant-with-its-state-us-tnt01-001">Slice 1: List every tenant with its state (US-TNT01-001)</a></li>
+<li><a href="#slice-2-create-a-tenant-and-invite-its-first-administrator-us-tnt01-002">Slice 2: Create a tenant and invite its first administrator (US-TNT01-002)</a></li>
+<li><a href="#slice-3-read-one-tenant-with-its-history-us-tnt01-003">Slice 3: Read one tenant with its history (US-TNT01-003)</a></li>
+<li><a href="#slice-4-suspend-and-reactivate-a-tenant-us-tnt01-004">Slice 4: Suspend and reactivate a tenant (US-TNT01-004)</a></li>
+<li><a href="#slice-5-offboard-a-tenant-us-tnt01-005">Slice 5: Offboard a tenant (US-TNT01-005)</a></li>
+<li><a href="#slice-6-delete-an-offboarded-tenants-customer-data-and-keys-on-the-due-date-us-tnt01-006">Slice 6: Delete an offboarded tenant's customer data and keys on the due date (US-TNT01-006)</a></li>
+<li><a href="#slice-7-tenants-are-kept-apart-and-tenant-specifics-stay-data-proofs-and-gates-us-tnt01-007">Slice 7: Tenants are kept apart and tenant specifics stay data (proofs and gates) (US-TNT01-007)</a></li>
+<li><a href="#slice-8-first-administrator-receives-the-invitation-us-tnt01-008">Slice 8: First administrator receives the invitation (US-TNT01-008)</a></li>
+<li><a href="#slice-9-tenants-list-and-suspend-phase-2-us-tnt01-009">Slice 9: Tenants list and suspend (phase 2) (US-TNT01-009)</a></li>
+<li><a href="#slice-10-create-a-tenant-in-four-steps-phase-2-us-tnt01-010">Slice 10: Create a tenant in four steps (phase 2) (US-TNT01-010)</a></li>
+<li><a href="#slice-11-tenant-details-suspend-reactivate-and-offboard-phase-2-us-tnt01-011">Slice 11: Tenant details, suspend, reactivate and offboard (phase 2) (US-TNT01-011)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-classes-cited-from-other-epics">8.3 Classes cited from other epics</a></li>
+<li><a href="#84-risks">8.4 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-TNT-01</strong>. It designs the <strong>tenant record and its lifecycle</strong>: list, create (with the default programme and the invitation of the first administrator), read with history, suspend, reactivate, offboard, the deletion of an offboarded tenant's customer data on the due date, and the checks that keep one tenant apart from another. Back-end slices are phase 1; the three platform screens (PLT-42, PLT-43, PLT-44) are phase 2. Security controls are <strong>reused</strong> from LLD-EPIC-PLT-01; the first administrator's invitation is the one of LLD-EPIC-STF-01.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>11 (US-TNT01-001 to 011): 8 back end or integration (phase 1), 3 front end (phase 2)</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td>27 (AC-SEC-TNT01-nn), all placed in section 7a</td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>6 owned: API-PLT-01 to API-PLT-06; used from EPIC-STF-01: API-ACC-03 (resend invitation, from the creation screen)</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>PLT-42 (tenants), PLT-43 (create a tenant), PLT-44 (tenant details and lifecycle); 15 screen states; screens are phase 2</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the platform security LLD (LLD-EPIC-PLT-01, the reuse register); the project structure v0.6; the back-end and front-end scaffold; the HLD; the contract files under <code>docs/openapi</code>; the high-fidelity pages named in the stories</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are those of the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the tables of section 5 are <span class="blue">Suggested - to confirm</span> and move into the foundation data model when that step is done.</p>
+<p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>. A file-table row is one file, or one small folder unit named in the row (a repository folder holds <code>contract.ts</code>, <code>database.ts</code> and <code>index.ts</code>; a DTO row holds the request and the result class of one operation): one reserved ID per row, and the sub-task step may split it without changing the ID <span class="blue">(point P-1)</span>.</p>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Reuse first.</strong> Every security control is taken from the platform security classes of LLD-EPIC-PLT-01 (section 3, "Platform security classes (reuse register)"); this LLD never redesigns them. It writes only what is specific to its own operations and screens.</li>
+<li><strong>Thin controllers, small classes.</strong> A controller has a route, a permission, a DTO and one service call (B4). One class, one file; 250 lines and 30 lines per method at most. Repositories are the only code that touches the database (B5).</li>
+<li><strong>One owner per contract.</strong> The story that owns a contract owns its controller and service; other epics call the service, never copy it.</li>
+<li><strong>Assume, never block.</strong> Work owned by a later or parallel epic is reached through a named port with a stand-in and marked TBD-Future (section 8).</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate.</li>
+<li><strong>Use cases in the app, rules in the library.</strong> A lifecycle action touches several libraries (tenants, staff, sessions, audit). The use cases <code>CreateTenantService</code>, <code>TenantLifecycleService</code> and <code>TenantOffboardingService</code> sit in <code>apps/admin-api/src/services</code> (structure: use-case services that join domain services); <code>libs/tenants</code> holds only the tenant rules (state table, history, short code) and imports no higher layer.</li>
+<li><strong>One state table.</strong> Active, Suspended and Offboarded are the only states; <code>StatusTransitionPolicy</code> (platform) is given the table as data. A change writes the new state and one history row in the same transaction.</li>
+<li><strong>Sessions and effects after commit.</strong> Sessions end through the platform <code>SessionEnd</code> and the mail goes out only after the data is committed (rollback leaves nothing behind).</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/tenants</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only (empty); LLD-EPIC-TNT-02 adds models, limits and usage</td>
+<td>Keep, extend</td>
+<td>Tenant record, state table, history, short code, retention, erasure steps</td>
+</tr>
+<tr>
+<td>backend/libs/security</td>
+<td>Empty module; PLT-01, PLT-02 and STF-01 fill it</td>
+<td>Reuse</td>
+<td>The suspended-tenant gate is <code>TenantOpenGuard</code> of LLD-EPIC-PLT-02; nothing is added here</td>
+</tr>
+<tr>
+<td>backend/libs/staff</td>
+<td>Empty module; filled by LLD-EPIC-STF-01</td>
+<td>Reuse</td>
+<td><code>InvitationService.inviteFirstAdministrator</code> and <code>StaffMailSender.sendInvitation</code> are called</td>
+</tr>
+<tr>
+<td>backend/apps/admin-api</td>
+<td><code>main.ts</code>, <code>module.ts</code>, empty folders with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td>Controllers in <code>controllers/tenants/</code>, DTOs, transformers; use-case services in <code>services/</code></td>
+</tr>
+<tr>
+<td>backend/apps/scheduler-job</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td><code>OffboardingDeletionJob</code></td>
+</tr>
+<tr>
+<td>backend/apps/control-panel</td>
+<td><code>main.ts</code>, <code>module.ts</code>; structure names a create-tenant command</td>
+<td>Keep for now</td>
+<td>Until the console is released the command tool may call <code>CreateTenantService</code> (decision P-6); not designed here</td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>New <code>tenants.ts</code> (short code length 3 to 6, retention days, suspend reason length)</td>
+</tr>
+<tr>
+<td>backend/migrations/, seeds/, scripts/</td>
+<td>Only <code>.gitkeep</code>; <code>scripts/</code> holds the structure checker</td>
+<td>Extend</td>
+<td>Four migrations; two small check scripts</td>
+</tr>
+<tr>
+<td>backend/tests/tenancy, rbac, api</td>
+<td>Only <code>.gitkeep</code></td>
+<td>Extend</td>
+<td>Tenant isolation suite, role matrix entries, API tests</td>
+</tr>
+<tr>
+<td>frontend/src/features/platform</td>
+<td>Not in the scaffold (LLD-EPIC-TNT-02 also adds it)</td>
+<td>New</td>
+<td>Tenant list, create and details screens</td>
+</tr>
+<tr>
+<td>frontend/src/app/(platform)</td>
+<td>Not in the scaffold; rule F16 says later</td>
+<td>New</td>
+<td>Routes <code>platform/tenants</code>, <code>platform/tenants/new</code>, <code>platform/tenants/[tenantId]</code> (point P-3)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
+<p><strong>Domain</strong> (the tenant itself) except the two check scripts, which are <strong>platform</strong> protection added to the epic's register with the action "epic-specific". Nothing here is specific to one manufacturer (T4). Platform classes called are in section 3.4.</p>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
 <p>The stories name classes and libraries in their hints. Where this LLD uses another name, folder or library, the table says why. Nothing else changes.</p>
-<table><tr><th>Story hint</th><th>In this LLD</th><th>Reason</th></tr><tr><td>libs/tenancy</td><td>libs/tenants</td><td>Structure v0.6 has <code>libs/tenants</code>; there is no <code>tenancy</code> lib</td></tr><tr><td>TenantService (libs/tenancy)</td><td>TenantQueryService (list, read), TenantRegistrationService (create rules), TenantStateService (state change), TenantStateReader (state for other libs); use cases in apps/admin-api/services</td><td>Read, create and state change are different jobs; B3 forbids <code>tenants</code> from importing <code>staff</code> and <code>core</code>, so the create and lifecycle flows are use cases in the app</td></tr><tr><td>TenantLifecycleService and TenantSuspensionGuard (libs/tenancy, libs/security)</td><td>TenantLifecycleService and TenantOffboardingService (apps/admin-api/services); the guard is <code>TenantOpenGuard</code> of LLD-EPIC-PLT-02, not written again</td><td>The service ends sessions (<code>SessionEnd</code> is in <code>core</code>, above <code>tenants</code>); LLD-EPIC-PLT-02 already designs the gate for suspended and offboarded tenants</td></tr><tr><td>OffboardingDeletionJob (apps/jobs)</td><td>OffboardingDeletionJob (apps/scheduler-job)</td><td>Structure v0.6 has no <code>apps/jobs</code>; timed jobs go in <code>scheduler-job</code> (B11)</td></tr><tr><td>TenantFilter and tenant-ready data model (libs/tenancy, libs/security)</td><td>PLT-01 classes TenantContext, BaseModel, RlsSession, TenantPolicyBuilder; here only TenantIsolationSuite, TenantTableCheck, TenantSpecificsCheck</td><td>The filter is the platform&#x27;s; this epic proves it for its tables and adds the state gate</td></tr><tr><td>InvitationService hand-off (libs/identity)</td><td>FirstAdministratorHandoff (apps/admin-api/services), calling InvitationService and StaffMailSender of LLD-EPIC-STF-01</td><td>Staff classes live in <code>libs/staff</code></td></tr><tr><td>TenantsListPage, CreateTenantWizard, TenantDetailPage (features/platform-tenants)</td><td>Same classes in features/platform</td><td>Structure 2.2 names <code>platform</code> as the later feature; one feature for the platform console (also used by EPIC-TNT-02)</td></tr></table>
-<h3>3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</h3>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>In this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libs/tenancy</td>
+<td>libs/tenants</td>
+<td>Structure v0.6 has <code>libs/tenants</code>; there is no <code>tenancy</code> lib</td>
+</tr>
+<tr>
+<td>TenantService (libs/tenancy)</td>
+<td>TenantQueryService (list, read), TenantRegistrationService (create rules), TenantStateService (state change), TenantStateReader (state for other libs); use cases in apps/admin-api/services</td>
+<td>Read, create and state change are different jobs; B3 forbids <code>tenants</code> from importing <code>staff</code> and <code>core</code>, so the create and lifecycle flows are use cases in the app</td>
+</tr>
+<tr>
+<td>TenantLifecycleService and TenantSuspensionGuard (libs/tenancy, libs/security)</td>
+<td>TenantLifecycleService and TenantOffboardingService (apps/admin-api/services); the guard is <code>TenantOpenGuard</code> of LLD-EPIC-PLT-02, not written again</td>
+<td>The service ends sessions (<code>SessionEnd</code> is in <code>core</code>, above <code>tenants</code>); LLD-EPIC-PLT-02 already designs the gate for suspended and offboarded tenants</td>
+</tr>
+<tr>
+<td>OffboardingDeletionJob (apps/jobs)</td>
+<td>OffboardingDeletionJob (apps/scheduler-job)</td>
+<td>Structure v0.6 has no <code>apps/jobs</code>; timed jobs go in <code>scheduler-job</code> (B11)</td>
+</tr>
+<tr>
+<td>TenantFilter and tenant-ready data model (libs/tenancy, libs/security)</td>
+<td>PLT-01 classes TenantContext, BaseModel, RlsSession, TenantPolicyBuilder; here only TenantIsolationSuite, TenantTableCheck, TenantSpecificsCheck</td>
+<td>The filter is the platform's; this epic proves it for its tables and adds the state gate</td>
+</tr>
+<tr>
+<td>InvitationService hand-off (libs/identity)</td>
+<td>FirstAdministratorHandoff (apps/admin-api/services), calling InvitationService and StaffMailSender of LLD-EPIC-STF-01</td>
+<td>Staff classes live in <code>libs/staff</code></td>
+</tr>
+<tr>
+<td>TenantsListPage, CreateTenantWizard, TenantDetailPage (features/platform-tenants)</td>
+<td>Same classes in features/platform</td>
+<td>Structure 2.2 names <code>platform</code> as the later feature; one feature for the platform console (also used by EPIC-TNT-02)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-platform-security-classes-this-epic-reuses-from-lld-epic-plt-01">3.4 Platform security classes this epic reuses (from LLD-EPIC-PLT-01)</h3>
 <p>Names, folders and methods are those of the register in section 3 of LLD-EPIC-PLT-01. Nothing is added to the platform except what the open points ask for. The second column says where this epic calls or configures the class.</p>
-<table><tr><th>Platform class</th><th>Slices that call or configure it</th></tr><tr><td>AccessDeniedException</td><td>1</td></tr><tr><td>AuditWriter</td><td>2, 3, 4, 5, 6</td></tr><tr><td>BaseModel</td><td>7</td></tr><tr><td>ConfirmDialog</td><td>9, 11</td></tr><tr><td>FailClosedRunner</td><td>4, 7</td></tr><tr><td>HmacSigner</td><td>2, 3</td></tr><tr><td>IdempotencyInterceptor</td><td>2, 4, 5</td></tr><tr><td>LogMasker</td><td>2, 4</td></tr><tr><td>OutboxWriter</td><td>2</td></tr><tr><td>OutputEncoder</td><td>2, 9, 10, 11</td></tr><tr><td>OutsideCallClient</td><td>8</td></tr><tr><td>RbacMatrix</td><td>4</td></tr><tr><td>RequestLimitsPolicy</td><td>1</td></tr><tr><td>RequirePermission</td><td>1, 2, 3, 4, 5</td></tr><tr><td>ResponseMapper</td><td>2, 3</td></tr><tr><td>RetryPolicy</td><td>8</td></tr><tr><td>RlsSession</td><td>7</td></tr><tr><td>RouteGuard</td><td>1, 2, 3, 4, 5</td></tr><tr><td>SafeHeaderValue</td><td>2, 4</td></tr><tr><td>SearchTerm</td><td>1</td></tr><tr><td>SecretsStorePort</td><td>6</td></tr><tr><td>SecurityEventEmitter</td><td>3</td></tr><tr><td>SessionEnd</td><td>4, 5</td></tr><tr><td>SessionGuard</td><td>7</td></tr><tr><td>SortFilterWhitelist</td><td>1</td></tr><tr><td>StatusTransitionPolicy</td><td>4, 5</td></tr><tr><td>StrictValidationPipe</td><td>2, 4, 5</td></tr><tr><td>TenancyProbe</td><td>7</td></tr><tr><td>TenantContext</td><td>7</td></tr><tr><td>TenantContextInterceptor</td><td>7</td></tr><tr><td>TenantPolicyBuilder</td><td>7</td></tr><tr><td>TokenFactory</td><td>2</td></tr><tr><td>TransactionHelper</td><td>2, 4, 5, 6</td></tr><tr><td>TransitionTable</td><td>4</td></tr><tr><td>ValidationFailedException</td><td>2</td></tr></table>
-<h3>Epic classes other epics may call (register of this epic)</h3>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>Slices that call or configure it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AccessDeniedException</td>
+<td>1</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>2, 3, 4, 5, 6</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>7</td>
+</tr>
+<tr>
+<td>ConfirmDialog</td>
+<td>9, 11</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td>4, 7</td>
+</tr>
+<tr>
+<td>HmacSigner</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td>2, 4, 5</td>
+</tr>
+<tr>
+<td>LogMasker</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td>2</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td>2, 9, 10, 11</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>8</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td>4</td>
+</tr>
+<tr>
+<td>RequestLimitsPolicy</td>
+<td>1</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>1, 2, 3, 4, 5</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td>2, 3</td>
+</tr>
+<tr>
+<td>RetryPolicy</td>
+<td>8</td>
+</tr>
+<tr>
+<td>RlsSession</td>
+<td>7</td>
+</tr>
+<tr>
+<td>RouteGuard</td>
+<td>1, 2, 3, 4, 5</td>
+</tr>
+<tr>
+<td>SafeHeaderValue</td>
+<td>2, 4</td>
+</tr>
+<tr>
+<td>SearchTerm</td>
+<td>1</td>
+</tr>
+<tr>
+<td>SecretsStorePort</td>
+<td>6</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>3</td>
+</tr>
+<tr>
+<td>SessionEnd</td>
+<td>4, 5</td>
+</tr>
+<tr>
+<td>SessionGuard</td>
+<td>7</td>
+</tr>
+<tr>
+<td>SortFilterWhitelist</td>
+<td>1</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy</td>
+<td>4, 5</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>2, 4, 5</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>7</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td>7</td>
+</tr>
+<tr>
+<td>TenantContextInterceptor</td>
+<td>7</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td>7</td>
+</tr>
+<tr>
+<td>TokenFactory</td>
+<td>2</td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>2, 4, 5, 6</td>
+</tr>
+<tr>
+<td>TransitionTable</td>
+<td>4</td>
+</tr>
+<tr>
+<td>ValidationFailedException</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="epic-classes-other-epics-may-call-register-of-this-epic">Epic classes other epics may call (register of this epic)</h3>
 <p>Names and methods are stable once this LLD is accepted.</p>
-<table><tr><th>Class</th><th>Folder</th><th>Methods</th><th>How another epic uses it</th><th>Sub-task</th></tr><tr><td>TenantQueryService</td><td><code>backend/libs/tenants/src/services/</code></td><td>list, tiles</td><td>Platform page of tenants with counts; the tiles (tenants per state, customers across tenants).</td><td>ST-TNT01-001-BE-04</td></tr><tr><td>TenantFootprintPort</td><td><code>backend/libs/tenants/src/ports/</code></td><td>countsFor</td><td>Dealer and customer counts per tenant; dealer counts come from DealerRepository.countByStatus (LLD-EPIC-TEN-02, ST-TEN02-001-BE-04); no customer count exists yet in LLD-EPIC-CUS-01 (point P-11); platform-scope read.</td><td>ST-TNT01-001-BE-05</td></tr><tr><td>TenantRepository</td><td><code>backend/libs/tenants/src/repositories/tenant/</code></td><td>findById, findByCodeIgnoringCase, page, countByState, insert, setState</td><td>One repository folder; no other lib reads the tenant table.</td><td>ST-TNT01-001-BE-07</td></tr><tr><td>CreateTenantService</td><td><code>backend/apps/admin-api/src/services/</code></td><td>create</td><td>Use case that creates a tenant; the control-panel command may call it (point P-6).</td><td>ST-TNT01-002-BE-04</td></tr><tr><td>ShortCodePolicy</td><td><code>backend/libs/tenants/src/policies/</code></td><td>assertFormat, assertFree, matches</td><td>Short code rules; <code>matches(typed, code)</code> ignores case (used by offboarding).</td><td>ST-TNT01-002-BE-06</td></tr><tr><td>DefaultProgrammePort</td><td><code>backend/libs/tenants/src/ports/</code></td><td>create</td><td>Writes the tenant&#x27;s default programme; written over ProgrammeDefaults (LLD-EPIC-TEN-01, ST-TEN01-003-BE-01) and ProgrammeSettingsService.save (ST-TEN01-003-BE-08); LLD-EPIC-TEN-01 has no create operation of this name (point P-11).</td><td>ST-TNT01-002-BE-07</td></tr><tr><td>TenantsConfig</td><td><code>backend/config/</code></td><td>values</td><td>Short code length, retention days, reason length.</td><td>ST-TNT01-002-BE-13</td></tr><tr><td>TenantHistoryVerifier</td><td><code>backend/libs/tenants/src/services/</code></td><td>verify</td><td>Recomputes the chain of one tenant; a changed or removed row is reported.</td><td>ST-TNT01-003-BE-04</td></tr><tr><td>TenantLifecycleService</td><td><code>backend/apps/admin-api/src/services/</code></td><td>suspend, reactivate</td><td>Use case for state changes other than offboarding.</td><td>ST-TNT01-004-BE-03</td></tr><tr><td>TenantStateService</td><td><code>backend/libs/tenants/src/services/</code></td><td>change</td><td>The one place a tenant state changes (state table, row lock, history).</td><td>ST-TNT01-004-BE-04</td></tr><tr><td>TenantStateReader</td><td><code>backend/libs/tenants/src/services/</code></td><td>stateOf, exists, listPage</td><td>Read the state of a tenant (cached briefly); used by staff sign-in, the suspension guard and the usage report.</td><td>ST-TNT01-004-BE-05</td></tr><tr><td>TenantStatus</td><td><code>backend/libs/tenants/src/enums/</code></td><td>(enum: Active, Suspended, Offboarded; maps Active to <code>open</code> of LLD-EPIC-PLT-02)</td><td>Owner of the tenant status values (LLD-EPIC-PLT-02 point P-4 asks this epic to confirm them).</td><td>ST-TNT01-004-BE-07</td></tr><tr><td>TenantNoticePort</td><td><code>backend/libs/tenants/src/ports/</code></td><td>notifyAdministrators</td><td>TBD-TNT01-04: tells the tenant administrators of a suspension or reactivation; stand-in until the notification path exists.</td><td>ST-TNT01-004-BE-09</td></tr><tr><td>RetentionPolicy</td><td><code>backend/libs/tenants/src/policies/</code></td><td>deletionDate</td><td>Deletion date from the offboarding date and the retention days (TBD-TNT01-05).</td><td>ST-TNT01-005-BE-04</td></tr><tr><td>TenantKeyRevokerPort</td><td><code>backend/libs/tenants/src/ports/</code></td><td>revokeAll</td><td>Revokes the API keys of a tenant; implemented by the integrations epic (later phase); stand-in marks nothing.</td><td>ST-TNT01-005-BE-07</td></tr><tr><td>TenantErasureStepPort</td><td><code>backend/libs/tenants/src/ports/</code></td><td>name, erase</td><td>Each library that holds tenant data (customers, progress, coupons, keys) registers one step; steps must be repeatable.</td><td>ST-TNT01-006-BE-03</td></tr><tr><td>TenantIsolationSuite</td><td><code>backend/tests/tenancy/</code></td><td>run</td><td>Add each new tenant-owned resource of an epic to the probe list.</td><td>ST-TNT01-007-BE-01</td></tr></table>
-<h2>3a. Libraries from the HLD</h2>
-<p>Added in sprint S20.1 (HLD v3; <code>docs/foundation/stack-map.json</code>; check: <code>check_stack.py</code>). A library here is not hand-made and not swapped without the owner&#x27;s decision.</p>
-<table><tr><th>Concern</th><th>Library</th><th>How this epic uses it</th></tr><tr><td>Data access</td><td><code>objection</code> 3 on <code>knex</code> 3, <code>pg</code></td><td>Models extend the ORM base model; a repository keeps its contract and its <code>database.ts</code> uses Knex. No hand-written SQL interface, no Prisma</td></tr><tr><td>Request checks</td><td><code>class-validator</code>, <code>class-transformer</code></td><td>DTOs; unknown fields refused</td></tr><tr><td>API description</td><td><code>@nestjs/swagger</code></td><td>Controllers and DTOs; the contract file stays the source</td></tr><tr><td>Logging</td><td><code>nestjs-pino</code></td><td>JSON lines with tenant and request id; masked</td></tr><tr><td>Server data on screens</td><td><code>@tanstack/react-query</code> 5</td><td>Every read and save of server data</td></tr><tr><td>Forms</td><td><code>react-hook-form</code>, <code>zod</code></td><td>Form state and its schema</td></tr><tr><td>Look</td><td><code>tailwindcss</code> 4 with design tokens</td><td>Screens built from the tokens</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantQueryService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>list, tiles</td>
+<td>Platform page of tenants with counts; the tiles (tenants per state, customers across tenants).</td>
+<td>ST-TNT01-001-BE-04</td>
+</tr>
+<tr>
+<td>TenantFootprintPort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>countsFor</td>
+<td>Dealer and customer counts per tenant; dealer counts come from DealerRepository.countByStatus (LLD-EPIC-TEN-02, ST-TEN02-001-BE-04); no customer count exists yet in LLD-EPIC-CUS-01 (point P-11); platform-scope read.</td>
+<td>ST-TNT01-001-BE-05</td>
+</tr>
+<tr>
+<td>TenantRepository</td>
+<td><code>backend/libs/tenants/src/repositories/tenant/</code></td>
+<td>findById, findByCodeIgnoringCase, page, countByState, insert, setState</td>
+<td>One repository folder; no other lib reads the tenant table.</td>
+<td>ST-TNT01-001-BE-07</td>
+</tr>
+<tr>
+<td>CreateTenantService</td>
+<td><code>backend/apps/admin-api/src/services/</code></td>
+<td>create</td>
+<td>Use case that creates a tenant; the control-panel command may call it (point P-6).</td>
+<td>ST-TNT01-002-BE-04</td>
+</tr>
+<tr>
+<td>ShortCodePolicy</td>
+<td><code>backend/libs/tenants/src/policies/</code></td>
+<td>assertFormat, assertFree, matches</td>
+<td>Short code rules; <code>matches(typed, code)</code> ignores case (used by offboarding).</td>
+<td>ST-TNT01-002-BE-06</td>
+</tr>
+<tr>
+<td>DefaultProgrammePort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>create</td>
+<td>Writes the tenant's default programme; written over ProgrammeDefaults (LLD-EPIC-TEN-01, ST-TEN01-003-BE-01) and ProgrammeSettingsService.save (ST-TEN01-003-BE-08); LLD-EPIC-TEN-01 has no create operation of this name (point P-11).</td>
+<td>ST-TNT01-002-BE-07</td>
+</tr>
+<tr>
+<td>TenantsConfig</td>
+<td><code>backend/config/</code></td>
+<td>values</td>
+<td>Short code length, retention days, reason length.</td>
+<td>ST-TNT01-002-BE-13</td>
+</tr>
+<tr>
+<td>TenantHistoryVerifier</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>verify</td>
+<td>Recomputes the chain of one tenant; a changed or removed row is reported.</td>
+<td>ST-TNT01-003-BE-04</td>
+</tr>
+<tr>
+<td>TenantLifecycleService</td>
+<td><code>backend/apps/admin-api/src/services/</code></td>
+<td>suspend, reactivate</td>
+<td>Use case for state changes other than offboarding.</td>
+<td>ST-TNT01-004-BE-03</td>
+</tr>
+<tr>
+<td>TenantStateService</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>change</td>
+<td>The one place a tenant state changes (state table, row lock, history).</td>
+<td>ST-TNT01-004-BE-04</td>
+</tr>
+<tr>
+<td>TenantStateReader</td>
+<td><code>backend/libs/tenants/src/services/</code></td>
+<td>stateOf, exists, listPage</td>
+<td>Read the state of a tenant (cached briefly); used by staff sign-in, the suspension guard and the usage report.</td>
+<td>ST-TNT01-004-BE-05</td>
+</tr>
+<tr>
+<td>TenantStatus</td>
+<td><code>backend/libs/tenants/src/enums/</code></td>
+<td>(enum: Active, Suspended, Offboarded; maps Active to <code>open</code> of LLD-EPIC-PLT-02)</td>
+<td>Owner of the tenant status values (LLD-EPIC-PLT-02 point P-4 asks this epic to confirm them).</td>
+<td>ST-TNT01-004-BE-07</td>
+</tr>
+<tr>
+<td>TenantNoticePort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>notifyAdministrators</td>
+<td>TBD-TNT01-04: tells the tenant administrators of a suspension or reactivation; stand-in until the notification path exists.</td>
+<td>ST-TNT01-004-BE-09</td>
+</tr>
+<tr>
+<td>RetentionPolicy</td>
+<td><code>backend/libs/tenants/src/policies/</code></td>
+<td>deletionDate</td>
+<td>Deletion date from the offboarding date and the retention days (TBD-TNT01-05).</td>
+<td>ST-TNT01-005-BE-04</td>
+</tr>
+<tr>
+<td>TenantKeyRevokerPort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>revokeAll</td>
+<td>Revokes the API keys of a tenant; implemented by the integrations epic (later phase); stand-in marks nothing.</td>
+<td>ST-TNT01-005-BE-07</td>
+</tr>
+<tr>
+<td>TenantErasureStepPort</td>
+<td><code>backend/libs/tenants/src/ports/</code></td>
+<td>name, erase</td>
+<td>Each library that holds tenant data (customers, progress, coupons, keys) registers one step; steps must be repeatable.</td>
+<td>ST-TNT01-006-BE-03</td>
+</tr>
+<tr>
+<td>TenantIsolationSuite</td>
+<td><code>backend/tests/tenancy/</code></td>
+<td>run</td>
+<td>Add each new tenant-owned resource of an epic to the probe list.</td>
+<td>ST-TNT01-007-BE-01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3a-libraries-from-the-hld">3a. Libraries from the HLD</h2>
+<p>Added in sprint S20.1 (HLD v3; <code>docs/foundation/stack-map.json</code>; check: <code>check_stack.py</code>). A library here is not hand-made and not swapped without the owner's decision.</p>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Library</th>
+<th>How this epic uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data access</td>
+<td><code>objection</code> 3 on <code>knex</code> 3, <code>pg</code></td>
+<td>Models extend the ORM base model; a repository keeps its contract and its <code>database.ts</code> uses Knex. No hand-written SQL interface, no Prisma</td>
+</tr>
+<tr>
+<td>Request checks</td>
+<td><code>class-validator</code>, <code>class-transformer</code></td>
+<td>DTOs; unknown fields refused</td>
+</tr>
+<tr>
+<td>API description</td>
+<td><code>@nestjs/swagger</code></td>
+<td>Controllers and DTOs; the contract file stays the source</td>
+</tr>
+<tr>
+<td>Logging</td>
+<td><code>nestjs-pino</code></td>
+<td>JSON lines with tenant and request id; masked</td>
+</tr>
+<tr>
+<td>Server data on screens</td>
+<td><code>@tanstack/react-query</code> 5</td>
+<td>Every read and save of server data</td>
+</tr>
+<tr>
+<td>Forms</td>
+<td><code>react-hook-form</code>, <code>zod</code></td>
+<td>Form state and its schema</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>tailwindcss</code> 4 with design tokens</td>
+<td>Screens built from the tokens</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Database items.</strong> Tables of section 5: <code>tenant</code>, <code>tenant_history</code>, <code>offboarding_record</code>, <code>tenant_deletion_step</code>. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through <code>TenantPolicyBuilder</code> when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).</p>
-<h2>4. Architecture</h2>
-<h3>4.1 Back-end layers and classes</h3>
-<pre>flowchart TB
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
   subgraph APPS[&quot;apps/admin-api and scheduler-job&quot;]
     C[&quot;TenantListController, TenantCreateController, TenantDetailController, TenantLifecycleController, TenantOffboardController&quot;]
     U[&quot;use cases: CreateTenantService, TenantLifecycleService, TenantOffboardingService, FirstAdministratorHandoff&quot;]
@@ -54,43 +607,422 @@
   APPS --&gt; STAFF
   APPS --&gt; TEN
   STAFF --&gt; TEN
-  TEN --&gt; TECH</pre>
-<p>An arrow means &quot;may import&quot; (B3). <code>libs/staff</code> may import <code>libs/tenants</code> (it reads the tenant state at sign-in); <code>libs/tenants</code> never imports <code>libs/staff</code>: the app-level use case joins them. The models and usage services of EPIC-TNT-02 (<code>TenantModelMappingService</code>, <code>UsageReportService</code>) also sit in <code>libs/tenants</code> and are called by <code>TenantDetailService</code>.</p>
-<h3>4.2 Tenant state (the one lifecycle of this epic)</h3>
-<pre>stateDiagram-v2
+  TEN --&gt; TECH
+</pre>
+<p>An arrow means "may import" (B3). <code>libs/staff</code> may import <code>libs/tenants</code> (it reads the tenant state at sign-in); <code>libs/tenants</code> never imports <code>libs/staff</code>: the app-level use case joins them. The models and usage services of EPIC-TNT-02 (<code>TenantModelMappingService</code>, <code>UsageReportService</code>) also sit in <code>libs/tenants</code> and are called by <code>TenantDetailService</code>.</p>
+<h3 id="42-tenant-state-the-one-lifecycle-of-this-epic">4.2 Tenant state (the one lifecycle of this epic)</h3>
+<pre class="mermaid">stateDiagram-v2
   [*] --&gt; Active: CreateTenantService.create
   Active --&gt; Suspended: TenantLifecycleService.suspend (reason, sessions ended)
   Suspended --&gt; Active: TenantLifecycleService.reactivate
   Active --&gt; Offboarded: TenantOffboardingService.offboard (reason and typed code)
   Suspended --&gt; Offboarded: TenantOffboardingService.offboard
   Offboarded --&gt; Offboarded: OffboardingDeletionJob (data deleted on the due date, record kept)
-  Offboarded --&gt; [*]</pre>
-<h3>4.3 Front-end folders</h3>
+  Offboarded --&gt; [*]
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
 <p><code>frontend/src/features/platform/</code> (shared with LLD-EPIC-TNT-02): <code>components/TenantsListPage</code>, <code>TenantSummaryTiles</code>, <code>TenantsTable</code>, <code>SuspendDialog</code>, <code>CreateTenantWizard</code>, <code>CompanyStep</code>, <code>ProgrammeStep</code>, <code>FirstAdminStep</code>, <code>ReviewStep</code>, <code>CreateResultNotice</code>, <code>TenantDetailPage</code>, <code>TenantDetailsCard</code>, <code>HistoryTable</code>, <code>OffboardDialog</code>; <code>hooks/useTenants.ts</code>, <code>useSuspendTenant.ts</code>, <code>useReactivateTenant.ts</code>, <code>useCreateTenant.ts</code>, <code>useTenant.ts</code>, <code>useOffboardTenant.ts</code>; <code>services/tenants.service.ts</code>; <code>schemas/createTenantSchema.ts</code>, <code>offboardSchema.ts</code>; and thin routes <code>src/app/(platform)/platform/tenants/page.tsx</code>, <code>.../tenants/new/page.tsx</code>, <code>.../tenants/[tenantId]/page.tsx</code> (a <code>TenantDetailRoute</code> reads the parameter, F3). Component folders hold <code>Name.tsx</code> and <code>index.ts</code> (F2); addresses live in <code>src/constants/addressMap.ts</code> (F18); server data through TanStack Query hooks (F8).</p>
-<h2>5. Data</h2>
-<p>The foundation data model does not exist yet (step deferred). {blue}Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Tenant and its history are platform-owned (no <code>tenant_id</code>, T1); the default programme is written through a port into the table of the programme settings epic.{/blue}</p>
-<p>{blue}</p>
-<table><tr><th>Table</th><th>Library (owner)</th><th>Main columns</th><th>Rule</th><th>Criteria</th></tr><tr><td>tenant</td><td>libs/tenants (platform-owned)</td><td>id, name, short_code (unique ignoring case), region, default_language, programme_name, state (Active, Suspended, Offboarded), created_at, created_by</td><td>No tenant_id; short code letters only, 3 to 6</td><td>42-03, 43-02</td></tr><tr><td>tenant_history</td><td>libs/tenants (platform-owned)</td><td>id, tenant_id (key), change, from_state, to_state, by_user, reason, at, prev_hash, hash</td><td>Append only; every row chained to the one before with HmacSigner</td><td>44-08</td></tr><tr><td>offboarding_record</td><td>libs/tenants (platform-owned)</td><td>tenant_id, reason, by_user, at, deletion_due_on, data_deleted_at</td><td>Kept after the data is deleted</td><td>44-05, 44-06</td></tr><tr><td>tenant_deletion_step</td><td>libs/tenants (platform-owned)</td><td>tenant_id, step, done_at</td><td>Lets the deletion job repeat safely</td><td>44-06</td></tr><tr><td>Tables of other epics (called or read only)</td><td>staff (STF-01), programme settings (TEN-01, written), audit (PLT-01)</td><td>staff_user and staff_invitation (first administrator), default programme row, audit_entry</td><td>Written only through InvitationService, DefaultProgrammePort and AuditWriter</td><td>-</td></tr></table>
-<p>{/blue}</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Tenant and its history are platform-owned (no <code>tenant_id</code>, T1); the default programme is written through a port into the table of the programme settings epic.</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tenant</td>
+<td>libs/tenants (platform-owned)</td>
+<td>id, name, short_code (unique ignoring case), region, default_language, programme_name, timezone (default Asia/Kolkata), state (Active, Suspended, Offboarded), created_at, created_by</td>
+<td>No tenant_id; short code letters only, 3 to 6</td>
+<td>42-03, 43-02</td>
+</tr>
+<tr>
+<td>tenant_history</td>
+<td>libs/tenants (platform-owned)</td>
+<td>id, tenant_id (key), change, from_state, to_state, by_user, reason, at, prev_hash, hash</td>
+<td>Append only; every row chained to the one before with HmacSigner</td>
+<td>44-08</td>
+</tr>
+<tr>
+<td>offboarding_record</td>
+<td>libs/tenants (platform-owned)</td>
+<td>tenant_id, reason, by_user, at, deletion_due_on, data_deleted_at</td>
+<td>Kept after the data is deleted</td>
+<td>44-05, 44-06</td>
+</tr>
+<tr>
+<td>tenant_deletion_step</td>
+<td>libs/tenants (platform-owned)</td>
+<td>tenant_id, step, done_at</td>
+<td>Lets the deletion job repeat safely</td>
+<td>44-06</td>
+</tr>
+<tr>
+<td>Tables of other epics (called or read only)</td>
+<td>staff (STF-01), programme settings (TEN-01, written), audit (PLT-01)</td>
+<td>staff_user and staff_invitation (first administrator), default programme row, audit_entry</td>
+<td>Written only through InvitationService, DefaultProgrammePort and AuditWriter</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
 <p>Read and write per story (tables of other epics are read only):</p>
-<table><tr><th>Story</th><th>Reads</th><th>Writes</th></tr><tr><td>001</td><td>tenant, dealer and customer counts (TenantFootprintPort)</td><td>none</td></tr><tr><td>002</td><td>tenant (short code check)</td><td>tenant, tenant_history, programme row (port), staff_user and staff_invitation (STF-01), audit_entry, staff_mail_record (STF-01)</td></tr><tr><td>003</td><td>tenant, tenant_history, model summary and usage summary (EPIC-TNT-02), offboarding_record</td><td>none</td></tr><tr><td>004</td><td>tenant (locked row)</td><td>tenant, tenant_history, session (ended), audit_entry</td></tr><tr><td>005</td><td>tenant (locked row)</td><td>tenant, offboarding_record, tenant_history, key revocation (port), session (ended), audit_entry</td></tr><tr><td>006</td><td>tenant, offboarding_record, tenant_deletion_step</td><td>tenant-owned data of the tenant (through erasure steps), tenant_deletion_step, offboarding_record, audit_entry</td></tr><tr><td>007</td><td>every tenant-owned table</td><td>none</td></tr><tr><td>008</td><td>none</td><td>staff_mail_record (STF-01)</td></tr><tr><td>009 to 011</td><td>none (screens use the operations above)</td><td>none</td></tr></table>
-<h2>6. Slices</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>tenant, dealer and customer counts (TenantFootprintPort)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>002</td>
+<td>tenant (short code check)</td>
+<td>tenant, tenant_history, programme row (port), staff_user and staff_invitation (STF-01), audit_entry, staff_mail_record (STF-01)</td>
+</tr>
+<tr>
+<td>003</td>
+<td>tenant, tenant_history, model summary and usage summary (EPIC-TNT-02), offboarding_record</td>
+<td>none</td>
+</tr>
+<tr>
+<td>004</td>
+<td>tenant (locked row)</td>
+<td>tenant, tenant_history, session (ended), audit_entry</td>
+</tr>
+<tr>
+<td>005</td>
+<td>tenant (locked row)</td>
+<td>tenant, offboarding_record, tenant_history, key revocation (port), session (ended), audit_entry</td>
+</tr>
+<tr>
+<td>006</td>
+<td>tenant, offboarding_record, tenant_deletion_step</td>
+<td>tenant-owned data of the tenant (through erasure steps), tenant_deletion_step, offboarding_record, audit_entry</td>
+</tr>
+<tr>
+<td>007</td>
+<td>every tenant-owned table</td>
+<td>none</td>
+</tr>
+<tr>
+<td>008</td>
+<td>none</td>
+<td>staff_mail_record (STF-01)</td>
+</tr>
+<tr>
+<td>009 to 011</td>
+<td>none (screens use the operations above)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026">5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</h2>
+<p>The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Change</th>
+<th>Files</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tenant</code></td>
+<td><code>timezone</code>, default Asia/Kolkata</td>
+<td>tenant migration</td>
+<td>existing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
 <p>A <strong>slice is one story</strong> (back-end slices are phase 1; front-end slices carry <strong>(phase 2)</strong> and list their screens, states and components). 11 slices, 85 files (sub-tasks), 85 classes. Sub-task kinds: <strong>BE</strong> back-end code (56), <strong>FE</strong> front-end code (26), <strong>IN</strong> infrastructure, pipeline and document items (3). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. Each class is planned within 250 lines and each method within 30 lines.</p>
-<h3>Slice 1: List every tenant with its state (US-TNT01-001)</h3>
+<h3 id="slice-1-list-every-tenant-with-its-state-us-tnt01-001">Slice 1: List every tenant with its state (US-TNT01-001)</h3>
 <p>Story: Platform administrator lists all tenants with their state (phase 1). Size: Medium. Contracts owned: API-PLT-01. Criteria served: 42-01, 42-03, 42-04 (AC-SEC-TNT01-nn).</p>
 <p>TBD-TNT01-02: the summary tiles come in the list answer; chips are not drawn.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, SortFilterWhitelist, RequestLimitsPolicy, SearchTerm, AccessDeniedException.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-001-BE-01</td><td><code>backend/apps/admin-api/src/controllers/tenants/tenant-list.controller.ts</code></td><td>TenantListController: list</td><td>42-01</td><td>API-PLT-01</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-02</td><td><code>backend/apps/admin-api/src/dtos/tenants/tenant-list-query.dto.ts</code></td><td>TenantListQueryDto: (query class: page, sort, filter, search; result class)</td><td>42-03, 42-04</td><td>API-PLT-01</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-03</td><td><code>backend/apps/admin-api/src/transformer/tenant-list.transformer.ts</code></td><td>TenantListTransformer: toPage</td><td></td><td>API-PLT-01</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-04</td><td><code>backend/libs/tenants/src/services/tenant-query.service.ts</code></td><td>TenantQueryService: list, tiles</td><td>42-03, 42-04</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-05</td><td><code>backend/libs/tenants/src/ports/tenant-footprint.port.ts</code></td><td>TenantFootprintPort: countsFor</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-06</td><td><code>backend/libs/tenants/src/ports/tenant-footprint.fakes.ts</code></td><td>InMemoryTenantFootprint: countsFor, seed</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-07</td><td><code>backend/libs/tenants/src/repositories/tenant/contract.ts</code></td><td>TenantRepository: findById, findByCodeIgnoringCase, page, countByState, insert, setState</td><td>42-03</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-08</td><td><code>backend/libs/tenants/src/models/tenant.model.ts</code></td><td>Tenant: (model, platform-owned)</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-001-BE-09</td><td><code>backend/migrations/YYYYMMDDHHmm_create_tenant.ts</code></td><td>CreateTenantMigration: up, down</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-001-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/tenant-list.controller.ts</code></td>
+<td>TenantListController: list</td>
+<td>42-01</td>
+<td>API-PLT-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/tenant-list-query.dto.ts</code></td>
+<td>TenantListQueryDto: (query class: page, sort, filter, search; result class)</td>
+<td>42-03, 42-04</td>
+<td>API-PLT-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/tenant-list.transformer.ts</code></td>
+<td>TenantListTransformer: toPage</td>
+<td></td>
+<td>API-PLT-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-04</td>
+<td><code>backend/libs/tenants/src/services/tenant-query.service.ts</code></td>
+<td>TenantQueryService: list, tiles</td>
+<td>42-03, 42-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-05</td>
+<td><code>backend/libs/tenants/src/ports/tenant-footprint.port.ts</code></td>
+<td>TenantFootprintPort: countsFor</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-06</td>
+<td><code>backend/libs/tenants/src/ports/tenant-footprint.fakes.ts</code></td>
+<td>InMemoryTenantFootprint: countsFor, seed</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-07</td>
+<td><code>backend/libs/tenants/src/repositories/tenant/contract.ts</code></td>
+<td>TenantRepository: findById, findByCodeIgnoringCase, page, countByState, insert, setState</td>
+<td>42-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-08</td>
+<td><code>backend/libs/tenants/src/models/tenant.model.ts</code></td>
+<td>Tenant: (model, platform-owned)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-001-BE-09</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_tenant.ts</code></td>
+<td>CreateTenantMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>TenantQueryService.list</td><td>1 <strong>SortFilterWhitelist.assertSort and assertFilter; RequestLimitsPolicy.assertWithin(pageSize): an unknown name is refused, a page beyond the limit is limited.</strong> 2 <strong>The search text goes through SearchTerm.toLikePattern so hostile text is plain text.</strong> 3 TenantRepository.page with the state filter and sort. 4 TenantFootprintPort.countsFor the page; TenantRepository.countByState for the tiles. 5 Return the page with the cursor.</td><td>SortFilterWhitelist.assertSort, SearchTerm.toLikePattern, RequestLimitsPolicy.assertWithin, TenantRepository.page, TenantFootprintPort.countsFor</td></tr><tr><td>TenantListController.list</td><td>Permission <code>platform.tenants.read</code>: <strong>only a Platform Administrator passes RouteGuard; a Tenant Administrator, Content Owner or customer token is refused and logged.</strong> One call to the service.</td><td>RouteGuard.canActivate</td></tr></table>
-<h3>Slice 2: Create a tenant and invite its first administrator (US-TNT01-002)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantQueryService.list</td>
+<td>1 <strong>SortFilterWhitelist.assertSort and assertFilter; RequestLimitsPolicy.assertWithin(pageSize): an unknown name is refused, a page beyond the limit is limited.</strong> 2 <strong>The search text goes through SearchTerm.toLikePattern so hostile text is plain text.</strong> 3 TenantRepository.page with the state filter and sort. 4 TenantFootprintPort.countsFor the page; TenantRepository.countByState for the tiles. 5 Return the page with the cursor.</td>
+<td>SortFilterWhitelist.assertSort, SearchTerm.toLikePattern, RequestLimitsPolicy.assertWithin, TenantRepository.page, TenantFootprintPort.countsFor</td>
+</tr>
+<tr>
+<td>TenantListController.list</td>
+<td>Permission <code>platform.tenants.read</code>: <strong>only a Platform Administrator passes RouteGuard; a Tenant Administrator, Content Owner or customer token is refused and logged.</strong> One call to the service.</td>
+<td>RouteGuard.canActivate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-create-a-tenant-and-invite-its-first-administrator-us-tnt01-002">Slice 2: Create a tenant and invite its first administrator (US-TNT01-002)</h3>
 <p>Story: Platform administrator creates a tenant and invites its first administrator (phase 1). Size: High. Contracts owned: API-PLT-02. Criteria served: 43-01, 43-02, 43-03, 43-04, 43-05, 43-06, 43-07, 43-09, 44-08 (AC-SEC-TNT01-nn).</p>
 <p>TBD-TNT01-01: the e-mail provider is chosen in the HLD; the hand-off uses the staff mail sender of LLD-EPIC-STF-01. The control-panel command is not designed here.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, ValidationFailedException, TransactionHelper, AuditWriter, SafeHeaderValue, ResponseMapper, LogMasker, HmacSigner, TokenFactory.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-002-BE-01</td><td><code>backend/apps/admin-api/src/controllers/tenants/tenant-create.controller.ts</code></td><td>TenantCreateController: create</td><td>43-01, 43-04</td><td>API-PLT-02</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-02</td><td><code>backend/apps/admin-api/src/dtos/tenants/create-tenant.dto.ts</code></td><td>CreateTenantDto: (request and result classes)</td><td>43-02, 43-03</td><td>API-PLT-02</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-03</td><td><code>backend/apps/admin-api/src/transformer/tenant-create.transformer.ts</code></td><td>TenantCreateTransformer: toResult</td><td>43-06</td><td>API-PLT-02</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-04</td><td><code>backend/apps/admin-api/src/services/create-tenant.service.ts</code></td><td>CreateTenantService: create</td><td>43-03, 43-05, 43-07, 43-09</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-05</td><td><code>backend/libs/tenants/src/services/tenant-registration.service.ts</code></td><td>TenantRegistrationService: register</td><td>43-02</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-06</td><td><code>backend/libs/tenants/src/policies/short-code.policy.ts</code></td><td>ShortCodePolicy: assertFormat, assertFree, matches</td><td>43-02</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-07</td><td><code>backend/libs/tenants/src/ports/default-programme.port.ts</code></td><td>DefaultProgrammePort: create</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-08</td><td><code>backend/libs/tenants/src/ports/default-programme.fakes.ts</code></td><td>InMemoryDefaultProgramme: create</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-09</td><td><code>backend/libs/tenants/src/services/tenant-history-writer.service.ts</code></td><td>TenantHistoryWriter: append</td><td>44-08</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-10</td><td><code>backend/libs/tenants/src/repositories/tenant-history/contract.ts</code></td><td>TenantHistoryRepository: append, lastHash, listNewestFirst</td><td>44-08</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-11</td><td><code>backend/libs/tenants/src/models/tenant-history.model.ts</code></td><td>TenantHistory: (model, platform-owned, append only)</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-12</td><td><code>backend/libs/tenants/src/errors/short-code-taken.exception.ts</code></td><td>ShortCodeTakenException: (409 SHORT_CODE_TAKEN, names the owner)</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-13</td><td><code>backend/config/tenants.ts</code></td><td>TenantsConfig: values</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-002-BE-14</td><td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_history.ts</code></td><td>CreateTenantHistoryMigration: up, down</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-002-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/tenant-create.controller.ts</code></td>
+<td>TenantCreateController: create</td>
+<td>43-01, 43-04</td>
+<td>API-PLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/create-tenant.dto.ts</code></td>
+<td>CreateTenantDto: (request and result classes)</td>
+<td>43-02, 43-03</td>
+<td>API-PLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-03</td>
+<td><code>backend/apps/admin-api/src/transformer/tenant-create.transformer.ts</code></td>
+<td>TenantCreateTransformer: toResult</td>
+<td>43-06</td>
+<td>API-PLT-02</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-04</td>
+<td><code>backend/apps/admin-api/src/services/create-tenant.service.ts</code></td>
+<td>CreateTenantService: create</td>
+<td>43-03, 43-05, 43-07, 43-09</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-05</td>
+<td><code>backend/libs/tenants/src/services/tenant-registration.service.ts</code></td>
+<td>TenantRegistrationService: register</td>
+<td>43-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-06</td>
+<td><code>backend/libs/tenants/src/policies/short-code.policy.ts</code></td>
+<td>ShortCodePolicy: assertFormat, assertFree, matches</td>
+<td>43-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-07</td>
+<td><code>backend/libs/tenants/src/ports/default-programme.port.ts</code></td>
+<td>DefaultProgrammePort: create</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-08</td>
+<td><code>backend/libs/tenants/src/ports/default-programme.fakes.ts</code></td>
+<td>InMemoryDefaultProgramme: create</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-09</td>
+<td><code>backend/libs/tenants/src/services/tenant-history-writer.service.ts</code></td>
+<td>TenantHistoryWriter: append</td>
+<td>44-08</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-10</td>
+<td><code>backend/libs/tenants/src/repositories/tenant-history/contract.ts</code></td>
+<td>TenantHistoryRepository: append, lastHash, listNewestFirst</td>
+<td>44-08</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-11</td>
+<td><code>backend/libs/tenants/src/models/tenant-history.model.ts</code></td>
+<td>TenantHistory: (model, platform-owned, append only)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-12</td>
+<td><code>backend/libs/tenants/src/errors/short-code-taken.exception.ts</code></td>
+<td>ShortCodeTakenException: (409 SHORT_CODE_TAKEN, names the owner)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-13</td>
+<td><code>backend/config/tenants.ts</code></td>
+<td>TenantsConfig: values</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-002-BE-14</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_history.ts</code></td>
+<td>CreateTenantHistoryMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CreateTenantService.create</td><td>1 <strong>Role check by the route; fields checked by the DTO (type, length, format, range) and ShortCodePolicy.assertFormat (letters only, 3 to 6): a wrong field is refused with its name and nothing is saved.</strong> 2 ShortCodePolicy.assertFree (ignores case; the answer names the owner). 3 <strong>In one transaction (TransactionHelper.run): TenantRegistrationService.register, TenantHistoryWriter.append, DefaultProgrammePort.create, InvitationService.inviteFirstAdministrator, AuditWriter.record: a failing step undoes all of them.</strong> 4 After the commit FirstAdministratorHandoff.send(ticket) (slice 8). 5 <strong>Names go through SafeHeaderValue.clean before any e-mail; screens show them through OutputEncoder.</strong> 6 A repeat with the same Idempotency-Key returns the first answer: one tenant, one invitation.</td><td>ShortCodePolicy.assertFormat, ShortCodePolicy.assertFree, TransactionHelper.run, TenantRegistrationService.register, TenantHistoryWriter.append, DefaultProgrammePort.create, InvitationService.inviteFirstAdministrator, AuditWriter.record, FirstAdministratorHandoff.send</td></tr><tr><td>TenantCreateTransformer.toResult</td><td>Return only id, short code, name and <code>invitationSent</code>; <strong>the administrator&#x27;s e-mail is not repeated, is masked in logs (LogMasker) and shown only to platform administrators and that tenant&#x27;s administrators.</strong></td><td>ResponseMapper.map, LogMasker.mask</td></tr><tr><td>TenantHistoryWriter.append</td><td>Write one row per change (change, who, when, why) chained to the previous row: the hash covers the previous hash and the row, signed with HmacSigner.sign. Append only.</td><td>TenantHistoryRepository.lastHash, HmacSigner.sign</td></tr></table>
-<pre>sequenceDiagram
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CreateTenantService.create</td>
+<td>1 <strong>Role check by the route; fields checked by the DTO (type, length, format, range) and ShortCodePolicy.assertFormat (letters only, 3 to 6): a wrong field is refused with its name and nothing is saved.</strong> 2 ShortCodePolicy.assertFree (ignores case; the answer names the owner). 3 <strong>In one transaction (TransactionHelper.run): TenantRegistrationService.register, TenantHistoryWriter.append, DefaultProgrammePort.create, InvitationService.inviteFirstAdministrator, AuditWriter.record: a failing step undoes all of them.</strong> 4 After the commit FirstAdministratorHandoff.send(ticket) (slice 8). 5 <strong>Names go through SafeHeaderValue.clean before any e-mail; screens show them through OutputEncoder.</strong> 6 A repeat with the same Idempotency-Key returns the first answer: one tenant, one invitation.</td>
+<td>ShortCodePolicy.assertFormat, ShortCodePolicy.assertFree, TransactionHelper.run, TenantRegistrationService.register, TenantHistoryWriter.append, DefaultProgrammePort.create, InvitationService.inviteFirstAdministrator, AuditWriter.record, FirstAdministratorHandoff.send</td>
+</tr>
+<tr>
+<td>TenantCreateTransformer.toResult</td>
+<td>Return only id, short code, name and <code>invitationSent</code>; <strong>the administrator's e-mail is not repeated, is masked in logs (LogMasker) and shown only to platform administrators and that tenant's administrators.</strong></td>
+<td>ResponseMapper.map, LogMasker.mask</td>
+</tr>
+<tr>
+<td>TenantHistoryWriter.append</td>
+<td>Write one row per change (change, who, when, why) chained to the previous row: the hash covers the previous hash and the row, signed with HmacSigner.sign. Append only.</td>
+<td>TenantHistoryRepository.lastHash, HmacSigner.sign</td>
+</tr>
+</tbody>
+</table>
+<pre class="mermaid">sequenceDiagram
   participant B as Platform console
   participant C as TenantCreateController
   participant U as CreateTenantService
@@ -112,101 +1044,1734 @@
   TX--&gt;&gt;U: commit
   U-&gt;&gt;HO: send(ticket) after commit
   HO--&gt;&gt;U: invitationSent or failed
-  U--&gt;&gt;B: 201 tenant, invitationSent</pre>
-<h3>Slice 3: Read one tenant with its history (US-TNT01-003)</h3>
+  U--&gt;&gt;B: 201 tenant, invitationSent
+</pre>
+<h3 id="slice-3-read-one-tenant-with-its-history-us-tnt01-003">Slice 3: Read one tenant with its history (US-TNT01-003)</h3>
 <p>Story: Platform administrator reads one tenant with its history (phase 1). Size: Medium. Contracts owned: API-PLT-03. Criteria served: 44-01, 44-08, 44-09 (AC-SEC-TNT01-nn).</p>
 <p>TBD-TNT01-05: <code>deletionDueOn</code> comes from the retention period (90 days assumed until the owner decides Q-020).</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, HmacSigner, SecurityEventEmitter, AuditWriter, ResponseMapper.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-003-BE-01</td><td><code>backend/apps/admin-api/src/controllers/tenants/tenant-detail.controller.ts</code></td><td>TenantDetailController: read</td><td>44-01</td><td>API-PLT-03</td><td>new</td></tr><tr><td>ST-TNT01-003-BE-02</td><td><code>backend/apps/admin-api/src/transformer/tenant-detail.transformer.ts</code></td><td>TenantDetailTransformer: toResult</td><td></td><td>API-PLT-03</td><td>new</td></tr><tr><td>ST-TNT01-003-BE-03</td><td><code>backend/libs/tenants/src/services/tenant-detail.service.ts</code></td><td>TenantDetailService: read</td><td>44-09</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-003-BE-04</td><td><code>backend/libs/tenants/src/services/tenant-history-verifier.service.ts</code></td><td>TenantHistoryVerifier: verify</td><td>44-08</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-003-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/tenant-detail.controller.ts</code></td>
+<td>TenantDetailController: read</td>
+<td>44-01</td>
+<td>API-PLT-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-003-BE-02</td>
+<td><code>backend/apps/admin-api/src/transformer/tenant-detail.transformer.ts</code></td>
+<td>TenantDetailTransformer: toResult</td>
+<td></td>
+<td>API-PLT-03</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-003-BE-03</td>
+<td><code>backend/libs/tenants/src/services/tenant-detail.service.ts</code></td>
+<td>TenantDetailService: read</td>
+<td>44-09</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-003-BE-04</td>
+<td><code>backend/libs/tenants/src/services/tenant-history-verifier.service.ts</code></td>
+<td>TenantHistoryVerifier: verify</td>
+<td>44-08</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>TenantDetailService.read</td><td>1 TenantRepository.findById (standard not-found otherwise). 2 TenantFootprintPort.countsFor for dealers and customers. 3 TenantModelMappingService.read and UsageReportService.forTenant (EPIC-TNT-02, same library) for the model summary and the usage summary. 4 OffboardingRecordRepository.find for <code>deletionDueOn</code>. 5 TenantHistoryRepository.listNewestFirst, then TenantHistoryVerifier.verify; on a broken chain the answer carries <code>historyIntact: false</code> and a security event is emitted.</td><td>TenantRepository.findById, TenantFootprintPort.countsFor, TenantModelMappingService.read, UsageReportService.forTenant, OffboardingRecordRepository.find, TenantHistoryVerifier.verify, SecurityEventEmitter.emit</td></tr><tr><td>TenantHistoryVerifier.verify</td><td>Walk the chain from the first row: <strong>recompute each hash with HmacSigner.verify over the previous hash and the row; the first mismatch is a changed or removed entry.</strong></td><td>HmacSigner.verify, TenantHistoryRepository.listNewestFirst</td></tr></table>
-<h3>Slice 4: Suspend and reactivate a tenant (US-TNT01-004)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantDetailService.read</td>
+<td>1 TenantRepository.findById (standard not-found otherwise). 2 TenantFootprintPort.countsFor for dealers and customers. 3 TenantModelMappingService.read and UsageReportService.forTenant (EPIC-TNT-02, same library) for the model summary and the usage summary. 4 OffboardingRecordRepository.find for <code>deletionDueOn</code>. 5 TenantHistoryRepository.listNewestFirst, then TenantHistoryVerifier.verify; on a broken chain the answer carries <code>historyIntact: false</code> and a security event is emitted.</td>
+<td>TenantRepository.findById, TenantFootprintPort.countsFor, TenantModelMappingService.read, UsageReportService.forTenant, OffboardingRecordRepository.find, TenantHistoryVerifier.verify, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>TenantHistoryVerifier.verify</td>
+<td>Walk the chain from the first row: <strong>recompute each hash with HmacSigner.verify over the previous hash and the row; the first mismatch is a changed or removed entry.</strong></td>
+<td>HmacSigner.verify, TenantHistoryRepository.listNewestFirst</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-4-suspend-and-reactivate-a-tenant-us-tnt01-004">Slice 4: Suspend and reactivate a tenant (US-TNT01-004)</h3>
 <p>Story: Platform administrator suspends and reactivates a tenant (phase 1). Size: High. Contracts owned: API-PLT-04, API-PLT-05. Criteria served: 42-01, 42-02, 42-05, 42-06, 42-07, 44-01, 44-02, 44-03, 44-05, 44-07, 44-09, X-01 (AC-SEC-TNT01-nn).</p>
-<p>TBD-TNT01-03: the &#x27;programme paused&#x27; message for customers is a customer-app page; the guard answers <code>TENANT_SUSPENDED</code> and the page is the customer epic&#x27;s.</p>
+<p>TBD-TNT01-03: the 'programme paused' message for customers is a customer-app page; the guard answers <code>TENANT_SUSPENDED</code> and the page is the customer epic's.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, StatusTransitionPolicy, TransitionTable, TransactionHelper, AuditWriter, SessionEnd, SafeHeaderValue, RbacMatrix.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-004-BE-01</td><td><code>backend/apps/admin-api/src/controllers/tenants/tenant-lifecycle.controller.ts</code></td><td>TenantLifecycleController: suspend, reactivate</td><td>42-01, 42-02, 42-05, 44-01, 44-03</td><td>API-PLT-04, API-PLT-05</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-02</td><td><code>backend/apps/admin-api/src/dtos/tenants/suspend-tenant.dto.ts</code></td><td>SuspendTenantDto: (request class: reason)</td><td>44-05</td><td>API-PLT-04</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-03</td><td><code>backend/apps/admin-api/src/services/tenant-lifecycle.service.ts</code></td><td>TenantLifecycleService: suspend, reactivate</td><td>42-06, 42-07, 44-07, 44-09</td><td>API-PLT-04, API-PLT-05</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-04</td><td><code>backend/libs/tenants/src/services/tenant-state.service.ts</code></td><td>TenantStateService: change</td><td>44-02</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-05</td><td><code>backend/libs/tenants/src/services/tenant-state-reader.service.ts</code></td><td>TenantStateReader: stateOf, exists, listPage</td><td>X-01</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-06</td><td><code>backend/libs/tenants/src/constants/tenant-transitions.constants.ts</code></td><td>TenantTransitions: table</td><td>44-02</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-07</td><td><code>backend/libs/tenants/src/enums/tenant-status.enum.ts</code></td><td>TenantStatus: (enum: Active, Suspended, Offboarded; maps Active to <code>open</code> of LLD-EPIC-PLT-02)</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-08</td><td><code>backend/libs/tenants/src/policies/reason-text.policy.ts</code></td><td>ReasonTextPolicy: clean</td><td>44-05</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-09</td><td><code>backend/libs/tenants/src/ports/tenant-notice.port.ts</code></td><td>TenantNoticePort: notifyAdministrators</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-10</td><td><code>backend/libs/tenants/src/ports/tenant-notice.fakes.ts</code></td><td>InMemoryTenantNotice: notifyAdministrators</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-004-BE-11</td><td><code>backend/tests/rbac/tenant-rbac.ts</code></td><td>TenantRbacMatrix: register</td><td>42-02</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-004-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/tenant-lifecycle.controller.ts</code></td>
+<td>TenantLifecycleController: suspend, reactivate</td>
+<td>42-01, 42-02, 42-05, 44-01, 44-03</td>
+<td>API-PLT-04, API-PLT-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/suspend-tenant.dto.ts</code></td>
+<td>SuspendTenantDto: (request class: reason)</td>
+<td>44-05</td>
+<td>API-PLT-04</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-03</td>
+<td><code>backend/apps/admin-api/src/services/tenant-lifecycle.service.ts</code></td>
+<td>TenantLifecycleService: suspend, reactivate</td>
+<td>42-06, 42-07, 44-07, 44-09</td>
+<td>API-PLT-04, API-PLT-05</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-04</td>
+<td><code>backend/libs/tenants/src/services/tenant-state.service.ts</code></td>
+<td>TenantStateService: change</td>
+<td>44-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-05</td>
+<td><code>backend/libs/tenants/src/services/tenant-state-reader.service.ts</code></td>
+<td>TenantStateReader: stateOf, exists, listPage</td>
+<td>X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-06</td>
+<td><code>backend/libs/tenants/src/constants/tenant-transitions.constants.ts</code></td>
+<td>TenantTransitions: table</td>
+<td>44-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-07</td>
+<td><code>backend/libs/tenants/src/enums/tenant-status.enum.ts</code></td>
+<td>TenantStatus: (enum: Active, Suspended, Offboarded; maps Active to <code>open</code> of LLD-EPIC-PLT-02)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-08</td>
+<td><code>backend/libs/tenants/src/policies/reason-text.policy.ts</code></td>
+<td>ReasonTextPolicy: clean</td>
+<td>44-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-09</td>
+<td><code>backend/libs/tenants/src/ports/tenant-notice.port.ts</code></td>
+<td>TenantNoticePort: notifyAdministrators</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-10</td>
+<td><code>backend/libs/tenants/src/ports/tenant-notice.fakes.ts</code></td>
+<td>InMemoryTenantNotice: notifyAdministrators</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-004-BE-11</td>
+<td><code>backend/tests/rbac/tenant-rbac.ts</code></td>
+<td>TenantRbacMatrix: register</td>
+<td>42-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>TenantLifecycleService.suspend</td><td>1 TenantStateService.change(tenant, Suspended, reason) in one transaction (TransactionHelper.run): <strong>row lock, StatusTransitionPolicy.assertAllowed with TenantTransitions, new state, one history row</strong> (a repeat finds the state already set: no second row; IdempotencyInterceptor returns the first answer). 2 AuditWriter.record with who, what, when, reason and result. 3 After the commit <strong>SessionEnd.end(tenant, &#x27;tenant suspended&#x27;) ends every session of the tenant</strong> and TenantStateReader&#x27;s cache is cleared. 4 TenantNoticePort.notifyAdministrators.</td><td>TenantStateService.change, TransactionHelper.run, AuditWriter.record, SessionEnd.end, TenantNoticePort.notifyAdministrators</td></tr><tr><td>TenantStateService.change</td><td>1 TenantRepository.findById with lock. 2 <strong>StatusTransitionPolicy.assertAllowed(TenantTransitions.table, from, to): a change not allowed is refused and the state is unchanged.</strong> 3 <strong>ReasonTextPolicy.clean (plain text, line breaks removed from log lines).</strong> 4 TenantRepository.setState; TenantHistoryWriter.append.</td><td>StatusTransitionPolicy.assertAllowed, ReasonTextPolicy.clean, TenantRepository.setState, TenantHistoryWriter.append</td></tr><tr><td>TenantLifecycleService.reactivate</td><td>Same steps for Suspended to Active; no session is restored (people sign in again); audit entry; notice to the tenant administrators.</td><td>TenantStateService.change, AuditWriter.record</td></tr></table>
-<h3>Slice 5: Offboard a tenant (US-TNT01-005)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantLifecycleService.suspend</td>
+<td>1 TenantStateService.change(tenant, Suspended, reason) in one transaction (TransactionHelper.run): <strong>row lock, StatusTransitionPolicy.assertAllowed with TenantTransitions, new state, one history row</strong> (a repeat finds the state already set: no second row; IdempotencyInterceptor returns the first answer). 2 AuditWriter.record with who, what, when, reason and result. 3 After the commit <strong>SessionEnd.end(tenant, 'tenant suspended') ends every session of the tenant</strong> and TenantStateReader's cache is cleared. 4 TenantNoticePort.notifyAdministrators.</td>
+<td>TenantStateService.change, TransactionHelper.run, AuditWriter.record, SessionEnd.end, TenantNoticePort.notifyAdministrators</td>
+</tr>
+<tr>
+<td>TenantStateService.change</td>
+<td>1 TenantRepository.findById with lock. 2 <strong>StatusTransitionPolicy.assertAllowed(TenantTransitions.table, from, to): a change not allowed is refused and the state is unchanged.</strong> 3 <strong>ReasonTextPolicy.clean (plain text, line breaks removed from log lines).</strong> 4 TenantRepository.setState; TenantHistoryWriter.append.</td>
+<td>StatusTransitionPolicy.assertAllowed, ReasonTextPolicy.clean, TenantRepository.setState, TenantHistoryWriter.append</td>
+</tr>
+<tr>
+<td>TenantLifecycleService.reactivate</td>
+<td>Same steps for Suspended to Active; no session is restored (people sign in again); audit entry; notice to the tenant administrators.</td>
+<td>TenantStateService.change, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-offboard-a-tenant-us-tnt01-005">Slice 5: Offboard a tenant (US-TNT01-005)</h3>
 <p>Story: Platform administrator offboards a tenant (phase 1). Size: High. Contracts owned: API-PLT-06. Criteria served: 42-01, 44-01, 44-02, 44-03, 44-04, 44-05, 44-07, 44-09 (AC-SEC-TNT01-nn).</p>
 <p>TBD-TNT01-05: retention 90 days is assumed until the owner decides Q-020. Offboarding removes nothing at once; the deletion is slice 6.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): RouteGuard, RequirePermission, IdempotencyInterceptor, StrictValidationPipe, StatusTransitionPolicy, TransactionHelper, AuditWriter, SessionEnd.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-005-BE-01</td><td><code>backend/apps/admin-api/src/controllers/tenants/tenant-offboard.controller.ts</code></td><td>TenantOffboardController: offboard</td><td>42-01, 44-01, 44-03</td><td>API-PLT-06</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-02</td><td><code>backend/apps/admin-api/src/dtos/tenants/offboard-tenant.dto.ts</code></td><td>OffboardTenantDto: (request class: reason, typed code)</td><td>44-05</td><td>API-PLT-06</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-03</td><td><code>backend/apps/admin-api/src/services/tenant-offboarding.service.ts</code></td><td>TenantOffboardingService: offboard</td><td>44-04, 44-07, 44-09, 44-02</td><td>API-PLT-06</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-04</td><td><code>backend/libs/tenants/src/policies/retention.policy.ts</code></td><td>RetentionPolicy: deletionDate</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-05</td><td><code>backend/libs/tenants/src/repositories/offboarding-record/contract.ts</code></td><td>OffboardingRecordRepository: save, find, markDeleted</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-06</td><td><code>backend/libs/tenants/src/models/offboarding-record.model.ts</code></td><td>OffboardingRecord: (model, platform-owned)</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-07</td><td><code>backend/libs/tenants/src/ports/tenant-key-revoker.port.ts</code></td><td>TenantKeyRevokerPort: revokeAll</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-08</td><td><code>backend/libs/tenants/src/ports/tenant-key-revoker.fakes.ts</code></td><td>InMemoryTenantKeyRevoker: revokeAll</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-005-BE-09</td><td><code>backend/migrations/YYYYMMDDHHmm_create_offboarding_record.ts</code></td><td>CreateOffboardingRecordMigration: up, down</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-005-BE-01</td>
+<td><code>backend/apps/admin-api/src/controllers/tenants/tenant-offboard.controller.ts</code></td>
+<td>TenantOffboardController: offboard</td>
+<td>42-01, 44-01, 44-03</td>
+<td>API-PLT-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-02</td>
+<td><code>backend/apps/admin-api/src/dtos/tenants/offboard-tenant.dto.ts</code></td>
+<td>OffboardTenantDto: (request class: reason, typed code)</td>
+<td>44-05</td>
+<td>API-PLT-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-03</td>
+<td><code>backend/apps/admin-api/src/services/tenant-offboarding.service.ts</code></td>
+<td>TenantOffboardingService: offboard</td>
+<td>44-04, 44-07, 44-09, 44-02</td>
+<td>API-PLT-06</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-04</td>
+<td><code>backend/libs/tenants/src/policies/retention.policy.ts</code></td>
+<td>RetentionPolicy: deletionDate</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-05</td>
+<td><code>backend/libs/tenants/src/repositories/offboarding-record/contract.ts</code></td>
+<td>OffboardingRecordRepository: save, find, markDeleted</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-06</td>
+<td><code>backend/libs/tenants/src/models/offboarding-record.model.ts</code></td>
+<td>OffboardingRecord: (model, platform-owned)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-07</td>
+<td><code>backend/libs/tenants/src/ports/tenant-key-revoker.port.ts</code></td>
+<td>TenantKeyRevokerPort: revokeAll</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-08</td>
+<td><code>backend/libs/tenants/src/ports/tenant-key-revoker.fakes.ts</code></td>
+<td>InMemoryTenantKeyRevoker: revokeAll</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-005-BE-09</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_offboarding_record.ts</code></td>
+<td>CreateOffboardingRecordMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>TenantOffboardingService.offboard</td><td>1 Role by the route; <strong>ReasonTextPolicy.clean on the reason; ShortCodePolicy.matches(typedCode, shortCode) ignoring case.</strong> 2 In one transaction (TransactionHelper.run): TenantStateService.change(Offboarded) (<strong>not allowed from this state: refused, state unchanged</strong>), OffboardingRecordRepository.save with RetentionPolicy.deletionDate, history row, TenantKeyRevokerPort.revokeAll, AuditWriter.record: <strong>if any step fails every earlier write is undone and the caller gets the standard error.</strong> 3 After the commit SessionEnd.end(tenant, &#x27;tenant offboarded&#x27;). 4 Answer with the deletion date. <strong>A double click or retry (same Idempotency-Key) has no second effect.</strong></td><td>ReasonTextPolicy.clean, ShortCodePolicy.matches, TransactionHelper.run, TenantStateService.change, OffboardingRecordRepository.save, RetentionPolicy.deletionDate, TenantKeyRevokerPort.revokeAll, AuditWriter.record, SessionEnd.end</td></tr></table>
-<h3>Slice 6: Delete an offboarded tenant&#x27;s customer data and keys on the due date (US-TNT01-006)</h3>
-<p>Story: Platform deletes an offboarded tenant&#x27;s customer data and keys on the due date (phase 1). Size: Medium. Contracts owned: none. Criteria served: 44-06 (AC-SEC-TNT01-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantOffboardingService.offboard</td>
+<td>1 Role by the route; <strong>ReasonTextPolicy.clean on the reason; ShortCodePolicy.matches(typedCode, shortCode) ignoring case.</strong> 2 In one transaction (TransactionHelper.run): TenantStateService.change(Offboarded) (<strong>not allowed from this state: refused, state unchanged</strong>), OffboardingRecordRepository.save with RetentionPolicy.deletionDate, history row, TenantKeyRevokerPort.revokeAll, AuditWriter.record: <strong>if any step fails every earlier write is undone and the caller gets the standard error.</strong> 3 After the commit SessionEnd.end(tenant, 'tenant offboarded'). 4 Answer with the deletion date. <strong>A double click or retry (same Idempotency-Key) has no second effect.</strong></td>
+<td>ReasonTextPolicy.clean, ShortCodePolicy.matches, TransactionHelper.run, TenantStateService.change, OffboardingRecordRepository.save, RetentionPolicy.deletionDate, TenantKeyRevokerPort.revokeAll, AuditWriter.record, SessionEnd.end</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-6-delete-an-offboarded-tenants-customer-data-and-keys-on-the-due-date-us-tnt01-006">Slice 6: Delete an offboarded tenant's customer data and keys on the due date (US-TNT01-006)</h3>
+<p>Story: Platform deletes an offboarded tenant's customer data and keys on the due date (phase 1). Size: Medium. Contracts owned: none. Criteria served: 44-06 (AC-SEC-TNT01-nn).</p>
 <p>Customer, progress and coupon data are owned by other epics; each should register its erasure step; no LLD holds an erasure step yet (TBD-Future, point P-11). The runbook is a document item (IN).</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): AuditWriter, TransactionHelper, SecretsStorePort.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-006-BE-01</td><td><code>backend/apps/scheduler-job/src/services/offboarding-deletion.service.ts</code></td><td>OffboardingDeletionJob: run</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-BE-02</td><td><code>backend/libs/tenants/src/services/tenant-data-eraser.service.ts</code></td><td>TenantDataEraser: eraseStep, markDeleted</td><td>44-06</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-BE-03</td><td><code>backend/libs/tenants/src/ports/tenant-erasure-step.port.ts</code></td><td>TenantErasureStepPort: name, erase</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-BE-04</td><td><code>backend/libs/tenants/src/ports/tenant-erasure-step.fakes.ts</code></td><td>InMemoryErasureStep: name, erase</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-BE-05</td><td><code>backend/libs/tenants/src/repositories/tenant-deletion-step/contract.ts</code></td><td>TenantDeletionStepRepository: isDone, markDone</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-BE-06</td><td><code>backend/libs/tenants/src/models/tenant-deletion-step.model.ts</code></td><td>TenantDeletionStep: (model)</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-BE-07</td><td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_deletion_step.ts</code></td><td>CreateTenantDeletionStepMigration: up, down</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-006-IN-01</td><td><code>docs/runbooks/tenant-offboarding-runbook.md</code></td><td>TenantOffboardingRunbook: (document: order of steps, backup expiry, how to prove deletion)</td><td>44-06</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-006-BE-01</td>
+<td><code>backend/apps/scheduler-job/src/services/offboarding-deletion.service.ts</code></td>
+<td>OffboardingDeletionJob: run</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-BE-02</td>
+<td><code>backend/libs/tenants/src/services/tenant-data-eraser.service.ts</code></td>
+<td>TenantDataEraser: eraseStep, markDeleted</td>
+<td>44-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-BE-03</td>
+<td><code>backend/libs/tenants/src/ports/tenant-erasure-step.port.ts</code></td>
+<td>TenantErasureStepPort: name, erase</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-BE-04</td>
+<td><code>backend/libs/tenants/src/ports/tenant-erasure-step.fakes.ts</code></td>
+<td>InMemoryErasureStep: name, erase</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-BE-05</td>
+<td><code>backend/libs/tenants/src/repositories/tenant-deletion-step/contract.ts</code></td>
+<td>TenantDeletionStepRepository: isDone, markDone</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-BE-06</td>
+<td><code>backend/libs/tenants/src/models/tenant-deletion-step.model.ts</code></td>
+<td>TenantDeletionStep: (model)</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-BE-07</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_tenant_deletion_step.ts</code></td>
+<td>CreateTenantDeletionStepMigration: up, down</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-006-IN-01</td>
+<td><code>docs/runbooks/tenant-offboarding-runbook.md</code></td>
+<td>TenantOffboardingRunbook: (document: order of steps, backup expiry, how to prove deletion)</td>
+<td>44-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>OffboardingDeletionJob.run</td><td>1 Select Offboarded tenants whose deletion date has passed and are not marked deleted (OffboardingRecordRepository.find). 2 For each registered TenantErasureStepPort: skip when TenantDeletionStepRepository.isDone, else TenantDataEraser.eraseStep; <strong>each step can be run again without harm</strong>. 3 When all steps are done TenantDataEraser.markDeleted (the record and the history stay) and AuditWriter.record.</td><td>OffboardingRecordRepository.find, TenantDeletionStepRepository.isDone, TenantDataEraser.eraseStep, TenantDataEraser.markDeleted, AuditWriter.record</td></tr><tr><td>TenantDataEraser.eraseStep</td><td><strong>Delete customer data, progress, coupons and the tenant&#x27;s keys (provider keys through SecretsStorePort.remove of LLD-EPIC-TNT-02); no personal data of customers stays in backups beyond the stated retention period</strong> (backup expiry is set by the platform foundation epic and walked through in the runbook).</td><td>TenantErasureStepPort.erase, SecretsStorePort.remove</td></tr></table>
-<h3>Slice 7: Tenants are kept apart and tenant specifics stay data (proofs and gates) (US-TNT01-007)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OffboardingDeletionJob.run</td>
+<td>1 Select Offboarded tenants whose deletion date has passed and are not marked deleted (OffboardingRecordRepository.find). 2 For each registered TenantErasureStepPort: skip when TenantDeletionStepRepository.isDone, else TenantDataEraser.eraseStep; <strong>each step can be run again without harm</strong>. 3 When all steps are done TenantDataEraser.markDeleted (the record and the history stay) and AuditWriter.record.</td>
+<td>OffboardingRecordRepository.find, TenantDeletionStepRepository.isDone, TenantDataEraser.eraseStep, TenantDataEraser.markDeleted, AuditWriter.record</td>
+</tr>
+<tr>
+<td>TenantDataEraser.eraseStep</td>
+<td><strong>Delete customer data, progress, coupons and the tenant's keys (provider keys through SecretsStorePort.remove of LLD-EPIC-TNT-02); no personal data of customers stays in backups beyond the stated retention period</strong> (backup expiry is set by the platform foundation epic and walked through in the runbook).</td>
+<td>TenantErasureStepPort.erase, SecretsStorePort.remove</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-tenants-are-kept-apart-and-tenant-specifics-stay-data-proofs-and-gates-us-tnt01-007">Slice 7: Tenants are kept apart and tenant specifics stay data (proofs and gates) (US-TNT01-007)</h3>
 <p>Story: Platform keeps every tenant apart and holds tenant specifics only as tenant data (phase 1). Size: Medium. Contracts owned: none. Criteria served: 43-08, X-01, X-02 (AC-SEC-TNT01-nn).</p>
 <p>TenantContext, BaseModel, RlsSession and TenantPolicyBuilder are platform classes (LLD-EPIC-PLT-01); the tenant-state gate is TenantOpenGuard (LLD-EPIC-PLT-02). This slice adds only the proofs and the build gates.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): TenantContext, TenantContextInterceptor, BaseModel, RlsSession, TenantPolicyBuilder, TenancyProbe, FailClosedRunner, SessionGuard.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-007-BE-01</td><td><code>backend/tests/tenancy/tenant-isolation.spec.ts</code></td><td>TenantIsolationSuite: run</td><td>43-08, X-01</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-007-IN-01</td><td><code>scripts/security-gates/check-tenant-tables.cjs</code></td><td>TenantTableCheck: run</td><td>X-02</td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-007-IN-02</td><td><code>scripts/security-gates/check-tenant-specifics.cjs</code></td><td>TenantSpecificsCheck: run</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-007-BE-01</td>
+<td><code>backend/tests/tenancy/tenant-isolation.spec.ts</code></td>
+<td>TenantIsolationSuite: run</td>
+<td>43-08, X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-007-IN-01</td>
+<td><code>scripts/security-gates/check-tenant-tables.cjs</code></td>
+<td>TenantTableCheck: run</td>
+<td>X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-007-IN-02</td>
+<td><code>scripts/security-gates/check-tenant-specifics.cjs</code></td>
+<td>TenantSpecificsCheck: run</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>TenantStateReader.stateOf (slice 4) with TenantOpenGuard</td><td>The gate itself is <code>TenantOpenGuard.canActivate</code> of LLD-EPIC-PLT-02 (global, after SessionGuard, <strong>inside FailClosedRunner.run: an error refuses</strong>). It asks the tenant status through <code>TenantResolverService</code>, which reads it from <code>TenantStateReader.stateOf</code> of this epic; Suspended or Offboarded is refused with the standard message (customers see &#x27;programme paused&#x27;).</td><td>TenantOpenGuard.canActivate, TenantStateReader.stateOf, FailClosedRunner.run</td></tr><tr><td>TenantIsolationSuite.run</td><td>For each tenant-owned table of the epics: <strong>TenancyProbe.crossTenantRead and crossTenantWrite as tenant 2 on tenant 1&#x27;s id: nothing is returned or changed.</strong></td><td>TenancyProbe.crossTenantRead, TenancyProbe.crossTenantWrite</td></tr><tr><td>TenantTableCheck.run</td><td>Build gate: every migration that adds a tenant-owned table has <code>tenant_id</code> and calls TenantPolicyBuilder.apply; <strong>a query without the filter returns no rows of another tenant because of the row-level policy (RlsSession.bind).</strong> Tables of the platform itself are on a short list.</td><td>TenantPolicyBuilder.apply, RlsSession.bind</td></tr><tr><td>TenantSpecificsCheck.run</td><td>Build gate (rule T4): no folder, file, class or test is named after a tenant; programme name, pass mark, question count and brand are tenant settings.</td><td>none</td></tr></table>
-<h3>Slice 8: First administrator receives the invitation (US-TNT01-008)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantStateReader.stateOf (slice 4) with TenantOpenGuard</td>
+<td>The gate itself is <code>TenantOpenGuard.canActivate</code> of LLD-EPIC-PLT-02 (global, after SessionGuard, <strong>inside FailClosedRunner.run: an error refuses</strong>). It asks the tenant status through <code>TenantResolverService</code>, which reads it from <code>TenantStateReader.stateOf</code> of this epic; Suspended or Offboarded is refused with the standard message (customers see 'programme paused').</td>
+<td>TenantOpenGuard.canActivate, TenantStateReader.stateOf, FailClosedRunner.run</td>
+</tr>
+<tr>
+<td>TenantIsolationSuite.run</td>
+<td>For each tenant-owned table of the epics: <strong>TenancyProbe.crossTenantRead and crossTenantWrite as tenant 2 on tenant 1's id: nothing is returned or changed.</strong></td>
+<td>TenancyProbe.crossTenantRead, TenancyProbe.crossTenantWrite</td>
+</tr>
+<tr>
+<td>TenantTableCheck.run</td>
+<td>Build gate: every migration that adds a tenant-owned table has <code>tenant_id</code> and calls TenantPolicyBuilder.apply; <strong>a query without the filter returns no rows of another tenant because of the row-level policy (RlsSession.bind).</strong> Tables of the platform itself are on a short list.</td>
+<td>TenantPolicyBuilder.apply, RlsSession.bind</td>
+</tr>
+<tr>
+<td>TenantSpecificsCheck.run</td>
+<td>Build gate (rule T4): no folder, file, class or test is named after a tenant; programme name, pass mark, question count and brand are tenant settings.</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-first-administrator-receives-the-invitation-us-tnt01-008">Slice 8: First administrator receives the invitation (US-TNT01-008)</h3>
 <p>Story: First administrator of a new tenant receives the invitation (phase 1). Size: Medium. Contracts owned: none. Criteria served: none (AC-SEC-TNT01-nn).</p>
 <p>Interface story: platform-side only. The invitation rules, the accept page and the mail provider belong to EPIC-STF-01 (TBD-TNT01-01).</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutsideCallClient, RetryPolicy.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-008-BE-01</td><td><code>backend/apps/admin-api/src/services/first-administrator-handoff.service.ts</code></td><td>FirstAdministratorHandoff: send</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-008-BE-01</td>
+<td><code>backend/apps/admin-api/src/services/first-administrator-handoff.service.ts</code></td>
+<td>FirstAdministratorHandoff: send</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>FirstAdministratorHandoff.send</td><td>1 Called by CreateTenantService after the commit with the InvitationTicket. 2 StaffMailSender.sendInvitation(ticket) (time-out, retry with growing waits and breaker through OutsideCallClient, all in LLD-EPIC-STF-01 and the platform). 3 Return <code>invitationSent</code> true or false; <strong>the invitation stays, so resend (API-ACC-03 of EPIC-STF-01) works</strong> when the mail failed.</td><td>StaffMailSender.sendInvitation, OutsideCallClient.call, RetryPolicy.nextDelay</td></tr></table>
-<h3>Slice 9: Tenants list and suspend (phase 2) (US-TNT01-009)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FirstAdministratorHandoff.send</td>
+<td>1 Called by CreateTenantService after the commit with the InvitationTicket. 2 StaffMailSender.sendInvitation(ticket) (time-out, retry with growing waits and breaker through OutsideCallClient, all in LLD-EPIC-STF-01 and the platform). 3 Return <code>invitationSent</code> true or false; <strong>the invitation stays, so resend (API-ACC-03 of EPIC-STF-01) works</strong> when the mail failed.</td>
+<td>StaffMailSender.sendInvitation, OutsideCallClient.call, RetryPolicy.nextDelay</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-tenants-list-and-suspend-phase-2-us-tnt01-009">Slice 9: Tenants list and suspend (phase 2) (US-TNT01-009)</h3>
 <p>Story: Platform administrator sees all tenants and suspends or reactivates one (phase 2). Size: Medium. Contracts owned: none. Criteria served: none (AC-SEC-TNT01-nn).</p>
 <p>Back-end contracts used: API-PLT-01, API-PLT-04, API-PLT-05.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder, ConfirmDialog.</p>
 <p>High-fidelity screens: <strong>HF-PLT-42 tenants</strong>. States: main; no tenants yet; loading; suspend dialog. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
-<table><tr><th>HF block</th><th>Component</th><th>Notes</th></tr><tr><td>Page head with Create a tenant</td><td>TenantsListPage</td><td>Link to the wizard</td></tr><tr><td>Summary tiles (Active, Suspended, Offboarded, customers across tenants)</td><td>TenantSummaryTiles</td><td>Counts from the list answer (TBD-TNT01-02)</td></tr><tr><td>Toolbar: search and state filter</td><td>TenantsListPage</td><td>Sent to the server</td></tr><tr><td>Table with row actions</td><td>TenantsTable</td><td>Skeleton rows for loading; empty block when no tenant</td></tr><tr><td>Modal &#x27;Suspend&#x27;</td><td>SuspendDialog</td><td>Shared with slice 11</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-009-FE-01</td><td><code>frontend/src/features/platform/components/TenantsListPage/TenantsListPage.tsx</code></td><td>TenantsListPage: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-02</td><td><code>frontend/src/features/platform/components/TenantSummaryTiles/TenantSummaryTiles.tsx</code></td><td>TenantSummaryTiles: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-03</td><td><code>frontend/src/features/platform/components/TenantsTable/TenantsTable.tsx</code></td><td>TenantsTable: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-04</td><td><code>frontend/src/features/platform/components/SuspendDialog/SuspendDialog.tsx</code></td><td>SuspendDialog: render, confirm</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-05</td><td><code>frontend/src/features/platform/hooks/useTenants.ts</code></td><td>useTenants: load</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-06</td><td><code>frontend/src/features/platform/hooks/useSuspendTenant.ts</code></td><td>useSuspendTenant: suspend</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-07</td><td><code>frontend/src/features/platform/hooks/useReactivateTenant.ts</code></td><td>useReactivateTenant: reactivate</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-08</td><td><code>frontend/src/features/platform/services/tenants.service.ts</code></td><td>TenantsApi: list, create, read, suspend, reactivate, offboard</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-009-FE-09</td><td><code>frontend/src/app/(platform)/platform/tenants/page.tsx</code></td><td>TenantsListRoute: default export</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head with Create a tenant</td>
+<td>TenantsListPage</td>
+<td>Link to the wizard</td>
+</tr>
+<tr>
+<td>Summary tiles (Active, Suspended, Offboarded, customers across tenants)</td>
+<td>TenantSummaryTiles</td>
+<td>Counts from the list answer (TBD-TNT01-02)</td>
+</tr>
+<tr>
+<td>Toolbar: search and state filter</td>
+<td>TenantsListPage</td>
+<td>Sent to the server</td>
+</tr>
+<tr>
+<td>Table with row actions</td>
+<td>TenantsTable</td>
+<td>Skeleton rows for loading; empty block when no tenant</td>
+</tr>
+<tr>
+<td>Modal 'Suspend'</td>
+<td>SuspendDialog</td>
+<td>Shared with slice 11</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-009-FE-01</td>
+<td><code>frontend/src/features/platform/components/TenantsListPage/TenantsListPage.tsx</code></td>
+<td>TenantsListPage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-02</td>
+<td><code>frontend/src/features/platform/components/TenantSummaryTiles/TenantSummaryTiles.tsx</code></td>
+<td>TenantSummaryTiles: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-03</td>
+<td><code>frontend/src/features/platform/components/TenantsTable/TenantsTable.tsx</code></td>
+<td>TenantsTable: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-04</td>
+<td><code>frontend/src/features/platform/components/SuspendDialog/SuspendDialog.tsx</code></td>
+<td>SuspendDialog: render, confirm</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-05</td>
+<td><code>frontend/src/features/platform/hooks/useTenants.ts</code></td>
+<td>useTenants: load</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-06</td>
+<td><code>frontend/src/features/platform/hooks/useSuspendTenant.ts</code></td>
+<td>useSuspendTenant: suspend</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-07</td>
+<td><code>frontend/src/features/platform/hooks/useReactivateTenant.ts</code></td>
+<td>useReactivateTenant: reactivate</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-08</td>
+<td><code>frontend/src/features/platform/services/tenants.service.ts</code></td>
+<td>TenantsApi: list, create, read, suspend, reactivate, offboard</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-009-FE-09</td>
+<td><code>frontend/src/app/(platform)/platform/tenants/page.tsx</code></td>
+<td>TenantsListRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>TenantsTable.render</td><td>1 Rows come from useTenants (server paged and searched, B19, F22). 2 Names are shown through OutputEncoder. 3 Row actions: Open, Models and Limits (links to PLT-45 and PLT-46 of EPIC-TNT-02), Suspend or Reactivate by state. 4 The empty state offers &#x27;Create a tenant&#x27;.</td><td>OutputEncoder.render, useTenants.load</td></tr><tr><td>SuspendDialog.confirm</td><td>A reason is required (length from the server answer); useSuspendTenant with a new Idempotency-Key; the button is disabled while the call runs.</td><td>useSuspendTenant.suspend</td></tr></table>
-<h3>Slice 10: Create a tenant in four steps (phase 2) (US-TNT01-010)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantsTable.render</td>
+<td>1 Rows come from useTenants (server paged and searched, B19, F22). 2 Names are shown through OutputEncoder. 3 Row actions: Open, Models and Limits (links to PLT-45 and PLT-46 of EPIC-TNT-02), Suspend or Reactivate by state. 4 The empty state offers 'Create a tenant'.</td>
+<td>OutputEncoder.render, useTenants.load</td>
+</tr>
+<tr>
+<td>SuspendDialog.confirm</td>
+<td>A reason is required (length from the server answer); useSuspendTenant with a new Idempotency-Key; the button is disabled while the call runs.</td>
+<td>useSuspendTenant.suspend</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-create-a-tenant-in-four-steps-phase-2-us-tnt01-010">Slice 10: Create a tenant in four steps (phase 2) (US-TNT01-010)</h3>
 <p>Story: Platform administrator creates a tenant in four steps (phase 2). Size: Medium. Contracts owned: none. Criteria served: none (AC-SEC-TNT01-nn).</p>
 <p>Back-end contracts used: API-PLT-02 and API-ACC-03 (owner EPIC-STF-01).</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder.</p>
 <p>High-fidelity screens: <strong>HF-PLT-43 create a tenant</strong>. States: main; invitation e-mail could not be sent; duplicate short code; tenant created. Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
-<table><tr><th>HF block</th><th>Component</th><th>Notes</th></tr><tr><td>Step navigation (1 Company, 2 Programme, 3 First administrator, 4 Review)</td><td>CreateTenantWizard</td><td>Step state is local (F9)</td></tr><tr><td>Company fields and short code</td><td>CompanyStep</td><td>Error text under the field</td></tr><tr><td>Programme name and default models choice</td><td>ProgrammeStep</td><td>Own set is picked later (EPIC-TNT-02)</td></tr><tr><td>Administrator name and work e-mail</td><td>FirstAdminStep</td><td>E-mail shown only here and on the review</td></tr><tr><td>Review and Create</td><td>ReviewStep</td><td>Names through OutputEncoder</td></tr><tr><td>Alerts: created, failed e-mail, duplicate code</td><td>CreateResultNotice</td><td>Text from the error code</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-010-FE-01</td><td><code>frontend/src/features/platform/components/CreateTenantWizard/CreateTenantWizard.tsx</code></td><td>CreateTenantWizard: render, next, submit</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-02</td><td><code>frontend/src/features/platform/components/CompanyStep/CompanyStep.tsx</code></td><td>CompanyStep: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-03</td><td><code>frontend/src/features/platform/components/ProgrammeStep/ProgrammeStep.tsx</code></td><td>ProgrammeStep: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-04</td><td><code>frontend/src/features/platform/components/FirstAdminStep/FirstAdminStep.tsx</code></td><td>FirstAdminStep: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-05</td><td><code>frontend/src/features/platform/components/ReviewStep/ReviewStep.tsx</code></td><td>ReviewStep: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-06</td><td><code>frontend/src/features/platform/components/CreateResultNotice/CreateResultNotice.tsx</code></td><td>CreateResultNotice: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-07</td><td><code>frontend/src/features/platform/hooks/useCreateTenant.ts</code></td><td>useCreateTenant: create, resendInvitation</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-08</td><td><code>frontend/src/features/platform/schemas/createTenantSchema.ts</code></td><td>createTenantSchema: parse</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-010-FE-09</td><td><code>frontend/src/app/(platform)/platform/tenants/new/page.tsx</code></td><td>CreateTenantRoute: default export</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step navigation (1 Company, 2 Programme, 3 First administrator, 4 Review)</td>
+<td>CreateTenantWizard</td>
+<td>Step state is local (F9)</td>
+</tr>
+<tr>
+<td>Company fields and short code</td>
+<td>CompanyStep</td>
+<td>Error text under the field</td>
+</tr>
+<tr>
+<td>Programme name and default models choice</td>
+<td>ProgrammeStep</td>
+<td>Own set is picked later (EPIC-TNT-02)</td>
+</tr>
+<tr>
+<td>Administrator name and work e-mail</td>
+<td>FirstAdminStep</td>
+<td>E-mail shown only here and on the review</td>
+</tr>
+<tr>
+<td>Review and Create</td>
+<td>ReviewStep</td>
+<td>Names through OutputEncoder</td>
+</tr>
+<tr>
+<td>Alerts: created, failed e-mail, duplicate code</td>
+<td>CreateResultNotice</td>
+<td>Text from the error code</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-010-FE-01</td>
+<td><code>frontend/src/features/platform/components/CreateTenantWizard/CreateTenantWizard.tsx</code></td>
+<td>CreateTenantWizard: render, next, submit</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-02</td>
+<td><code>frontend/src/features/platform/components/CompanyStep/CompanyStep.tsx</code></td>
+<td>CompanyStep: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-03</td>
+<td><code>frontend/src/features/platform/components/ProgrammeStep/ProgrammeStep.tsx</code></td>
+<td>ProgrammeStep: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-04</td>
+<td><code>frontend/src/features/platform/components/FirstAdminStep/FirstAdminStep.tsx</code></td>
+<td>FirstAdminStep: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-05</td>
+<td><code>frontend/src/features/platform/components/ReviewStep/ReviewStep.tsx</code></td>
+<td>ReviewStep: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-06</td>
+<td><code>frontend/src/features/platform/components/CreateResultNotice/CreateResultNotice.tsx</code></td>
+<td>CreateResultNotice: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-07</td>
+<td><code>frontend/src/features/platform/hooks/useCreateTenant.ts</code></td>
+<td>useCreateTenant: create, resendInvitation</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-08</td>
+<td><code>frontend/src/features/platform/schemas/createTenantSchema.ts</code></td>
+<td>createTenantSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-010-FE-09</td>
+<td><code>frontend/src/app/(platform)/platform/tenants/new/page.tsx</code></td>
+<td>CreateTenantRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CreateTenantWizard.submit</td><td>1 createTenantSchema per step (company name, short code 3 to 6 letters, region, language, programme name, administrator name and e-mail). 2 useCreateTenant.create with a new Idempotency-Key; the button is disabled while sending (no double create). 3 On SHORT_CODE_TAKEN show the &#x27;duplicate short code&#x27; state with the owner&#x27;s name. 4 On success show CreateResultNotice: created, or created but the invitation e-mail failed with a Resend button (API-ACC-03 of EPIC-STF-01).</td><td>useCreateTenant.create, useCreateTenant.resendInvitation</td></tr></table>
-<h3>Slice 11: Tenant details, suspend, reactivate and offboard (phase 2) (US-TNT01-011)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CreateTenantWizard.submit</td>
+<td>1 createTenantSchema per step (company name, short code 3 to 6 letters, region, language, programme name, administrator name and e-mail). 2 useCreateTenant.create with a new Idempotency-Key; the button is disabled while sending (no double create). 3 On SHORT_CODE_TAKEN show the 'duplicate short code' state with the owner's name. 4 On success show CreateResultNotice: created, or created but the invitation e-mail failed with a Resend button (API-ACC-03 of EPIC-STF-01).</td>
+<td>useCreateTenant.create, useCreateTenant.resendInvitation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-tenant-details-suspend-reactivate-and-offboard-phase-2-us-tnt01-011">Slice 11: Tenant details, suspend, reactivate and offboard (phase 2) (US-TNT01-011)</h3>
 <p>Story: Platform administrator reads a tenant and suspends, reactivates or offboards it (phase 2). Size: High. Contracts owned: none. Criteria served: none (AC-SEC-TNT01-nn).</p>
 <p>Back-end contracts used: API-PLT-03, API-PLT-04, API-PLT-05, API-PLT-06. TBD-TNT01-05: the deletion date shown depends on the retention decision.</p>
 <p>Platform classes called by this slice (LLD-EPIC-PLT-01): OutputEncoder, ConfirmDialog.</p>
 <p>High-fidelity screens: <strong>HF-PLT-44 tenant details and lifecycle</strong>. States: active; suspended; offboarded; suspend dialog; offboard dialog step 1; offboard dialog step 2 (confirm). Stylesheet: the ported HF stylesheet of the console (<code>check-hf-fidelity</code>, foundation list); frame components <code>ConsoleShell</code> or the platform shell (point P-2).</p>
-<table><tr><th>HF block</th><th>Component</th><th>Notes</th></tr><tr><td>Page head with state badge and actions</td><td>TenantDetailPage</td><td>Actions follow the state</td></tr><tr><td>Details card (company, code, programme, counts, models, usage)</td><td>TenantDetailsCard</td><td>Links open PLT-45 and PLT-46</td></tr><tr><td>History table</td><td>HistoryTable</td><td>Reasons as text</td></tr><tr><td>Modal suspend</td><td>SuspendDialog</td><td>Shared with slice 9</td></tr><tr><td>Modal offboard, two steps</td><td>OffboardDialog</td><td>Typed short code</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-TNT01-011-FE-01</td><td><code>frontend/src/features/platform/components/TenantDetailPage/TenantDetailPage.tsx</code></td><td>TenantDetailPage: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-02</td><td><code>frontend/src/features/platform/components/TenantDetailsCard/TenantDetailsCard.tsx</code></td><td>TenantDetailsCard: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-03</td><td><code>frontend/src/features/platform/components/HistoryTable/HistoryTable.tsx</code></td><td>HistoryTable: render</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-04</td><td><code>frontend/src/features/platform/components/OffboardDialog/OffboardDialog.tsx</code></td><td>OffboardDialog: render, confirmStep1, confirmStep2</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-05</td><td><code>frontend/src/features/platform/hooks/useTenant.ts</code></td><td>useTenant: load</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-06</td><td><code>frontend/src/features/platform/hooks/useOffboardTenant.ts</code></td><td>useOffboardTenant: offboard</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-07</td><td><code>frontend/src/features/platform/schemas/offboardSchema.ts</code></td><td>offboardSchema: parse</td><td></td><td>none</td><td>new</td></tr><tr><td>ST-TNT01-011-FE-08</td><td><code>frontend/src/app/(platform)/platform/tenants/[tenantId]/page.tsx</code></td><td>TenantDetailRoute: default export</td><td></td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Page head with state badge and actions</td>
+<td>TenantDetailPage</td>
+<td>Actions follow the state</td>
+</tr>
+<tr>
+<td>Details card (company, code, programme, counts, models, usage)</td>
+<td>TenantDetailsCard</td>
+<td>Links open PLT-45 and PLT-46</td>
+</tr>
+<tr>
+<td>History table</td>
+<td>HistoryTable</td>
+<td>Reasons as text</td>
+</tr>
+<tr>
+<td>Modal suspend</td>
+<td>SuspendDialog</td>
+<td>Shared with slice 9</td>
+</tr>
+<tr>
+<td>Modal offboard, two steps</td>
+<td>OffboardDialog</td>
+<td>Typed short code</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-TNT01-011-FE-01</td>
+<td><code>frontend/src/features/platform/components/TenantDetailPage/TenantDetailPage.tsx</code></td>
+<td>TenantDetailPage: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-02</td>
+<td><code>frontend/src/features/platform/components/TenantDetailsCard/TenantDetailsCard.tsx</code></td>
+<td>TenantDetailsCard: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-03</td>
+<td><code>frontend/src/features/platform/components/HistoryTable/HistoryTable.tsx</code></td>
+<td>HistoryTable: render</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-04</td>
+<td><code>frontend/src/features/platform/components/OffboardDialog/OffboardDialog.tsx</code></td>
+<td>OffboardDialog: render, confirmStep1, confirmStep2</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-05</td>
+<td><code>frontend/src/features/platform/hooks/useTenant.ts</code></td>
+<td>useTenant: load</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-06</td>
+<td><code>frontend/src/features/platform/hooks/useOffboardTenant.ts</code></td>
+<td>useOffboardTenant: offboard</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-07</td>
+<td><code>frontend/src/features/platform/schemas/offboardSchema.ts</code></td>
+<td>offboardSchema: parse</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-TNT01-011-FE-08</td>
+<td><code>frontend/src/app/(platform)/platform/tenants/[tenantId]/page.tsx</code></td>
+<td>TenantDetailRoute: default export</td>
+<td></td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps in bold words):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>OffboardDialog.confirmStep2</td><td>Step 1 asks for the reason; step 2 asks the person to type the short code of the tenant (offboardSchema compares ignoring case); useOffboardTenant with a new Idempotency-Key; the answer shows the deletion date. Offboarded tenants show the deletion date and no actions.</td><td>useOffboardTenant.offboard</td></tr><tr><td>TenantDetailPage.render</td><td>State badge and buttons by state (Suspend or Reactivate, Offboard); cards for details, models and usage links (PLT-45 and PLT-46), history table newest first; <strong>a broken history shows a warning from <code>historyIntact: false</code>; all text through OutputEncoder.</strong></td><td>useTenant.load, OutputEncoder.render, SuspendDialog.confirm</td></tr></table>
-<h2>7. Contract ownership</h2>
-<table><tr><th>Contract</th><th>Owner story</th><th>Use in this epic</th></tr><tr><td>API-PLT-01 list tenants</td><td>US-TNT01-001</td><td>TenantListController, TenantQueryService (slice 1)</td></tr><tr><td>API-PLT-02 create a tenant</td><td>US-TNT01-002</td><td>TenantCreateController, CreateTenantService (slice 2)</td></tr><tr><td>API-PLT-03 read one tenant</td><td>US-TNT01-003</td><td>TenantDetailController, TenantDetailService (slice 3)</td></tr><tr><td>API-PLT-04 suspend, API-PLT-05 reactivate</td><td>US-TNT01-004</td><td>TenantLifecycleController, TenantLifecycleService (slice 4)</td></tr><tr><td>API-PLT-06 offboard</td><td>US-TNT01-005</td><td>TenantOffboardController, TenantOffboardingService (slice 5)</td></tr><tr><td>API-ACC-03 resend invitation (used by the create screen)</td><td>US-STF01-005 (EPIC-STF-01)</td><td>Called by the front end hook <code>useCreateTenant.resendInvitation</code>; <code>InvitationService.inviteFirstAdministrator</code> is called by <code>CreateTenantService</code></td></tr><tr><td>Standard error body (Error schema in <code>docs/openapi/admin.v1.json</code>)</td><td>Contract files</td><td>Produced by StandardErrorFilter (PLT-01)</td></tr></table>
-<h2>7a. Security controls (OWASP control table)</h2>
-<p>One row per control, grouped under A01 to A10. All 27 criteria of the epic are here; a code with no criterion in this epic is shown as N/A with its reason. Class.method and the sub-task are those of this epic&#x27;s own slice that calls or configures the class; the last column names the platform class that does the work (LLD-EPIC-PLT-01) or says New.</p>
-<table><tr><th>Code</th><th>Control (plain words)</th><th>Story or contract</th><th>Class.method</th><th>Sub-task</th><th>Epic criterion</th><th>Reuse or new</th></tr><tr><td>A01</td><td>Only a Platform Administrator may list, suspend or offboard tenants; others are refused and logged</td><td>US-TNT01-001</td><td>TenantListController.list</td><td>ST-TNT01-001-BE-01</td><td>AC-SEC-TNT01-42-01</td><td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A hidden Suspend button is still refused when the API is called directly as that role</td><td>US-TNT01-004</td><td>TenantRbacMatrix.register</td><td>ST-TNT01-004-BE-11</td><td>AC-SEC-TNT01-42-02</td><td>Reuse RbacMatrix (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>Only a Platform Administrator may create a tenant; others are refused and logged</td><td>US-TNT01-002</td><td>TenantCreateController.create</td><td>ST-TNT01-002-BE-01</td><td>AC-SEC-TNT01-43-01</td><td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A user of tenant 2 asking for tenant 1 data by changing an id gets nothing</td><td>US-TNT01-007</td><td>TenantIsolationSuite.run</td><td>ST-TNT01-007-BE-01</td><td>AC-SEC-TNT01-43-08</td><td>Reuse TenancyProbe (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>Only a Platform Administrator may read, suspend or offboard a tenant; others are refused and logged</td><td>US-TNT01-003</td><td>TenantDetailController.read</td><td>ST-TNT01-003-BE-01</td><td>AC-SEC-TNT01-44-01</td><td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A query without the tenant filter returns no rows of another tenant because the database refuses</td><td>US-TNT01-007</td><td>TenantTableCheck.run</td><td>ST-TNT01-007-IN-01</td><td>AC-SEC-TNT01-X-02</td><td>Reuse RlsSession, TenantPolicyBuilder (LLD-EPIC-PLT-01)</td></tr><tr><td>A02</td><td>The administrator&#x27;s e-mail is masked in logs and shown only to platform administrators and that tenant&#x27;s administrators</td><td>US-TNT01-002</td><td>TenantCreateTransformer.toResult</td><td>ST-TNT01-002-BE-03</td><td>AC-SEC-TNT01-43-06</td><td>Reuse ResponseMapper, LogMasker (LLD-EPIC-PLT-01)</td></tr><tr><td>A02</td><td>An offboarded tenant&#x27;s customer data and keys are deleted on the due date; backups do not keep personal data beyond the period</td><td>US-TNT01-006</td><td>TenantDataEraser.eraseStep</td><td>ST-TNT01-006-BE-02</td><td>AC-SEC-TNT01-44-06</td><td>New: repeatable erasure steps per library; backup expiry is a foundation setting walked through in the runbook (epic-specific)</td></tr><tr><td>A03</td><td>A sort or filter name not on the list is refused; a page above the limit is limited</td><td>US-TNT01-001</td><td>TenantQueryService.list</td><td>ST-TNT01-001-BE-04</td><td>AC-SEC-TNT01-42-03</td><td>Reuse SortFilterWhitelist, RequestLimitsPolicy (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>Hostile text in the search box is treated as plain text</td><td>US-TNT01-001</td><td>TenantQueryService.list</td><td>ST-TNT01-001-BE-04</td><td>AC-SEC-TNT01-42-04</td><td>Reuse SearchTerm (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>A wrong type, length, format or range names the field and saves nothing</td><td>US-TNT01-002</td><td>ShortCodePolicy.assertFormat</td><td>ST-TNT01-002-BE-06</td><td>AC-SEC-TNT01-43-02</td><td>Reuse StrictValidationPipe, ValidationFailedException (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>Markup in the company or programme name is shown as text on any screen or e-mail</td><td>US-TNT01-002</td><td>CreateTenantService.create</td><td>ST-TNT01-002-BE-04</td><td>AC-SEC-TNT01-43-03</td><td>Reuse SafeHeaderValue, OutputEncoder (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>A reason with markup or line breaks is stored and shown as text; line breaks are removed from log lines</td><td>US-TNT01-004</td><td>ReasonTextPolicy.clean</td><td>ST-TNT01-004-BE-08</td><td>AC-SEC-TNT01-44-05</td><td>Reuse SafeHeaderValue, LogMasker (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A repeated Suspend or Reactivate has no second effect and writes no second history row</td><td>US-TNT01-004</td><td>TenantLifecycleController.suspend</td><td>ST-TNT01-004-BE-01</td><td>AC-SEC-TNT01-42-05</td><td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>Create sent twice makes one tenant and one invitation</td><td>US-TNT01-002</td><td>TenantCreateController.create</td><td>ST-TNT01-002-BE-01</td><td>AC-SEC-TNT01-43-04</td><td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A failing step undoes the tenant, the programme and the invitation; the e-mail goes only after the commit</td><td>US-TNT01-002</td><td>CreateTenantService.create</td><td>ST-TNT01-002-BE-04</td><td>AC-SEC-TNT01-43-05</td><td>Reuse TransactionHelper, OutboxWriter (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A change the state table does not allow is refused and the state stays</td><td>US-TNT01-004</td><td>TenantStateService.change</td><td>ST-TNT01-004-BE-04</td><td>AC-SEC-TNT01-44-02</td><td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A double click or retry on Offboard has no second effect</td><td>US-TNT01-005</td><td>TenantOffboardController.offboard</td><td>ST-TNT01-005-BE-01</td><td>AC-SEC-TNT01-44-03</td><td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A failing step of Offboard undoes every earlier write of the action</td><td>US-TNT01-005</td><td>TenantOffboardingService.offboard</td><td>ST-TNT01-005-BE-03</td><td>AC-SEC-TNT01-44-04</td><td>Reuse TransactionHelper (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>An error inside the tenant or permission check refuses the request; it never allows</td><td>US-TNT01-004</td><td>TenantStateReader.stateOf</td><td>ST-TNT01-004-BE-05</td><td>AC-SEC-TNT01-X-01</td><td>Reuse FailClosedRunner (LLD-EPIC-PLT-01); the gate TenantOpenGuard is of LLD-EPIC-PLT-02</td></tr><tr><td>A05</td><td>Settings, headers and error detail</td><td>none</td><td>N/A</td><td>none</td><td>none</td><td>Not applicable here: headers, cookie flags and error bodies are the platform defaults; the numbers of TenantsConfig carry no secret and come from config/ (B12)</td></tr><tr><td>A06</td><td>Libraries and their versions</td><td>none</td><td>N/A</td><td>none</td><td>none</td><td>Not applicable here: no new library; the dependency review of LLD-EPIC-PLT-01 covers the build</td></tr><tr><td>A07</td><td>A suspension ends every session of the tenant through the shared function</td><td>US-TNT01-004</td><td>TenantLifecycleService.suspend</td><td>ST-TNT01-004-BE-03</td><td>AC-SEC-TNT01-42-07</td><td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td></tr><tr><td>A07</td><td>The invitation link is unguessable, single use and expires</td><td>US-TNT01-002</td><td>CreateTenantService.create</td><td>ST-TNT01-002-BE-04</td><td>AC-SEC-TNT01-43-07</td><td>Reuse TokenFactory (LLD-EPIC-PLT-01) (through InvitationService of LLD-EPIC-STF-01)</td></tr><tr><td>A07</td><td>Offboarding ends every session of the tenant through the shared function</td><td>US-TNT01-005</td><td>TenantOffboardingService.offboard</td><td>ST-TNT01-005-BE-03</td><td>AC-SEC-TNT01-44-07</td><td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td></tr><tr><td>A08</td><td>A changed or removed history entry is detected</td><td>US-TNT01-003</td><td>TenantHistoryVerifier.verify</td><td>ST-TNT01-003-BE-04</td><td>AC-SEC-TNT01-44-08</td><td>New: chain of the history rows signed with HmacSigner (LLD-EPIC-PLT-01); epic-specific</td></tr><tr><td>A09</td><td>Every state change is audited with who, what, when, reason and result</td><td>US-TNT01-004</td><td>TenantLifecycleService.suspend</td><td>ST-TNT01-004-BE-03</td><td>AC-SEC-TNT01-42-06</td><td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td></tr><tr><td>A09</td><td>A created tenant is audited with who, what, when and result</td><td>US-TNT01-002</td><td>CreateTenantService.create</td><td>ST-TNT01-002-BE-04</td><td>AC-SEC-TNT01-43-09</td><td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td></tr><tr><td>A09</td><td>Every suspend, reactivate and offboard is audited with who, what, when, reason and result</td><td>US-TNT01-005</td><td>TenantOffboardingService.offboard</td><td>ST-TNT01-005-BE-03</td><td>AC-SEC-TNT01-44-09</td><td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td></tr><tr><td>A10</td><td>Calls to other addresses on a user&#x27;s behalf</td><td>none</td><td>N/A</td><td>none</td><td>none</td><td>Not applicable here: the only outgoing call is the invitation mail through the staff mail sender (fixed target <code>email</code>); no address comes from a user</td></tr></table>
-<p>Two controls are <code>New</code> and epic-specific: the repeatable erasure (<code>TenantDataEraser</code>) and the signed history chain (<code>TenantHistoryVerifier</code>, built on <code>HmacSigner</code>). Criteria used by several stories (for example 42-01, 44-01, 44-09) are also on the rows of those stories&#x27; slices.</p>
-<h2>8. Integration and Dependencies</h2>
-<h3>8.1 What this epic needs from others</h3>
-<table><tr><th>Need</th><th>Status</th><th>Where used</th><th>How reached</th><th>Stand-in until it exists</th></tr><tr><td>First administrator: invitation rules, mail sender, accept page</td><td>Confirmed: EPIC-STF-01 (LLD in this set)</td><td>Slices 2, 8</td><td><code>InvitationService.inviteFirstAdministrator</code>, <code>StaffMailSender.sendInvitation</code></td><td>Tests use the staff stand-ins</td></tr><tr><td>Model summary and usage summary of one tenant</td><td>Confirmed: EPIC-TNT-02 (LLD in this set)</td><td>Slice 3</td><td><code>TenantModelMappingService.read</code>, <code>UsageReportService.forTenant</code></td><td>Test data</td></tr><tr><td>Platform classes (guards, session end, audit, transaction, signing)</td><td>Confirmed: EPIC-PLT-01</td><td>All back-end slices</td><td>Register classes</td><td>Stand-ins of that LLD</td></tr><tr><td>Platform scope of the tenant context (a platform administrator reads all tenants)</td><td>Open: request R-1 to LLD-EPIC-PLT-01</td><td>Slices 1, 3</td><td>Platform-owned tables, services of this epic only</td><td>Direct repository calls in tests</td></tr><tr><td>Default programme row</td><td>Written: LLD-EPIC-TEN-01 (ProgrammeDefaults, ST-TEN01-003-BE-01; ProgrammeSettingsService.save, ST-TEN01-003-BE-08); no create operation of that name (P-11)</td><td>Slice 2</td><td><code>DefaultProgrammePort</code></td><td>InMemoryDefaultProgramme</td></tr><tr><td>Dealer and customer counts per tenant</td><td>Written: LLD-EPIC-TEN-02 (DealerRepository.countByStatus, ST-TEN02-001-BE-04); customer count not in LLD-EPIC-CUS-01 (P-11)</td><td>Slice 1, 3</td><td><code>TenantFootprintPort</code></td><td>InMemoryTenantFootprint</td></tr><tr><td>Erasure of customer, progress, coupon data and keys</td><td>TBD-Future: no owner LLD holds an erasure step (P-11)</td><td>Slice 6</td><td><code>TenantErasureStepPort</code> (one step per library)</td><td>InMemoryErasureStep</td></tr><tr><td>API key revocation</td><td>LLD-EPIC-INT-01 ApiKeyLifecycleService.revoke (ST-INT01-006-BE-02) revokes one key; no revokeAll (P-11)</td><td>Slice 5</td><td><code>TenantKeyRevokerPort</code></td><td>InMemoryTenantKeyRevoker</td></tr><tr><td>Notice to tenant administrators</td><td>TBD-Future, TBD-TNT01-04</td><td>Slice 4</td><td><code>TenantNoticePort</code></td><td>InMemoryTenantNotice</td></tr><tr><td>Gate for suspended and offboarded tenants, tenant on a public route</td><td>Confirmed: EPIC-PLT-02 (<code>TenantOpenGuard</code>, <code>TenantResolverPort</code>; LLD written)</td><td>Slices 4, 7</td><td>Global guard; the resolver reads the state from <code>TenantStateReader</code></td><td>InMemoryTenantResolver of that LLD</td></tr><tr><td>&#x27;Programme paused&#x27; page for customers</td><td>TBD-Future, TBD-TNT01-03 (customer app)</td><td>Slice 4</td><td>The gate answers with the standard message</td><td>None; the API answer is complete</td></tr><tr><td>Retention period and backup expiry</td><td>TBD-Future, TBD-TNT01-05 (Q-020; backups in EPIC-PLT-02)</td><td>Slices 5, 6</td><td><code>TenantsConfig.retentionDays</code></td><td>90 days</td></tr></table>
-<h3>8.2 What other epics need from this one</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OffboardDialog.confirmStep2</td>
+<td>Step 1 asks for the reason; step 2 asks the person to type the short code of the tenant (offboardSchema compares ignoring case); useOffboardTenant with a new Idempotency-Key; the answer shows the deletion date. Offboarded tenants show the deletion date and no actions.</td>
+<td>useOffboardTenant.offboard</td>
+</tr>
+<tr>
+<td>TenantDetailPage.render</td>
+<td>State badge and buttons by state (Suspend or Reactivate, Offboard); cards for details, models and usage links (PLT-45 and PLT-46), history table newest first; <strong>a broken history shows a warning from <code>historyIntact: false</code>; all text through OutputEncoder.</strong></td>
+<td>useTenant.load, OutputEncoder.render, SuspendDialog.confirm</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-PLT-01 list tenants</td>
+<td>US-TNT01-001</td>
+<td>TenantListController, TenantQueryService (slice 1)</td>
+</tr>
+<tr>
+<td>API-PLT-02 create a tenant</td>
+<td>US-TNT01-002</td>
+<td>TenantCreateController, CreateTenantService (slice 2)</td>
+</tr>
+<tr>
+<td>API-PLT-03 read one tenant</td>
+<td>US-TNT01-003</td>
+<td>TenantDetailController, TenantDetailService (slice 3)</td>
+</tr>
+<tr>
+<td>API-PLT-04 suspend, API-PLT-05 reactivate</td>
+<td>US-TNT01-004</td>
+<td>TenantLifecycleController, TenantLifecycleService (slice 4)</td>
+</tr>
+<tr>
+<td>API-PLT-06 offboard</td>
+<td>US-TNT01-005</td>
+<td>TenantOffboardController, TenantOffboardingService (slice 5)</td>
+</tr>
+<tr>
+<td>API-ACC-03 resend invitation (used by the create screen)</td>
+<td>US-STF01-005 (EPIC-STF-01)</td>
+<td>Called by the front end hook <code>useCreateTenant.resendInvitation</code>; <code>InvitationService.inviteFirstAdministrator</code> is called by <code>CreateTenantService</code></td>
+</tr>
+<tr>
+<td>Standard error body (Error schema in <code>docs/openapi/admin.v1.json</code>)</td>
+<td>Contract files</td>
+<td>Produced by StandardErrorFilter (PLT-01)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 27 criteria of the epic are here; a code with no criterion in this epic is shown as N/A with its reason. Class.method and the sub-task are those of this epic's own slice that calls or configures the class; the last column names the platform class that does the work (LLD-EPIC-PLT-01) or says New.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may list, suspend or offboard tenants; others are refused and logged</td>
+<td>US-TNT01-001</td>
+<td>TenantListController.list</td>
+<td>ST-TNT01-001-BE-01</td>
+<td>AC-SEC-TNT01-42-01</td>
+<td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A hidden Suspend button is still refused when the API is called directly as that role</td>
+<td>US-TNT01-004</td>
+<td>TenantRbacMatrix.register</td>
+<td>ST-TNT01-004-BE-11</td>
+<td>AC-SEC-TNT01-42-02</td>
+<td>Reuse RbacMatrix (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may create a tenant; others are refused and logged</td>
+<td>US-TNT01-002</td>
+<td>TenantCreateController.create</td>
+<td>ST-TNT01-002-BE-01</td>
+<td>AC-SEC-TNT01-43-01</td>
+<td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A user of tenant 2 asking for tenant 1 data by changing an id gets nothing</td>
+<td>US-TNT01-007</td>
+<td>TenantIsolationSuite.run</td>
+<td>ST-TNT01-007-BE-01</td>
+<td>AC-SEC-TNT01-43-08</td>
+<td>Reuse TenancyProbe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>Only a Platform Administrator may read, suspend or offboard a tenant; others are refused and logged</td>
+<td>US-TNT01-003</td>
+<td>TenantDetailController.read</td>
+<td>ST-TNT01-003-BE-01</td>
+<td>AC-SEC-TNT01-44-01</td>
+<td>Reuse RouteGuard, RequirePermission (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A query without the tenant filter returns no rows of another tenant because the database refuses</td>
+<td>US-TNT01-007</td>
+<td>TenantTableCheck.run</td>
+<td>ST-TNT01-007-IN-01</td>
+<td>AC-SEC-TNT01-X-02</td>
+<td>Reuse RlsSession, TenantPolicyBuilder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The administrator's e-mail is masked in logs and shown only to platform administrators and that tenant's administrators</td>
+<td>US-TNT01-002</td>
+<td>TenantCreateTransformer.toResult</td>
+<td>ST-TNT01-002-BE-03</td>
+<td>AC-SEC-TNT01-43-06</td>
+<td>Reuse ResponseMapper, LogMasker (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>An offboarded tenant's customer data and keys are deleted on the due date; backups do not keep personal data beyond the period</td>
+<td>US-TNT01-006</td>
+<td>TenantDataEraser.eraseStep</td>
+<td>ST-TNT01-006-BE-02</td>
+<td>AC-SEC-TNT01-44-06</td>
+<td>New: repeatable erasure steps per library; backup expiry is a foundation setting walked through in the runbook (epic-specific)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A sort or filter name not on the list is refused; a page above the limit is limited</td>
+<td>US-TNT01-001</td>
+<td>TenantQueryService.list</td>
+<td>ST-TNT01-001-BE-04</td>
+<td>AC-SEC-TNT01-42-03</td>
+<td>Reuse SortFilterWhitelist, RequestLimitsPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Hostile text in the search box is treated as plain text</td>
+<td>US-TNT01-001</td>
+<td>TenantQueryService.list</td>
+<td>ST-TNT01-001-BE-04</td>
+<td>AC-SEC-TNT01-42-04</td>
+<td>Reuse SearchTerm (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A wrong type, length, format or range names the field and saves nothing</td>
+<td>US-TNT01-002</td>
+<td>ShortCodePolicy.assertFormat</td>
+<td>ST-TNT01-002-BE-06</td>
+<td>AC-SEC-TNT01-43-02</td>
+<td>Reuse StrictValidationPipe, ValidationFailedException (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>Markup in the company or programme name is shown as text on any screen or e-mail</td>
+<td>US-TNT01-002</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-03</td>
+<td>Reuse SafeHeaderValue, OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A reason with markup or line breaks is stored and shown as text; line breaks are removed from log lines</td>
+<td>US-TNT01-004</td>
+<td>ReasonTextPolicy.clean</td>
+<td>ST-TNT01-004-BE-08</td>
+<td>AC-SEC-TNT01-44-05</td>
+<td>Reuse SafeHeaderValue, LogMasker (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A repeated Suspend or Reactivate has no second effect and writes no second history row</td>
+<td>US-TNT01-004</td>
+<td>TenantLifecycleController.suspend</td>
+<td>ST-TNT01-004-BE-01</td>
+<td>AC-SEC-TNT01-42-05</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Create sent twice makes one tenant and one invitation</td>
+<td>US-TNT01-002</td>
+<td>TenantCreateController.create</td>
+<td>ST-TNT01-002-BE-01</td>
+<td>AC-SEC-TNT01-43-04</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failing step undoes the tenant, the programme and the invitation; the e-mail goes only after the commit</td>
+<td>US-TNT01-002</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-05</td>
+<td>Reuse TransactionHelper, OutboxWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A change the state table does not allow is refused and the state stays</td>
+<td>US-TNT01-004</td>
+<td>TenantStateService.change</td>
+<td>ST-TNT01-004-BE-04</td>
+<td>AC-SEC-TNT01-44-02</td>
+<td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A double click or retry on Offboard has no second effect</td>
+<td>US-TNT01-005</td>
+<td>TenantOffboardController.offboard</td>
+<td>ST-TNT01-005-BE-01</td>
+<td>AC-SEC-TNT01-44-03</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failing step of Offboard undoes every earlier write of the action</td>
+<td>US-TNT01-005</td>
+<td>TenantOffboardingService.offboard</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>AC-SEC-TNT01-44-04</td>
+<td>Reuse TransactionHelper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>An error inside the tenant or permission check refuses the request; it never allows</td>
+<td>US-TNT01-004</td>
+<td>TenantStateReader.stateOf</td>
+<td>ST-TNT01-004-BE-05</td>
+<td>AC-SEC-TNT01-X-01</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01); the gate TenantOpenGuard is of LLD-EPIC-PLT-02</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>Settings, headers and error detail</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: headers, cookie flags and error bodies are the platform defaults; the numbers of TenantsConfig carry no secret and come from config/ (B12)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: no new library; the dependency review of LLD-EPIC-PLT-01 covers the build</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>A suspension ends every session of the tenant through the shared function</td>
+<td>US-TNT01-004</td>
+<td>TenantLifecycleService.suspend</td>
+<td>ST-TNT01-004-BE-03</td>
+<td>AC-SEC-TNT01-42-07</td>
+<td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>The invitation link is unguessable, single use and expires</td>
+<td>US-TNT01-002</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-07</td>
+<td>Reuse TokenFactory (LLD-EPIC-PLT-01) (through InvitationService of LLD-EPIC-STF-01)</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>Offboarding ends every session of the tenant through the shared function</td>
+<td>US-TNT01-005</td>
+<td>TenantOffboardingService.offboard</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>AC-SEC-TNT01-44-07</td>
+<td>Reuse SessionEnd (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A changed or removed history entry is detected</td>
+<td>US-TNT01-003</td>
+<td>TenantHistoryVerifier.verify</td>
+<td>ST-TNT01-003-BE-04</td>
+<td>AC-SEC-TNT01-44-08</td>
+<td>New: chain of the history rows signed with HmacSigner (LLD-EPIC-PLT-01); epic-specific</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every state change is audited with who, what, when, reason and result</td>
+<td>US-TNT01-004</td>
+<td>TenantLifecycleService.suspend</td>
+<td>ST-TNT01-004-BE-03</td>
+<td>AC-SEC-TNT01-42-06</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A created tenant is audited with who, what, when and result</td>
+<td>US-TNT01-002</td>
+<td>CreateTenantService.create</td>
+<td>ST-TNT01-002-BE-04</td>
+<td>AC-SEC-TNT01-43-09</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Every suspend, reactivate and offboard is audited with who, what, when, reason and result</td>
+<td>US-TNT01-005</td>
+<td>TenantOffboardingService.offboard</td>
+<td>ST-TNT01-005-BE-03</td>
+<td>AC-SEC-TNT01-44-09</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses on a user's behalf</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable here: the only outgoing call is the invitation mail through the staff mail sender (fixed target <code>email</code>); no address comes from a user</td>
+</tr>
+</tbody>
+</table>
+<p>Two controls are <code>New</code> and epic-specific: the repeatable erasure (<code>TenantDataEraser</code>) and the signed history chain (<code>TenantHistoryVerifier</code>, built on <code>HmacSigner</code>). Criteria used by several stories (for example 42-01, 44-01, 44-09) are also on the rows of those stories' slices.</p>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First administrator: invitation rules, mail sender, accept page</td>
+<td>Confirmed: EPIC-STF-01 (LLD in this set)</td>
+<td>Slices 2, 8</td>
+<td><code>InvitationService.inviteFirstAdministrator</code>, <code>StaffMailSender.sendInvitation</code></td>
+<td>Tests use the staff stand-ins</td>
+</tr>
+<tr>
+<td>Model summary and usage summary of one tenant</td>
+<td>Confirmed: EPIC-TNT-02 (LLD in this set)</td>
+<td>Slice 3</td>
+<td><code>TenantModelMappingService.read</code>, <code>UsageReportService.forTenant</code></td>
+<td>Test data</td>
+</tr>
+<tr>
+<td>Platform classes (guards, session end, audit, transaction, signing)</td>
+<td>Confirmed: EPIC-PLT-01</td>
+<td>All back-end slices</td>
+<td>Register classes</td>
+<td>Stand-ins of that LLD</td>
+</tr>
+<tr>
+<td>Platform scope of the tenant context (a platform administrator reads all tenants)</td>
+<td>Open: request R-1 to LLD-EPIC-PLT-01</td>
+<td>Slices 1, 3</td>
+<td>Platform-owned tables, services of this epic only</td>
+<td>Direct repository calls in tests</td>
+</tr>
+<tr>
+<td>Default programme row</td>
+<td>Written: LLD-EPIC-TEN-01 (ProgrammeDefaults, ST-TEN01-003-BE-01; ProgrammeSettingsService.save, ST-TEN01-003-BE-08); no create operation of that name (P-11)</td>
+<td>Slice 2</td>
+<td><code>DefaultProgrammePort</code></td>
+<td>InMemoryDefaultProgramme</td>
+</tr>
+<tr>
+<td>Dealer and customer counts per tenant</td>
+<td>Written: LLD-EPIC-TEN-02 (DealerRepository.countByStatus, ST-TEN02-001-BE-04); customer count not in LLD-EPIC-CUS-01 (P-11)</td>
+<td>Slice 1, 3</td>
+<td><code>TenantFootprintPort</code></td>
+<td>InMemoryTenantFootprint</td>
+</tr>
+<tr>
+<td>Erasure of customer, progress, coupon data and keys</td>
+<td>TBD-Future: no owner LLD holds an erasure step (P-11)</td>
+<td>Slice 6</td>
+<td><code>TenantErasureStepPort</code> (one step per library)</td>
+<td>InMemoryErasureStep</td>
+</tr>
+<tr>
+<td>API key revocation</td>
+<td>LLD-EPIC-INT-01 ApiKeyLifecycleService.revoke (ST-INT01-006-BE-02) revokes one key; no revokeAll (P-11)</td>
+<td>Slice 5</td>
+<td><code>TenantKeyRevokerPort</code></td>
+<td>InMemoryTenantKeyRevoker</td>
+</tr>
+<tr>
+<td>Notice to tenant administrators</td>
+<td>TBD-Future, TBD-TNT01-04</td>
+<td>Slice 4</td>
+<td><code>TenantNoticePort</code></td>
+<td>InMemoryTenantNotice</td>
+</tr>
+<tr>
+<td>Gate for suspended and offboarded tenants, tenant on a public route</td>
+<td>Confirmed: EPIC-PLT-02 (<code>TenantOpenGuard</code>, <code>TenantResolverPort</code>; LLD written)</td>
+<td>Slices 4, 7</td>
+<td>Global guard; the resolver reads the state from <code>TenantStateReader</code></td>
+<td>InMemoryTenantResolver of that LLD</td>
+</tr>
+<tr>
+<td>'Programme paused' page for customers</td>
+<td>TBD-Future, TBD-TNT01-03 (customer app)</td>
+<td>Slice 4</td>
+<td>The gate answers with the standard message</td>
+<td>None; the API answer is complete</td>
+</tr>
+<tr>
+<td>Retention period and backup expiry</td>
+<td>TBD-Future, TBD-TNT01-05 (Q-020; backups in EPIC-PLT-02)</td>
+<td>Slices 5, 6</td>
+<td><code>TenantsConfig.retentionDays</code></td>
+<td>90 days</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
 <p>EPIC-STF-01 reads <code>TenantStateReader.stateOf</code> at sign-in. EPIC-TNT-02 reads <code>TenantStateReader</code> (exists, state, page) and expects the tenant row to exist before a mapping or a limit. The gate <code>TenantOpenGuard</code> of EPIC-PLT-02 protects every customer and administration epic using the state of <code>TenantStateReader</code>. Every epic that holds tenant data registers a <code>TenantErasureStepPort</code> step. EPIC-TEN-01 implements <code>DefaultProgrammePort</code>.</p>
-<h3>8.3 Classes cited from other epics</h3>
-<table><tr><th>Class</th><th>Owner epic and LLD</th><th>Status</th><th>Used in slice</th><th>Stand-in</th></tr><tr><td>TenantOpenGuard, TenantResolverPort, TenantResolverService</td><td>EPIC-PLT-02, LLD-EPIC-PLT-02</td><td>LLD written</td><td>4, 7</td><td>InMemoryTenantResolver</td></tr><tr><td>InvitationService, StaffMailSender, InvitationTicket</td><td>EPIC-STF-01, LLD-EPIC-STF-01 (this set)</td><td>Defined in the same set</td><td>2, 8</td><td>Staff stand-ins</td></tr><tr><td>TenantModelMappingService, UsageReportService, SecretsStorePort</td><td>EPIC-TNT-02, LLD-EPIC-TNT-02 (this set)</td><td>Defined in the same set</td><td>3, 6</td><td>Test data</td></tr><tr><td>DefaultProgrammePort implementation</td><td>EPIC-TEN-01, LLD-EPIC-TEN-01 (ST-TEN01-003-BE-01, ST-TEN01-003-BE-08)</td><td>LLD written; name differs (P-11)</td><td>2</td><td>InMemoryDefaultProgramme</td></tr><tr><td>TenantFootprintPort implementation (dealer and customer counts)</td><td>EPIC-TEN-02, LLD-EPIC-TEN-02 (ST-TEN02-001-BE-04); customer count: EPIC-CUS-01</td><td>Dealer side written; customer count missing (P-11)</td><td>1, 3</td><td>InMemoryTenantFootprint</td></tr><tr><td>TenantErasureStepPort implementations</td><td>Each epic owning tenant data</td><td>TBD-Future: no LLD holds an erasure step (P-11)</td><td>6</td><td>InMemoryErasureStep</td></tr><tr><td>TenantKeyRevokerPort implementation</td><td>EPIC-INT-01, LLD-EPIC-INT-01 (ApiKeyLifecycleService.revoke, ST-INT01-006-BE-02)</td><td>LLD written; one key only (P-11)</td><td>5</td><td>InMemoryTenantKeyRevoker</td></tr><tr><td>ConsoleShell, platform shell, ConfirmDialog (front end)</td><td>Console and platform shell: no owner LLD (LLD-EPIC-STF-01 point P-2; LLD-EPIC-TEN-01 section 8)</td><td>TBD-Future</td><td>9, 10, 11</td><td>Frame stubs in tests</td></tr></table>
-<h3>8.4 Risks</h3>
-<table><tr><th>Risk</th><th>Effect</th><th>Answer</th></tr><tr><td>A tenant creation that spans tenants, staff, programme and audit</td><td>A half-created tenant</td><td>One transaction (TransactionHelper joins; request R-3 to the platform); mail only after the commit</td></tr><tr><td>History chain per tenant is read on every details call</td><td>Slow for a long history</td><td>Verify the last page quickly and the whole chain in the background {blue}(suggested){/blue}</td></tr><tr><td>Suspension guard reads the state on every request</td><td>Extra load</td><td><code>TenantStateReader</code> caches briefly; the cache is cleared on a state change</td></tr><tr><td>Erasure steps of other epics are missing at go-live</td><td>Data not deleted</td><td>The job reports a tenant as &#x27;not fully deleted&#x27; and never marks it deleted until every registered step is done; a build check lists libraries with tenant tables and no step {blue}(suggested){/blue}</td></tr></table>
-<h2>9. Build order</h2>
+<h3 id="83-classes-cited-from-other-epics">8.3 Classes cited from other epics</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner epic and LLD</th>
+<th>Status</th>
+<th>Used in slice</th>
+<th>Stand-in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TenantOpenGuard, TenantResolverPort, TenantResolverService</td>
+<td>EPIC-PLT-02, LLD-EPIC-PLT-02</td>
+<td>LLD written</td>
+<td>4, 7</td>
+<td>InMemoryTenantResolver</td>
+</tr>
+<tr>
+<td>InvitationService, StaffMailSender, InvitationTicket</td>
+<td>EPIC-STF-01, LLD-EPIC-STF-01 (this set)</td>
+<td>Defined in the same set</td>
+<td>2, 8</td>
+<td>Staff stand-ins</td>
+</tr>
+<tr>
+<td>TenantModelMappingService, UsageReportService, SecretsStorePort</td>
+<td>EPIC-TNT-02, LLD-EPIC-TNT-02 (this set)</td>
+<td>Defined in the same set</td>
+<td>3, 6</td>
+<td>Test data</td>
+</tr>
+<tr>
+<td>DefaultProgrammePort implementation</td>
+<td>EPIC-TEN-01, LLD-EPIC-TEN-01 (ST-TEN01-003-BE-01, ST-TEN01-003-BE-08)</td>
+<td>LLD written; name differs (P-11)</td>
+<td>2</td>
+<td>InMemoryDefaultProgramme</td>
+</tr>
+<tr>
+<td>TenantFootprintPort implementation (dealer and customer counts)</td>
+<td>EPIC-TEN-02, LLD-EPIC-TEN-02 (ST-TEN02-001-BE-04); customer count: EPIC-CUS-01</td>
+<td>Dealer side written; customer count missing (P-11)</td>
+<td>1, 3</td>
+<td>InMemoryTenantFootprint</td>
+</tr>
+<tr>
+<td>TenantErasureStepPort implementations</td>
+<td>Each epic owning tenant data</td>
+<td>TBD-Future: no LLD holds an erasure step (P-11)</td>
+<td>6</td>
+<td>InMemoryErasureStep</td>
+</tr>
+<tr>
+<td>TenantKeyRevokerPort implementation</td>
+<td>EPIC-INT-01, LLD-EPIC-INT-01 (ApiKeyLifecycleService.revoke, ST-INT01-006-BE-02)</td>
+<td>LLD written; one key only (P-11)</td>
+<td>5</td>
+<td>InMemoryTenantKeyRevoker</td>
+</tr>
+<tr>
+<td>ConsoleShell, platform shell, ConfirmDialog (front end)</td>
+<td>Console and platform shell: no owner LLD (LLD-EPIC-STF-01 point P-2; LLD-EPIC-TEN-01 section 8)</td>
+<td>TBD-Future</td>
+<td>9, 10, 11</td>
+<td>Frame stubs in tests</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-risks">8.4 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A tenant creation that spans tenants, staff, programme and audit</td>
+<td>A half-created tenant</td>
+<td>One transaction (TransactionHelper joins; request R-3 to the platform); mail only after the commit</td>
+</tr>
+<tr>
+<td>History chain per tenant is read on every details call</td>
+<td>Slow for a long history</td>
+<td>Verify the last page quickly and the whole chain in the background <span class="blue">(suggested)</span></td>
+</tr>
+<tr>
+<td>Suspension guard reads the state on every request</td>
+<td>Extra load</td>
+<td><code>TenantStateReader</code> caches briefly; the cache is cleared on a state change</td>
+</tr>
+<tr>
+<td>Erasure steps of other epics are missing at go-live</td>
+<td>Data not deleted</td>
+<td>The job reports a tenant as 'not fully deleted' and never marks it deleted until every registered step is done; a build check lists libraries with tenant tables and no step <span class="blue">(suggested)</span></td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
 <p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
-<table><tr><th>Step</th><th>What</th><th>Slices</th><th>Needs</th></tr><tr><td>1</td><td>Tenant table, model, repository, query service; short code policy; config</td><td>1, 2 (data)</td><td>PLT-01 base classes</td></tr><tr><td>2</td><td>State table, state service, state reader, history writer and verifier</td><td>3, 4</td><td>step 1</td></tr><tr><td>3</td><td>Suspension guard, isolation suite, table and specifics checks</td><td>7</td><td>step 2, PLT-01 tenant context</td></tr><tr><td>4</td><td>Create tenant use case, hand-off</td><td>2, 8</td><td>steps 1 and 2; EPIC-STF-01 invitation and mail</td></tr><tr><td>5</td><td>Detail read, suspend, reactivate</td><td>3, 4</td><td>steps 2 and 3; EPIC-TNT-02 for the summaries</td></tr><tr><td>6</td><td>Offboard and the deletion job</td><td>5, 6</td><td>step 5</td></tr><tr><td>7</td><td>List</td><td>1</td><td>step 1</td></tr><tr><td>8</td><td>Tenants screens (phase 2)</td><td>9, 10, 11</td><td>steps 4 to 7</td></tr></table>
-<h2>10. Test plan summary</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tenant table, model, repository, query service; short code policy; config</td>
+<td>1, 2 (data)</td>
+<td>PLT-01 base classes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>State table, state service, state reader, history writer and verifier</td>
+<td>3, 4</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Suspension guard, isolation suite, table and specifics checks</td>
+<td>7</td>
+<td>step 2, PLT-01 tenant context</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Create tenant use case, hand-off</td>
+<td>2, 8</td>
+<td>steps 1 and 2; EPIC-STF-01 invitation and mail</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Detail read, suspend, reactivate</td>
+<td>3, 4</td>
+<td>steps 2 and 3; EPIC-TNT-02 for the summaries</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Offboard and the deletion job</td>
+<td>5, 6</td>
+<td>step 5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>List</td>
+<td>1</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Tenants screens (phase 2)</td>
+<td>9, 10, 11</td>
+<td>steps 4 to 7</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
 <p>Counted from the stories: 11 stories, 85 acceptance criteria (27 are security criteria). The security tests (S) come one per criterion from section 7a.</p>
-<table><tr><th>Type</th><th>Tool</th><th>Count</th><th>Where the result goes</th></tr><tr><td>Unit (J)</td><td>Vitest, <code>*.spec.ts</code> beside the class</td><td>68 files (one per class with logic)</td><td>test results folder of the module</td></tr><tr><td>API (P)</td><td>Vitest with supertest, <code>backend/tests/api</code></td><td>6 operations (success, each error code of the contract, refusal for each other role)</td><td>same</td></tr><tr><td>Contract (C)</td><td>contract test against <code>docs/openapi</code></td><td>6 (one per operation)</td><td>same</td></tr><tr><td>Security (S)</td><td>the tests of section 7a, <code>tests/rbac</code>, <code>tests/tenancy</code></td><td>27 (one per criterion)</td><td>same</td></tr><tr><td>End-to-end (E)</td><td>Playwright, <code>tests/e2e</code></td><td>3 journeys in phase 2 (create a tenant and see the invitation; suspend then reactivate; offboard with the typed code)</td><td>same</td></tr><tr><td>UX</td><td><code>tests/ux</code></td><td>14 (one <code>UX-*</code> case per screen and state of the front-end slices)</td><td>same</td></tr><tr><td>Workflow (WF-) and integration (IT-) journeys</td><td>the owning epics</td><td>WF create-tenant (with EPIC-STF-01 invitation) and tenant lifecycle journeys; IT first-administrator mail hand-off</td><td>-</td></tr></table>
-<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: {blue}O: the 27 criteria; N: one per refusal row; F: suspension guard overhead per request{/blue}.</p>
-<h2>11. Open points</h2>
-<p>{blue}Each point has a suggested answer; none is confirmed.{/blue}</p>
-<table><tr><th>#</th><th>Point</th><th>Suggested answer</th></tr><tr><td>P-1</td><td>The tenant lifecycle use cases are in <code>apps/admin-api/services</code>, not in <code>libs/tenants</code> (the story hints say library)</td><td>Accept (layer rule B3: <code>tenants</code> cannot import <code>staff</code> and <code>core</code>)</td></tr><tr><td>P-2</td><td>Request R-1 to LLD-EPIC-PLT-01: a platform scope for the tenant context so that platform administrator routes read rows of all tenants without breaking T2</td><td>Platform-owned tables read by the services of this epic only; PLT-01 owner confirms or adds a scope</td></tr><tr><td>P-3</td><td>Route group <code>(platform)</code> (rule F16 says later) and the feature name <code>platform</code></td><td>Add now; same decision as in LLD-EPIC-STF-01 and LLD-EPIC-TNT-02</td></tr><tr><td>P-4</td><td>Request R-2: <code>SessionEnd.end</code> takes a tenant as target (all staff and customer sessions of one tenant)</td><td>Platform owner adds the target kind; otherwise this epic loops over the sessions listed by <code>SessionRepository</code></td></tr><tr><td>P-5</td><td>Request R-3: <code>TransactionHelper.run</code> joins a transaction that is already open</td><td>Same as request R-4 of LLD-EPIC-STF-01</td></tr><tr><td>P-6</td><td>The control-panel command <code>create-tenant</code> (structure 2.3) and the screen both create tenants</td><td>Both call <code>CreateTenantService</code>; the command is designed at the foundation epic</td></tr><tr><td>P-7</td><td>Retention period (Q-020) and who may shorten it</td><td>90 days in <code>TenantsConfig</code>; owner decides</td></tr><tr><td>P-8</td><td>The history chain is <code>New</code> here; the audit chain of PLT-01 is similar</td><td>Keep apart: the history is a business record the platform administrator reads; the audit chain is for investigators</td></tr><tr><td>P-10</td><td>Status values: this epic and the stories use Active, Suspended, Offboarded; LLD-EPIC-PLT-02 (point P-4) uses created, configured, open, suspended, offboarded</td><td>TenantStatus keeps the three stored states of the stories; <code>open</code> is Active; <code>created</code> and <code>configured</code> are set-up steps owned by the foundation epic and need a decision (store as extra states or as a flag)</td></tr><tr><td>P-9</td><td>Who sees the first administrator&#x27;s e-mail</td><td>Platform administrators and that tenant&#x27;s administrators only (criterion 43-06)</td></tr><tr><td>P-11</td><td>Alignment with written LLDs: (a) LLD-EPIC-TEN-01 has no <code>DefaultProgrammePort.create</code>; (b) LLD-EPIC-CUS-01 has no customer count per tenant; (c) no LLD holds a <code>TenantErasureStepPort</code> step; (d) LLD-EPIC-INT-01 revokes one key at a time, no <code>revokeAll</code>; (e) LLD-EPIC-PLT-02 expects the open operation to call <code>TenantReadiness.assertCanOpen</code> (ST-PLT02-003-BE-02) and this epic has no such operation</td><td>(a) adapter over ProgrammeDefaults and ProgrammeSettingsService.save; (b) add <code>countByTenant</code> to CustomerRepository; (c) each owner adds a step row; (d) INT-01 adds <code>revokeAllForTenant</code>; (e) CreateTenantService calls assertCanOpen before it sets Active</td></tr></table>
-<h2>12. Version history</h2>
-<table><tr><th>Version</th><th>Date</th><th>Change</th></tr><tr><td>0.1</td><td>29 Dec 2026</td><td>First draft (pass 1) of the epic LLD step</td></tr><tr><td>0.1 rev. S20.1</td><td>29 Dec 2026</td><td>Section 3a &quot;Libraries from the HLD&quot; and database items added</td></tr></table>
-</body></html>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> beside the class</td>
+<td>68 files (one per class with logic)</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>6 operations (success, each error code of the contract, refusal for each other role)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against <code>docs/openapi</code></td>
+<td>6 (one per operation)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>tests/rbac</code>, <code>tests/tenancy</code></td>
+<td>27 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>tests/e2e</code></td>
+<td>3 journeys in phase 2 (create a tenant and see the invitation; suspend then reactivate; offboard with the typed code)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>tests/ux</code></td>
+<td>14 (one <code>UX-*</code> case per screen and state of the front-end slices)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>WF create-tenant (with EPIC-STF-01 invitation) and tenant lifecycle journeys; IT first-administrator mail hand-off</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the 27 criteria; N: one per refusal row; F: suspension guard overhead per request</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>The tenant lifecycle use cases are in <code>apps/admin-api/services</code>, not in <code>libs/tenants</code> (the story hints say library)</td>
+<td>Accept (layer rule B3: <code>tenants</code> cannot import <code>staff</code> and <code>core</code>)</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>Request R-1 to LLD-EPIC-PLT-01: a platform scope for the tenant context so that platform administrator routes read rows of all tenants without breaking T2</td>
+<td>Platform-owned tables read by the services of this epic only; PLT-01 owner confirms or adds a scope</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Route group <code>(platform)</code> (rule F16 says later) and the feature name <code>platform</code></td>
+<td>Add now; same decision as in LLD-EPIC-STF-01 and LLD-EPIC-TNT-02</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Request R-2: <code>SessionEnd.end</code> takes a tenant as target (all staff and customer sessions of one tenant)</td>
+<td>Platform owner adds the target kind; otherwise this epic loops over the sessions listed by <code>SessionRepository</code></td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Request R-3: <code>TransactionHelper.run</code> joins a transaction that is already open</td>
+<td>Same as request R-4 of LLD-EPIC-STF-01</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>The control-panel command <code>create-tenant</code> (structure 2.3) and the screen both create tenants</td>
+<td>Both call <code>CreateTenantService</code>; the command is designed at the foundation epic</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Retention period (Q-020) and who may shorten it</td>
+<td>90 days in <code>TenantsConfig</code>; owner decides</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>The history chain is <code>New</code> here; the audit chain of PLT-01 is similar</td>
+<td>Keep apart: the history is a business record the platform administrator reads; the audit chain is for investigators</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>Status values: this epic and the stories use Active, Suspended, Offboarded; LLD-EPIC-PLT-02 (point P-4) uses created, configured, open, suspended, offboarded</td>
+<td>TenantStatus keeps the three stored states of the stories; <code>open</code> is Active; <code>created</code> and <code>configured</code> are set-up steps owned by the foundation epic and need a decision (store as extra states or as a flag)</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>Who sees the first administrator's e-mail</td>
+<td>Platform administrators and that tenant's administrators only (criterion 43-06)</td>
+</tr>
+<tr>
+<td>P-11</td>
+<td>Alignment with written LLDs: (a) LLD-EPIC-TEN-01 has no <code>DefaultProgrammePort.create</code>; (b) LLD-EPIC-CUS-01 has no customer count per tenant; (c) no LLD holds a <code>TenantErasureStepPort</code> step; (d) LLD-EPIC-INT-01 revokes one key at a time, no <code>revokeAll</code>; (e) LLD-EPIC-PLT-02 expects the open operation to call <code>TenantReadiness.assertCanOpen</code> (ST-PLT02-003-BE-02) and this epic has no such operation</td>
+<td>(a) adapter over ProgrammeDefaults and ProgrammeSettingsService.save; (b) add <code>countByTenant</code> to CustomerRepository; (c) each owner adds a step row; (d) INT-01 adds <code>revokeAllForTenant</code>; (e) CreateTenantService calls assertCanOpen before it sets Active</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>29 Dec 2026</td>
+<td>First draft (pass 1) of the epic LLD step</td>
+</tr>
+<tr>
+<td>0.1 rev. S20.1</td>
+<td>29 Dec 2026</td>
+<td>Section 3a "Libraries from the HLD" and database items added</td>
+</tr>
+<tr>
+<td>0.1 rev. DB-1</td>
+<td>29 Dec 2026</td>
+<td>Section 5a: schema corrections after the HLD data dictionary check</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

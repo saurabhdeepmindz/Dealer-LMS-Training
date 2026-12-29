@@ -25,6 +25,7 @@ export class StageModel {
    * @dependencies BaseModel (LLD-EPIC-PLT-01, ST-PLT01-001-BE-10)
    */
   tableName(): void {
+    // TODO: Table stage; the name is held as name_en and name_hi (name_hi may be empty).
     // TODO: Describe the record of this class; extend BaseModel so that every read goes through
     //       forTenant.
   }

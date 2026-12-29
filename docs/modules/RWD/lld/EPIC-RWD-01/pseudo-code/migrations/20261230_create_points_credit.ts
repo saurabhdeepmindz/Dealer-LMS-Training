@@ -21,20 +21,20 @@ export class CreatePointsCreditMigration {
 
   /**
    * @story US-RWD01-008  @contract TBD-RWD01-13, TBD-RWD01-14 (TBD-Future)  @subtask ST-RWD01-008-BE-11
-   * In plain words: create table points_credit_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table points_credit with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table points_credit_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table points_credit with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-RWD01-008  @contract TBD-RWD01-13, TBD-RWD01-14 (TBD-Future)  @subtask ST-RWD01-008-BE-11
-   * In plain words: drop points_credit_model in reverse order of creation (policy first, then table).
+   * In plain words: drop points_credit in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop points_credit_model in reverse order of creation (policy first, then table).
+    // TODO: Drop points_credit in reverse order of creation (policy first, then table).
   }
 }

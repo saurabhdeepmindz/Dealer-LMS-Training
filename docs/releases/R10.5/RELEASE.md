@@ -1,6 +1,6 @@
 # Release R10.5: code review gaps
 
-**Version 0.1** · 29 Dec 2026 · S20.1 and S20.2 closed. Plan: `docs/releases/planned/R10.5-code-review-gap-v0.3.md`.
+**Version 0.1** · 29 Dec 2026 · S20.1 and S20.2 closed. Plan: `docs/releases/planned/R10.5-code-review-gap-v0.4.md`.
 
 [TOC]
 
@@ -15,7 +15,8 @@ Close the gaps between the code and the HLD (v3) found by the code review, befor
 | S20.1 | Database foundation and gates | DEF-PLT-002; DEF-CUS-034 (starts) | built and closed 29 Dec 2026: `sprints/S20.1/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
 | S20.2 | Back end starts | DEF-PLT-001, 005, 007, 009, 010, 012 | built, merged and closed 29 Dec 2026: `sprints/S20.2/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
 | S20.3 | The screen reaches the API | DEF-PLT-011 | built, merged and closed 29 Dec 2026: `sprints/S20.3/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
-| S20.6 | Back-end libraries | DEF-PLT-003 | in progress, stops at its review gate: `sprints/S20.6/PRD.md`, `TASKS.md` |
+| S20.6 | Back-end libraries | DEF-PLT-003 | built and retested, waiting for the owner's review before the merge: `sprints/S20.6/WALKTHROUGH.md` |
+| S20.8 | Schema corrections of the built tables | DEF-PLT-013 | planned, not started: `sprints/S20.8/PRD.md`, `TASKS.md` |
 | S20.7 | Server data and client state | DEF-CUS-036 | not planned |
 | S20.4 | Forms and front-end behaviour | DEF-CUS-034, 038, 039, 040 | not planned |
 | S20.5 | Tailwind, accessibility, close and release gate | DEF-CUS-037, 041 | not planned |

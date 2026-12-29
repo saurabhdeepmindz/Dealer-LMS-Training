@@ -242,6 +242,17 @@ Read and write per story:
 | 007 to 010 | none (the screens read and write only through the contracts) | browser memory: language, draft, session marker |
 | 011 | outbox_entry, one_time_code | outbox_entry (status), one_time_code (unsent) |
 
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `consent_event (new)` | insert-only history of every choice, with `channel`; `consent_record` keeps the choice in force | `backend/migrations/YYYYMMDDHHmm_create_consent_event.ts`, `consent-event.model.ts`, `repositories/consent-event/contract.ts` (plus its database implementation and fake), `ConsentService` | ST-CUS01-002-BE-16 |
+| `one_time_code, registration` | codes deleted after 24 hours; unfinished registrations after 24 hours (suggested) | `backend/migrations/YYYYMMDDHHmm_add_code_cleanup_access.ts`, `code-cleanup.service.ts` | ST-CUS01-004-BE-13 |
+
+The new migrations of EPIC-PLT-01 (timestamps, foreign keys) run after the consent history table exists.
+
 ## 6. Slices
 
 11 slices (7 back end, 4 front end), 127 files (sub-tasks), 127 classes. Sub-task kinds: **BE** back-end code (78), **FE** front-end code (47), **IN** infrastructure, pipeline, rule and document items (2; {blue}Suggested - to confirm: the skill defines IN as integration, this LLD uses it for items that are not application code, as the Security Baseline LLD does{/blue}). Each class is planned within 250 lines and each method within 30 lines. Admin screens are phase 2; this epic has no administrator screen: all four slices of the front end are customer screens (phase 1) and all back-end slices are phase 1.
@@ -816,6 +827,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013, DEF-CUS-014, DEF-CUS-015, DEF-CUS-016 (see the notes "Changed on 28 Dec 2026") |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |
 
 **Changed on 28 Dec 2026 (DEF-CUS-020, S3): The back button draws a chevron where the mock-ups draw an arrow.** `CustomerHeader` draws the arrow of the mock-up.
 

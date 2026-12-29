@@ -21,20 +21,20 @@ export class CreateAvatarMessageMigration {
 
   /**
    * @story US-TEN01-004  @contract none  @subtask ST-TEN01-004-BE-02
-   * In plain words: create table avatar_message_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table avatar_message with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table avatar_message_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table avatar_message with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-TEN01-004  @contract none  @subtask ST-TEN01-004-BE-02
-   * In plain words: drop avatar_message_model in reverse order of creation (policy first, then table).
+   * In plain words: drop avatar_message in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop avatar_message_model in reverse order of creation (policy first, then table).
+    // TODO: Drop avatar_message in reverse order of creation (policy first, then table).
   }
 }

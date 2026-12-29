@@ -10,7 +10,7 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { StandardErrorFilter, openData, serveApplication } from '@libs/core';
 import { localStandIn } from '@libs/local-stand-ins';
-import { MaskedLogger } from '@libs/observability';
+import { MaskedLogger, frameworkLogger } from '@libs/observability';
 import { SecurityHeadersInterceptor } from '@libs/security';
 import { LocalConfig } from '../../../config/local.js';
 import { startSettings } from '../../../config/start.js';
@@ -32,7 +32,7 @@ if (args.length > 0) {
     await resources.close();
   }
 } else {
-  const app = await NestFactory.create(ControlPanelModule, { logger: ['error', 'warn'] });
+  const app = await NestFactory.create(ControlPanelModule, { logger: frameworkLogger() });
   await serveApplication(app as never, {
     ...start.host,
     pieces: { securityHeadersInterceptor: new SecurityHeadersInterceptor(), standardErrorFilter: new StandardErrorFilter(new MaskedLogger()) },

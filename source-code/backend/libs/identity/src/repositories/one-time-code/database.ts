@@ -59,7 +59,9 @@ export class DatabaseOneTimeCodeRepository extends OneTimeCodeRepository {
     return this.db.run(async (trx) =>
       OneTimeCode.query(trx).patch({ status: 'used' } as never)
         .where('tenant_id', tenantId).where('id', id).where('status', 'issued').where('expires_at', '>', at)
-        .where((q) => q.whereNull('locked_until').orWhere('locked_until', '<=', at)),
+        .where((q) => {
+          void q.whereNull('locked_until').orWhere('locked_until', '<=', at);
+        }),
     );
   }
 

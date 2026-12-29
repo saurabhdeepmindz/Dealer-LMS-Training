@@ -9,7 +9,9 @@
  * @contract API-AUTH-03
  * @slice 5  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /**
  * CodeVerifyDto: fields of API-AUTH-03 (the body and the Idempotency-Key header of a code check).
@@ -26,18 +28,13 @@ import type { PipeSchemas } from '@libs/core';
  * @dependencies StrictValidationPipe (ST-PLT01-002-BE-01)
  */
 export class CodeVerifyDto {
+  @Field({ type: 'string', min: 8, max: 512, pattern: /^[A-Za-z0-9._~-]+$/ })
   registrationId!: string;
+  @Field({ type: 'string', min: 6, max: 6, pattern: /^[0-9]{6}$/ })
   code!: string;
 
-  static readonly schemas: PipeSchemas = Object.freeze({
-    body: Object.freeze({
-      registrationId: { type: 'string', min: 8, max: 512, pattern: /^[A-Za-z0-9._~-]+$/ },
-      code: { type: 'string', min: 6, max: 6, pattern: /^[0-9]{6}$/ },
-    }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ body: CodeVerifyDto });
 
   /** The schema of the Idempotency-Key header, checked on its own (the controller reads the header and names it idempotencyKey). */
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 }

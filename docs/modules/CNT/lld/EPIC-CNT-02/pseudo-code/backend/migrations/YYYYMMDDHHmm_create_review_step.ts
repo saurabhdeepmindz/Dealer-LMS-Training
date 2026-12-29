@@ -21,20 +21,20 @@ export class CreateReviewStepMigration {
 
   /**
    * @story US-CNT02-003  @contract none (internal)  @subtask ST-CNT02-003-BE-13
-   * In plain words: create table review_step_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table review_step with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table review_step_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table review_step with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-CNT02-003  @contract none (internal)  @subtask ST-CNT02-003-BE-13
-   * In plain words: drop review_step_model in reverse order of creation (policy first, then table).
+   * In plain words: drop review_step in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop review_step_model in reverse order of creation (policy first, then table).
+    // TODO: Drop review_step in reverse order of creation (policy first, then table).
   }
 }

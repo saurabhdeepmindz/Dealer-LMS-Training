@@ -43,9 +43,10 @@ export class IdempotencyInterceptor {
    */
   intercept(): unknown {
     // TODO: 1 Read the key header (and the route and caller).
-    // TODO: 2 When a record exists return its stored first result.
+    // TODO: 2 Make request_hash (SHA-256 of the canonical request body and path values). When a record exists
+    //       with another request_hash, refuse with 409 and run nothing; otherwise return its stored first result.
     // TODO: 3 Otherwise run the action.
-    // TODO: 4 Save the result under the key (kept 24 hours, suggested).
+    // TODO: 4 Save the result and request_hash under the key (kept 24 hours, suggested).
     // TODO: 5 A second request that arrives while the first runs waits or gets 409.
   }
 }

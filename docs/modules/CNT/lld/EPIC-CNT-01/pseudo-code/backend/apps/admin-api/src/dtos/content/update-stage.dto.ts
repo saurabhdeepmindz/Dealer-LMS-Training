@@ -19,6 +19,7 @@
  */
 export class UpdateStageDto {
   // TODO: LLD says: (name or move, not both)
+  // TODO: name is the English name (name_en); nameHi is optional, 2 to 40, the Hindi name (name_hi).
   // TODO: The fields of API-CNT-01 (name, type, required, rule):
   // TODO: Reject any field that is not listed (StrictValidationPipe); keep plain-text rules for names
   //       and tokens.

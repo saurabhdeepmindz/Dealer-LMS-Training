@@ -9,7 +9,9 @@
  * @contract API-AST-01
  * @slice 1  @action new  @kind dto
  */
+import { Field } from '@libs/core';
 import type { PipeSchemas } from '@libs/core';
+import { IdempotencyKeyParams } from '../common/idempotency-key-params.dto.js';
 
 /**
  * Class RTM: ST-CUS04-001-BE-02 | US-CUS04-001 | API-AST-01 | criteria none of its own (platform controls apply)
@@ -19,14 +21,11 @@ import type { PipeSchemas } from '@libs/core';
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class AssistantWindowRequestDto {
+  @Field({ type: 'enum', values: ['en', 'hi'], optional: true })
   language?: 'en' | 'hi';
 
-  static readonly schemas: PipeSchemas = Object.freeze({
-    body: Object.freeze({ language: { type: 'enum', values: ['en', 'hi'], optional: true } }),
-  } as const) as PipeSchemas;
+  static readonly schemas: PipeSchemas = Object.freeze({ body: AssistantWindowRequestDto });
 
   /** The Idempotency-Key header of the call. */
-  static readonly keySchemas: PipeSchemas = Object.freeze({
-    param: Object.freeze({ idempotencyKey: { type: 'string', min: 16, max: 64, pattern: /^[A-Za-z0-9_-]+$/ } }),
-  } as const) as PipeSchemas;
+  static readonly keySchemas: PipeSchemas = Object.freeze({ param: IdempotencyKeyParams });
 }
