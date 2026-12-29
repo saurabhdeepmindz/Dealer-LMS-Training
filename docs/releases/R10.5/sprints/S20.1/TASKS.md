@@ -186,13 +186,13 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Files: `source-code/Jenkinsfile`, `source-code/scripts/check.sh`
   - Acceptance: Lint, type check, `check_stack.py` and the integration suite (with a PostgreSQL service) are steps. The pipeline itself has no server here, so it is marked NOT RUN.
 
-- [ ] Task 24: Retest DEF-PLT-002 (P0)
+- [x] Task 24: Retest DEF-PLT-002 (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the tests of task 8
   - Files: `test-results/integration/`
   - Acceptance: Status `Verified` or `Reopened` in the register.
 
-- [ ] Task 25: Closing regression, stack check and sprint close (P0)
+- [x] Task 25: Closing regression, stack check and sprint close (P0)
   - Defect: all of the above
   - Tests first: none
   - Files: `test-results/regression/<date>_closing/`, `summary.md`, `WALKTHROUGH.md`

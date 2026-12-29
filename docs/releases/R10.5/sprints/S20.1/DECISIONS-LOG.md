@@ -39,3 +39,10 @@ Questions for the owner:
 - The 7 Semgrep findings are not real (gate file of tasks 16 to 21).
 - The search for further callers with no tenant context found none that needs a change. Merge and push approved.
 
+
+## 29 Dec 2026: owner's instructions, and the close
+
+- DEF-PLT-006 recorded with a proposal; the tests are not changed to a tenant UUID; nothing built.
+- Tasks 22 to 25 done. gitleaks ran locally; in the pipeline it is not checked (DEF-PLT-007).
+- No lint rule was switched off, no test weakened, and no lint error was fixed (the plan's later sprints).
+- Stopped at the close for review.
