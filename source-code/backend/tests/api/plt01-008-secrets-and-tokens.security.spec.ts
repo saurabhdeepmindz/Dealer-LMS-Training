@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PasswordHasher, SecureRandom, TokenFactory } from '@libs/common';
 import { Credential, DatabaseCredentialRepository, InMemoryCredentialRepository } from '@libs/identity';
-import { CreateCredentialMigration } from '../../migrations/YYYYMMDDHHmm_create_credential.js';
+import { CreateCredentialMigration } from '../../migrations/202612271132_create_credential.js';
 
 const cheap = { memoryKib: 64, passes: 1, parallelism: 1 };
 const KEY = Buffer.alloc(32, 8);

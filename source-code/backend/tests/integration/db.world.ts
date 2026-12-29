@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import pg from 'pg';
 
-export type Role = 'owner' | 'app';
+export type Role = 'owner' | 'app' | 'jobs';
 
 export interface Connection {
   readonly host: string;
@@ -60,6 +60,7 @@ export async function createWorld(): Promise<World> {
   const roles: Record<Role, { user: string; password: string }> = {
     owner: { user: 'dealer_owner', password: setting('DB_OWNER_PASSWORD') },
     app: { user: 'dealer_app', password: setting('DB_APP_PASSWORD') },
+    jobs: { user: 'dealer_jobs', password: setting('DB_JOBS_PASSWORD') },
   };
   const connection = (role: Role): Connection => ({ ...server, database, ...roles[role] });
   const remove = () => as(admin, async (db) => void (await db.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`)));
@@ -69,7 +70,7 @@ export async function createWorld(): Promise<World> {
     // The same rights as docker/db-init/01-roles.sh gives in the developer database.
     await as({ ...admin, database }, (db) =>
       db.query(`ALTER SCHEMA public OWNER TO dealer_owner;
-        GRANT USAGE ON SCHEMA public TO dealer_app;
+        GRANT USAGE ON SCHEMA public TO dealer_app, dealer_jobs;
         ALTER DEFAULT PRIVILEGES FOR ROLE dealer_owner IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO dealer_app;
         ALTER DEFAULT PRIVILEGES FOR ROLE dealer_owner IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO dealer_app`),
     );

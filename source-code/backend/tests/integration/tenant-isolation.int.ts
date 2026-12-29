@@ -54,11 +54,21 @@ describe('DEF-PLT-002 tenant isolation on the real tables (AC-SEC tenant isolati
 
   it('every table has row-level security enabled and forced, with a policy, and is not owned by the application role', async () => {
     const { rows: found } = await app.query(`SELECT c.relname AS name, c.relrowsecurity AS enabled, c.relforcerowsecurity AS forced,
-        pg_get_userbyid(c.relowner) AS owner, (SELECT count(*)::int FROM pg_policy p WHERE p.polrelid = c.oid) AS policies
+        pg_get_userbyid(c.relowner) AS owner, 
+        (SELECT array_agg(p.polname || ':' || CASE WHEN p.polroles = '{0}' THEN 'all' ELSE (SELECT string_agg(rolname, ',') FROM pg_roles WHERE oid = ANY (p.polroles)) END ORDER BY p.polname)::text[] FROM pg_policy p WHERE p.polrelid = c.oid) AS policies
       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname NOT LIKE 'knex%' ORDER BY c.relname`);
     expect(found.map((t: any) => t.name)).toEqual([...TABLES].sort());
-    for (const t of found) expect(t).toMatchObject({ enabled: true, forced: true, owner: 'dealer_owner', policies: 1 });
+    for (const t of found) {
+      const jobs = ['idempotency_record', 'outbox_entry'].includes(t.name) ? [`${t.name}_jobs:dealer_jobs`] : [];
+      expect(t).toMatchObject({ enabled: true, forced: true, owner: 'dealer_owner', policies: [...jobs, `${t.name}_tenant_isolation:all`] });
+    }
+  });
+
+  it('a certificate file cannot point at the certificate of another tenant (the foreign key ignores row-level security)', async () => {
+    const mine = fixtures.find(([table]) => table === 'certificate')![1];
+    const file = { id: randomUUID(), tenant_id: tenantB, certificate_id: mine.id, kind: 'share_image' };
+    await expect(inTenant(tenantB, () => app.query(insert('certificate_file', file)), false)).rejects.toThrow(/foreign key/);
   });
 
   it.each(TABLES)('%s: only its own tenant reads, changes, removes or adds the row', async (table) => {

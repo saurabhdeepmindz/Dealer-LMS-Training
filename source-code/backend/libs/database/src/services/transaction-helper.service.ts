@@ -43,6 +43,8 @@ interface OpenUnit {
 }
 
 const open = new AsyncLocalStorage<OpenUnit>();
+/** @fix DEF-PLT-002: the transaction opened by TransactionHelper.run for this request, if there is one. Repositories join it. */
+export const currentTransaction = (): UnitOfWork | undefined => open.getStore()?.trx;
 const isRefusal = (e: unknown): e is BaseException => e instanceof BaseException && e.status >= 400 && e.status < 500;
 
 /**

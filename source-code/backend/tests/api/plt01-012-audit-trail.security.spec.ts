@@ -22,7 +22,7 @@ import {
 import { SessionEnd } from '@libs/core';
 import { InMemorySessionRepository, Session } from '@libs/identity';
 import { AuditChainCheck } from '../../apps/scheduler-job/src/services/audit-chain-check.service.js';
-import { CreateAuditEntryMigration } from '../../migrations/YYYYMMDDHHmm_create_audit_entry.js';
+import { CreateAuditEntryMigration } from '../../migrations/202612271127_create_audit_entry.js';
 
 const keys = { async getKey() { return Buffer.alloc(32, 3); } };
 function world() {

@@ -99,33 +99,38 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Acceptance: Each repository keeps its contract; the changed specs are listed.
   - Result: Done 29 Dec 2026. `PROPOSAL-C.md` (23 repositories, 131 spec cases).
 
-- [ ] Task 12: REVIEW GATE: the owner reviews proposals A, B and C (P0)
+- [x] Task 12: REVIEW GATE: the owner reviews proposals A, B and C (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: none
   - Files: review notes in the fix folder
   - Acceptance: Accepted or Changes needed. **Building stops here until the owner answers.**
-  - Waiting for the owner since 29 Dec 2026: questions Q1 to Q5 in `docs/defects/fixes/DEF-PLT-002/FIX-HEADER.md`.
+  - Done 29 Dec 2026: A and B accepted, C with a condition; Q1 to Q5 answered (`DECISIONS-LOG.md`).
 
-- [ ] Task 13: Merge A: install objection, knex, pg; database settings; connection (P0)
+- [x] Task 13: Merge A: install objection, knex, pg; database settings; connection (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: task 8 connection test
   - Files: `source-code/backend/package.json`, `config/database.ts`, `libs/database/src/`
   - Security: A02, A05 · reuse DatabaseTlsConfig
   - Acceptance: TLS settings of `DatabaseTlsConfig` used; audit 0; no secret in code.
+  - Done: `knex` 3.3.0, `objection` 3.9.6, `pg` 8.23.1 saved exact; runtime audit 0.
 
-- [ ] Task 14: Merge A: transaction helper that sets the tenant (P0)
+- [x] Task 14: Merge A: transaction helper that sets the tenant (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: tenant isolation test
   - Files: `libs/database/src/services/`
   - Security: A01 · reuse RlsSessionService, TransactionHelper
   - Acceptance: A query without a tenant returns no tenant row; the setting does not survive the transaction on a pooled connection.
+  - Done: `tests/integration/connection.int.ts`.
 
-- [ ] Task 15: Merge B: migrations with timestamp names, run up and down (P0)
+- [x] Task 15: Merge B: migrations with timestamp names, run up and down (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: migration test
   - Files: `source-code/backend/migrations/`, `knexfile.ts`, `npm run migrate`
   - Security: A01 · row-level policy on every tenant table
   - Acceptance: Up, down, up on an empty database; every tenant-owned table has a policy. Row-level security is proven on every real tenant table as the application role (C3).
+  - Done: 20 migrations (19 renamed, 1 for the jobs role); Q4 included; `npm run db:migrate` and `db:rollback` run on the developer database.
+
+**Tasks 16 to 21 wait for the owner:** the condition on C needs two changes to services (S1, S2 in `PROPOSAL-C.md`).
 
 - [ ] Task 16: Merge C: repositories of database, audit and core (P0)
   - Defect: DEF-PLT-002 · S1 · Design
