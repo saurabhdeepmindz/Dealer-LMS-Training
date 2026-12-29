@@ -1,6 +1,6 @@
 # Sprint S20.2 walkthrough: the back end starts
 
-**Status:** built, waiting for the owner's review. Not merged. Branch `sprint/S20.2`.
+**Status:** closed by the owner on 29 Dec 2026 and merged into main.
 
 ## What works now
 
@@ -17,7 +17,7 @@ All seven back-end applications start and answer `/health/live` and `/health/rea
 ## What it does not do
 
 - **Outside a local run** the customer API, worker and scheduler stop at start-up. Parts that other epics build exist only as local stand-ins.
-- **In a browser** the screens cannot reach the API: nothing forwards `/api` from the front end (new defect DEF-PLT-011, open).
+- **In a browser** the screens cannot reach the API: nothing forwards `/api` from the front end (defect DEF-PLT-011, the first item of S20.3).
 - **Lessons, quiz, certificate and assistant** have no local data. Their routes are wired but have nothing to show.
 - **The pipeline has never run.** The secret-scan path and the new cache settings in the Jenkinsfile are checked by reading the file, not by a pipeline run.
 

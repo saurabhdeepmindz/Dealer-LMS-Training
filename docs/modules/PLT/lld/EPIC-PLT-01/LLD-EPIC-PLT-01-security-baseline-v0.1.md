@@ -219,15 +219,41 @@ The database library opens the connection (`createDatabase`, node-postgres throu
 
 **Who sets the tenant.** A guard or job that already knows the tenant runs its repository calls inside `TenantContext.run`, with the unit where it has one: the session, route, tenant-open, download-permission and customer-idle guards, the certificate render processor, the progress retention job, the dead-letter handler of the text message job and the platform action command (which also refuses a `--tenant` that is neither a UUID nor the word `platform`). `AuditWriter` takes a transaction runner so that concurrent writes make one chain; wiring must pass `TransactionHelper`.
 
-**Open.** The outbox repository still names the `SqlRunner` handle because its contract takes it. Public sign-in routes and `TenantContextInterceptor` are DEF-PLT-005.
+The outbox repository and public sign-in routes are in section 3d.
 
-**The reserved platform id (DEF-PLT-006).** `PLATFORM_TENANT_ID` (database library) holds the audit entries of actions that belong to no dealer. `RecordPlatformActionCommand` stores it for `--tenant=platform`. No real tenant can use it: the tenant resolver never gives it out, and migration `202612291000_create_platform_tenant_guard` makes every tenant table except `audit_entry` refuse it; a later tenant table adds the same check, and an integration test fails if it does not. The code that creates tenants (not built yet) takes a generated version 4 id. The tenant list of the audit chain check must include this id (S20.2).
+**The reserved platform id (DEF-PLT-006).** `PLATFORM_TENANT_ID` (database library) holds the audit entries of actions that belong to no dealer. `RecordPlatformActionCommand` stores it for `--tenant=platform`. No real tenant can use it: the tenant resolver never gives it out, and migration `202612291000_create_platform_tenant_guard` makes every tenant table except `audit_entry` refuse it; a later tenant table adds the same check, and an integration test fails if it does not. The code that creates tenants (not built yet) takes a generated version 4 id. The tenant list of the audit chain check includes this id.
 
 ## 3c. Gates (DEF-CUS-034, DEF-PLT-002)
 
-`scripts/check.sh` and the pipeline stage "Tests and structure" run: back-end lint over all product code, the type check of both sides, `check_lint_gate.py` (today's front-end lint errors are a committed count per file and rule in `lint-baseline.json`, counted with inline comments ignored; it may only fall), `check_stack_gate.py` and the integration suite on PostgreSQL. In the pipeline the database is made for the run and removed after it.
+`scripts/check.sh` and the pipeline stage "Tests and structure" run: back-end lint over all product code, the type check of both sides, `check_lint_gate.py` (today's front-end lint errors are a committed count per file and rule in `lint-baseline.json`, counted with inline comments ignored; it may only fall), `check_stack_gate.py` the front-end unit tests (`test:unit`; the gate fails if they cannot run, DEF-PLT-012) and the integration suite on PostgreSQL. In the pipeline the database is made for the run and removed after it.
 
-The local gate runs gitleaks over the whole history, from the PATH or from its pinned image with no network; if neither can run it fails with NOT CHECKED. `.gitleaksignore` holds single judged findings, never a folder or a rule. The pipeline's own secret scan step is broken (DEF-PLT-007). The pipeline has no server yet: NOT RUN.
+The local gate runs gitleaks over the whole history, from the PATH or from its pinned image with no network; if neither can run it fails with NOT CHECKED. `.gitleaksignore` holds single judged findings, never a folder or a rule. The pipeline's secret scan reads the same rules file (DEF-PLT-007). The pipeline has no server yet: NOT RUN.
+
+## 3d. Start-up, wiring and tenant context (DEF-PLT-001, 005, 007, 009, 010)
+
+As built and merged in S20.2 (29 Dec 2026).
+
+**Start-up (DEF-PLT-001).** Each application under `backend/apps` has a `main.ts` that checks its settings (`startSettings`: `EnvSchema`, `SecurityConfig`, `DatabaseSettings`), opens the database and the cache (`openResources`), and serves through `serveApplication`: `SecureBootstrap`, then the two health routes of `public.v1.json` as plain server routes (no guard, no tenant data). `local` listens on 127.0.0.1 only. `tsc` builds `apps`, `libs` and `config`; a resolve hook maps `@libs/<name>` to the built library.
+
+**Wiring.** `customer-api`, `background-worker` and `scheduler-job` each build their parts in one typed file, `apps/<app>/src/wiring/compose.ts`, on the `Database*` repositories of section 3b. A library that keeps its repositories private hands out ready-wired storage (`assessmentStorage`).
+
+**Stand-ins.** A part another epic builds is in `libs/local-stand-ins`, made only by `localStandIn(appEnv, name)`, which refuses every environment but `local`. No application file imports a fake; a test holds this.
+
+**Tenant context (DEF-PLT-005).** `TenantContextInterceptor` is registered by `SecureBootstrap` before the idempotency interceptor and lets the written public routes through. A public sign-in route takes its tenant from the signed dealer token or the registration handle; `GET auth/consent-notice` takes the query parameter `dealerToken` (`ConsentNoticeTenantInterceptor`). The worker and each job run one tenant's work inside `TenantContext.run`; the audit chain check includes `PLATFORM_TENANT_ID`. `TenantOpenGuard` is registered when the tenant register exists (EPIC-TNT-01).
+
+**Cookie sign-in (DEF-PLT-010).**
+
+| Rule | Design |
+|---|---|
+| Access token | read from the `Authorization` header, or else from the `access_token` cookie; two cookies of the name count as none |
+| Refresh | `POST auth/token/refresh` is a public route checked by its `refresh_token` cookie, with no permission. The value starts with the tenant id, which is untrusted until a session row is found; the stored hash is of the whole value; a reused value ends the session family |
+| Origin | a request that is not GET, HEAD or OPTIONS and carries a sign-in cookie must name an allowed origin exactly, else 403; a missing `Origin` is refused. Another subdomain is another origin. Whatever forwards requests to the API must pass `Origin` unchanged |
+
+**Customer session guard.** `customer-api` runs the idle check (`CustomerIdleGuard`) and then `SessionGuard`, which puts the session on the request, as one guard.
+
+**Pipeline and outbox.** The secret scan reads `source-code/.gitleaks.toml` (DEF-PLT-007). `OutboxEntryRepository.add` takes the open transaction (`UnitOfWork`) and writes through ObjectionJS (DEF-PLT-009).
+
+Proposals, with what was tried: `docs/defects/fixes/DEF-PLT-001/`, `DEF-PLT-005/`, `DEF-PLT-007/`, `DEF-PLT-009/`.
 
 ## 4. Architecture
 
@@ -944,3 +970,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 **Changed on 29 Dec 2026 (S20, DEF-CUS-035, accepted by the owner).** `SessionGuard` and `RouteGuard` emit the security event `access_unauthenticated` through `SecurityEventEmitter` for every request refused with 401. The line holds the method and path without its query, and the tenant only when the token itself was good; never the token. No audit entry is written for a 401, because nobody is known to write one for. Each guard builds its own emitter unless one is passed in, so wiring cannot leave the logging out.
 
 **Changed on 29 Dec 2026 (S20, US-CUS04-003).** `CachePort` has a fourth method, `delete(key)`: an absent key is not an error. `RedisCacheAdapter.delete` calls `DEL`; a client without it raises an error.
+| 0.1 rev. S20.2 | 29 Dec 2026 | Section 3d added: start-up, wiring, tenant context and cookie sign-in, as built |
