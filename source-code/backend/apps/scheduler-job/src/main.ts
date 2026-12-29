@@ -34,7 +34,7 @@ for (const job of scheduler.jobs) {
     } catch (error) {
       scheduler.onError(error);
     }
-    setTimeout(pass, job.seconds * 1000);
+    setTimeout(() => void pass(), job.seconds * 1000);
   };
   void pass();
 }

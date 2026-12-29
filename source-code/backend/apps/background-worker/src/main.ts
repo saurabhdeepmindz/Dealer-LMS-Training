@@ -37,6 +37,6 @@ const pass = async (): Promise<void> => {
   } catch (error) {
     worker.logger.error('outbox pass failed', { reason: error instanceof Error ? error.name : 'unknown' });
   }
-  setTimeout(pass, worker.pollMs);
+  setTimeout(() => void pass(), worker.pollMs);
 };
 void pass();
