@@ -24,7 +24,7 @@ import { PublicRoutes } from '../../config/public-routes.js';
 import { CustomerIdleGuard } from '../../apps/customer-api/src/guards/customer-idle.guard.js';
 import { SessionController, SESSION_READ_PERMISSION } from '../../apps/customer-api/src/controllers/identity/session.controller.js';
 import { SessionEndController, SESSION_END_PERMISSION } from '../../apps/customer-api/src/controllers/identity/session-end.controller.js';
-import { TokenRefreshController, TOKEN_REFRESH_PERMISSION } from '../../apps/customer-api/src/controllers/identity/token-refresh.controller.js';
+import { TokenRefreshController } from '../../apps/customer-api/src/controllers/identity/token-refresh.controller.js';
 import { SessionReadTransformer } from '../../apps/customer-api/src/transformer/session-read.transformer.js';
 
 /** One checked step of the walk: its name and whether it held. */
@@ -42,7 +42,7 @@ export interface JourneyReport {
 /** A control taken out on purpose, to show that the walk notices: the revoke at the end, or the masking of the log lines. */
 export type Weakening = 'no-revoke' | 'no-masking';
 
-const TENANT = 't1';
+const TENANT = '3f2b8c1e-9d4a-4c7b-8a21-5e6f7a8b9c0d';
 const OWNER = 'cu1';
 const NAME = 'Ravi Kumar';
 const MOBILE = '9876543210';
@@ -105,7 +105,7 @@ export class SessionEndJourney {
     const rotation = new RefreshRotation(repo, factory, access, ender as never, { run: (work) => work() }, () => clock.t, limits);
     const flags = { secure: true, httpOnly: true, sameSite: 'strict' as const };
     const accessCookie = new SessionCookieWriter(flags, { name: 'access' });
-    const refreshCookie = new SessionCookieWriter(flags, { name: 'refresh' });
+    const refreshCookie = new SessionCookieWriter(flags, { name: 'refresh_token' });
     const customer = new CustomerSessionService({ sessions, ender: ender as never, accessCookie, refreshCookie, settings: { read: async () => ({ idleSeconds: 90, noticeSeconds: 20 }) }, log: sink });
     const provider = new SessionSettingsProvider(new InMemoryTenantSettings(), new CustomerSessionConfig({}).values());
     const policy = new IdleSessionPolicy(provider, { session: () => ({ absoluteSeconds: 28800 }) }, () => clock.t);
@@ -117,7 +117,7 @@ export class SessionEndJourney {
 
   private static async buildApp(w: { repo: InMemorySessionRepository; access: AccessTokenService; sessions: SessionService; customer: CustomerSessionService; policy: IdleSessionPolicy; refresher: CustomerTokenRefresher; reader: object }): Promise<INestApplication> {
     const rights = new InMemoryRolePermissionReader();
-    rights.seed(TENANT, OWNER, [SESSION_READ_PERMISSION, SESSION_END_PERMISSION, TOKEN_REFRESH_PERMISSION]);
+    rights.seed(TENANT, OWNER, [SESSION_READ_PERMISSION, SESSION_END_PERMISSION]);
     const verify = async (token: string) => ({ ...(await w.access.verify(token, 'customer-api')), unitId: 'd1' });
     const runner = new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 500 });
     const routes = new PublicRouteList(PublicRoutes);
@@ -198,7 +198,7 @@ export class SessionEndJourney {
     const row = await this.parts.repo.findById(TENANT, s.sessionId);
     this.check(`${label}: the session is revoked on the server`, row?.status === 'revoked', String(row?.status));
     this.check(`${label}: the old access value is refused`, (await this.call('get', '/session', s.access)).status === 401);
-    this.check(`${label}: the old refresh value is refused`, (await this.call('post', '/token/refresh', s.access, { cookie: `refresh=${s.refresh}` })).status === 401);
+    this.check(`${label}: the old refresh value is refused`, (await this.call('post', '/token/refresh', s.access, { cookie: `refresh_token=${s.refresh}` })).status === 401);
     this.check(`${label}: an audit entry for the end exists (${reason})`, this.parts.audit.some((e) => String(e.what).includes(reason)));
     this.check(`${label}: the progress the screen saved is still there`, this.parts.progress.get('module-1') === 3);
   }
@@ -219,7 +219,7 @@ export class SessionEndJourney {
   private async fromNotice(): Promise<void> {
     const s = await this.signIn();
     this.parts.clock.t += 100_000;
-    const answered = await this.call('post', '/token/refresh', s.access, { cookie: `refresh=${s.refresh}` });
+    const answered = await this.call('post', '/token/refresh', s.access, { cookie: `refresh_token=${s.refresh}` });
     this.check('notice: an answer inside the notice renews the session (204)', answered.status === 204, String(answered.status));
     const cookies = (answered.headers['set-cookie'] as unknown as string[] | undefined) ?? [];
     const fresh = await this.readSessionFrom(cookies);

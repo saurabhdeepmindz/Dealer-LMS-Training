@@ -22,7 +22,7 @@ import { SessionExpiredException } from '@libs/identity';
 import { CachePort } from '@libs/infrastructure';
 import { FailClosedRunner, InMemoryRolePermissionReader, PermissionResolver, PublicRouteList, RateLimitGuard, RateLimiter, RouteGuard, SecurityHeadersInterceptor } from '@libs/security';
 import { PublicRoutes } from '../../../../../config/public-routes.js';
-import { REFRESH_COOKIE_NAME, TOKEN_REFRESH_PERMISSION, TOKEN_REFRESH_RATE, TokenRefreshController } from './token-refresh.controller.js';
+import { REFRESH_COOKIE_NAME, TOKEN_REFRESH_RATE, TokenRefreshController } from './token-refresh.controller.js';
 import { CustomerTokenRefresher } from '@libs/identity';
 
 class MemoryCache extends CachePort {
@@ -45,7 +45,6 @@ let limit = 1000;
 
 const build = async (rateLimit: number): Promise<INestApplication> => {
   const rights = new InMemoryRolePermissionReader();
-  rights.seed('t1', 'cu1', [TOKEN_REFRESH_PERMISSION]);
   rights.seed('t1', 'cu3', ['customer.consent.withdraw']);
   const who: Record<string, string> = { 'cust1-token': 'cu1', 'norights-token': 'cu3' };
   const routeGuard = new RouteGuard(
@@ -79,7 +78,9 @@ afterAll(async () => app?.close());
 beforeEach(() => { calls.length = 0; outcome = 'ok'; });
 
 const PATH = '/api/customer/v1/auth/token/refresh';
-const refresh = (token: string | null = 'cust1-token', cookie: string | null = `${REFRESH_COOKIE_NAME}=r-value-1; other=x`) => {
+const TENANT = '3f2b8c1e-9d4a-4c7b-8a21-5e6f7a8b9c0d';
+const VALUE = `${TENANT}.${'r'.repeat(43)}`;
+const refresh = (token: string | null = 'cust1-token', cookie: string | null = `${REFRESH_COOKIE_NAME}=${VALUE}; other=x`) => {
   let r = request(app.getHttpServer()).post(PATH);
   if (token) r = r.set('Authorization', `Bearer ${token}`);
   if (cookie) r = r.set('Cookie', cookie);
@@ -96,9 +97,9 @@ describe('TC-CUS02-003-P02: the person answers the notice and the session goes o
     expect(res.headers['x-content-type-options']).toBe('nosniff');
   });
 
-  it('P02 hands the service the tenant of the verified caller and the value of the refresh cookie only', async () => {
-    await refresh('cust1-token', `a=1; ${REFRESH_COOKIE_NAME}=abc.def; b=2`);
-    expect(calls).toEqual([{ tenantId: 't1', refreshValue: 'abc.def' }]);
+  it('P02 hands the service the tenant of the refresh value and the value of the refresh cookie only', async () => {
+    await refresh('cust1-token', `a=1; ${REFRESH_COOKIE_NAME}=${VALUE}; b=2`);
+    expect(calls).toEqual([{ tenantId: TENANT, refreshValue: VALUE }]);
   });
 });
 
@@ -118,22 +119,24 @@ describe('TC-CUS02-003-C04: contract API-AUTH-04', () => {
     expect(calls.length).toBe(0);
   });
 
-  it('C04 no signed-in session is 401, a caller without the right is 403, and the service is not called', async () => {
-    expect((await refresh(null)).status).toBe(401);
-    expect((await refresh('unknown-token')).status).toBe(401);
-    expect((await refresh('norights-token')).status).toBe(403);
+  it('C04 no access token is needed: the refresh cookie alone renews (DEF-PLT-010)', async () => {
+    expect((await refresh(null)).status).toBe(204);
+  });
+
+  it('C04 a badly formed or reserved value is 401 and the service is not called (DEF-PLT-010)', async () => {
+    for (const value of ['r-value-1', `t1.${'r'.repeat(43)}`, `00000000-0000-0000-0000-000000000001.${'r'.repeat(43)}`]) expect((await refresh(null, `${REFRESH_COOKIE_NAME}=${value}`)).status).toBe(401);
     expect(calls.length).toBe(0);
   });
 
-  it('C04 the route is not on the public list and a wrong method is refused', async () => {
-    expect(new PublicRouteList(PublicRoutes).isPublic('POST', PATH)).toBe(false);
+  it('C04 the route is on the public list and a wrong method is refused', async () => {
+    expect(new PublicRouteList(PublicRoutes).isPublic('POST', PATH)).toBe(true);
     const res = await request(app.getHttpServer()).get(PATH).set('Authorization', 'Bearer cust1-token');
     expect(res.status).toBe(404);
   });
 
   it('C04 past the rate limit the answer is 429', async () => {
     const tight = await build(2);
-    const hit = () => request(tight.getHttpServer()).post(PATH).set('Authorization', 'Bearer cust1-token').set('Cookie', `${REFRESH_COOKIE_NAME}=v`).send();
+    const hit = () => request(tight.getHttpServer()).post(PATH).set('Authorization', 'Bearer cust1-token').set('Cookie', `${REFRESH_COOKIE_NAME}=${VALUE}`).send();
     const statuses: number[] = [];
     for (let i = 0; i < TOKEN_REFRESH_RATE.limit + 1; i += 1) statuses.push((await hit()).status);
     await tight.close();

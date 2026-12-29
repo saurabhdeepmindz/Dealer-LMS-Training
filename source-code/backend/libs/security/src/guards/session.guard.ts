@@ -17,6 +17,8 @@
  * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
 
+// @fix DEF-PLT-010
+import { readAccessToken } from '../services/access-token-reader.js';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { SessionExpiredException } from '@libs/identity';
 import { TenantContext } from '@libs/database';
@@ -46,7 +48,6 @@ interface GuardRequest {
   session?: { sessionId: string; ownerId: string; tenantId: string };
 }
 
-const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/;
 
 /**
  * SessionGuard: canActivate. Sessions: token, expiry, rotation, one way to end.
@@ -106,7 +107,7 @@ export class SessionGuard implements CanActivate {
   }
 
   private bearer(request: GuardRequest): string | undefined {
-    const header = request?.headers?.authorization;
-    return typeof header === 'string' ? BEARER.exec(header)?.[1] : undefined;
+    // @fix DEF-PLT-010
+    return readAccessToken(request?.headers);
   }
 }

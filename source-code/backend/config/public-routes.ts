@@ -42,7 +42,7 @@ const AUTH = '/api/customer/v1/auth';
  */
 /**
  * The written public list. A story that opens a route adds ONE line here with the reason; nothing else opens a route.
- * The five lines of EPIC-CUS-01 are the welcome entry, the consent notice, the registration, the code request and the code check:
+ * The lines of EPIC-CUS-01 are the welcome entry, the consent notice, the registration, the code request and the code check:
  * a person who is not signed in must reach them. Every other customer route stays closed without a valid token
  * (PublicRouteList.isPublic reads this list only).
  */
@@ -52,4 +52,6 @@ export const PublicRoutes: readonly PublicRouteEntry[] = Object.freeze([
   { method: 'POST', path: `${AUTH}/register`, reason: 'API-AUTH-01: registration of a new customer, before any sign-in', tenantFrom: 'dealerToken' },
   { method: 'POST', path: `${AUTH}/code/request`, reason: 'API-AUTH-02: the one-time code is asked for before the session exists', tenantFrom: 'registration' },
   { method: 'POST', path: `${AUTH}/code/verify`, reason: 'API-AUTH-03: the one-time code is checked to start the session', tenantFrom: 'registration' },
+  // @fix DEF-PLT-010: the refresh cookie is the proof; it is asked for when the access token has expired
+  { method: 'POST', path: `${AUTH}/token/refresh`, reason: 'API-AUTH-04: the refresh cookie alone renews a session whose access token has expired' },
 ] as PublicRouteEntry[]);

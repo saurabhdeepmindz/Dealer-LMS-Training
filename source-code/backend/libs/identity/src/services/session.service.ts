@@ -32,7 +32,7 @@ export interface SessionEnder {
 
 /** What the service needs from TokenFactory.create. */
 export interface RefreshTokenMaker {
-  create(): Promise<{ value: string; stored: string }>;
+  create(byteLength?: number, prefix?: string): Promise<{ value: string; stored: string }>;
 }
 
 /** What the service needs from AccessTokenService.issue. */
@@ -86,7 +86,8 @@ export class SessionService {
   async issue(input: SessionIssueInput): Promise<IssuedSession> {
     if (!text(input?.tenantId) || !text(input.ownerId) || !text(input.audience)) throw new Error('SessionService.issue: a field is missing');
     if (text(input.replacesFamilyId)) await this.ender.end({ tenantId: input.tenantId, familyId: input.replacesFamilyId }, 'sign-in-renewed');
-    const refresh = await this.refreshTokens.create();
+    // @fix DEF-PLT-010: the value says which tenant holds its session
+    const refresh = await this.refreshTokens.create(undefined, input.tenantId);
     const at = new Date(this.now()).toISOString();
     const session = Session.from({
       id: randomUUID(), tenant_id: input.tenantId, owner_id: input.ownerId, family_id: randomUUID(), refresh_hash: refresh.stored, status: 'active',

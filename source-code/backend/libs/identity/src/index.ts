@@ -118,3 +118,5 @@ export { IdleSessionPolicy } from './policies/idle-session.policy.js';
 export type { PlatformSessionLimits } from './policies/idle-session.policy.js';
 export { CustomerTokenRefresher } from './services/customer-token-refresher.service.js';
 export type { CustomerTokenRefresherDeps, RefreshInput } from './services/customer-token-refresher.service.js';
+// @fix DEF-PLT-010
+export { tenantOfRefreshValue } from './services/refresh-value.js';

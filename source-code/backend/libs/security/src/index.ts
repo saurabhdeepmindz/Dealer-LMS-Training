@@ -48,3 +48,5 @@ export { HolderPolicy } from './policies/holder.policy.js';
 export type { HeldItem, HolderRefusalRecorder, HolderStep, HolderTransitions } from './policies/holder.policy.js';
 export { TenantOpenGuard } from './guards/tenant-open.guard.js';
 export type { RightsReader, TenantReader, TenantSessionEnder, TenantStatusReader } from './guards/tenant-open.guard.js';
+// @fix DEF-PLT-010
+export { ACCESS_COOKIE_NAME, readAccessToken } from './services/access-token-reader.js';

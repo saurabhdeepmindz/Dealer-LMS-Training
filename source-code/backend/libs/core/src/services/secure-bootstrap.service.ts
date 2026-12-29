@@ -36,6 +36,8 @@ export interface GlobalPieces {
   readonly sessionGuard?: unknown;
   readonly routeGuard?: unknown;
   readonly strictValidationPipe?: unknown;
+  // @fix DEF-PLT-005
+  readonly tenantContextInterceptor?: unknown;
   readonly idempotencyInterceptor?: unknown;
   readonly standardErrorFilter: unknown;
 }
@@ -49,6 +51,8 @@ export interface BootstrapOptions {
   /** True only behind a load balancer that sets x-forwarded-proto itself. */
   readonly trustForwardedProto: boolean;
   readonly pieces: GlobalPieces;
+  /** @fix DEF-PLT-010: the origins that may change state with a sign-in cookie. None given: every such request is refused. */
+  readonly allowedOrigins?: readonly string[];
   /** Mounts Swagger or the OpenAPI file; never called in production. */
   readonly mountDocs?: () => void;
 }
@@ -58,9 +62,12 @@ export interface BootstrapSummary {
 }
 
 const SAFE_METHODS = ['GET', 'HEAD'];
+// @fix DEF-PLT-010
+const UNCHANGING_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+const SIGN_IN_COOKIE = /(?:^|;)\s*(?:access_token|refresh_token)=/;
 const REGISTRATION = [
   ['guards', ['rateLimitGuard', 'sessionGuard', 'routeGuard']],
-  ['interceptors', ['securityHeadersInterceptor', 'idempotencyInterceptor']],
+  ['interceptors', ['securityHeadersInterceptor', 'tenantContextInterceptor', 'idempotencyInterceptor']],
   ['pipes', ['strictValidationPipe']],
   ['filters', ['standardErrorFilter']],
 ] as const;
@@ -118,8 +125,20 @@ export class SecureBootstrap {
         res.status(413).json(SecureBootstrap.body('PAYLOAD_TOO_LARGE', 'The request is too large.'));
         return;
       }
+      // @fix DEF-PLT-010: SameSite does not stop another subdomain, so the origin is compared exactly
+      if (SecureBootstrap.isForeignCookieChange(req, options.allowedOrigins)) {
+        res.status(403).json(SecureBootstrap.body('ACCESS_DENIED', 'You are not allowed to do this.'));
+        return;
+      }
       next();
     };
+  }
+
+  private static isForeignCookieChange(req: any, allowed: readonly string[] = []): boolean {
+    if (UNCHANGING_METHODS.includes(String(req.method).toUpperCase())) return false;
+    if (!SIGN_IN_COOKIE.test(String(req.headers?.cookie ?? ''))) return false;
+    const origin = req.headers?.origin;
+    return typeof origin !== 'string' || !allowed.includes(origin);
   }
 
   private register(app: BootstrapApp, pieces: GlobalPieces): string[] {

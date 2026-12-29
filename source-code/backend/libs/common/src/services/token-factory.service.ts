@@ -44,9 +44,11 @@ export class TokenFactory {
   constructor(private readonly random: SecureRandom, private readonly keys: TokenKeyProvider) {}
 
   /** A new random value (shown to the caller once) with the form to store. */
-  async create(byteLength: number = MIN_BYTES): Promise<{ value: string; stored: string }> {
+  // @fix DEF-PLT-010: a prefix is part of the value and of what is hashed
+  async create(byteLength: number = MIN_BYTES, prefix?: string): Promise<{ value: string; stored: string }> {
     if (!Number.isInteger(byteLength) || byteLength < MIN_BYTES) throw new Error('TokenFactory.create: a token needs at least 32 bytes');
-    const value = this.random.token(byteLength);
+    const random = this.random.token(byteLength);
+    const value = prefix ? `${prefix}.${random}` : random;
     return { value, stored: await this.hashForStore(value) };
   }
 

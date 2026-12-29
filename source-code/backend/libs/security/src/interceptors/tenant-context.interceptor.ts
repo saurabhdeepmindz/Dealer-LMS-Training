@@ -37,14 +37,22 @@ export interface TenantScopeRunner {
  * @dependencies none (framework only)
  */
 export class TenantContextInterceptor implements NestInterceptor {
-  constructor(private readonly tenantContext: TenantScopeRunner) {}
+  // @fix DEF-PLT-005: a public route has no verified caller; its service sets the tenant from the dealer token or the handle.
+  constructor(
+    private readonly tenantContext: TenantScopeRunner,
+    private readonly publicRoutes: { isPublic(method: string, path: string): boolean } = { isPublic: () => false },
+  ) {}
 
   /**
    * Runs the rest of the request inside the tenant (and unit) of the caller that RouteGuard verified (`request.caller`).
    * Nothing the client sent (body, query, path, header) is read. No verified caller or no tenant: refused, the handler does not run.
    */
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const caller = context.switchToHttp().getRequest<{ caller?: { tenantId?: unknown; unitId?: unknown } }>()?.caller;
+    const request = context.switchToHttp().getRequest<{ method?: unknown; url?: unknown; caller?: { tenantId?: unknown; unitId?: unknown } }>();
+    // @fix DEF-PLT-005
+    const path = typeof request?.url === 'string' ? request.url.split(/[?#]/)[0] ?? '' : '';
+    if (typeof request?.method === 'string' && path !== '' && this.publicRoutes.isPublic(request.method, path)) return next.handle();
+    const caller = request?.caller;
     const tenantId = caller?.tenantId;
     if (typeof tenantId !== 'string' || tenantId.trim() === '') throw new AccessDeniedException();
     const unitId = typeof caller?.unitId === 'string' && caller.unitId !== '' ? caller.unitId : undefined;

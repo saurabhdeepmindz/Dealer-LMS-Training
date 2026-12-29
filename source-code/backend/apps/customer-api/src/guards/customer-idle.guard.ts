@@ -10,6 +10,8 @@
  * @slice 3  @action new  @kind service
  * @fix     DEF-PLT-002 (2026-12-29, S1): gives the tenant and the unit to its repository calls
  */
+// @fix DEF-PLT-010
+import { readAccessToken } from '@libs/security';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { TenantContext } from '@libs/database';
 import { SessionExpiredException } from '@libs/identity';
@@ -52,7 +54,6 @@ type Claims = { userId: string; tenantId: string; sessionId: string; unitId?: st
 type Scope = { readonly tenantId: string; readonly unitId?: string };
 type Verdict = { readonly kind: 'ok' } | { readonly kind: 'gone' } | { readonly kind: 'idle'; readonly scope: Scope; readonly familyId: string };
 
-const BEARER = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/;
 
 /**
  * Class RTM: ST-CUS02-003-BE-02 | US-CUS02-003 | API-AUTH-04 | criteria AC-SEC-CUS-21-01, AC-SEC-CUS-21-04
@@ -82,8 +83,8 @@ export class CustomerIdleGuard implements CanActivate {
     const method = typeof request?.method === 'string' ? request.method : '';
     const path = typeof request?.url === 'string' ? (request.url.split(/[?#]/)[0] ?? '') : '';
     if (method !== '' && path !== '' && this.deps.publicRoutes.isPublic(method, path)) return true;
-    const header = request?.headers?.authorization;
-    const token = typeof header === 'string' ? BEARER.exec(header)?.[1] : undefined;
+    // @fix DEF-PLT-010
+    const token = readAccessToken(request?.headers);
     if (token === undefined) throw new SessionExpiredException();
     const verdict = await this.deps.runner.runOrThrow(() => this.check(token), { route: `${method} ${path}` });
     if (verdict.kind === 'gone') throw new SessionExpiredException();
