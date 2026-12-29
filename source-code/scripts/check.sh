@@ -23,21 +23,34 @@ step "HLD stack" "${PY:-python}" scripts/check_stack_gate.py
 step "HLD stack gate (its own tests)" bash -c 'cd scripts && "$1" test_check_stack_gate.py' _ "${PY:-python}"
 
 # The secret scan of the whole history. gitleaks from the PATH, else its pinned image with no network and the repository
-# read-only. When neither can run the gate fails: a scan that did not run is not a pass.
+# read-only. When neither can run, or the scan read no commits, the gate fails: a scan that did not run is not a pass.
+# In a git worktree .git is a file that points outside the folder, so the image is given the common git folder, where the
+# history is, apart from the folder that holds the settings of the scan (DEF-PLT-015).
 GITLEAKS_IMAGE=ghcr.io/gitleaks/gitleaks:v8.28.0
 secret_scan() {
-  local root here
+  local root here history out status commits
   root=$(git rev-parse --show-toplevel) && here=$(git rev-parse --show-prefix) || return 1
+  history=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
   if have gitleaks; then
-    gitleaks git "$root" --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --redact --no-banner
+    out=$(gitleaks git "$root" --config .gitleaks.toml --gitleaks-ignore-path .gitleaksignore --redact --no-banner --no-color 2>&1)
+    status=$?
   elif have docker && docker info >/dev/null 2>&1; then
-    MSYS_NO_PATHCONV=1 docker run --rm --network none -v "$root:/repo:ro" "$GITLEAKS_IMAGE" git /repo \
-      --config "/repo/${here}.gitleaks.toml" --gitleaks-ignore-path "/repo/${here}.gitleaksignore" --redact --no-banner
+    out=$(MSYS_NO_PATHCONV=1 docker run --rm --network none -v "$root:/work:ro" -v "$history:/history:ro" "$GITLEAKS_IMAGE" git /history \
+      --config "/work/${here}.gitleaks.toml" --gitleaks-ignore-path "/work/${here}.gitleaksignore" --redact --no-banner --no-color 2>&1)
+    status=$?
   else
     echo "secret scan: NOT CHECKED (neither gitleaks nor Docker can run)"
     return 1
   fi
+  printf '%s\n' "$out"
+  commits=$(printf '%s\n' "$out" | sed -n 's/.*[^0-9]\([0-9][0-9]*\) commits scanned.*/\1/p' | tail -n 1)
+  if [ "${commits:-0}" -eq 0 ]; then
+    echo "secret scan: NOT CHECKED (the scan read no commits)"
+    return 1
+  fi
+  return "$status"
 }
+step "secret scan (its own tests)" bash -c 'cd scripts && "$1" test_secret_scan.py' _ "${PY:-python}"
 step "secret scan" secret_scan
 if [ "$FAIL" -ne 0 ]; then echo "RESULT: FAIL"; exit 1; fi
 echo "RESULT: PASS"
