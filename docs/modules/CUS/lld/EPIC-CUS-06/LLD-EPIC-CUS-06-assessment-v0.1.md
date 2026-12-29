@@ -271,12 +271,16 @@ Read and write per story (tables of other epics are read only, through a port):
 
 ## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
 
-The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).
 
 | Table | Change | Files | Sub-task |
 |---|---|---|---|
-| `quiz_attempt` | `dealer_id` | `backend/migrations/YYYYMMDDHHmm_add_quiz_attempt_dealer.ts`, `QuizDrawService`, model and repository | ST-CUS06-007-BE-21 |
+| `quiz_attempt` | `dealer_id` | `backend/migrations/202612300908_add_quiz_attempt_dealer.ts`, `QuizDrawService`, model and repository | ST-CUS06-007-BE-21 |
 | `(port)` | reads the dealer of a customer | `ports/customer-dealer.port.ts`, its adapter and wiring | ST-CUS06-007-BE-22 |
+
+As built:
+
+- The port is served by `CustomerDealerLookup` (libs/identity), wired in the customer app. Attempts made before the upgrade have no dealer.
 
 ## 6. Slices
 

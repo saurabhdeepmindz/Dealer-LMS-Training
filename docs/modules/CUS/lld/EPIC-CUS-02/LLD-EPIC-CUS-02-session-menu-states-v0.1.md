@@ -226,11 +226,15 @@ Read and write per story:
 
 ## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
 
-The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).
 
 | Table | Change | Files | Sub-task |
 |---|---|---|---|
-| `progress` | `completed_at`, set once | `backend/migrations/YYYYMMDDHHmm_add_progress_completed_at.ts`, `ProgressSaveService`, model and repository | ST-CUS02-004-BE-14 |
+| `progress` | `completed_at`, set once | `backend/migrations/202612300907_add_progress_completed_at.ts`, progress repository | ST-CUS02-004-BE-14 |
+
+As built:
+
+- `completed_at` is set by the progress repository (`coalesce` on update), not by `ProgressSaveService`. Lessons already done were given their last saved time.
 
 ## 6. Slices
 

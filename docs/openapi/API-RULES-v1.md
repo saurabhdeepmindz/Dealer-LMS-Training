@@ -29,6 +29,12 @@ These rules say how the API contract of Suraksha Mitra changes without breaking 
 
 `scripts/diff_contract.py old.json new.json` lists the breaking ones; a build that carries any of them without a new MAJOR fails.
 
+### 3a. Error codes added after the first contract
+
+| Code | Status | When | Announced |
+|---|---|---|---|
+| `IDEMPOTENCY_KEY_REUSED` | 409 | An `Idempotency-Key` is sent again, by the same caller to the same operation, with a different request. Nothing runs. Send the changed request with a new key | 30 Dec 2026 (owner's decision, S20.8). Operations with the header already list 409. Not checked on the speech question upload |
+
 ## 4. Deprecation
 1. The owner story marks the operation `deprecated: true` in the contract and states the replacement.
 2. Responses carry `Deprecation: true` and `Sunset: <date>` headers from the day of announcement.
@@ -62,3 +68,4 @@ The SDK version follows the contract MAJOR; its release notes name the contract 
 | 0.1 | 27 Dec 2026 | First draft from template v1.0 |
 
 | 0.2 | 27 Dec 2026 | Project values filled; three files instead of one because the HLD fixes three base paths |
+| 0.3 | 30 Dec 2026 | New error code `IDEMPOTENCY_KEY_REUSED` announced (section 3a) |

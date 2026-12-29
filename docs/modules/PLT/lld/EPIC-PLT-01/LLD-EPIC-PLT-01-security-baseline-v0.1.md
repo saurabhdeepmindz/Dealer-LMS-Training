@@ -362,15 +362,23 @@ Read and write per story (tables of other epics are read only):
 
 ## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
 
-The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).
 
 | Table | Change | Files | Sub-task |
 |---|---|---|---|
-| `changeable tables` | `created_at`, `updated_at` (set by a trigger) | `backend/migrations/YYYYMMDDHHmm_add_record_timestamps.ts` | ST-PLT01-001-BE-19 |
-| `built tables that point at another` | foreign keys on `(tenant_id, id)` | `backend/migrations/YYYYMMDDHHmm_add_tenant_foreign_keys.ts` | ST-PLT01-001-BE-20 |
-| `idempotency_record` | `request_hash`; same key with another request is refused (409) | `backend/migrations/YYYYMMDDHHmm_add_request_hash.ts`, `IdempotencyInterceptor`, model | ST-PLT01-005-BE-08 |
-| `outbox_entry` | `last_error` | `backend/migrations/YYYYMMDDHHmm_add_outbox_last_error.ts`, `OutboxDispatcher`, model | ST-PLT01-006-BE-09 |
-| `session` | `ended_at`; deleted 30 days after it ends | `backend/migrations/YYYYMMDDHHmm_add_session_ended_at.ts`, `SessionEnd`, `SessionCleanup` | ST-PLT01-010-BE-13 |
+| `changeable tables` | `created_at`, `updated_at` (set by a trigger) | `backend/migrations/202612300901_add_record_timestamps.ts` | ST-PLT01-001-BE-19 |
+| `built tables that point at another` | foreign keys on `(tenant_id, id)` | `backend/migrations/202612300902_add_tenant_foreign_keys.ts` | ST-PLT01-001-BE-20 |
+| `idempotency_record` | `request_hash`; same key with another request is refused (409) | `backend/migrations/202612300903_add_request_hash.ts`, `IdempotencyInterceptor`, model | ST-PLT01-005-BE-08 |
+| `outbox_entry` | `last_error` | `backend/migrations/202612300904_add_outbox_last_error.ts`, outbox processor, repository | ST-PLT01-006-BE-09 |
+| `session` | `ended_at`; deleted 30 days after it ends | `backend/migrations/202612300905_add_session_ended_at.ts`, session repository, `SessionCleanup` | ST-PLT01-010-BE-13 |
+
+As built:
+
+- A time the application gives for `updated_at` (stage and tip states) is kept; otherwise a trigger sets it. Rows written before the upgrade hold the time of the upgrade as `created_at` and `updated_at`.
+- The foreign-key migration and the backfills lift the forced row-level security for their own transaction (`migrations/owner-sight.ts`), because it binds the table owner too.
+- The request hash is SHA-256 of the query and the key-sorted body; a multipart upload is not compared (owner's decision, 30 Dec 2026). It is not keyed: before a staff password operation is protected this way, key it or leave that body out.
+- The reason of a failed try is masked by `libs/database/src/repositories/outbox-entry/reason.ts` and passed by the background worker's outbox processor.
+- `ended_at` is set by the session repository (`markUsed`, `revokeFamily`). `SessionCleanup` removes through a second repository on the jobs connection, so the scheduler now needs `DB_JOBS_PASSWORD`. The jobs role may read only `tenant_id` and `ended_at`, and delete.
 
 ## 6. Slices
 

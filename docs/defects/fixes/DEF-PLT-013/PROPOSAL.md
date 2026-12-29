@@ -1,6 +1,6 @@
 # Fix proposal · DEF-PLT-013 schema corrections of the built tables
 
-29 Dec 2026. Severity S2. Sprint S20.8. **To be decided at the review gate (task 2). Nothing is built yet.**
+29 Dec 2026. Severity S2. Sprint S20.8. **Decided at the review gate on 30 Dec 2026** (section 3a).
 
 [TOC]
 
@@ -61,6 +61,16 @@ One limit, with A or B: the speech question is a file upload, and the global int
 | C | Moves or deletes the bad rows | None | Rows are lost from their tables |
 
 On the local developer database no row breaks a key today (consent, registration and code rows checked; the other child tables are empty). No other database was checked.
+
+## 3a. Owner decisions (30 Dec 2026)
+
+| Point | Decision |
+|---|---|
+| 3.1 Registrations | A. Removal after 24 hours is the owner's decision. A test on PostgreSQL shows that finished registrations and their consent history are kept |
+| 3.2 Reused key | A: 409 `IDEMPOTENCY_KEY_REUSED`, added to the API rules. No request hash on the speech upload |
+| 3.3 Bad rows | A: the upgrade stops and names the table |
+| DEF-PLT-015 | Agreed: fixed in S20.8 |
+| DEF-PLT-014 | Agreed: not fixed here; its own sprint (S20.9) before S20.5 |
 
 ## 4. Design points found while writing the tests
 

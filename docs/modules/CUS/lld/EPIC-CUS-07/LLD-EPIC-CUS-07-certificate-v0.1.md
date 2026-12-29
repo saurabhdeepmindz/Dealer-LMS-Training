@@ -264,11 +264,11 @@ Read and write per story (tables of other epics are read only, through a port):
 
 ## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
 
-The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. Built in sprint S20.8 (30 Dec 2026).
 
 | Table | Change | Files | Sub-task |
 |---|---|---|---|
-| `certificate` | unique `(tenant_id, signed_code)` | `backend/migrations/YYYYMMDDHHmm_add_certificate_code_index.ts` | ST-CUS07-001-BE-18 |
+| `certificate` | unique `(tenant_id, signed_code)` | `backend/migrations/202612300909_add_certificate_code_index.ts` | ST-CUS07-001-BE-18 |
 
 ## 6. Slices
 
