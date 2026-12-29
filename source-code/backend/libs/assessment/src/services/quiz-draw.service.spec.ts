@@ -37,6 +37,7 @@ const make = (settings: Record<string, unknown> = {}, bank = seed(30)) => {
   const audit = { record: vi.fn(async () => undefined) };
   let n = 0;
   const service = new QuizDrawService({
+    dealers: { dealerOf: async () => undefined },
     settings: new AssessmentSettingsReader(source, new AssessmentConfig({}).defaults()),
     retry: new RetryPolicy(),
     questions: stand.questionReader(),

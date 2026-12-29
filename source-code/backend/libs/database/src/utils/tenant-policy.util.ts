@@ -18,7 +18,8 @@
 
 /** What a migration gives the builder: one way to run a statement. */
 export interface StatementRunner {
-  raw(sql: string): Promise<unknown>;
+  /** `bindings` fill the `??` of a name, so that no table name is put into the text by hand. */
+  raw(sql: string, bindings?: readonly string[]): Promise<unknown>;
 }
 
 /** Options of a table: `hasUnit` when it has a `unit_id` column. */

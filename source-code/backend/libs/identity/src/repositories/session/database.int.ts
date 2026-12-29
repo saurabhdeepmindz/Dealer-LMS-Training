@@ -78,7 +78,7 @@ describe('DatabaseSessionRepository', () => {
   it('markUsed changes an ACTIVE session only and is true only when one row changed', async () => {
     const { tenant, rows: [s] } = await given({});
     expect(await world.as(tenant, () => repo().markUsed(tenant, s!.id))).toBe(true);
-    expect(world.seen[0]!.sql).toMatch(/^update session set status = \? where/);
+    expect(world.seen[0]!.sql).toMatch(/^update session set status = \?, ended_at = current_timestamp where/);
     expect(world.seen[0]!.bindings).toEqual(expect.arrayContaining(['used', tenant, s!.id, 'active']));
     expect(await world.as(tenant, () => repo().markUsed(tenant, s!.id))).toBe(false);
     expect((await stored(tenant, s!.id))[0]!.status).toBe('used');

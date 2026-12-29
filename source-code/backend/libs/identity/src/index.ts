@@ -65,11 +65,17 @@ export { CONSENT_CHOICES, ConsentRecord } from './models/consent-record.model.js
 export type { ConsentChoiceKey, ConsentRecordRow } from './models/consent-record.model.js';
 export { NoticeNotFoundException } from './errors/notice-not-found.exception.js';
 export { ProfileNotFoundException } from './errors/profile-not-found.exception.js';
+export { ConsentEvent } from './models/consent-event.model.js';
+export type { ConsentChannel, ConsentEventRow } from './models/consent-event.model.js';
 export { ConsentChoicePolicy } from './policies/consent-choice.policy.js';
 export { ConsentNoticeRepository, DatabaseConsentNoticeRepository, InMemoryConsentNoticeRepository } from './repositories/consent-notice/index.js';
 export { ConsentRecordRepository, DatabaseConsentRecordRepository, InMemoryConsentRecordRepository } from './repositories/consent-record/index.js';
 export type { ConsentOwner } from './repositories/consent-record/index.js';
 export { NoticeTextCleaner } from './services/notice-text-cleaner.service.js';
+export { ConsentEventRepository, DatabaseConsentEventRepository, InMemoryConsentEventRepository } from './repositories/consent-event/index.js';
+export { DatabaseRegistrationCleanupRepository, InMemoryRegistrationCleanupRepository, RegistrationCleanupRepository } from './repositories/registration-cleanup/index.js';
+export type { CleanupCounts } from './repositories/registration-cleanup/index.js';
+export { CustomerDealerLookup } from './services/customer-dealer.service.js';
 export { ConsentService } from './services/consent.service.js';
 export type { ConsentServiceDeps, ConsentState, NoticeView, RecordInput, WithdrawInput } from './services/consent.service.js';
 export { Customer } from './models/customer.model.js';

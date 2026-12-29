@@ -13,11 +13,12 @@
 
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { ConsentRecordRepository } from './contract.js';
 import { DatabaseConsentRecordRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseConsentRecordRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseConsentRecordRepository(world.tenants));
 const rec = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, customer_id: id(), registration_id: null, choice: 'messages', given: true, notice_version: 'v1', language_shown: 'en', changed_at: '2026-12-27T10:00:00.000Z', ...over }) as never as any;
 const given = async (...overs: Record<string, unknown>[]) => {
   const tenant = id();
@@ -66,7 +67,8 @@ describe('DatabaseConsentRecordRepository', () => {
     const { tenant } = await given({ customer_id: customer }, { customer_id: customer, choice: 'learning-record' });
     const at = '2026-12-28T10:00:00.000Z';
     expect(await world.as(tenant, () => repo().switchOff(tenant, customer, 'messages', at))).toBe(1);
-    expect(world.seen).toHaveLength(1);
+    expect(world.seen).toHaveLength(2); // the change, then its history row (DEF-PLT-013)
+    expect(world.seen[1]!.sql).toMatch(/^insert into consent_event /);
     expect(world.seen[0]!.sql).toMatch(/^update consent_record set/);
     expect(world.seen[0]!.bindings).toEqual(expect.arrayContaining([false, at, tenant, customer, 'messages', true, 'learning-record']));
     expect(await world.as(tenant, () => repo().switchOff(tenant, customer, 'messages', at))).toBe(0);

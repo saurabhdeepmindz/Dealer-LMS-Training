@@ -13,11 +13,12 @@
 
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { RegistrationRepository } from './contract.js';
 import { DatabaseRegistrationRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseRegistrationRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseRegistrationRepository(world.tenants));
 const row = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, handle_hash: id(), dealer_id: id(), device_kind: 'phone', language: 'en', name_encrypted: 'k1.a.b', mobile_encrypted: 'k1.c.d', mobile_hash: id(), customer_id: null, status: 'new', created_at: '2026-12-27T10:00:00.000Z', ...over }) as never as any;
 const given = async (over: Record<string, unknown> = {}) => {
   const tenant = id();
@@ -71,7 +72,8 @@ describe('DatabaseRegistrationRepository', () => {
     expect([(await stored(tenant)).status, (await stored(tenant)).customer_id]).toEqual(['used', customer]);
     expect(await world.as(tenant, () => repo().markUsed(tenant, made.id, id()))).toBe(0);
     const next = await given();
-    expect(await world.as(next.tenant, () => repo().markUsed(next.tenant, next.made.id, customer))).toBe(1);
-    expect((await stored(next.tenant)).customer_id).toBe(customer);
+    const theirs = id();
+    expect(await world.as(next.tenant, () => repo().markUsed(next.tenant, next.made.id, theirs))).toBe(1);
+    expect((await stored(next.tenant)).customer_id).toBe(theirs);
   });
 });

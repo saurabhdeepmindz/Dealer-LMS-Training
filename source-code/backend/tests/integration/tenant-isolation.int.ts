@@ -17,6 +17,9 @@ const insert = (table: string, row: Record<string, unknown>) => {
   return { text: `INSERT INTO ${table} (${keys.map((k) => `"${k}"`).join(', ')}) VALUES (${keys.map((_, i) => `$${i + 1}`).join(', ')})`, values: Object.values(row) };
 };
 
+/** The tables the cross-tenant jobs reach (DEF-PLT-002; more since DEF-PLT-013). */
+const JOBS_TABLES = ['consent_event', 'consent_record', 'idempotency_record', 'one_time_code', 'outbox_entry', 'registration', 'session'];
+
 describe('DEF-PLT-002 tenant isolation on the real tables (AC-SEC tenant isolation, OWASP A01)', () => {
   let world: World;
   let app: any;
@@ -60,7 +63,7 @@ describe('DEF-PLT-002 tenant isolation on the real tables (AC-SEC tenant isolati
       WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname NOT LIKE 'knex%' ORDER BY c.relname`);
     expect(found.map((t: any) => t.name)).toEqual([...TABLES].sort());
     for (const t of found) {
-      const jobs = ['idempotency_record', 'outbox_entry'].includes(t.name) ? [`${t.name}_jobs:dealer_jobs`] : [];
+      const jobs = JOBS_TABLES.includes(t.name) ? [`${t.name}_jobs:dealer_jobs`] : [];
       expect(t).toMatchObject({ enabled: true, forced: true, owner: 'dealer_owner', policies: [...jobs, `${t.name}_tenant_isolation:all`] });
     }
   });
@@ -76,8 +79,12 @@ describe('DEF-PLT-002 tenant isolation on the real tables (AC-SEC tenant isolati
     expect(await inTenant(tenantA, () => count(table))).toBe(1);
     expect(await inTenant(tenantB, () => count(table))).toBe(0);
     expect(await count(table)).toBe(0);
-    expect((await inTenant(tenantB, () => app.query(`UPDATE ${table} SET tenant_id = tenant_id`), false) as any).rowCount).toBe(0);
-    expect((await inTenant(tenantB, () => app.query(`DELETE FROM ${table}`), false) as any).rowCount).toBe(0);
+    const writes = [`UPDATE ${table} SET tenant_id = tenant_id`, `DELETE FROM ${table}`];
+    // The consent history is insert-only: the application role may not even try (DEF-PLT-013).
+    for (const sql of writes) {
+      if (table === 'consent_event') await expect(inTenant(tenantB, () => app.query(sql), false)).rejects.toThrow(/permission denied/);
+      else expect((await inTenant(tenantB, () => app.query(sql), false) as any).rowCount).toBe(0);
+    }
     await expect(inTenant(tenantB, () => app.query(insert(table, row)), false)).rejects.toThrow(/row-level security/);
   });
 });

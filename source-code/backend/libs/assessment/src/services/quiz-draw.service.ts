@@ -11,6 +11,7 @@
  */
 import type { AttemptTransitions } from '../policies/attempt-transitions.policy.js';
 import type { RetryPolicy } from '../policies/retry.policy.js';
+import type { CustomerDealerPort } from '../ports/customer-dealer.port.js';
 import type { DrawableQuestion, QuestionReaderPort, QuestionView } from '../ports/question-reader.port.js';
 import type { QuizAnswerRepository } from '../repositories/quiz-answer/contract.js';
 import type { QuizAttemptRepository } from '../repositories/quiz-attempt/contract.js';
@@ -39,6 +40,8 @@ export interface QuizDrawDeps {
   readonly audit: { record(event: { kind: 'action'; what: string; result: 'applied'; actorId: string; tenantId: string }): Promise<unknown> };
   readonly newId: () => string;
   readonly now: () => Date;
+  /** The dealer of the customer, kept on the attempt for dealer reports. */
+  readonly dealers: CustomerDealerPort;
 }
 
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
@@ -65,8 +68,9 @@ export class QuizDrawService {
     const picked = d.picker.pick(candidates, seen, settings.questionCount);
     const attemptId = d.newId();
     await d.transaction.run(async () => {
+      const dealerId = await d.dealers.dealerOf(tenantId, customerId);
       await this.replaceOpenAttempt(tenantId, customerId);
-      await this.store(tenantId, customerId, language, attemptId, picked, settings);
+      await this.store(tenantId, customerId, language, attemptId, picked, settings, dealerId ?? null);
       await d.audit.record({ kind: 'action', what: 'assessment.attempt.start', result: 'applied', actorId: customerId, tenantId });
     });
     return { attemptId, questions: await this.show(tenantId, language, picked) };
@@ -80,9 +84,9 @@ export class QuizDrawService {
     await this.deps.answers.clearForAttempt(tenantId, open.id);
   }
 
-  private async store(tenantId: string, customerId: string, language: string, attemptId: string, picked: readonly DrawableQuestion[], settings: { questionCount: number; passMarkPct: number }): Promise<void> {
+  private async store(tenantId: string, customerId: string, language: string, attemptId: string, picked: readonly DrawableQuestion[], settings: { questionCount: number; passMarkPct: number }, dealerId: string | null): Promise<void> {
     const d = this.deps;
-    await d.attempts.insert(tenantId, { id: attemptId, tenant_id: tenantId, customer_id: customerId, status: 'in_progress', question_count: settings.questionCount, pass_mark_pct: settings.passMarkPct, language, started_at: d.now().toISOString(), submitted_at: null, correct_count: null, wrong_count: null, skipped_count: null, passed: null });
+    await d.attempts.insert(tenantId, { id: attemptId, tenant_id: tenantId, customer_id: customerId, dealer_id: dealerId, status: 'in_progress', question_count: settings.questionCount, pass_mark_pct: settings.passMarkPct, language, started_at: d.now().toISOString(), submitted_at: null, correct_count: null, wrong_count: null, skipped_count: null, passed: null });
     await d.answers.insertDrawn(tenantId, picked.map((q, i) => ({ id: d.newId(), tenant_id: tenantId, attempt_id: attemptId, question_id: q.questionId, question_version: q.version, number: i + 1, option_chosen: null, skipped: false, answered_at: null })));
   }
 

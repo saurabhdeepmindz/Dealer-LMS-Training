@@ -104,3 +104,23 @@ describe('SessionCleanup.run', () => {
     for (const bad of [0, -1, 1.5]) expect(() => new SessionCleanup(new InMemorySessionRepository(), { listTenantIds: async () => [] }, { async end() {} }, { forTenant: async (_t, w) => w() }, () => NOW, limits, { batchSize: bad })).toThrow();
   });
 });
+
+describe('SessionCleanup removal of long-ended sessions (DEF-PLT-013)', () => {
+  const job = (sessions: { deleteEndedBefore: (cutoff: Date) => Promise<number> }, reported: unknown[] = []) =>
+    new SessionCleanup({ listExpired: async () => [] }, { listTenantIds: async () => ['t-1'] }, { end: async () => undefined }, { forTenant: async (_t, work) => work() },
+      () => NOW, limits, { batchSize: 10, removal: { sessions, keepSeconds: 2592000 }, onError: (e) => reported.push(e) });
+
+  it('removes what ended longer ago than the keeping time and reports how many', async () => {
+    const cutoffs: Date[] = [];
+    const out = await job({ deleteEndedBefore: async (c) => { cutoffs.push(c); return 4; } }).run();
+    expect(out).toEqual({ tenants: 1, ended: 0, failed: 0, removed: 4 });
+    expect(cutoffs).toEqual([new Date(NOW - 2592000 * 1000)]);
+  });
+
+  it('counts and reports a removal that fails, and the run still ends', async () => {
+    const reported: unknown[] = [];
+    const out = await job({ deleteEndedBefore: async () => { throw new Error('boom'); } }, reported).run();
+    expect(out).toEqual({ tenants: 1, ended: 0, failed: 1, removed: 0 });
+    expect(reported).toHaveLength(1);
+  });
+});

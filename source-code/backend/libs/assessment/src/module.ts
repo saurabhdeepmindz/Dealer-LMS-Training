@@ -33,6 +33,7 @@ export const ASSESSMENT_TOKENS = Object.freeze({
   SETTINGS_DEFAULTS: 'ASM_SETTINGS_DEFAULTS',
   QUESTION_SOURCE: 'ASM_QUESTION_SOURCE',
   QUESTION_READER: 'ASM_QUESTION_READER',
+  CUSTOMER_DEALER: 'ASM_CUSTOMER_DEALER',
   STAGE_READER: 'ASM_STAGE_READER',
   TITLE_READER: 'ASM_TITLE_READER',
   CERTIFICATE_ISSUER: 'ASM_CERTIFICATE_ISSUER',
@@ -66,9 +67,9 @@ const PROVIDERS: Provider[] = [
   ),
   made(
     QuizDrawService,
-    [AssessmentSettingsReader, RetryPolicy, T.QUESTION_READER, QuestionPicker, QuizAttemptRepository, QuizAnswerRepository, T.TRANSACTION, AttemptTransitions, T.AUDIT, T.NEW_ID, T.CLOCK],
-    (settings: never, retry: never, questions: never, picker: never, attempts: never, answers: never, transaction: never, transitions: never, audit: never, newId: never, now: never) =>
-      new QuizDrawService({ settings, retry, questions, picker, attempts, answers, transaction, transitions, audit, newId, now }),
+    [AssessmentSettingsReader, RetryPolicy, T.QUESTION_READER, QuestionPicker, QuizAttemptRepository, QuizAnswerRepository, T.TRANSACTION, AttemptTransitions, T.AUDIT, T.NEW_ID, T.CLOCK, T.CUSTOMER_DEALER],
+    (settings: never, retry: never, questions: never, picker: never, attempts: never, answers: never, transaction: never, transitions: never, audit: never, newId: never, now: never, dealers: never) =>
+      new QuizDrawService({ settings, retry, questions, picker, attempts, answers, transaction, transitions, audit, newId, now, dealers }),
   ),
   made(
     SubmitAttemptService,

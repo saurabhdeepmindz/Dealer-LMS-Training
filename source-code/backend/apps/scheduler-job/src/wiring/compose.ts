@@ -1,10 +1,11 @@
 /**
  * @file    compose.ts
  * @module  SchedulerJob
- * @fix     DEF-PLT-001
+ * @fix     DEF-PLT-001, DEF-PLT-013
  *
  * In plain words: builds the scheduled jobs. Each one takes the list of tenants and does its work one tenant at a time,
- * inside that tenant.
+ * inside that tenant. The removal of old sessions, codes and
+ * unfinished registrations covers every tenant at once, on the jobs connection.
  */
 import { CustomerSessionConfig } from '../../../../config/customer-session.js';
 import { JobsConfig } from '../../../../config/jobs.js';
@@ -13,10 +14,12 @@ import type { SecurityConfig, SettingsSource } from '../../../../config/security
 import { AuditChainVerifier } from '@libs/audit';
 import { SessionEnd, openData } from '@libs/core';
 import type { AppResources } from '@libs/core';
-import { DatabaseSessionRepository, IdleSessionPolicy, SessionSettingsProvider } from '@libs/identity';
+import type { createDatabase } from '@libs/database';
+import { DatabaseRegistrationCleanupRepository, DatabaseSessionRepository, IdleSessionPolicy, SessionSettingsProvider } from '@libs/identity';
 import { DatabaseProgressRepository, RetentionPolicy } from '@libs/learning';
 import { localStandIn } from '@libs/local-stand-ins';
 import { MaskedLogger, SecurityEventEmitter } from '@libs/observability';
+import { CodeCleanup } from '../services/code-cleanup.service.js';
 import { AuditChainCheck } from '../services/audit-chain-check.service.js';
 import { CustomerIdleSweep } from '../services/customer-idle-sweep.service.js';
 import { ProgressRetentionJob } from '../services/progress-retention.service.js';
@@ -32,7 +35,7 @@ export interface SchedulerSettings {
   readonly local?: LocalSettings;
 }
 
-export function composeScheduler(settings: SchedulerSettings, resources: AppResources) {
+export function composeScheduler(settings: SchedulerSettings, resources: AppResources, jobsDatabase: ReturnType<typeof createDatabase>) {
   const { appEnv, env, security, local } = settings;
   const standInSettings = local && { keySeed: local.keySeed, smsFile: local.smsFile, tenantIds: [local.tenantId] };
   const standIn = <K extends Parameters<typeof localStandIn>[1]>(name: K) => localStandIn(appEnv, name, standInSettings);
@@ -45,14 +48,18 @@ export function composeScheduler(settings: SchedulerSettings, resources: AppReso
   const runner = { forTenant: <T>(tenantId: string, work: () => Promise<T>) => context.run({ tenantId }, work) };
   const onError = (error: unknown) => logger.error('scheduled job step failed', { reason: error instanceof Error ? error.name : 'unknown' });
 
-  const sessions = new DatabaseSessionRepository(tenants);
+  const sessions = new DatabaseSessionRepository(tenants, jobsDatabase);
   const tenantSettings = standIn('TenantSettingsPort');
   const sessionTimes = security.session();
   const limits = { idleSeconds: sessionTimes.idleSeconds, absoluteSeconds: sessionTimes.absoluteSeconds };
   const ender = new SessionEnd(sessions, { record: (event) => audit.record({ ...event, kind: 'action' } as never) }, tx);
   const idlePolicy = new IdleSessionPolicy(new SessionSettingsProvider(tenantSettings, new CustomerSessionConfig(env).values()), security, now);
 
-  const cleanup = new SessionCleanup(sessions, lister, ender, runner, now, limits, { batchSize: times.batchSize, onError });
+  const cleanup = new SessionCleanup(sessions, lister, ender, runner, now, limits, { batchSize: times.batchSize, onError, removal: { sessions, keepSeconds: times.sessionKeepSeconds } });
+  const codeCleanup = new CodeCleanup({
+    stale: new DatabaseRegistrationCleanupRepository(jobsDatabase), keepSeconds: times.codeKeepSeconds, now,
+    record: (what) => runner.forTenant(PLATFORM_TENANT_ID, () => audit.record({ kind: 'action', actorId: 'system', tenantId: PLATFORM_TENANT_ID, what, result: 'applied' })),
+  });
   const idleSweep = new CustomerIdleSweep({ tenants: lister, runner, policy: idlePolicy, sessions, ender, transaction: tx, now, batchSize: times.batchSize, onError });
   const retention = new ProgressRetentionJob({
     tenants: lister, runner, policy: new RetentionPolicy(tenantSettings, now), progress: new DatabaseProgressRepository(tenants), transaction: tx, audit,
@@ -63,6 +70,7 @@ export function composeScheduler(settings: SchedulerSettings, resources: AppReso
 
   const jobs = [
     { name: 'session cleanup', seconds: times.cleanupSeconds, run: () => cleanup.run() },
+    { name: 'code cleanup', seconds: times.cleanupSeconds, run: () => codeCleanup.run() },
     { name: 'idle sweep', seconds: times.sweepSeconds, run: () => idleSweep.run() },
     { name: 'progress retention', seconds: times.retentionSeconds, run: () => retention.run() },
     { name: 'audit chain check', seconds: times.chainCheckSeconds, run: () => chainCheck.run() },

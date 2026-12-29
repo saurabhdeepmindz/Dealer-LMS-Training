@@ -25,6 +25,9 @@ export class JobsConfig {
       retentionSeconds: this.whole('JOB_RETENTION_SECONDS', 86_400),
       chainCheckSeconds: this.whole('JOB_AUDIT_CHECK_SECONDS', 86_400),
       batchSize: this.whole('JOB_BATCH_SIZE', 100),
+      // How long a code, an unfinished registration and an ended session are kept (HLD 19.8: 24 hours and 30 days).
+      codeKeepSeconds: this.whole('JOB_CODE_KEEP_SECONDS', 86_400),
+      sessionKeepSeconds: this.whole('JOB_SESSION_KEEP_SECONDS', 2_592_000),
     };
   }
 

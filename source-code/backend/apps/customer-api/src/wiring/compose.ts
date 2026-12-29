@@ -32,7 +32,7 @@ import {
 import type { AppResources } from '@libs/core';
 import { OutboxWriter, DatabaseOutboxEntryRepository, TenantContext } from '@libs/database';
 import {
-  CodeAttemptsPolicy, CodeVerificationService, ConsentChoicePolicy, ConsentService, CustomerIdGenerator, CustomerProfileService, CustomerProvisioner,
+  CodeAttemptsPolicy, CodeVerificationService, ConsentChoicePolicy, ConsentService, CustomerDealerLookup, CustomerIdGenerator, CustomerProfileService, CustomerProvisioner,
   CustomerSessionReader, CustomerSessionService, CustomerTokenRefresher, DatabaseConsentNoticeRepository, DatabaseConsentRecordRepository,
   DatabaseCustomerRepository, DatabaseOneTimeCodeRepository, DatabaseRegistrationRepository, DatabaseSessionRepository, EntryResolver, IdleSessionPolicy,
   MobileLookupHasher, MobileMasker, MobileNumberPolicy, NoticeTextCleaner, OneTimeCodeHasher, OneTimeCodeService, PublicTenantResolver, RefreshRotation,
@@ -213,6 +213,7 @@ export function composeCustomerApi(settings: CustomerApiSettings, resources: App
     [ASSESSMENT_TOKENS.QUESTION_SOURCE, standIn('QuestionReaderPort')],
     [ASSESSMENT_TOKENS.STAGE_READER, standIn('assessment.StageCompletionReaderPort')],
     [ASSESSMENT_TOKENS.TITLE_READER, standIn('LessonTitleReaderPort')],
+    [ASSESSMENT_TOKENS.CUSTOMER_DEALER, new CustomerDealerLookup(customers)],
     [ASSESSMENT_TOKENS.CERTIFICATE_ISSUER, standIn('CertificateIssuerPort')],
     [ASSESSMENT_TOKENS.RANDOM, random],
     [ASSESSMENT_TOKENS.TRANSACTION, tx],

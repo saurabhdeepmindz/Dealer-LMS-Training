@@ -12,11 +12,12 @@
  */
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { DuplicateAttemptError, QuizAttemptRepository } from './contract.js';
 import { DatabaseQuizAttemptRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseQuizAttemptRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseQuizAttemptRepository(world.tenants));
 const STARTED = '2027-01-05T10:00:00.000Z';
 const AT = '2027-01-05T10:20:00.000Z';
 const make = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, customer_id: id(), status: 'in_progress', question_count: 10, pass_mark_pct: 70, language: 'en', started_at: STARTED, submitted_at: null, correct_count: null, wrong_count: null, skipped_count: null, passed: null, ...over }) as never as any;
@@ -77,13 +78,13 @@ describe('DatabaseQuizAttemptRepository', () => {
     expect(world.seen[0]!.bindings).toEqual([tenant, made.customer_id, 'submitted', 'passed', 'not_passed']);
   });
 
-  it('insert is one insert with thirteen bindings; a row for another tenant is refused; a unique violation is a second attempt in progress', async () => {
+  it('insert is one insert with fourteen bindings; a row for another tenant is refused; a unique violation is a second attempt in progress', async () => {
     const tenant = id();
     const made = make(tenant);
     const out = await world.as(tenant, () => repo().insert(tenant, made));
     expect(out.started_at).toBe(STARTED);
     expect(world.seen[0]!.sql).toMatch(/^insert into quiz_attempt .* returning/);
-    expect(world.seen[0]!.bindings).toHaveLength(13);
+    expect(world.seen[0]!.bindings).toHaveLength(14);
     await expect(world.as(tenant, () => repo().insert(id(), made))).rejects.toThrow(/another tenant/);
     const again = make(tenant, { customer_id: made.customer_id });
     await expect(world.as(tenant, () => repo().insert(tenant, again))).rejects.toBeInstanceOf(DuplicateAttemptError);

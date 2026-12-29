@@ -41,6 +41,6 @@ export abstract class OutboxEntryRepository {
   /** The effect happened: the entry leaves the queue. */
   abstract markDone(id: string): Promise<void>;
 
-  /** The effect failed: retry at `retryAt`, or give up (status failed) when it is null. */
-  abstract markFailed(id: string, retryAt: Date | null): Promise<void>;
+  /** The effect failed: retry at `retryAt`, or give up (status failed) when it is null. `reason` is kept, masked, as the last error. */
+  abstract markFailed(id: string, retryAt: Date | null, reason?: string): Promise<void>;
 }

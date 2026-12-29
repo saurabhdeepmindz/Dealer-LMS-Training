@@ -12,10 +12,16 @@
 import { randomUUID } from 'node:crypto';
 import { lastValueFrom, of } from 'rxjs';
 import { composeScheduler } from '../../apps/scheduler-job/src/wiring/compose.js';
+import { RlsSession } from '../../libs/database/src/services/rls-session.service.js';
+import { TenantDatabase } from '../../libs/database/src/services/tenant-database.service.js';
+import { TenantContext } from '../../libs/database/src/tenant-context.js';
+import { DatabaseSettings } from '../../config/database.js';
+import { createDatabase } from '../../libs/database/src/services/database.factory.js';
 import { startSettings } from '../../config/start.js';
 import { DatabaseOutboxEntryRepository } from '../../libs/database/src/repositories/outbox-entry/database.js';
 import { IdempotencyInterceptor } from '../../libs/core/src/interceptors/idempotency.interceptor.js';
 import { DatabaseIdempotencyRecordRepository } from '../../libs/core/src/repositories/idempotency-record/database.js';
+import { DatabaseRegistrationRepository } from '../../libs/identity/src/repositories/registration/database.js';
 import { DatabaseConsentRecordRepository } from '../../libs/identity/src/repositories/consent-record/database.js';
 import { DatabaseSessionRepository } from '../../libs/identity/src/repositories/session/database.js';
 import { DatabaseProgressRepository } from '../../libs/learning/src/repositories/progress/database.js';
@@ -29,6 +35,7 @@ import { useRepoWorld } from './repo.world.js';
 import { rows, type Row } from './tables.world.js';
 
 const world = useRepoWorld();
+const context = new TenantContext();
 const AT = '2026-12-29T10:00:00.000Z';
 const hex = () => randomUUID().replaceAll('-', '').padEnd(64, '0');
 const fixture = (tenantId: string, table: string, over: Row = {}): Row => ({ ...rows(tenantId).find(([name]) => name === table)![1], ...over });
@@ -168,6 +175,27 @@ describe('DEF-PLT-013 request hash on repeat protection', () => {
   });
 });
 
+describe('DEF-PLT-013 a file upload is not compared (owner, 30 Dec 2026)', () => {
+  it('a repeat of a multipart request gives the first result, whatever it carries', async () => {
+    const saved: unknown[] = [];
+    const caller = { tenantId: randomUUID(), userId: randomUUID() };
+    const interceptor = new IdempotencyInterceptor({
+      repository: new DatabaseIdempotencyRecordRepository(world.tenants, world.jobs),
+      store: { put: async (body) => String(saved.push(body) - 1), get: async (ref) => saved[Number(ref)] },
+      maxAgeSeconds: 86_400,
+    });
+    const key = randomUUID();
+    let runs = 0;
+    const send = () => {
+      const context = { switchToHttp: () => ({ getRequest: () => ({ method: 'POST', originalUrl: '/speech', headers: { 'idempotency-key': key, 'content-type': 'multipart/form-data; boundary=x' }, caller }), getResponse: () => ({ statusCode: 200, status: () => undefined, setHeader: () => undefined }) }) };
+      return world.as(caller.tenantId, () => lastValueFrom(interceptor.intercept(context as never, { handle: () => of(`run ${++runs}`) })));
+    };
+    expect([await send(), await send()]).toEqual(['run 1', 'run 1']);
+    const [kept] = await world.read(caller.tenantId, 'select request_hash from idempotency_record where key = ?', [key]);
+    expect(kept.request_hash).toBeNull();
+  });
+});
+
 describe('DEF-PLT-013 last error on the outbox', () => {
   it('a failed try keeps a masked reason, written by the jobs role', async () => {
     const tenant = randomUUID();
@@ -286,10 +314,12 @@ async function runJobs(jobsWorld: World, tenantId: string): Promise<void> {
   const env = localSettings(jobsWorld, 3999, { LOCAL_TENANT_ID: tenantId });
   const start = startSettings(env);
   const resources = start.open();
+  const jobsDatabase = createDatabase(DatabaseSettings.read(env, 'jobs').connection);
   try {
     const local = { tenantId, dealerId: randomUUID(), dealerToken: 'synthetic', smsFile: env.LOCAL_SMS_FILE!, keySeed: env.LOCAL_KEY_SEED! };
-    for (const job of composeScheduler({ appEnv: 'local', env, security: start.security, local }, resources).jobs) await job.run();
+    for (const job of composeScheduler({ appEnv: 'local', env, security: start.security, local }, resources, jobsDatabase).jobs) await job.run();
   } finally {
+    await jobsDatabase.destroy();
     await resources.close();
   }
 }
@@ -348,6 +378,56 @@ describe('DEF-PLT-013 clean-up of old sessions, codes and unfinished registratio
   });
 });
 
+describe('DEF-PLT-013 the clean-up keeps a finished registration and its consent history (owner, 30 Dec 2026)', () => {
+  it('registration, code, verification, then the job a day later', async () => {
+    const own = await createWorld();
+    const owner = await productDatabase(own.connection('owner'));
+    const app = await productDatabase(own.connection('app'));
+    const TENANT = randomUUID();
+    try {
+      await owner.migrate.latest({ migrationSource: await migrationSource() });
+      const tenants = new TenantDatabase(app, new RlsSession(context));
+      const consents = new DatabaseConsentRecordRepository(tenants);
+      const registrations = new DatabaseRegistrationRepository(tenants);
+      const run = (statement: string, bindings: unknown[] = []): Promise<any[]> =>
+        app.transaction(async (trx: any) => {
+          await trx.raw("select set_config('app.tenant_id', ?, true)", [TENANT]);
+          return (await trx.raw(statement, bindings)).rows;
+        });
+      const add = async (table: string, row: Row) => {
+        await run(`insert into ${table} (${Object.keys(row).map((c) => `"${c}"`).join(', ')}) values (${Object.keys(row).map(() => '?').join(', ')})`, Object.values(row));
+      };
+      const dayOld = new Date(Date.now() - 25 * 3_600_000).toISOString();
+      const [registrationId, customerId] = [randomUUID(), randomUUID()];
+      const registration = fixture(TENANT, 'registration', { id: registrationId, handle_hash: hex(), mobile_hash: hex(), created_at: dayOld });
+      await add('registration', registration);
+      await context.run({ tenantId: TENANT }, () =>
+        consents.insertChoices(TENANT, [{ id: randomUUID(), tenant_id: TENANT, customer_id: null, registration_id: registrationId, choice: 'learning-record', given: true, notice_version: '1', language_shown: 'en', changed_at: dayOld }], 'kiosk'),
+      );
+      await add('one_time_code', fixture(TENANT, 'one_time_code', { id: randomUUID(), registration_id: registrationId, issued_at: dayOld, status: 'used' }));
+      await add('customer', fixture(TENANT, 'customer', { id: customerId, customer_code: randomUUID(), mobile_hash: hex() }));
+      await context.run({ tenantId: TENANT }, async () => {
+        await consents.attachToCustomer(TENANT, registrationId, customerId);
+        await registrations.markUsed(TENANT, registrationId, customerId);
+      });
+
+      await runJobs(own, TENANT);
+
+      expect(await run('select id from registration')).toEqual([{ id: registrationId }]);
+      expect(await run('select 1 from one_time_code')).toHaveLength(0);
+      expect(await run('select customer_id from consent_record')).toEqual([{ customer_id: customerId }]);
+      expect(await run('select registration_id, customer_id, channel from consent_event order by created_at')).toEqual([
+        { registration_id: registrationId, customer_id: null, channel: 'kiosk' },
+        { registration_id: null, customer_id: customerId, channel: null },
+      ]);
+    } finally {
+      await app.destroy();
+      await owner.destroy();
+      await own.remove();
+    }
+  });
+});
+
 describe('DEF-PLT-013 on a database that already holds rows', () => {
   const BEFORE = '202612291000_create_platform_tenant_guard';
   const TENANT = randomUUID();
@@ -375,7 +455,9 @@ describe('DEF-PLT-013 on a database that already holds rows', () => {
       await db.destroy();
       await own.remove();
     };
-    return { run, upgrade, close };
+    // Takes back the last run of migrations: the ones the upgrade made.
+    const rollback = () => db.migrate.rollback({ migrationSource: source });
+    return { run, upgrade, rollback, close };
   }
 
   it('copies consent in force into the history and fills the new times', async () => {
@@ -395,12 +477,31 @@ describe('DEF-PLT-013 on a database that already holds rows', () => {
     }
   });
 
+  it('goes down and up again with its rows', async () => {
+    const old = await upgraded(async (add) => {
+      const { id } = await add('customer', { mobile_hash: hex() });
+      await add('consent_record', { customer_id: id });
+      await add('progress', { customer_id: id, state: 'done' });
+      await add('consent_notice', {}); // what the local seed writes
+    });
+    try {
+      await old.upgrade();
+      await old.rollback();
+      expect(await old.run('select 1 from progress')).toHaveLength(1);
+      expect(await old.run('select 1 from consent_notice')).toHaveLength(1);
+      await old.upgrade();
+      expect(await old.run('select 1 from consent_event')).toHaveLength(1);
+    } finally {
+      await old.close();
+    }
+  });
+
   it('gate 3: a row with no parent stops the migration, names the table and deletes nothing', async () => {
     const old = await upgraded(async (add) => {
       await add('progress', {});
     });
     try {
-      await expect(old.upgrade()).rejects.toThrow(/progress/);
+      await expect(old.upgrade()).rejects.toThrow(/progress\.customer_id: 1 row\(s\)/);
       expect(await old.run('select 1 from progress')).toHaveLength(1);
     } finally {
       await old.close();

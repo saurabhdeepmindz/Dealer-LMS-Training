@@ -19,6 +19,7 @@ import type { OutboxRow } from '../../models/outbox-entry.model.js';
 // @fix DEF-PLT-009
 import type { UnitOfWork } from '../../services/transaction-helper.service.js';
 import { OutboxEntryRepository } from './contract.js';
+import { maskedReason } from './reason.js';
 
 const COLUMNS = ['id', 'tenant_id', 'effect', 'payload', 'status', 'attempts', 'next_attempt_at', 'created_at'];
 const MAX_BATCH = 500;
@@ -66,8 +67,8 @@ export class DatabaseOutboxEntryRepository extends OutboxEntryRepository {
     await OutboxEntry.query(this.jobs).patch({ status: 'done' } as never).where('id', id);
   }
 
-  override async markFailed(id: string, retryAt: Date | null): Promise<void> {
-    const change = retryAt ? { next_attempt_at: retryAt.toISOString() } : { status: 'failed' };
+  override async markFailed(id: string, retryAt: Date | null, reason?: string): Promise<void> {
+    const change = { ...(retryAt ? { next_attempt_at: retryAt.toISOString() } : { status: 'failed' }), ...(reason ? { last_error: maskedReason(reason) } : {}) };
     await OutboxEntry.query(this.jobs).patch(change as never).where('id', id);
   }
 }

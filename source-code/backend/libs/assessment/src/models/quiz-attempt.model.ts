@@ -18,6 +18,8 @@ export interface QuizAttemptRow {
   readonly id: string;
   readonly tenant_id: string;
   readonly customer_id: string;
+  /** Null for an attempt made before the column existed. */
+  readonly dealer_id?: string | null;
   readonly status: AttemptStatusValue;
   readonly question_count: number;
   readonly pass_mark_pct: number;
@@ -30,7 +32,7 @@ export interface QuizAttemptRow {
   readonly passed: boolean | null;
 }
 
-export const QUIZ_ATTEMPT_COLUMNS: readonly string[] = ['id', 'tenant_id', 'customer_id', 'status', 'question_count', 'pass_mark_pct', 'language', 'started_at', 'submitted_at', 'correct_count', 'wrong_count', 'skipped_count', 'passed'];
+export const QUIZ_ATTEMPT_COLUMNS: readonly string[] = ['id', 'tenant_id', 'customer_id', 'dealer_id', 'status', 'question_count', 'pass_mark_pct', 'language', 'started_at', 'submitted_at', 'correct_count', 'wrong_count', 'skipped_count', 'passed'];
 const TEXT_COLUMNS = ['id', 'tenant_id', 'customer_id', 'language'] as const;
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 const date = (v: unknown): boolean => typeof v === 'string' && !Number.isNaN(Date.parse(v));
@@ -48,6 +50,7 @@ export class QuizAttempt extends BaseModel {
 
   id!: string;
   customer_id!: string;
+  dealer_id?: string | null;
   status!: AttemptStatusValue;
   question_count!: number;
   pass_mark_pct!: number;

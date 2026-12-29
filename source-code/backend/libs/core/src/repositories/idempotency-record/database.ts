@@ -18,7 +18,7 @@ import { IdempotencyRecord } from '../../models/idempotency-record.model.js';
 import type { IdempotencyRow } from '../../models/idempotency-record.model.js';
 import { IdempotencyRecordRepository } from './contract.js';
 
-const COLUMNS = ['id', 'tenant_id', 'key', 'route', 'caller_id', 'result_status', 'result_body_ref', 'created_at'];
+const COLUMNS = ['id', 'tenant_id', 'key', 'route', 'caller_id', 'result_status', 'result_body_ref', 'created_at', 'request_hash'];
 
 export class DatabaseIdempotencyRecordRepository extends IdempotencyRecordRepository {
   /** The purge covers every tenant, so it runs on the jobs connection, never on the request connection. */
@@ -36,7 +36,7 @@ export class DatabaseIdempotencyRecordRepository extends IdempotencyRecordReposi
   }
 
   override async save(record: IdempotencyRecord): Promise<boolean> {
-    const row = Object.fromEntries(COLUMNS.map((c) => [c, (record as unknown as Record<string, unknown>)[c]]));
+    const row = Object.fromEntries(COLUMNS.map((c) => [c, (record as unknown as Record<string, unknown>)[c] ?? null]));
     return this.db.run(async (trx) => {
       const written = await trx(IdempotencyRecord.tableName).insert(row).onConflict(['tenant_id', 'caller_id', 'route', 'key']).ignore().returning('id');
       return written.length === 1;

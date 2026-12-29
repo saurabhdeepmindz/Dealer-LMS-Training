@@ -12,11 +12,12 @@
  */
 import { randomUUID as id } from 'node:crypto';
 import { useRepoWorld } from '../../../../../tests/integration/repo.world.js';
+import { withParents } from '../../../../../tests/integration/parents.world.js';
 import { QuizAttemptLessonRepository } from './contract.js';
 import { DatabaseQuizAttemptLessonRepository } from './database.js';
 
 const world = useRepoWorld();
-const repo = () => new DatabaseQuizAttemptLessonRepository(world.tenants);
+const repo = () => withParents(world, new DatabaseQuizAttemptLessonRepository(world.tenants));
 const make = (tenant: string, over: Record<string, unknown> = {}) => ({ id: id(), tenant_id: tenant, attempt_id: id(), lesson_id: id(), question_count: 2, ...over }) as never as any;
 
 describe('DatabaseQuizAttemptLessonRepository', () => {

@@ -28,6 +28,8 @@ export interface IdempotencyRow {
   readonly result_status: number;
   readonly result_body_ref: string;
   readonly created_at: string;
+  /** SHA-256 of the request; null for a file upload and for rows written before the column existed. */
+  readonly request_hash?: string | null;
 }
 
 const text = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
@@ -55,6 +57,7 @@ export class IdempotencyRecord extends BaseModel {
   result_status!: number;
   result_body_ref!: string;
   created_at!: string;
+  request_hash?: string | null;
 
   /** Makes a record from a row; refuses a row with a missing text field or a status that is not an HTTP status. */
   static from(row: IdempotencyRow): IdempotencyRecord {

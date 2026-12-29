@@ -47,6 +47,9 @@ export abstract class SessionRepository {
   /** Revokes every session of the family that is not already revoked, with the reason; returns how many changed. */
   abstract revokeFamily(tenantId: string, familyId: string, reason: string): Promise<number>;
 
+  /** Removes the sessions of every tenant that ended before the cutoff; returns how many. Runs on the jobs connection. */
+  abstract deleteEndedBefore(cutoff: Date): Promise<number>;
+
   /** The active sessions of the owner in the tenant, oldest first. */
   abstract listActive(tenantId: string, ownerId: string): Promise<Session[]>;
 

@@ -95,6 +95,7 @@ const build = async (): Promise<INestApplication> => {
   const routeGuard = new RouteGuard({ verify }, new PermissionResolver(rights), new PublicRouteList(PublicRoutes), { async recordRefusal(e) { refusals.push(e as never); } }, new FailClosedRunner({ emit: () => undefined }, { timeoutMs: 200 }), 'customer-api');
   const summary = new AttemptSummaryService({ settings: new AssessmentSettingsReader(settings, new AssessmentConfig({}).defaults()), questions: stand.questionReader(), attempts, answers, retry: new RetryPolicy(), events: { emit: (kind) => { events.push({ kind }); } }, now: () => NOW });
   const draw = new QuizDrawService({
+    dealers: { dealerOf: async () => undefined },
     settings: new AssessmentSettingsReader(settings, new AssessmentConfig({}).defaults()), retry: new RetryPolicy(), questions: stand.questionReader(), picker: new QuestionPicker({ bytes: (n) => Buffer.from(Array.from({ length: n }, (_, i) => (i * 29 + idCounter * 7 + 3) % 256)) }),
     attempts, answers, transaction: { run: (w) => w() }, transitions: new AttemptTransitions(new StatusTransitionPolicy()), audit: { record: async (e) => { audit.push(e as never); } }, newId: uuid, now: () => NOW,
   });

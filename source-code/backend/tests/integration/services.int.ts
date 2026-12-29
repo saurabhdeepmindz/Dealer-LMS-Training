@@ -34,6 +34,7 @@ import { DatabaseQuizAttemptRepository } from '../../libs/assessment/src/reposit
 import { DatabaseStageStateRepository } from '../../libs/learning/src/repositories/stage-state/database.js';
 import { DatabaseTipStateRepository } from '../../libs/learning/src/repositories/tip-state/database.js';
 import { SmsSendJob } from '../../libs/messaging/src/index.js';
+import { parents } from './parents.world.js';
 import { useRepoWorld } from './repo.world.js';
 
 const world = useRepoWorld();
@@ -60,6 +61,7 @@ const count = async (tenantId: string, table: string, where = 'true') => (await 
 describe('DEF-PLT-002 learning services with no outer transaction', () => {
   it('save, read, open a lesson and complete its stage', async () => {
     const [tenantId, customerId, stageId, lessonId] = [id(), id(), id(), id()];
+    await parents(world, tenantId, { customer_id: customerId });
     const lessons = { find: async (input: { lessonId: string }) => ({ lessonId: input.lessonId, stageId, tipCount: 1 }) };
     const source = { readPublished: async () => ({ version: 1, stages: [{ stageId, name: 'Stage 1', order: 1, hidden: false, parts: [{ partId: lessonId, name: 'Lesson 1', order: 1 }] }] }) };
     const settings = { read: async () => ({ unlockInOrder: true, modulesOn: [], modelsCovered: [] }) };
@@ -93,13 +95,14 @@ describe('DEF-PLT-002 learning services with no outer transaction', () => {
 describe('DEF-PLT-002 assessment services with no outer transaction', () => {
   it('draw, submit, read the result and the summary', async () => {
     const [tenantId, customerId, lessonId] = [id(), id(), id()];
+    await parents(world, tenantId, { customer_id: customerId });
     const drawn = [{ questionId: id(), version: 1, lessonId }, { questionId: id(), version: 1, lessonId }];
     const settings = { read: async () => ({ questionCount: 2, passMarkPct: 60, triesLimit: null, vehicleTypes: [], retryWaitMinutes: 0, keepUnsubmittedDays: 7 }) as never };
     const attempts = new DatabaseQuizAttemptRepository(world.tenants);
     const answers = new DatabaseQuizAnswerRepository(world.tenants);
     const attemptLessons = new DatabaseQuizAttemptLessonRepository(world.tenants);
     const questions = { drawable: async () => drawn, byVersions: async () => drawn as never, keysFor: async () => drawn.map((q) => ({ ...q, rightOption: 1 })) as never, count: async () => 5 };
-    const draw = new QuizDrawService({ settings, retry: { assertTriesLeft: () => undefined }, questions, picker: { pick: () => drawn }, attempts, answers, transaction: world.tx, transitions: noop, audit: audit(), newId: id, now: date });
+    const draw = new QuizDrawService({ dealers: { dealerOf: async () => undefined }, settings, retry: { assertTriesLeft: () => undefined }, questions, picker: { pick: () => drawn }, attempts, answers, transaction: world.tx, transitions: noop, audit: audit(), newId: id, now: date });
     const submit = new SubmitAttemptService({
       attempts, answers, lessons: attemptLessons, scoring: new ScoringService(questions), passMark: { isPassed: () => false },
       revisit: { build: async () => [{ lessonId, title: 'Lesson 1', questionCount: 1 }] as never },
@@ -122,7 +125,8 @@ describe('DEF-PLT-002 assessment services with no outer transaction', () => {
 
 describe('DEF-PLT-002 certificate services with no outer transaction', () => {
   it('issue (twice at once), view, download and share', async () => {
-    const [tenantId, customerId] = [id(), id()];
+    const [tenantId, customerId, attemptId] = [id(), id(), id()];
+    await parents(world, tenantId, { customer_id: customerId, attempt_id: attemptId });
     const certificates = new DatabaseCertificateRepository(world.tenants);
     const files = new DatabaseCertificateFileRepository(world.tenants);
     const design = { read: async () => ({ certificateName: 'Safety Ready certificate', issuer: 'Issuer', designRef: 'default', wording: 'w', logo: 'l' }) as never };
@@ -130,7 +134,7 @@ describe('DEF-PLT-002 certificate services with no outer transaction', () => {
     const serials = new SerialNumberService(new DatabaseSerialCounterRepository(world.tenants), { serialPrefix: 'SR', serialDigits: 6 }, date);
     const issue = new CertificateIssueService({
       tenant, transaction: world.tx, certificates, files,
-      summary: { summarise: async () => ({ attemptId: id(), result: 'PASSED' }) as never },
+      summary: { summarise: async () => ({ attemptId, result: 'PASSED' }) as never },
       stages: { openStages: async () => [] },
       customers: { facts: async () => ({ holderName: 'A Learner', dealerName: null, language: 'en' }) },
       design, transitions: noop, serials,
@@ -308,7 +312,9 @@ describe('DEF-PLT-002 jobs, called with no tenant in context', () => {
 
   it('ProgressRetentionJob removes old progress and AuditChainCheck verifies the chain', async () => {
     const tenantId = id();
-    await world.as(tenantId, () => progress().upsertStep(tenantId, { id: id(), tenant_id: tenantId, customer_id: id(), lesson_id: id(), state: 'seen', tip_index: 0, saved_at: '2020-01-01T00:00:00.000Z' }));
+    const customerId = id();
+    await parents(world, tenantId, { customer_id: customerId });
+    await world.as(tenantId, () => progress().upsertStep(tenantId, { id: id(), tenant_id: tenantId, customer_id: customerId, lesson_id: id(), state: 'seen', tip_index: 0, saved_at: '2020-01-01T00:00:00.000Z' }));
     const retention = new ProgressRetentionJob({ tenants: listing(tenantId), runner, policy: { cutoffFor: async () => '2021-01-01T00:00:00.000Z' }, progress: progress(), transaction: world.tx, audit: audit(), batchSize: 10 });
     expect(await retention.run()).toMatchObject({ removed: 1, failed: 0 });
     const check = new AuditChainCheck(listing(tenantId), runner, new AuditChainVerifier(auditRepo(), hasher), { emit: () => undefined });

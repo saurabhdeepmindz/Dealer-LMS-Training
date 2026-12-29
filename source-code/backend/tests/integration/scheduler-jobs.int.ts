@@ -9,6 +9,8 @@
  */
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
+import { DatabaseSettings } from '../../config/database.js';
+import { createDatabase } from '../../libs/database/src/services/database.factory.js';
 import { composeScheduler } from '../../apps/scheduler-job/src/wiring/compose.js';
 import { startSettings } from '../../config/start.js';
 import { localSettings } from './app.world.js';
@@ -53,9 +55,10 @@ describe('DEF-PLT-001, DEF-PLT-005 the scheduled jobs on PostgreSQL', () => {
     const env = localSettings(world, 3999, { LOCAL_TENANT_ID: TENANT });
     const start = startSettings(env);
     const resources = start.open();
+    const jobsDatabase = createDatabase(DatabaseSettings.read(env, 'jobs').connection);
     try {
       const local = { tenantId: TENANT, dealerId: randomUUID(), dealerToken: 'synthetic', smsFile: env.LOCAL_SMS_FILE!, keySeed: env.LOCAL_KEY_SEED! };
-      const scheduler = composeScheduler({ appEnv: 'local', env, security: start.security, local }, resources);
+      const scheduler = composeScheduler({ appEnv: 'local', env, security: start.security, local }, resources, jobsDatabase);
       const reports = new Map<string, unknown>();
       for (const job of scheduler.jobs) reports.set(job.name, await job.run());
 
@@ -67,6 +70,7 @@ describe('DEF-PLT-001, DEF-PLT-005 the scheduled jobs on PostgreSQL', () => {
       expect(await statuses(TENANT)).toEqual(['revoked']);
       expect(await statuses(OTHER)).toEqual(['active']);
     } finally {
+      await jobsDatabase.destroy();
       await resources.close();
     }
   });
