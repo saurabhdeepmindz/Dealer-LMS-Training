@@ -1,0 +1,248 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Proposal D DEF-PLT-003</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Proposal D DEF-PLT-003</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-the-fault'>1. The fault</a></li><li><a href='#2-the-five-points-you-asked-for'>2. The five points you asked for</a></li><li><a href='#3-what-replaces-what'>3. What replaces what</a></li><li><a href='#4-two-traps-found-in-the-trial-and-how-the-design-avoids-them'>4. Two traps found in the trial, and how the design avoids them</a></li><li><a href='#5-what-was-tried'>5. What was tried</a></li><li><a href='#6-contracts-and-security-tests'>6. Contracts and security tests</a></li><li><a href='#7-choices-for-you'>7. Choices for you</a></li><li><a href='#8-order-of-building-after-your-answer'>8. Order of building, after your answer</a></li></ul></nav><div class='wrap'><h1 id="fix-proposal-d-def-plt-003-the-back-end-does-not-use-the-libraries-of-the-hld">Fix proposal D · DEF-PLT-003: the back end does not use the libraries of the HLD</h1>
+<p>29 Dec 2026, sprint S20.6, release R10.5. <strong>Waiting for the owner's review. Nothing is built.</strong></p>
+<div class="toc">
+<ul>
+<li><a href="#1-the-fault">1. The fault</a></li>
+<li><a href="#2-the-five-points-you-asked-for">2. The five points you asked for</a></li>
+<li><a href="#3-what-replaces-what">3. What replaces what</a></li>
+<li><a href="#4-two-traps-found-in-the-trial-and-how-the-design-avoids-them">4. Two traps found in the trial, and how the design avoids them</a></li>
+<li><a href="#5-what-was-tried">5. What was tried</a></li>
+<li><a href="#6-contracts-and-security-tests">6. Contracts and security tests</a></li>
+<li><a href="#7-choices-for-you">7. Choices for you</a></li>
+<li><a href="#8-order-of-building-after-your-answer">8. Order of building, after your answer</a></li>
+</ul>
+</div>
+<h2 id="1-the-fault">1. The fault</h2>
+<p>The HLD names libraries for validation, password hashing, tokens, logging and API documentation. None is installed; the back end has its own code for each, or (API documentation) nothing. The failing test <code>backend/tests/infra/backend-libraries.spec.ts</code> fails 12 times: six libraries not installed, six not used (<code>sprints/S20.6/test-results/unit/DEF-PLT-003-red.log</code>). It asks for use in the code, because the stack check reads only <code>package.json</code> and would pass on an install alone.</p>
+<h2 id="2-the-five-points-you-asked-for">2. The five points you asked for</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Existing password hashes and sessions</td>
+<td><strong>Nobody is signed out and no password is reset.</strong> The <code>argon2</code> library reads today's hash format and writes the same one, with the same cost (19 MiB, 2 passes, 1 lane), set explicitly because the library's defaults differ. Today's code also reads the library's hashes, so going back is safe. <code>@nestjs/jwt</code> accepts tokens issued today and, for the same claims, produces the same bytes. Session rows and refresh values do not change. Today there is nothing to move: the local database holds 0 password hashes, nothing is deployed, and no app offers staff password sign-in yet</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Refused requests stay refused</td>
+<td>Same status, code, message and field list. <strong>No contract change.</strong> The checks of section 4 are what make this true</td>
+</tr>
+<tr>
+<td>3</td>
+<td>API documentation page only in <code>local</code></td>
+<td>Mounted only when <code>APP_ENV</code> is <code>local</code> <strong>and</strong> <code>DOCS_ENABLED</code> is true. Stricter than today's start-up code, which would mount it anywhere but production. Production still refuses to start with <code>DOCS_ENABLED=true</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Logging masks at least what it masks today</td>
+<td>The same masker (<code>LogMasker</code>) runs on the context and again on the whole finished line, and now also on the framework's own start-up and error messages, which are not masked today. pino's own <code>redact</code> is <strong>not</strong> used in its place: in the trial it leaked a nested password, a <code>Password</code> key and a token inside a message</td>
+</tr>
+<tr>
+<td>5</td>
+<td>No security test changes without your approval</td>
+<td>One change is needed and it is <strong>not made</strong>: section 6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-what-replaces-what">3. What replaces what</h2>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Replaces</th>
+<th>Stays as it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>class-validator</code>, <code>class-transformer</code></td>
+<td>The value checks inside <code>StrictValidationPipe</code>; the plain classes in the DTO files become decorated classes</td>
+<td>The pipe's name and use in the controllers, its messages, its checks on the raw object</td>
+</tr>
+<tr>
+<td><code>argon2</code></td>
+<td><code>crypto.argon2Sync</code> inside <code>PasswordHasher</code></td>
+<td>The hash format, cost and the dummy check for unknown accounts. <code>hash</code>, <code>verify</code> and <code>verifyDummy</code> become asynchronous, so hashing no longer blocks the process</td>
+</tr>
+<tr>
+<td><code>@nestjs/jwt</code></td>
+<td>The signing and signature check inside <code>AccessTokenService</code></td>
+<td>The service's interface; its exact-header, length, issued-at and claim checks. Refresh values stay random and stored as keyed hashes (they are not JWTs)</td>
+</tr>
+<tr>
+<td><code>nestjs-pino</code> (on <code>pino</code>)</td>
+<td>The writing of lines inside <code>MaskedLogger</code>; the framework's default logger</td>
+<td><code>log</code>, <code>warn</code>, <code>error</code> and the line shape (<code>level</code>, <code>time</code>, <code>message</code>, <code>context</code>). Added: tenant id and request id when known. <strong>pino's automatic request logging is off</strong>, so headers and cookies are never logged</td>
+</tr>
+<tr>
+<td><code>@nestjs/swagger</code></td>
+<td>Nothing (there is no page today)</td>
+<td>The page shows the committed contract files <code>docs/openapi/customer.v1.json</code> and <code>admin.v1.json</code>, on the customer and admin APIs. Nothing is generated from the code, so no contract can change</td>
+</tr>
+</tbody>
+</table>
+<p>Versions, exact: <code>class-validator</code> 0.15.1, <code>class-transformer</code> 0.5.1, <code>argon2</code> 0.45.3, <code>@nestjs/jwt</code> 12.0.6, <code>nestjs-pino</code> 5.3.2 (with <code>pino</code> 10.4.0, <code>pino-http</code> 11.0.0), <code>@nestjs/swagger</code> 12.2.0.</p>
+<p><strong>Departure that stays:</strong> the HLD says the OpenAPI file is "generated and committed". The files stay hand-kept contracts. Generating them from code would change them; that needs its own change request.</p>
+<h2 id="4-two-traps-found-in-the-trial-and-how-the-design-avoids-them">4. Two traps found in the trial, and how the design avoids them</h2>
+<p>Used in the ordinary way, <code>class-validator</code> would have <strong>accepted two requests that are refused today</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Today</th>
+<th>class-validator alone</th>
+<th>In the design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 4-character field given 4 emoji (8 UTF-16 units)</td>
+<td>refused, "Too long."</td>
+<td>accepted</td>
+<td>length is checked with our own decorator, on the same count as today</td>
+</tr>
+<tr>
+<td>An extra field named <code>__proto__</code> or <code>constructor</code></td>
+<td>refused, "Unknown field."</td>
+<td>accepted, field dropped</td>
+<td>unknown fields are looked for on the raw object, before <code>class-transformer</code> sees it</td>
+</tr>
+</tbody>
+</table>
+<p>The same applies to formats: e-mail, UUID and date keep today's patterns, not the library's. Before the old checks are removed, a comparison test runs old and new over every DTO with the same hostile inputs and requires identical answers.</p>
+<p>For tokens, the library alone would accept a different header and an issued-at time in the future. Our checks for both stay.</p>
+<p>Guard tests are already written and pass today (<code>tests/api/backend-libraries-behaviour.spec.ts</code>, 15 tests): an old hash, an old token, seven refused tokens and six refused bodies. They must pass unchanged after the build.</p>
+<h2 id="5-what-was-tried">5. What was tried</h2>
+<p>In a scratch folder, not in the project (deleted after):</p>
+<table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Library verifies a hash made as today; today's pattern reads a library hash</td>
+<td>both yes</td>
+</tr>
+<tr>
+<td>Library verifies a token made as today; same claims give the same bytes</td>
+<td>both yes</td>
+</tr>
+<tr>
+<td>pino <code>redact</code> against three secrets</td>
+<td>all three leaked</td>
+</tr>
+<tr>
+<td>Swagger page serving <code>customer.v1.json</code></td>
+<td>200, 31 paths</td>
+</tr>
+<tr>
+<td><code>npm audit --omit=dev</code> of the new packages</td>
+<td>0 findings</td>
+</tr>
+<tr>
+<td><code>argon2</code> ready-built for Alpine Linux (our image base)</td>
+<td>present (<code>musl</code>); not run in a container</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not tried:</strong> the decorated DTO classes end to end, and the logger inside a started app.</p>
+<p>Also: <code>swagger-ui-dist</code> pulls <code>@scarf/scarf</code>, which reports installs to its maker. It will be switched off (<code>scarfSettings.enabled: false</code> in <code>package.json</code>).</p>
+<h2 id="6-contracts-and-security-tests">6. Contracts and security tests</h2>
+<p>No contract change.</p>
+<p><strong>Needs your approval.</strong> The <code>argon2</code> library has no synchronous call, so tests that call the hasher must wait for it. Only <code>await</code> is added; every expected value stays the same.</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/integration/plt01-008-secrets-and-tokens.security.int.ts</code></td>
+<td>4 lines (44, 63, 64, 65): <code>await hasher.hash(...)</code>, <code>await hasher.verify(...)</code>. Without it, line 63 would pass without checking anything</td>
+</tr>
+<tr>
+<td><code>libs/common/src/services/password-hasher.service.spec.ts</code> (carries TC-PLT01-008-S01)</td>
+<td><code>await</code> on each call; the two "throws" checks become "rejects"</td>
+</tr>
+</tbody>
+</table>
+<p>No other security test changes. <code>plt01-002-input-checks</code> keeps using the pipe's rule form, which stays and is checked by the same new decorators.</p>
+<p>One code risk that comes with this: <code>PasswordPolicy</code> checks password history with <code>.some(...)</code>. With an asynchronous check that would be always true. It will be rewritten as a loop; the existing history test in <code>plt01-009</code> catches it if not.</p>
+<h2 id="7-choices-for-you">7. Choices for you</h2>
+<p><strong>Q1. Password hashing.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Use <code>argon2</code> (proposed)</strong></td>
+<td>Follows the HLD; non-blocking; needs the test change of section 6</td>
+</tr>
+<tr>
+<td>B. Keep Node's built-in argon2id and record a departure</td>
+<td>No test change, no native package. The algorithm is already argon2id. Hashing keeps blocking the process, and Node marks the function as a release candidate</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q2. Validation.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>A. Decorated DTO classes (proposed)</strong></td>
+<td>Follows the HLD ("class-validator DTOs"); about 26 DTO files change; needs the comparison test of section 4</td>
+</tr>
+<tr>
+<td>B. Keep our pipe and record a departure</td>
+<td>No risk to what is refused. The HLD library stays unused</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-order-of-building-after-your-answer">8. Order of building, after your answer</h2>
+<ol>
+<li>Validation and API documentation (task 5).</li>
+<li>Password hashing and tokens (task 6).</li>
+<li>Logging (task 7).</li>
+<li>Retest, then remove the six DEF-PLT-003 lines from <code>scripts/stack-known-failures.txt</code> (tasks 8 and 9).</li>
+</ol></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
