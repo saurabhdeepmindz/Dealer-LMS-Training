@@ -21,25 +21,25 @@ export class CreateQuizAttemptMigration {
 
   /**
    * @story US-CUS06-007  @contract none  @subtask ST-CUS06-007-BE-01
-   * In plain words: create table quiz_attempt_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table quiz_attempt with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table quiz_attempt_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table quiz_attempt with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
-    // TODO: Create table quiz_answer_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table quiz_answer with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
-    // TODO: Create table quiz_attempt_lesson_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table quiz_attempt_lesson with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CUS06-007  @contract none  @subtask ST-CUS06-007-BE-01
-   * In plain words: drop quiz_attempt_model, quiz_answer_model, quiz_attempt_lesson_model in reverse order of creation (policy first, then table).
+   * In plain words: drop quiz_attempt, quiz_answer, quiz_attempt_lesson in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop quiz_attempt_model, quiz_answer_model, quiz_attempt_lesson_model in reverse order of
+    // TODO: Drop quiz_attempt, quiz_answer, quiz_attempt_lesson in reverse order of
     //       creation (policy first, then table).
   }
 }

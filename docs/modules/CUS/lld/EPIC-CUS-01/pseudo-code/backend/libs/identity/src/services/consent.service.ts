@@ -41,6 +41,8 @@ export class ConsentService {
    * @dependencies ConsentRecordRepository.insertChoices (ST-CUS01-002-BE-12); ConsentNoticeRepository.findCurrent (ST-CUS01-002-BE-11)
    */
   record(): void {
+    // TODO: consent_record holds the choice in force; every change is also a consent_event row. When the
+    //       registration becomes a customer, append the choices again under the customer id.
     // TODO: Called by RegistrationService inside its transaction:
     //       ConsentRecordRepository.insertChoices with the notice version and language shown; the learning
     //       record must be true.

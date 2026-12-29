@@ -27,7 +27,8 @@ export class CreateTenantMigration {
   up(): void {
     // TODO: Create table tenant with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
     // TODO: Columns of tenant: id, name, short_code (unique ignoring case), region, default_language,
-    //       programme_name, state (Active, Suspended, Offboarded), created_at, created_by
+    //       programme_name, timezone (default Asia/Kolkata), state (Active, Suspended, Offboarded), created_at,
+    //       created_by
   }
 
   /**

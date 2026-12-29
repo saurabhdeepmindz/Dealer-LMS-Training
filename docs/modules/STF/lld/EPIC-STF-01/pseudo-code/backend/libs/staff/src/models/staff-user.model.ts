@@ -20,6 +20,6 @@
 export class StaffUser {
   // TODO: LLD says: (model, extends BaseModel)
   // TODO: Table staff_user: id, tenant_id, name, email (lower case, unique in the tenant), role_code,
-  //       status (Invited, Active, Deactivated), password_hash, password_changed_at, version, created_by
-  // TODO: Rule: T1; the hash comes from PasswordHasher; one e-mail once per tenant
+  //       status (Invited, Active, Deactivated), dealer_id (dealer roles only), version, created_by
+  // TODO: Rule: T1; the password is held in the credential table (LLD-EPIC-PLT-01), never here; one e-mail once per tenant
 }

@@ -21,20 +21,20 @@ export class CreateAnswerAuditMigration {
 
   /**
    * @story US-CUS05-009  @contract none  @subtask ST-CUS05-009-BE-01
-   * In plain words: create table answer_audit_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table answer_audit with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table answer_audit_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table answer_audit with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-CUS05-009  @contract none  @subtask ST-CUS05-009-BE-01
-   * In plain words: drop answer_audit_model in reverse order of creation (policy first, then table).
+   * In plain words: drop answer_audit in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop answer_audit_model in reverse order of creation (policy first, then table).
+    // TODO: Drop answer_audit in reverse order of creation (policy first, then table).
   }
 }

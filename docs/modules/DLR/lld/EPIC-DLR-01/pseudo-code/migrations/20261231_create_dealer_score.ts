@@ -21,20 +21,20 @@ export class CreateDealerScoreMigration {
 
   /**
    * @story US-DLR01-006  @contract TBD-DLR01-09, TBD-DLR01-12, TBD-DLR01-13 (TBD-Future)  @subtask ST-DLR01-006-BE-12
-   * In plain words: create table dealer_score_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table dealer_score with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table dealer_score_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table dealer_score with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-DLR01-006  @contract TBD-DLR01-09, TBD-DLR01-12, TBD-DLR01-13 (TBD-Future)  @subtask ST-DLR01-006-BE-12
-   * In plain words: drop dealer_score_model in reverse order of creation (policy first, then table).
+   * In plain words: drop dealer_score in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop dealer_score_model in reverse order of creation (policy first, then table).
+    // TODO: Drop dealer_score in reverse order of creation (policy first, then table).
   }
 }

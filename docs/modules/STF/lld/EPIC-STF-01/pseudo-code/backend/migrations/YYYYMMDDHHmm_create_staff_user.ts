@@ -27,11 +27,9 @@ export class CreateStaffUserMigration {
   up(): void {
     // TODO: Create table staff_user with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
     // TODO: Columns of staff_user: id, tenant_id, name, email (lower case, unique in the tenant),
-    //       role_code, status (Invited, Active, Deactivated), password_hash, password_changed_at, version,
-    //       created_by
-    // TODO: Create table platform_staff with tenant_id, then TenantPolicyBuilder.apply (row-level
-    //       policy).
-    // TODO: Columns of platform_staff: id, name, email, password_hash, password_changed_at, status
+    //       role_code, status (Invited, Active, Deactivated), dealer_id (dealer roles only),
+    //       version, created_by, created_at, updated_at
+    // TODO: No password column: the password is a row of the credential table (LLD-EPIC-PLT-01).
   }
 
   /**
@@ -40,6 +38,6 @@ export class CreateStaffUserMigration {
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop staff_user, platform_staff in reverse order of creation (policy first, then table).
+    // TODO: Drop staff_user (policy first, then table).
   }
 }

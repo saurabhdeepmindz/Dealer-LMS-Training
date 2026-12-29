@@ -21,20 +21,20 @@ export class CreateRedemptionMigration {
 
   /**
    * @story US-RWD01-007  @contract TBD-RWD01-12 (TBD-Future)  @subtask ST-RWD01-007-BE-08
-   * In plain words: create table redemption_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table redemption with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table redemption_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table redemption with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-RWD01-007  @contract TBD-RWD01-12 (TBD-Future)  @subtask ST-RWD01-007-BE-08
-   * In plain words: drop redemption_model in reverse order of creation (policy first, then table).
+   * In plain words: drop redemption in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop redemption_model in reverse order of creation (policy first, then table).
+    // TODO: Drop redemption in reverse order of creation (policy first, then table).
   }
 }

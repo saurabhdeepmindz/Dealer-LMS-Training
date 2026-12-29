@@ -21,20 +21,20 @@ export class CreateProgrammeSettingsMigration {
 
   /**
    * @story US-TEN01-003  @contract none  @subtask ST-TEN01-003-BE-02
-   * In plain words: create table programme_settings_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table programme_settings with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table programme_settings_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table programme_settings with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-TEN01-003  @contract none  @subtask ST-TEN01-003-BE-02
-   * In plain words: drop programme_settings_model in reverse order of creation (policy first, then table).
+   * In plain words: drop programme_settings in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop programme_settings_model in reverse order of creation (policy first, then table).
+    // TODO: Drop programme_settings in reverse order of creation (policy first, then table).
   }
 }

@@ -25,6 +25,7 @@ export class ConsentRecordRepository {
    * @dependencies TenantContext (LLD-EPIC-PLT-01, ST-PLT01-001-BE-09)
    */
   insertChoices(): void {
+    // TODO: In the same transaction ConsentEventRepository.append the same choices, with the channel.
     // TODO: Insert the row(s) for table consent_record; tenant_id comes from TenantContext, never from
     //       the caller; return the stored row.
     // TODO: No raw SQL text is built from input. Columns are in LLD section 5: id, tenant_id,
@@ -51,6 +52,7 @@ export class ConsentRecordRepository {
    * @dependencies none
    */
   switchOff(): void {
+    // TODO: In the same transaction ConsentEventRepository.append one row (given false) for each choice changed.
     // TODO: Change table consent_record with one conditional update (the WHERE clause holds the
     //       expected state), so that two callers at the same moment cannot both win; say how many rows
     //       changed.

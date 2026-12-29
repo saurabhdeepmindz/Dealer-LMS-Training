@@ -21,20 +21,20 @@ export class CreateDealerQuestionMarkMigration {
 
   /**
    * @story US-DLR01-005  @contract TBD-DLR01-06, TBD-DLR01-07, TBD-DLR01-08 (TBD-Future)  @subtask ST-DLR01-005-BE-09
-   * In plain words: create table dealer_question_mark_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table dealer_question_mark with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table dealer_question_mark_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table dealer_question_mark with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-DLR01-005  @contract TBD-DLR01-06, TBD-DLR01-07, TBD-DLR01-08 (TBD-Future)  @subtask ST-DLR01-005-BE-09
-   * In plain words: drop dealer_question_mark_model in reverse order of creation (policy first, then table).
+   * In plain words: drop dealer_question_mark in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop dealer_question_mark_model in reverse order of creation (policy first, then table).
+    // TODO: Drop dealer_question_mark in reverse order of creation (policy first, then table).
   }
 }

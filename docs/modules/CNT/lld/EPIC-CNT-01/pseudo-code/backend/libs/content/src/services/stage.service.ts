@@ -48,6 +48,7 @@ export class StageService {
    * @dependencies StrictValidationPipe.transform (LLD-EPIC-PLT-01, ST-PLT01-002-BE-01); TransactionHelper.run (LLD-EPIC-PLT-01, ST-PLT01-006-BE-01); AuditWriter.record (LLD-EPIC-PLT-01, ST-PLT01-012-BE-01); IdempotencyInterceptor.intercept (LLD-EPIC-PLT-01, ST-PLT01-005-BE-03)
    */
   create(): void {
+    // TODO: name is stored as name_en and nameHi as name_hi; where Hindi is empty the English name is shown.
     // TODO: In TransactionHelper.run add the stage at the end of the tenant's list with
     //       StageRepository.insert and write the audit entry; a repeat with the same Idempotency-Key returns
     //       the first result.

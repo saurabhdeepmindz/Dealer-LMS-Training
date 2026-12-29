@@ -21,20 +21,20 @@ export class CreateShownFirstMigration {
 
   /**
    * @story US-CNT04-004  @contract none (internal)  @subtask ST-CNT04-004-BE-06
-   * In plain words: create table shown_first_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table shown_first with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table shown_first_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table shown_first with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-CNT04-004  @contract none (internal)  @subtask ST-CNT04-004-BE-06
-   * In plain words: drop shown_first_model in reverse order of creation (policy first, then table).
+   * In plain words: drop shown_first in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop shown_first_model in reverse order of creation (policy first, then table).
+    // TODO: Drop shown_first in reverse order of creation (policy first, then table).
   }
 }

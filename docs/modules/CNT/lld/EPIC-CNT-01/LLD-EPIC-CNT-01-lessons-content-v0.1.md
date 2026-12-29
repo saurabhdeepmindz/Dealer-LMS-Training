@@ -253,7 +253,7 @@ The foundation data model does not exist yet. {blue}Suggested - to confirm: the 
 
 | Table | Library (owner) | Main columns | Rule | Criteria |
 |---|---|---|---|---|
-| stage | libs/content | id, tenant_id, name, position, created_at, updated_at | Unique on tenant and position; name 2 to 40 characters; no fixed number of stages (T4) | 27-02, 27-05 |
+| stage | libs/content | id, tenant_id, name_en, name_hi, position, created_at, updated_at | Unique on tenant and position; each name 2 to 40 characters, name_hi may be empty; no fixed number of stages (T4) | 27-02, 27-05 |
 | lesson | libs/content | id, tenant_id, stage_id, position, status (draft, inReview, published, deleted), current_version, published_version, created_at, updated_at | Soft retire: status deleted keeps the row and every version | 27-02, 27-03 |
 | lesson_version | libs/content | id, tenant_id, lesson_id, version, title_en, title_hi, text_en, text_hi, picture_file_id, saved_by, saved_at | Append only; never updated or removed (T5) | 28-07 |
 | upload | libs/content | id, tenant_id, purpose, file_name, declared_type, declared_size, state (started, sent, checked, refused, expired), file_id, expires_at, result_reason, created_by | One row per upload; the `stored_file` row of PLT-01 is made on acceptance | 28-02, 28-05 |
@@ -274,6 +274,16 @@ Read and write per story (tables of other epics are read only):
 | 006 | template (spreadsheet or plain data file) | stage, lesson, lesson_version, question, approved_answer, audit_entry |
 | 007 | lesson, question, approved_answer, answer_video (counts per language) | none |
 | 008, 009 | none (screens use the contracts only) | none |
+
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `stage` | `name` becomes `name_en` and `name_hi` | stage migration, model, DTOs, `StageService` | existing |
+
+Open point: the contract (API-CNT-01 to 04) and the screens need an optional Hindi name (`nameHi`); neither is changed here.
 
 ## 6. Slices
 
@@ -782,3 +792,4 @@ Counted from the stories: 9 stories, 72 acceptance criteria, of which 20 are sec
 |---|---|---|
 | 0.1 | 29 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |

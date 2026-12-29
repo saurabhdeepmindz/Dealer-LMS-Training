@@ -21,20 +21,20 @@ export class CreateCouponDefinitionMigration {
 
   /**
    * @story US-RWD01-003  @contract TBD-RWD01-04, TBD-RWD01-05, TBD-RWD01-06, TBD-RWD01-07 (TBD-Future)  @subtask ST-RWD01-003-BE-15
-   * In plain words: create table coupon_definition_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table coupon_definition with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table coupon_definition_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table coupon_definition with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-RWD01-003  @contract TBD-RWD01-04, TBD-RWD01-05, TBD-RWD01-06, TBD-RWD01-07 (TBD-Future)  @subtask ST-RWD01-003-BE-15
-   * In plain words: drop coupon_definition_model in reverse order of creation (policy first, then table).
+   * In plain words: drop coupon_definition in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop coupon_definition_model in reverse order of creation (policy first, then table).
+    // TODO: Drop coupon_definition in reverse order of creation (policy first, then table).
   }
 }

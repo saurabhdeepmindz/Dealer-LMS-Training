@@ -36,7 +36,7 @@ export class QuizDrawService {
     // TODO: 5 Inside TransactionHelper.run: QuizAttemptRepository.close of any unsubmitted attempt
     //       (StatusTransitionPolicy.assertAllowed with AttemptTransitions.table),
     //       QuizAnswerRepository.clearForAttempt, QuizAttemptRepository.insert with pass mark and question
-    //       count copied from the settings, QuizAnswerRepository.insertDrawn with the question versions,
+    //       count copied from the settings and dealer_id from CustomerDealerPort.dealerOf, QuizAnswerRepository.insertDrawn with the question versions,
     //       AuditWriter.record.
     // TODO: 6 Return the questions.
   }

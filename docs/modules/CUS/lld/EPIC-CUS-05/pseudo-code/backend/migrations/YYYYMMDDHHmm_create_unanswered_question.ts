@@ -21,20 +21,20 @@ export class CreateUnansweredQuestionMigration {
 
   /**
    * @story US-CUS05-006  @contract none  @subtask ST-CUS05-006-BE-01
-   * In plain words: create table unanswered_question_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table unanswered_question with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table unanswered_question_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table unanswered_question with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CUS05-006  @contract none  @subtask ST-CUS05-006-BE-01
-   * In plain words: drop unanswered_question_model in reverse order of creation (policy first, then table).
+   * In plain words: drop unanswered_question in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop unanswered_question_model in reverse order of creation (policy first, then table).
+    // TODO: Drop unanswered_question in reverse order of creation (policy first, then table).
   }
 }

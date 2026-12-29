@@ -36,6 +36,7 @@ export class ProgressSaveService {
     //       back); LessonProgressService.applyStep for the tip rules (a wrong state or tip number is refused
     //       naming the field); ProgressRepository.upsertStep; then StageStatePort.refresh so that the stage
     //       state is written with the step. Nothing is half saved.
+    //       completed_at is set when the state first becomes done and is never changed afterwards.
     // TODO: 3 The row is held against the customer id inside the tenant and is encrypted at rest
     //       (storage level).
     // TODO: 4 Return the saved state with the stage state.

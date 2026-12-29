@@ -31,5 +31,6 @@
  */
 export class IdempotencyRecord {
   // TODO: 1 Make AC-SEC-PLT-21 true: Given an action sent twice (double click, retry, replay), when the second arrives, then it has no second effect.
+  // TODO: 2 The record holds request_hash beside the route, caller and key.
   // Members are decided when the class is elaborated (see the LLD).
 }

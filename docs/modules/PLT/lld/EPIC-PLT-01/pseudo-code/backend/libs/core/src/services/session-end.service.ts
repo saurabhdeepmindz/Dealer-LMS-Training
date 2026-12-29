@@ -42,7 +42,7 @@ export class SessionEnd {
    * @dependencies TransactionHelper.run, SessionRepository.revokeFamily, AuditWriter.record
    */
   end(): unknown {
-    // TODO: 1 Revoke the session or family.
+    // TODO: 1 Revoke the session or family and set ended_at.
     // TODO: 2 Remove it from the user's list.
     // TODO: 3 Write the audit entry with the reason.
     // TODO: 4 Clear the cookie on the next response. All three steps in one transaction through TransactionHelper.run.

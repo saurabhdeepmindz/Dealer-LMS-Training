@@ -262,6 +262,14 @@ Read and write per story (tables of other epics are read only, through a port):
 | 011 | certificate, tenant design settings | certificate_file, stored file (through the file store) |
 | 012 | consent (port) | outbox_entry |
 
+## 5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)
+
+The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.
+
+| Table | Change | Files | Sub-task |
+|---|---|---|---|
+| `certificate` | unique `(tenant_id, signed_code)` | `backend/migrations/YYYYMMDDHHmm_add_certificate_code_index.ts` | ST-CUS07-001-BE-18 |
+
 ## 6. Slices
 
 12 slices, 80 files (sub-tasks), 75 classes. A slice is one story, with its classes; front-end slices are per screen group and list the high-fidelity (HF) screens and states. Sub-task kinds: **BE** back-end code (49), **FE** front-end code (31), **IN** infrastructure, rule and document items (0). A migration is listed as a class named `<Name>Migration` so that it has an ID. A repository folder (`contract.ts`, `database.ts`, `index.ts`) has one ID. A file that several stories touch has one ID per story, the first `new`, the others `extend`. Each class is planned within 250 lines and each method within 30 lines.
@@ -745,3 +753,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 |---|---|---|
 | 0.1 | 27 Dec 2026 | First draft (pass 1) |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |

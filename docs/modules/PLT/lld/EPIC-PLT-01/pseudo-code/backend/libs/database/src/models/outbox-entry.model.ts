@@ -31,5 +31,6 @@
  */
 export class OutboxEntry {
   // TODO: 1 Make AC-SEC-PLT-26 true: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened; and when it commits, they follow, through an outbox where delivery must not be lost ...
+  // TODO: 2 The record holds last_error: the masked reason of the last failed try.
   // Members are decided when the class is elaborated (see the LLD).
 }

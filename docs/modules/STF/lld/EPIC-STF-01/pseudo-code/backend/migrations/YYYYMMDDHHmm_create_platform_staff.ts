@@ -25,13 +25,10 @@ export class CreatePlatformStaffMigration {
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table staff_user with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
-    // TODO: Columns of staff_user: id, tenant_id, name, email (lower case, unique in the tenant),
-    //       role_code, status (Invited, Active, Deactivated), password_hash, password_changed_at, version,
-    //       created_by
-    // TODO: Create table platform_staff with tenant_id, then TenantPolicyBuilder.apply (row-level
-    //       policy).
-    // TODO: Columns of platform_staff: id, name, email, password_hash, password_changed_at, status
+    // TODO: Create table platform_staff. Platform table: no tenant_id and no tenant policy.
+    // TODO: Columns of platform_staff: id, name, email, password_hash, password_changed_at, status,
+    //       created_at, updated_at
+    // TODO: The password stays here: tenant tables such as credential refuse the platform id.
   }
 
   /**
@@ -40,6 +37,6 @@ export class CreatePlatformStaffMigration {
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop staff_user, platform_staff in reverse order of creation (policy first, then table).
+    // TODO: Drop platform_staff (policy first, then table).
   }
 }

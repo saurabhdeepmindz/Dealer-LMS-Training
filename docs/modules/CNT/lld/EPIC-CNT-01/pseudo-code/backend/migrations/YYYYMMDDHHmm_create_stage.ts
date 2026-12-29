@@ -21,20 +21,22 @@ export class CreateStageMigration {
 
   /**
    * @story US-CNT01-001  @contract none (internal)  @subtask ST-CNT01-001-BE-12
-   * In plain words: create table stage_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table stage with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table stage_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table stage with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
+    // TODO: Columns of stage: id, tenant_id, name_en, name_hi (may be empty), position, created_at,
+    //       updated_at. Unique on tenant and position.
   }
 
   /**
    * @story US-CNT01-001  @contract none (internal)  @subtask ST-CNT01-001-BE-12
-   * In plain words: drop stage_model in reverse order of creation (policy first, then table).
+   * In plain words: drop stage in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop stage_model in reverse order of creation (policy first, then table).
+    // TODO: Drop stage in reverse order of creation (policy first, then table).
   }
 }

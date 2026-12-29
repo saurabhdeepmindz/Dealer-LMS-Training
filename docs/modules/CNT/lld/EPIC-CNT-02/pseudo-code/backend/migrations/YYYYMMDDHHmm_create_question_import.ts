@@ -21,20 +21,20 @@ export class CreateQuestionImportMigration {
 
   /**
    * @story US-CNT02-004  @contract none (internal)  @subtask ST-CNT02-004-BE-13
-   * In plain words: create table question_import_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table question_import with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table question_import_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table question_import with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CNT02-004  @contract none (internal)  @subtask ST-CNT02-004-BE-13
-   * In plain words: drop question_import_model in reverse order of creation (policy first, then table).
+   * In plain words: drop question_import in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop question_import_model in reverse order of creation (policy first, then table).
+    // TODO: Drop question_import in reverse order of creation (policy first, then table).
   }
 }

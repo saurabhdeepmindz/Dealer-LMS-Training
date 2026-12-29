@@ -21,20 +21,20 @@ export class CreateAssistantSettingsMigration {
 
   /**
    * @story US-TEN01-006  @contract none  @subtask ST-TEN01-006-BE-01
-   * In plain words: create table assistant_settings_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table assistant_settings with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table assistant_settings_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table assistant_settings with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-TEN01-006  @contract none  @subtask ST-TEN01-006-BE-01
-   * In plain words: drop assistant_settings_model in reverse order of creation (policy first, then table).
+   * In plain words: drop assistant_settings in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop assistant_settings_model in reverse order of creation (policy first, then table).
+    // TODO: Drop assistant_settings in reverse order of creation (policy first, then table).
   }
 }

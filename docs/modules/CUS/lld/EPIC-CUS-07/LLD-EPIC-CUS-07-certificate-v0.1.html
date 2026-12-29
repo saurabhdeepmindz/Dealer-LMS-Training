@@ -1,39 +1,617 @@
-<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>LLD · EPIC-CUS-07 Safety Ready certificate, sharing and public check page</title><style>body{font:15px/1.5 -apple-system,Segoe UI,Arial,sans-serif;color:#1f2937;max-width:1100px;margin:2rem auto;padding:0 1.2rem}h1{font-size:1.6rem;border-bottom:3px solid #1f4e79;padding-bottom:.4rem;color:#1f4e79}h2{margin-top:1.8rem;color:#1f4e79}table{border-collapse:collapse;width:100%;margin:.6rem 0 1.2rem;font-size:.92rem}th{background:#1f4e79;color:#fff;text-align:left}th,td{border:1px solid #cbd5e1;padding:.4rem .55rem;vertical-align:top}tr:nth-child(even) td{background:#f4f7fb}code{background:#eef2f7;padding:0 .25rem;border-radius:3px}pre{background:#f3f4f6;padding:.7rem;overflow:auto}blockquote{border-left:4px solid #94a3b8;margin:.6rem 0;padding:.1rem .9rem;color:#475569}</style></head><body>
-<h1>LLD · EPIC-CUS-07 Safety Ready certificate, sharing and public check page</h1>
-<p><strong>Version 0.1</strong> · 27 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)   Colours: black text is stated or agreed; {blue}blue text is Suggested - to confirm{/blue}.</p>
-<p>[TOC]</p>
-<h2>1. Purpose, scope, status</h2>
-<p>This is the Low-Level Design of <strong>EPIC-CUS-07</strong>. It designs the Safety Ready certificate: the issue (once, with a serial number and a signed code), the customer&#x27;s view and the not-yet-earned state, the signed time-limited address of the PDF, the share text and picture, the public check page, the background job that makes the PDF and share image, and the later-phase message through the tenant&#x27;s channel. It <strong>owns</strong> API-CRT-01 to 03 and API-PUB-01 and <strong>implements</strong> <code>CertificateIssuerPort</code> of EPIC-CUS-06 (the submit step calls it inside its transaction).</p>
-<table><tr><th>Item</th><th>Value</th></tr><tr><td>Stories</td><td>12 (US-CUS07-001 to 012): 5 Backend, 5 Frontend, 2 Integration; story 012 is later phase</td></tr><tr><td>Epic criteria</td><td>{blue}32 distinct security criteria (AC-SEC-CUS-...) in section 7a; all A01 to A10 present (2 N/A with reasons){/blue}</td></tr><tr><td>Contracts</td><td>Owns API-CRT-01 (my certificate), API-CRT-02 (PDF address), API-CRT-03 (share), API-PUB-01 (public check, no sign-in). Uses the certificate issue call from US-CUS06-005 and the file address port of LLD-EPIC-CUS-06</td></tr><tr><td>Screens</td><td>CUS-16 (certificate on the phone), CUS-17 (full view and download), CUS-18 (share), CUS-19 (not yet earned), CUS-24 (public check page); 14 screen states in the stories</td></tr><tr><td>Sources read</td><td>The epic and its stories; the HF pages CUS-16 to CUS-19 and CUS-24; the project structure v0.6 (module M005); the scaffold; HLD v3 (W8); the customer and public contract files; LLD-EPIC-PLT-01 (reuse register); LLD-EPIC-CUS-06</td></tr><tr><td>Status</td><td>Draft v0.1 for review</td></tr></table>
-<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the trace tags and class block rules are those of the skill; (3) the data this epic needs is listed in the short table of section 5, marked {blue}Suggested - to confirm{/blue}, and moves into the foundation data model when that step is done.</p>
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>LLD · EPIC-CUS-07 Safety Ready certificate, sharing and public check page</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>LLD · EPIC-CUS-07 Safety Ready certificate, sharing and public check page</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-purpose-scope-status'>1. Purpose, scope, status</a></li><li><a href='#2-approach-in-plain-words'>2. Approach in plain words</a></li><li><a href='#3-reuse-and-change-register'>3. Reuse and change register</a><ul><li><a href='#31-what-exists-in-the-source-today'>3.1 What exists in the source today</a></li><li><a href='#32-platform-and-domain'>3.2 Platform and domain</a></li><li><a href='#33-story-hint-and-class-name'>3.3 Story hint and class name</a></li><li><a href='#34-classes-cited-from-other-epics'>3.4 Classes cited from other epics</a></li><li><a href='#35-platform-security-classes-used-from-lld-epic-plt-01'>3.5 Platform security classes used (from LLD-EPIC-PLT-01)</a></li><li><a href='#36-platform-class-missing-requests-to-the-owner'>3.6 Platform class missing (requests to the owner)</a></li><li><a href='#37-classes-of-this-epic-that-other-epics-use-register'>3.7 Classes of this epic that other epics use (register)</a></li></ul></li><li><a href='#3a-libraries-from-the-hld'>3a. Libraries from the HLD</a></li><li><a href='#4-architecture'>4. Architecture</a><ul><li><a href='#41-back-end-layers-and-classes'>4.1 Back-end layers and classes</a></li><li><a href='#42-certificate-and-file-life'>4.2 Certificate and file life</a></li><li><a href='#43-front-end-folders'>4.3 Front-end folders</a></li></ul></li><li><a href='#5-data'>5. Data</a></li><li><a href='#5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026'>5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</a></li><li><a href='#6-slices'>6. Slices</a><ul><li><a href='#60-front-end-foundation-used-by-every-screen-slice'>6.0 Front-end foundation used by every screen slice</a></li><li><a href='#slice-1-issue-the-certificate-once-with-a-serial-number-and-a-signed-code-us-cus07-001'>Slice 1: Issue the certificate once, with a serial number and a signed code (US-CUS07-001)</a></li><li><a href='#slice-2-my-certificate-or-the-not-yet-earned-state-api-crt-01-us-cus07-002'>Slice 2: My certificate, or the not-yet-earned state (API-CRT-01) (US-CUS07-002)</a></li><li><a href='#slice-3-signed-time-limited-address-of-the-pdf-api-crt-02-us-cus07-003'>Slice 3: Signed, time-limited address of the PDF (API-CRT-02) (US-CUS07-003)</a></li><li><a href='#slice-4-share-text-picture-and-public-check-link-api-crt-03-us-cus07-004'>Slice 4: Share text, picture and public check link (API-CRT-03) (US-CUS07-004)</a></li><li><a href='#slice-5-public-check-page-genuine-or-not-found-api-pub-01-us-cus07-005'>Slice 5: Public check page: genuine or not found (API-PUB-01) (US-CUS07-005)</a></li><li><a href='#slice-6-certificate-on-the-phone-cus-16-us-cus07-006'>Slice 6: Certificate on the phone (CUS-16) (US-CUS07-006)</a></li><li><a href='#slice-7-full-certificate-and-pdf-download-cus-17-us-cus07-007'>Slice 7: Full certificate and PDF download (CUS-17) (US-CUS07-007)</a></li><li><a href='#slice-8-share-through-the-phones-share-options-cus-18-us-cus07-008'>Slice 8: Share through the phone&#x27;s share options (CUS-18) (US-CUS07-008)</a></li><li><a href='#slice-9-what-is-left-to-do-before-the-certificate-cus-19-us-cus07-009'>Slice 9: What is left to do before the certificate (CUS-19) (US-CUS07-009)</a></li><li><a href='#slice-10-public-certificate-check-page-cus-24-us-cus07-010'>Slice 10: Public certificate check page (CUS-24) (US-CUS07-010)</a></li><li><a href='#slice-11-background-job-make-the-pdf-and-share-image-once-us-cus07-011'>Slice 11: Background job: make the PDF and share image once (US-CUS07-011)</a></li><li><a href='#slice-12-certificate-through-the-tenants-whatsapp-channel-only-with-consent-later-phase-tbd-future-us-cus07-012'>Slice 12: Certificate through the tenant&#x27;s WhatsApp channel, only with consent (later phase, TBD-Future) (US-CUS07-012)</a></li></ul></li><li><a href='#7-contract-ownership'>7. Contract ownership</a></li><li><a href='#7a-security-controls-owasp-control-table'>7a. Security controls (OWASP control table)</a></li><li><a href='#8-integration-and-dependencies'>8. Integration and Dependencies</a><ul><li><a href='#81-what-this-epic-needs-from-others'>8.1 What this epic needs from others</a></li><li><a href='#82-what-other-epics-need-from-this-one'>8.2 What other epics need from this one</a></li><li><a href='#83-risks'>8.3 Risks</a></li></ul></li><li><a href='#9-build-order'>9. Build order</a></li><li><a href='#10-test-plan-summary'>10. Test plan summary</a></li><li><a href='#11-open-points'>11. Open points</a></li><li><a href='#12-version-history'>12. Version history</a></li></ul></nav><div class='wrap'><h1 id="lld-epic-cus-07-safety-ready-certificate-sharing-and-public-check-page">LLD · EPIC-CUS-07 Safety Ready certificate, sharing and public check page</h1>
+<p><strong>Version 0.1</strong> · 27 Dec 2026 · Draft for review · Pass 1 (design only; pseudo-code comes after acceptance)<br />
+Colours: black text is stated or agreed; <span class="blue">blue text is Suggested - to confirm</span>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-purpose-scope-status">1. Purpose, scope, status</a></li>
+<li><a href="#2-approach-in-plain-words">2. Approach in plain words</a></li>
+<li><a href="#3-reuse-and-change-register">3. Reuse and change register</a><ul>
+<li><a href="#31-what-exists-in-the-source-today">3.1 What exists in the source today</a></li>
+<li><a href="#32-platform-and-domain">3.2 Platform and domain</a></li>
+<li><a href="#33-story-hint-and-class-name">3.3 Story hint and class name</a></li>
+<li><a href="#34-classes-cited-from-other-epics">3.4 Classes cited from other epics</a></li>
+<li><a href="#35-platform-security-classes-used-from-lld-epic-plt-01">3.5 Platform security classes used (from LLD-EPIC-PLT-01)</a></li>
+<li><a href="#36-platform-class-missing-requests-to-the-owner">3.6 Platform class missing (requests to the owner)</a></li>
+<li><a href="#37-classes-of-this-epic-that-other-epics-use-register">3.7 Classes of this epic that other epics use (register)</a></li>
+</ul>
+</li>
+<li><a href="#3a-libraries-from-the-hld">3a. Libraries from the HLD</a></li>
+<li><a href="#4-architecture">4. Architecture</a><ul>
+<li><a href="#41-back-end-layers-and-classes">4.1 Back-end layers and classes</a></li>
+<li><a href="#42-certificate-and-file-life">4.2 Certificate and file life</a></li>
+<li><a href="#43-front-end-folders">4.3 Front-end folders</a></li>
+</ul>
+</li>
+<li><a href="#5-data">5. Data</a></li>
+<li><a href="#5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026">5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</a></li>
+<li><a href="#6-slices">6. Slices</a><ul>
+<li><a href="#60-front-end-foundation-used-by-every-screen-slice">6.0 Front-end foundation used by every screen slice</a></li>
+<li><a href="#slice-1-issue-the-certificate-once-with-a-serial-number-and-a-signed-code-us-cus07-001">Slice 1: Issue the certificate once, with a serial number and a signed code (US-CUS07-001)</a></li>
+<li><a href="#slice-2-my-certificate-or-the-not-yet-earned-state-api-crt-01-us-cus07-002">Slice 2: My certificate, or the not-yet-earned state (API-CRT-01) (US-CUS07-002)</a></li>
+<li><a href="#slice-3-signed-time-limited-address-of-the-pdf-api-crt-02-us-cus07-003">Slice 3: Signed, time-limited address of the PDF (API-CRT-02) (US-CUS07-003)</a></li>
+<li><a href="#slice-4-share-text-picture-and-public-check-link-api-crt-03-us-cus07-004">Slice 4: Share text, picture and public check link (API-CRT-03) (US-CUS07-004)</a></li>
+<li><a href="#slice-5-public-check-page-genuine-or-not-found-api-pub-01-us-cus07-005">Slice 5: Public check page: genuine or not found (API-PUB-01) (US-CUS07-005)</a></li>
+<li><a href="#slice-6-certificate-on-the-phone-cus-16-us-cus07-006">Slice 6: Certificate on the phone (CUS-16) (US-CUS07-006)</a></li>
+<li><a href="#slice-7-full-certificate-and-pdf-download-cus-17-us-cus07-007">Slice 7: Full certificate and PDF download (CUS-17) (US-CUS07-007)</a></li>
+<li><a href="#slice-8-share-through-the-phones-share-options-cus-18-us-cus07-008">Slice 8: Share through the phone's share options (CUS-18) (US-CUS07-008)</a></li>
+<li><a href="#slice-9-what-is-left-to-do-before-the-certificate-cus-19-us-cus07-009">Slice 9: What is left to do before the certificate (CUS-19) (US-CUS07-009)</a></li>
+<li><a href="#slice-10-public-certificate-check-page-cus-24-us-cus07-010">Slice 10: Public certificate check page (CUS-24) (US-CUS07-010)</a></li>
+<li><a href="#slice-11-background-job-make-the-pdf-and-share-image-once-us-cus07-011">Slice 11: Background job: make the PDF and share image once (US-CUS07-011)</a></li>
+<li><a href="#slice-12-certificate-through-the-tenants-whatsapp-channel-only-with-consent-later-phase-tbd-future-us-cus07-012">Slice 12: Certificate through the tenant's WhatsApp channel, only with consent (later phase, TBD-Future) (US-CUS07-012)</a></li>
+</ul>
+</li>
+<li><a href="#7-contract-ownership">7. Contract ownership</a></li>
+<li><a href="#7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</a></li>
+<li><a href="#8-integration-and-dependencies">8. Integration and Dependencies</a><ul>
+<li><a href="#81-what-this-epic-needs-from-others">8.1 What this epic needs from others</a></li>
+<li><a href="#82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</a></li>
+<li><a href="#83-risks">8.3 Risks</a></li>
+</ul>
+</li>
+<li><a href="#9-build-order">9. Build order</a></li>
+<li><a href="#10-test-plan-summary">10. Test plan summary</a></li>
+<li><a href="#11-open-points">11. Open points</a></li>
+<li><a href="#12-version-history">12. Version history</a></li>
+</ul>
+</div>
+<h2 id="1-purpose-scope-status">1. Purpose, scope, status</h2>
+<p>This is the Low-Level Design of <strong>EPIC-CUS-07</strong>. It designs the Safety Ready certificate: the issue (once, with a serial number and a signed code), the customer's view and the not-yet-earned state, the signed time-limited address of the PDF, the share text and picture, the public check page, the background job that makes the PDF and share image, and the later-phase message through the tenant's channel. It <strong>owns</strong> API-CRT-01 to 03 and API-PUB-01 and <strong>implements</strong> <code>CertificateIssuerPort</code> of EPIC-CUS-06 (the submit step calls it inside its transaction).</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stories</td>
+<td>12 (US-CUS07-001 to 012): 5 Backend, 5 Frontend, 2 Integration; story 012 is later phase</td>
+</tr>
+<tr>
+<td>Epic criteria</td>
+<td><span class="blue">32 distinct security criteria (AC-SEC-CUS-...) in section 7a; all A01 to A10 present (2 N/A with reasons)</span></td>
+</tr>
+<tr>
+<td>Contracts</td>
+<td>Owns API-CRT-01 (my certificate), API-CRT-02 (PDF address), API-CRT-03 (share), API-PUB-01 (public check, no sign-in). Uses the certificate issue call from US-CUS06-005 and the file address port of LLD-EPIC-CUS-06</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>CUS-16 (certificate on the phone), CUS-17 (full view and download), CUS-18 (share), CUS-19 (not yet earned), CUS-24 (public check page); 14 screen states in the stories</td>
+</tr>
+<tr>
+<td>Sources read</td>
+<td>The epic and its stories; the HF pages CUS-16 to CUS-19 and CUS-24; the project structure v0.6 (module M005); the scaffold; HLD v3 (W8); the customer and public contract files; LLD-EPIC-PLT-01 (reuse register); LLD-EPIC-CUS-06</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Draft v0.1 for review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Documents that do not exist yet.</strong> There is <strong>no coding and documentation standard</strong> and <strong>no foundation data model</strong> in this project (those pipeline steps were deferred). So: (1) the limits of this LLD are taken from the skill, <strong>250 lines per class and 30 lines per method</strong>; (2) the trace tags and class block rules are those of the skill; (3) the data this epic needs is listed in the short table of section 5, marked <span class="blue">Suggested - to confirm</span>, and moves into the foundation data model when that step is done.</p>
 <p><strong>Paths.</strong> Back-end paths start at <code>source-code/backend</code>, front-end paths at <code>source-code/frontend</code>, and <code>docs/</code> at the repository root. Admin screens are phase 2; back-end slices are phase 1. The platform security classes are those of the reuse register of LLD-EPIC-PLT-01; this LLD names them and does not redesign them.</p>
-<h2>2. Approach in plain words</h2>
-<ul><li><strong>Issue once, inside the submit.</strong> <code>CertificateIssueService.issueIfEligible</code> runs inside the quiz submit transaction of EPIC-CUS-06. A lock on the customer and a unique index allow one certificate per customer. If any step fails, the quiz result and the certificate are both not saved (AC-SEC-CUS-07-X-03).</li><li><strong>Signed once, never changed.</strong> The serial number and the signed code are made at issue with <code>DocumentSigner</code> (LLD-EPIC-PLT-01; the key is read only from the key service) and are never rewritten, even if the tenant later changes the name, wording, logo or design. The design is applied when the PDF is made, from a stored reference.</li><li><strong>The public check says as little as possible.</strong> One route is public (<code>GET /api/public/v1/certificates/{serial}</code>); it returns first name and last initial, date, issuer and programme, or one fixed Not found answer for every other case, and fails closed.</li><li><strong>Slow work is a job.</strong> The PDF and share image are made by <code>CertificateRenderProcessor</code> from an outbox message written at issue (B16); the certificate is valid whether or not the files exist yet.</li><li><strong>One owner per class.</strong> The submit call and the stage and quiz readers come from EPIC-CUS-06; the file address port is defined in LLD-EPIC-CUS-06 (section 3.6) and used here; the register of certificates for the tenant administrator (list, revoke) belongs to EPIC-TEN-03 and calls the store port that this epic implements.</li><li><strong>Reuse first.</strong> Security controls come from the platform register of LLD-EPIC-PLT-01 (guards, pipe, idempotency, transaction helper, audit, error body, headers, outside-call client, signer). Only what is specific to this epic is written here.</li><li><strong>Thin controllers, small classes.</strong> A controller has a route, a guard, a DTO and one service call (B4); a class stays within 250 lines and a method within 30.</li><li><strong>One owner per class.</strong> A class that another epic owns is cited with its LLD, and a stand-in port is kept as a test double (section 3.4, section 8). Nothing blocks.</li><li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate. The tenant is written &quot;the tenant&quot;; stage names are Awareness, Education and Assessment.</li></ul>
-<h2>3. Reuse and change register</h2>
-<h3>3.1 What exists in the source today</h3>
-<table><tr><th>Item</th><th>What is there</th><th>Action</th><th>Why</th></tr><tr><td>backend/libs/certificates</td><td><code>src/index.ts</code> and <code>src/module.ts</code> only; domain layer; the PLT-01 epic adds <code>DocumentSigner</code> here</td><td>Keep, extend</td><td>Home of the certificate classes (structure module M005: models, services, ports)</td></tr><tr><td>backend/apps/customer-api</td><td><code>main.ts</code>, <code>module.ts</code> (empty), folders with <code>.gitkeep</code></td><td>Keep, extend</td><td><code>controllers/certificate/</code> and <code>controllers/public/</code> (B15), DTOs, transformers; the public route is added to the written list <code>config/public-routes.ts</code> of LLD-EPIC-PLT-01</td></tr><tr><td>backend/apps/background-worker</td><td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td><td>Keep, extend</td><td><code>processors/certificate-render.processor.ts</code>, <code>processors/certificate-message.processor.ts</code>, <code>messages/</code></td></tr><tr><td>backend/config/</td><td><code>.gitkeep</code> only</td><td>Extend</td><td>New <code>certificate.ts</code> (serial format, address lifetime, check and share limits, alert threshold; B12)</td></tr><tr><td>backend/migrations/, tests/rbac, tests/tenancy</td><td><code>.gitkeep</code> only</td><td>Extend</td><td>Three migrations; entries for the direct-call matrix and tenancy probe of LLD-EPIC-PLT-01</td></tr><tr><td>frontend/src/features/certificates</td><td>Folders <code>components hooks schemas services types</code> with <code>.gitkeep</code>, <code>index.ts</code> (empty export)</td><td>Keep, extend</td><td>Five screens; the public check page also lives here (structure module M005, <code>CheckPage</code> is public)</td></tr><tr><td>frontend/src/app</td><td><code>layout.tsx</code>, <code>page.tsx</code>; no route groups yet</td><td>Extend</td><td>Routes under <code>(customer)/certificate</code> and <code>(public)/check</code> (F16, F18)</td></tr><tr><td>frontend/src/proxy.ts</td><td>Two-line stub</td><td>Keep, extended by LLD-EPIC-PLT-01</td><td>Gives the public page its security header set; nothing added here</td></tr><tr><td>frontend/src/constants/addressMap.ts, resources, components/shared</td><td><code>ROUTES</code> exists; folders empty</td><td>Extend</td><td>Five addresses; texts in <code>resources/&lt;language&gt;/certificate.ts</code> (F20)</td></tr></table>
-<h3>3.2 Platform and domain</h3>
+<h2 id="2-approach-in-plain-words">2. Approach in plain words</h2>
+<ul>
+<li><strong>Issue once, inside the submit.</strong> <code>CertificateIssueService.issueIfEligible</code> runs inside the quiz submit transaction of EPIC-CUS-06. A lock on the customer and a unique index allow one certificate per customer. If any step fails, the quiz result and the certificate are both not saved (AC-SEC-CUS-07-X-03).</li>
+<li><strong>Signed once, never changed.</strong> The serial number and the signed code are made at issue with <code>DocumentSigner</code> (LLD-EPIC-PLT-01; the key is read only from the key service) and are never rewritten, even if the tenant later changes the name, wording, logo or design. The design is applied when the PDF is made, from a stored reference.</li>
+<li><strong>The public check says as little as possible.</strong> One route is public (<code>GET /api/public/v1/certificates/{serial}</code>); it returns first name and last initial, date, issuer and programme, or one fixed Not found answer for every other case, and fails closed.</li>
+<li><strong>Slow work is a job.</strong> The PDF and share image are made by <code>CertificateRenderProcessor</code> from an outbox message written at issue (B16); the certificate is valid whether or not the files exist yet.</li>
+<li><strong>One owner per class.</strong> The submit call and the stage and quiz readers come from EPIC-CUS-06; the file address port is defined in LLD-EPIC-CUS-06 (section 3.6) and used here; the register of certificates for the tenant administrator (list, revoke) belongs to EPIC-TEN-03 and calls the store port that this epic implements.</li>
+<li><strong>Reuse first.</strong> Security controls come from the platform register of LLD-EPIC-PLT-01 (guards, pipe, idempotency, transaction helper, audit, error body, headers, outside-call client, signer). Only what is specific to this epic is written here.</li>
+<li><strong>Thin controllers, small classes.</strong> A controller has a route, a guard, a DTO and one service call (B4); a class stays within 250 lines and a method within 30.</li>
+<li><strong>One owner per class.</strong> A class that another epic owns is cited with its LLD, and a stand-in port is kept as a test double (section 3.4, section 8). Nothing blocks.</li>
+<li><strong>Wording.</strong> This is the secure coding baseline; nothing here claims a standard or certificate. The tenant is written "the tenant"; stage names are Awareness, Education and Assessment.</li>
+</ul>
+<h2 id="3-reuse-and-change-register">3. Reuse and change register</h2>
+<h3 id="31-what-exists-in-the-source-today">3.1 What exists in the source today</h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What is there</th>
+<th>Action</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>backend/libs/certificates</td>
+<td><code>src/index.ts</code> and <code>src/module.ts</code> only; domain layer; the PLT-01 epic adds <code>DocumentSigner</code> here</td>
+<td>Keep, extend</td>
+<td>Home of the certificate classes (structure module M005: models, services, ports)</td>
+</tr>
+<tr>
+<td>backend/apps/customer-api</td>
+<td><code>main.ts</code>, <code>module.ts</code> (empty), folders with <code>.gitkeep</code></td>
+<td>Keep, extend</td>
+<td><code>controllers/certificate/</code> and <code>controllers/public/</code> (B15), DTOs, transformers; the public route is added to the written list <code>config/public-routes.ts</code> of LLD-EPIC-PLT-01</td>
+</tr>
+<tr>
+<td>backend/apps/background-worker</td>
+<td><code>main.ts</code>, <code>module.ts</code>, <code>services/.gitkeep</code></td>
+<td>Keep, extend</td>
+<td><code>processors/certificate-render.processor.ts</code>, <code>processors/certificate-message.processor.ts</code>, <code>messages/</code></td>
+</tr>
+<tr>
+<td>backend/config/</td>
+<td><code>.gitkeep</code> only</td>
+<td>Extend</td>
+<td>New <code>certificate.ts</code> (serial format, address lifetime, check and share limits, alert threshold; B12)</td>
+</tr>
+<tr>
+<td>backend/migrations/, tests/rbac, tests/tenancy</td>
+<td><code>.gitkeep</code> only</td>
+<td>Extend</td>
+<td>Three migrations; entries for the direct-call matrix and tenancy probe of LLD-EPIC-PLT-01</td>
+</tr>
+<tr>
+<td>frontend/src/features/certificates</td>
+<td>Folders <code>components hooks schemas services types</code> with <code>.gitkeep</code>, <code>index.ts</code> (empty export)</td>
+<td>Keep, extend</td>
+<td>Five screens; the public check page also lives here (structure module M005, <code>CheckPage</code> is public)</td>
+</tr>
+<tr>
+<td>frontend/src/app</td>
+<td><code>layout.tsx</code>, <code>page.tsx</code>; no route groups yet</td>
+<td>Extend</td>
+<td>Routes under <code>(customer)/certificate</code> and <code>(public)/check</code> (F16, F18)</td>
+</tr>
+<tr>
+<td>frontend/src/proxy.ts</td>
+<td>Two-line stub</td>
+<td>Keep, extended by LLD-EPIC-PLT-01</td>
+<td>Gives the public page its security header set; nothing added here</td>
+</tr>
+<tr>
+<td>frontend/src/constants/addressMap.ts, resources, components/shared</td>
+<td><code>ROUTES</code> exists; folders empty</td>
+<td>Extend</td>
+<td>Five addresses; texts in <code>resources/&lt;language&gt;/certificate.ts</code> (F20)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-platform-and-domain">3.2 Platform and domain</h3>
 <p>Everything here is <strong>domain</strong> code (<code>libs/certificates</code>) and the customer shell. No platform class is added: signing (<code>DocumentSigner</code>, <code>HmacSigner</code>), checksum, file store, audit, headers and the public route list are those of LLD-EPIC-PLT-01. The one new port used (<code>FileAddressPort</code>) is defined in LLD-EPIC-CUS-06 (section 3.6).</p>
-<h3>3.3 Story hint and class name</h3>
+<h3 id="33-story-hint-and-class-name">3.3 Story hint and class name</h3>
 <p>The stories name classes in their hints. Where this LLD uses another name, folder or owner, the table says why. Nothing else changes.</p>
-<table><tr><th>Story hint</th><th>Class in this LLD</th><th>Reason</th></tr><tr><td>CertificateService and CertificateSigner (libs/certificates)</td><td>CertificateIssueService (issue), CertificateViewService (read), <code>DocumentSigner</code> of LLD-EPIC-PLT-01 (signing)</td><td>Structure module M005 names <code>certificate-issue.service.ts</code>; the signer already exists in the platform register (criterion AC-SEC-PLT-51), so it is reused, not rewritten</td></tr><tr><td>CertificateController and file services (apps/file-services)</td><td>CertificateController (customer-api); the address comes from <code>FileAddressPort</code></td><td>The PDF address is made in the certificate library through the port; <code>file-services</code> serves the bytes behind <code>DownloadPermissionGuard</code></td></tr><tr><td>PublicCertificateController; CertificateSigner</td><td>PublicCertificateController; <code>DocumentSigner.verify</code></td><td>Same reason</td></tr><tr><td>CertificateRenderJob (apps/background-worker)</td><td>CertificateRenderProcessor</td><td>A runner of jobs is a <code>.processor.ts</code> in <code>processors/</code> (B9, B11)</td></tr><tr><td>CertificateMessageJob (name suggested)</td><td>CertificateMessageProcessor</td><td>Same reason</td></tr><tr><td>CertificateScreen, CertificateFullView, ShareCertificate, CertificateNotEarned, PublicCheckPage (frontend)</td><td>CertificatePage, CertificateFullPage, SharePage, CertificateNotEarnedPage, CheckPage</td><td>A whole screen is <code>&lt;Thing&gt;Page</code> (F3); <code>CheckPage</code> is the name in the project structure</td></tr><tr><td>CertificateIssueFailedException, StatusTransitionException</td><td>CertificateIssueFailedException; IllegalTransitionException of LLD-EPIC-PLT-01</td><td>The platform already has the illegal-step exception</td></tr><tr><td>CheckFailedException, RateLimitedException</td><td>Same names of LLD-EPIC-PLT-01</td><td>Platform classes; nothing new</td></tr><tr><td>SessionInvalidException</td><td>SessionGuard refusal of LLD-EPIC-PLT-01</td><td>Platform class</td></tr></table>
-<h3>3.4 Classes cited from other epics</h3>
+<table>
+<thead>
+<tr>
+<th>Story hint</th>
+<th>Class in this LLD</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateService and CertificateSigner (libs/certificates)</td>
+<td>CertificateIssueService (issue), CertificateViewService (read), <code>DocumentSigner</code> of LLD-EPIC-PLT-01 (signing)</td>
+<td>Structure module M005 names <code>certificate-issue.service.ts</code>; the signer already exists in the platform register (criterion AC-SEC-PLT-51), so it is reused, not rewritten</td>
+</tr>
+<tr>
+<td>CertificateController and file services (apps/file-services)</td>
+<td>CertificateController (customer-api); the address comes from <code>FileAddressPort</code></td>
+<td>The PDF address is made in the certificate library through the port; <code>file-services</code> serves the bytes behind <code>DownloadPermissionGuard</code></td>
+</tr>
+<tr>
+<td>PublicCertificateController; CertificateSigner</td>
+<td>PublicCertificateController; <code>DocumentSigner.verify</code></td>
+<td>Same reason</td>
+</tr>
+<tr>
+<td>CertificateRenderJob (apps/background-worker)</td>
+<td>CertificateRenderProcessor</td>
+<td>A runner of jobs is a <code>.processor.ts</code> in <code>processors/</code> (B9, B11)</td>
+</tr>
+<tr>
+<td>CertificateMessageJob (name suggested)</td>
+<td>CertificateMessageProcessor</td>
+<td>Same reason</td>
+</tr>
+<tr>
+<td>CertificateScreen, CertificateFullView, ShareCertificate, CertificateNotEarned, PublicCheckPage (frontend)</td>
+<td>CertificatePage, CertificateFullPage, SharePage, CertificateNotEarnedPage, CheckPage</td>
+<td>A whole screen is <code>&lt;Thing&gt;Page</code> (F3); <code>CheckPage</code> is the name in the project structure</td>
+</tr>
+<tr>
+<td>CertificateIssueFailedException, StatusTransitionException</td>
+<td>CertificateIssueFailedException; IllegalTransitionException of LLD-EPIC-PLT-01</td>
+<td>The platform already has the illegal-step exception</td>
+</tr>
+<tr>
+<td>CheckFailedException, RateLimitedException</td>
+<td>Same names of LLD-EPIC-PLT-01</td>
+<td>Platform classes; nothing new</td>
+</tr>
+<tr>
+<td>SessionInvalidException</td>
+<td>SessionGuard refusal of LLD-EPIC-PLT-01</td>
+<td>Platform class</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-classes-cited-from-other-epics">3.4 Classes cited from other epics</h3>
 <p>A class owned by another epic is not designed here. Every owner LLD in this table is written; a stand-in port is a test double only.</p>
-<table><tr><th>Class</th><th>Owner LLD</th><th>Status</th><th>How this epic uses it</th><th>Stand-in until it exists</th></tr><tr><td>CertificateIssuerPort (ST-CUS06-005-BE-10), AttemptSummaryService, StageCompletionReaderPort (ST-CUS06-005-BE-08), AssessmentPortStandIns</td><td>LLD-EPIC-CUS-06</td><td>Written</td><td>Implemented and called (slices 1, 2)</td><td>Stand-ins of LLD-EPIC-CUS-06</td></tr><tr><td>FileAddressPort</td><td>LLD-EPIC-CUS-06 (section 3.6), implemented by <code>SignedFileAddressAdapter</code> of LLD-EPIC-CNT-01 (ST-CNT01-005-BE-11)</td><td>Written</td><td>Slice 3: address of the PDF valid 5 minutes</td><td><code>AssessmentPortStandIns.fileAddress</code></td></tr><tr><td>TenantSettingsReader (certificate name, wording, logo, design)</td><td>LLD-EPIC-TEN-01 (written; design settings screens are phase 2, TBD-CUS07-04)</td><td>Written</td><td>Slice 2: <code>CertificateDesignReader.read</code></td><td><code>InMemoryTenantSettings</code> with placeholder wording</td></tr><tr><td>TenantResolverPort (tenant of a public route)</td><td>LLD-EPIC-PLT-02 (written; point P-9 of LLD-EPIC-PLT-01)</td><td>Written</td><td>Slice 5: the public check needs the tenant before sign-in</td><td>Test sets the tenant directly</td></tr><tr><td>ConsentReaderPort</td><td>LLD-EPIC-CUS-01 (written; <code>ConsentService.isGiven</code>, ST-CUS01-002-BE-06)</td><td>Written</td><td>Slice 12</td><td>Stand-in that answers no consent</td></tr><tr><td>TextMessagePort (isConfigured, send; the story hint says MessageConnectorPort)</td><td>LLD-EPIC-CUS-01 (ST-CUS01-011-BE-02), implemented by <code>ConnectorTextMessage</code> of LLD-EPIC-INT-02 (ST-INT02-006-BE-08)</td><td>Written</td><td>Slice 12 through <code>OutsideCallClient</code></td><td>Stand-in that raises ConnectorNotConfiguredException (ST-CUS01-011-BE-05)</td></tr><tr><td>CertificateRegisterService (list and revoke for the tenant administrator)</td><td>LLD-EPIC-TEN-03 (written; US-TEN03-003, 004)</td><td>Written</td><td>Reads and revokes through <code>CertificateStorePort</code> (findPage, findOne, countByStatus, markRevoked), which <code>CertificateStoreAdapter</code> of this epic implements over <code>CertificateRepository</code>; its migration <code>AddCertificateRevokeColumnsMigration</code> runs after the certificate table of slice 1</td><td>None needed</td></tr><tr><td>Customer frame <code>CustomerShell</code> (ST-CUS01-007-FE-15), <code>LanguageSwitch</code> (FE-17), <code>lib/api-client.ts</code> (FE-12), <code>useText</code> (FE-11), <code>TenantProvider</code> (FE-14): LLD-EPIC-CUS-01 slice 7; assistant card <code>AssistantCard</code> (ST-CUS04-009-FE-02) and Ask button <code>AskButton</code> (ST-CUS04-008-FE-01): LLD-EPIC-CUS-04</td><td>Written</td><td>The five screens (section 6.0)</td><td>Plain stand-ins in screen tests</td></tr><tr><td>DocumentSigner and the other platform classes</td><td>LLD-EPIC-PLT-01</td><td>Written</td><td>Section 3.5</td><td>None needed</td></tr></table>
-<h3>3.5 Platform security classes used (from LLD-EPIC-PLT-01)</h3>
-<table><tr><th>Platform class</th><th>How this epic uses it</th></tr><tr><td>RouteGuard</td><td>Global; <code>@RequirePermission(&#x27;certificate.view&#x27;)</code> on the three customer routes</td></tr><tr><td>RequirePermission</td><td>On every method of <code>CertificateController</code></td></tr><tr><td>SessionGuard</td><td>Refuses a customer route without a valid session and writes the refusal</td></tr><tr><td>PublicRouteList</td><td>Only the public check is on the written list</td></tr><tr><td>BaseModel</td><td>Models extend it; reads go through <code>forTenant</code>; the customer filter is added by the repository</td></tr><tr><td>TenantContext</td><td><code>requireTenant</code> gives the tenant to the repositories</td></tr><tr><td>TenantPolicyBuilder</td><td>Called in each migration</td></tr><tr><td>StrictValidationPipe</td><td>Checks the id and serial forms</td></tr><tr><td>IdempotencyInterceptor</td><td>On the share route</td></tr><tr><td>RateLimitGuard</td><td>Rules: 30 share calls a minute for a customer, 30 checks a minute for an address</td></tr><tr><td>StatusTransitionPolicy</td><td><code>assertAllowed(CertificateTransitions.table, from, to)</code></td></tr><tr><td>TransactionHelper</td><td>The issue joins the transaction of the quiz submit</td></tr><tr><td>OutboxWriter</td><td>Writes the render message in the issue transaction</td></tr><tr><td>OutboxDispatcher</td><td>Hands the message to the render processor</td></tr><tr><td>AuditWriter</td><td>Issue, download and share entries, with no mobile number</td></tr><tr><td>ResponseMapper</td><td>Every transformer calls <code>map(entity, shape)</code></td></tr><tr><td>NoStoreInterceptor</td><td>On the certificate routes</td></tr><tr><td>SecurityHeadersInterceptor</td><td>On the public check route</td></tr><tr><td>StandardErrorFilter</td><td>Standard failure body; the check never says Genuine on a failure</td></tr><tr><td>FailClosedRunner</td><td>Wraps the check so an internal error refuses</td></tr><tr><td>DocumentSigner</td><td><code>sign</code> at issue, <code>verify</code> on the public check; key read only from the key service</td></tr><tr><td>KeyServicePort</td><td>Used by <code>DocumentSigner</code>; never read from code</td></tr><tr><td>ChecksumGuard</td><td><code>compute</code> after rendering, <code>verify</code> before an address is made</td></tr><tr><td>FileStore</td><td>Stores the rendered PDF and image (type and size checked)</td></tr><tr><td>PlainDataReader</td><td>Reads the render message body</td></tr><tr><td>SecurityEventEmitter</td><td>The alert line when the check limit is passed often</td></tr><tr><td>CheckFailedException</td><td>Refusal on an internal failure of the check</td></tr><tr><td>OutputEncoder</td><td>Front-end: every name, wording and serial shown as text</td></tr><tr><td>OutsideCallClient</td><td>Later phase: the message through the tenant&#x27;s channel</td></tr><tr><td>TenancyProbe</td><td>Entries for certificate, file and serial reads</td></tr><tr><td>RbacMatrix</td><td>Entries for the three customer routes</td></tr></table>
-<h3>3.6 Platform class missing (requests to the owner)</h3>
-<table><tr><th>Request</th><th>Why</th><th>Suggested place</th></tr><tr><td>A confirmation that <code>FileAddressPort</code> (LLD-EPIC-CUS-06, section 3.6) goes into <code>libs/infrastructure</code> and who implements it</td><td>This epic needs the address valid for 5 minutes and bound to one customer (AC-SEC-CUS-17-02); the PLT-01 register has no class for it</td><td>Written: <code>SignedFileAddressAdapter</code> of LLD-EPIC-CNT-01 (ST-CNT01-005-BE-11) on top of <code>HmacSigner</code>; the stand-in remains a test double</td></tr><tr><td><code>TenantResolverPort</code> (already point P-9 of LLD-EPIC-PLT-01)</td><td>The public check has no session, so the tenant must come from the address of the page or QR link, never from a field</td><td>Platform foundation epic (EPIC-PLT-02)</td></tr></table>
-<h3>3.7 Classes of this epic that other epics use (register)</h3>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Owner LLD</th>
+<th>Status</th>
+<th>How this epic uses it</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateIssuerPort (ST-CUS06-005-BE-10), AttemptSummaryService, StageCompletionReaderPort (ST-CUS06-005-BE-08), AssessmentPortStandIns</td>
+<td>LLD-EPIC-CUS-06</td>
+<td>Written</td>
+<td>Implemented and called (slices 1, 2)</td>
+<td>Stand-ins of LLD-EPIC-CUS-06</td>
+</tr>
+<tr>
+<td>FileAddressPort</td>
+<td>LLD-EPIC-CUS-06 (section 3.6), implemented by <code>SignedFileAddressAdapter</code> of LLD-EPIC-CNT-01 (ST-CNT01-005-BE-11)</td>
+<td>Written</td>
+<td>Slice 3: address of the PDF valid 5 minutes</td>
+<td><code>AssessmentPortStandIns.fileAddress</code></td>
+</tr>
+<tr>
+<td>TenantSettingsReader (certificate name, wording, logo, design)</td>
+<td>LLD-EPIC-TEN-01 (written; design settings screens are phase 2, TBD-CUS07-04)</td>
+<td>Written</td>
+<td>Slice 2: <code>CertificateDesignReader.read</code></td>
+<td><code>InMemoryTenantSettings</code> with placeholder wording</td>
+</tr>
+<tr>
+<td>TenantResolverPort (tenant of a public route)</td>
+<td>LLD-EPIC-PLT-02 (written; point P-9 of LLD-EPIC-PLT-01)</td>
+<td>Written</td>
+<td>Slice 5: the public check needs the tenant before sign-in</td>
+<td>Test sets the tenant directly</td>
+</tr>
+<tr>
+<td>ConsentReaderPort</td>
+<td>LLD-EPIC-CUS-01 (written; <code>ConsentService.isGiven</code>, ST-CUS01-002-BE-06)</td>
+<td>Written</td>
+<td>Slice 12</td>
+<td>Stand-in that answers no consent</td>
+</tr>
+<tr>
+<td>TextMessagePort (isConfigured, send; the story hint says MessageConnectorPort)</td>
+<td>LLD-EPIC-CUS-01 (ST-CUS01-011-BE-02), implemented by <code>ConnectorTextMessage</code> of LLD-EPIC-INT-02 (ST-INT02-006-BE-08)</td>
+<td>Written</td>
+<td>Slice 12 through <code>OutsideCallClient</code></td>
+<td>Stand-in that raises ConnectorNotConfiguredException (ST-CUS01-011-BE-05)</td>
+</tr>
+<tr>
+<td>CertificateRegisterService (list and revoke for the tenant administrator)</td>
+<td>LLD-EPIC-TEN-03 (written; US-TEN03-003, 004)</td>
+<td>Written</td>
+<td>Reads and revokes through <code>CertificateStorePort</code> (findPage, findOne, countByStatus, markRevoked), which <code>CertificateStoreAdapter</code> of this epic implements over <code>CertificateRepository</code>; its migration <code>AddCertificateRevokeColumnsMigration</code> runs after the certificate table of slice 1</td>
+<td>None needed</td>
+</tr>
+<tr>
+<td>Customer frame <code>CustomerShell</code> (ST-CUS01-007-FE-15), <code>LanguageSwitch</code> (FE-17), <code>lib/api-client.ts</code> (FE-12), <code>useText</code> (FE-11), <code>TenantProvider</code> (FE-14): LLD-EPIC-CUS-01 slice 7; assistant card <code>AssistantCard</code> (ST-CUS04-009-FE-02) and Ask button <code>AskButton</code> (ST-CUS04-008-FE-01): LLD-EPIC-CUS-04</td>
+<td>Written</td>
+<td>The five screens (section 6.0)</td>
+<td>Plain stand-ins in screen tests</td>
+<td></td>
+</tr>
+<tr>
+<td>DocumentSigner and the other platform classes</td>
+<td>LLD-EPIC-PLT-01</td>
+<td>Written</td>
+<td>Section 3.5</td>
+<td>None needed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-platform-security-classes-used-from-lld-epic-plt-01">3.5 Platform security classes used (from LLD-EPIC-PLT-01)</h3>
+<table>
+<thead>
+<tr>
+<th>Platform class</th>
+<th>How this epic uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RouteGuard</td>
+<td>Global; <code>@RequirePermission('certificate.view')</code> on the three customer routes</td>
+</tr>
+<tr>
+<td>RequirePermission</td>
+<td>On every method of <code>CertificateController</code></td>
+</tr>
+<tr>
+<td>SessionGuard</td>
+<td>Refuses a customer route without a valid session and writes the refusal</td>
+</tr>
+<tr>
+<td>PublicRouteList</td>
+<td>Only the public check is on the written list</td>
+</tr>
+<tr>
+<td>BaseModel</td>
+<td>Models extend it; reads go through <code>forTenant</code>; the customer filter is added by the repository</td>
+</tr>
+<tr>
+<td>TenantContext</td>
+<td><code>requireTenant</code> gives the tenant to the repositories</td>
+</tr>
+<tr>
+<td>TenantPolicyBuilder</td>
+<td>Called in each migration</td>
+</tr>
+<tr>
+<td>StrictValidationPipe</td>
+<td>Checks the id and serial forms</td>
+</tr>
+<tr>
+<td>IdempotencyInterceptor</td>
+<td>On the share route</td>
+</tr>
+<tr>
+<td>RateLimitGuard</td>
+<td>Rules: 30 share calls a minute for a customer, 30 checks a minute for an address</td>
+</tr>
+<tr>
+<td>StatusTransitionPolicy</td>
+<td><code>assertAllowed(CertificateTransitions.table, from, to)</code></td>
+</tr>
+<tr>
+<td>TransactionHelper</td>
+<td>The issue joins the transaction of the quiz submit</td>
+</tr>
+<tr>
+<td>OutboxWriter</td>
+<td>Writes the render message in the issue transaction</td>
+</tr>
+<tr>
+<td>OutboxDispatcher</td>
+<td>Hands the message to the render processor</td>
+</tr>
+<tr>
+<td>AuditWriter</td>
+<td>Issue, download and share entries, with no mobile number</td>
+</tr>
+<tr>
+<td>ResponseMapper</td>
+<td>Every transformer calls <code>map(entity, shape)</code></td>
+</tr>
+<tr>
+<td>NoStoreInterceptor</td>
+<td>On the certificate routes</td>
+</tr>
+<tr>
+<td>SecurityHeadersInterceptor</td>
+<td>On the public check route</td>
+</tr>
+<tr>
+<td>StandardErrorFilter</td>
+<td>Standard failure body; the check never says Genuine on a failure</td>
+</tr>
+<tr>
+<td>FailClosedRunner</td>
+<td>Wraps the check so an internal error refuses</td>
+</tr>
+<tr>
+<td>DocumentSigner</td>
+<td><code>sign</code> at issue, <code>verify</code> on the public check; key read only from the key service</td>
+</tr>
+<tr>
+<td>KeyServicePort</td>
+<td>Used by <code>DocumentSigner</code>; never read from code</td>
+</tr>
+<tr>
+<td>ChecksumGuard</td>
+<td><code>compute</code> after rendering, <code>verify</code> before an address is made</td>
+</tr>
+<tr>
+<td>FileStore</td>
+<td>Stores the rendered PDF and image (type and size checked)</td>
+</tr>
+<tr>
+<td>PlainDataReader</td>
+<td>Reads the render message body</td>
+</tr>
+<tr>
+<td>SecurityEventEmitter</td>
+<td>The alert line when the check limit is passed often</td>
+</tr>
+<tr>
+<td>CheckFailedException</td>
+<td>Refusal on an internal failure of the check</td>
+</tr>
+<tr>
+<td>OutputEncoder</td>
+<td>Front-end: every name, wording and serial shown as text</td>
+</tr>
+<tr>
+<td>OutsideCallClient</td>
+<td>Later phase: the message through the tenant's channel</td>
+</tr>
+<tr>
+<td>TenancyProbe</td>
+<td>Entries for certificate, file and serial reads</td>
+</tr>
+<tr>
+<td>RbacMatrix</td>
+<td>Entries for the three customer routes</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-platform-class-missing-requests-to-the-owner">3.6 Platform class missing (requests to the owner)</h3>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Why</th>
+<th>Suggested place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A confirmation that <code>FileAddressPort</code> (LLD-EPIC-CUS-06, section 3.6) goes into <code>libs/infrastructure</code> and who implements it</td>
+<td>This epic needs the address valid for 5 minutes and bound to one customer (AC-SEC-CUS-17-02); the PLT-01 register has no class for it</td>
+<td>Written: <code>SignedFileAddressAdapter</code> of LLD-EPIC-CNT-01 (ST-CNT01-005-BE-11) on top of <code>HmacSigner</code>; the stand-in remains a test double</td>
+</tr>
+<tr>
+<td><code>TenantResolverPort</code> (already point P-9 of LLD-EPIC-PLT-01)</td>
+<td>The public check has no session, so the tenant must come from the address of the page or QR link, never from a field</td>
+<td>Platform foundation epic (EPIC-PLT-02)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37-classes-of-this-epic-that-other-epics-use-register">3.7 Classes of this epic that other epics use (register)</h3>
 <p>Names, folders and methods are stable. Columns: class, folder, methods, how another epic uses it, sub-task.</p>
-<table><tr><th>Class</th><th>Folder</th><th>Methods</th><th>How another epic uses it</th><th>Sub-task</th></tr><tr><td>CertificateRepository</td><td><code>backend/libs/certificates/src/repositories/certificate/</code></td><td>lockForCustomer, insert, findOwned, findCurrent, findBySerial, findForRender, listForTenant, markRevoked</td><td>The tenant results epic (TEN-03) lists and revokes through listForTenant and markRevoked; nothing else writes the status.</td><td>ST-CUS07-001-BE-06</td></tr><tr><td>CertificateStoreAdapter</td><td><code>backend/libs/certificates/src/adapters/</code></td><td>findPage, findOne, countByStatus, markRevoked</td><td>Implements CertificateStorePort of EPIC-TEN-03 over CertificateRepository; the register and revoke classes of that epic call the port.</td><td>ST-CUS07-001-BE-07</td></tr><tr><td>CertificateStatus</td><td><code>backend/libs/certificates/src/enums/</code></td><td>(enum)</td><td>Used by the register of the tenant results epic.</td><td>ST-CUS07-001-BE-10</td></tr><tr><td>CertificateIssueService</td><td><code>backend/libs/certificates/src/services/</code></td><td>issueIfEligible, currentFor</td><td>Implements CertificateIssuerPort of the assessment library; called inside the quiz submit transaction.</td><td>ST-CUS07-001-BE-13</td></tr><tr><td>CertificateViewService</td><td><code>backend/libs/certificates/src/services/</code></td><td>current</td><td>None.</td><td>ST-CUS07-002-BE-03</td></tr><tr><td>CheckLinkService</td><td><code>backend/libs/certificates/src/services/</code></td><td>build</td><td>Share and PDF use the same link.</td><td>ST-CUS07-002-BE-06</td></tr><tr><td>CertificateDownloadService</td><td><code>backend/libs/certificates/src/services/</code></td><td>addressFor</td><td>None.</td><td>ST-CUS07-003-BE-04</td></tr><tr><td>ShareService</td><td><code>backend/libs/certificates/src/services/</code></td><td>build</td><td>None.</td><td>ST-CUS07-004-BE-03</td></tr><tr><td>CertificateCheckService</td><td><code>backend/libs/certificates/src/services/</code></td><td>check</td><td>None.</td><td>ST-CUS07-005-BE-05</td></tr></table>
-<h2>3a. Libraries from the HLD</h2>
-<p>Added in sprint S20.1 (HLD v3; <code>docs/foundation/stack-map.json</code>; check: <code>check_stack.py</code>). A library here is not hand-made and not swapped without the owner&#x27;s decision.</p>
-<table><tr><th>Concern</th><th>Library</th><th>How this epic uses it</th></tr><tr><td>Data access</td><td><code>objection</code> 3 on <code>knex</code> 3, <code>pg</code></td><td>Models extend the ORM base model; a repository keeps its contract and its <code>database.ts</code> uses Knex. No hand-written SQL interface, no Prisma</td></tr><tr><td>Request checks</td><td><code>class-validator</code>, <code>class-transformer</code></td><td>DTOs; unknown fields refused</td></tr><tr><td>API description</td><td><code>@nestjs/swagger</code></td><td>Controllers and DTOs; the contract file stays the source</td></tr><tr><td>Logging</td><td><code>nestjs-pino</code></td><td>JSON lines with tenant and request id; masked</td></tr><tr><td>Server data on screens</td><td><code>@tanstack/react-query</code> 5</td><td>Every read and save of server data</td></tr><tr><td>Forms</td><td><code>react-hook-form</code>, <code>zod</code></td><td>Form state and its schema</td></tr><tr><td>Look</td><td><code>tailwindcss</code> 4 with design tokens</td><td>Screens built from the tokens</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Folder</th>
+<th>Methods</th>
+<th>How another epic uses it</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateRepository</td>
+<td><code>backend/libs/certificates/src/repositories/certificate/</code></td>
+<td>lockForCustomer, insert, findOwned, findCurrent, findBySerial, findForRender, listForTenant, markRevoked</td>
+<td>The tenant results epic (TEN-03) lists and revokes through listForTenant and markRevoked; nothing else writes the status.</td>
+<td>ST-CUS07-001-BE-06</td>
+</tr>
+<tr>
+<td>CertificateStoreAdapter</td>
+<td><code>backend/libs/certificates/src/adapters/</code></td>
+<td>findPage, findOne, countByStatus, markRevoked</td>
+<td>Implements CertificateStorePort of EPIC-TEN-03 over CertificateRepository; the register and revoke classes of that epic call the port.</td>
+<td>ST-CUS07-001-BE-07</td>
+</tr>
+<tr>
+<td>CertificateStatus</td>
+<td><code>backend/libs/certificates/src/enums/</code></td>
+<td>(enum)</td>
+<td>Used by the register of the tenant results epic.</td>
+<td>ST-CUS07-001-BE-10</td>
+</tr>
+<tr>
+<td>CertificateIssueService</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>issueIfEligible, currentFor</td>
+<td>Implements CertificateIssuerPort of the assessment library; called inside the quiz submit transaction.</td>
+<td>ST-CUS07-001-BE-13</td>
+</tr>
+<tr>
+<td>CertificateViewService</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>current</td>
+<td>None.</td>
+<td>ST-CUS07-002-BE-03</td>
+</tr>
+<tr>
+<td>CheckLinkService</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>build</td>
+<td>Share and PDF use the same link.</td>
+<td>ST-CUS07-002-BE-06</td>
+</tr>
+<tr>
+<td>CertificateDownloadService</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>addressFor</td>
+<td>None.</td>
+<td>ST-CUS07-003-BE-04</td>
+</tr>
+<tr>
+<td>ShareService</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>build</td>
+<td>None.</td>
+<td>ST-CUS07-004-BE-03</td>
+</tr>
+<tr>
+<td>CertificateCheckService</td>
+<td><code>backend/libs/certificates/src/services/</code></td>
+<td>check</td>
+<td>None.</td>
+<td>ST-CUS07-005-BE-05</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3a-libraries-from-the-hld">3a. Libraries from the HLD</h2>
+<p>Added in sprint S20.1 (HLD v3; <code>docs/foundation/stack-map.json</code>; check: <code>check_stack.py</code>). A library here is not hand-made and not swapped without the owner's decision.</p>
+<table>
+<thead>
+<tr>
+<th>Concern</th>
+<th>Library</th>
+<th>How this epic uses it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data access</td>
+<td><code>objection</code> 3 on <code>knex</code> 3, <code>pg</code></td>
+<td>Models extend the ORM base model; a repository keeps its contract and its <code>database.ts</code> uses Knex. No hand-written SQL interface, no Prisma</td>
+</tr>
+<tr>
+<td>Request checks</td>
+<td><code>class-validator</code>, <code>class-transformer</code></td>
+<td>DTOs; unknown fields refused</td>
+</tr>
+<tr>
+<td>API description</td>
+<td><code>@nestjs/swagger</code></td>
+<td>Controllers and DTOs; the contract file stays the source</td>
+</tr>
+<tr>
+<td>Logging</td>
+<td><code>nestjs-pino</code></td>
+<td>JSON lines with tenant and request id; masked</td>
+</tr>
+<tr>
+<td>Server data on screens</td>
+<td><code>@tanstack/react-query</code> 5</td>
+<td>Every read and save of server data</td>
+</tr>
+<tr>
+<td>Forms</td>
+<td><code>react-hook-form</code>, <code>zod</code></td>
+<td>Form state and its schema</td>
+</tr>
+<tr>
+<td>Look</td>
+<td><code>tailwindcss</code> 4 with design tokens</td>
+<td>Screens built from the tokens</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Database items.</strong> Tables of section 5: <code>certificate</code>, <code>certificate_file</code>, <code>certificate_serial_counter</code>. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through <code>TenantPolicyBuilder</code> when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).</p>
-<h2>4. Architecture</h2>
-<h3>4.1 Back-end layers and classes</h3>
-<pre>flowchart TB
+<h2 id="4-architecture">4. Architecture</h2>
+<h3 id="41-back-end-layers-and-classes">4.1 Back-end layers and classes</h3>
+<pre class="mermaid">flowchart TB
   subgraph APP[&quot;apps/customer-api&quot;]
     CTL[&quot;CertificateController: current, pdf, share&quot;]
     PUB[&quot;PublicCertificateController: check&quot;]
@@ -77,10 +655,11 @@
   REN --&gt; INF
   DL --&gt; INF
   REP --&gt; DB
-  ISS --&gt; AUD</pre>
-<p>An arrow means &quot;may import&quot;. <code>libs/certificates</code> is above <code>libs/assessment</code> in the domain order (B3), so it may import the assessment classes it reads; the assessment library never imports certificates, it calls <code>CertificateIssuerPort</code>, which <code>CertificateIssueService</code> implements and the app module wires.</p>
-<h3>4.2 Certificate and file life</h3>
-<pre>stateDiagram-v2
+  ISS --&gt; AUD
+</pre>
+<p>An arrow means "may import". <code>libs/certificates</code> is above <code>libs/assessment</code> in the domain order (B3), so it may import the assessment classes it reads; the assessment library never imports certificates, it calls <code>CertificateIssuerPort</code>, which <code>CertificateIssueService</code> implements and the app module wires.</p>
+<h3 id="42-certificate-and-file-life">4.2 Certificate and file life</h3>
+<pre class="mermaid">stateDiagram-v2
   [*] --&gt; Issued: CertificateIssueService.issueIfEligible (once per customer)
   Issued --&gt; Revoked: TEN-03 CertificateRegisterService (written reason)
   Revoked --&gt; [*]
@@ -89,37 +668,518 @@
     Pending --&gt; Ready: CertificateRenderProcessor stores and checksums
     Pending --&gt; Failed: retries used up, alarm
     Failed --&gt; Pending: retry
-  }</pre>
-<h3>4.3 Front-end folders</h3>
+  }
+</pre>
+<h3 id="43-front-end-folders">4.3 Front-end folders</h3>
 <p>Only <code>frontend/src/features/certificates/</code> and its route files are touched: <code>components/</code> (<code>CertificatePage</code>, <code>CertificateCard</code>, <code>QrCode</code>, <code>CertificateFullPage</code>, <code>PdfDownloadButton</code>, <code>SharePage</code>, <code>ShareFallbackNotice</code>, <code>CertificateNotEarnedPage</code>, <code>CertificateSteps</code>, <code>CheckPage</code>, <code>SerialInput</code>, <code>CheckResultCard</code>), <code>hooks/</code> (<code>useCertificate</code>, <code>usePdfAddress</code>, <code>useShare</code>, <code>useCertificateCheck</code>, <code>certificate.keys.ts</code>), <code>services/</code> (<code>certificate.service.ts</code>, <code>check.service.ts</code>), <code>schemas/serialSchema.ts</code>, <code>types/certificate.types.ts</code>. Routes: <code>src/app/(customer)/certificate/page.tsx</code>, <code>certificate/full/page.tsx</code>, <code>certificate/share/page.tsx</code> and <code>src/app/(public)/check/page.tsx</code>. Texts in <code>resources/en/certificate.ts</code> and <code>resources/hi/certificate.ts</code>.</p>
-<h2>5. Data</h2>
-<p>The foundation data model does not exist yet (step deferred). {blue}Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> (T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code> (LLD-EPIC-PLT-01).{/blue}</p>
-<p>{blue}</p>
-<table><tr><th>Table</th><th>Library (owner)</th><th>Main columns</th><th>Rule</th><th>Criteria</th></tr><tr><td>certificate</td><td>libs/certificates</td><td>id, tenant_id, customer_id, attempt_id, serial, signed_code, status (issued, revoked), issued_on, holder_name (as at issue), certificate_name, issuer, design_ref, language</td><td>Unique on tenant and customer (one per customer); unique on tenant and serial; serial and signed code never updated</td><td>07-X-01, 07-X-02, 24-03</td></tr><tr><td>certificate_file</td><td>libs/certificates</td><td>id, tenant_id, certificate_id, kind (pdf, share_image), file_ref, checksum, state (pending, ready, failed), attempts</td><td>Unique on certificate and kind, so a second render makes no second file</td><td>17-03, 17-04</td></tr><tr><td>certificate_serial_counter</td><td>libs/certificates</td><td>tenant_id, year, last_value</td><td>One row per tenant and year; read with a row lock when a serial is made</td><td>07-X-01</td></tr><tr><td>idempotency_record, audit_entry, outbox_entry</td><td>libs/core, libs/audit, libs/database (LLD-EPIC-PLT-01)</td><td>as in the platform LLD</td><td>Reused</td><td>18-03, 07-X-04</td></tr></table>
-<p>{/blue}</p>
+<h2 id="5-data">5. Data</h2>
+<p>The foundation data model does not exist yet (step deferred). <span class="blue">Suggested - to confirm: the tables this epic needs, to be merged into the foundation data model later. Every tenant-owned table has <code>tenant_id</code> (T1) and a row-level policy added by <code>TenantPolicyBuilder.apply</code> (LLD-EPIC-PLT-01).</span></p>
+<p><span class="blue"></p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Library (owner)</th>
+<th>Main columns</th>
+<th>Rule</th>
+<th>Criteria</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>certificate</td>
+<td>libs/certificates</td>
+<td>id, tenant_id, customer_id, attempt_id, serial, signed_code, status (issued, revoked), issued_on, holder_name (as at issue), certificate_name, issuer, design_ref, language</td>
+<td>Unique on tenant and customer (one per customer); unique on tenant and serial; serial and signed code never updated</td>
+<td>07-X-01, 07-X-02, 24-03</td>
+</tr>
+<tr>
+<td>certificate_file</td>
+<td>libs/certificates</td>
+<td>id, tenant_id, certificate_id, kind (pdf, share_image), file_ref, checksum, state (pending, ready, failed), attempts</td>
+<td>Unique on certificate and kind, so a second render makes no second file</td>
+<td>17-03, 17-04</td>
+</tr>
+<tr>
+<td>certificate_serial_counter</td>
+<td>libs/certificates</td>
+<td>tenant_id, year, last_value</td>
+<td>One row per tenant and year; read with a row lock when a serial is made</td>
+<td>07-X-01</td>
+</tr>
+<tr>
+<td>idempotency_record, audit_entry, outbox_entry</td>
+<td>libs/core, libs/audit, libs/database (LLD-EPIC-PLT-01)</td>
+<td>as in the platform LLD</td>
+<td>Reused</td>
+<td>18-03, 07-X-04</td>
+</tr>
+</tbody>
+</table>
+<p></span></p>
 <p>Read and write per story (tables of other epics are read only, through a port):</p>
-<table><tr><th>Story</th><th>Reads</th><th>Writes</th></tr><tr><td>001</td><td>certificate (locked), certificate_serial_counter, quiz status and stage completion (ports)</td><td>certificate, certificate_file (pending), certificate_serial_counter, outbox_entry, audit_entry</td></tr><tr><td>002</td><td>certificate, certificate design settings (port), customer name and language, stage and quiz status (ports)</td><td>none</td></tr><tr><td>003</td><td>certificate, certificate_file</td><td>audit_entry</td></tr><tr><td>004</td><td>certificate, certificate_file</td><td>idempotency_record, audit_entry</td></tr><tr><td>005</td><td>certificate</td><td>audit_entry (check log without personal data)</td></tr><tr><td>006 to 010</td><td>none (the screens use the contracts)</td><td>none</td></tr><tr><td>011</td><td>certificate, tenant design settings</td><td>certificate_file, stored file (through the file store)</td></tr><tr><td>012</td><td>consent (port)</td><td>outbox_entry</td></tr></table>
-<h2>6. Slices</h2>
+<table>
+<thead>
+<tr>
+<th>Story</th>
+<th>Reads</th>
+<th>Writes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>001</td>
+<td>certificate (locked), certificate_serial_counter, quiz status and stage completion (ports)</td>
+<td>certificate, certificate_file (pending), certificate_serial_counter, outbox_entry, audit_entry</td>
+</tr>
+<tr>
+<td>002</td>
+<td>certificate, certificate design settings (port), customer name and language, stage and quiz status (ports)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>003</td>
+<td>certificate, certificate_file</td>
+<td>audit_entry</td>
+</tr>
+<tr>
+<td>004</td>
+<td>certificate, certificate_file</td>
+<td>idempotency_record, audit_entry</td>
+</tr>
+<tr>
+<td>005</td>
+<td>certificate</td>
+<td>audit_entry (check log without personal data)</td>
+</tr>
+<tr>
+<td>006 to 010</td>
+<td>none (the screens use the contracts)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>011</td>
+<td>certificate, tenant design settings</td>
+<td>certificate_file, stored file (through the file store)</td>
+</tr>
+<tr>
+<td>012</td>
+<td>consent (port)</td>
+<td>outbox_entry</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5a-schema-corrections-from-the-hld-data-dictionary-check-29-dec-2026">5a. Schema corrections from the HLD data dictionary check (29 Dec 2026)</h2>
+<p>The migrations stay the authority. Existing migrations are not edited: a built table is changed by a new migration. Where this section and section 5 differ, this section applies. To be planned in a sprint; not built yet.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Change</th>
+<th>Files</th>
+<th>Sub-task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certificate</code></td>
+<td>unique <code>(tenant_id, signed_code)</code></td>
+<td><code>backend/migrations/YYYYMMDDHHmm_add_certificate_code_index.ts</code></td>
+<td>ST-CUS07-001-BE-18</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-slices">6. Slices</h2>
 <p>12 slices, 80 files (sub-tasks), 75 classes. A slice is one story, with its classes; front-end slices are per screen group and list the high-fidelity (HF) screens and states. Sub-task kinds: <strong>BE</strong> back-end code (49), <strong>FE</strong> front-end code (31), <strong>IN</strong> infrastructure, rule and document items (0). A migration is listed as a class named <code>&lt;Name&gt;Migration</code> so that it has an ID. A repository folder (<code>contract.ts</code>, <code>database.ts</code>, <code>index.ts</code>) has one ID. A file that several stories touch has one ID per story, the first <code>new</code>, the others <code>extend</code>. Each class is planned within 250 lines and each method within 30 lines.</p>
-<h3>6.0 Front-end foundation used by every screen slice</h3>
+<h3 id="60-front-end-foundation-used-by-every-screen-slice">6.0 Front-end foundation used by every screen slice</h3>
 <p>Every screen slice uses pieces of other epics that are only cited: the customer frame (<code>CustomerShell</code>, <code>CustomerHeader</code>, <code>LanguageSwitch</code>: tenant logo, programme name, EN / हिं switch, menu; LLD-EPIC-CUS-01 slice 7, ST-CUS01-007-FE-15 to 17), the assistant line and Ask Mitra button (<code>AssistantCard</code>, <code>AskButton</code>; LLD-EPIC-CUS-04), <code>lib/api-client.ts</code>, <code>useText()</code>, <code>TenantProvider</code> (LLD-EPIC-CUS-01, ST-CUS01-007-FE-12, -11, -14), and <code>OutputEncoder</code> (LLD-EPIC-PLT-01). The public check page uses the public shell: the same header with no menu and no assistant. The certificate card (<code>CertificateCard</code>) is drawn once and used by CUS-16, 17 and 18. The marks K-D7, K-D22 to K-D24 on the HF pages are review tags and are not drawn.</p>
-<h3>Slice 1: Issue the certificate once, with a serial number and a signed code (US-CUS07-001)</h3>
+<h3 id="slice-1-issue-the-certificate-once-with-a-serial-number-and-a-signed-code-us-cus07-001">Slice 1: Issue the certificate once, with a serial number and a signed code (US-CUS07-001)</h3>
 <p>Story: Platform issues the Safety Ready certificate once, with a serial number and a signed code. Type: BE. Size: High. Screens: CUS-16. Criteria served: 07-X-01, 07-X-02, 07-X-03, 07-X-04, 07-X-05, 07-X-06, 16-01, 17-03, 17-04, 24-06 (AC-SEC-CUS-nn).</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-001-BE-01</td><td><code>backend/migrations/YYYYMMDDHHmm_create_certificate.ts</code></td><td>CreateCertificateMigration: up, down</td><td>07-X-01</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-02</td><td><code>backend/migrations/YYYYMMDDHHmm_create_certificate_file.ts</code></td><td>CreateCertificateFileMigration: up, down</td><td>17-04</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-03</td><td><code>backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.ts</code></td><td>CreateSerialCounterMigration: up, down</td><td>07-X-01</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-04</td><td><code>backend/libs/certificates/src/models/certificate.model.ts</code></td><td>CertificateModel: (model, extends BaseModel)</td><td>07-X-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-05</td><td><code>backend/libs/certificates/src/models/certificate-file.model.ts</code></td><td>CertificateFileModel: (model, extends BaseModel)</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-06</td><td><code>backend/libs/certificates/src/repositories/certificate/contract.ts</code></td><td>CertificateRepository: lockForCustomer, insert, findOwned, findCurrent, findBySerial, findForRender, listForTenant, markRevoked</td><td>07-X-01, 16-01, 07-X-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-07</td><td><code>backend/libs/certificates/src/adapters/certificate-store.adapter.ts</code></td><td>CertificateStoreAdapter: findPage, findOne, countByStatus, markRevoked</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-08</td><td><code>backend/libs/certificates/src/repositories/certificate-file/contract.ts</code></td><td>CertificateFileRepository: find, insertPending, markReady, markFailed</td><td>17-03</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-09</td><td><code>backend/libs/certificates/src/repositories/certificate-serial-counter/contract.ts</code></td><td>SerialCounterRepository: next</td><td>07-X-01</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-10</td><td><code>backend/libs/certificates/src/enums/certificate-status.enum.ts</code></td><td>CertificateStatus: (enum)</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-11</td><td><code>backend/libs/certificates/src/policies/certificate-transitions.policy.ts</code></td><td>CertificateTransitions: table</td><td>07-X-02</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-12</td><td><code>backend/libs/certificates/src/services/serial-number.service.ts</code></td><td>SerialNumberService: next, isWellFormed</td><td>07-X-01, 24-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-13</td><td><code>backend/libs/certificates/src/services/certificate-issue.service.ts</code></td><td>CertificateIssueService: issueIfEligible, currentFor</td><td>07-X-01, 07-X-03, 07-X-04, 07-X-05</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-14</td><td><code>backend/libs/certificates/src/errors/certificate-issue-failed.exception.ts</code></td><td>CertificateIssueFailedException: toBody</td><td>07-X-03</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-15</td><td><code>backend/config/certificate.ts</code></td><td>CertificateConfig: defaults</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-001-BE-16</td><td><code>backend/libs/certificates/src/module.ts</code></td><td>CertificatesModule: providers</td><td>-</td><td>none</td><td>extend</td></tr><tr><td>ST-CUS07-001-BE-17</td><td><code>backend/libs/certificates/src/index.ts</code></td><td>CertificatesIndex: exports</td><td>-</td><td>none</td><td>extend</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-001-BE-01</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_certificate.ts</code></td>
+<td>CreateCertificateMigration: up, down</td>
+<td>07-X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-02</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_certificate_file.ts</code></td>
+<td>CreateCertificateFileMigration: up, down</td>
+<td>17-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-03</td>
+<td><code>backend/migrations/YYYYMMDDHHmm_create_certificate_serial_counter.ts</code></td>
+<td>CreateSerialCounterMigration: up, down</td>
+<td>07-X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-04</td>
+<td><code>backend/libs/certificates/src/models/certificate.model.ts</code></td>
+<td>CertificateModel: (model, extends BaseModel)</td>
+<td>07-X-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-05</td>
+<td><code>backend/libs/certificates/src/models/certificate-file.model.ts</code></td>
+<td>CertificateFileModel: (model, extends BaseModel)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-06</td>
+<td><code>backend/libs/certificates/src/repositories/certificate/contract.ts</code></td>
+<td>CertificateRepository: lockForCustomer, insert, findOwned, findCurrent, findBySerial, findForRender, listForTenant, markRevoked</td>
+<td>07-X-01, 16-01, 07-X-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-07</td>
+<td><code>backend/libs/certificates/src/adapters/certificate-store.adapter.ts</code></td>
+<td>CertificateStoreAdapter: findPage, findOne, countByStatus, markRevoked</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-08</td>
+<td><code>backend/libs/certificates/src/repositories/certificate-file/contract.ts</code></td>
+<td>CertificateFileRepository: find, insertPending, markReady, markFailed</td>
+<td>17-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-09</td>
+<td><code>backend/libs/certificates/src/repositories/certificate-serial-counter/contract.ts</code></td>
+<td>SerialCounterRepository: next</td>
+<td>07-X-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-10</td>
+<td><code>backend/libs/certificates/src/enums/certificate-status.enum.ts</code></td>
+<td>CertificateStatus: (enum)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-11</td>
+<td><code>backend/libs/certificates/src/policies/certificate-transitions.policy.ts</code></td>
+<td>CertificateTransitions: table</td>
+<td>07-X-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-12</td>
+<td><code>backend/libs/certificates/src/services/serial-number.service.ts</code></td>
+<td>SerialNumberService: next, isWellFormed</td>
+<td>07-X-01, 24-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-13</td>
+<td><code>backend/libs/certificates/src/services/certificate-issue.service.ts</code></td>
+<td>CertificateIssueService: issueIfEligible, currentFor</td>
+<td>07-X-01, 07-X-03, 07-X-04, 07-X-05</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-14</td>
+<td><code>backend/libs/certificates/src/errors/certificate-issue-failed.exception.ts</code></td>
+<td>CertificateIssueFailedException: toBody</td>
+<td>07-X-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-15</td>
+<td><code>backend/config/certificate.ts</code></td>
+<td>CertificateConfig: defaults</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-16</td>
+<td><code>backend/libs/certificates/src/module.ts</code></td>
+<td>CertificatesModule: providers</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS07-001-BE-17</td>
+<td><code>backend/libs/certificates/src/index.ts</code></td>
+<td>CertificatesIndex: exports</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateIssueService.issueIfEligible</td><td>1 Join the caller&#x27;s transaction (TransactionHelper.run of the quiz submit; no new one). 2 CertificateRepository.lockForCustomer: advisory lock on the customer, and the unique index on tenant and customer is the second lock (<strong>control</strong>: two passes at the same moment give one certificate). 3 When a certificate exists return it unchanged. 4 Check AttemptSummaryService.summarise says PASSED and StageCompletionReaderPort.openStages is empty; otherwise return no certificate. 5 StatusTransitionPolicy.assertAllowed(CertificateTransitions.table, none, ISSUED) (<strong>control</strong>). 6 SerialNumberService.next; DocumentSigner.sign(tenant, serial, issued date) with the key from KeyServicePort (<strong>control</strong>: key only from the key service, never in code, images or logs). 7 CertificateRepository.insert and CertificateFileRepository.insertPending for the pdf and the share image. 8 OutboxWriter.add(&#x27;certificate.render&#x27;, certificateId). 9 AuditWriter.record: who, what, when, result, no mobile number (<strong>control</strong>). 10 Any failure throws CertificateIssueFailedException; the caller&#x27;s transaction rolls back the quiz result too (<strong>control</strong>).</td><td>TransactionHelper.run, CertificateRepository.lockForCustomer, AttemptSummaryService.summarise, StageCompletionReaderPort.openStages, StatusTransitionPolicy.assertAllowed, SerialNumberService.next, DocumentSigner.sign, OutboxWriter.add, AuditWriter.record</td></tr><tr><td>SerialNumberService.next</td><td>Lock the counter row of the tenant and year (SerialCounterRepository.next), add one, return the serial in the configured format (the sample on the HF pages is SR-2027-000123; {blue}the format is not agreed, kept in CertificateConfig{/blue}). isWellFormed checks the shape with a fixed pattern, nothing else.</td><td>SerialCounterRepository.next, CertificateConfig.defaults</td></tr><tr><td>CertificateIssueService.currentFor</td><td>CertificateRepository.findCurrent for the session&#x27;s customer (used by the quiz result to show certificate id and serial).</td><td>CertificateRepository.findCurrent</td></tr></table>
-<h3>Slice 2: My certificate, or the not-yet-earned state (API-CRT-01) (US-CUS07-002)</h3>
-<p>Story: Platform gives the customer&#x27;s certificate or the not-yet-earned state. Type: BE. Size: Medium. Screens: CUS-16, CUS-19. Criteria served: 07-X-06, 16-01, 16-02, 16-03, 19-01, 19-02 (AC-SEC-CUS-nn).</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-002-BE-01</td><td><code>backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts</code></td><td>CertificateController: current</td><td>16-02</td><td>API-CRT-01</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-02</td><td><code>backend/apps/customer-api/src/transformer/certificate/certificate.transformer.ts</code></td><td>CertificateTransformer: toView</td><td>16-03</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-03</td><td><code>backend/libs/certificates/src/services/certificate-view.service.ts</code></td><td>CertificateViewService: current</td><td>19-01, 07-X-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-04</td><td><code>backend/libs/certificates/src/services/not-earned-builder.service.ts</code></td><td>NotEarnedBuilder: build</td><td>19-02</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-05</td><td><code>backend/libs/certificates/src/services/certificate-design-reader.service.ts</code></td><td>CertificateDesignReader: read</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-06</td><td><code>backend/libs/certificates/src/services/check-link.service.ts</code></td><td>CheckLinkService: build</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-07</td><td><code>backend/libs/certificates/src/errors/certificate-not-found.exception.ts</code></td><td>CertificateNotFoundException: toBody</td><td>16-01</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-08</td><td><code>backend/tests/rbac/certificate.rbac.ts</code></td><td>CertificateRbacEntries: register</td><td>16-02</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-09</td><td><code>backend/tests/tenancy/certificate.tenancy.ts</code></td><td>CertificateTenancyEntries: register</td><td>07-X-06, 16-01</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-002-BE-10</td><td><code>backend/apps/customer-api/src/module.ts</code></td><td>CustomerApiModule: imports</td><td>-</td><td>none</td><td>extend</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateIssueService.issueIfEligible</td>
+<td>1 Join the caller's transaction (TransactionHelper.run of the quiz submit; no new one). 2 CertificateRepository.lockForCustomer: advisory lock on the customer, and the unique index on tenant and customer is the second lock (<strong>control</strong>: two passes at the same moment give one certificate). 3 When a certificate exists return it unchanged. 4 Check AttemptSummaryService.summarise says PASSED and StageCompletionReaderPort.openStages is empty; otherwise return no certificate. 5 StatusTransitionPolicy.assertAllowed(CertificateTransitions.table, none, ISSUED) (<strong>control</strong>). 6 SerialNumberService.next; DocumentSigner.sign(tenant, serial, issued date) with the key from KeyServicePort (<strong>control</strong>: key only from the key service, never in code, images or logs). 7 CertificateRepository.insert and CertificateFileRepository.insertPending for the pdf and the share image. 8 OutboxWriter.add('certificate.render', certificateId). 9 AuditWriter.record: who, what, when, result, no mobile number (<strong>control</strong>). 10 Any failure throws CertificateIssueFailedException; the caller's transaction rolls back the quiz result too (<strong>control</strong>).</td>
+<td>TransactionHelper.run, CertificateRepository.lockForCustomer, AttemptSummaryService.summarise, StageCompletionReaderPort.openStages, StatusTransitionPolicy.assertAllowed, SerialNumberService.next, DocumentSigner.sign, OutboxWriter.add, AuditWriter.record</td>
+</tr>
+<tr>
+<td>SerialNumberService.next</td>
+<td>Lock the counter row of the tenant and year (SerialCounterRepository.next), add one, return the serial in the configured format (the sample on the HF pages is SR-2027-000123; <span class="blue">the format is not agreed, kept in CertificateConfig</span>). isWellFormed checks the shape with a fixed pattern, nothing else.</td>
+<td>SerialCounterRepository.next, CertificateConfig.defaults</td>
+</tr>
+<tr>
+<td>CertificateIssueService.currentFor</td>
+<td>CertificateRepository.findCurrent for the session's customer (used by the quiz result to show certificate id and serial).</td>
+<td>CertificateRepository.findCurrent</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-2-my-certificate-or-the-not-yet-earned-state-api-crt-01-us-cus07-002">Slice 2: My certificate, or the not-yet-earned state (API-CRT-01) (US-CUS07-002)</h3>
+<p>Story: Platform gives the customer's certificate or the not-yet-earned state. Type: BE. Size: Medium. Screens: CUS-16, CUS-19. Criteria served: 07-X-06, 16-01, 16-02, 16-03, 19-01, 19-02 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-002-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts</code></td>
+<td>CertificateController: current</td>
+<td>16-02</td>
+<td>API-CRT-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-02</td>
+<td><code>backend/apps/customer-api/src/transformer/certificate/certificate.transformer.ts</code></td>
+<td>CertificateTransformer: toView</td>
+<td>16-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-03</td>
+<td><code>backend/libs/certificates/src/services/certificate-view.service.ts</code></td>
+<td>CertificateViewService: current</td>
+<td>19-01, 07-X-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-04</td>
+<td><code>backend/libs/certificates/src/services/not-earned-builder.service.ts</code></td>
+<td>NotEarnedBuilder: build</td>
+<td>19-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-05</td>
+<td><code>backend/libs/certificates/src/services/certificate-design-reader.service.ts</code></td>
+<td>CertificateDesignReader: read</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-06</td>
+<td><code>backend/libs/certificates/src/services/check-link.service.ts</code></td>
+<td>CheckLinkService: build</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-07</td>
+<td><code>backend/libs/certificates/src/errors/certificate-not-found.exception.ts</code></td>
+<td>CertificateNotFoundException: toBody</td>
+<td>16-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-08</td>
+<td><code>backend/tests/rbac/certificate.rbac.ts</code></td>
+<td>CertificateRbacEntries: register</td>
+<td>16-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-09</td>
+<td><code>backend/tests/tenancy/certificate.tenancy.ts</code></td>
+<td>CertificateTenancyEntries: register</td>
+<td>07-X-06, 16-01</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-002-BE-10</td>
+<td><code>backend/apps/customer-api/src/module.ts</code></td>
+<td>CustomerApiModule: imports</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateController.current</td><td>1 SessionGuard refuses a call with no valid session with the standard sign-in error and a security-log entry (<strong>control</strong>). 2 The route carries NoStoreInterceptor (<strong>control</strong>). 3 CertificateViewService.current with no id: the customer is the session&#x27;s. 4 CertificateTransformer.toView.</td><td>SessionGuard, NoStoreInterceptor, CertificateViewService.current, CertificateTransformer.toView</td></tr><tr><td>CertificateViewService.current</td><td>1 CertificateRepository.findCurrent through BaseModel.forTenant and the session&#x27;s customer (<strong>control</strong>: a certificate of another tenant or customer is never returned). 2 Found: add the tenant&#x27;s wording, logo and design through CertificateDesignReader.read, the customer&#x27;s name and language, and CheckLinkService.build. 3 Not found: NotEarnedBuilder.build; no certificate is created and no id the caller sends is read (<strong>control</strong>).</td><td>CertificateRepository.findCurrent, CertificateDesignReader.read, CheckLinkService.build, NotEarnedBuilder.build</td></tr><tr><td>NotEarnedBuilder.build</td><td><strong>control</strong> Read the stored stage completion (StageCompletionReaderPort.openStages) and the stored quiz status (AttemptSummaryService.summarise); ignore any progress or result value in the request. Return the three steps and what is still open.</td><td>StageCompletionReaderPort.openStages, AttemptSummaryService.summarise</td></tr><tr><td>CertificateTransformer.toView</td><td><strong>control</strong> ResponseMapper.map with the named shape (state, certificate fields, missing steps); the shape has no mobile number. <code>dealerName</code> is for the certificate and PDF only.</td><td>ResponseMapper.map</td></tr></table>
-<h3>Slice 3: Signed, time-limited address of the PDF (API-CRT-02) (US-CUS07-003)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateController.current</td>
+<td>1 SessionGuard refuses a call with no valid session with the standard sign-in error and a security-log entry (<strong>control</strong>). 2 The route carries NoStoreInterceptor (<strong>control</strong>). 3 CertificateViewService.current with no id: the customer is the session's. 4 CertificateTransformer.toView.</td>
+<td>SessionGuard, NoStoreInterceptor, CertificateViewService.current, CertificateTransformer.toView</td>
+</tr>
+<tr>
+<td>CertificateViewService.current</td>
+<td>1 CertificateRepository.findCurrent through BaseModel.forTenant and the session's customer (<strong>control</strong>: a certificate of another tenant or customer is never returned). 2 Found: add the tenant's wording, logo and design through CertificateDesignReader.read, the customer's name and language, and CheckLinkService.build. 3 Not found: NotEarnedBuilder.build; no certificate is created and no id the caller sends is read (<strong>control</strong>).</td>
+<td>CertificateRepository.findCurrent, CertificateDesignReader.read, CheckLinkService.build, NotEarnedBuilder.build</td>
+</tr>
+<tr>
+<td>NotEarnedBuilder.build</td>
+<td><strong>control</strong> Read the stored stage completion (StageCompletionReaderPort.openStages) and the stored quiz status (AttemptSummaryService.summarise); ignore any progress or result value in the request. Return the three steps and what is still open.</td>
+<td>StageCompletionReaderPort.openStages, AttemptSummaryService.summarise</td>
+</tr>
+<tr>
+<td>CertificateTransformer.toView</td>
+<td><strong>control</strong> ResponseMapper.map with the named shape (state, certificate fields, missing steps); the shape has no mobile number. <code>dealerName</code> is for the certificate and PDF only.</td>
+<td>ResponseMapper.map</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-3-signed-time-limited-address-of-the-pdf-api-crt-02-us-cus07-003">Slice 3: Signed, time-limited address of the PDF (API-CRT-02) (US-CUS07-003)</h3>
 <p>Story: Platform gives a signed, time-limited address of the certificate PDF. Type: BE. Size: Medium. Screens: CUS-17. Criteria served: 07-X-06, 17-01, 17-02, 17-03, 17-05 (AC-SEC-CUS-nn).</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-003-BE-01</td><td><code>backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts</code></td><td>CertificateController: pdf</td><td>17-01</td><td>API-CRT-02</td><td>extend</td></tr><tr><td>ST-CUS07-003-BE-02</td><td><code>backend/apps/customer-api/src/dtos/certificate/certificate-id-param.dto.ts</code></td><td>CertificateIdParamDto: schema</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-003-BE-03</td><td><code>backend/apps/customer-api/src/transformer/certificate/pdf-address.transformer.ts</code></td><td>PdfAddressTransformer: toView</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-003-BE-04</td><td><code>backend/libs/certificates/src/services/certificate-download.service.ts</code></td><td>CertificateDownloadService: addressFor</td><td>17-01, 17-02, 17-03, 17-05, 07-X-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-003-BE-05</td><td><code>backend/libs/certificates/src/errors/certificate-file.exception.ts</code></td><td>CertificateFileException: toBody</td><td>17-03</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-003-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts</code></td>
+<td>CertificateController: pdf</td>
+<td>17-01</td>
+<td>API-CRT-02</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS07-003-BE-02</td>
+<td><code>backend/apps/customer-api/src/dtos/certificate/certificate-id-param.dto.ts</code></td>
+<td>CertificateIdParamDto: schema</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-003-BE-03</td>
+<td><code>backend/apps/customer-api/src/transformer/certificate/pdf-address.transformer.ts</code></td>
+<td>PdfAddressTransformer: toView</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-003-BE-04</td>
+<td><code>backend/libs/certificates/src/services/certificate-download.service.ts</code></td>
+<td>CertificateDownloadService: addressFor</td>
+<td>17-01, 17-02, 17-03, 17-05, 07-X-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-003-BE-05</td>
+<td><code>backend/libs/certificates/src/errors/certificate-file.exception.ts</code></td>
+<td>CertificateFileException: toBody</td>
+<td>17-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateController.pdf</td><td>1 SessionGuard and the rate rule. 2 CertificateIdParamDto through StrictValidationPipe. 3 CertificateDownloadService.addressFor. 4 PdfAddressTransformer.toView: state READY with address and expiresInSeconds, or PREPARING.</td><td>SessionGuard, StrictValidationPipe, CertificateDownloadService.addressFor</td></tr><tr><td>CertificateDownloadService.addressFor</td><td>1 CertificateRepository.findOwned (<strong>control</strong>: another customer&#x27;s id, another tenant&#x27;s id or a made-up id give the standard not-found error and no address). 2 CertificateFileRepository.find; when the state is not READY return PREPARING (no file or job is made here, <strong>control</strong>: a second tap makes nothing new). 3 ChecksumGuard.verify of the stored file; a changed file gives CertificateFileException (<strong>control</strong>). 4 FileAddressPort.addressFor(fileRef, customerId, CertificateConfig.addressSeconds = 300) so the address is valid 5 minutes and made for this customer only (<strong>control</strong>). 5 AuditWriter.record (who, what, when; no mobile number, <strong>control</strong>). 6 Return the address.</td><td>CertificateRepository.findOwned, CertificateFileRepository.find, ChecksumGuard.verify, FileAddressPort.addressFor, AuditWriter.record</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateController.pdf</td>
+<td>1 SessionGuard and the rate rule. 2 CertificateIdParamDto through StrictValidationPipe. 3 CertificateDownloadService.addressFor. 4 PdfAddressTransformer.toView: state READY with address and expiresInSeconds, or PREPARING.</td>
+<td>SessionGuard, StrictValidationPipe, CertificateDownloadService.addressFor</td>
+</tr>
+<tr>
+<td>CertificateDownloadService.addressFor</td>
+<td>1 CertificateRepository.findOwned (<strong>control</strong>: another customer's id, another tenant's id or a made-up id give the standard not-found error and no address). 2 CertificateFileRepository.find; when the state is not READY return PREPARING (no file or job is made here, <strong>control</strong>: a second tap makes nothing new). 3 ChecksumGuard.verify of the stored file; a changed file gives CertificateFileException (<strong>control</strong>). 4 FileAddressPort.addressFor(fileRef, customerId, CertificateConfig.addressSeconds = 300) so the address is valid 5 minutes and made for this customer only (<strong>control</strong>). 5 AuditWriter.record (who, what, when; no mobile number, <strong>control</strong>). 6 Return the address.</td>
+<td>CertificateRepository.findOwned, CertificateFileRepository.find, ChecksumGuard.verify, FileAddressPort.addressFor, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
 <p>Sequence of the PDF address:</p>
-<pre>sequenceDiagram
+<pre class="mermaid">sequenceDiagram
   participant S as Screen CUS-17
   participant C as CertificateController
   participant D as CertificateDownloadService
@@ -144,19 +1204,171 @@
       D-&gt;&gt;AU: record
       D--&gt;&gt;S: READY with address
     end
-  end</pre>
-<h3>Slice 4: Share text, picture and public check link (API-CRT-03) (US-CUS07-004)</h3>
+  end
+</pre>
+<h3 id="slice-4-share-text-picture-and-public-check-link-api-crt-03-us-cus07-004">Slice 4: Share text, picture and public check link (API-CRT-03) (US-CUS07-004)</h3>
 <p>Story: Platform gives the share text, picture and public check link. Type: BE. Size: Low. Screens: CUS-18. Criteria served: 18-01, 18-02, 18-03, 18-04 (AC-SEC-CUS-nn).</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-004-BE-01</td><td><code>backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts</code></td><td>CertificateController: share</td><td>18-03, 18-04</td><td>API-CRT-03</td><td>extend</td></tr><tr><td>ST-CUS07-004-BE-02</td><td><code>backend/apps/customer-api/src/transformer/certificate/share.transformer.ts</code></td><td>ShareTransformer: toView</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-004-BE-03</td><td><code>backend/libs/certificates/src/services/share.service.ts</code></td><td>ShareService: build</td><td>18-01, 18-02</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-004-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/certificate/certificate.controller.ts</code></td>
+<td>CertificateController: share</td>
+<td>18-03, 18-04</td>
+<td>API-CRT-03</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS07-004-BE-02</td>
+<td><code>backend/apps/customer-api/src/transformer/certificate/share.transformer.ts</code></td>
+<td>ShareTransformer: toView</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-004-BE-03</td>
+<td><code>backend/libs/certificates/src/services/share.service.ts</code></td>
+<td>ShareService: build</td>
+<td>18-01, 18-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateController.share</td><td>1 IdempotencyInterceptor (<strong>control</strong>: same key, same answer, nothing new) and RateLimitGuard with 30 a minute for a customer (<strong>control</strong>). 2 CertificateIdParamDto. 3 ShareService.build. 4 ShareTransformer.toView.</td><td>IdempotencyInterceptor, RateLimitGuard, ShareService.build</td></tr><tr><td>ShareService.build</td><td>1 CertificateRepository.findOwned (<strong>control</strong>: another customer&#x27;s id gives the standard not-found error). 2 Build the text from first name, last initial, serial, certificate name and CheckLinkService.build only (<strong>control</strong>: no mobile number, dealer, full name or session value). 3 Add the address of the share picture (CertificateFileRepository.find, FileAddressPort.addressFor) when the image is ready. 4 AuditWriter.record. No outside service is called; the phone&#x27;s own share sheet sends.</td><td>CertificateRepository.findOwned, CheckLinkService.build, CertificateFileRepository.find, FileAddressPort.addressFor, AuditWriter.record</td></tr></table>
-<h3>Slice 5: Public check page: genuine or not found (API-PUB-01) (US-CUS07-005)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateController.share</td>
+<td>1 IdempotencyInterceptor (<strong>control</strong>: same key, same answer, nothing new) and RateLimitGuard with 30 a minute for a customer (<strong>control</strong>). 2 CertificateIdParamDto. 3 ShareService.build. 4 ShareTransformer.toView.</td>
+<td>IdempotencyInterceptor, RateLimitGuard, ShareService.build</td>
+</tr>
+<tr>
+<td>ShareService.build</td>
+<td>1 CertificateRepository.findOwned (<strong>control</strong>: another customer's id gives the standard not-found error). 2 Build the text from first name, last initial, serial, certificate name and CheckLinkService.build only (<strong>control</strong>: no mobile number, dealer, full name or session value). 3 Add the address of the share picture (CertificateFileRepository.find, FileAddressPort.addressFor) when the image is ready. 4 AuditWriter.record. No outside service is called; the phone's own share sheet sends.</td>
+<td>CertificateRepository.findOwned, CheckLinkService.build, CertificateFileRepository.find, FileAddressPort.addressFor, AuditWriter.record</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-5-public-check-page-genuine-or-not-found-api-pub-01-us-cus07-005">Slice 5: Public check page: genuine or not found (API-PUB-01) (US-CUS07-005)</h3>
 <p>Story: Anyone can check a certificate on a public page and learn only the minimum. Type: BE. Size: High. Screens: CUS-24. Criteria served: 24-01, 24-02, 24-03, 24-04, 24-05, 24-06, 24-07, 24-08, 24-09, 24-10 (AC-SEC-CUS-nn).</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-005-BE-01</td><td><code>backend/apps/customer-api/src/controllers/public/public-certificate.controller.ts</code></td><td>PublicCertificateController: check</td><td>24-05, 24-08, 24-10</td><td>API-PUB-01</td><td>new</td></tr><tr><td>ST-CUS07-005-BE-02</td><td><code>backend/config/public-routes.ts</code></td><td>PublicRoutes: list</td><td>24-01</td><td>none</td><td>extend</td></tr><tr><td>ST-CUS07-005-BE-03</td><td><code>backend/apps/customer-api/src/dtos/public/serial-param.dto.ts</code></td><td>SerialParamDto: schema</td><td>24-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-005-BE-04</td><td><code>backend/apps/customer-api/src/transformer/public/public-certificate.transformer.ts</code></td><td>PublicCertificateTransformer: toView</td><td>24-02</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-005-BE-05</td><td><code>backend/libs/certificates/src/services/certificate-check.service.ts</code></td><td>CertificateCheckService: check</td><td>24-03, 24-07</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-005-BE-06</td><td><code>backend/libs/certificates/src/services/check-answer.builder.ts</code></td><td>CheckAnswerBuilder: genuine, notFound</td><td>24-04, 24-08</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-005-BE-07</td><td><code>backend/libs/certificates/src/policies/check-alert.policy.ts</code></td><td>CheckAlertPolicy: note</td><td>24-09</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-005-BE-01</td>
+<td><code>backend/apps/customer-api/src/controllers/public/public-certificate.controller.ts</code></td>
+<td>PublicCertificateController: check</td>
+<td>24-05, 24-08, 24-10</td>
+<td>API-PUB-01</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-005-BE-02</td>
+<td><code>backend/config/public-routes.ts</code></td>
+<td>PublicRoutes: list</td>
+<td>24-01</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS07-005-BE-03</td>
+<td><code>backend/apps/customer-api/src/dtos/public/serial-param.dto.ts</code></td>
+<td>SerialParamDto: schema</td>
+<td>24-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-005-BE-04</td>
+<td><code>backend/apps/customer-api/src/transformer/public/public-certificate.transformer.ts</code></td>
+<td>PublicCertificateTransformer: toView</td>
+<td>24-02</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-005-BE-05</td>
+<td><code>backend/libs/certificates/src/services/certificate-check.service.ts</code></td>
+<td>CertificateCheckService: check</td>
+<td>24-03, 24-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-005-BE-06</td>
+<td><code>backend/libs/certificates/src/services/check-answer.builder.ts</code></td>
+<td>CheckAnswerBuilder: genuine, notFound</td>
+<td>24-04, 24-08</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-005-BE-07</td>
+<td><code>backend/libs/certificates/src/policies/check-alert.policy.ts</code></td>
+<td>CheckAlertPolicy: note</td>
+<td>24-09</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>PublicCertificateController.check</td><td>1 The route is on the written public list (PublicRoutes.list; <strong>control</strong>: every other certificate route stays guarded). 2 SecurityHeadersInterceptor adds the header set with the frame ban (<strong>control</strong>). 3 RateLimitGuard 30 a minute for an address (<strong>control</strong>), keyed by the address. 4 SerialParamDto: the serial is upper case and in the fixed form, or the call is refused as plain Not found (<strong>control</strong>: hostile or long text never reaches a query). 5 CertificateCheckService.check inside FailClosedRunner.run. 6 PublicCertificateTransformer.toView.</td><td>PublicRouteList.isPublic, SecurityHeadersInterceptor.intercept, RateLimitGuard.canActivate, StrictValidationPipe.transform, FailClosedRunner.run, CertificateCheckService.check</td></tr><tr><td>CertificateCheckService.check</td><td>1 Tenant of the page from TenantResolverPort. 2 SerialNumberService.isWellFormed; odd form gives the not-found answer. 3 CertificateRepository.findBySerial (parameterised, tenant filter). 4 When a signed code is carried, DocumentSigner.verify; a changed code gives the same not-found answer (<strong>control</strong>). 5 Found, valid and ISSUED: CheckAnswerBuilder.genuine(first name, last initial, date, issuer, programme). 6 Every other case: CheckAnswerBuilder.notFound, one fixed body, so unknown and changed cannot be told apart (<strong>control</strong>). 7 An internal error (database, signature service) is never Genuine: FailClosedRunner turns it into the standard failure body (<strong>control</strong>). 8 CheckAlertPolicy.note counts failed or limited checks and emits an alert past the threshold; the log line holds no personal data (<strong>control</strong>).</td><td>TenantResolverPort.fromRequest, SerialNumberService.isWellFormed, CertificateRepository.findBySerial, DocumentSigner.verify, CheckAnswerBuilder.genuine, CheckAnswerBuilder.notFound, CheckAlertPolicy.note</td></tr><tr><td>CheckAlertPolicy.note</td><td>CachePort.incrementWithExpiry on the address and the minute; past the threshold in CertificateConfig call SecurityEventEmitter.emit(&#x27;certificate.check.abuse&#x27;) without the serial or the address in clear text beyond what the log rule allows.</td><td>CachePort.incrementWithExpiry, SecurityEventEmitter.emit</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PublicCertificateController.check</td>
+<td>1 The route is on the written public list (PublicRoutes.list; <strong>control</strong>: every other certificate route stays guarded). 2 SecurityHeadersInterceptor adds the header set with the frame ban (<strong>control</strong>). 3 RateLimitGuard 30 a minute for an address (<strong>control</strong>), keyed by the address. 4 SerialParamDto: the serial is upper case and in the fixed form, or the call is refused as plain Not found (<strong>control</strong>: hostile or long text never reaches a query). 5 CertificateCheckService.check inside FailClosedRunner.run. 6 PublicCertificateTransformer.toView.</td>
+<td>PublicRouteList.isPublic, SecurityHeadersInterceptor.intercept, RateLimitGuard.canActivate, StrictValidationPipe.transform, FailClosedRunner.run, CertificateCheckService.check</td>
+</tr>
+<tr>
+<td>CertificateCheckService.check</td>
+<td>1 Tenant of the page from TenantResolverPort. 2 SerialNumberService.isWellFormed; odd form gives the not-found answer. 3 CertificateRepository.findBySerial (parameterised, tenant filter). 4 When a signed code is carried, DocumentSigner.verify; a changed code gives the same not-found answer (<strong>control</strong>). 5 Found, valid and ISSUED: CheckAnswerBuilder.genuine(first name, last initial, date, issuer, programme). 6 Every other case: CheckAnswerBuilder.notFound, one fixed body, so unknown and changed cannot be told apart (<strong>control</strong>). 7 An internal error (database, signature service) is never Genuine: FailClosedRunner turns it into the standard failure body (<strong>control</strong>). 8 CheckAlertPolicy.note counts failed or limited checks and emits an alert past the threshold; the log line holds no personal data (<strong>control</strong>).</td>
+<td>TenantResolverPort.fromRequest, SerialNumberService.isWellFormed, CertificateRepository.findBySerial, DocumentSigner.verify, CheckAnswerBuilder.genuine, CheckAnswerBuilder.notFound, CheckAlertPolicy.note</td>
+</tr>
+<tr>
+<td>CheckAlertPolicy.note</td>
+<td>CachePort.incrementWithExpiry on the address and the minute; past the threshold in CertificateConfig call SecurityEventEmitter.emit('certificate.check.abuse') without the serial or the address in clear text beyond what the log rule allows.</td>
+<td>CachePort.incrementWithExpiry, SecurityEventEmitter.emit</td>
+</tr>
+</tbody>
+</table>
 <p>Sequence of the public check:</p>
-<pre>sequenceDiagram
+<pre class="mermaid">sequenceDiagram
   participant P as Public page CUS-24
   participant H as SecurityHeadersInterceptor
   participant RL as RateLimitGuard
@@ -176,72 +1388,1361 @@
     K--&gt;&gt;P: valid, first name and last initial, date, issuer, programme
   else every other case or any failure
     K--&gt;&gt;P: one fixed Not found answer (or the standard failure body)
-  end</pre>
-<h3>Slice 6: Certificate on the phone (CUS-16) (US-CUS07-006)</h3>
+  end
+</pre>
+<h3 id="slice-6-certificate-on-the-phone-cus-16-us-cus07-006">Slice 6: Certificate on the phone (CUS-16) (US-CUS07-006)</h3>
 <p>Story: Customer sees the Safety Ready certificate on the phone. Type: FE. Size: Medium. Screens: CUS-16. Criteria served: 16-04 (AC-SEC-CUS-nn).</p>
 <p>HF screens and states: CUS-16 main view; Hindi text; Long name (3 states).</p>
-<table><tr><th>HF block</th><th>Component (feature folder)</th><th>Notes</th></tr><tr><td>Header, <code>Congratulations!</code> and the assistant line <code>You did it, &lt;first name&gt;!</code></td><td>CustomerShell, AssistantCard (cited), CertificatePage</td><td>name from the session profile</td></tr><tr><td>Certificate card: logo, <code>Certificate</code>, <code>Safety Ready</code>, wording, name, date, serial, issuer, QR</td><td>CertificateCard, QrCode</td><td>all values from API-CRT-01 and the tenant&#x27;s design; long names wrap; {blue}wording and layout are placeholders until the tenant approves the design (TBD-CUS07-04){/blue}</td></tr><tr><td>Three buttons (View full certificate, Share, Back to home) and Ask Mitra</td><td>CertificatePage, AskButton (cited)</td><td>{blue}dealer name and serial format not agreed (TBD-CUS07-01, 03){/blue}</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-006-FE-01</td><td><code>frontend/src/app/(customer)/certificate/page.tsx</code></td><td>CertificateRoute: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-02</td><td><code>frontend/src/features/certificates/components/CertificatePage/CertificatePage.tsx</code></td><td>CertificatePage: render</td><td>16-04</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-03</td><td><code>frontend/src/features/certificates/components/CertificateCard/CertificateCard.tsx</code></td><td>CertificateCard: render</td><td>16-04</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-04</td><td><code>frontend/src/features/certificates/components/QrCode/QrCode.tsx</code></td><td>QrCode: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-05</td><td><code>frontend/src/features/certificates/hooks/useCertificate.ts</code></td><td>useCertificate: query</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-06</td><td><code>frontend/src/features/certificates/hooks/certificate.keys.ts</code></td><td>certificateKeys: all, current</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-07</td><td><code>frontend/src/features/certificates/services/certificate.service.ts</code></td><td>certificateService: getCurrent</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-08</td><td><code>frontend/src/features/certificates/types/certificate.types.ts</code></td><td>CertificateTypes: (types)</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-09</td><td><code>frontend/resources/en/certificate.ts</code></td><td>CertificateTextEn: (texts)</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-10</td><td><code>frontend/resources/hi/certificate.ts</code></td><td>CertificateTextHi: (texts)</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-006-FE-11</td><td><code>frontend/src/constants/addressMap.ts</code></td><td>AddressMap: routes</td><td>-</td><td>none</td><td>extend</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header, <code>Congratulations!</code> and the assistant line <code>You did it, &lt;first name&gt;!</code></td>
+<td>CustomerShell, AssistantCard (cited), CertificatePage</td>
+<td>name from the session profile</td>
+</tr>
+<tr>
+<td>Certificate card: logo, <code>Certificate</code>, <code>Safety Ready</code>, wording, name, date, serial, issuer, QR</td>
+<td>CertificateCard, QrCode</td>
+<td>all values from API-CRT-01 and the tenant's design; long names wrap; <span class="blue">wording and layout are placeholders until the tenant approves the design (TBD-CUS07-04)</span></td>
+</tr>
+<tr>
+<td>Three buttons (View full certificate, Share, Back to home) and Ask Mitra</td>
+<td>CertificatePage, AskButton (cited)</td>
+<td><span class="blue">dealer name and serial format not agreed (TBD-CUS07-01, 03)</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-006-FE-01</td>
+<td><code>frontend/src/app/(customer)/certificate/page.tsx</code></td>
+<td>CertificateRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-02</td>
+<td><code>frontend/src/features/certificates/components/CertificatePage/CertificatePage.tsx</code></td>
+<td>CertificatePage: render</td>
+<td>16-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-03</td>
+<td><code>frontend/src/features/certificates/components/CertificateCard/CertificateCard.tsx</code></td>
+<td>CertificateCard: render</td>
+<td>16-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-04</td>
+<td><code>frontend/src/features/certificates/components/QrCode/QrCode.tsx</code></td>
+<td>QrCode: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-05</td>
+<td><code>frontend/src/features/certificates/hooks/useCertificate.ts</code></td>
+<td>useCertificate: query</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-06</td>
+<td><code>frontend/src/features/certificates/hooks/certificate.keys.ts</code></td>
+<td>certificateKeys: all, current</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-07</td>
+<td><code>frontend/src/features/certificates/services/certificate.service.ts</code></td>
+<td>certificateService: getCurrent</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-08</td>
+<td><code>frontend/src/features/certificates/types/certificate.types.ts</code></td>
+<td>CertificateTypes: (types)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-09</td>
+<td><code>frontend/resources/en/certificate.ts</code></td>
+<td>CertificateTextEn: (texts)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-10</td>
+<td><code>frontend/resources/hi/certificate.ts</code></td>
+<td>CertificateTextHi: (texts)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-006-FE-11</td>
+<td><code>frontend/src/constants/addressMap.ts</code></td>
+<td>AddressMap: routes</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateCard.render</td><td><strong>control</strong> Every name, wording line and serial is drawn through OutputEncoder.render as text; markup in a name never runs.</td><td>OutputEncoder.render</td></tr></table>
-<h3>Slice 7: Full certificate and PDF download (CUS-17) (US-CUS07-007)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateCard.render</td>
+<td><strong>control</strong> Every name, wording line and serial is drawn through OutputEncoder.render as text; markup in a name never runs.</td>
+<td>OutputEncoder.render</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-7-full-certificate-and-pdf-download-cus-17-us-cus07-007">Slice 7: Full certificate and PDF download (CUS-17) (US-CUS07-007)</h3>
 <p>Story: Customer views the full certificate and downloads the PDF. Type: FE. Size: Medium. Screens: CUS-17. Criteria served: 17-04 (AC-SEC-CUS-nn).</p>
 <p>HF screens and states: CUS-17 main view; Preparing the PDF; Download failed (3 states).</p>
-<table><tr><th>HF block</th><th>Component (feature folder)</th><th>Notes</th></tr><tr><td>Title and large certificate card</td><td>CertificateFullPage, CertificateCard (shared)</td><td>-</td></tr><tr><td>Two notes (check by serial and QR; landscape A4 page)</td><td>CertificateFullPage</td><td>text from useText()</td></tr><tr><td>Download PDF with three states (ready, preparing, failed)</td><td>PdfDownloadButton</td><td>disabled while the call runs; polls while PREPARING; failed shows Try again {blue}(HF offers sharing the link, the epic Try again: to confirm){/blue}</td></tr><tr><td>Share and Ask Mitra</td><td>CertificateFullPage, AskButton (cited)</td><td>-</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-007-FE-01</td><td><code>frontend/src/app/(customer)/certificate/full/page.tsx</code></td><td>CertificateFullRoute: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-007-FE-02</td><td><code>frontend/src/features/certificates/components/CertificateFullPage/CertificateFullPage.tsx</code></td><td>CertificateFullPage: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-007-FE-03</td><td><code>frontend/src/features/certificates/components/PdfDownloadButton/PdfDownloadButton.tsx</code></td><td>PdfDownloadButton: render</td><td>17-04</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-007-FE-04</td><td><code>frontend/src/features/certificates/hooks/usePdfAddress.ts</code></td><td>usePdfAddress: query</td><td>17-04</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-007-FE-05</td><td><code>frontend/src/features/certificates/services/certificate.service.ts</code></td><td>certificateService: getPdfAddress</td><td>-</td><td>none</td><td>extend</td></tr></table>
-<h3>Slice 8: Share through the phone&#x27;s share options (CUS-18) (US-CUS07-008)</h3>
-<p>Story: Customer shares the certificate through the phone&#x27;s share options. Type: FE. Size: Medium. Screens: CUS-18. Criteria served: 18-03 (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title and large certificate card</td>
+<td>CertificateFullPage, CertificateCard (shared)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Two notes (check by serial and QR; landscape A4 page)</td>
+<td>CertificateFullPage</td>
+<td>text from useText()</td>
+</tr>
+<tr>
+<td>Download PDF with three states (ready, preparing, failed)</td>
+<td>PdfDownloadButton</td>
+<td>disabled while the call runs; polls while PREPARING; failed shows Try again <span class="blue">(HF offers sharing the link, the epic Try again: to confirm)</span></td>
+</tr>
+<tr>
+<td>Share and Ask Mitra</td>
+<td>CertificateFullPage, AskButton (cited)</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-007-FE-01</td>
+<td><code>frontend/src/app/(customer)/certificate/full/page.tsx</code></td>
+<td>CertificateFullRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-007-FE-02</td>
+<td><code>frontend/src/features/certificates/components/CertificateFullPage/CertificateFullPage.tsx</code></td>
+<td>CertificateFullPage: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-007-FE-03</td>
+<td><code>frontend/src/features/certificates/components/PdfDownloadButton/PdfDownloadButton.tsx</code></td>
+<td>PdfDownloadButton: render</td>
+<td>17-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-007-FE-04</td>
+<td><code>frontend/src/features/certificates/hooks/usePdfAddress.ts</code></td>
+<td>usePdfAddress: query</td>
+<td>17-04</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-007-FE-05</td>
+<td><code>frontend/src/features/certificates/services/certificate.service.ts</code></td>
+<td>certificateService: getPdfAddress</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-8-share-through-the-phones-share-options-cus-18-us-cus07-008">Slice 8: Share through the phone's share options (CUS-18) (US-CUS07-008)</h3>
+<p>Story: Customer shares the certificate through the phone's share options. Type: FE. Size: Medium. Screens: CUS-18. Criteria served: 18-03 (AC-SEC-CUS-nn).</p>
 <p>HF screens and states: CUS-18 main view; No app to share with; Sharing cancelled (3 states).</p>
-<table><tr><th>HF block</th><th>Component (feature folder)</th><th>Notes</th></tr><tr><td>Title and preview card</td><td>SharePage, CertificateCard (shared)</td><td>-</td></tr><tr><td>Share sheet (WhatsApp, Messages, Email, Save image, Copy link, More)</td><td>SharePage uses the browser share function (<code>navigator.share</code>)</td><td>the HF sheet is a stand-in for the phone&#x27;s own sheet and is not built; the WhatsApp channel of the tenant is later phase (slice 12)</td></tr><tr><td>Note and <code>Open the check page</code></td><td>SharePage</td><td>link from API-CRT-03</td></tr><tr><td>No app to share with / Sharing cancelled</td><td>ShareFallbackNotice</td><td>{blue}HF says copy the link, the epic says offer the PDF download (FR-031.3): both offered, to confirm (TBD-CUS07-08){/blue}</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-008-FE-01</td><td><code>frontend/src/app/(customer)/certificate/share/page.tsx</code></td><td>ShareRoute: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-008-FE-02</td><td><code>frontend/src/features/certificates/components/SharePage/SharePage.tsx</code></td><td>SharePage: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-008-FE-03</td><td><code>frontend/src/features/certificates/components/ShareFallbackNotice/ShareFallbackNotice.tsx</code></td><td>ShareFallbackNotice: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-008-FE-04</td><td><code>frontend/src/features/certificates/hooks/useShare.ts</code></td><td>useShare: mutate</td><td>18-03</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-008-FE-05</td><td><code>frontend/src/features/certificates/services/certificate.service.ts</code></td><td>certificateService: share</td><td>-</td><td>none</td><td>extend</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title and preview card</td>
+<td>SharePage, CertificateCard (shared)</td>
+<td>-</td>
+</tr>
+<tr>
+<td>Share sheet (WhatsApp, Messages, Email, Save image, Copy link, More)</td>
+<td>SharePage uses the browser share function (<code>navigator.share</code>)</td>
+<td>the HF sheet is a stand-in for the phone's own sheet and is not built; the WhatsApp channel of the tenant is later phase (slice 12)</td>
+</tr>
+<tr>
+<td>Note and <code>Open the check page</code></td>
+<td>SharePage</td>
+<td>link from API-CRT-03</td>
+</tr>
+<tr>
+<td>No app to share with / Sharing cancelled</td>
+<td>ShareFallbackNotice</td>
+<td><span class="blue">HF says copy the link, the epic says offer the PDF download (FR-031.3): both offered, to confirm (TBD-CUS07-08)</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-008-FE-01</td>
+<td><code>frontend/src/app/(customer)/certificate/share/page.tsx</code></td>
+<td>ShareRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-008-FE-02</td>
+<td><code>frontend/src/features/certificates/components/SharePage/SharePage.tsx</code></td>
+<td>SharePage: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-008-FE-03</td>
+<td><code>frontend/src/features/certificates/components/ShareFallbackNotice/ShareFallbackNotice.tsx</code></td>
+<td>ShareFallbackNotice: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-008-FE-04</td>
+<td><code>frontend/src/features/certificates/hooks/useShare.ts</code></td>
+<td>useShare: mutate</td>
+<td>18-03</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-008-FE-05</td>
+<td><code>frontend/src/features/certificates/services/certificate.service.ts</code></td>
+<td>certificateService: share</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>useShare.mutate</td><td>One Idempotency-Key per tap (<strong>control</strong>), disable the button while the call runs; call certificateService.share; hand the text, picture and link to <code>navigator.share</code>; when it is not available show ShareFallbackNotice.</td><td>certificateService.share</td></tr></table>
-<h3>Slice 9: What is left to do before the certificate (CUS-19) (US-CUS07-009)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>useShare.mutate</td>
+<td>One Idempotency-Key per tap (<strong>control</strong>), disable the button while the call runs; call certificateService.share; hand the text, picture and link to <code>navigator.share</code>; when it is not available show ShareFallbackNotice.</td>
+<td>certificateService.share</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-9-what-is-left-to-do-before-the-certificate-cus-19-us-cus07-009">Slice 9: What is left to do before the certificate (CUS-19) (US-CUS07-009)</h3>
 <p>Story: Customer sees what is left to do before the certificate. Type: FE. Size: Medium. Screens: CUS-19. Criteria served: none (AC-SEC-CUS-nn).</p>
 <p>HF screens and states: CUS-19 main view (1 state).</p>
-<table><tr><th>HF block</th><th>Component (feature folder)</th><th>Notes</th></tr><tr><td>Title <code>Your certificate is waiting</code>, assistant line, lock badge</td><td>CertificateNotEarnedPage, AssistantCard (cited)</td><td>state NOT_EARNED of API-CRT-01 picks this page in <code>CertificateRoute</code></td></tr><tr><td>Three steps: Awareness and Education together, the quiz, the certificate</td><td>CertificateSteps</td><td>real progress only; the note <code>Sample progress</code> is a review aid and is not built</td></tr><tr><td>Buttons: Continue learning, Go to the quiz, Back to home</td><td>CertificateNotEarnedPage</td><td>{blue}HF has two main buttons, the epic names only Go to the quiz (TBD-CUS07-10, 11){/blue}</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-009-FE-01</td><td><code>frontend/src/app/(customer)/certificate/page.tsx</code></td><td>CertificateRoute: render</td><td>-</td><td>none</td><td>extend</td></tr><tr><td>ST-CUS07-009-FE-02</td><td><code>frontend/src/features/certificates/components/CertificateNotEarnedPage/CertificateNotEarnedPage.tsx</code></td><td>CertificateNotEarnedPage: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-009-FE-03</td><td><code>frontend/src/features/certificates/components/CertificateSteps/CertificateSteps.tsx</code></td><td>CertificateSteps: render</td><td>-</td><td>none</td><td>new</td></tr></table>
-<h3>Slice 10: Public certificate check page (CUS-24) (US-CUS07-010)</h3>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title <code>Your certificate is waiting</code>, assistant line, lock badge</td>
+<td>CertificateNotEarnedPage, AssistantCard (cited)</td>
+<td>state NOT_EARNED of API-CRT-01 picks this page in <code>CertificateRoute</code></td>
+</tr>
+<tr>
+<td>Three steps: Awareness and Education together, the quiz, the certificate</td>
+<td>CertificateSteps</td>
+<td>real progress only; the note <code>Sample progress</code> is a review aid and is not built</td>
+</tr>
+<tr>
+<td>Buttons: Continue learning, Go to the quiz, Back to home</td>
+<td>CertificateNotEarnedPage</td>
+<td><span class="blue">HF has two main buttons, the epic names only Go to the quiz (TBD-CUS07-10, 11)</span></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-009-FE-01</td>
+<td><code>frontend/src/app/(customer)/certificate/page.tsx</code></td>
+<td>CertificateRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>extend</td>
+</tr>
+<tr>
+<td>ST-CUS07-009-FE-02</td>
+<td><code>frontend/src/features/certificates/components/CertificateNotEarnedPage/CertificateNotEarnedPage.tsx</code></td>
+<td>CertificateNotEarnedPage: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-009-FE-03</td>
+<td><code>frontend/src/features/certificates/components/CertificateSteps/CertificateSteps.tsx</code></td>
+<td>CertificateSteps: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-10-public-certificate-check-page-cus-24-us-cus07-010">Slice 10: Public certificate check page (CUS-24) (US-CUS07-010)</h3>
 <p>Story: Anyone checks a certificate on the public page. Type: FE. Size: Medium. Screens: CUS-24. Criteria served: 24-06, 24-07, 24-10 (AC-SEC-CUS-nn).</p>
 <p>HF screens and states: CUS-24 main view; Genuine; Not found; Hindi text (4 states).</p>
-<table><tr><th>HF block</th><th>Component (feature folder)</th><th>Notes</th></tr><tr><td>Header (logo, programme name, EN / हिं), no menu, no assistant</td><td>public shell header (CustomerShell public variant, cited)</td><td>{blue}no session, so the language comes from the page address or the tenant default (TBD-CUS07-12){/blue}</td></tr><tr><td>Title, serial field with hint, Check button</td><td>CheckPage, SerialInput</td><td>serialSchema trims, upper-cases and refuses other forms before any call</td></tr><tr><td>Genuine card: issued by, name as first name and last initial, date, serial, certificate</td><td>CheckResultCard</td><td>shows only what API-PUB-01 returns</td></tr><tr><td>Not found card and the failure card</td><td>CheckResultCard</td><td>a failure or limit never shows Genuine (AC-SEC-CUS-24-07)</td></tr><tr><td>Public-page note</td><td>CheckPage</td><td>review aid, not built</td></tr></table>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-010-FE-01</td><td><code>frontend/src/app/(public)/check/page.tsx</code></td><td>CheckRoute: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-010-FE-02</td><td><code>frontend/src/features/certificates/components/CheckPage/CheckPage.tsx</code></td><td>CheckPage: render</td><td>24-06, 24-07, 24-10</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-010-FE-03</td><td><code>frontend/src/features/certificates/components/SerialInput/SerialInput.tsx</code></td><td>SerialInput: render</td><td>24-06</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-010-FE-04</td><td><code>frontend/src/features/certificates/components/CheckResultCard/CheckResultCard.tsx</code></td><td>CheckResultCard: render</td><td>24-07</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-010-FE-05</td><td><code>frontend/src/features/certificates/hooks/useCertificateCheck.ts</code></td><td>useCertificateCheck: query</td><td>24-07</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-010-FE-06</td><td><code>frontend/src/features/certificates/services/check.service.ts</code></td><td>checkService: check</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-010-FE-07</td><td><code>frontend/src/features/certificates/schemas/serialSchema.ts</code></td><td>serialSchema: parse</td><td>24-06</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>HF block</th>
+<th>Component (feature folder)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header (logo, programme name, EN / हिं), no menu, no assistant</td>
+<td>public shell header (CustomerShell public variant, cited)</td>
+<td><span class="blue">no session, so the language comes from the page address or the tenant default (TBD-CUS07-12)</span></td>
+</tr>
+<tr>
+<td>Title, serial field with hint, Check button</td>
+<td>CheckPage, SerialInput</td>
+<td>serialSchema trims, upper-cases and refuses other forms before any call</td>
+</tr>
+<tr>
+<td>Genuine card: issued by, name as first name and last initial, date, serial, certificate</td>
+<td>CheckResultCard</td>
+<td>shows only what API-PUB-01 returns</td>
+</tr>
+<tr>
+<td>Not found card and the failure card</td>
+<td>CheckResultCard</td>
+<td>a failure or limit never shows Genuine (AC-SEC-CUS-24-07)</td>
+</tr>
+<tr>
+<td>Public-page note</td>
+<td>CheckPage</td>
+<td>review aid, not built</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-010-FE-01</td>
+<td><code>frontend/src/app/(public)/check/page.tsx</code></td>
+<td>CheckRoute: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-010-FE-02</td>
+<td><code>frontend/src/features/certificates/components/CheckPage/CheckPage.tsx</code></td>
+<td>CheckPage: render</td>
+<td>24-06, 24-07, 24-10</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-010-FE-03</td>
+<td><code>frontend/src/features/certificates/components/SerialInput/SerialInput.tsx</code></td>
+<td>SerialInput: render</td>
+<td>24-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-010-FE-04</td>
+<td><code>frontend/src/features/certificates/components/CheckResultCard/CheckResultCard.tsx</code></td>
+<td>CheckResultCard: render</td>
+<td>24-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-010-FE-05</td>
+<td><code>frontend/src/features/certificates/hooks/useCertificateCheck.ts</code></td>
+<td>useCertificateCheck: query</td>
+<td>24-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-010-FE-06</td>
+<td><code>frontend/src/features/certificates/services/check.service.ts</code></td>
+<td>checkService: check</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-010-FE-07</td>
+<td><code>frontend/src/features/certificates/schemas/serialSchema.ts</code></td>
+<td>serialSchema: parse</td>
+<td>24-06</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>useCertificateCheck.query</td><td>Parse the serial with serialSchema (<strong>control</strong>: hostile text, spaces, small letters or long text are refused on the page and again by the server); call checkService.check; map 404 to Not found, 429 to the wait message and any other failure to the failure card; never to Genuine (<strong>control</strong>).</td><td>serialSchema.parse, checkService.check</td></tr></table>
-<h3>Slice 11: Background job: make the PDF and share image once (US-CUS07-011)</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>useCertificateCheck.query</td>
+<td>Parse the serial with serialSchema (<strong>control</strong>: hostile text, spaces, small letters or long text are refused on the page and again by the server); call checkService.check; map 404 to Not found, 429 to the wait message and any other failure to the failure card; never to Genuine (<strong>control</strong>).</td>
+<td>serialSchema.parse, checkService.check</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-11-background-job-make-the-pdf-and-share-image-once-us-cus07-011">Slice 11: Background job: make the PDF and share image once (US-CUS07-011)</h3>
 <p>Story: Background job makes the certificate PDF and the share image once. Type: INT. Size: Medium. Screens: none. Criteria served: 07-X-07, 17-03, 17-04 (AC-SEC-CUS-nn).</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-011-BE-01</td><td><code>backend/apps/background-worker/src/processors/certificate-render.processor.ts</code></td><td>CertificateRenderProcessor: handle</td><td>17-03, 17-04, 07-X-07</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-011-BE-02</td><td><code>backend/apps/background-worker/src/messages/certificate-render.message.ts</code></td><td>CertificateRenderMessage: (message shape)</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-011-BE-03</td><td><code>backend/libs/certificates/src/services/certificate-renderer.service.ts</code></td><td>CertificateRenderer: renderPdf, renderShareImage</td><td>07-X-07</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-011-BE-04</td><td><code>backend/libs/certificates/src/ports/pdf-render.port.ts</code></td><td>PdfRenderPort: render</td><td>-</td><td>none</td><td>new</td></tr><tr><td>ST-CUS07-011-BE-05</td><td><code>backend/libs/certificates/src/ports/pdf-render.fakes.ts</code></td><td>StubPdfRender: render</td><td>-</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-011-BE-01</td>
+<td><code>backend/apps/background-worker/src/processors/certificate-render.processor.ts</code></td>
+<td>CertificateRenderProcessor: handle</td>
+<td>17-03, 17-04, 07-X-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-011-BE-02</td>
+<td><code>backend/apps/background-worker/src/messages/certificate-render.message.ts</code></td>
+<td>CertificateRenderMessage: (message shape)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-011-BE-03</td>
+<td><code>backend/libs/certificates/src/services/certificate-renderer.service.ts</code></td>
+<td>CertificateRenderer: renderPdf, renderShareImage</td>
+<td>07-X-07</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-011-BE-04</td>
+<td><code>backend/libs/certificates/src/ports/pdf-render.port.ts</code></td>
+<td>PdfRenderPort: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-011-BE-05</td>
+<td><code>backend/libs/certificates/src/ports/pdf-render.fakes.ts</code></td>
+<td>StubPdfRender: render</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateRenderProcessor.handle</td><td>1 PlainDataReader.parse of the message body. 2 CertificateFileRepository.find: when a file of this kind exists in state READY, stop (<strong>control</strong>: no second file). 3 CertificateRepository.findForRender (the certificate by id for the tenant of the message) and CertificateDesignReader.read. 4 CertificateRenderer.renderPdf (landscape A4, the customer&#x27;s language) and renderShareImage. 5 FileStore.put (type and size checked) and ChecksumGuard.compute; CertificateFileRepository.markReady with the checksum (<strong>control</strong>: a changed file fails at read). 6 On failure retry with back-off, then markFailed and SecurityEventEmitter.emit for the alarm.</td><td>PlainDataReader.parse, CertificateFileRepository.find, CertificateRepository.findForRender, CertificateDesignReader.read, CertificateRenderer.renderPdf, FileStore.put, ChecksumGuard.compute, SecurityEventEmitter.emit</td></tr><tr><td>CertificateRenderer.renderPdf</td><td><strong>control</strong> Print the tenant&#x27;s name, logo reference and wording as text only (no markup, no script) through PdfRenderPort; {blue}the PDF tool is chosen at dependency review{/blue}.</td><td>PdfRenderPort.render</td></tr></table>
-<h3>Slice 12: Certificate through the tenant&#x27;s WhatsApp channel, only with consent (later phase, TBD-Future) (US-CUS07-012)</h3>
-<p>Story: Certificate goes out through the tenant&#x27;s WhatsApp channel, only with consent (later phase). Type: INT. Size: Low. Screens: none. Criteria served: none (AC-SEC-CUS-nn).</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateRenderProcessor.handle</td>
+<td>1 PlainDataReader.parse of the message body. 2 CertificateFileRepository.find: when a file of this kind exists in state READY, stop (<strong>control</strong>: no second file). 3 CertificateRepository.findForRender (the certificate by id for the tenant of the message) and CertificateDesignReader.read. 4 CertificateRenderer.renderPdf (landscape A4, the customer's language) and renderShareImage. 5 FileStore.put (type and size checked) and ChecksumGuard.compute; CertificateFileRepository.markReady with the checksum (<strong>control</strong>: a changed file fails at read). 6 On failure retry with back-off, then markFailed and SecurityEventEmitter.emit for the alarm.</td>
+<td>PlainDataReader.parse, CertificateFileRepository.find, CertificateRepository.findForRender, CertificateDesignReader.read, CertificateRenderer.renderPdf, FileStore.put, ChecksumGuard.compute, SecurityEventEmitter.emit</td>
+</tr>
+<tr>
+<td>CertificateRenderer.renderPdf</td>
+<td><strong>control</strong> Print the tenant's name, logo reference and wording as text only (no markup, no script) through PdfRenderPort; <span class="blue">the PDF tool is chosen at dependency review</span>.</td>
+<td>PdfRenderPort.render</td>
+</tr>
+</tbody>
+</table>
+<h3 id="slice-12-certificate-through-the-tenants-whatsapp-channel-only-with-consent-later-phase-tbd-future-us-cus07-012">Slice 12: Certificate through the tenant's WhatsApp channel, only with consent (later phase, TBD-Future) (US-CUS07-012)</h3>
+<p>Story: Certificate goes out through the tenant's WhatsApp channel, only with consent (later phase). Type: INT. Size: Low. Screens: none. Criteria served: none (AC-SEC-CUS-nn).</p>
 <p>No message is sent by the platform until this feature is built. Later phase.</p>
-<table><tr><th>Sub-task</th><th>File</th><th>Class: methods</th><th>Criteria</th><th>Contract</th><th>Action</th></tr><tr><td>ST-CUS07-012-BE-01</td><td><code>backend/apps/background-worker/src/processors/certificate-message.processor.ts</code></td><td>CertificateMessageProcessor: handle</td><td>-</td><td>TBD-CUS07-09</td><td>new</td></tr><tr><td>ST-CUS07-012-BE-02</td><td><code>backend/apps/background-worker/src/messages/certificate-message.message.ts</code></td><td>CertificateMessage: (message shape)</td><td>-</td><td>none</td><td>new</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Sub-task</th>
+<th>File</th>
+<th>Class: methods</th>
+<th>Criteria</th>
+<th>Contract</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ST-CUS07-012-BE-01</td>
+<td><code>backend/apps/background-worker/src/processors/certificate-message.processor.ts</code></td>
+<td>CertificateMessageProcessor: handle</td>
+<td>-</td>
+<td>TBD-CUS07-09</td>
+<td>new</td>
+</tr>
+<tr>
+<td>ST-CUS07-012-BE-02</td>
+<td><code>backend/apps/background-worker/src/messages/certificate-message.message.ts</code></td>
+<td>CertificateMessage: (message shape)</td>
+<td>-</td>
+<td>none</td>
+<td>new</td>
+</tr>
+</tbody>
+</table>
 <p>Steps of the main methods (control steps are marked <strong>control</strong>):</p>
-<table><tr><th>Method</th><th>Steps</th><th>Depends on</th></tr><tr><td>CertificateMessageProcessor.handle</td><td>1 ConsentReaderPort and the tenant&#x27;s channel setting; when either is missing stop and show no option. 2 OutboxWriter.add with the share link only. 3 Send through TextMessagePort with OutsideCallClient (time limit, back-off, breaker). 4 On failure the job goes to the dead-letter state and the screen offers the PDF download (FR-031.3).</td><td>ConsentReaderPort, OutboxWriter.add, OutsideCallClient.call</td></tr></table>
-<h2>7. Contract ownership</h2>
-<table><tr><th>Contract</th><th>Owner story</th><th>Use in this epic</th></tr><tr><td>API-CRT-01 My certificate or not yet earned</td><td>US-CUS07-002</td><td><code>CertificateController.current</code>, <code>CertificateViewService</code></td></tr><tr><td>API-CRT-02 PDF address</td><td>US-CUS07-003</td><td><code>pdf</code>, <code>CertificateDownloadService</code></td></tr><tr><td>API-CRT-03 Share</td><td>US-CUS07-004</td><td><code>share</code>, <code>ShareService</code></td></tr><tr><td>API-PUB-01 Public check (no sign-in)</td><td>US-CUS07-005</td><td><code>PublicCertificateController.check</code>, <code>CertificateCheckService</code></td></tr><tr><td>Certificate issue (internal)</td><td>US-CUS07-001</td><td><code>CertificateIssueService</code> implements <code>CertificateIssuerPort</code> of LLD-EPIC-CUS-06; called inside the quiz submit</td></tr><tr><td>Quiz submit API-ASM-05</td><td>US-CUS06-005</td><td>Calls the issue; the response carries certificate id and serial</td></tr><tr><td>Register list and revoke (API-RES-04, 05)</td><td>US-TEN03-003, 004</td><td>Call <code>CertificateStorePort</code> (<code>CertificateStoreAdapter</code> here); a revoked certificate answers Not found on the public page</td></tr><tr><td>Message through the tenant channel</td><td>none yet (TBD-CUS07-09)</td><td>Class behind a port with a stand-in</td></tr></table>
-<h2>7a. Security controls (OWASP control table)</h2>
-<p>One row per control, grouped under A01 to A10. All 32 security criteria of the epic&#x27;s stories are here. A code that does not apply shows N/A with its reason. Every row says <code>Reuse &lt;platform class&gt; (LLD-EPIC-PLT-01)</code> or <code>New</code>; the Class.method and sub-task are those of this epic&#x27;s own slice that calls or configures the platform class.</p>
-<table><tr><th>Code</th><th>Control (plain words)</th><th>Story or contract</th><th>Class.method</th><th>Sub-task</th><th>Epic criterion</th><th>Reuse or new</th></tr><tr><td>A01</td><td>A certificate of tenant A - when a signed-in customer of tenant B asks for its ID or serial number on a customer route : nothing is returned.</td><td>US-CUS07-002</td><td>CertificateViewService.current</td><td>ST-CUS07-002-BE-03</td><td>AC-SEC-CUS-07-X-06</td><td>Reuse TenantContext (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A signed-in customer - when they change the certificate ID in the request to the ID of another customer&#x27;s certificate (API-CRT-01 uses the signed session, API-CRT-02 and API-CRT-03 take an ID) : no certificate data is returned ...</td><td>US-CUS07-002</td><td>CertificateRepository.findOwned</td><td>ST-CUS07-001-BE-06</td><td>AC-SEC-CUS-16-01</td><td>Reuse BaseModel (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>No valid session - when the certificate data (API-CRT-01) is requested : the server refuses with the standard sign-in error and writes a security-log entry.</td><td>US-CUS07-002</td><td>CertificateController.current</td><td>ST-CUS07-002-BE-01</td><td>AC-SEC-CUS-16-02</td><td>Reuse SessionGuard (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A signed-in customer - when they request the PDF address (API-CRT-02) of a certificate that is not theirs : no address is returned and the standard not-found error is shown.</td><td>US-CUS07-003</td><td>CertificateDownloadService.addressFor</td><td>ST-CUS07-003-BE-04</td><td>AC-SEC-CUS-17-01</td><td>Reuse BaseModel (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A signed-in customer - when they call share (API-CRT-03) with another customer&#x27;s certificate ID : nothing is returned and the standard not-found error is shown.</td><td>US-CUS07-004</td><td>ShareService.build</td><td>ST-CUS07-004-BE-03</td><td>AC-SEC-CUS-18-01</td><td>Reuse BaseModel (LLD-EPIC-PLT-01)</td></tr><tr><td>A01</td><td>A caller with no session - when the public check (API-PUB-01) is called : it answers; and given the same caller with no session, when any other certificate route is called, then it is refused. Only the check is on the written ...</td><td>US-CUS07-005</td><td>PublicRoutes.list</td><td>ST-CUS07-005-BE-02</td><td>AC-SEC-CUS-24-01</td><td>Reuse PublicRouteList (LLD-EPIC-PLT-01)</td></tr><tr><td>A02</td><td>The signing key - when the repository, images and logs are scanned : the key is not found; it is read only from the key service.</td><td>US-CUS07-001</td><td>CertificateIssueService.issueIfEligible</td><td>ST-CUS07-001-BE-13</td><td>AC-SEC-CUS-07-X-05</td><td>Reuse DocumentSigner and KeyServicePort (LLD-EPIC-PLT-01)</td></tr><tr><td>A02</td><td>The certificate response - when it is read : it holds the customer&#x27;s name and certificate data but never the mobile number, and it is sent with the no-store setting.</td><td>US-CUS07-002</td><td>CertificateTransformer.toView</td><td>ST-CUS07-002-BE-02</td><td>AC-SEC-CUS-16-03</td><td>Reuse ResponseMapper and NoStoreInterceptor (LLD-EPIC-PLT-01)</td></tr><tr><td>A02</td><td>The share text, picture and link - when they are read : they hold only the first name and last initial, the serial number, the certificate name and the check link; no mobile number, dealer or session value is in them.</td><td>US-CUS07-004</td><td>ShareService.build</td><td>ST-CUS07-004-BE-03</td><td>AC-SEC-CUS-18-02</td><td>New</td></tr><tr><td>A02</td><td>A genuine certificate - when the public check answers : the body holds only valid, first name and last initial, issue date, issuer and programme; no mobile number, dealer, full name, customer ID or internal certificate ID.</td><td>US-CUS07-005</td><td>PublicCertificateTransformer.toView</td><td>ST-CUS07-005-BE-04</td><td>AC-SEC-CUS-24-02</td><td>Reuse ResponseMapper (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>The tenant&#x27;s logo or wording - when it is put on the PDF : markup in it is printed as text and nothing runs.</td><td>US-CUS07-011</td><td>CertificateRenderer.renderPdf</td><td>ST-CUS07-011-BE-03</td><td>AC-SEC-CUS-07-X-07</td><td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>A name that contains markup or script - when CUS-16 shows it : it is shown as text and does not run.</td><td>US-CUS07-006</td><td>CertificateCard.render</td><td>ST-CUS07-006-FE-03</td><td>AC-SEC-CUS-16-04</td><td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td></tr><tr><td>A03</td><td>A PDF address was returned - when it is opened after 5 minutes : it is refused; an address made for one customer does not open another customer&#x27;s file.</td><td>US-CUS07-003</td><td>CertificateDownloadService.addressFor</td><td>ST-CUS07-003-BE-04</td><td>AC-SEC-CUS-17-02</td><td>New: the address comes from FileAddressPort (LLD-EPIC-CUS-06, section 3.6); the platform register has no class for it</td></tr><tr><td>A03</td><td>A serial field that holds hostile strings, spaces, small letters or a very long text - when it is sent : it is refused or treated as plain text, no query changes, and the answer is the same Not found or a format message with ...</td><td>US-CUS07-005</td><td>SerialParamDto.schema</td><td>ST-CUS07-005-BE-03</td><td>AC-SEC-CUS-24-06</td><td>Reuse StrictValidationPipe (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>Two pass results for the same customer arrive at the same moment - when both are handled : only one certificate is created.</td><td>US-CUS07-001</td><td>CertificateIssueService.issueIfEligible</td><td>ST-CUS07-001-BE-13</td><td>AC-SEC-CUS-07-X-01</td><td>New</td></tr><tr><td>A04</td><td>A certificate status - when a change that is not an allowed step is requested (for example issued back to not earned) : it is refused and the status stays.</td><td>US-CUS07-001</td><td>CertificateTransitions.table</td><td>ST-CUS07-001-BE-11</td><td>AC-SEC-CUS-07-X-02</td><td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>The issue of a certificate fails after a step - when the failure happens : the pass result and the certificate are either both saved or both not saved.</td><td>US-CUS07-001</td><td>CertificateIssueService.issueIfEligible</td><td>ST-CUS07-001-BE-13</td><td>AC-SEC-CUS-07-X-03</td><td>Reuse TransactionHelper (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>The Download PDF button is tapped twice - when the second request arrives : no second certificate or second file is made.</td><td>US-CUS07-003</td><td>CertificateRenderProcessor.handle</td><td>ST-CUS07-011-BE-01</td><td>AC-SEC-CUS-17-04</td><td>New</td></tr><tr><td>A04</td><td>The share call is sent twice with the same idempotency key - when the second arrives : the same answer is returned and nothing new is created.</td><td>US-CUS07-004</td><td>CertificateController.share</td><td>ST-CUS07-004-BE-01</td><td>AC-SEC-CUS-18-03</td><td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A customer sends share requests faster than 30 a minute - when the limit is passed : further calls are refused with the standard too-many-requests error.</td><td>US-CUS07-004</td><td>CertificateController.share</td><td>ST-CUS07-004-BE-01</td><td>AC-SEC-CUS-18-04</td><td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A customer who has not earned the certificate - when they call any certificate route with a guessed or made-up certificate ID : no certificate is returned and none is created.</td><td>US-CUS07-002</td><td>CertificateViewService.current</td><td>ST-CUS07-002-BE-03</td><td>AC-SEC-CUS-19-01</td><td>New</td></tr><tr><td>A04</td><td>A customer sees the not-yet-earned state - when they change the progress or result values in the request : the server ignores them and uses the stored progress and result.</td><td>US-CUS07-002</td><td>NotEarnedBuilder.build</td><td>ST-CUS07-002-BE-04</td><td>AC-SEC-CUS-19-02</td><td>New</td></tr><tr><td>A04</td><td>More than 30 checks a minute from one address - when the next check is sent : it is refused with the standard too-many-requests error.</td><td>US-CUS07-005</td><td>PublicCertificateController.check</td><td>ST-CUS07-005-BE-01</td><td>AC-SEC-CUS-24-05</td><td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>A failure inside the check (database or signature service) - when the request is handled : the answer is never Genuine; it is the standard failure body and no internal detail.</td><td>US-CUS07-005</td><td>CertificateCheckService.check</td><td>ST-CUS07-005-BE-05</td><td>AC-SEC-CUS-24-07</td><td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td></tr><tr><td>A04</td><td>Serial numbers are issued in order - when someone tries serial numbers one after another : the rate limit stops them and no response shows more than the minimum data.</td><td>US-CUS07-005</td><td>CheckAnswerBuilder.genuine</td><td>ST-CUS07-005-BE-06</td><td>AC-SEC-CUS-24-08</td><td>New</td></tr><tr><td>A05</td><td>The public page - when any response is read : the security header set is present and the page is not allowed to be shown inside another site&#x27;s frame.</td><td>US-CUS07-005</td><td>PublicCertificateController.check</td><td>ST-CUS07-005-BE-01</td><td>AC-SEC-CUS-24-10</td><td>Reuse SecurityHeadersInterceptor (LLD-EPIC-PLT-01)</td></tr><tr><td>A06</td><td>Libraries and their versions</td><td>none</td><td>N/A</td><td>none</td><td>none</td><td>Not applicable: no new library is added by this epic as a control; the PDF and QR libraries are chosen at the dependency review of LLD-EPIC-PLT-01 and no criterion of the stories names one</td></tr><tr><td>A07</td><td>An unknown serial number and a changed signed code - when each is checked : the answer text and the response size are the same, so the caller cannot tell which case it was.</td><td>US-CUS07-005</td><td>CheckAnswerBuilder.notFound</td><td>ST-CUS07-005-BE-06</td><td>AC-SEC-CUS-24-04</td><td>New</td></tr><tr><td>A08</td><td>A stored certificate file whose content was changed - when it is read : the checksum fails and the file is refused.</td><td>US-CUS07-003</td><td>CertificateDownloadService.addressFor</td><td>ST-CUS07-003-BE-04</td><td>AC-SEC-CUS-17-03</td><td>Reuse ChecksumGuard (LLD-EPIC-PLT-01)</td></tr><tr><td>A08</td><td>A serial number whose signed code was changed after signing - when it is checked : the signature check fails and the page says Not found.</td><td>US-CUS07-005</td><td>CertificateCheckService.check</td><td>ST-CUS07-005-BE-05</td><td>AC-SEC-CUS-24-03</td><td>Reuse DocumentSigner (LLD-EPIC-PLT-01)</td></tr><tr><td>A09</td><td>A certificate is issued, shown for download or shared - when it happens : an audit entry with who, what, when and result is written; the entry holds no mobile number.</td><td>US-CUS07-001</td><td>CertificateIssueService.issueIfEligible</td><td>ST-CUS07-001-BE-13</td><td>AC-SEC-CUS-07-X-04</td><td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td></tr><tr><td>A09</td><td>A download - when it succeeds : an audit entry with who, what and when is written.</td><td>US-CUS07-003</td><td>CertificateDownloadService.addressFor</td><td>ST-CUS07-003-BE-04</td><td>AC-SEC-CUS-17-05</td><td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td></tr><tr><td>A09</td><td>Many failed or limited checks - when the stated threshold is passed : an alert is raised and the checks are in the log without personal data.</td><td>US-CUS07-005</td><td>CheckAlertPolicy.note</td><td>ST-CUS07-005-BE-07</td><td>AC-SEC-CUS-24-09</td><td>Reuse SecurityEventEmitter (LLD-EPIC-PLT-01)</td></tr><tr><td>A10</td><td>Calls to other addresses made on a user&#x27;s behalf</td><td>none</td><td>N/A</td><td>none</td><td>none</td><td>Not applicable: no call to another address on a customer&#x27;s behalf in phase 1; the later message through the tenant&#x27;s channel uses OutsideCallClient (LLD-EPIC-PLT-01) and no criterion of the stories names it</td></tr></table>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Steps</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CertificateMessageProcessor.handle</td>
+<td>1 ConsentReaderPort and the tenant's channel setting; when either is missing stop and show no option. 2 OutboxWriter.add with the share link only. 3 Send through TextMessagePort with OutsideCallClient (time limit, back-off, breaker). 4 On failure the job goes to the dead-letter state and the screen offers the PDF download (FR-031.3).</td>
+<td>ConsentReaderPort, OutboxWriter.add, OutsideCallClient.call</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-contract-ownership">7. Contract ownership</h2>
+<table>
+<thead>
+<tr>
+<th>Contract</th>
+<th>Owner story</th>
+<th>Use in this epic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>API-CRT-01 My certificate or not yet earned</td>
+<td>US-CUS07-002</td>
+<td><code>CertificateController.current</code>, <code>CertificateViewService</code></td>
+</tr>
+<tr>
+<td>API-CRT-02 PDF address</td>
+<td>US-CUS07-003</td>
+<td><code>pdf</code>, <code>CertificateDownloadService</code></td>
+</tr>
+<tr>
+<td>API-CRT-03 Share</td>
+<td>US-CUS07-004</td>
+<td><code>share</code>, <code>ShareService</code></td>
+</tr>
+<tr>
+<td>API-PUB-01 Public check (no sign-in)</td>
+<td>US-CUS07-005</td>
+<td><code>PublicCertificateController.check</code>, <code>CertificateCheckService</code></td>
+</tr>
+<tr>
+<td>Certificate issue (internal)</td>
+<td>US-CUS07-001</td>
+<td><code>CertificateIssueService</code> implements <code>CertificateIssuerPort</code> of LLD-EPIC-CUS-06; called inside the quiz submit</td>
+</tr>
+<tr>
+<td>Quiz submit API-ASM-05</td>
+<td>US-CUS06-005</td>
+<td>Calls the issue; the response carries certificate id and serial</td>
+</tr>
+<tr>
+<td>Register list and revoke (API-RES-04, 05)</td>
+<td>US-TEN03-003, 004</td>
+<td>Call <code>CertificateStorePort</code> (<code>CertificateStoreAdapter</code> here); a revoked certificate answers Not found on the public page</td>
+</tr>
+<tr>
+<td>Message through the tenant channel</td>
+<td>none yet (TBD-CUS07-09)</td>
+<td>Class behind a port with a stand-in</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7a-security-controls-owasp-control-table">7a. Security controls (OWASP control table)</h2>
+<p>One row per control, grouped under A01 to A10. All 32 security criteria of the epic's stories are here. A code that does not apply shows N/A with its reason. Every row says <code>Reuse &lt;platform class&gt; (LLD-EPIC-PLT-01)</code> or <code>New</code>; the Class.method and sub-task are those of this epic's own slice that calls or configures the platform class.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Control (plain words)</th>
+<th>Story or contract</th>
+<th>Class.method</th>
+<th>Sub-task</th>
+<th>Epic criterion</th>
+<th>Reuse or new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>A certificate of tenant A - when a signed-in customer of tenant B asks for its ID or serial number on a customer route : nothing is returned.</td>
+<td>US-CUS07-002</td>
+<td>CertificateViewService.current</td>
+<td>ST-CUS07-002-BE-03</td>
+<td>AC-SEC-CUS-07-X-06</td>
+<td>Reuse TenantContext (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A signed-in customer - when they change the certificate ID in the request to the ID of another customer's certificate (API-CRT-01 uses the signed session, API-CRT-02 and API-CRT-03 take an ID) : no certificate data is returned ...</td>
+<td>US-CUS07-002</td>
+<td>CertificateRepository.findOwned</td>
+<td>ST-CUS07-001-BE-06</td>
+<td>AC-SEC-CUS-16-01</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>No valid session - when the certificate data (API-CRT-01) is requested : the server refuses with the standard sign-in error and writes a security-log entry.</td>
+<td>US-CUS07-002</td>
+<td>CertificateController.current</td>
+<td>ST-CUS07-002-BE-01</td>
+<td>AC-SEC-CUS-16-02</td>
+<td>Reuse SessionGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A signed-in customer - when they request the PDF address (API-CRT-02) of a certificate that is not theirs : no address is returned and the standard not-found error is shown.</td>
+<td>US-CUS07-003</td>
+<td>CertificateDownloadService.addressFor</td>
+<td>ST-CUS07-003-BE-04</td>
+<td>AC-SEC-CUS-17-01</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A signed-in customer - when they call share (API-CRT-03) with another customer's certificate ID : nothing is returned and the standard not-found error is shown.</td>
+<td>US-CUS07-004</td>
+<td>ShareService.build</td>
+<td>ST-CUS07-004-BE-03</td>
+<td>AC-SEC-CUS-18-01</td>
+<td>Reuse BaseModel (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A01</td>
+<td>A caller with no session - when the public check (API-PUB-01) is called : it answers; and given the same caller with no session, when any other certificate route is called, then it is refused. Only the check is on the written ...</td>
+<td>US-CUS07-005</td>
+<td>PublicRoutes.list</td>
+<td>ST-CUS07-005-BE-02</td>
+<td>AC-SEC-CUS-24-01</td>
+<td>Reuse PublicRouteList (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The signing key - when the repository, images and logs are scanned : the key is not found; it is read only from the key service.</td>
+<td>US-CUS07-001</td>
+<td>CertificateIssueService.issueIfEligible</td>
+<td>ST-CUS07-001-BE-13</td>
+<td>AC-SEC-CUS-07-X-05</td>
+<td>Reuse DocumentSigner and KeyServicePort (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The certificate response - when it is read : it holds the customer's name and certificate data but never the mobile number, and it is sent with the no-store setting.</td>
+<td>US-CUS07-002</td>
+<td>CertificateTransformer.toView</td>
+<td>ST-CUS07-002-BE-02</td>
+<td>AC-SEC-CUS-16-03</td>
+<td>Reuse ResponseMapper and NoStoreInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>The share text, picture and link - when they are read : they hold only the first name and last initial, the serial number, the certificate name and the check link; no mobile number, dealer or session value is in them.</td>
+<td>US-CUS07-004</td>
+<td>ShareService.build</td>
+<td>ST-CUS07-004-BE-03</td>
+<td>AC-SEC-CUS-18-02</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A02</td>
+<td>A genuine certificate - when the public check answers : the body holds only valid, first name and last initial, issue date, issuer and programme; no mobile number, dealer, full name, customer ID or internal certificate ID.</td>
+<td>US-CUS07-005</td>
+<td>PublicCertificateTransformer.toView</td>
+<td>ST-CUS07-005-BE-04</td>
+<td>AC-SEC-CUS-24-02</td>
+<td>Reuse ResponseMapper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>The tenant's logo or wording - when it is put on the PDF : markup in it is printed as text and nothing runs.</td>
+<td>US-CUS07-011</td>
+<td>CertificateRenderer.renderPdf</td>
+<td>ST-CUS07-011-BE-03</td>
+<td>AC-SEC-CUS-07-X-07</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A name that contains markup or script - when CUS-16 shows it : it is shown as text and does not run.</td>
+<td>US-CUS07-006</td>
+<td>CertificateCard.render</td>
+<td>ST-CUS07-006-FE-03</td>
+<td>AC-SEC-CUS-16-04</td>
+<td>Reuse OutputEncoder (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A PDF address was returned - when it is opened after 5 minutes : it is refused; an address made for one customer does not open another customer's file.</td>
+<td>US-CUS07-003</td>
+<td>CertificateDownloadService.addressFor</td>
+<td>ST-CUS07-003-BE-04</td>
+<td>AC-SEC-CUS-17-02</td>
+<td>New: the address comes from FileAddressPort (LLD-EPIC-CUS-06, section 3.6); the platform register has no class for it</td>
+</tr>
+<tr>
+<td>A03</td>
+<td>A serial field that holds hostile strings, spaces, small letters or a very long text - when it is sent : it is refused or treated as plain text, no query changes, and the answer is the same Not found or a format message with ...</td>
+<td>US-CUS07-005</td>
+<td>SerialParamDto.schema</td>
+<td>ST-CUS07-005-BE-03</td>
+<td>AC-SEC-CUS-24-06</td>
+<td>Reuse StrictValidationPipe (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Two pass results for the same customer arrive at the same moment - when both are handled : only one certificate is created.</td>
+<td>US-CUS07-001</td>
+<td>CertificateIssueService.issueIfEligible</td>
+<td>ST-CUS07-001-BE-13</td>
+<td>AC-SEC-CUS-07-X-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A certificate status - when a change that is not an allowed step is requested (for example issued back to not earned) : it is refused and the status stays.</td>
+<td>US-CUS07-001</td>
+<td>CertificateTransitions.table</td>
+<td>ST-CUS07-001-BE-11</td>
+<td>AC-SEC-CUS-07-X-02</td>
+<td>Reuse StatusTransitionPolicy (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The issue of a certificate fails after a step - when the failure happens : the pass result and the certificate are either both saved or both not saved.</td>
+<td>US-CUS07-001</td>
+<td>CertificateIssueService.issueIfEligible</td>
+<td>ST-CUS07-001-BE-13</td>
+<td>AC-SEC-CUS-07-X-03</td>
+<td>Reuse TransactionHelper (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The Download PDF button is tapped twice - when the second request arrives : no second certificate or second file is made.</td>
+<td>US-CUS07-003</td>
+<td>CertificateRenderProcessor.handle</td>
+<td>ST-CUS07-011-BE-01</td>
+<td>AC-SEC-CUS-17-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>The share call is sent twice with the same idempotency key - when the second arrives : the same answer is returned and nothing new is created.</td>
+<td>US-CUS07-004</td>
+<td>CertificateController.share</td>
+<td>ST-CUS07-004-BE-01</td>
+<td>AC-SEC-CUS-18-03</td>
+<td>Reuse IdempotencyInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A customer sends share requests faster than 30 a minute - when the limit is passed : further calls are refused with the standard too-many-requests error.</td>
+<td>US-CUS07-004</td>
+<td>CertificateController.share</td>
+<td>ST-CUS07-004-BE-01</td>
+<td>AC-SEC-CUS-18-04</td>
+<td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A customer who has not earned the certificate - when they call any certificate route with a guessed or made-up certificate ID : no certificate is returned and none is created.</td>
+<td>US-CUS07-002</td>
+<td>CertificateViewService.current</td>
+<td>ST-CUS07-002-BE-03</td>
+<td>AC-SEC-CUS-19-01</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A customer sees the not-yet-earned state - when they change the progress or result values in the request : the server ignores them and uses the stored progress and result.</td>
+<td>US-CUS07-002</td>
+<td>NotEarnedBuilder.build</td>
+<td>ST-CUS07-002-BE-04</td>
+<td>AC-SEC-CUS-19-02</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>More than 30 checks a minute from one address - when the next check is sent : it is refused with the standard too-many-requests error.</td>
+<td>US-CUS07-005</td>
+<td>PublicCertificateController.check</td>
+<td>ST-CUS07-005-BE-01</td>
+<td>AC-SEC-CUS-24-05</td>
+<td>Reuse RateLimitGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>A failure inside the check (database or signature service) - when the request is handled : the answer is never Genuine; it is the standard failure body and no internal detail.</td>
+<td>US-CUS07-005</td>
+<td>CertificateCheckService.check</td>
+<td>ST-CUS07-005-BE-05</td>
+<td>AC-SEC-CUS-24-07</td>
+<td>Reuse FailClosedRunner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A04</td>
+<td>Serial numbers are issued in order - when someone tries serial numbers one after another : the rate limit stops them and no response shows more than the minimum data.</td>
+<td>US-CUS07-005</td>
+<td>CheckAnswerBuilder.genuine</td>
+<td>ST-CUS07-005-BE-06</td>
+<td>AC-SEC-CUS-24-08</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A05</td>
+<td>The public page - when any response is read : the security header set is present and the page is not allowed to be shown inside another site's frame.</td>
+<td>US-CUS07-005</td>
+<td>PublicCertificateController.check</td>
+<td>ST-CUS07-005-BE-01</td>
+<td>AC-SEC-CUS-24-10</td>
+<td>Reuse SecurityHeadersInterceptor (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A06</td>
+<td>Libraries and their versions</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no new library is added by this epic as a control; the PDF and QR libraries are chosen at the dependency review of LLD-EPIC-PLT-01 and no criterion of the stories names one</td>
+</tr>
+<tr>
+<td>A07</td>
+<td>An unknown serial number and a changed signed code - when each is checked : the answer text and the response size are the same, so the caller cannot tell which case it was.</td>
+<td>US-CUS07-005</td>
+<td>CheckAnswerBuilder.notFound</td>
+<td>ST-CUS07-005-BE-06</td>
+<td>AC-SEC-CUS-24-04</td>
+<td>New</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A stored certificate file whose content was changed - when it is read : the checksum fails and the file is refused.</td>
+<td>US-CUS07-003</td>
+<td>CertificateDownloadService.addressFor</td>
+<td>ST-CUS07-003-BE-04</td>
+<td>AC-SEC-CUS-17-03</td>
+<td>Reuse ChecksumGuard (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A08</td>
+<td>A serial number whose signed code was changed after signing - when it is checked : the signature check fails and the page says Not found.</td>
+<td>US-CUS07-005</td>
+<td>CertificateCheckService.check</td>
+<td>ST-CUS07-005-BE-05</td>
+<td>AC-SEC-CUS-24-03</td>
+<td>Reuse DocumentSigner (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A certificate is issued, shown for download or shared - when it happens : an audit entry with who, what, when and result is written; the entry holds no mobile number.</td>
+<td>US-CUS07-001</td>
+<td>CertificateIssueService.issueIfEligible</td>
+<td>ST-CUS07-001-BE-13</td>
+<td>AC-SEC-CUS-07-X-04</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>A download - when it succeeds : an audit entry with who, what and when is written.</td>
+<td>US-CUS07-003</td>
+<td>CertificateDownloadService.addressFor</td>
+<td>ST-CUS07-003-BE-04</td>
+<td>AC-SEC-CUS-17-05</td>
+<td>Reuse AuditWriter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A09</td>
+<td>Many failed or limited checks - when the stated threshold is passed : an alert is raised and the checks are in the log without personal data.</td>
+<td>US-CUS07-005</td>
+<td>CheckAlertPolicy.note</td>
+<td>ST-CUS07-005-BE-07</td>
+<td>AC-SEC-CUS-24-09</td>
+<td>Reuse SecurityEventEmitter (LLD-EPIC-PLT-01)</td>
+</tr>
+<tr>
+<td>A10</td>
+<td>Calls to other addresses made on a user's behalf</td>
+<td>none</td>
+<td>N/A</td>
+<td>none</td>
+<td>none</td>
+<td>Not applicable: no call to another address on a customer's behalf in phase 1; the later message through the tenant's channel uses OutsideCallClient (LLD-EPIC-PLT-01) and no criterion of the stories names it</td>
+</tr>
+</tbody>
+</table>
 <p>The classes of the rows above that read Reuse are those of the platform register (section 3.5). Rows that say New are listed in section 3.7 or in the slice that adds them.</p>
-<h2>8. Integration and Dependencies</h2>
-<h3>8.1 What this epic needs from others</h3>
-<table><tr><th>Need</th><th>Status</th><th>Where used</th><th>How reached</th><th>Stand-in until it exists</th></tr><tr><td>Quiz submit that calls the issue</td><td>Written (EPIC-CUS-06)</td><td>Slice 1</td><td><code>CertificateIssuerPort</code></td><td>Stand-in in the assessment tests</td></tr><tr><td>Stage completion and quiz status</td><td>Written port (CUS-06); source written in LLD-EPIC-CUS-03 (<code>StageUnlockPolicy.openStages</code>, ST-CUS03-002-BE-02), binding class not named</td><td>Slices 1, 2</td><td><code>StageCompletionReaderPort</code>, <code>AttemptSummaryService</code></td><td><code>AssessmentPortStandIns</code></td></tr><tr><td>File address valid 5 minutes</td><td>Written: LLD-EPIC-CNT-01 (<code>SignedFileAddressAdapter</code>, ST-CNT01-005-BE-11)</td><td>Slices 3, 4</td><td><code>FileAddressPort</code></td><td><code>AssessmentPortStandIns.fileAddress</code></td></tr><tr><td>Certificate design settings (name, wording, logo, design)</td><td>Reader written: <code>TenantSettingsReader</code>, LLD-EPIC-TEN-01 (ST-TEN01-001-BE-07); screens phase 2, TBD-CUS07-04</td><td>Slices 2, 11</td><td><code>TenantSettingsReader</code></td><td>Placeholder wording and layout</td></tr><tr><td>Tenant of a public route</td><td>Written: <code>TenantResolverPort</code>, LLD-EPIC-PLT-02 (ST-PLT02-003-BE-07; point P-9 of LLD-EPIC-PLT-01)</td><td>Slice 5</td><td><code>TenantResolverPort</code></td><td>Test sets the tenant directly</td></tr><tr><td>Signing key</td><td>Confirmed (key service, LLD-EPIC-PLT-01)</td><td>Slice 1</td><td><code>KeyServicePort</code></td><td>Local file key in development only</td></tr><tr><td>Consent and message channel</td><td>Written: LLD-EPIC-CUS-01 (<code>ConsentService.isGiven</code>, ST-CUS01-002-BE-06; <code>TextMessagePort</code>, ST-CUS01-011-BE-02) and LLD-EPIC-INT-02 (<code>ConnectorTextMessage</code>, ST-INT02-006-BE-08)</td><td>Slice 12</td><td>ports</td><td>Stand-ins that refuse</td></tr><tr><td>Language of the public page</td><td>{blue}Open: no session, so address or tenant default (TBD-CUS07-12){/blue}</td><td>Slice 10</td><td>query value or tenant default</td><td>Tenant default</td></tr></table>
-<h3>8.2 What other epics need from this one</h3>
+<h2 id="8-integration-and-dependencies">8. Integration and Dependencies</h2>
+<h3 id="81-what-this-epic-needs-from-others">8.1 What this epic needs from others</h3>
+<table>
+<thead>
+<tr>
+<th>Need</th>
+<th>Status</th>
+<th>Where used</th>
+<th>How reached</th>
+<th>Stand-in until it exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quiz submit that calls the issue</td>
+<td>Written (EPIC-CUS-06)</td>
+<td>Slice 1</td>
+<td><code>CertificateIssuerPort</code></td>
+<td>Stand-in in the assessment tests</td>
+</tr>
+<tr>
+<td>Stage completion and quiz status</td>
+<td>Written port (CUS-06); source written in LLD-EPIC-CUS-03 (<code>StageUnlockPolicy.openStages</code>, ST-CUS03-002-BE-02), binding class not named</td>
+<td>Slices 1, 2</td>
+<td><code>StageCompletionReaderPort</code>, <code>AttemptSummaryService</code></td>
+<td><code>AssessmentPortStandIns</code></td>
+</tr>
+<tr>
+<td>File address valid 5 minutes</td>
+<td>Written: LLD-EPIC-CNT-01 (<code>SignedFileAddressAdapter</code>, ST-CNT01-005-BE-11)</td>
+<td>Slices 3, 4</td>
+<td><code>FileAddressPort</code></td>
+<td><code>AssessmentPortStandIns.fileAddress</code></td>
+</tr>
+<tr>
+<td>Certificate design settings (name, wording, logo, design)</td>
+<td>Reader written: <code>TenantSettingsReader</code>, LLD-EPIC-TEN-01 (ST-TEN01-001-BE-07); screens phase 2, TBD-CUS07-04</td>
+<td>Slices 2, 11</td>
+<td><code>TenantSettingsReader</code></td>
+<td>Placeholder wording and layout</td>
+</tr>
+<tr>
+<td>Tenant of a public route</td>
+<td>Written: <code>TenantResolverPort</code>, LLD-EPIC-PLT-02 (ST-PLT02-003-BE-07; point P-9 of LLD-EPIC-PLT-01)</td>
+<td>Slice 5</td>
+<td><code>TenantResolverPort</code></td>
+<td>Test sets the tenant directly</td>
+</tr>
+<tr>
+<td>Signing key</td>
+<td>Confirmed (key service, LLD-EPIC-PLT-01)</td>
+<td>Slice 1</td>
+<td><code>KeyServicePort</code></td>
+<td>Local file key in development only</td>
+</tr>
+<tr>
+<td>Consent and message channel</td>
+<td>Written: LLD-EPIC-CUS-01 (<code>ConsentService.isGiven</code>, ST-CUS01-002-BE-06; <code>TextMessagePort</code>, ST-CUS01-011-BE-02) and LLD-EPIC-INT-02 (<code>ConnectorTextMessage</code>, ST-INT02-006-BE-08)</td>
+<td>Slice 12</td>
+<td>ports</td>
+<td>Stand-ins that refuse</td>
+</tr>
+<tr>
+<td>Language of the public page</td>
+<td><span class="blue">Open: no session, so address or tenant default (TBD-CUS07-12)</span></td>
+<td>Slice 10</td>
+<td>query value or tenant default</td>
+<td>Tenant default</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-what-other-epics-need-from-this-one">8.2 What other epics need from this one</h3>
 <p>EPIC-CUS-06 calls <code>CertificateIssuerPort</code> (this epic implements it). EPIC-TEN-03 (results) lists and revokes certificates through <code>CertificateStorePort</code> (<code>CertificateStoreAdapter</code> here) and exports without the mobile number. EPIC-CUS-02 may show the certificate in the menu (state from API-CRT-01). EPIC-RWD-01 (rewards, later) may read the issue event from the audit trail.</p>
-<h3>8.3 Risks</h3>
-<table><tr><th>Risk</th><th>Effect</th><th>Answer</th></tr><tr><td>The serial format and what the QR holds are not agreed (TBD-CUS07-01, 02)</td><td>Rework of the check link and the pattern</td><td>Format kept in <code>CertificateConfig</code>; the check accepts serial alone and serial with signed code</td></tr><tr><td>Sequential serials can be tried one after another</td><td>Someone learns which serials exist</td><td>Rate limit, one fixed Not found answer, minimum data; {blue}suggested: serial alone shows only valid or not found, name only with the signed code (point P-2){/blue}</td></tr><tr><td>The PDF tool is not chosen</td><td>Render job cannot run for real</td><td><code>PdfRenderPort</code> with a stub; tool chosen at the dependency review</td></tr><tr><td>A revoked certificate</td><td>Public page must not say Genuine</td><td>The check requires status ISSUED; TEN-03 owns the revoke</td></tr><tr><td>Issue fails inside the quiz submit</td><td>A pass is not stored</td><td>By design the submit is rolled back and repeated by the customer (LLD-EPIC-CUS-06, P-6)</td></tr></table>
-<h2>9. Build order</h2>
+<h3 id="83-risks">8.3 Risks</h3>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Effect</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The serial format and what the QR holds are not agreed (TBD-CUS07-01, 02)</td>
+<td>Rework of the check link and the pattern</td>
+<td>Format kept in <code>CertificateConfig</code>; the check accepts serial alone and serial with signed code</td>
+</tr>
+<tr>
+<td>Sequential serials can be tried one after another</td>
+<td>Someone learns which serials exist</td>
+<td>Rate limit, one fixed Not found answer, minimum data; <span class="blue">suggested: serial alone shows only valid or not found, name only with the signed code (point P-2)</span></td>
+</tr>
+<tr>
+<td>The PDF tool is not chosen</td>
+<td>Render job cannot run for real</td>
+<td><code>PdfRenderPort</code> with a stub; tool chosen at the dependency review</td>
+</tr>
+<tr>
+<td>A revoked certificate</td>
+<td>Public page must not say Genuine</td>
+<td>The check requires status ISSUED; TEN-03 owns the revoke</td>
+</tr>
+<tr>
+<td>Issue fails inside the quiz submit</td>
+<td>A pass is not stored</td>
+<td>By design the submit is rolled back and repeated by the customer (LLD-EPIC-CUS-06, P-6)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-build-order">9. Build order</h2>
 <p>By dependency, not by story number (sprint allocation comes at sprint planning).</p>
-<table><tr><th>Step</th><th>What</th><th>Slices</th><th>Needs</th></tr><tr><td>1</td><td>Tables, models, repositories, serial service, issue service, status table</td><td>1</td><td>LLD-EPIC-CUS-06 slice 5 ports; LLD-EPIC-PLT-01 <code>DocumentSigner</code></td></tr><tr><td>2</td><td>Customer view, not-earned state, check link, design reader</td><td>2</td><td>step 1</td></tr><tr><td>3</td><td>PDF address and share</td><td>3, 4</td><td>step 1; <code>FileAddressPort</code> stand-in</td></tr><tr><td>4</td><td>Render job</td><td>11</td><td>step 1; file store</td></tr><tr><td>5</td><td>Public check</td><td>5</td><td>step 1; <code>TenantResolverPort</code> stand-in</td></tr><tr><td>6</td><td>Screens CUS-16 to CUS-19 and CUS-24</td><td>6, 7, 8, 9, 10</td><td>steps 2, 3, 5 (or a mock server)</td></tr><tr><td>7</td><td>Later phase message</td><td>12</td><td>step 1; no deadline</td></tr></table>
-<h2>10. Test plan summary</h2>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+<th>Slices</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tables, models, repositories, serial service, issue service, status table</td>
+<td>1</td>
+<td>LLD-EPIC-CUS-06 slice 5 ports; LLD-EPIC-PLT-01 <code>DocumentSigner</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Customer view, not-earned state, check link, design reader</td>
+<td>2</td>
+<td>step 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>PDF address and share</td>
+<td>3, 4</td>
+<td>step 1; <code>FileAddressPort</code> stand-in</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Render job</td>
+<td>11</td>
+<td>step 1; file store</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Public check</td>
+<td>5</td>
+<td>step 1; <code>TenantResolverPort</code> stand-in</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Screens CUS-16 to CUS-19 and CUS-24</td>
+<td>6, 7, 8, 9, 10</td>
+<td>steps 2, 3, 5 (or a mock server)</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Later phase message</td>
+<td>12</td>
+<td>step 1; no deadline</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-test-plan-summary">10. Test plan summary</h2>
 <p>Counted from the stories: 12 stories, 113 acceptance criteria of which 42 are security rows (32 distinct AC-SEC criteria). The security tests (S) come one per criterion from the table of section 7a. 69 files carry logic and get a unit test file.</p>
-<table><tr><th>Type</th><th>Tool</th><th>Count</th><th>Where the result goes</th></tr><tr><td>Unit (J)</td><td>Vitest, <code>*.spec.ts</code> / <code>*.test.tsx</code> beside the class</td><td>69 files</td><td>test results folder of the module</td></tr><tr><td>API (P)</td><td>Vitest with supertest, <code>backend/tests/api</code></td><td>30 (one per non-security criterion of the back-end and integration stories)</td><td>same</td></tr><tr><td>Contract (C)</td><td>contract test against <code>docs/openapi</code></td><td>4 (one per operation owned: request, response shape, error codes)</td><td>same</td></tr><tr><td>Security (S)</td><td>the tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code></td><td>32 (one per criterion)</td><td>same</td></tr><tr><td>End-to-end (E)</td><td>Playwright, <code>frontend/tests/e2e</code></td><td>4 journeys: pass then see the certificate, download and share, not-yet-earned state, public check genuine and not found</td><td>same</td></tr><tr><td>UX</td><td><code>frontend/tests/ux</code></td><td>16 (one per HF screen and state of the stories)</td><td>same</td></tr><tr><td>Workflow (WF-) and integration (IT-) journeys</td><td>the owning epics</td><td>WF-W8 (quiz and certificate) and IT-ASM-CRT (submit issues the certificate), IT-CRT-PUB (QR to check page)</td><td>same</td></tr></table>
-<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: {blue}O: the criteria of section 7a; N: one per refusal row of the steps tables; F: the rate limits named in the stories{/blue}.</p>
-<h2>11. Open points</h2>
-<p>{blue}Each point has a suggested answer; none is confirmed.{/blue}</p>
-<table><tr><th>#</th><th>Point</th><th>Suggested answer</th></tr><tr><td>P-1</td><td>Serial format (HF pages SR-2027-000123, epic sample SM-2026-004217)</td><td>Keep the format in <code>CertificateConfig</code>; start with the HF format until the tenant agrees</td></tr><tr><td>P-2</td><td>What the QR link and the public check show</td><td>The QR link holds serial and signed code; a typed serial alone shows only valid or not found, and the name only with the signed code</td></tr><tr><td>P-3</td><td>Dealer name on the certificate (FR-030.3) is not on the HF pages</td><td>Store it for the PDF only; never on the public page</td></tr><tr><td>P-4</td><td>Certificate design settings screens are phase 2</td><td>Placeholder wording and layout from <code>InMemoryTenantSettings</code> until the tenant approves</td></tr><tr><td>P-5</td><td>Time limit of the PDF address</td><td>5 minutes, in <code>CertificateConfig</code></td></tr><tr><td>P-6</td><td>Hazard pass is not a condition of the certificate in the MVP</td><td>Issue on the quiz pass and the three stages only (as in LLD-EPIC-CUS-06)</td></tr><tr><td>P-7</td><td>Language of the public page without a session</td><td>Language from the address, else the tenant default</td></tr><tr><td>P-8</td><td>Who implements <code>FileAddressPort</code></td><td>The files epic (EPIC-CNT-01), see LLD-EPIC-CUS-06 section 3.6</td></tr><tr><td>P-9</td><td>A revoked certificate</td><td>Answers Not found on the public page; status table allows ISSUED to REVOKED only</td></tr><tr><td>P-10</td><td>Address of the pages and place of the texts</td><td><code>ROUTES</code> in <code>addressMap.ts</code> and <code>frontend/resources/&lt;language&gt;/certificate.ts</code>; the owner of the shell confirms</td></tr></table>
-<h2>12. Version history</h2>
-<table><tr><th>Version</th><th>Date</th><th>Change</th></tr><tr><td>0.1</td><td>27 Dec 2026</td><td>First draft (pass 1)</td></tr><tr><td>0.1 rev. S20.1</td><td>29 Dec 2026</td><td>Section 3a &quot;Libraries from the HLD&quot; and database items added</td></tr></table>
-</body></html>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Tool</th>
+<th>Count</th>
+<th>Where the result goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit (J)</td>
+<td>Vitest, <code>*.spec.ts</code> / <code>*.test.tsx</code> beside the class</td>
+<td>69 files</td>
+<td>test results folder of the module</td>
+</tr>
+<tr>
+<td>API (P)</td>
+<td>Vitest with supertest, <code>backend/tests/api</code></td>
+<td>30 (one per non-security criterion of the back-end and integration stories)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Contract (C)</td>
+<td>contract test against <code>docs/openapi</code></td>
+<td>4 (one per operation owned: request, response shape, error codes)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Security (S)</td>
+<td>the tests of section 7a, <code>backend/tests/rbac</code>, <code>backend/tests/tenancy</code></td>
+<td>32 (one per criterion)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>End-to-end (E)</td>
+<td>Playwright, <code>frontend/tests/e2e</code></td>
+<td>4 journeys: pass then see the certificate, download and share, not-yet-earned state, public check genuine and not found</td>
+<td>same</td>
+</tr>
+<tr>
+<td>UX</td>
+<td><code>frontend/tests/ux</code></td>
+<td>16 (one per HF screen and state of the stories)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Workflow (WF-) and integration (IT-) journeys</td>
+<td>the owning epics</td>
+<td>WF-W8 (quiz and certificate) and IT-ASM-CRT (submit issues the certificate), IT-CRT-PUB (QR to check page)</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed by name once their skills exist: <span class="blue">O: the criteria of section 7a; N: one per refusal row of the steps tables; F: the rate limits named in the stories</span>.</p>
+<h2 id="11-open-points">11. Open points</h2>
+<p><span class="blue">Each point has a suggested answer; none is confirmed.</span></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Point</th>
+<th>Suggested answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>Serial format (HF pages SR-2027-000123, epic sample SM-2026-004217)</td>
+<td>Keep the format in <code>CertificateConfig</code>; start with the HF format until the tenant agrees</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>What the QR link and the public check show</td>
+<td>The QR link holds serial and signed code; a typed serial alone shows only valid or not found, and the name only with the signed code</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>Dealer name on the certificate (FR-030.3) is not on the HF pages</td>
+<td>Store it for the PDF only; never on the public page</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>Certificate design settings screens are phase 2</td>
+<td>Placeholder wording and layout from <code>InMemoryTenantSettings</code> until the tenant approves</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>Time limit of the PDF address</td>
+<td>5 minutes, in <code>CertificateConfig</code></td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>Hazard pass is not a condition of the certificate in the MVP</td>
+<td>Issue on the quiz pass and the three stages only (as in LLD-EPIC-CUS-06)</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>Language of the public page without a session</td>
+<td>Language from the address, else the tenant default</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>Who implements <code>FileAddressPort</code></td>
+<td>The files epic (EPIC-CNT-01), see LLD-EPIC-CUS-06 section 3.6</td>
+</tr>
+<tr>
+<td>P-9</td>
+<td>A revoked certificate</td>
+<td>Answers Not found on the public page; status table allows ISSUED to REVOKED only</td>
+</tr>
+<tr>
+<td>P-10</td>
+<td>Address of the pages and place of the texts</td>
+<td><code>ROUTES</code> in <code>addressMap.ts</code> and <code>frontend/resources/&lt;language&gt;/certificate.ts</code>; the owner of the shell confirms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-version-history">12. Version history</h2>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1</td>
+<td>27 Dec 2026</td>
+<td>First draft (pass 1)</td>
+</tr>
+<tr>
+<td>0.1 rev. S20.1</td>
+<td>29 Dec 2026</td>
+<td>Section 3a "Libraries from the HLD" and database items added</td>
+</tr>
+<tr>
+<td>0.1 rev. DB-1</td>
+<td>29 Dec 2026</td>
+<td>Section 5a: schema corrections after the HLD data dictionary check</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

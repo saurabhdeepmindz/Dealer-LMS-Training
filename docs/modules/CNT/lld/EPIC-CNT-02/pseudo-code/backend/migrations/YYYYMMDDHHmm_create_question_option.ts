@@ -21,25 +21,25 @@ export class CreateQuestionOptionMigration {
 
   /**
    * @story US-CNT02-001  @contract none (internal)  @subtask ST-CNT02-001-BE-15
-   * In plain words: create table question_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table question with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table question_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table question with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
-    // TODO: Create table question_version_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table question_version with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
-    // TODO: Create table question_option_model with tenant_id, then TenantPolicyBuilder.apply
+    // TODO: Create table question_option with tenant_id, then TenantPolicyBuilder.apply
     //       (row-level policy).
   }
 
   /**
    * @story US-CNT02-001  @contract none (internal)  @subtask ST-CNT02-001-BE-15
-   * In plain words: drop question_model, question_version_model, question_option_model in reverse order of creation (policy first, then table).
+   * In plain words: drop question, question_version, question_option in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop question_model, question_version_model, question_option_model in reverse order of
+    // TODO: Drop question, question_version, question_option in reverse order of
     //       creation (policy first, then table).
   }
 }

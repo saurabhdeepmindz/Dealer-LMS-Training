@@ -21,20 +21,20 @@ export class CreateAnswerLogMigration {
 
   /**
    * @story US-CUS05-007  @contract none  @subtask ST-CUS05-007-BE-01
-   * In plain words: create table answer_log_model with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
+   * In plain words: create table answer_log with tenant_id, then TenantPolicyBuilder.apply (row-level policy).
    * @dependencies TenantPolicyBuilder.apply (LLD-EPIC-PLT-01, ST-PLT01-001-BE-12)
    */
   up(): void {
-    // TODO: Create table answer_log_model with tenant_id, then TenantPolicyBuilder.apply (row-level
+    // TODO: Create table answer_log with tenant_id, then TenantPolicyBuilder.apply (row-level
     //       policy).
   }
 
   /**
    * @story US-CUS05-007  @contract none  @subtask ST-CUS05-007-BE-01
-   * In plain words: drop answer_log_model in reverse order of creation (policy first, then table).
+   * In plain words: drop answer_log in reverse order of creation (policy first, then table).
    * @dependencies none
    */
   down(): void {
-    // TODO: Drop answer_log_model in reverse order of creation (policy first, then table).
+    // TODO: Drop answer_log in reverse order of creation (policy first, then table).
   }
 }
