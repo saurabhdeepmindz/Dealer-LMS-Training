@@ -254,6 +254,7 @@ As built and merged in S20.2 (29 Dec 2026).
 **Pipeline and outbox.** The secret scan reads `source-code/.gitleaks.toml` (DEF-PLT-007). `OutboxEntryRepository.add` takes the open transaction (`UnitOfWork`) and writes through ObjectionJS (DEF-PLT-009).
 
 Proposals, with what was tried: `docs/defects/fixes/DEF-PLT-001/`, `DEF-PLT-005/`, `DEF-PLT-007/`, `DEF-PLT-009/`.
+**The screen's address (DEF-PLT-011, S20.3).** In a local run `npm run dev:local` serves the front end over HTTPS on 127.0.0.1 only, with a certificate made on the machine, and the development server forwards `/api/*` to `API_ORIGIN`, which must be an address of that machine. The browser's `Origin` header passes unchanged, so the front end's and the API's origin checks both apply. A production build forwards nothing: the load balancer routes `/api` by path (HLD).
 
 ## 4. Architecture
 
@@ -971,3 +972,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 
 **Changed on 29 Dec 2026 (S20, US-CUS04-003).** `CachePort` has a fourth method, `delete(key)`: an absent key is not an error. `RedisCacheAdapter.delete` calls `DEL`; a client without it raises an error.
 | 0.1 rev. S20.2 | 29 Dec 2026 | Section 3d added: start-up, wiring, tenant context and cookie sign-in, as built |
+| 0.1 rev. S20.3 | 29 Dec 2026 | Section 3d: how the screen reaches the API in a local run, as built |

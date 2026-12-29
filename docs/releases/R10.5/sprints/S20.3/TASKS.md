@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.3 · Release R10.5
 
-29 Dec 2026. **Built; stops for review before any merge.** No new screen.
+29 Dec 2026. **Closed and merged.** No new screen.
 
 [TOC]
 

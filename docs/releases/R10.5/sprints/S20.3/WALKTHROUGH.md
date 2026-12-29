@@ -1,6 +1,6 @@
 # Sprint S20.3 walkthrough: the screen reaches the API
 
-29 Dec 2026. Release R10.5. **Built, waiting for the owner's review. Not merged.** Branch `sprint/S20.3`.
+29 Dec 2026. Release R10.5. **Closed by the owner on 29 Dec 2026 and merged into main.**
 
 [TOC]
 
