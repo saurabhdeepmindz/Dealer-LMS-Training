@@ -174,25 +174,25 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Security: A03 · parameterised queries only
   - Acceptance: Same case names as before; all pass on PostgreSQL; hostile text stays text. Contract unchanged; each rewritten case checks at least as much as before; none dropped or skipped (C1, C2).
 
-- [ ] Task 22: Lint and type check scripts that refuse a new error (P0)
+- [x] Task 22: Lint and type check scripts that refuse a new error (P0)
   - Defect: DEF-CUS-034 · S4 · Coding · PA-04
   - Tests first: a check that fails on a deliberately added error
   - Files: `package.json` of both sides, a committed count of today's errors that may only fall
   - Acceptance: Passes on today's code; fails on one new error.
 
-- [ ] Task 23: Pipeline and local gate run the new checks (P0)
+- [x] Task 23: Pipeline and local gate run the new checks (P0)
   - Defect: DEF-CUS-034 · PA-04; DEF-PLT-002 · PA-03
   - Tests first: a structure test of the pipeline file
   - Files: `source-code/Jenkinsfile`, `source-code/scripts/check.sh`
   - Acceptance: Lint, type check, `check_stack.py` and the integration suite (with a PostgreSQL service) are steps. The pipeline itself has no server here, so it is marked NOT RUN.
 
-- [ ] Task 24: Retest DEF-PLT-002 (P0)
+- [x] Task 24: Retest DEF-PLT-002 (P0)
   - Defect: DEF-PLT-002 · S1 · Design
   - Tests first: the tests of task 8
   - Files: `test-results/integration/`
   - Acceptance: Status `Verified` or `Reopened` in the register.
 
-- [ ] Task 25: Closing regression, stack check and sprint close (P0)
+- [x] Task 25: Closing regression, stack check and sprint close (P0)
   - Defect: all of the above
   - Tests first: none
   - Files: `test-results/regression/<date>_closing/`, `summary.md`, `WALKTHROUGH.md`

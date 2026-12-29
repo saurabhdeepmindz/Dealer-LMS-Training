@@ -39,3 +39,17 @@ Questions for the owner:
 - The 7 Semgrep findings are not real (gate file of tasks 16 to 21).
 - The search for further callers with no tenant context found none that needs a change. Merge and push approved.
 
+
+## 29 Dec 2026: owner's instructions, and the close
+
+- DEF-PLT-006 recorded with a proposal; the tests are not changed to a tenant UUID; nothing built.
+- Tasks 22 to 25 done. gitleaks ran locally; in the pipeline it is not checked (DEF-PLT-007).
+- No lint rule was switched off, no test weakened, and no lint error was fixed (the plan's later sprints).
+- Stopped at the close for review.
+
+## 29 Dec 2026: S20.1 closed
+
+- The owner approved the close, the merge of `sprint/S20.1-close` and the `.gitleaksignore` list.
+- DEF-PLT-006 approved to build as proposed, on its own branch; the reserved ID as one named constant; no real tenant may be created with it.
+- The type errors of the front-end unit tests are to be recorded as a defect. S20.2 is not to start; its task list is shown first.
+

@@ -98,6 +98,8 @@ pipeline {
           sh 'npm test'
           sh 'npm run test:e2e'
           sh 'npm run lint:structure'
+          sh 'npm run lint'
+          sh 'npm run typecheck'
           sh 'node scripts/security-gates/check-environment.cjs --root ..'
           sh 'node scripts/security-gates/scan-test-logs.cjs ../docs'
         }
@@ -107,10 +109,30 @@ pipeline {
         dir('frontend') {
           sh 'npm run test:unit'
           sh 'node scripts/check-structure.mjs .'
+          sh 'python3 ../scripts/check_lint_gate.py .'
+          sh 'npm run typecheck'
           sh 'npm run build'
           sh 'npm run test:ux'
           sh 'npm run build-storybook'
         }
+        // The libraries of the HLD and the gates' own tests (DEF-PLT-002, DEF-CUS-034).
+        sh 'python3 scripts/check_stack_gate.py'
+        sh 'cd scripts && python3 test_check_stack_gate.py && python3 test_check_lint_gate.py'
+        // The integration tests on a PostgreSQL of this run only: its passwords are made here, kept in a file of the runner
+        // and removed with the database. The build runner needs Docker.
+        sh '''
+          set -eu
+          umask 077
+          ENV_FILE="$(mktemp)"
+          PROJECT="dealer-ci-$BUILD_NUMBER"
+          export DB_PORT="${CI_DB_PORT:-55441}"
+          echo "DB_PORT=$DB_PORT" > "$ENV_FILE"
+          for role in ADMIN OWNER APP JOBS; do echo "DB_${role}_PASSWORD=$(openssl rand -hex 24)" >> "$ENV_FILE"; done
+          trap 'docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f docker/compose.dev.yaml down -v; rm -f "$ENV_FILE"' EXIT
+          docker compose --env-file "$ENV_FILE" -p "$PROJECT" -f docker/compose.dev.yaml up -d --wait
+          set -a; . "$ENV_FILE"; set +a
+          (cd backend && npm run test:int)
+        '''
       }
     }
 
