@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.2 · Release R10.5 (the back end starts)
 
-29 Dec 2026. **Approved by the owner on 29 Dec 2026. Tasks 0 to 6 done; stopped at the task 7 [review gate](REVIEW-task7.md).** One review gate (task 7). No screen, so no S31 task. No release gate: R10.5 closes in S20.5.
+29 Dec 2026. **Approved by the owner on 29 Dec 2026. The [review gate](REVIEW-task7.md) was passed on 29 Dec 2026: proposals A, B, C and E accepted with conditions, DEF-PLT-010 agreed.** One review gate (task 7). No screen, so no S31 task. No release gate: R10.5 closes in S20.5.
 
 Rules for every task: test first and see it fail; then the security gate (security tests, semgrep, audit, gitleaks); commit naming the defect. No security test is changed without the owner's approval.
 
@@ -30,7 +30,7 @@ Rules for every task: test first and see it fail; then the security gate (securi
   - Defect: DEF-PLT-007, DEF-PLT-009
   - Acceptance: the exact security test change and the exact contract change are shown.
 - [x] Task 6: LLD sections and pseudo-code copies for proposals A, B, C and E (P0)
-- [ ] Task 7: REVIEW GATE: the owner reviews proposals A, B, C and E (P0)
+- [x] Task 7: REVIEW GATE: the owner reviews proposals A, B, C and E (P0)
   - Acceptance: Accepted or Changes needed. **Building stops here until the owner answers.**
 
 ## Merge (after acceptance)
@@ -49,9 +49,18 @@ Rules for every task: test first and see it fail; then the security gate (securi
 - [ ] Task 17: Remove the starter application in `backend/src` (P2) · DEF-PLT-001
   - Acceptance: only after task 14 is green.
 
+- [ ] Task 18: Cookie sign-in: guards read the `access_token` cookie; refresh cookie name `refresh_token` (P0) · DEF-PLT-010
+- [ ] Task 19: Refresh: tenant part of the value untrusted until a session row is found; route made public (P0) · DEF-PLT-010
+  - Acceptance: on PostgreSQL a changed, badly formed or reserved platform tenant id gets 401 and writes nothing; a reused value still ends the session family.
+- [ ] Task 20: State-changing requests signed in by cookie are refused from an origin that is not allowed, another subdomain included (P0) · DEF-PLT-010
+  - Acceptance: shown on a started application. A contract or security test change is shown to the owner first.
+- [ ] Task 21: Front end: `consent.service` sends the dealer token, with its tests (P0) · DEF-PLT-005
+
+Tasks 18 to 21 are built before task 14, which needs them.
+
 ## Close
 
-- [ ] Task 18: Retest DEF-PLT-001, 005, 007 and 009 (P0)
+- [ ] Task 22: Retest DEF-PLT-001, 005, 007, 009 and 010 (P0)
   - Acceptance: `Verified` or `Reopened` in the register.
-- [ ] Task 19: Closing regression run twice, `check.sh`, `check_stack.py --manifests`, apps started, walkthrough, delivery status (P0)
+- [ ] Task 23: Closing regression run twice, `check.sh`, `check_stack.py --manifests`, apps started, walkthrough, delivery status (P0)
   - Acceptance: stop for the owner's review.
