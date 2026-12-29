@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.8 · Release R10.5 (schema corrections)
 
-29 Dec 2026. **Planned, not started.** Starts when S20.6 is closed and merged. One review gate (task 2). No screen, so no S31 task.
+29 Dec 2026. **In progress: stopped at the review gate (task 2).** Started when S20.6 was closed and merged. One review gate (task 2). No screen, so no S31 task.
 
 Migration files get real timestamp names, later than the last one in the project, in task order.
 
@@ -8,11 +8,13 @@ Migration files get real timestamp names, later than the last one in the project
 
 ## Tasks
 
-- [ ] Task 0: Baseline: run every test and save the run (P0)
+- [x] Task 0: Baseline: run every test and save the run (P0)
   - Acceptance: green, saved to `test-results/regression/<date>_S20.8_baseline/`; if not, stop and report.
-- [ ] Task 1: Failing tests of DEF-PLT-013 (P0)
+  - Result 29 Dec 2026: `check.sh` PASS (back-end unit 4,201; integration 252; front-end unit 1,333), screen tests 55, end-to-end 2. The gate's secret scan read 0 commits in the worktree (DEF-PLT-015), so it was run again on the main repository: 822 commits, no leaks. Run: `test-results/regression/2026-12-29_S20.8_baseline/`
+- [x] Task 1: Failing tests of DEF-PLT-013 (P0)
   - Files: `source-code/backend/tests/integration/def-plt-013-schema.int.ts`
   - Acceptance: one or more cases per correction, each failing for the stated reason; red run saved.
+  - Result 29 Dec 2026: 51 cases, 50 failing for the stated reason, 1 guard of unchanged behaviour passing. Red run: `test-results/unit/DEF-PLT-013-red.log`
 - [ ] Task 2: REVIEW GATE: the owner reviews `docs/defects/fixes/DEF-PLT-013/PROPOSAL.md` (P0)
   - Acceptance: the three points of section 3 are decided. **Building stops here until the owner answers.**
 - [ ] Task 3: Record times on changeable tables (P1)  [ST-PLT01-001-BE-19]
