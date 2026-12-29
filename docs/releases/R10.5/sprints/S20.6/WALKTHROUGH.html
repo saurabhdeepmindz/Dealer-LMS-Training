@@ -1,0 +1,277 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>S20.6 WALKTHROUGH</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>S20.6 WALKTHROUGH</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-the-await-changes-in-the-security-tests'>1. The await changes in the security tests</a></li><li><a href='#2-what-was-built'>2. What was built</a></li><li><a href='#3-your-conditions'>3. Your conditions</a><ul><li><a href='#31-every-caller-of-hash-verify-and-verifydummy'>3.1 Every caller of hash, verify and verifyDummy</a></li><li><a href='#32-the-lint-rule'>3.2 The lint rule</a></li><li><a href='#33-the-changed-checks-fail-when-the-expected-result-is-wrong'>3.3 The changed checks fail when the expected result is wrong</a></li><li><a href='#34-hostile-inputs-kept-for-good'>3.4 Hostile inputs, kept for good</a></li><li><a href='#35-dependency-audit-and-alpine'>3.5 Dependency audit and Alpine</a></li></ul></li><li><a href='#4-the-five-points-of-the-proposal-as-built'>4. The five points of the proposal, as built</a></li><li><a href='#5-what-differs-from-the-proposal'>5. What differs from the proposal</a></li><li><a href='#6-see-it-yourself'>6. See it yourself</a></li><li><a href='#7-still-open'>7. Still open</a></li><li><a href='#8-closing-checks'>8. Closing checks</a></li></ul></nav><div class='wrap'><h1 id="walkthrough-sprint-s206-release-r105-back-end-libraries-of-the-hld">WALKTHROUGH · Sprint S20.6 · Release R10.5 · Back-end libraries of the HLD</h1>
+<p>29 Dec 2026. DEF-PLT-003. Built as proposal D (accepted: <code>argon2</code>, decorated DTO classes). <strong>Not merged into <code>main</code>: waiting for your review.</strong> The full product image was <strong>not built</strong>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-the-await-changes-in-the-security-tests">1. The await changes in the security tests</a></li>
+<li><a href="#2-what-was-built">2. What was built</a></li>
+<li><a href="#3-your-conditions">3. Your conditions</a><ul>
+<li><a href="#31-every-caller-of-hash-verify-and-verifydummy">3.1 Every caller of hash, verify and verifyDummy</a></li>
+<li><a href="#32-the-lint-rule">3.2 The lint rule</a></li>
+<li><a href="#33-the-changed-checks-fail-when-the-expected-result-is-wrong">3.3 The changed checks fail when the expected result is wrong</a></li>
+<li><a href="#34-hostile-inputs-kept-for-good">3.4 Hostile inputs, kept for good</a></li>
+<li><a href="#35-dependency-audit-and-alpine">3.5 Dependency audit and Alpine</a></li>
+</ul>
+</li>
+<li><a href="#4-the-five-points-of-the-proposal-as-built">4. The five points of the proposal, as built</a></li>
+<li><a href="#5-what-differs-from-the-proposal">5. What differs from the proposal</a></li>
+<li><a href="#6-see-it-yourself">6. See it yourself</a></li>
+<li><a href="#7-still-open">7. Still open</a></li>
+<li><a href="#8-closing-checks">8. Closing checks</a></li>
+</ul>
+</div>
+<h2 id="1-the-await-changes-in-the-security-tests">1. The <code>await</code> changes in the security tests</h2>
+<p>Proposal D named two tests. Building showed that <strong>five</strong> need <code>await</code>; the proposal missed three. <strong>You approved all five on 29 Dec 2026</strong>, and <code>argon2</code> with them is merged into <code>sprint/S20.6</code>. Only <code>await</code> was added (and <code>async</code> where it needs it); no expected value changed.</p>
+<table>
+<thead>
+<tr>
+<th>Test file</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/integration/plt01-008-secrets-and-tokens.security.int.ts</code></td>
+<td>4 lines</td>
+</tr>
+<tr>
+<td><code>libs/common/src/services/password-hasher.service.spec.ts</code></td>
+<td>each call; two "throws" become "rejects"</td>
+</tr>
+<tr>
+<td><code>libs/identity/src/models/credential.model.spec.ts</code></td>
+<td>1 call</td>
+</tr>
+<tr>
+<td><code>libs/identity/src/services/password-policy.service.spec.ts</code></td>
+<td>1 call, in the setup</td>
+</tr>
+<tr>
+<td><code>libs/identity/src/services/reset-link.service.spec.ts</code></td>
+<td>1 check</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-what-was-built">2. What was built</h2>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>class-validator</code>, <code>class-transformer</code></td>
+<td>every value check of <code>StrictValidationPipe</code>; 16 request DTO files are decorated classes</td>
+</tr>
+<tr>
+<td><code>@nestjs/swagger</code></td>
+<td><code>/api-docs</code> on the customer and admin APIs, showing the committed contract; <code>local</code> only</td>
+</tr>
+<tr>
+<td><code>@nestjs/jwt</code></td>
+<td>signing and signature check of access tokens</td>
+</tr>
+<tr>
+<td><code>nestjs-pino</code>, <code>pino</code></td>
+<td>every line of our logger, and now the framework's own messages</td>
+</tr>
+<tr>
+<td><code>argon2</code></td>
+<td>password hashing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-your-conditions">3. Your conditions</h2>
+<h3 id="31-every-caller-of-hash-verify-and-verifydummy">3.1 Every caller of hash, verify and verifyDummy</h3>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Caller</th>
+<th>Test that a wrong or reused password is refused</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>verify</code></td>
+<td><code>PasswordPolicy.check</code></td>
+<td>every one of the three past passwords is refused</td>
+</tr>
+<tr>
+<td><code>hash</code></td>
+<td><code>ResetLinkService.redeem</code></td>
+<td>the stored hash refuses a wrong password; a reused one is refused</td>
+</tr>
+<tr>
+<td><code>verifyDummy</code></td>
+<td><strong>none</strong> (no staff sign-in service is built yet)</td>
+<td>it refuses every password, its own dummy text included</td>
+</tr>
+</tbody>
+</table>
+<p>Tests: <code>backend/tests/api/password-callers.spec.ts</code>. Two of them were proved by breaking the product: verify always true, and the history check not awaited.</p>
+<h3 id="32-the-lint-rule">3.2 The lint rule</h3>
+<p>It is on: <code>typescript/no-misused-promises</code>, beside <code>no-floating-promises</code>, both errors. It catches a promise in <code>if</code>, <code>!</code>, <code>?:</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>while</code>, and in <code>.some</code>, <code>.every</code>, <code>.filter</code>, <code>.find</code>. A test runs the lint on made-up mistakes (<code>tests/infra/lint-promises.spec.ts</code>).</p>
+<p>Four places already broke the rule, none of them a fault: two database <code>where</code> callbacks and two job loops. They were rewritten; nothing was switched off.</p>
+<p><strong>What it cannot catch:</strong> a promise passed to a test's <code>expect(...)</code>. The rule covers the back end; the front end has no password code.</p>
+<h3 id="33-the-changed-checks-fail-when-the-expected-result-is-wrong">3.3 The changed checks fail when the expected result is wrong</h3>
+<p>24 broken variants, 24 failures, including line 63 of <code>plt01-008</code> both ways (expected result flipped; the same salt every time). Log: <code>test-results/unit/DEF-PLT-003-await-checks-fail-when-wrong.log</code>.</p>
+<h3 id="34-hostile-inputs-kept-for-good">3.4 Hostile inputs, kept for good</h3>
+<p><code>tests/api/validation-answers.spec.ts</code>: 5,600 inputs over 31 checks, with the answer for each. The answers were recorded from the old code before it was removed, and the new code gives the same ones.</p>
+<h3 id="35-dependency-audit-and-alpine">3.5 Dependency audit and Alpine</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm audit --omit=dev</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>npm audit</code></td>
+<td>5, development only, already DEF-PLT-004</td>
+</tr>
+<tr>
+<td><code>argon2</code> in <code>node:24-alpine</code> (musl)</td>
+<td>a hash made the old way verifies; a wrong password is refused; a new hash verifies</td>
+</tr>
+</tbody>
+</table>
+<p>The full product image was not built.</p>
+<h2 id="4-the-five-points-of-the-proposal-as-built">4. The five points of the proposal, as built</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>As built</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hashes and sessions</td>
+<td>Old hashes verify; tokens are byte-identical. Nobody is signed out</td>
+</tr>
+<tr>
+<td>Refusals</td>
+<td>Same answers (3.4); no contract file changed</td>
+</tr>
+<tr>
+<td>Documentation page</td>
+<td>200 in <code>local</code>; 404 in <code>test</code>, <code>staging</code>, <code>production</code> and with <code>DOCS_ENABLED=false</code></td>
+</tr>
+<tr>
+<td>Masking</td>
+<td>Same masker; the framework's messages are now masked too</td>
+</tr>
+<tr>
+<td>Security tests</td>
+<td>Section 1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-what-differs-from-the-proposal">5. What differs from the proposal</h2>
+<table>
+<thead>
+<tr>
+<th>Difference</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The framework logger uses <code>nestjs-pino</code>'s classes without its module</td>
+<td>the module adds request logging, which would carry headers and cookies</td>
+</tr>
+<tr>
+<td>The request id is set once at the start-up gate</td>
+<td>so the failure answer and the log lines share it</td>
+</tr>
+<tr>
+<td>Framework messages are now JSON lines, not coloured text</td>
+<td>one format</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-see-it-yourself">6. See it yourself</h2>
+<p>In <code>source-code/backend</code>, with the database and cache up and your <code>.env</code> set as in the S20.2 walkthrough: <code>PORT=3101 npm run start:app customer-api</code>, then open <code>http://127.0.0.1:3101/api-docs</code>.</p>
+<p>Run here on 29 Dec 2026 with a throwaway tenant: health 200, the page served 31 paths, a bad registration was refused naming each field.</p>
+<h2 id="7-still-open">7. Still open</h2>
+<ul>
+<li>The HLD says the OpenAPI file is generated from the code. It stays hand-kept (proposal D, section 3).</li>
+<li><code>swagger-ui-dist</code> carries an install reporter; it is switched off in <code>package.json</code>.</li>
+</ul>
+<h2 id="8-closing-checks">8. Closing checks</h2>
+<p>The full gate, twice, on the combined code (<code>argon2</code> included). Logs: <code>test-results/regression/2026-12-29_S20.6_close/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Run 1</th>
+<th>Run 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>check.sh</code> (includes the secret scan)</td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Back-end unit</td>
+<td>4,201</td>
+<td>4,201</td>
+</tr>
+<tr>
+<td>Integration (PostgreSQL)</td>
+<td>252</td>
+<td>252</td>
+</tr>
+<tr>
+<td>Front-end unit</td>
+<td>1,333</td>
+<td>1,333</td>
+</tr>
+<tr>
+<td>Screen tests</td>
+<td>55</td>
+<td>55</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>HLD stack</td>
+<td>42 known, 0 new</td>
+<td>42 known, 0 new</td>
+</tr>
+</tbody>
+</table>
+<p>Front-end production build: passed once. semgrep: 0 findings on 59 files. gitleaks: no leaks. No file in <code>docs/openapi</code> changed.</p>
+<p><strong>Not checked: the full product image was not built.</strong> <code>argon2</code> was tried only in a plain <code>node:24-alpine</code> container.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

@@ -24,7 +24,6 @@ describe('DEF-PLT-003 the back end uses the libraries of the HLD', () => {
   });
 
   it.each(LIBRARIES)('%s is imported by the code, not only installed', (name) => {
-    const imported = new RegExp(`(from|import\\()\\s*['"]${name}['"]`);
-    expect(source.some((text) => imported.test(text))).toBe(true);
+    expect(source.some((text) => text.includes(`from '${name}'`) || text.includes(`import('${name}')`))).toBe(true);
   });
 });
