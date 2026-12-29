@@ -1,6 +1,6 @@
 # Fix proposal · DEF-PLT-011: the screen cannot reach the API
 
-29 Dec 2026, sprint S20.3, release R10.5. **Waiting for the owner's review. Nothing is built or merged.**
+29 Dec 2026, sprint S20.3, release R10.5. **Approved by the owner on 29 Dec 2026, with one addition: `dev:local` listens on 127.0.0.1 only.** Built on `sprint/S20.3`.
 
 [TOC]
 

@@ -6,7 +6,7 @@
 
 ## 1. Overview
 
-The screens cannot be tried in a browser, because nothing forwards `/api` from the front end to the back end (DEF-PLT-011). The server-data work of DEF-CUS-036, earlier listed here, moves to S20.4.
+The screens cannot be tried in a browser, because nothing forwards `/api` from the front end to the back end (DEF-PLT-011). The server-data work of DEF-CUS-036, earlier listed here, has its own sprint, S20.7.
 
 ## 2. Defects
 
@@ -18,6 +18,7 @@ The screens cannot be tried in a browser, because nothing forwards `/api` from t
 
 - In a local run a person registers, signs in and reads the session in a browser, through the front end's own address.
 - **The origin check stays in force through the forwarding,** and a test proves it. The forwarding passes the browser's `Origin` header unchanged.
+- `npm run dev:local` listens on 127.0.0.1 only (owner's addition at the gate).
 - The sign-in cookies stay `Secure`, `HttpOnly`, `SameSite=Strict`.
 
 ## 4. Proposal
