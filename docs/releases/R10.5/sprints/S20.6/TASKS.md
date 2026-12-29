@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.6 · Release R10.5 (back-end libraries)
 
-29 Dec 2026. **Not started.** One review gate (task 4). No screen, so no S31 task.
+29 Dec 2026. **Task list approved by the owner; not started.** It starts after DEF-PLT-011 is merged. One review gate (task 4). No screen, so no S31 task.
 
 [TOC]
 
@@ -12,7 +12,7 @@
   - Acceptance: per library, what it replaces, which contracts and security tests are touched; no security check gets weaker.
 - [ ] Task 3: LLD sections and pseudo-code copies for proposal D (P0)
 - [ ] Task 4: REVIEW GATE: the owner reviews proposal D (P0)
-  - Acceptance: Accepted or Changes needed. **Building stops here until the owner answers.**
+  - Acceptance: the proposal states the five points of PRD section 6. Accepted or Changes needed. **Building stops here until the owner answers.**
 - [ ] Task 5: Validation and API documentation: class-validator, class-transformer, @nestjs/swagger (P1)
 - [ ] Task 6: Password hashing and tokens: argon2, @nestjs/jwt (P1)
 - [ ] Task 7: Logging: nestjs-pino, with the same masking (P1)

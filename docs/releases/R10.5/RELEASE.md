@@ -14,9 +14,9 @@ Close the gaps between the code and the HLD (v3) found by the code review, befor
 |---|---|---|---|
 | S20.1 | Database foundation and gates | DEF-PLT-002; DEF-CUS-034 (starts) | built and closed 29 Dec 2026: `sprints/S20.1/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
 | S20.2 | Back end starts | DEF-PLT-001, 005, 007, 009, 010, 012 | built, merged and closed 29 Dec 2026: `sprints/S20.2/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
-| S20.6 | Back-end libraries (runs before S20.3) | DEF-PLT-003 | planned: `sprints/S20.6/PRD.md`, `TASKS.md` |
-| S20.3 | Front end reaches the API; server data | DEF-PLT-011 (first), DEF-CUS-036 (starts) | planned in part: `sprints/S20.3/PRD.md`, `TASKS.md` |
-| S20.4 | Client state, forms, front-end behaviour | DEF-CUS-034, 036, 038, 039, 040 | not planned |
+| S20.3 | The screen reaches the API (runs before S20.6) | DEF-PLT-011 | at the proposal gate: `sprints/S20.3/PRD.md`, `TASKS.md` |
+| S20.6 | Back-end libraries | DEF-PLT-003 | task list approved, starts after S20.3 is merged: `sprints/S20.6/PRD.md`, `TASKS.md` |
+| S20.4 | Server data, client state, forms, front-end behaviour | DEF-CUS-034, 036, 038, 039, 040 | not planned |
 | S20.5 | Tailwind, accessibility, close and release gate | DEF-CUS-037, 041 | not planned |
 
 ## 3. Regression gate

@@ -27,3 +27,16 @@ S20.2 closed: the apps start.
 ## 5. Out of scope
 
 The front end, any new feature, contract changes not shown at the gate.
+
+## 6. Conditions of approval (owner, 29 Dec 2026)
+
+The proposal shown at task 4 must state:
+
+1. What happens to existing password hashes and sessions.
+2. That refused requests stay refused, with the same error responses and no contract change.
+3. That the API documentation page is served only in `local`.
+4. That logging masks at least what it masks today.
+5. That no security test changes without the owner's approval.
+
+It starts after DEF-PLT-011 is merged.
+
