@@ -23,13 +23,26 @@ All seven back-end applications start and answer `/health/live` and `/health/rea
 
 ## Run it on a developer machine
 
-From `source-code`, with the `LOCAL_*` settings named in `backend/config/settings.example.env` added to the root `.env`:
+First add to the `.env` at the repository root (it is not in git), with your own synthetic values:
 
-1. `docker compose --env-file ../.env -f docker/compose.dev.yaml up -d --wait`
-2. In `backend`: `npm run db:migrate`, `npm run db:seed:local`, `npm run build:apps`
-3. `npm run start:app customer-api` (and `background-worker` in a second terminal), each with its own `PORT`
+| Setting | Value |
+|---|---|
+| `LOCAL_TENANT_ID`, `LOCAL_DEALER_ID` | a random version 4 UUID each |
+| `LOCAL_DEALER_TOKEN` | the token the screen sends |
+| `LOCAL_SMS_FILE` | `sms.local.log` (git-ignored; the one-time code is written there) |
+| `LOCAL_KEY_SEED` | at least 32 random characters |
+| `DATABASE_URL` | `postgresql://<DB_HOST>:<DB_PORT>/<DB_NAME>`, with the values your `.env` already has |
 
-`DATABASE_URL` and `CACHE_URL` must name the same database and cache as the `DB_*` and `CACHE_PORT` settings. These steps were not run as written: the applications were started by the integration tests, which pass their own settings.
+`CACHE_URL` needs no line unless you set `CACHE_PORT`. Then, in Git Bash:
+
+1. In `source-code`: `docker compose --env-file ../.env -f docker/compose.dev.yaml up -d --wait`
+2. In `source-code/backend`: `npm run db:migrate`, then `npm run db:seed:local`, then `npm run build:apps`
+3. `PORT=3101 npm run start:app customer-api`
+4. In a second terminal: `PORT=3102 npm run start:app background-worker`
+
+Check: `http://127.0.0.1:3101/health/ready` answers 200.
+
+These steps were run once as written on 29 Dec 2026. The first start failed, because `DATABASE_URL` and `CACHE_URL` did not match the compose database and cache; the settings above and the example file are the correction. After it, register, code, sign-in and session read all worked. PowerShell sets `PORT` differently and was not tried.
 
 ## The conditions of the task 7 gate
 

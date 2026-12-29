@@ -79,5 +79,5 @@ Tasks 18 to 21 are built before task 14, which needs them.
 | Semgrep `p/default`, `p/secrets` | 0 findings on the changed files |
 | `npm audit` | 0 runtime; 5 development only (DEF-PLT-004) |
 
-`check.sh` does not run the front-end unit tests (it calls `npm test`; the front end defines `test:unit`); they were run directly.
+`check.sh` did not run the front-end unit tests (DEF-PLT-012). It now runs `test:unit`; the rerun before the merge is in `check-after-DEF-PLT-012.log`.
 

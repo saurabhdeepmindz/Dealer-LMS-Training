@@ -55,13 +55,46 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <li><strong>The pipeline has never run.</strong> The secret-scan path and the new cache settings in the Jenkinsfile are checked by reading the file, not by a pipeline run.</li>
 </ul>
 <h2 id="run-it-on-a-developer-machine">Run it on a developer machine</h2>
-<p>From <code>source-code</code>, with the <code>LOCAL_*</code> settings named in <code>backend/config/settings.example.env</code> added to the root <code>.env</code>:</p>
+<p>First add to the <code>.env</code> at the repository root (it is not in git), with your own synthetic values:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOCAL_TENANT_ID</code>, <code>LOCAL_DEALER_ID</code></td>
+<td>a random version 4 UUID each</td>
+</tr>
+<tr>
+<td><code>LOCAL_DEALER_TOKEN</code></td>
+<td>the token the screen sends</td>
+</tr>
+<tr>
+<td><code>LOCAL_SMS_FILE</code></td>
+<td><code>sms.local.log</code> (git-ignored; the one-time code is written there)</td>
+</tr>
+<tr>
+<td><code>LOCAL_KEY_SEED</code></td>
+<td>at least 32 random characters</td>
+</tr>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td><code>postgresql://&lt;DB_HOST&gt;:&lt;DB_PORT&gt;/&lt;DB_NAME&gt;</code>, with the values your <code>.env</code> already has</td>
+</tr>
+</tbody>
+</table>
+<p><code>CACHE_URL</code> needs no line unless you set <code>CACHE_PORT</code>. Then, in Git Bash:</p>
 <ol>
-<li><code>docker compose --env-file ../.env -f docker/compose.dev.yaml up -d --wait</code></li>
-<li>In <code>backend</code>: <code>npm run db:migrate</code>, <code>npm run db:seed:local</code>, <code>npm run build:apps</code></li>
-<li><code>npm run start:app customer-api</code> (and <code>background-worker</code> in a second terminal), each with its own <code>PORT</code></li>
+<li>In <code>source-code</code>: <code>docker compose --env-file ../.env -f docker/compose.dev.yaml up -d --wait</code></li>
+<li>In <code>source-code/backend</code>: <code>npm run db:migrate</code>, then <code>npm run db:seed:local</code>, then <code>npm run build:apps</code></li>
+<li><code>PORT=3101 npm run start:app customer-api</code></li>
+<li>In a second terminal: <code>PORT=3102 npm run start:app background-worker</code></li>
 </ol>
-<p><code>DATABASE_URL</code> and <code>CACHE_URL</code> must name the same database and cache as the <code>DB_*</code> and <code>CACHE_PORT</code> settings. These steps were not run as written: the applications were started by the integration tests, which pass their own settings.</p>
+<p>Check: <code>http://127.0.0.1:3101/health/ready</code> answers 200.</p>
+<p>These steps were run once as written on 29 Dec 2026. The first start failed, because <code>DATABASE_URL</code> and <code>CACHE_URL</code> did not match the compose database and cache; the settings above and the example file are the correction. After it, register, code, sign-in and session read all worked. PowerShell sets <code>PORT</code> differently and was not tried.</p>
 <h2 id="the-conditions-of-the-task-7-gate">The conditions of the task 7 gate</h2>
 <table>
 <thead>
