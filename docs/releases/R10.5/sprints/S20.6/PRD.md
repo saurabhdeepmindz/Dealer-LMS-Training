@@ -1,0 +1,29 @@
+# PRD · Sprint S20.6 · Release R10.5 · Back-end libraries of the HLD
+
+29 Dec 2026. A defect sprint. **Not started.** It runs after S20.2 and before S20.3 (owner, 29 Dec 2026).
+
+[TOC]
+
+## 1. Overview
+
+The back end does not use the libraries the HLD names for validation, password hashing, tokens, logging and API documentation. This sprint brings them in, on apps that already start (S20.2).
+
+## 2. Defects
+
+| Defect | Severity | In this sprint |
+|---|---|---|
+| DEF-PLT-003 HLD back-end libraries not used | S2 | fixed and retested |
+
+## 3. Goals
+
+- class-validator, class-transformer, argon2, @nestjs/jwt, nestjs-pino and @nestjs/swagger are used where the HLD says.
+- No security check gets weaker; no security test is changed without the owner's approval.
+- The stack check has no DEF-PLT-003 failure left.
+
+## 4. Dependencies
+
+S20.2 closed: the apps start.
+
+## 5. Out of scope
+
+The front end, any new feature, contract changes not shown at the gate.

@@ -1,28 +1,32 @@
 # PRD · Sprint S20.2 · Release R10.5 · The back end starts
 
-29 Dec 2026. A defect sprint (`/prd DEFECTS`, skill `prd-from-lld` v1.15). **Not started: the task list waits for the owner.**
+29 Dec 2026. A defect sprint (`/prd DEFECTS`, skill `prd-from-lld` v1.15). **Task list approved by the owner on 29 Dec 2026, with the changes below. Tasks 0 to 7 first; building stops at task 7.**
 
 [TOC]
 
 ## 1. Overview
 
-The database works, but no back-end app starts. This sprint makes every app start, wires the real repositories into the apps, sets the tenant for each request and brings in the back-end libraries of the HLD.
+The database works, but no back-end app starts. This sprint makes every app start, wires the real repositories into the apps and sets the tenant for each request. The back-end libraries of the HLD moved to sprint S20.6.
 
 ## 2. Goals
 
 - Each of the 7 apps starts and answers its health check (`/health/live`, `/health/ready`, already in the public contract).
 - Register and sign in work through the customer API against PostgreSQL.
 - Every request that reads data has a tenant; public sign-in routes work.
-- The libraries of the HLD are used for validation, password hashing, tokens, logging and API documentation.
+- The pipeline secret scan names a rules file that exists (DEF-PLT-007).
+- The outbox repository writes through ObjectionJS and Knex (DEF-PLT-009).
 - Jobs run one tenant at a time, and the audit chain check includes the platform chain.
 
 ## 3. Defects
 
-| Defect | Severity | Register status | In this sprint |
-|---|---|---|---|
-| DEF-PLT-001 No back-end app can start | S1 | Agreed | fixed and retested |
-| DEF-PLT-003 HLD back-end libraries not used | S2 | Agreed | fixed and retested |
-| DEF-PLT-005 Tenant interceptor not registered; public sign-in routes | S1 | **Open: needs your agreement before it is planned** | fixed and retested |
+| Defect | Severity | In this sprint |
+|---|---|---|
+| DEF-PLT-001 No back-end app can start | S1 | fixed and retested |
+| DEF-PLT-005 Tenant interceptor not registered; public sign-in routes | S1 | fixed and retested |
+| DEF-PLT-007 The pipeline secret scan names a missing rules file | S2 | fixed; the security test change is shown at the gate first |
+| DEF-PLT-009 Outbox repository takes the `SqlRunner` handle | S3 | fixed; the contract change is shown at the gate first |
+
+DEF-PLT-003 (libraries) is planned in sprint S20.6 and is retested there.
 
 ## 4. What is there today
 
@@ -38,7 +42,7 @@ The database works, but no back-end app starts. This sprint makes every app star
 
 ## 5. Out of scope
 
-The front end (S20.3 to S20.5), any new feature, AWS, the real text message, speech and chat providers, the tenant registry of EPIC-TEN.
+The libraries of DEF-PLT-003 (S20.6), the front end (S20.3 to S20.5), any new feature, AWS, the real text message, speech and chat providers, the tenant registry of EPIC-TEN.
 
 ## 6. Tests carried forward
 
@@ -49,14 +53,16 @@ The front end (S20.3 to S20.5), any new feature, AWS, the real text message, spe
 | Back-end end-to-end | 1 |
 | Front-end unit, browser checks | 1,329, 55 |
 
-## 7. Questions for the owner
+## 7. Owner's decisions (29 Dec 2026)
 
-| # | Question | Suggested answer |
-|---|---|---|
-| 1 | Do you agree DEF-PLT-005, so that it can be planned? | Yes |
-| 2 | There is no tenant table. Where do the tenant and dealer come from in a local run? | A stand-in read from settings, refused outside `local`; the real registry stays with EPIC-TEN |
-| 3 | The consent notice (public) has nothing that names a tenant, and token refresh takes its tenant from a caller the contract does not ask for. Both may need a contract change. | I bring the change as part of proposal C, for your decision |
-| 4 | What stands in for the key service and the cache locally? | Redis in a container; a local key stand-in refused outside `local` |
-| 5 | Removing the starter app in `backend/src` removes the only end-to-end test, which tests the starter. | Remove both once the app start tests of task 1 are green |
-| 6 | Include two small open items: DEF-PLT-007 (pipeline secret scan; needs a security test change) and the outbox repository's `SqlRunner` handle (needs a contract change)? | Include both |
-| 7 | Split the sprint? | Yes: S20.2 = apps start, wiring and tenant (tasks 1 to 14); a new S20.6 = the libraries of DEF-PLT-003 (tasks 15 to 17), run before S20.3 |
+| # | Decision |
+|---|---|
+| 1 | DEF-PLT-005 agreed |
+| 2 | Tenant and dealer of a local run come from a stand-in read from settings, refused outside `local` |
+| 3 | Any contract change for the consent notice and token refresh is brought in the tenant proposal |
+| 4 | Redis in a container; a local key stand-in refused outside `local` |
+| 5 | The starter app and its end-to-end test are removed only after the new start-up tests pass |
+| 6 | DEF-PLT-007 and the outbox handle (DEF-PLT-009) are in this sprint; both changes are shown at the gate before they are built |
+| 7 | The libraries move to S20.6, with their own review gate, before S20.3 |
+
+Every stand-in is listed at the gate with the test that proves it is refused outside `local`.

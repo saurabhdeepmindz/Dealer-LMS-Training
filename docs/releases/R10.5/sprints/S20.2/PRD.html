@@ -13,8 +13,8 @@ nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 1
 nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
 .menubtn{display:none}
 @media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
-.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>PRD · Sprint S20.2 · Release R10.5 · The back end starts</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-overview'>1. Overview</a></li><li><a href='#2-goals'>2. Goals</a></li><li><a href='#3-defects'>3. Defects</a></li><li><a href='#4-what-is-there-today'>4. What is there today</a></li><li><a href='#5-out-of-scope'>5. Out of scope</a></li><li><a href='#6-tests-carried-forward'>6. Tests carried forward</a></li><li><a href='#7-questions-for-the-owner'>7. Questions for the owner</a></li></ul></nav><div class='wrap'><h1 id="prd-sprint-s202-release-r105-the-back-end-starts">PRD · Sprint S20.2 · Release R10.5 · The back end starts</h1>
-<p>29 Dec 2026. A defect sprint (<code>/prd DEFECTS</code>, skill <code>prd-from-lld</code> v1.15). <strong>Not started: the task list waits for the owner.</strong></p>
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>PRD · Sprint S20.2 · Release R10.5 · The back end starts</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-overview'>1. Overview</a></li><li><a href='#2-goals'>2. Goals</a></li><li><a href='#3-defects'>3. Defects</a></li><li><a href='#4-what-is-there-today'>4. What is there today</a></li><li><a href='#5-out-of-scope'>5. Out of scope</a></li><li><a href='#6-tests-carried-forward'>6. Tests carried forward</a></li><li><a href='#7-owners-decisions-29-dec-2026'>7. Owner&#x27;s decisions (29 Dec 2026)</a></li></ul></nav><div class='wrap'><h1 id="prd-sprint-s202-release-r105-the-back-end-starts">PRD · Sprint S20.2 · Release R10.5 · The back end starts</h1>
+<p>29 Dec 2026. A defect sprint (<code>/prd DEFECTS</code>, skill <code>prd-from-lld</code> v1.15). <strong>Task list approved by the owner on 29 Dec 2026, with the changes below. Tasks 0 to 7 first; building stops at task 7.</strong></p>
 <div class="toc">
 <ul>
 <li><a href="#1-overview">1. Overview</a></li>
@@ -23,17 +23,18 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <li><a href="#4-what-is-there-today">4. What is there today</a></li>
 <li><a href="#5-out-of-scope">5. Out of scope</a></li>
 <li><a href="#6-tests-carried-forward">6. Tests carried forward</a></li>
-<li><a href="#7-questions-for-the-owner">7. Questions for the owner</a></li>
+<li><a href="#7-owners-decisions-29-dec-2026">7. Owner's decisions (29 Dec 2026)</a></li>
 </ul>
 </div>
 <h2 id="1-overview">1. Overview</h2>
-<p>The database works, but no back-end app starts. This sprint makes every app start, wires the real repositories into the apps, sets the tenant for each request and brings in the back-end libraries of the HLD.</p>
+<p>The database works, but no back-end app starts. This sprint makes every app start, wires the real repositories into the apps and sets the tenant for each request. The back-end libraries of the HLD moved to sprint S20.6.</p>
 <h2 id="2-goals">2. Goals</h2>
 <ul>
 <li>Each of the 7 apps starts and answers its health check (<code>/health/live</code>, <code>/health/ready</code>, already in the public contract).</li>
 <li>Register and sign in work through the customer API against PostgreSQL.</li>
 <li>Every request that reads data has a tenant; public sign-in routes work.</li>
-<li>The libraries of the HLD are used for validation, password hashing, tokens, logging and API documentation.</li>
+<li>The pipeline secret scan names a rules file that exists (DEF-PLT-007).</li>
+<li>The outbox repository writes through ObjectionJS and Knex (DEF-PLT-009).</li>
 <li>Jobs run one tenant at a time, and the audit chain check includes the platform chain.</li>
 </ul>
 <h2 id="3-defects">3. Defects</h2>
@@ -42,7 +43,6 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <th>Defect</th>
 <th>Severity</th>
-<th>Register status</th>
 <th>In this sprint</th>
 </tr>
 </thead>
@@ -50,23 +50,26 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 <tr>
 <td>DEF-PLT-001 No back-end app can start</td>
 <td>S1</td>
-<td>Agreed</td>
-<td>fixed and retested</td>
-</tr>
-<tr>
-<td>DEF-PLT-003 HLD back-end libraries not used</td>
-<td>S2</td>
-<td>Agreed</td>
 <td>fixed and retested</td>
 </tr>
 <tr>
 <td>DEF-PLT-005 Tenant interceptor not registered; public sign-in routes</td>
 <td>S1</td>
-<td><strong>Open: needs your agreement before it is planned</strong></td>
 <td>fixed and retested</td>
+</tr>
+<tr>
+<td>DEF-PLT-007 The pipeline secret scan names a missing rules file</td>
+<td>S2</td>
+<td>fixed; the security test change is shown at the gate first</td>
+</tr>
+<tr>
+<td>DEF-PLT-009 Outbox repository takes the <code>SqlRunner</code> handle</td>
+<td>S3</td>
+<td>fixed; the contract change is shown at the gate first</td>
 </tr>
 </tbody>
 </table>
+<p>DEF-PLT-003 (libraries) is planned in sprint S20.6 and is retested there.</p>
 <h2 id="4-what-is-there-today">4. What is there today</h2>
 <table>
 <thead>
@@ -100,7 +103,7 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 </table>
 <p><strong>This sprint is larger than the release plan suggests.</strong> See question 7.</p>
 <h2 id="5-out-of-scope">5. Out of scope</h2>
-<p>The front end (S20.3 to S20.5), any new feature, AWS, the real text message, speech and chat providers, the tenant registry of EPIC-TEN.</p>
+<p>The libraries of DEF-PLT-003 (S20.6), the front end (S20.3 to S20.5), any new feature, AWS, the real text message, speech and chat providers, the tenant registry of EPIC-TEN.</p>
 <h2 id="6-tests-carried-forward">6. Tests carried forward</h2>
 <table>
 <thead>
@@ -128,53 +131,46 @@ nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#
 </tr>
 </tbody>
 </table>
-<h2 id="7-questions-for-the-owner">7. Questions for the owner</h2>
+<h2 id="7-owners-decisions-29-dec-2026">7. Owner's decisions (29 Dec 2026)</h2>
 <table>
 <thead>
 <tr>
 <th>#</th>
-<th>Question</th>
-<th>Suggested answer</th>
+<th>Decision</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>Do you agree DEF-PLT-005, so that it can be planned?</td>
-<td>Yes</td>
+<td>DEF-PLT-005 agreed</td>
 </tr>
 <tr>
 <td>2</td>
-<td>There is no tenant table. Where do the tenant and dealer come from in a local run?</td>
-<td>A stand-in read from settings, refused outside <code>local</code>; the real registry stays with EPIC-TEN</td>
+<td>Tenant and dealer of a local run come from a stand-in read from settings, refused outside <code>local</code></td>
 </tr>
 <tr>
 <td>3</td>
-<td>The consent notice (public) has nothing that names a tenant, and token refresh takes its tenant from a caller the contract does not ask for. Both may need a contract change.</td>
-<td>I bring the change as part of proposal C, for your decision</td>
+<td>Any contract change for the consent notice and token refresh is brought in the tenant proposal</td>
 </tr>
 <tr>
 <td>4</td>
-<td>What stands in for the key service and the cache locally?</td>
 <td>Redis in a container; a local key stand-in refused outside <code>local</code></td>
 </tr>
 <tr>
 <td>5</td>
-<td>Removing the starter app in <code>backend/src</code> removes the only end-to-end test, which tests the starter.</td>
-<td>Remove both once the app start tests of task 1 are green</td>
+<td>The starter app and its end-to-end test are removed only after the new start-up tests pass</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Include two small open items: DEF-PLT-007 (pipeline secret scan; needs a security test change) and the outbox repository's <code>SqlRunner</code> handle (needs a contract change)?</td>
-<td>Include both</td>
+<td>DEF-PLT-007 and the outbox handle (DEF-PLT-009) are in this sprint; both changes are shown at the gate before they are built</td>
 </tr>
 <tr>
 <td>7</td>
-<td>Split the sprint?</td>
-<td>Yes: S20.2 = apps start, wiring and tenant (tasks 1 to 14); a new S20.6 = the libraries of DEF-PLT-003 (tasks 15 to 17), run before S20.3</td>
+<td>The libraries move to S20.6, with their own review gate, before S20.3</td>
 </tr>
 </tbody>
-</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+</table>
+<p>Every stand-in is listed at the gate with the test that proves it is refused outside <code>local</code>.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
 <script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
 var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
 function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
