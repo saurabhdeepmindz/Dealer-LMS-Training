@@ -1,0 +1,27 @@
+diff --git a/source-code/Jenkinsfile b/source-code/Jenkinsfile
+index b8f4ec43..170480b7 100644
+--- a/source-code/Jenkinsfile
++++ b/source-code/Jenkinsfile
+@@ -50,7 +50,7 @@ pipeline {
+     // method secretScan: the repository is scanned with the project rules before anything from outside is installed.
+     stage('Secret scan') {
+       steps {
+-        sh 'gitleaks detect --source . --config backend/.gitleaks.toml --redact --no-banner --exit-code 1'
++        sh 'gitleaks detect --source . --config .gitleaks.toml --redact --no-banner --exit-code 1'
+       }
+     }
+ 
+diff --git a/source-code/backend/tests/infra/jenkinsfile.spec.ts b/source-code/backend/tests/infra/jenkinsfile.spec.ts
+index aee9902c..95c33f6d 100644
+--- a/source-code/backend/tests/infra/jenkinsfile.spec.ts
++++ b/source-code/backend/tests/infra/jenkinsfile.spec.ts
+@@ -35,7 +35,8 @@ describe('Jenkinsfile (PipelineGates)', () => {
+   it('scans the repository for secrets before anything is installed, with the project rules', () => {
+     expect(at('gitleaks')).toBeGreaterThan(-1);
+     expect(at('gitleaks')).toBeLessThan(at('npm ci'));
+-    expect(stage('Secret scan')).toContain('backend/.gitleaks.toml');
++    expect(stage('Secret scan')).toContain('--config .gitleaks.toml ');
++    expect(existsSync(join(ROOT, '.gitleaks.toml'))).toBe(true);
+   });
+ 
+   it('scans test logs and the environment files after the tests, and the image folder is the one .dockerignore covers', () => {

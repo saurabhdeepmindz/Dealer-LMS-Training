@@ -1,0 +1,306 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>DEF-PLT-001 · No application can start · fix proposal B: wiring and stand-ins</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>DEF-PLT-001 · No application can start · fix proposal B: wiring and stand-ins</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#what-happens'>What happens</a></li><li><a href='#proposed-wiring'>Proposed wiring</a></li><li><a href='#stand-ins'>Stand-ins</a></li><li><a href='#what-a-local-run-needs-from-the-stand-ins'>What a local run needs from the stand-ins</a></li><li><a href='#not-stand-ins'>Not stand-ins</a></li><li><a href='#a-rule-to-keep-it-so'>A rule to keep it so</a></li><li><a href='#not-tried'>Not tried</a></li><li><a href='#found-by-the-trial'>Found by the trial</a></li></ul></nav><div class='wrap'><h1 id="def-plt-001-no-application-can-start-fix-proposal-b-wiring-and-stand-ins">DEF-PLT-001 · No application can start · fix proposal B: wiring and stand-ins</h1>
+<p>29 Dec 2026. Status: <strong>Fix proposed. The refusal of the stand-ins is tried; the wiring is not.</strong></p>
+<h2 id="what-happens">What happens</h2>
+<p>Only <code>customer-api</code> lists controllers, and only certificates, assessment and assistant have providers. Identity and programme controllers are not registered. About forty outside parts have only an in-memory class for tests.</p>
+<h2 id="proposed-wiring">Proposed wiring</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Every library with a controller in <code>customer-api</code> gets module providers: identity, learning and what they use (security, messaging, audit, infrastructure), as certificates has today</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>DatabaseModule.register</code> with the <code>app</code> role; the <code>jobs</code> role only in <code>background-worker</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>The <code>Database*</code> repositories of S20.1 are the providers. No in-memory repository outside tests</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>AuditWriter</code> is given the <code>TransactionHelper</code>, so the read of the last entry and the append are one transaction</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>customer-api</code> registers the identity and programme controllers</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Redis: <code>RedisCacheAdapter</code>, with a Redis service in <code>docker/compose.dev.yaml</code> bound to 127.0.0.1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="stand-ins">Stand-ins</h2>
+<p>One library, <code>libs/local-stand-ins</code>, and one way in: <code>localStandIn(appEnv, name)</code>. It makes the stand-in only when <code>appEnv</code> is exactly <code>local</code>. Wiring outside <code>local</code> has nothing to give such a part and the application does not start.</p>
+<p><strong>Proof:</strong> <code>tests/api/local-stand-ins-refusal.spec.ts</code>. For <strong>each</strong> name below it tries <code>test</code>, <code>staging</code>, <code>production</code>, <code>LOCAL</code>, <code>local</code> (with a space), empty and not set, and expects a refusal that names <code>APP_ENV</code>; and it makes the stand-in with <code>local</code>. Result: <a href="trial-stand-ins.log"><code>trial-stand-ins.log</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Stand-in (name in the test)</th>
+<th>Class</th>
+<th>Replaced by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>QuestionReaderPort</code></td>
+<td><code>InMemoryQuestionReader</code></td>
+<td>question bank, certificate, lesson and programme epics</td>
+</tr>
+<tr>
+<td><code>assessment.StageCompletionReaderPort</code></td>
+<td><code>InMemoryStageCompletionReader</code></td>
+<td>question bank, certificate, lesson and programme epics</td>
+</tr>
+<tr>
+<td><code>LessonTitleReaderPort</code></td>
+<td><code>InMemoryLessonTitleReader</code></td>
+<td>question bank, certificate, lesson and programme epics</td>
+</tr>
+<tr>
+<td><code>CertificateIssuerPort</code></td>
+<td><code>InMemoryCertificateIssuer</code></td>
+<td>question bank, certificate, lesson and programme epics</td>
+</tr>
+<tr>
+<td><code>PictureAddressDoor</code></td>
+<td><code>InMemoryPictureAddress</code></td>
+<td>question bank, certificate, lesson and programme epics</td>
+</tr>
+<tr>
+<td><code>AssessmentSettingsSource</code></td>
+<td><code>InMemoryAssessmentSettingsSource</code></td>
+<td>question bank, certificate, lesson and programme epics</td>
+</tr>
+<tr>
+<td><code>AnswerLogPort</code></td>
+<td><code>InMemoryAnswerLog</code></td>
+<td>EPIC-CUS-05 (chat)</td>
+</tr>
+<tr>
+<td><code>ApprovedQuestionSourcePort</code></td>
+<td><code>InMemoryApprovedQuestions</code></td>
+<td>EPIC-CUS-05 (chat)</td>
+</tr>
+<tr>
+<td><code>AssistantSettingsPort</code></td>
+<td><code>InMemoryAssistantSettings</code></td>
+<td>EPIC-CUS-05 (chat)</td>
+</tr>
+<tr>
+<td><code>ConversationPort</code></td>
+<td><code>InMemoryConversation</code></td>
+<td>EPIC-CUS-05 (chat)</td>
+</tr>
+<tr>
+<td><code>TenantMessagesPort</code></td>
+<td><code>InMemoryTenantMessages</code></td>
+<td>EPIC-CUS-05 (chat)</td>
+</tr>
+<tr>
+<td><code>UnansweredQuestionPort</code></td>
+<td><code>InMemoryUnansweredQuestions</code></td>
+<td>EPIC-CUS-05 (chat)</td>
+</tr>
+<tr>
+<td><code>FileAddressPort</code></td>
+<td><code>InMemoryFileAddress</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>FileBytesPort</code></td>
+<td><code>InMemoryFileBytes</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>AttemptSummaryPort</code></td>
+<td><code>InMemoryAttemptSummary</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>certificates.StageCompletionReaderPort</code></td>
+<td><code>InMemoryStageCompletionReader</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>CustomerFactsPort</code></td>
+<td><code>InMemoryCustomerFacts</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>PdfRenderPort</code></td>
+<td><code>StubPdfRender</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>TenantDesignPort</code></td>
+<td><code>InMemoryTenantDesign</code></td>
+<td>tenant settings and certificate epics</td>
+</tr>
+<tr>
+<td><code>PublishedLessonSourcePort</code></td>
+<td><code>InMemoryLessonSource</code></td>
+<td>content epic</td>
+</tr>
+<tr>
+<td><code>MediaAddressPort</code></td>
+<td><code>FakeMediaAddress</code></td>
+<td>content epic</td>
+</tr>
+<tr>
+<td><code>DealerTokenPort</code></td>
+<td><code>InMemoryDealerTokenVerifier</code></td>
+<td>EPIC-TEN-01, EPIC-TEN-02</td>
+</tr>
+<tr>
+<td><code>KioskRegistrationPort</code></td>
+<td><code>InMemoryKioskRegistration</code></td>
+<td>EPIC-TEN-01, EPIC-TEN-02</td>
+</tr>
+<tr>
+<td><code>TenantSettingsPort</code></td>
+<td><code>InMemoryTenantSettings</code></td>
+<td>EPIC-TEN-01, EPIC-TEN-02</td>
+</tr>
+<tr>
+<td><code>FileStoragePort</code></td>
+<td><code>InMemoryFileStorage</code></td>
+<td>object store settings per environment</td>
+</tr>
+<tr>
+<td><code>AssessmentResultPort</code></td>
+<td><code>InMemoryAssessmentResult</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>CertificateStatePort</code></td>
+<td><code>InMemoryCertificateState</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>LessonReaderPort</code></td>
+<td><code>InMemoryLessonReader</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>ProgrammeSettingsPort</code></td>
+<td><code>InMemoryProgrammeSettings</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>ProgrammeSourcePort</code></td>
+<td><code>InMemoryProgrammeSource</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>ResultsPort</code></td>
+<td><code>InMemoryResults</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>StageStatePort</code></td>
+<td><code>InMemoryStageState</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>VehicleModelSourcePort</code></td>
+<td><code>InMemoryVehicleModelSource</code></td>
+<td>content, programme and tenant settings epics</td>
+</tr>
+<tr>
+<td><code>TextMessagePort</code></td>
+<td><code>InMemoryTextMessage</code></td>
+<td>the SMS provider (not chosen)</td>
+</tr>
+<tr>
+<td><code>TenantMinimumSetReaderPort</code></td>
+<td><code>InMemoryTenantMinimumSetReader</code></td>
+<td>reports epic</td>
+</tr>
+<tr>
+<td><code>RolePermissionReaderPort</code></td>
+<td><code>InMemoryRolePermissionReader</code></td>
+<td>staff and access epic</td>
+</tr>
+<tr>
+<td><code>SpeechPort</code></td>
+<td><code>InMemorySpeech</code></td>
+<td>EPIC-CUS-05</td>
+</tr>
+<tr>
+<td><code>TenantResolverPort</code></td>
+<td><code>InMemoryTenantResolver</code></td>
+<td>tenant register, EPIC-TNT-01</td>
+</tr>
+<tr>
+<td><code>KeyServicePort</code></td>
+<td><code>LocalKeyService</code></td>
+<td>KMS in every other environment (built: <code>KmsKeyServiceAdapter</code>)</td>
+</tr>
+<tr>
+<td><code>TenantLister</code></td>
+<td><code>LocalTenantLister</code></td>
+<td>tenant register, EPIC-TNT-01</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-a-local-run-needs-from-the-stand-ins">What a local run needs from the stand-ins</h2>
+<p>Three of them must do more than the test class does, and each stays behind the same <code>localStandIn</code> door:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Local behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dealer token</td>
+<td>accepts the one token set in <code>LOCAL_DEALER_TOKEN</code> and answers <code>LOCAL_TENANT_ID</code>, <code>LOCAL_DEALER_ID</code></td>
+</tr>
+<tr>
+<td>Text message</td>
+<td>writes the message to <code>LOCAL_SMS_FILE</code> (git-ignored), so the code can be read. It is never written to a log</td>
+</tr>
+<tr>
+<td>Tenant settings, design, rights, messages</td>
+<td>filled at start with synthetic data for <code>LOCAL_TENANT_ID</code>; the customer rights only</td>
+</tr>
+</tbody>
+</table>
+<p>No value of these has a default: a missing one stops the start.</p>
+<h2 id="not-stand-ins">Not stand-ins</h2>
+<p><code>RedisCacheAdapter</code> and the <code>Database*</code> repositories are real in a local run. <code>KmsKeyServiceAdapter</code> and <code>S3FileStorageAdapter</code> are real outside <code>local</code>; their local set-up does not exist, hence the two stand-ins. The content and question bank adapters that are built need parts with no class at all (<code>PublishedLessonReaderPort</code>, <code>StageReaderPort</code>), so the local run uses the programme and question stand-ins and leaves those adapters to their epics.</p>
+<h2 id="a-rule-to-keep-it-so">A rule to keep it so</h2>
+<p>A test refuses an import of a <code>*.fakes</code> class or of an <code>InMemory*</code> name in <code>apps/</code> and in module files, outside specs. So the only way an in-memory part reaches a running application is the door above.</p>
+<h2 id="not-tried">Not tried</h2>
+<p>The module providers, the three local behaviours, Redis in compose, the seed data, and <code>check-structure</code> on the new library.</p>
+<h2 id="found-by-the-trial">Found by the trial</h2>
+<p>The 40 names are refused in seven ways and made with <code>local</code>: <strong>320 of 320 pass</strong>, no type error. <code>check-structure</code> fails on the trial library (no <code>src/module.ts</code>; no layer in <code>structure.config.json</code>). Both are part of task 11.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

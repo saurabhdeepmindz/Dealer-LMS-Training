@@ -1,0 +1,193 @@
+
+ RUN  v5.1.2 D:/Saurabh Verma/COE/Dealer-LMS-Training/source-code/backend
+
+ ❯ tests/infra/pipeline-rules-file.spec.ts (1 test | 1 failed) 25ms
+   ❯ DEF-PLT-007 the pipeline secret scan (1)
+     × names a rules file that exists 21ms
+ ❯ libs/database/src/repositories/outbox-entry/no-sql-runner.spec.ts (2 tests | 2 failed) 39ms
+   ❯ DEF-PLT-009 the outbox repository (2)
+     × contract.ts names no SqlRunner 29ms
+     × database.ts names no SqlRunner 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infra/pipeline-rules-file.spec.ts > DEF-PLT-007 the pipeline secret scan > names a rules file that exists
+AssertionError: backend/.gitleaks.toml is named by the Jenkinsfile: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/infra/pipeline-rules-file.spec.ts:18:107
+     16|     const named = [...readFileSync(join(ROOT, 'Jenkinsfile'), 'utf8').…
+     17|     expect(named.length).toBeGreaterThan(0);
+     18|     for (const file of named) expect(existsSync(join(ROOT, file)), `${…
+       |                                                                                                           ^
+     19|   });
+     20| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  libs/database/src/repositories/outbox-entry/no-sql-runner.spec.ts > DEF-PLT-009 the outbox repository > contract.ts names no SqlRunner
+AssertionError: expected '/**\n * @file    contract.ts\n * @mod…' not to contain 'SqlRunner'
+
+- Expected
++ Received
+
+- SqlRunner
++ /**
++  * @file    contract.ts
++  * @module  Database
++  * @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
++  * @lld-file     docs/modules/PLT/lld/EPIC-PLT-01/LLD-EPIC-PLT-01-security-baseline-v0.1.md
++  * @pseudo-source docs/modules/PLT/lld/EPIC-PLT-01/pseudo-code/backend/libs/database/src/repositories/outbox-entry/contract.ts
++  * @lld-synced   v0.1
++  * @status       built
++  * @subtask ST-PLT01-006-BE-04
++  * @story   US-PLT01-006
++  * @contract none
++  * @author  Platform team
++  * @version 0.1.0
++  * @since   2026-12-27
++  *
++  * OutboxEntryRepository: add, claimBatch, markDone, markFailed. All-or-nothing actions and effects after commit. In plain words: Helps the platform keep this promise: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened ...
++  */
++
++ import type { OutboxEntry } from '../../models/outbox-entry.model.js';
++ import type { SqlRunner } from '../../sql-runner.js';
++
++ /**
++  * OutboxEntryRepository: add, claimBatch, markDone, markFailed. All-or-nothing actions and effects after commit.
++  * In plain words: Helps the platform keep this promise: Given an action that also clears a cache, revokes a session or sends mail, when its database step is rolled back, then none of those effects has happened ...
++  *
++  * @rtm      epic EPIC-PLT-01 | story US-PLT01-006 | workflow none | frd FR-009.2 | contract none | subtask ST-PLT01-006-BE-04
++  * @story    US-PLT01-006
++  * @subtask  ST-PLT01-006-BE-04
++  * @contract none
++  * @ac       AC-US-PLT01-006-02
++  * @dependencies none (framework only)
++  */
++ export abstract class OutboxEntryRepository {
++   /** Writes an entry. Give the handle of the open transaction as `within` so the entry commits or rolls back with the action. */
++   abstract add(entry: OutboxEntry, within?: SqlRunner): Promise<void>;
++
++   /** Takes up to `limit` new entries that are due, counts the attempt and leases each for `leaseSeconds` (a second worker does not see it). */
++   abstract claimBatch(limit: number, now: Date, leaseSeconds: number): Promise<OutboxEntry[]>;
++
++   /** The effect happened: the entry leaves the queue. */
++   abstract markDone(id: string): Promise<void>;
++
++   /** The effect failed: retry at `retryAt`, or give up (status failed) when it is null. */
++   abstract markFailed(id: string, retryAt: Date | null): Promise<void>;
++ }
++
+
+ ❯ libs/database/src/repositories/outbox-entry/no-sql-runner.spec.ts:14:71
+     12| describe('DEF-PLT-009 the outbox repository', () => {
+     13|   it.each(['contract.ts', 'database.ts'])('%s names no SqlRunner', (fi…
+     14|     expect(readFileSync(join(import.meta.dirname, file), 'utf8')).not.…
+       |                                                                       ^
+     15|   });
+     16| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  libs/database/src/repositories/outbox-entry/no-sql-runner.spec.ts > DEF-PLT-009 the outbox repository > database.ts names no SqlRunner
+AssertionError: expected '/**\n * @file    database.ts\n * @mod…' not to contain 'SqlRunner'
+
+- Expected
++ Received
+
+- SqlRunner
++ /**
++  * @file    database.ts
++  * @module  Database
++  * @lld          LLD-EPIC-PLT-01-security-baseline-v0.1.md v0.1
++  * @story   US-PLT01-006
++  * @subtask ST-PLT01-006-BE-04
++  * @status  built
++  * @since   2026-12-27
++  *
++  * In plain words: OutboxEntryRepository on the database, as ObjectionJS queries on Knex. Values go as bindings only.
++  * The worker role that calls claimBatch reads across tenants (it is the one role that bypasses the row-level policy).
++  * @fix     DEF-PLT-002 (2026-12-29): ObjectionJS on Knex; TenantDatabase binds the tenant. Contract unchanged.
++  */
++ import type { Knex } from 'knex';
++ import { columnsOf } from '../../services/tenant-database.service.js';
++ import type { TenantDatabase } from '../../services/tenant-database.service.js';
++ import { OutboxEntry } from '../../models/outbox-entry.model.js';
++ import type { OutboxRow } from '../../models/outbox-entry.model.js';
++ import type { SqlRunner } from '../../sql-runner.js';
++ import { OutboxEntryRepository } from './contract.js';
++
++ const COLUMNS = ['id', 'tenant_id', 'effect', 'payload', 'status', 'attempts', 'next_attempt_at', 'created_at'];
++ const MAX_BATCH = 500;
++ const iso = (v: unknown): string => new Date(v as string | Date).toISOString();
++
++ export class DatabaseOutboxEntryRepository extends OutboxEntryRepository {
++   /** The processor serves every tenant, so claiming and marking run on the jobs connection. */
++   constructor(private readonly db: TenantDatabase, private readonly jobs: Knex) {
++     super();
++   }
++
++   override async add(entry: OutboxEntry, within?: SqlRunner): Promise<void> {
++     const row = { id: entry.id, tenant_id: entry.tenant_id, effect: entry.effect, payload: JSON.stringify(entry.payload), status: entry.status, attempts: entry.attempts, next_attempt_at: entry.next_attempt_at, created_at: entry.created_at };
++     if (within) {
++       // The handle of the caller's transaction is a SqlRunner: the statement is built here and run on that handle.
++       const { sql, bindings } = this.jobs(OutboxEntry.tableName).insert(row).toSQL().toNative();
++       await within.query(sql, bindings);
++       return;
++     }
++     await this.db.run(async (trx) => {
++       await OutboxEntry.query(trx).insert(row as never);
++     });
++   }
++
++   override async claimBatch(limit: number, now: Date, leaseSeconds: number): Promise<OutboxEntry[]> {
++     if (!Number.isInteger(limit) || limit < 1 || limit > MAX_BATCH) throw new Error('Outbox claim: the batch size must be a whole number from 1 to 500');
++     if (!Number.isFinite(leaseSeconds) || leaseSeconds <= 0) throw new Error('Outbox claim: the lease must be positive');
++     const leaseEnds = new Date(now.getTime() + leaseSeconds * 1000);
++     const due = this.jobs(OutboxEntry.tableName).select('id').where('status', 'new').where('next_attempt_at', '<=', now.toISOString()).orderBy('created_at').limit(limit).forUpdate().skipLocked();
++     const rows = await OutboxEntry.query(this.jobs)
++       .patch({ attempts: this.jobs.raw('attempts + 1'), next_attempt_at: leaseEnds.toISOString() } as never)
++       .whereIn('id', due as never)
++       .returning(COLUMNS);
++     return (rows as unknown as Record<string, unknown>[]).map((r) =>
++       OutboxEntry.from({
++         ...columnsOf(r),
++         payload: typeof r.payload === 'string' ? JSON.parse(r.payload) : r.payload,
++         next_attempt_at: iso(r.next_attempt_at),
++         created_at: iso(r.created_at),
++       } as unknown as OutboxRow),
++     );
++   }
++
++   override async markDone(id: string): Promise<void> {
++     await OutboxEntry.query(this.jobs).patch({ status: 'done' } as never).where('id', id);
++   }
++
++   override async markFailed(id: string, retryAt: Date | null): Promise<void> {
++     const change = retryAt ? { next_attempt_at: retryAt.toISOString() } : { status: 'failed' };
++     await OutboxEntry.query(this.jobs).patch(change as never).where('id', id);
++   }
++ }
++
+
+ ❯ libs/database/src/repositories/outbox-entry/no-sql-runner.spec.ts:14:71
+     12| describe('DEF-PLT-009 the outbox repository', () => {
+     13|   it.each(['contract.ts', 'database.ts'])('%s names no SqlRunner', (fi…
+     14|     expect(readFileSync(join(import.meta.dirname, file), 'utf8')).not.…
+       |                                                                       ^
+     15|   });
+     16| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+   Start at  10:55:02
+   Duration  684ms (transform 33%, tests 23%, import 22%, worker 21%, environment 1%)
+

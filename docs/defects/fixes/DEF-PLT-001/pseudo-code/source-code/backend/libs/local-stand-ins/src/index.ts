@@ -1,0 +1,74 @@
+/**
+ * @file    index.ts
+ * @module  LocalStandIns
+ * @fix     DEF-PLT-001
+ *
+ * In plain words: every stand-in a local run uses in place of a part that is not built yet. None can be made outside `local`.
+ */
+import { ConfigInvalidException } from '@libs/core';
+import { InMemoryQuestionReader, InMemoryStageCompletionReader as AssessmentInMemoryStageCompletionReader, InMemoryLessonTitleReader, InMemoryCertificateIssuer, InMemoryPictureAddress, InMemoryAssessmentSettingsSource } from '@libs/assessment';
+import { InMemoryAnswerLog, InMemoryApprovedQuestions, InMemoryAssistantSettings, InMemoryConversation, InMemoryTenantMessages, InMemoryUnansweredQuestions } from '@libs/assistant';
+import { InMemoryFileAddress, InMemoryFileBytes, InMemoryAttemptSummary, InMemoryStageCompletionReader as CertificatesInMemoryStageCompletionReader, InMemoryCustomerFacts, StubPdfRender, InMemoryTenantDesign } from '@libs/certificates';
+import { InMemoryLessonSource, FakeMediaAddress } from '@libs/content';
+import { InMemoryDealerTokenVerifier, InMemoryKioskRegistration, InMemoryTenantSettings } from '@libs/identity';
+import { InMemoryFileStorage } from '@libs/infrastructure';
+import { InMemoryAssessmentResult, InMemoryCertificateState, InMemoryLessonReader, InMemoryProgrammeSettings, InMemoryProgrammeSource, InMemoryResults, InMemoryStageState, InMemoryVehicleModelSource } from '@libs/learning';
+import { InMemoryTextMessage } from '@libs/messaging';
+import { InMemoryTenantMinimumSetReader } from '@libs/reports';
+import { InMemoryRolePermissionReader } from '@libs/security';
+import { InMemorySpeech } from '@libs/speech';
+import { InMemoryTenantResolver } from '@libs/tenants';
+import { LocalKeyService } from './key-service.js';
+import { LocalTenantLister } from './tenant-lister.js';
+
+const BUILDERS = {
+  'QuestionReaderPort': () => new InMemoryQuestionReader(),
+  'assessment.StageCompletionReaderPort': () => new AssessmentInMemoryStageCompletionReader(),
+  'LessonTitleReaderPort': () => new InMemoryLessonTitleReader(),
+  'CertificateIssuerPort': () => new InMemoryCertificateIssuer(),
+  'PictureAddressDoor': () => new InMemoryPictureAddress(),
+  'AssessmentSettingsSource': () => new InMemoryAssessmentSettingsSource(),
+  'AnswerLogPort': () => new InMemoryAnswerLog(),
+  'ApprovedQuestionSourcePort': () => new InMemoryApprovedQuestions(),
+  'AssistantSettingsPort': () => new InMemoryAssistantSettings(),
+  'ConversationPort': () => new InMemoryConversation(),
+  'TenantMessagesPort': () => new InMemoryTenantMessages(),
+  'UnansweredQuestionPort': () => new InMemoryUnansweredQuestions(),
+  'FileAddressPort': () => new InMemoryFileAddress(),
+  'FileBytesPort': () => new InMemoryFileBytes(),
+  'AttemptSummaryPort': () => new InMemoryAttemptSummary(),
+  'certificates.StageCompletionReaderPort': () => new CertificatesInMemoryStageCompletionReader(),
+  'CustomerFactsPort': () => new InMemoryCustomerFacts(),
+  'PdfRenderPort': () => new StubPdfRender(),
+  'TenantDesignPort': () => new InMemoryTenantDesign(),
+  'PublishedLessonSourcePort': () => new InMemoryLessonSource(),
+  'MediaAddressPort': () => new FakeMediaAddress(),
+  'DealerTokenPort': () => new InMemoryDealerTokenVerifier(),
+  'KioskRegistrationPort': () => new InMemoryKioskRegistration(),
+  'TenantSettingsPort': () => new InMemoryTenantSettings(),
+  'FileStoragePort': () => new InMemoryFileStorage(),
+  'AssessmentResultPort': () => new InMemoryAssessmentResult(),
+  'CertificateStatePort': () => new InMemoryCertificateState(),
+  'LessonReaderPort': () => new InMemoryLessonReader(),
+  'ProgrammeSettingsPort': () => new InMemoryProgrammeSettings(),
+  'ProgrammeSourcePort': () => new InMemoryProgrammeSource(),
+  'ResultsPort': () => new InMemoryResults(),
+  'StageStatePort': () => new InMemoryStageState(),
+  'VehicleModelSourcePort': () => new InMemoryVehicleModelSource(),
+  'TextMessagePort': () => new InMemoryTextMessage(),
+  'TenantMinimumSetReaderPort': () => new InMemoryTenantMinimumSetReader(),
+  'RolePermissionReaderPort': () => new InMemoryRolePermissionReader(),
+  'SpeechPort': () => new InMemorySpeech(),
+  'TenantResolverPort': () => new InMemoryTenantResolver(),
+  KeyServicePort: () => new LocalKeyService(),
+  TenantLister: () => new LocalTenantLister(),
+} as const;
+
+export type StandInName = keyof typeof BUILDERS;
+export const STAND_IN_NAMES = Object.keys(BUILDERS) as StandInName[];
+
+/** The only way to a stand-in. Anything but the word `local` is refused, so a missing or wrong setting fails closed. */
+export function localStandIn<K extends StandInName>(appEnv: string | undefined, name: K): ReturnType<(typeof BUILDERS)[K]> {
+  if (appEnv !== 'local') throw new ConfigInvalidException('APP_ENV', 'invalid');
+  return BUILDERS[name]() as ReturnType<(typeof BUILDERS)[K]>;
+}

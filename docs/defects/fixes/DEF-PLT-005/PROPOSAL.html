@@ -1,0 +1,182 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>DEF-PLT-005 · No tenant for a request or a job · fix proposal (C)</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>DEF-PLT-005 · No tenant for a request or a job · fix proposal (C)</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#where-the-tenant-of-each-request-comes-from'>Where the tenant of each request comes from</a></li><li><a href='#code-changes'>Code changes</a></li><li><a href='#contract-points-approval-needed'>Contract points (approval needed)</a></li><li><a href='#def-plt-010-the-sign-in-cookies-do-not-work-new-s1'>DEF-PLT-010 · The sign-in cookies do not work (new, S1)</a></li><li><a href='#tests-first-failing'>Tests (first, failing)</a></li><li><a href='#not-tried'>Not tried</a></li></ul></nav><div class='wrap'><h1 id="def-plt-005-no-tenant-for-a-request-or-a-job-fix-proposal-c">DEF-PLT-005 · No tenant for a request or a job · fix proposal (C)</h1>
+<p>29 Dec 2026. Status: <strong>Fix proposed. Nothing is built.</strong> Includes DEF-PLT-010, found while preparing it.</p>
+<h2 id="where-the-tenant-of-each-request-comes-from">Where the tenant of each request comes from</h2>
+<table>
+<thead>
+<tr>
+<th>Routes of <code>customer-api</code></th>
+<th>Tenant comes from</th>
+<th>Who sets the context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET auth/entry</code></td>
+<td>signed dealer token</td>
+<td>none needed: it calls only ports, with the tenant id</td>
+</tr>
+<tr>
+<td><code>GET auth/consent-notice</code></td>
+<td>signed dealer token (<strong>contract change 1</strong>)</td>
+<td>the controller, through <code>PublicTenantResolver</code></td>
+</tr>
+<tr>
+<td><code>POST auth/register</code></td>
+<td>signed dealer token</td>
+<td><code>RegistrationService</code> (built)</td>
+</tr>
+<tr>
+<td><code>POST auth/code/request</code>, <code>code/verify</code></td>
+<td>signed registration handle</td>
+<td><code>OneTimeCodeService</code>, <code>CodeVerificationService</code> (built)</td>
+</tr>
+<tr>
+<td><code>POST auth/token/refresh</code></td>
+<td>the refresh value itself (<strong>change 2</strong>)</td>
+<td>the controller</td>
+</tr>
+<tr>
+<td>every other route (session, profile, consent withdraw, programme, assessment, assistant, certificates)</td>
+<td>verified access token</td>
+<td><code>TenantContextInterceptor</code></td>
+</tr>
+<tr>
+<td><code>GET /health/live</code>, <code>/health/ready</code></td>
+<td>no tenant; reads no tenant data</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Other applications</th>
+<th>Tenant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin-api</code>, <code>file-services</code>, <code>voice-gateway</code></td>
+<td>S20.2 starts them with the health routes. Their one controller and one guard are not registered yet.</td>
+</tr>
+<tr>
+<td><code>control-panel</code></td>
+<td><code>--tenant</code>, bound by the command (built in S20.1)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Tenant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outbox processor</td>
+<td>claims across tenants as <code>dealer_jobs</code>; the wiring runs each handler inside <code>TenantContext.run(entry.tenant_id)</code></td>
+</tr>
+<tr>
+<td>Certificate render, SMS send, SMS dead letter</td>
+<td>from the outbox entry (built)</td>
+</tr>
+<tr>
+<td>Session cleanup, idle sweep, progress retention</td>
+<td>list of tenants (stand-in), then <code>forTenant</code> = <code>TenantContext.run</code></td>
+</tr>
+<tr>
+<td>Audit chain check</td>
+<td>the same list <strong>plus <code>PLATFORM_TENANT_ID</code></strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="code-changes">Code changes</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>TenantContextInterceptor</code> takes the public route list as an optional second argument. A public route passes with no context. Without the list, and on every other route, it refuses a request with no verified caller, as today.</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>SecureBootstrap</code> registers it as a new piece, <code>tenantContextInterceptor</code>, <strong>before</strong> <code>idempotencyInterceptor</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>TenantOpenGuard</code> is <strong>not</strong> registered: it needs the state of a tenant, and the tenant register (EPIC-TNT-01) is not built. When it is registered, it reads the status inside <code>TenantContext.run</code> of the verified caller. No change now.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>AuditWriter</code> is given the <code>TransactionHelper</code> (proposal B).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="contract-points-approval-needed">Contract points (approval needed)</h2>
+<p><strong>1. Consent notice.</strong> The route is public and its only input is <code>language</code>, so nothing names a tenant.</p>
+<pre><code class="language-diff"> GET /api/customer/v1/auth/consent-notice
+   parameters: language (optional)
++              dealerToken (required, string, 1 to 512)   the same parameter as GET auth/entry
+   responses:  200, 429
++              404 for a missing, changed or unknown token, as GET auth/entry
+</code></pre>
+<p>Follows: <code>ConsentNoticeQueryDto</code>, the controller, the front end's <code>consent.service</code> (it sends the token it already has from the entry link), the LLD.</p>
+<p><strong>2. Token refresh: no change to the contract, a change to the code.</strong> The contract asks for the refresh cookie only. The controller asks for a permission and takes the tenant from a verified access token, which has expired by the time a refresh is needed. Proposed:</p>
+<ul>
+<li>the refresh value becomes <code>&lt;tenant id&gt;.&lt;random part&gt;</code>; the value is opaque in the contract;</li>
+<li>the hash stored and looked up is of the whole value, inside that tenant, under row-level security. A changed tenant part finds no row and ends the call with 401;</li>
+<li>the route goes into <code>config/public-routes.ts</code> (it is checked by its cookie), with the same rate limit.</li>
+</ul>
+<p>This changes the list of public routes, a security setting. <code>config/public-routes.spec.ts</code> expects five entries and would expect six. The health routes of proposal A need no entry.</p>
+<h2 id="def-plt-010-the-sign-in-cookies-do-not-work-new-s1">DEF-PLT-010 · The sign-in cookies do not work (new, S1)</h2>
+<table>
+<thead>
+<tr>
+<th>Contract (<code>customer.v1.json</code>)</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>access_token</code> cookie signs the request in</td>
+<td><code>SessionGuard</code>, <code>RouteGuard</code>'s caller and <code>CustomerIdleGuard</code> read only <code>Authorization: Bearer</code></td>
+</tr>
+<tr>
+<td>refresh cookie is <code>refresh_token</code></td>
+<td><code>TokenRefreshController</code> reads <code>refresh</code></td>
+</tr>
+</tbody>
+</table>
+<p>The front end sends cookies and no header, so every signed-in call would be refused.</p>
+<p>Proposed: one reader of the access cookie in <code>libs/security</code>, used by both guards when there is no <code>Authorization</code> header; the refresh cookie name becomes <code>refresh_token</code>. The cookies are <code>SameSite</code> and <code>http-only</code> (checked by <code>SessionCookieWriter</code>), which is what stops another site from using them.</p>
+<p><strong>This is new and was not in your approval.</strong> Without it task 14 (a signed-in read) cannot pass. A security test that expects 401 for a request with no header keeps passing: with no cookie the answer is the same.</p>
+<h2 id="tests-first-failing">Tests (first, failing)</h2>
+<p><code>tests/integration/sign-in-journey.int.ts</code> (task 1): no public route refused; the notice of the right tenant and nothing of another; signed-in read with cookies; 401 without; refresh.</p>
+<h2 id="not-tried">Not tried</h2>
+<p>The changes above are read from the code, not run: no application starts until proposal A is built.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
