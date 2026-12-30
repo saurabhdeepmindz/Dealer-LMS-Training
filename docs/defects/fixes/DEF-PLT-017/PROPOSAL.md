@@ -4,6 +4,8 @@ Proposed on 30 Dec 2026 for sprint S20.10. **Not started: no app code on any bra
 
 [TOC]
 
+**Correction, 30 Dec 2026, found while building.** The fix needs a third file, `src/app/not-found.tsx`. The "0 refusals on every address" of section 4 came from a trial copy that still held such a file from an earlier attempt. Without it, the built-in not-found page is refused its own inline styles (the screens are not affected). The policy and the security tests are still unchanged. The check as built: `sprints/S20.10/WALKTHROUGH.md`.
+
 ## 1. The answer in short
 
 - **The security policy does not change.** Not one directive is added, removed or widened.

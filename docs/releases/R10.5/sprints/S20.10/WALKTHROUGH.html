@@ -1,0 +1,225 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>S20.10 WALKTHROUGH</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>S20.10 WALKTHROUGH</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-in-short'>1. In short</a></li><li><a href='#2-what-changed'>2. What changed</a></li><li><a href='#3-the-not-found-page-why-it-is-there'>3. The not-found page: why it is there</a></li><li><a href='#4-the-check-red-then-green'>4. The check, red then green</a></li><li><a href='#5-walk-with-real-data'>5. Walk with real data</a></li><li><a href='#6-closing-checks'>6. Closing checks</a></li><li><a href='#7-not-covered'>7. Not covered</a></li><li><a href='#8-try-it-yourself'>8. Try it yourself</a></li><li><a href='#9-waiting-for-you'>9. Waiting for you</a></li></ul></nav><div class='wrap'><h1 id="walkthrough-sprint-s2010-release-r105-the-production-build-runs-its-screens">WALKTHROUGH · Sprint S20.10 · Release R10.5 (the production build runs its screens)</h1>
+<p>30 Dec 2026. Branch <code>sprint/S20.10</code>. <strong>Built and checked; not merged into <code>main</code>: it waits for the owner's approval.</strong></p>
+<div class="toc">
+<ul>
+<li><a href="#1-in-short">1. In short</a></li>
+<li><a href="#2-what-changed">2. What changed</a></li>
+<li><a href="#3-the-not-found-page-why-it-is-there">3. The not-found page: why it is there</a></li>
+<li><a href="#4-the-check-red-then-green">4. The check, red then green</a></li>
+<li><a href="#5-walk-with-real-data">5. Walk with real data</a></li>
+<li><a href="#6-closing-checks">6. Closing checks</a></li>
+<li><a href="#7-not-covered">7. Not covered</a></li>
+<li><a href="#8-try-it-yourself">8. Try it yourself</a></li>
+<li><a href="#9-waiting-for-you">9. Waiting for you</a></li>
+</ul>
+</div>
+<h2 id="1-in-short">1. In short</h2>
+<p>The production build now runs its screens under the security policy. The policy and the security tests are unchanged. A new check of every built screen on a production build in Edge is part of <code>scripts/check.sh</code>.</p>
+<p><strong>One thing differs from the approved proposal:</strong> the fix needed a third file, <code>src/app/not-found.tsx</code> (section 3).</p>
+<h2 id="2-what-changed">2. What changed</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>frontend/next.config.ts</code></td>
+<td><code>cacheComponents</code> and <code>partialPrefetching</code> removed, with the two blank lines of the trial</td>
+</tr>
+<tr>
+<td><code>frontend/src/app/layout.tsx</code></td>
+<td>The root layout does <code>await connection()</code>: every page is rendered for its request</td>
+</tr>
+<tr>
+<td><code>frontend/src/app/not-found.tsx</code></td>
+<td>New: the page for an unknown address, in the application's own style sheet</td>
+</tr>
+<tr>
+<td><code>frontend/playwright.production.config.ts</code>, <code>frontend/tests/production/</code></td>
+<td>New: the production check</td>
+</tr>
+<tr>
+<td><code>frontend/tests/unit/structure/production-rules.spec.ts</code></td>
+<td>New: 7 tests that each rule of the check fails on a broken sample, and that the gate runs it</td>
+</tr>
+<tr>
+<td><code>frontend/package.json</code></td>
+<td><code>npm run test:production</code></td>
+</tr>
+<tr>
+<td><code>scripts/check.sh</code></td>
+<td>The step "screens on a production build (Edge)"</td>
+</tr>
+</tbody>
+</table>
+<p>No contract, database, back-end or <code>proxy.ts</code> change. No existing test was changed.</p>
+<h2 id="3-the-not-found-page-why-it-is-there">3. The not-found page: why it is there</h2>
+<p>The proposal said two files were enough, with no refusal on any address. That was wrong. My trial copy still held a not-found page from an earlier attempt, which I did not see. The new check found it: the not-found page that Next.js ships styles itself inside the page, and the policy refuses those styles. The screens were not affected.</p>
+<table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Own not-found page (built)</td>
+<td>No refusal; policy unchanged. The words "Page not found" and "There is no page at this address." are English only and have no mock-up</td>
+</tr>
+<tr>
+<td>Keep the built-in page</td>
+<td>The check would have to allow refusals on that address. Not chosen</td>
+</tr>
+</tbody>
+</table>
+<p>If you prefer other words, a Hindi text or a mock-up, say so.</p>
+<h2 id="4-the-check-red-then-green">4. The check, red then green</h2>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Result</th>
+<th>Log in <code>test-results/unit/</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>App code as before the fix</td>
+<td>13 of 15 fail: scripts refused, scripts without the nonce, a page cacheable for a year</td>
+<td><code>production-check-before-fix.txt</code></td>
+</tr>
+<tr>
+<td>After the two-file fix</td>
+<td>2 fail: the built-in not-found page</td>
+<td><code>production-check-fix-without-not-found-page.txt</code></td>
+</tr>
+<tr>
+<td>After the not-found page</td>
+<td>15 of 15 pass</td>
+<td><code>production-check-after-fix.txt</code></td>
+</tr>
+</tbody>
+</table>
+<p>The two that passed before the fix (list of pages, different nonces) were already right in the old code.</p>
+<p>For each screen the check asks: the right response status, no refusal by the policy, React started, the screen's own words shown, the expected policy, scripts carrying the nonce of their answer, and a response that may not be cached. Two requests must get different nonces. A new page file with no entry fails the check.</p>
+<h2 id="5-walk-with-real-data">5. Walk with real data</h2>
+<p>Production build (<code>next start</code>), local customer API and background worker on PostgreSQL and Redis, synthetic data, Edge at phone size. A test-only forwarder sends <code>/api</code> to the API, as the load balancer does in a real environment.</p>
+<table>
+<thead>
+<tr>
+<th>Result</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>30 of 30 pass: register and code sign-in, home, lessons, stage complete, vehicle choice, menu, sign-out, kiosk return, idle end, a second customer, phone Back, consent, assessment, coming soon, not-found</td>
+</tr>
+<tr>
+<td>Page responses</td>
+<td>41, each with its own nonce and marked not cacheable</td>
+</tr>
+<tr>
+<td>Refusals by the policy</td>
+<td>None</td>
+</tr>
+</tbody>
+</table>
+<p>Script, output and screenshots: <code>test-results/browser/</code>. The console holds the usual refusals of the API (401, 404, 409, 422), no script error. A phone's Back after sign-out still shows an empty Menu (DEF-CUS-047, planned in S20.4).</p>
+<h2 id="6-closing-checks">6. Closing checks</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Before (baseline)</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/check.sh</code></td>
+<td>PASS</td>
+<td>PASS</td>
+</tr>
+<tr>
+<td>Back-end unit, integration</td>
+<td>4,217 and 319</td>
+<td>4,217 and 319</td>
+</tr>
+<tr>
+<td>Front-end unit</td>
+<td>1,362</td>
+<td>1,369</td>
+</tr>
+<tr>
+<td>Production check (in the gate)</td>
+<td>did not exist</td>
+<td>15 of 15</td>
+</tr>
+<tr>
+<td>End-to-end, screen checks (<code>test:ux</code>)</td>
+<td>2 and 55</td>
+<td>2 and 55</td>
+</tr>
+<tr>
+<td>Storybook build</td>
+<td></td>
+<td>builds</td>
+</tr>
+<tr>
+<td>semgrep (changed files), gitleaks</td>
+<td></td>
+<td>0 findings; no leaks</td>
+</tr>
+<tr>
+<td><code>npm audit</code></td>
+<td></td>
+<td>Front end 0; back end 0 at runtime, development tools as on <code>main</code></td>
+</tr>
+<tr>
+<td><code>check_stack.py --manifests</code></td>
+<td></td>
+<td>The 5 known gaps (S20.4 and S20.5), none new</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-not-covered">7. Not covered</h2>
+<ul>
+<li><strong>Speed under load is not measured.</strong> Recorded in the release record and in the release plan v0.7, section 4b, to be covered before release.</li>
+<li>The page shown when the whole application crashes is still the built-in one. It would likely be refused its styles too; no check reaches it.</li>
+<li>The check uses synthetic API answers. Real data was walked once, by hand, in this sprint.</li>
+<li>Behind a real load balancer or CloudFront nothing was tried: there is no deployed environment.</li>
+<li>The router was not brought back.</li>
+</ul>
+<h2 id="8-try-it-yourself">8. Try it yourself</h2>
+<p>In <code>source-code/frontend</code>:</p>
+<pre><code>npm run test:production
+</code></pre>
+<p>It builds, starts the built application on port 3410, runs the screens in Edge and stops it.</p>
+<h2 id="9-waiting-for-you">9. Waiting for you</h2>
+<p>Approval to merge <code>sprint/S20.10</code> into <code>main</code>, including the not-found page. S20.4 is not started.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

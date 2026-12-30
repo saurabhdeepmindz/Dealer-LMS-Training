@@ -1,0 +1,125 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>S20.10 PRD</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>S20.10 PRD</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-what-is-wrong'>1. What is wrong</a></li><li><a href='#2-what-this-sprint-does'>2. What this sprint does</a></li><li><a href='#3-rules-set-by-the-owner'>3. Rules set by the owner</a></li><li><a href='#4-the-new-check'>4. The new check</a></li><li><a href='#5-walk-with-real-data'>5. Walk with real data</a></li><li><a href='#6-not-in-this-sprint'>6. Not in this sprint</a></li></ul></nav><div class='wrap'><h1 id="prd-sprint-s2010-release-r105-the-production-build-runs-its-screens">PRD · Sprint S20.10 · Release R10.5 (the production build runs its screens)</h1>
+<p>30 Dec 2026. <strong>Approved by the owner on 30 Dec 2026</strong>: the fix as proposed (<code>docs/defects/fixes/DEF-PLT-017/PROPOSAL.md</code>) and the new Edge production check in <code>check.sh</code>.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-what-is-wrong">1. What is wrong</a></li>
+<li><a href="#2-what-this-sprint-does">2. What this sprint does</a></li>
+<li><a href="#3-rules-set-by-the-owner">3. Rules set by the owner</a></li>
+<li><a href="#4-the-new-check">4. The new check</a></li>
+<li><a href="#5-walk-with-real-data">5. Walk with real data</a></li>
+<li><a href="#6-not-in-this-sprint">6. Not in this sprint</a></li>
+</ul>
+</div>
+<h2 id="1-what-is-wrong">1. What is wrong</h2>
+<p>DEF-PLT-017 (S1): in the production build the security policy refuses every script, so no screen works. Next.js wrote the page frames at build time (<code>cacheComponents</code>), before the nonce of an answer exists.</p>
+<h2 id="2-what-this-sprint-does">2. What this sprint does</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fix</td>
+<td>Every page is rendered when it is asked for. <code>cacheComponents</code> and <code>partialPrefetching</code> are removed; the root layout waits for the request</td>
+</tr>
+<tr>
+<td>New closing check</td>
+<td>Every built screen on a production build in Edge, part of <code>scripts/check.sh</code></td>
+</tr>
+<tr>
+<td>Proof with real data</td>
+<td>The screens are walked in Edge on a production build against the real local APIs, with synthetic data</td>
+</tr>
+<tr>
+<td>Record</td>
+<td>Speed under load is not measured; it is recorded to be covered before release</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-rules-set-by-the-owner">3. Rules set by the owner</h2>
+<ul>
+<li>The security policy and the security tests do not change.</li>
+<li>The check also confirms that two requests get different nonces, and that page responses are marked as not cacheable.</li>
+<li>The two blank lines left in <code>next.config.ts</code> are removed.</li>
+<li>The new check is shown failing on the code as it is today, before the fix.</li>
+<li>The Next.js router is not brought back.</li>
+<li>No merge into <code>main</code> without the owner's approval.</li>
+</ul>
+<h2 id="4-the-new-check">4. The new check</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command</td>
+<td><code>npm run test:production</code> in <code>source-code/frontend</code></td>
+</tr>
+<tr>
+<td>Build and server</td>
+<td><code>next build</code>, then <code>next start</code> on port 3410; the check stops the server it started</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>The installed Edge</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>Every <code>page.tsx</code> under <code>src/app</code>. A page file with no entry in the list fails the check</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>The synthetic answers of <code>tests/ux/ux-app.ts</code>; no database</td>
+</tr>
+<tr>
+<td>Each screen</td>
+<td>Right response status; no refusal by the security policy; React started; no page error; text of the screen shown</td>
+</tr>
+<tr>
+<td>Policy</td>
+<td>The <code>Content-Security-Policy</code> header equals the expected text, nonce apart</td>
+</tr>
+<tr>
+<td>Nonce</td>
+<td>Two requests for one page get different nonces, and the scripts of the page carry the nonce of their own answer</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>Every page response has <code>Cache-Control</code> with <code>no-store</code>, and no <code>s-maxage</code> or <code>public</code></td>
+</tr>
+<tr>
+<td>Cannot run</td>
+<td>No Edge or a failed build fails the gate; there is no skip</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-walk-with-real-data">5. Walk with real data</h2>
+<p>A production build forwards no <code>/api</code> (in the real environments the load balancer does it). For the walk only, a small forwarder on this machine sends <code>/api</code> to the local customer API and everything else to <code>next start</code>, over the same local HTTPS address as <code>dev:local</code>. It lives under the sprint's test results; no app file changes.</p>
+<h2 id="6-not-in-this-sprint">6. Not in this sprint</h2>
+<p>The Next.js router (release plan, section 4a); speed under load; DEF-CUS-047 and the other work of S20.4; a new not-found page.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
