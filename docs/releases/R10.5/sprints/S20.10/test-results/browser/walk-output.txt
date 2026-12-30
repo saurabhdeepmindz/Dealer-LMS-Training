@@ -1,0 +1,71 @@
+PASS Welcome opens with the programme of the link
+PASS Customer A: register, code and sign-in reach Home
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /home
+PASS Home draws the synthetic programme
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /home
+PASS Home draws again after a full load
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /learn/10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000001
+PASS Lesson tip opens with the first synthetic tip
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /learn/10000000-0000-4000-8000-000000000001/complete
+    > GET 409 programme/stages/10000000-0000-4000-8000-000000000001/completion {"code":"STAGE_NOT_COMPLETE","message":"This stage is not complete yet.","requestId":"2e8f9fde-731b-4578-8b4c-dc8478dad7ff","fields":[]} on /learn/10000000-0000-4000-8000-000000000001/complete
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /home
+PASS A finished lesson of an unfinished stage returns to Home
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /learn/10000000-0000-4000-8000-000000000001/20000000-0000-4000-8000-000000000002
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /learn/10000000-0000-4000-8000-000000000001/complete
+PASS Stage complete shows after the last tip of Awareness
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /home
+PASS Home then shows Awareness as done
+    home A: S Safe Rider EN हिं Hello, Alpha A Asha · Your guide Great to see you again, Alpha! Let's carry on with Education. It takes about 2 minutes. ✓ Awareness Wear your helmet · Check before you ride · 3 min Done 2 Education Know your brakes · 2 min Open now Stages open in order. Continue: Know your brake
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /learn/10000000-0000-4000-8000-000000000002/20000000-0000-4000-8000-000000000003
+PASS The next stage lesson opens with the vehicle choice
+    vehicle: S Safe Rider EN हिं Know your brakes A Asha Guide & transcript Choose your vehicle Tip 1 of 2 Which vehicle do you ride? Sample Bike Sample Scooter Another model This tip Not seen yet Use both brakes Press both brakes together and start early on a wet road. Continue Skip
+    > GET 200 auth/session {"data":{"customerId":"CU-JC4QaYE5WQ","name":"Alpha Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:09.826Z","deviceKind":"kiosk"}} on /menu
+PASS Menu shows customer A and the progress line
+    > POST 204 auth/session/end  on /ended
+PASS Sign-out from Menu opens Session ended
+    ended: S Safe Rider EN हिं Your session has ended Thank you, Alpha. Your progress is saved. Your details are no longer shown on this screen. Returning to the start in 10 seconds Start again
+PASS Kiosk return opens Welcome by itself
+PASS Back after sign-out and kiosk return draws nothing of customer A
+    after back: /ended EN हिं Your session has ended Thank you. Your progress is saved. Your details are no longer shown on this screen. Returning to the start in 7 seconds Start again
+    > GET 200 auth/session {"data":{"customerId":"CU-Gb9bQFBNV2","name":"Bravo Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:38:42.475Z","deviceKind":"kiosk"}} on /home
+PASS Customer B signs in on the same browser
+    home B: S Safe Rider EN हिं Hello, Bravo A Asha · Your guide Welcome, Bravo! There are two short stages. Let's start with Awareness. It takes about 3 minutes. 1 Awareness Wear your helmet · Check before you ride · 3 min Open now 2 Education Know your brakes · 2 min Locked Stages open in order. Your profile 
+PASS Home of customer B shows none of A’s progress
+PASS Idle: the notice opens after the quiet time
+    > POST 401 auth/session/end {"code":"SESSION_EXPIRED","message":"Your session has ended. Please sign in again.","requestId":"9da97070-1ac2-45ce-990e-3446e442ef07","fields":[]} on /home
+    > POST 401 auth/token/refresh {"code":"SESSION_EXPIRED","message":"Your session has ended. Please sign in again.","requestId":"984e9e49-55bd-4848-9985-030c30877e0f","fields":[]} on /home
+PASS Idle end opens Session ended
+PASS Kiosk return after the idle end opens Welcome
+PASS Back after the idle end shows no signed-in screen of B
+    > GET 200 auth/session {"data":{"customerId":"CU-ZKV9T5bE5b","name":"Charlie Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:40:48.402Z","deviceKind":"kiosk"}} on /home
+    > GET 200 auth/session {"data":{"customerId":"CU-ZKV9T5bE5b","name":"Charlie Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:40:48.402Z","deviceKind":"kiosk"}} on /menu
+    > POST 204 auth/session/end  on /ended
+PASS A phone stays on Session ended
+    > GET 401 programme/progress {"code":"SESSION_EXPIRED","message":"Your session has ended. Please sign in again.","requestId":"8c06c5bd-a872-4d11-a369-f6326e69e78d","fields":[]} on /menu
+    > GET 401 auth/session {"code":"SESSION_EXPIRED","message":"Your session has ended. Please sign in again.","requestId":"d0a40ffc-d580-4dca-9ed9-0c1759833dd2","fields":[]} on /menu
+    > POST 422 auth/token/refresh {"code":"VALIDATION_FAILED","message":"Some fields are not valid.","requestId":"a664a041-ddec-427c-b419-3bd8b531765c","fields":[{"field":"refresh_token","message":"required"}]} on /menu
+    > POST 422 auth/token/refresh {"code":"VALIDATION_FAILED","message":"Some fields are not valid.","requestId":"187773f3-699d-400b-a462-bab60c089eef","fields":[{"field":"refresh_token","message":"required"}]} on /menu
+    phone, after back: /menu EN हिं Menu A Assistant Change the language, see your progress or finish for now. Language English हिन्दी My progress Could not load your progress. Open it to try again. My certificate Not yet earned Exit session Finish for now
+PASS Back on a phone draws no name of the customer
+PASS Nothing of customer A was drawn at any moment after A left
+PASS /consent shows its screen
+    > GET 200 auth/session {"data":{"customerId":"CU-6GGYFFREPJ","name":"Delta Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:41:11.133Z","deviceKind":"kiosk"}} on /home
+PASS /assessment shows its screen
+    > GET 200 auth/session {"data":{"customerId":"CU-6GGYFFREPJ","name":"Delta Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:41:11.133Z","deviceKind":"kiosk"}} on /coming-soon
+PASS /coming-soon shows its screen
+    > GET 200 auth/session {"data":{"customerId":"CU-6GGYFFREPJ","name":"Delta Tester","language":"en","idleSeconds":90,"noticeSeconds":20,"expiresAt":"2026-12-30T23:41:11.133Z","deviceKind":"kiosk"}} on /coming-soon
+PASS /review/states shows its screen
+PASS /no-such-page shows its screen
+PASS Nothing was refused by the security policy, on any page of the walk
+PASS Every page response had a nonce and was marked not cacheable
+PASS No two page responses had the same nonce
+PAGES 41 REFUSED [] BAD []
+LEAKS []
+PROBLEMS [
+ "console: Failed to load resource: the server responded with a status of 409 (Conflict) @ /learn/10000000-0000-4000-8000-000000000001/complete",
+ "console: Failed to load resource: the server responded with a status of 401 (Unauthorized) @ /home",
+ "console: Failed to load resource: the server responded with a status of 401 (Unauthorized) @ /menu",
+ "console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) @ /menu",
+ "console: Failed to load resource: the server responded with a status of 404 (Not Found) @ /review/states",
+ "console: Failed to load resource: the server responded with a status of 404 (Not Found) @ /no-such-page"
+]
