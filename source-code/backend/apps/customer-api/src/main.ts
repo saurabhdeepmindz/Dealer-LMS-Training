@@ -23,7 +23,7 @@ const api = composeCustomerApi(
   { appEnv: start.appEnv, env: start.env, security: start.security, publicBaseUrl: start.host.publicBaseUrl, ...(local && { local }) },
   resources,
 );
-if (local) await seedLocal(api.seed, local);
+if (local) await seedLocal(api.seed, local, start.appEnv);
 const app = await NestFactory.create(CustomerApiRoot.with([...api.libraryParts, ...api.controllerParts]), { logger: frameworkLogger(), abortOnError: false });
 app.useGlobalInterceptors(api.consentNoticeTenant);
 await serveApplication(app as never, { ...start.host, pieces: api.pieces, resources, apiDocs: start.apiDocs('customer') });
