@@ -1,6 +1,6 @@
 # WALKTHROUGH · Sprint S20.10 · Release R10.5 (the production build runs its screens)
 
-30 Dec 2026. Branch `sprint/S20.10`. **Built and checked; not merged into `main`: it waits for the owner's approval.**
+30 Dec 2026. Branch `sprint/S20.10`. **Built, checked and merged into `main` on the owner's approval of 30 Dec 2026, with `not-found.tsx`.**
 
 [TOC]
 
@@ -91,6 +91,6 @@ npm run test:production
 
 It builds, starts the built application on port 3410, runs the screens in Edge and stops it.
 
-## 9. Waiting for you
+## 9. After the merge
 
-Approval to merge `sprint/S20.10` into `main`, including the not-found page. S20.4 is not started.
+The two open points of sections 3 and 7 are logged: DEF-PLT-018 (crash page) and DEF-PLT-019 (not-found wording), both planned in S20.4.
