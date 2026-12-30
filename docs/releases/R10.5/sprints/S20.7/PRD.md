@@ -1,6 +1,6 @@
 # PRD · Sprint S20.7 · Release R10.5 (server data and client state)
 
-30 Dec 2026. A defect sprint for DEF-CUS-036 (S3): the front end uses neither TanStack Query (rule F8) nor Zustand (rule F9). **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** Building.
+30 Dec 2026. A defect sprint for DEF-CUS-036 (S3): the front end uses neither TanStack Query (rule F8) nor Zustand (rule F9). **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** Built; waiting for review (`WALKTHROUGH.md`). **Changed on 30 Dec 2026 by the owner:** forward moves stay full page loads; the router kept earlier screens hidden in the page.
 
 [TOC]
 
@@ -10,7 +10,7 @@
 |---|---|
 | Every built screen reads and saves through TanStack Query | Forms with react-hook-form and zod (S20.4) |
 | Shared client state in Zustand stores | The offline answer queue and `proxy.ts` (S20.4) |
-| Next.js router for ordinary moves between screens (release plan) | Tailwind and accessibility (S20.5) |
+| Full page loads for every move (owner, 30 Dec; the router was planned) | Tailwind and accessibility (S20.5) |
 | Data cache and stores cleared at every end of a session | Any back-end or contract change |
 | Unit tests that fail on hand-made fetching or shared state | New screens; a changed look or wording |
 
@@ -47,7 +47,7 @@ Libraries added to the front end, exact versions: `@tanstack/react-query`, `zust
 | After a save | A saved tip marks progress, lesson and stage completion as out of date. This matters once screens no longer reload |
 | Language change | The language is part of the query key; `reloadOnLanguage` goes |
 | Refused session (401, 404) | The same expired handler as today |
-| Forward moves | Next.js router, so the cache is used between screens |
+| Forward moves | Full page loads, as before (owner, 30 Dec 2026). The cache is not carried between screens |
 | **End of a session** | **A full page load, as today**, after the clearing of section 4 |
 | Stored values | The same cleaning and the same storage keys as today, so a signed-in tab stays signed in |
 | Store methods | Names kept (`set`, `read`, `clear`, `save`), so callers and most store tests stand |
@@ -117,7 +117,7 @@ About 70 test and story files use the classes this sprint reshapes. A test of a 
 
 | Risk | Handling |
 |---|---|
-| With the router, memory survives between screens and could show old data | Invalidation after saves; clearing at every end; full page load at every end |
+| Data kept in memory could show old data | Invalidation after saves; clearing at every end; full page loads |
 | A rewritten flow behaves differently (idle, countdown, kiosk) | Existing timing tests kept with the same expectations |
 | A large change in one branch | One area per task; the unit tests run after each |
 
