@@ -144,6 +144,8 @@ Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_s
 
 **Database items.** Tables of section 5: `tip_state`, `stage_state`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
 
+**Changed on 30 Dec 2026 (DEF-CUS-036, sprint S20.7): TanStack Query and Zustand.** Programme, progress, lesson, stage completion and vehicle models are queries, and the tip save a mutation; the language is part of the query key, and a saved tip drops the reads it made out of date. **Also (DEF-CUS-045, DEF-CUS-046):** the application wiring now gives `LessonProgressService` to `ProgressSaveService`, so a saved tip is recorded, and gives the lesson log a method the platform logger has. A local run has made-up lessons, refused outside `local`.
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -807,6 +809,7 @@ Counted from the stories: 12 stories, 173 acceptance criteria, of which 30 diffe
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-004 (see the notes "Changed on 28 Dec 2026") |
 | 0.1 rev. S18 | 28 Dec 2026 | Added the "Coming soon" placeholder for parts a later release builds (see "Changed on 28 Dec 2026 (S18)") |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
+| 0.1 rev. S20.7 | 30 Dec 2026 | DEF-CUS-036, DEF-CUS-045, DEF-CUS-046 (see the note above section 4) |
 
 **Changed on 28 Dec 2026 (DEF-CUS-028, S4): Mock-up 07 lacked the sound button that mock-up 06 and the screen have.** HF-CUS-07 shows the sound button.
 

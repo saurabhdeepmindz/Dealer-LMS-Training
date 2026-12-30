@@ -152,6 +152,8 @@ Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_s
 
 **Database items.** Tables of section 5: `registration`, `customer`, `one_time_code`, `consent_notice`, `consent_record`, `outbox_entry`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
 
+**Changed on 30 Dec 2026 (DEF-CUS-036, sprint S20.7): TanStack Query and Zustand.** The reads and saves of the sign-in screens are queries and mutations of one data cache held in memory (`lib/query-client.ts`, `providers/query.provider.tsx`); shared state is in Zustand stores with the same storage keys and cleaning. No automatic retry or re-read. A new sign-in empties the cache first. Screens still move by full page loads (release plan R10.5, section 4a). This replaces any hand-made loader, store or subscription described here.
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -835,6 +837,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-001, DEF-CUS-002, DEF-CUS-010, DEF-CUS-006, DEF-CUS-003, DEF-CUS-007, DEF-CUS-009, DEF-CUS-011, DEF-CUS-013, DEF-CUS-014, DEF-CUS-015, DEF-CUS-016 (see the notes "Changed on 28 Dec 2026") |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 | 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |
+| 0.1 rev. S20.7 | 30 Dec 2026 | DEF-CUS-036 (see the note above section 4) |
 
 **Changed on 28 Dec 2026 (DEF-CUS-020, S3): The back button draws a chevron where the mock-ups draw an arrow.** `CustomerHeader` draws the arrow of the mock-up.
 

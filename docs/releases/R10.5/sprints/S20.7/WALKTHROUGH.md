@@ -1,6 +1,6 @@
 # WALKTHROUGH · Sprint S20.7 · Release R10.5 · Server data and client state
 
-30 Dec 2026. DEF-CUS-036: every built screen reads and saves through TanStack Query and keeps shared state in Zustand. Built on branch `sprint/S20.7`. **Waiting for your review. Not merged into `main`.**
+30 Dec 2026. DEF-CUS-036: every built screen reads and saves through TanStack Query and keeps shared state in Zustand. Built on branch `sprint/S20.7`. **Reviewed by you on 30 Dec 2026: merge approved, `jsdom` and the two test changes accepted. Merged into `main` and closed.**
 
 [TOC]
 

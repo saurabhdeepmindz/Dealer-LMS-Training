@@ -1,6 +1,6 @@
 # PRD · Sprint S20.7 · Release R10.5 (server data and client state)
 
-30 Dec 2026. A defect sprint for DEF-CUS-036 (S3): the front end uses neither TanStack Query (rule F8) nor Zustand (rule F9). **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** Built; waiting for review (`WALKTHROUGH.md`). **Changed on 30 Dec 2026 by the owner:** forward moves stay full page loads; the router kept earlier screens hidden in the page.
+30 Dec 2026. A defect sprint for DEF-CUS-036 (S3): the front end uses neither TanStack Query (rule F8) nor Zustand (rule F9). **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** Built, reviewed and merged (`WALKTHROUGH.md`). **Changed on 30 Dec 2026 by the owner:** forward moves stay full page loads; the router kept earlier screens hidden in the page.
 
 [TOC]
 

@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.7 · Release R10.5 (server data and client state)
 
-30 Dec 2026. **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** All tasks built; waiting for the owner's review. Design: `PRD.md`.
+30 Dec 2026. **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** All tasks built; reviewed and merged. Design: `PRD.md`.
 
 [TOC]
 
