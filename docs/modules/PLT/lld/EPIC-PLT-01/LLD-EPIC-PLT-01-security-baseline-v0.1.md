@@ -269,6 +269,8 @@ Proposals, with what was tried: `docs/defects/fixes/DEF-PLT-001/`, `DEF-PLT-005/
 
 Open: the HLD says the OpenAPI file is generated from code; it is still kept by hand. The full product image was not built with `argon2` (not checked).
 
+**Changed on 30 Dec 2026 (S20.10, DEF-PLT-017, approved by the owner).** Every page of the front end is rendered for its request: `cacheComponents` and `partialPrefetching` are off and the root layout waits for the request, so that Next.js writes the nonce of the answer on its scripts. The security policy and `ShellProxy` are unchanged. The page for an unknown address is our own `app/not-found.tsx`, because the built-in one styles itself inline, which the policy refuses. Every sprint closes with `npm run test:production` (part of `scripts/check.sh`): each built screen on a production build in Edge, with no refusal by the policy, the expected policy, a new nonce for each answer and no caching of pages.
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -1008,3 +1010,4 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 rev. S20.3 | 29 Dec 2026 | Section 3d: how the screen reaches the API in a local run, as built |
 | 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |
 | 0.1 rev. S20.6 | 29 Dec 2026 | Section 3e: the libraries of the HLD, as built (DEF-PLT-003); tokens row of section 3a |
+| 0.1 rev. S20.10 | 30 Dec 2026 | Note above section 4: pages rendered per request; production check in the gate (DEF-PLT-017) |

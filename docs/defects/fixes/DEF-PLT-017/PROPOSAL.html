@@ -1,0 +1,243 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Fix proposal DEF-PLT-017</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>Fix proposal DEF-PLT-017</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-the-answer-in-short'>1. The answer in short</a></li><li><a href='#2-the-defect-and-its-cause'>2. The defect and its cause</a></li><li><a href='#3-the-change'>3. The change</a></li><li><a href='#4-what-was-measured'>4. What was measured</a></li><li><a href='#5-what-it-costs'>5. What it costs</a></li><li><a href='#6-the-new-closing-check-production-build-in-edge'>6. The new closing check (production build in Edge)</a></li><li><a href='#7-other-ways-and-why-not'>7. Other ways, and why not</a></li><li><a href='#8-documents-and-records-the-sprint-updates'>8. Documents and records the sprint updates</a></li><li><a href='#9-for-your-decision'>9. For your decision</a></li></ul></nav><div class='wrap'><h1 id="fix-proposal-def-plt-017-in-the-production-build-no-screen-works">Fix proposal DEF-PLT-017 - In the production build no screen works</h1>
+<p>Proposed on 30 Dec 2026 for sprint S20.10. <strong>Not started: no app code on any branch has changed.</strong> It was tried in a throwaway copy of <code>main</code> (<code>fa59b355</code>) outside the repository.</p>
+<div class="toc">
+<ul>
+<li><a href="#1-the-answer-in-short">1. The answer in short</a></li>
+<li><a href="#2-the-defect-and-its-cause">2. The defect and its cause</a></li>
+<li><a href="#3-the-change">3. The change</a></li>
+<li><a href="#4-what-was-measured">4. What was measured</a></li>
+<li><a href="#5-what-it-costs">5. What it costs</a></li>
+<li><a href="#6-the-new-closing-check-production-build-in-edge">6. The new closing check (production build in Edge)</a></li>
+<li><a href="#7-other-ways-and-why-not">7. Other ways, and why not</a></li>
+<li><a href="#8-documents-and-records-the-sprint-updates">8. Documents and records the sprint updates</a></li>
+<li><a href="#9-for-your-decision">9. For your decision</a></li>
+</ul>
+</div>
+<p><strong>Correction, 30 Dec 2026, found while building.</strong> The fix needs a third file, <code>src/app/not-found.tsx</code>. The "0 refusals on every address" of section 4 came from a trial copy that still held such a file from an earlier attempt. Without it, the built-in not-found page is refused its own inline styles (the screens are not affected). The policy and the security tests are still unchanged. The check as built: <code>sprints/S20.10/WALKTHROUGH.md</code>.</p>
+<h2 id="1-the-answer-in-short">1. The answer in short</h2>
+<ul>
+<li><strong>The security policy does not change.</strong> Not one directive is added, removed or widened.</li>
+<li>The fix changes <strong>how pages are built</strong>: each page is rendered when it is asked for, not at build time. Then Next.js can write the one-time code (nonce) of that answer on its scripts.</li>
+<li><strong>2 files, 5 lines added, 3 removed</strong> (<a href="CHANGE.diff">the tried change</a>). <code>proxy.ts</code> is not touched.</li>
+<li><strong>No security test changes.</strong></li>
+<li>A new closing check runs every built screen on a production build in Edge.</li>
+</ul>
+<h2 id="2-the-defect-and-its-cause">2. The defect and its cause</h2>
+<p>The policy allows a script only if it carries the nonce of this answer:</p>
+<p><code>script-src 'self' 'nonce-&lt;new for every answer&gt;' 'strict-dynamic'</code></p>
+<p>The app has <code>cacheComponents: true</code> in <code>next.config.ts</code>. With it, Next.js writes the frame of each page once, at build time, when no nonce exists. So the script tags carry none, and Edge refuses all of them. The Next.js guide shipped with our version says so: partial prerendering "is incompatible with nonce-based CSP".</p>
+<p>It was not seen earlier because every screen check used the development server, which renders each page when asked.</p>
+<h2 id="3-the-change">3. The change</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source-code/frontend/next.config.ts</code></td>
+<td>Remove <code>cacheComponents: true</code> and <code>partialPrefetching: true</code></td>
+<td>No page frame is written at build time</td>
+</tr>
+<tr>
+<td><code>source-code/frontend/src/app/layout.tsx</code></td>
+<td>The root layout does <code>await connection()</code></td>
+<td>Every page waits for a request, so it gets that answer's nonce</td>
+</tr>
+</tbody>
+</table>
+<p>The response headers stay exactly as they are today:</p>
+<table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Today</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Content-Security-Policy</code></td>
+<td><code>default-src 'self'; script-src 'self' 'nonce-…' 'strict-dynamic'; style-src 'self' 'nonce-…'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td>The other protection headers</td>
+<td>As set by <code>SecurityHeaderSet</code></td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-what-was-measured">4. What was measured</h2>
+<p>Production build, <code>next start</code>, Edge, 13 addresses (every page file and one unknown address), a new browser session for each.</p>
+<table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Refused by the policy</th>
+<th>React started</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code> today</td>
+<td>12 to 22 scripts on every address</td>
+<td>On none</td>
+</tr>
+<tr>
+<td>With this change</td>
+<td>0 on every address</td>
+<td>On all 13</td>
+</tr>
+</tbody>
+</table>
+<p>With the change, on the throwaway copy:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type check, structure check</td>
+<td>Pass (run on this exact change)</td>
+</tr>
+<tr>
+<td>Front-end unit tests, screen checks (<code>npm run test:ux</code>, 55)</td>
+<td>Pass: 1,362 of 1,362 and 55 of 55, no test changed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Not yet tried:</strong> the screens with real data. The trial had no API, so signed-in screens showed their frame only. No source file sets a <code>style</code> attribute or injects raw HTML (searched), so no new refusal is expected. The sprint proves it (section 6).</p>
+<h2 id="5-what-it-costs">5. What it costs</h2>
+<table>
+<thead>
+<tr>
+<th>Cost</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server work</td>
+<td>The web application renders each page for each request. The pages are thin: data is fetched by the browser</td>
+</tr>
+<tr>
+<td>Caching</td>
+<td>Page HTML cannot be cached at the edge. Scripts, styles, pictures and videos still can. HLD v3 names CloudFront for videos and static files, not for pages, so the HLD does not change</td>
+</tr>
+<tr>
+<td>Speed of first load</td>
+<td>Somewhat slower than a prebuilt frame would be, if the prebuilt frame worked. It was not measured under load</td>
+</tr>
+<tr>
+<td>Later work</td>
+<td>The Next.js features that need <code>cacheComponents</code> are not available while the nonce is used</td>
+</tr>
+</tbody>
+</table>
+<p>One side effect helps: without <code>cacheComponents</code>, Next.js no longer keeps earlier screens hidden in the page. That was the reason S20.7 kept full page loads (release plan, section 4a). Bringing back the router is <strong>not</strong> part of this sprint and was not tried.</p>
+<h2 id="6-the-new-closing-check-production-build-in-edge">6. The new closing check (production build in Edge)</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Command</td>
+<td><code>npm run test:production</code>: builds, starts <code>next start</code> on its own port, opens Edge</td>
+</tr>
+<tr>
+<td>Where it runs</td>
+<td>A step of <code>source-code/scripts/check.sh</code>, so it closes this and every later sprint</td>
+</tr>
+<tr>
+<td>Screens</td>
+<td>Every page file under <code>src/app</code>. A new page with no entry fails the check</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>The synthetic answers that the screen checks already use (<code>tests/ux/ux-app.ts</code>), so no database is needed</td>
+</tr>
+<tr>
+<td>Passes only if</td>
+<td>No refusal by the policy, React started, and the screen's own text is shown</td>
+</tr>
+<tr>
+<td>Guard on the policy</td>
+<td>The policy header is compared with the expected text. A later loosening fails the check</td>
+</tr>
+<tr>
+<td>If Edge or the build cannot run</td>
+<td>The gate fails as NOT CHECKED</td>
+</tr>
+<tr>
+<td>Order of work</td>
+<td>The check is written first and must fail on today's code, then the fix makes it pass</td>
+</tr>
+</tbody>
+</table>
+<p>For this sprint only, the screens are also walked in Edge on a production build against the real local APIs, with screenshots. A production build forwards no <code>/api</code>, so the walk uses a small forwarder on this machine, for the test only; the app does not change.</p>
+<p>The check adds a build and a browser run to every run of <code>check.sh</code>.</p>
+<h2 id="7-other-ways-and-why-not">7. Other ways, and why not</h2>
+<table>
+<thead>
+<tr>
+<th>Way</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keep prebuilt pages and check scripts by their hash (Next.js "Subresource Integrity", experimental)</td>
+<td>Tried. Each prebuilt page has 1 to 11 scripts written inside the page that get no hash. They would stay refused unless the policy allowed all inline scripts</td>
+</tr>
+<tr>
+<td>Loosen the policy: <code>script-src 'self' 'unsafe-inline'</code> instead of the nonce and <code>strict-dynamic</code></td>
+<td>Not proposed. Any script injected into a page would run. It would also need the security test expectations changed</td>
+</tr>
+<tr>
+<td>Leave the policy off in production</td>
+<td>Not proposed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-documents-and-records-the-sprint-updates">8. Documents and records the sprint updates</h2>
+<ul>
+<li>LLD-EPIC-PLT-01: a note that pages are rendered per request because of the nonce, and the new check.</li>
+<li>Release plan, sprint S20.10 walkthrough, defect register, delivery status.</li>
+</ul>
+<h2 id="9-for-your-decision">9. For your decision</h2>
+<ol>
+<li>Do you agree with this fix (render each page per request, policy unchanged)?</li>
+<li>Do you agree that the new check joins <code>check.sh</code>, with the longer run it brings?</li>
+</ol>
+<p>The sprint does not start until you say so.</p></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

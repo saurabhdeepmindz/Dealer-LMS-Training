@@ -4,9 +4,6 @@ import type { NextConfig } from "next";
 const LOCAL_API = /^http:\/\/127\.0\.0\.1:\d{1,5}$/;
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   // @fix DEF-PLT-011: the development server forwards /api; the browser's headers, Origin included, pass unchanged.
   // A production build forwards nothing: there the load balancer routes /api by path (HLD).
   async rewrites() {

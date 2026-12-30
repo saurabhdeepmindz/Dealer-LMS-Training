@@ -18,6 +18,9 @@ PY=$(command -v python || command -v python3)
 [ -f frontend/package.json ] && step "types (front end)" bash -c "cd frontend && npm run typecheck"
 [ -f frontend/package.json ] && step "tests (front end)" bash -c "cd frontend && npm run test:unit"
 
+# Every built screen on a production build in Edge, under the security policy (DEF-PLT-017). No Edge or no build: the gate fails.
+[ -f frontend/package.json ] && step "screens on a production build (Edge)" bash -c "cd frontend && npm run test:production"
+
 # The libraries the HLD names (DEF-PLT-002). Never skipped: without Python the gate fails.
 step "HLD stack" "${PY:-python}" scripts/check_stack_gate.py
 step "HLD stack gate (its own tests)" bash -c 'cd scripts && "$1" test_check_stack_gate.py' _ "${PY:-python}"

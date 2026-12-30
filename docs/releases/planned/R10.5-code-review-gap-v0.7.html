@@ -1,0 +1,587 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>R10.5 code review gaps, plan v0.7</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>R10.5 code review gaps, plan v0.7</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-why-this-release'>1. Why this release</a></li><li><a href='#2-owner-decisions-29-dec-2026'>2. Owner decisions (29 Dec 2026)</a></li><li><a href='#3-gaps-and-where-each-is-closed'>3. Gaps and where each is closed</a></li><li><a href='#4-sprints'>4. Sprints</a><ul><li><a href='#s201-database-foundation-and-gates'>S20.1 Database foundation and gates</a></li><li><a href='#s202-back-end-starts'>S20.2 Back end starts</a></li><li><a href='#s203-the-screen-reaches-the-api-runs-before-s206'>S20.3 The screen reaches the API (runs before S20.6)</a></li><li><a href='#s206-back-end-libraries-runs-after-s203'>S20.6 Back-end libraries (runs after S20.3)</a></li><li><a href='#s208-schema-corrections-def-plt-013-runs-after-s206-before-s207'>S20.8 Schema corrections (DEF-PLT-013; runs after S20.6, before S20.7)</a></li><li><a href='#s207-server-data-and-client-state-def-cus-036-runs-after-s206-before-s204'>S20.7 Server data and client state (DEF-CUS-036; runs after S20.6, before S20.4)</a></li><li><a href='#s2010-production-build-def-plt-017-s1-runs-next-before-s204'>S20.10 Production build (DEF-PLT-017, S1; runs next, before S20.4)</a></li><li><a href='#s204-forms-and-front-end-behaviour'>S20.4 Forms and front-end behaviour</a></li><li><a href='#s209-repeat-protection-def-plt-014-def-plt-016-runs-before-s205'>S20.9 Repeat protection (DEF-PLT-014, DEF-PLT-016; runs before S20.5)</a></li><li><a href='#s205-tailwind-accessibility-and-close'>S20.5 Tailwind, accessibility and close</a></li></ul></li><li><a href='#4a-departure-the-data-cache-is-not-carried-between-screens'>4a. Departure: the data cache is not carried between screens</a></li><li><a href='#4b-to-cover-before-release-speed-under-load-is-not-measured'>4b. To cover before release: speed under load is not measured</a></li><li><a href='#5-how-the-work-is-done'>5. How the work is done</a></li><li><a href='#6-risks'>6. Risks</a></li><li><a href='#7-to-start'>7. To start</a></li></ul></nav><div class='wrap'><h1 id="release-r105-code-review-gaps">Release R10.5: code review gaps</h1>
+<p><strong>Version 0.7</strong> · 30 Dec 2026 · In progress. S20.1, S20.2, S20.3, S20.6, S20.8 and S20.7 are built and merged; S20.10 is built and waits for the owner's merge approval. S21 starts after this release. Change from 0.6: speed under load of the pages is recorded as not measured, to be covered before release (section 4b); <code>cacheComponents</code> is off since S20.10 (section 4a).</p>
+<div class="toc">
+<ul>
+<li><a href="#1-why-this-release">1. Why this release</a></li>
+<li><a href="#2-owner-decisions-29-dec-2026">2. Owner decisions (29 Dec 2026)</a></li>
+<li><a href="#3-gaps-and-where-each-is-closed">3. Gaps and where each is closed</a></li>
+<li><a href="#4-sprints">4. Sprints</a><ul>
+<li><a href="#s201-database-foundation-and-gates">S20.1 Database foundation and gates</a></li>
+<li><a href="#s202-back-end-starts">S20.2 Back end starts</a></li>
+<li><a href="#s203-the-screen-reaches-the-api-runs-before-s206">S20.3 The screen reaches the API (runs before S20.6)</a></li>
+<li><a href="#s206-back-end-libraries-runs-after-s203">S20.6 Back-end libraries (runs after S20.3)</a></li>
+<li><a href="#s208-schema-corrections-def-plt-013-runs-after-s206-before-s207">S20.8 Schema corrections (DEF-PLT-013; runs after S20.6, before S20.7)</a></li>
+<li><a href="#s207-server-data-and-client-state-def-cus-036-runs-after-s206-before-s204">S20.7 Server data and client state (DEF-CUS-036; runs after S20.6, before S20.4)</a></li>
+<li><a href="#s2010-production-build-def-plt-017-s1-runs-next-before-s204">S20.10 Production build (DEF-PLT-017, S1; runs next, before S20.4)</a></li>
+<li><a href="#s204-forms-and-front-end-behaviour">S20.4 Forms and front-end behaviour</a></li>
+<li><a href="#s209-repeat-protection-def-plt-014-def-plt-016-runs-before-s205">S20.9 Repeat protection (DEF-PLT-014, DEF-PLT-016; runs before S20.5)</a></li>
+<li><a href="#s205-tailwind-accessibility-and-close">S20.5 Tailwind, accessibility and close</a></li>
+</ul>
+</li>
+<li><a href="#4a-departure-the-data-cache-is-not-carried-between-screens">4a. Departure: the data cache is not carried between screens</a></li>
+<li><a href="#4b-to-cover-before-release-speed-under-load-is-not-measured">4b. To cover before release: speed under load is not measured</a></li>
+<li><a href="#5-how-the-work-is-done">5. How the work is done</a></li>
+<li><a href="#6-risks">6. Risks</a></li>
+<li><a href="#7-to-start">7. To start</a></li>
+</ul>
+</div>
+<h2 id="1-why-this-release">1. Why this release</h2>
+<p>The team's code review found that the front end does not use TanStack Query or Zustand. A wider check found more gaps against the HLD (v3). The evidence is in <code>docs/reports/FRONTEND-STACK-REVIEW-2026-12-29.html</code>.</p>
+<h2 id="2-owner-decisions-29-dec-2026">2. Owner decisions (29 Dec 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Follow the HLD</td>
+<td>TanStack Query, Zustand, react-hook-form, zod, ObjectionJS on Knex and the other HLD libraries are used; the HLD is not changed to match the code</td>
+</tr>
+<tr>
+<td>Adopt Tailwind CSS now</td>
+<td>Existing screens move to Tailwind and design tokens (rule F11)</td>
+</tr>
+<tr>
+<td>Launch date</td>
+<td>Not a constraint for this release</td>
+</tr>
+<tr>
+<td>Halt point</td>
+<td>Finish S20, close R10, then run R10.5. No new feature sprint starts until it closes</td>
+</tr>
+<tr>
+<td>Release size</td>
+<td>Ten sprints (an exception to the usual two)</td>
+</tr>
+<tr>
+<td>Order of the sprints</td>
+<td>S20.1, S20.2, S20.3, S20.6, S20.8, S20.7, S20.10, S20.4, S20.9, S20.5</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-gaps-and-where-each-is-closed">3. Gaps and where each is closed</h2>
+<table>
+<thead>
+<tr>
+<th>Defect</th>
+<th>Gap</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEF-PLT-001</td>
+<td>No back-end app can start</td>
+<td>S20.2</td>
+</tr>
+<tr>
+<td>DEF-PLT-002</td>
+<td>No database connection; ObjectionJS, Knex and pg not installed; migrations not runnable</td>
+<td>S20.1</td>
+</tr>
+<tr>
+<td>DEF-PLT-003</td>
+<td>Back-end HLD libraries not used (validation, password hashing, tokens, logging, API documentation)</td>
+<td>S20.6</td>
+</tr>
+<tr>
+<td>DEF-PLT-005</td>
+<td>No tenant is set for a request; public sign-in routes</td>
+<td>S20.2</td>
+</tr>
+<tr>
+<td>DEF-PLT-007</td>
+<td>The pipeline secret scan cannot run</td>
+<td>S20.2</td>
+</tr>
+<tr>
+<td>DEF-PLT-009</td>
+<td>The outbox repository takes the hand-made SQL handle</td>
+<td>S20.2</td>
+</tr>
+<tr>
+<td>DEF-PLT-010</td>
+<td>The sign-in cookies do not work</td>
+<td>S20.2</td>
+</tr>
+<tr>
+<td>DEF-PLT-011</td>
+<td>The screen cannot reach the API in a local run</td>
+<td>S20.3</td>
+</tr>
+<tr>
+<td>DEF-PLT-012</td>
+<td>The gate skipped the front-end unit tests</td>
+<td>S20.2</td>
+</tr>
+<tr>
+<td>DEF-PLT-013</td>
+<td>Built tables miss columns, keys, history and clean-up (data dictionary check)</td>
+<td>S20.8</td>
+</tr>
+<tr>
+<td>DEF-PLT-014</td>
+<td>Repeat protection does nothing on operations with no signed-in caller</td>
+<td>S20.9</td>
+</tr>
+<tr>
+<td>DEF-PLT-016</td>
+<td>Stored repeat-protection records are never removed</td>
+<td>S20.9</td>
+</tr>
+<tr>
+<td>DEF-PLT-015</td>
+<td>In a git worktree the secret scan read no commits and passed</td>
+<td>S20.8</td>
+</tr>
+<tr>
+<td>DEF-CUS-034</td>
+<td>60 front-end lint errors; the pipeline does not run lint or a type check</td>
+<td>S20.1 starts it, S20.4 finishes</td>
+</tr>
+<tr>
+<td>DEF-CUS-036</td>
+<td>No TanStack Query or Zustand</td>
+<td>S20.7</td>
+</tr>
+<tr>
+<td>DEF-CUS-037</td>
+<td>Tailwind CSS and design tokens not used</td>
+<td>S20.5</td>
+</tr>
+<tr>
+<td>DEF-CUS-038</td>
+<td>react-hook-form and zod not used</td>
+<td>S20.4</td>
+</tr>
+<tr>
+<td>DEF-CUS-039</td>
+<td>The offline answer queue is never started</td>
+<td>S20.4</td>
+</tr>
+<tr>
+<td>DEF-CUS-040</td>
+<td><code>proxy.ts</code> does not find the tenant or check sign-in</td>
+<td>S20.4</td>
+</tr>
+<tr>
+<td>DEF-CUS-041</td>
+<td>Inter font not loaded; no axe-core accessibility tests</td>
+<td>S20.5</td>
+</tr>
+<tr>
+<td>DEF-CUS-045, 046</td>
+<td>Found in S20.7: no lesson opened, and no saved tip was recorded</td>
+<td>S20.7</td>
+</tr>
+<tr>
+<td>DEF-CUS-047</td>
+<td>Found in S20.7: on a phone, Back after sign-out shows an empty Menu</td>
+<td>S20.4</td>
+</tr>
+<tr>
+<td>DEF-PLT-017</td>
+<td>Found in S20.7: in the production build the security policy blocks every script</td>
+<td>S20.10</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-sprints">4. Sprints</h2>
+<p>Every sprint starts with a baseline run of all tests and ends with a closing run. Tasks are written at sprint planning.</p>
+<h3 id="s201-database-foundation-and-gates">S20.1 Database foundation and gates</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stack map</td>
+<td><code>docs/foundation/stack-map.json</code> from the HLD; <code>check_stack.py</code> in <code>make check</code>; present failures listed as the starting point</td>
+</tr>
+<tr>
+<td>LLD update</td>
+<td>Add "Libraries from the HLD" and the database items to the LLDs of the built epics and of EPIC-CUS-04 onwards</td>
+</tr>
+<tr>
+<td>Database</td>
+<td>PostgreSQL 16 in a local container; ObjectionJS, Knex, pg; settings; connection and transaction with the tenant set for row-level security</td>
+</tr>
+<tr>
+<td>Migrations</td>
+<td>Real timestamp names; run up and down</td>
+</tr>
+<tr>
+<td>Repositories</td>
+<td>Move the database repositories to ObjectionJS models on Knex, keeping their contracts</td>
+</tr>
+<tr>
+<td>Gates</td>
+<td>Lint and type check scripts and pipeline steps; no new errors allowed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> migrations run up and down; every database repository passes its tests on PostgreSQL; a test proves one tenant cannot read another's rows.</p>
+<h3 id="s202-back-end-starts">S20.2 Back end starts</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start-up</td>
+<td>Real <code>main.ts</code> for each app, using the start-up and settings checks already written; health check</td>
+</tr>
+<tr>
+<td>Wiring</td>
+<td>Database repositories provided at run time instead of fakes</td>
+</tr>
+<tr>
+<td>Tenant (DEF-PLT-005)</td>
+<td>Register <code>TenantContextInterceptor</code> before the idempotency interceptor; public sign-in routes are not refused by it; jobs implement <code>forTenant</code> with <code>TenantContext.run</code>; <code>AuditWriter</code> is given the <code>TransactionHelper</code></td>
+</tr>
+<tr>
+<td>Stubs</td>
+<td>Only for outside providers that a later story owns (text message, speech, chat)</td>
+</tr>
+<tr>
+<td>Data</td>
+<td>Synthetic seed data for a local run</td>
+</tr>
+<tr>
+<td>Clean-up</td>
+<td>Remove the starter application in <code>backend/src</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> every app starts and answers its health check; register and sign in work through the API against PostgreSQL.</p>
+<h3 id="s203-the-screen-reaches-the-api-runs-before-s206">S20.3 The screen reaches the API (runs before S20.6)</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEF-PLT-011</td>
+<td>The front-end development server forwards <code>/api</code> in a local run only, over HTTPS on 127.0.0.1; the origin check stays in force</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> register and sign in work in a browser through the front end's own address, and a test proves both origin checks.</p>
+<h3 id="s206-back-end-libraries-runs-after-s203">S20.6 Back-end libraries (runs after S20.3)</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Libraries</td>
+<td>class-validator, class-transformer, argon2, @nestjs/jwt, nestjs-pino, @nestjs/swagger</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>Its own review gate on the fix proposal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> <code>check_stack.py</code> shows no DEF-PLT-003 failure and every security test passes.</p>
+<h3 id="s208-schema-corrections-def-plt-013-runs-after-s206-before-s207">S20.8 Schema corrections (DEF-PLT-013; runs after S20.6, before S20.7)</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Migrations</td>
+<td>Record times, tenant foreign keys, consent history, request hash, last error, session and lesson end times, attempt dealer, unique certificate code</td>
+</tr>
+<tr>
+<td>Code and jobs</td>
+<td>Fill and read the new columns; remove old codes, sessions and unfinished registrations</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>One review gate on the fix proposal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> migrations run up and down, the DEF-PLT-013 tests pass and every earlier test stays green.</p>
+<h3 id="s207-server-data-and-client-state-def-cus-036-runs-after-s206-before-s204">S20.7 Server data and client state (DEF-CUS-036; runs after S20.6, before S20.4)</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TanStack Query</td>
+<td>Query provider; programme and sign-in reads as queries; saves as mutations</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>Planned: Next.js router. <strong>Not done: full page loads kept (section 4a)</strong></td>
+</tr>
+<tr>
+<td>Zustand</td>
+<td>The stores and the tenant look; the same cleaning of stored values</td>
+</tr>
+<tr>
+<td>Shared kiosk</td>
+<td>The query cache is cleared at sign-out and session end</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> no feature hook reads or writes the server outside TanStack Query, the old-file list in <code>tests/unit/structure/state-libraries.spec.ts</code> is empty, and the screen and journey tests pass.</p>
+<h3 id="s2010-production-build-def-plt-017-s1-runs-next-before-s204">S20.10 Production build (DEF-PLT-017, S1; runs next, before S20.4)</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fix proposal first</td>
+<td>The owner sees it before any build. The security policy is not loosened without showing exactly what changes and why</td>
+</tr>
+<tr>
+<td>Fix</td>
+<td>The screens of the production build run under the security policy</td>
+</tr>
+<tr>
+<td>Proof</td>
+<td>The screens are run on a production build in Edge</td>
+</tr>
+<tr>
+<td>Closing checks</td>
+<td>That check joins the closing checks of this and every later sprint</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> every built screen runs on a production build in Edge with no refusal by the security policy, and the check is part of <code>scripts/check.sh</code>.</p>
+<h3 id="s204-forms-and-front-end-behaviour">S20.4 Forms and front-end behaviour</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Forms</td>
+<td>react-hook-form with zod schemas</td>
+</tr>
+<tr>
+<td>Offline</td>
+<td>Start the answer queue and use it when saving progress</td>
+</tr>
+<tr>
+<td>proxy.ts</td>
+<td>Find the tenant from the address; redirect when not signed in</td>
+</tr>
+<tr>
+<td>Ended session</td>
+<td>Back after sign-out shows Session ended on a phone too (DEF-CUS-047)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> lint has no errors.</p>
+<h3 id="s209-repeat-protection-def-plt-014-def-plt-016-runs-before-s205">S20.9 Repeat protection (DEF-PLT-014, DEF-PLT-016; runs before S20.5)</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Behaviour</td>
+<td>Register, code request, code verify and token refresh return the first result on a repeat, as the contract says</td>
+</tr>
+<tr>
+<td>Clean-up</td>
+<td>Stored repeat-protection records are removed once expired, and an expired record can be replaced (DEF-PLT-016, agreed 30 Dec 2026)</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>How a caller with no token is told apart, and what may be stored of an answer that sets cookies, is settled in the fix proposal</td>
+</tr>
+<tr>
+<td>Review</td>
+<td>One review gate on the fix proposal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> a repeat of each of the four operations has no second effect, shown on PostgreSQL, expired records are removed, and every earlier test stays green.</p>
+<h3 id="s205-tailwind-accessibility-and-close">S20.5 Tailwind, accessibility and close</h3>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tailwind CSS 4</td>
+<td>Tokens in <code>tokens/</code>; screens moved one at a time, each compared with its high-fidelity page</td>
+</tr>
+<tr>
+<td>Type and access</td>
+<td>Inter and Noto Sans Devanagari loaded; axe-core in the browser tests</td>
+</tr>
+<tr>
+<td>Proof</td>
+<td>Full journeys from screen to database; HF fidelity check of all screens; production build</td>
+</tr>
+<tr>
+<td>Release gate</td>
+<td>Full regression; <code>check_stack.py</code> passes; team code review</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Done when:</strong> <code>check_stack.py</code> prints PASS, all tests pass and the review team signs off.</p>
+<h2 id="4a-departure-the-data-cache-is-not-carried-between-screens">4a. Departure: the data cache is not carried between screens</h2>
+<p>The plan and the S20.7 PRD said screens would move with the Next.js router. The owner chose full page loads on 30 Dec 2026, as before S20.7. TanStack Query and Zustand are used on every screen; each screen reads again when it opens.</p>
+<p><strong>Why.</strong> With <code>cacheComponents</code> on, Next.js keeps up to 3 earlier screens hidden in the page, with their state. A form or a lesson position could come back as it was left, and 4 of 55 screen checks failed because they found several headers. Commit <code>6dc4b20e</code> holds the router version; the commit after it removes it.</p>
+<p><strong>What it would take to carry the cache.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Router for forward moves</td>
+<td>Restore <code>AppLink</code> and <code>moveTo</code> from commit <code>6dc4b20e</code>. Every end of a session stays a full page load</td>
+</tr>
+<tr>
+<td>Kept screens</td>
+<td>Each screen either resets when hidden or is shown to be right when it comes back: registration form, code boxes, lesson position, vehicle picker, menu progress and exit question, idle notice. Element ids stay unique across kept screens</td>
+</tr>
+<tr>
+<td>Screen checks</td>
+<td>Locators count visible elements only; expected values unchanged</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td>Return to each screen after a move; customer A then B; Back after each end; no second idle timer or countdown from a hidden screen</td>
+</tr>
+<tr>
+<td>Other way</td>
+<td>Turn <code>cacheComponents</code> off, so no screen is kept. It changes how every page is built, so it is decided together with DEF-PLT-017</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Since S20.10 (30 Dec 2026).</strong> <code>cacheComponents</code> is off, to fix DEF-PLT-017, so Next.js no longer keeps earlier screens. The router is still not brought back (owner, 30 Dec 2026), and it was not tried.</p>
+<h2 id="4b-to-cover-before-release-speed-under-load-is-not-measured">4b. To cover before release: speed under load is not measured</h2>
+<p>Since S20.10 every page is rendered by the web application for each request, and page HTML is not cached at the edge. How fast this is under load has <strong>not been measured</strong> (owner, 30 Dec 2026). Before this release goes live:</p>
+<table>
+<thead>
+<tr>
+<th>Work</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Measure</td>
+<td>Response time and server load of the web application for page requests, on a production build, at the expected peak</td>
+</tr>
+<tr>
+<td>Decide</td>
+<td>The owner sets the limit that passes and the number of web application instances</td>
+</tr>
+<tr>
+<td>Where</td>
+<td>A check of the release gate (S20.5)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-how-the-work-is-done">5. How the work is done</h2>
+<ul>
+<li>Test first, one area at a time; earlier tests stay green. A test of a replaced class is rewritten, not deleted.</li>
+<li>One working session at a time in this folder. Parallel front-end and back-end work needs separate git worktrees.</li>
+<li>A defect is closed only when its automated check passes.</li>
+<li>From S20.10 on, the closing checks of every sprint include running the screens on a production build in Edge (owner, 30 Dec 2026).</li>
+</ul>
+<h2 id="6-risks">6. Risks</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Queries that only ran against fakes fail on PostgreSQL</td>
+<td>Database goes first; allow for fixes in S20.1</td>
+</tr>
+<tr>
+<td>Moving to ObjectionJS changes working repositories</td>
+<td>Contracts stay; existing tests are run against the new code</td>
+</tr>
+<tr>
+<td>Tailwind changes how screens look</td>
+<td>One screen at a time with the pixel comparison</td>
+</tr>
+<tr>
+<td>Docker is installed on this computer, but running PostgreSQL in it has not been tried</td>
+<td>First task of S20.1</td>
+</tr>
+<tr>
+<td>The HLD names Jest for the back end as a suggestion; the code uses Vitest</td>
+<td>Keep Vitest and correct the HLD (suggested, to confirm)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-to-start">7. To start</h2>
+<ol>
+<li>S20 closed and R10 closed.</li>
+<li>Run <code>/prd DEFECTS</code> for S20.1, which creates <code>docs/releases/R10.5/</code>.</li>
+</ol></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>
