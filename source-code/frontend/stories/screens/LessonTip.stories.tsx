@@ -13,9 +13,8 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { LessonTipPage, type LessonTipPageProps } from '@/features/programme/components/LessonTipPage';
 import type { LessonRead } from '@/features/programme/hooks/useLesson';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { LessonView } from '@/features/programme/services/lesson.service';
-import { Frame, HINDI, SCREEN, noop } from './screen-data';
+import { Frame, HINDI, SCREEN, noop, ready } from './screen-data';
 
 const meta = { title: 'screens/CUS-06 and 07 Lesson tip', parameters: SCREEN } satisfies Meta;
 export default meta;
@@ -46,7 +45,7 @@ const draw = (lesson: LessonView, extra: Partial<LessonTipPageProps> = {}) => ()
   <Frame back>
     <LessonTipPage
       stageId={lesson.stageId} lessonId={lesson.lessonId} navigate={noop} saveApi={{ save: async () => ({}) } as never}
-      lessonLoader={new ReadLoader<LessonRead>(async () => ({ kind: 'lesson', lesson }))} {...extra}
+      lessonRead={ready<LessonRead>({ kind: 'lesson', lesson })} {...extra}
     />
   </Frame>
 );

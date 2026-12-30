@@ -9,10 +9,10 @@
  *
  * In plain words: the lesson read (API-PRG-03, through LessonClient) has a loading, a success and an error state, gives a refused lesson (a locked stage, an unknown or a wrongly written id) as a refusal and not as an error, sends a lost session to the session-expired handler, can be read again and keeps nothing after the screen is left.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, lessonLoader } from '../support/query';
 import { ApiError } from '@/lib/api-client';
 import type { LessonView } from '@/features/programme/services/lesson.service';
-import { lessonLoader, lessonReadKey, useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
+import { lessonReadKey, useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
 import { keyText, programmeKeys } from '@/features/programme/hooks/programme.keys';
 
 const LESSON: LessonView = { lessonId: 'l1', stageId: 's1', name: 'Safety tips', tipCount: 1, language: 'en', complete: false, rewardLink: null, vehicle: null, tips: [{ index: 1, kind: 'tip', heading: 'H', text: 'T', usedLanguage: 'en', pictureAddress: null, pictureAlt: null, aiGenerated: false, clipAddress: null, readAloud: true, state: 'not_started' }] };

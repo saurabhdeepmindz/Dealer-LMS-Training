@@ -12,7 +12,13 @@
  */
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { useStore } from 'zustand';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import type { QueryClient } from '@tanstack/react-query';
+import { readThroughCache } from '@/lib/query-client';
+import { useQueryCache } from '@/lib/use-query-cache';
+import { readsCurrent } from '@/lib/reads-current';
 import { ApiError } from '@/lib/api-client';
 import { handleSessionEnded } from '@/lib/session-expired-handler';
 import { sessionStore, type DeviceKind, type SessionInfo } from '@/store/session.store';
@@ -43,21 +49,19 @@ const positive = (v: number | undefined, fallback: number): number => (typeof v 
 
 /** The read of the session apart from React: cached, can be read again, and sends a lost session to the expired handler. */
 export class SessionLoader {
-  private state: SessionState;
+  /** What is known of the session, in a Zustand store of this loader. */
+  readonly api: StoreApi<SessionState>;
   private reading: Promise<void> | null = null;
-  private readonly listeners = new Set<() => void>();
 
   constructor(private readonly p: SessionLoaderParts) {
     const s = p.stored();
-    this.state = { status: 'loading', name: s?.name ?? '', language: s?.language ?? 'en', idleSeconds: positive(s?.idleSeconds, DEFAULT_IDLE_SECONDS), noticeSeconds: positive(s?.noticeSeconds, DEFAULT_NOTICE_SECONDS), deviceKind: s?.deviceKind ?? 'phone' };
+    const start: SessionState = { status: 'loading', name: s?.name ?? '', language: s?.language ?? 'en', idleSeconds: positive(s?.idleSeconds, DEFAULT_IDLE_SECONDS), noticeSeconds: positive(s?.noticeSeconds, DEFAULT_NOTICE_SECONDS), deviceKind: s?.deviceKind ?? 'phone' };
+    this.api = readsCurrent(createStore<SessionState>(() => start));
   }
 
-  snapshot = (): SessionState => this.state;
+  snapshot = (): SessionState => this.api.getState();
 
-  subscribe = (fn: () => void): (() => void) => {
-    this.listeners.add(fn);
-    return () => { this.listeners.delete(fn); };
-  };
+  subscribe = (fn: () => void): (() => void) => this.api.subscribe(() => fn());
 
   /** Reads API-AUTH-06 once; later calls get the same read. */
   load(): Promise<void> {
@@ -72,8 +76,7 @@ export class SessionLoader {
   }
 
   private set(next: SessionState): void {
-    this.state = next;
-    this.listeners.forEach((fn) => fn());
+    this.api.setState(next, true);
   }
 
   private async read(): Promise<void> {
@@ -83,12 +86,17 @@ export class SessionLoader {
     } catch (e) {
       if (e instanceof ApiError && (e.status === 401 || e.status === 404)) {
         this.p.expired.handle();
-        this.set({ ...this.state, status: 'ended', name: '' });
+        this.set({ ...this.snapshot(), status: 'ended', name: '' });
         return;
       }
-      this.set({ ...this.state, status: 'error' });
+      this.set({ ...this.snapshot(), status: 'error' });
     }
   }
+}
+
+/** The read of the session, sent through the query cache. */
+function sessionCalls(client: QueryClient, api: Pick<SessionApi, 'read'> = new SessionApi()): Pick<SessionApi, 'read'> {
+  return { read: () => readThroughCache(client, ['auth', 'session'], () => api.read()) };
 }
 
 /**
@@ -99,10 +107,10 @@ export class SessionLoader {
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export function useSession(loader?: SessionLoader): SessionState & { refetch: () => Promise<void> } {
-  const ref = useRef<SessionLoader | null>(null);
-  ref.current ??= loader ?? new SessionLoader({ api: new SessionApi(), expired: { handle: handleSessionEnded }, stored: () => sessionStore.read() });
-  const l = ref.current;
-  const state = useSyncExternalStore(l.subscribe, l.snapshot, l.snapshot);
+  const client = useQueryCache();
+  const [l] = useState(() => loader ?? new SessionLoader({ api: sessionCalls(client), expired: { handle: handleSessionEnded }, stored: () => sessionStore.read() }));
+  const state = useStore(l.api);
   useEffect(() => { void l.load(); }, [l]);
-  return { ...state, refetch: () => l.refetch() };
+  const refetch = useCallback(() => l.refetch(), [l]);
+  return { ...state, refetch };
 }

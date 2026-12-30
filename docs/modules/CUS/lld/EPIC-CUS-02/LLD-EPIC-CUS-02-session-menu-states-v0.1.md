@@ -137,6 +137,8 @@ Added in sprint S20.1 (HLD v3; `docs/foundation/stack-map.json`; check: `check_s
 
 **Database items.** Tables of section 5: `progress`, `idempotency_record`, `audit_entry`. For each table this epic owns: a Knex migration with a timestamp name (up and down), a row-level policy through `TenantPolicyBuilder` when the table holds tenant data, an ObjectionJS model, a repository on Knex behind its contract, wiring at run time, and an integration test on PostgreSQL run as the application role (not superuser, not table owner).
 
+**Changed on 30 Dec 2026 (DEF-CUS-036, sprint S20.7): TanStack Query and Zustand.** The session read, menu reads and saves and the end of a session go through the data cache; countdown, idle timer, exit and kiosk return keep their state in Zustand. Every end of a session empties the cache, the sent saves and the stores, the guide card store included. Full page loads are made in `lib/navigation.ts` only.
+
 ## 4. Architecture
 
 ### 4.1 Back-end layers and classes
@@ -685,6 +687,7 @@ The dedicated OWASP (O), negative-case (N) and performance (F) suites are listed
 | 0.1 rev. S17.5 | 28 Dec 2026 | Defect fixes accepted by the owner: DEF-CUS-005, DEF-CUS-008, DEF-CUS-012, DEF-CUS-017 (see the notes "Changed on 28 Dec 2026") |
 | 0.1 rev. S20.1 | 29 Dec 2026 | Section 3a "Libraries from the HLD" and database items added |
 | 0.1 rev. DB-1 | 29 Dec 2026 | Section 5a: schema corrections after the HLD data dictionary check |
+| 0.1 rev. S20.7 | 30 Dec 2026 | DEF-CUS-036 (see the note above section 4) |
 
 **Changed on 28 Dec 2026 (DEF-CUS-018, S2): Styles written on the element are refused by the content security policy on pages loaded from the server; the menu rows touch.** Every `style` attribute in the screen code is now a rule in `styles/customer.css` chosen by `data-s`; a value known only when the screen runs is set by `lib/paint.ts`. A lint rule refuses a style attribute. The security policy is unchanged.
 

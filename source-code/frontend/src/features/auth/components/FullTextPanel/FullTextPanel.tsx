@@ -14,11 +14,13 @@
 'use client';
 
 import { useState, type ReactElement } from 'react';
+import { useQueryCache } from '@/lib/use-query-cache';
+import { fullTextApi, readFullText } from '@/features/auth/hooks/useConsentNotice';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
-import { ConsentApi } from '@/features/auth/services/consent.service';
+import type { ConsentApi } from '@/features/auth/services/consent.service';
 import type { Language } from '@/features/auth/types/auth.types';
 
 export type PanelState =
@@ -62,13 +64,14 @@ export function FullTextPanel({ language, backHref, api, initial = { status: 'cl
   const shown = useLanguage(store);
   const t = makeText({ current: () => shown });
   const [state, setState] = useState<PanelState>(initial);
-  const [client] = useState(() => api ?? new ConsentApi());
+  const [client] = useState(() => api ?? fullTextApi());
+  const cache = useQueryCache();
   const open = state.status === 'open' || state.status === 'failed';
   const tap = (): void => {
     if (state.status === 'loading') return;
     if (state.status === 'open') return setState({ status: 'closed' });
     setState({ status: 'loading' });
-    void loadFullText(client, language).then(setState);
+    void readFullText(cache, language, () => loadFullText(client, language)).then(setState);
   };
   return (
     <div>

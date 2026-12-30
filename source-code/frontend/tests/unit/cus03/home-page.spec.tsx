@@ -9,11 +9,12 @@
  *
  * In plain words: the home screen. It reads the stage list (API-PRG-01) and the progress (API-PRG-02), shows a greeting with the first name as plain text, one card per stage (or the fold when there are more than four), the guide card line, the note on the order and the primary button of the next step. The E cases are component tests of the markup of the HF pages; the J cases are the same journeys at the level of the data the screen works out; no stage name is written in the code.
  */
+import { programmeQuery } from '@/features/programme/hooks/useProgramme';
+import { progressQuery } from '@/features/programme/hooks/useProgress';
 import { readFileSync } from 'node:fs';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader } from '../support/query';
 import { HomePage, noticeFor } from '@/features/programme/components/HomePage';
-import { buildHomeModel, reloadOnLanguage } from '@/features/programme/utils/home-model';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
+import { buildHomeModel } from '@/features/programme/utils/home-model';
 import { ProgrammeClient, PROGRAMME_PATH } from '@/features/programme/services/programme.service';
 import { foldLayout } from '@/features/programme/components/StageList';
 import type { Programme, ProgressView } from '@/features/programme/types/programme.types';
@@ -57,7 +58,7 @@ async function draw(o: Opts = {}): Promise<string> {
   const session = { read: () => (o.name === null ? undefined : { name: o.name ?? 'Amit Kumar', language: 'en' as const, deviceKind: 'phone' as const, idleSeconds: 0 }) };
   return renderToStaticMarkup(
     <TenantProvider store={look}>
-      <HomePage store={lang(o.l ?? 'en')} programmeLoader={programme} progressLoader={progress} session={session} guide={o.guide ?? new GuideCardStore()} initialNotice={o.notice} />
+      <HomePage store={lang(o.l ?? 'en')} programmeRead={programme} progressRead={progress} session={session} guide={o.guide ?? new GuideCardStore()} initialNotice={o.notice} />
     </TenantProvider>,
   );
 }
@@ -79,7 +80,7 @@ describe('TC-CUS03-008-C01 the screen reads API-PRG-01', () => {
     expect(op?.['x-contract-id']).toBe('API-PRG-01');
     const l = new ReadLoader(() => new ProgrammeClient(new ApiClient({ fetch })).getProgramme(), () => undefined);
     await l.load();
-    const out = renderToStaticMarkup(<TenantProvider store={look}><HomePage store={lang('en')} programmeLoader={l} progressLoader={await loaded(FIRST)} session={{ read: () => undefined }} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><HomePage store={lang('en')} programmeRead={l} progressRead={await loaded(FIRST)} session={{ read: () => undefined }} guide={new GuideCardStore()} /></TenantProvider>);
     expect(calls).toEqual([`GET ${PROGRAMME_PATH}`]);
     expect(out).toContain('Awareness');
   });
@@ -89,7 +90,7 @@ describe('the screen while it loads, fails or has nothing', () => {
   it('shows a loading line while the lists are read', () => {
     const p = new ReadLoader<Programme>(async () => prog(THREE));
     const g = new ReadLoader<ProgressView>(async () => FIRST);
-    const out = renderToStaticMarkup(<TenantProvider store={look}><HomePage store={lang('en')} programmeLoader={p} progressLoader={g} session={{ read: () => undefined }} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><HomePage store={lang('en')} programmeRead={p} progressRead={g} session={{ read: () => undefined }} guide={new GuideCardStore()} /></TenantProvider>);
     expect(out).toContain('Loading your stages');
     expect(out).not.toContain('cx-stage');
   });
@@ -97,7 +98,7 @@ describe('the screen while it loads, fails or has nothing', () => {
     const p = new ReadLoader<Programme>(async () => { throw new Error('boom 500 stack'); }, () => undefined);
     await p.load();
     const g = await loaded(FIRST);
-    const out = renderToStaticMarkup(<TenantProvider store={look}><HomePage store={lang('en')} programmeLoader={p} progressLoader={g} session={{ read: () => undefined }} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><HomePage store={lang('en')} programmeRead={p} progressRead={g} session={{ read: () => undefined }} guide={new GuideCardStore()} /></TenantProvider>);
     expect(out).toContain('We could not load your stages');
     expect(out).toContain('Try again');
     expect(out).not.toContain('boom');
@@ -240,16 +241,10 @@ describe('the primary button, skipped tips, the fold, tenant names and Hindi (AC
     const hi = model({ progress: MID, l: 'hi' });
     expect(hi.items.map((i) => [i.state, i.percent, i.href])).toEqual(en.items.map((i) => [i.state, i.percent, i.href]));
     expect(hi.greeting).not.toBe(en.greeting);
-    const store = lang('en');
-    const calls: string[] = [];
-    const stop = reloadOnLanguage(store, [{ reload: async () => { calls.push('p'); } }, { reload: async () => { calls.push('g'); } }]);
-    store.set('hi');
-    expect(calls).toEqual(['p', 'g']);
-    store.set('hi');
-    expect(calls).toHaveLength(2);
-    stop();
-    store.set('en');
-    expect(calls).toHaveLength(2);
+    // the language is part of the query key, so another language is another read of both lists
+    expect(programmeQuery(undefined, undefined, 'hi').queryKey).not.toEqual(programmeQuery(undefined, undefined, 'en').queryKey);
+    expect(progressQuery(undefined, undefined, 'hi').queryKey).not.toEqual(progressQuery(undefined, undefined, 'en').queryKey);
+    expect(programmeQuery(undefined, undefined, 'en').queryKey).toEqual(programmeQuery(undefined, undefined, 'en').queryKey);
   });
 });
 

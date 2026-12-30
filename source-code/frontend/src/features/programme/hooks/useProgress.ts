@@ -12,18 +12,18 @@
  */
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { programmeKeys, keyText } from '@/features/programme/hooks/programme.keys';
-import { ReadLoader, type ReadState } from '@/features/programme/hooks/useProgramme';
+import { keepPreviousData } from '@tanstack/react-query';
+import { programmeKeys } from '@/features/programme/hooks/programme.keys';
+import { useRead, withSessionCheck, type Read, type ReadOptions } from '@/features/programme/hooks/useProgramme';
 import { ProgressApi, type ProgressView } from '@/features/programme/services/progress.service';
 
-/** The loader of API-PRG-02 (ProgressApi of EPIC-CUS-02) with its key. */
-export function progressLoader(api: Pick<ProgressApi, 'read'> = new ProgressApi(), onLost?: () => void): ReadLoader<ProgressView> {
-  return new ReadLoader(() => api.read(), onLost, keyText(programmeKeys.progress()));
+/** The read of API-PRG-02 (ProgressApi of EPIC-CUS-02). Home and Menu share what is read. */
+export function progressQuery(api: Pick<ProgressApi, 'read'> = new ProgressApi(), onLost?: () => void, language?: string): ReadOptions<ProgressView> {
+  return { queryKey: programmeKeys.progress(language), queryFn: withSessionCheck(() => api.read(), onLost), placeholderData: keepPreviousData };
 }
 
 export interface ProgressRead {
-  readonly status: ReadState<ProgressView>['status'];
+  readonly status: Read<ProgressView>['status'];
   readonly progress: ProgressView | undefined;
   readonly error: Error | undefined;
   readonly reload: () => Promise<void>;
@@ -33,18 +33,11 @@ export interface ProgressRead {
  * Class RTM: ST-CUS03-008-FE-09 | US-CUS03-008 | API-PRG-02 | criteria none of its own (platform controls apply)
  * @class useProgress
  * In plain words: Loads or sends data for the screen and hands the result to the component. It reads the progress through ProgressApi with the key from programmeKeys and gives
- * the data, the loading state and the error; a 401 goes to the session-expired handler; nothing is kept after the screen is left.
+ * the data, the loading state and the error; a 401 goes to the session-expired handler; what may be kept is in the query cache until the session ends.
  * @dependencies ProgressApi.read (ST-CUS02-011-FE-04)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function useProgress(loader?: ReadLoader<ProgressView>): ProgressRead {
-  const ref = useRef<ReadLoader<ProgressView> | null>(null);
-  ref.current ??= loader ?? progressLoader();
-  const l = ref.current;
-  const state = useSyncExternalStore(l.subscribe, l.snapshot, l.snapshot);
-  useEffect(() => {
-    void l.load();
-    return () => l.clear();
-  }, [l]);
-  return { status: state.status, progress: state.data, error: state.error, reload: () => l.reload() };
+export function useProgress(options?: ReadOptions<ProgressView>, language?: string): ProgressRead {
+  const read = useRead(options ?? progressQuery(undefined, undefined, language));
+  return { status: read.status, progress: read.data, error: read.error, reload: read.reload };
 }

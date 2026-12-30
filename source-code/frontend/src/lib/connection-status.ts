@@ -11,6 +11,8 @@
  * @hf   (states: )
  */
 /** What the class needs from the browser: the online flag and the online/offline events (a fake is used in the tests). */
+import { createStore } from 'zustand/vanilla';
+
 export interface ConnectionEnv {
   isOnline(): boolean;
   listen(event: 'online' | 'offline', fn: () => void): () => void;
@@ -36,12 +38,13 @@ const browserEnv: ConnectionEnv = {
  */
 export class ConnectionStatus {
   private failed = false;
-  private last: boolean;
-  private readonly listeners = new Set<ConnectionListener>();
+  /** The state the parts are told about; a change of it is what they hear. */
+  private readonly api;
+  private watchers = 0;
   private stops: Array<() => void> = [];
 
   constructor(private readonly env: ConnectionEnv = browserEnv) {
-    this.last = this.online();
+    this.api = createStore<{ readonly online: boolean }>(() => ({ online: this.online() }));
   }
 
   /** True only when the browser says online and the last request did not fail on the network. */
@@ -63,11 +66,22 @@ export class ConnectionStatus {
 
   /** Calls back with the new state on every change; returns the function that stops it. */
   onChange(listener: ConnectionListener): () => void {
-    if (this.listeners.size === 0) this.attach();
-    this.listeners.add(listener);
+    if (this.watchers === 0) this.attach();
+    this.watchers += 1;
+    const off = this.api.subscribe((state) => {
+      try {
+        listener(state.online);
+      } catch {
+        /* one failing listener must not stop the others */
+      }
+    });
+    let on = true;
     return () => {
-      this.listeners.delete(listener);
-      if (this.listeners.size === 0) this.detach();
+      if (!on) return;
+      on = false;
+      off();
+      this.watchers -= 1;
+      if (this.watchers === 0) this.detach();
     };
   }
 
@@ -87,14 +101,6 @@ export class ConnectionStatus {
 
   private publish(): void {
     const now = this.online();
-    if (now === this.last) return;
-    this.last = now;
-    this.listeners.forEach((fn) => {
-      try {
-        fn(now);
-      } catch {
-        /* one failing listener must not stop the others */
-      }
-    });
+    if (now !== this.api.getState().online) this.api.setState({ online: now });
   }
 }

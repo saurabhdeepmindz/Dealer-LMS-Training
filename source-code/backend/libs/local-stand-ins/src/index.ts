@@ -81,4 +81,6 @@ export function localStandIn<K extends StandInName>(appEnv: string | undefined, 
 }
 
 export type { StandInSettings } from './settings.js';
+export { seedSyntheticLessons } from './synthetic-lessons.js';
+export type { LessonStandIns } from './synthetic-lessons.js';
 export { LocalKeyService } from './key-service.js';

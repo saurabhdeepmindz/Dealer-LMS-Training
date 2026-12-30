@@ -13,7 +13,10 @@
 
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useMutation, type QueryClient } from '@tanstack/react-query';
+import { getQueryClient, sendThroughCache } from '@/lib/query-client';
+import { useQueryCache } from '@/lib/use-query-cache';
 import { ApiError } from '@/lib/api-client';
 import { CodeRequestApi } from '@/features/auth/services/code-request.service';
 
@@ -39,11 +42,16 @@ function mapError(error: unknown): CodeSendOutcome {
   return { kind: 'error' };
 }
 
+/** The call of the running app: a save through the query cache, as a mutation. */
+function sentThroughCache(client: QueryClient, api: Pick<CodeRequestApi, 'request'> = new CodeRequestApi()): Pick<CodeRequestApi, 'request'> {
+  return { request: (registrationId) => sendThroughCache(client, ['auth', 'request'], () => api.request(registrationId)) };
+}
+
 /** The asking for a code, apart from React so that a journey can be tested with a fake service. */
 export class CodeSendAction {
   private pending: Promise<CodeSendOutcome> | null = null;
 
-  constructor(private readonly api: Pick<CodeRequestApi, 'request'> = new CodeRequestApi()) {}
+  constructor(private readonly api: Pick<CodeRequestApi, 'request'> = sentThroughCache(getQueryClient())) {}
 
   /** useRequestCode.send: one call per action; 429 gives the wait message, a server or network failure gives the text-message-failed state. */
   send(registrationId: string): Promise<CodeSendOutcome> {
@@ -70,15 +78,7 @@ export class CodeSendAction {
  * @dependencies CodeRequestApi.request (ST-CUS01-008-FE-08)
  */
 export function useRequestCode(action: CodeSendAction = new CodeSendAction()): { send: (registrationId: string) => Promise<CodeSendOutcome>; busy: boolean } {
-  const [busy, setBusy] = useState(false);
-  const kept = useRef(action);
-  const send = useCallback(async (registrationId: string) => {
-    setBusy(true);
-    try {
-      return await kept.current.send(registrationId);
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-  return { send, busy };
+  const [kept] = useState(() => action);
+  const call = useMutation({ mutationFn: (registrationId: string) => kept.send(registrationId) }, useQueryCache());
+  return { send: call.mutateAsync, busy: call.isPending };
 }

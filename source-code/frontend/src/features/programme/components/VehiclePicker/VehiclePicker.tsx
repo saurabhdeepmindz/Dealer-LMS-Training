@@ -16,7 +16,7 @@
 import { useRef, useState, type ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
-import type { ReadLoader } from '@/features/programme/hooks/useProgramme';
+import type { ReadOptions } from '@/features/programme/hooks/useProgramme';
 import { useVehicleModels } from '@/features/programme/hooks/useVehicleModels';
 import type { VehicleModel, VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
 import { BikeIcon, ChevronDownIcon, WarnIcon } from '@/features/programme/utils/tip-icons';
@@ -39,7 +39,7 @@ export interface VehiclePickerProps {
   readonly check: (modelId: string | null) => Promise<void>;
   /** Called after the server accepted the model. */
   readonly onChosen?: (modelId: string | null) => void;
-  readonly loader?: ReadLoader<VehicleModelPage>;
+  readonly modelsRead?: ReadOptions<VehicleModelPage>;
   readonly initialOpen?: boolean;
   readonly initialMessage?: boolean;
   readonly store?: LanguageStore;
@@ -75,10 +75,10 @@ export async function applyPick(state: PickState, id: string | null, check: (mod
  * @dependencies useVehicleModels (ST-CUS03-010-FE-06); LessonClient.getLesson (ST-CUS03-009-FE-09); StrictValidationPipe.transform (LLD-EPIC-PLT-01, ST-PLT01-002-BE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function VehiclePicker({ counter, selectedId, selectedName, check, onChosen, loader, initialOpen = false, initialMessage = false, store = languageStore }: VehiclePickerProps): ReactElement {
+export function VehiclePicker({ counter, selectedId, selectedName, check, onChosen, modelsRead, initialOpen = false, initialMessage = false, store = languageStore }: VehiclePickerProps): ReactElement {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
-  const list = useVehicleModels(undefined, loader);
+  const list = useVehicleModels(undefined, modelsRead);
   const [state, setState] = useState<PickState>({ selected: selectedId, open: initialOpen, message: initialMessage });
   const busy = useRef(false);
   const pick = (id: string | null) => () => {

@@ -1,0 +1,395 @@
+<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>S20.7 WALKTHROUGH</title><style>:root{--teal:#0B5F5F;--bg:#f6f8f8;--ink:#1c2b2b;--line:#cfdede;--blue:#1F4FBF}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Segoe UI',Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header.top{background:var(--teal);color:#fff;padding:22px 24px}header.top h1{margin:0 0 4px;font-size:26px}header.top p{margin:0;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+.toc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 18px;margin:14px 0;font-size:13.5px}.toc ul{margin:4px 0 4px 18px;padding:0}.toc a{color:var(--teal);text-decoration:none}
+h1{display:none}h2{color:var(--teal);border-bottom:2px solid var(--teal);padding-bottom:4px;margin-top:38px}h3{color:var(--teal);margin-top:26px}h4{margin-top:18px}
+table{border-collapse:collapse;width:100%;background:#fff;margin:10px 0;font-size:13.5px}th{background:var(--teal);color:#fff;text-align:left;padding:6px 8px}td{border:1px solid var(--line);padding:5px 8px;vertical-align:top}
+code{background:#eef3f3;padding:1px 4px;border-radius:3px;font-size:12.5px}pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45}pre code{background:none;padding:0}
+pre.mermaid{background:#fff;text-align:center}.blue{color:var(--blue)}mark.fix{background:#fff176;color:inherit;padding:1px 3px;border-radius:2px;box-shadow:0 0 0 1px #f9a825}blockquote{border-left:4px solid var(--teal);margin:12px 0;padding:4px 14px;background:#eef6f6}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:0;align-items:start}.layout.nomenu{display:block}
+nav.side{position:sticky;top:0;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--line);padding:14px 10px 40px;font-size:13px}
+nav.side ul{list-style:none;margin:0;padding:0}nav.side ul ul{margin:2px 0 6px 12px;border-left:2px solid var(--line)}nav.side a{display:block;color:var(--ink);text-decoration:none;padding:3px 8px;border-radius:4px}
+nav.side a:hover{background:#eef6f6}nav.side a.on{background:var(--teal);color:#fff}nav.side .t{font-weight:700;color:var(--teal);padding:2px 8px 8px}
+.menubtn{display:none}
+@media(max-width:900px){.layout{display:block}nav.side{display:none;position:fixed;inset:0 25% 0 0;z-index:20;max-height:100vh;box-shadow:4px 0 16px #0004}nav.side.open{display:block}.menubtn{display:block;position:fixed;right:12px;bottom:12px;z-index:30;background:var(--teal);color:#fff;border:0;border-radius:20px;padding:10px 16px;font-weight:600}}
+.btn{display:inline-block;background:#fff;color:var(--teal);padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:600;margin-top:10px}</style></head><body><header class='top'><div class='wrap' style='padding:0 16px'><h1 style='display:block'>S20.7 WALKTHROUGH</h1><p></p></div></header><div class='layout'><nav class='side'><div class='t'>Contents</div><ul><li><a href='#1-please-check-these'>1. Please check these</a></li><li><a href='#2-what-was-built'>2. What was built</a></li><li><a href='#3-screen-table-as-built-for-the-code-reviewers'>3. Screen table as built, for the code reviewers</a></li><li><a href='#4-try-the-screens-yourself'>4. Try the screens yourself</a></li><li><a href='#5-tests-that-changed'>5. Tests that changed</a></li><li><a href='#6-checks'>6. Checks</a></li><li><a href='#7-not-done-or-limits'>7. Not done or limits</a></li></ul></nav><div class='wrap'><h1 id="walkthrough-sprint-s207-release-r105-server-data-and-client-state">WALKTHROUGH · Sprint S20.7 · Release R10.5 · Server data and client state</h1>
+<p>30 Dec 2026. DEF-CUS-036: every built screen reads and saves through TanStack Query and keeps shared state in Zustand. Built on branch <code>sprint/S20.7</code>. <strong>Reviewed by you on 30 Dec 2026: merge approved, <code>jsdom</code> and the two test changes accepted. Merged into <code>main</code> and closed.</strong></p>
+<div class="toc">
+<ul>
+<li><a href="#1-please-check-these">1. Please check these</a></li>
+<li><a href="#2-what-was-built">2. What was built</a></li>
+<li><a href="#3-screen-table-as-built-for-the-code-reviewers">3. Screen table as built, for the code reviewers</a></li>
+<li><a href="#4-try-the-screens-yourself">4. Try the screens yourself</a></li>
+<li><a href="#5-tests-that-changed">5. Tests that changed</a></li>
+<li><a href="#6-checks">6. Checks</a></li>
+<li><a href="#7-not-done-or-limits">7. Not done or limits</a></li>
+</ul>
+</div>
+<h2 id="1-please-check-these">1. Please check these</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two defects in <code>main</code>, fixed here</td>
+<td>Opening any lesson on a started application answered 500 (DEF-CUS-045). A saved tip answered "saved" but was never recorded, so progress stayed at 0% and no stage could be completed (DEF-CUS-046). Both were one line in the application wiring. The new lessons exposed them</td>
+</tr>
+<tr>
+<td><strong>The production build runs no script (DEF-PLT-017, S1, not fixed)</strong></td>
+<td>The security policy blocks all 10 scripts on every screen opened. <code>main</code> does the same. No screen works outside the development server. It needs your decision on the policy or on how pages are built</td>
+</tr>
+<tr>
+<td>Phone, Back after sign-out (DEF-CUS-047, S3, not fixed)</td>
+<td>An empty Menu screen shows instead of Session ended. No name or progress is shown</td>
+</tr>
+<tr>
+<td>Full page loads kept</td>
+<td>You chose this on 30 Dec 2026. The approved PRD said the Next.js router: the router kept earlier screens hidden in the page. The data cache is therefore not carried between screens</td>
+</tr>
+<tr>
+<td>One library you did not approve by name</td>
+<td><code>jsdom</code> 31.3.0, a development dependency, so that a test can draw each screen and watch its requests</td>
+</tr>
+<tr>
+<td>Changed test expectations</td>
+<td>Listed in section 5. No security test changed</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-what-was-built">2. What was built</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Where (in <code>source-code/frontend/src</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One data cache, in memory only; no retry and no re-read by itself</td>
+<td><code>lib/query-client.ts</code>, <code>providers/query.provider.tsx</code></td>
+</tr>
+<tr>
+<td>Shared state in Zustand, same storage keys and cleaning as before</td>
+<td><code>store/</code>, <code>providers/tenant.provider.tsx</code></td>
+</tr>
+<tr>
+<td>Every end of a session empties the cache, the sent saves and the stores</td>
+<td><code>features/auth/utils/device-data-cleaner.ts</code>, <code>features/auth/hooks/useExitSession.ts</code></td>
+</tr>
+<tr>
+<td>One place for full page loads</td>
+<td><code>lib/navigation.ts</code></td>
+</tr>
+<tr>
+<td>Rules that fail a build on hand-made fetching or shared state</td>
+<td><code>tests/unit/structure/</code></td>
+</tr>
+<tr>
+<td>Synthetic lessons, local only, refused elsewhere: 2 stages, 3 lessons, 2 vehicle models</td>
+<td><code>source-code/backend/libs/local-stand-ins/src/synthetic-lessons.ts</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-screen-table-as-built-for-the-code-reviewers">3. Screen table as built, for the code reviewers</h2>
+<p>"Query" and "Mutation" are TanStack Query. "Zustand (shared)" is used by many screens; "Zustand (screen)" is new each time the screen opens. The language store (<code>store/language.store.ts</code>) is used by every screen.</p>
+<table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>TanStack Query</th>
+<th>Zustand</th>
+<th>Component state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Welcome <code>/</code></td>
+<td>Query: entry (<code>useEntry</code>)</td>
+<td>Shared: tenant look</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Register <code>/register</code></td>
+<td>Query: entry. Mutations: register (<code>useRegister</code>), request code (<code>useRequestCode</code>)</td>
+<td>Shared: tenant look, registration draft. Screen: <code>RegisterPage</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td>Consent <code>/consent</code></td>
+<td>Queries: consent notice (<code>useConsentNotice</code>), entry</td>
+<td>Shared: tenant look, registration draft</td>
+<td>Chosen boxes</td>
+</tr>
+<tr>
+<td>Full text panel</td>
+<td>Query: consent full text, on the tap</td>
+<td>none</td>
+<td>Open or closed</td>
+</tr>
+<tr>
+<td>Code <code>/code</code></td>
+<td>Query: entry. Mutations: verify (<code>useVerifyCode</code>), new code (<code>useRequestCode</code>), language (<code>useAuthCalls</code>)</td>
+<td>Shared: session, draft, tenant look. Screen: <code>CodePage</code>, countdown (<code>useCountdown</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Home <code>/home</code></td>
+<td>Queries: programme (<code>useProgramme</code>), progress (<code>useProgress</code>)</td>
+<td>Shared: session, guide card</td>
+<td>Locked-stage notice; show done, show all</td>
+</tr>
+<tr>
+<td>Lesson tip</td>
+<td>Queries: lesson (<code>useLesson</code>), models (<code>useVehicleModels</code>). Mutations: save tip (<code>useSaveTip</code>), check model</td>
+<td>Shared: guide card. Screen: saving (<code>useSaveTip</code>)</td>
+<td>Tip position and marks, chosen point, picker open, picture loading</td>
+</tr>
+<tr>
+<td>Stage complete</td>
+<td>Queries: completion (<code>useStageCompletion</code>), programme</td>
+<td>Shared: session</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Menu <code>/menu</code></td>
+<td>Query: progress. Mutations: language, end session</td>
+<td>Shared: session. Screen: <code>MenuPage</code>, exit (<code>useExitSession</code>)</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Session ended <code>/ended</code></td>
+<td>none: it only clears</td>
+<td>Shared: session. Screen: countdown to the kiosk return (<code>useKioskReturn</code>)</td>
+<td>Name and device kind</td>
+</tr>
+<tr>
+<td>Idle notice</td>
+<td>Query: session (<code>useSession</code>). Mutation: end session</td>
+<td>Screen: <code>useIdleTimer</code>. Shared: connection status</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Coming soon, state review</td>
+<td>none</td>
+<td>none</td>
+<td>Chosen state (review only)</td>
+</tr>
+</tbody>
+</table>
+<p>All hooks are under <code>features/auth/hooks</code> or <code>features/programme/hooks</code>.</p>
+<h2 id="4-try-the-screens-yourself">4. Try the screens yourself</h2>
+<p>Use Git Bash. Add these to the <code>.env</code> at the repository root (not in git), with your own synthetic values:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOCAL_TENANT_ID</code>, <code>LOCAL_DEALER_ID</code></td>
+<td>a random version 4 UUID each</td>
+</tr>
+<tr>
+<td><code>LOCAL_DEALER_TOKEN</code></td>
+<td>any word of 8 or more letters</td>
+</tr>
+<tr>
+<td><code>LOCAL_SMS_FILE</code></td>
+<td><code>sms.local.log</code></td>
+</tr>
+<tr>
+<td><code>LOCAL_KEY_SEED</code></td>
+<td>at least 32 random characters</td>
+</tr>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td><code>postgresql://&lt;DB_HOST&gt;:&lt;DB_PORT&gt;/&lt;DB_NAME&gt;</code>, with the values already in <code>.env</code></td>
+</tr>
+<tr>
+<td><code>ALLOWED_ORIGINS</code></td>
+<td><code>https://localhost:3000</code></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>In <code>source-code</code>: <code>docker compose --env-file ../.env -f docker/compose.dev.yaml up -d --wait</code></li>
+<li>In <code>source-code/backend</code>: <code>npm ci</code>, <code>npm run db:migrate</code>, <code>npm run db:seed:local</code>, <code>npm run build:apps</code></li>
+<li>In the same folder: <code>PORT=3101 npm run start:app customer-api</code></li>
+<li>In a second terminal, same folder: <code>PORT=3102 npm run start:app background-worker</code></li>
+<li>In <code>source-code/frontend</code>: <code>npm ci</code>, then <code>npm run dev:local</code></li>
+<li>Open <code>https://localhost:3000/?dealerToken=&lt;your LOCAL_DEALER_TOKEN&gt;</code> and accept the certificate warning.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Try</th>
+<th>What you should see</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get started, any name and 10-digit number, Send code</td>
+<td>The 6-digit code is the last one in <code>source-code/backend/sms.local.log</code></td>
+</tr>
+<tr>
+<td>Verify</td>
+<td>Home, with Awareness open and Education locked</td>
+</tr>
+<tr>
+<td>Finish both lessons of Awareness</td>
+<td>Stage 1 complete, 3 of 3 tips; Education opens</td>
+</tr>
+<tr>
+<td>The Education lesson</td>
+<td>The vehicle choice with two sample models</td>
+</tr>
+<tr>
+<td>Menu, Exit session</td>
+<td>Session ended. A phone stays there</td>
+</tr>
+<tr>
+<td>Wait 90 seconds on a signed-in screen</td>
+<td>A 20 second notice, then Session ended</td>
+</tr>
+</tbody>
+</table>
+<p>A kiosk returns to Welcome by itself; the local stand-ins register no kiosk, so you will see the phone behaviour. The browser check added <code>device: kiosk</code> to the entry answer to test it. Marks at the top left of a screen are the Next.js development overlay.</p>
+<h2 id="5-tests-that-changed">5. Tests that changed</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>14 front-end tests of EPIC-CUS-03</td>
+<td>New imports and prop names; same expected values, except the next three rows</td>
+</tr>
+<tr>
+<td><code>home-page</code> J11, change of language</td>
+<td>Checks that the query keys differ by language, in place of counting reload calls</td>
+</tr>
+<tr>
+<td><code>use-programme</code>, "tells every reader when the state changes"</td>
+<td><strong>Removed</strong>: the class it tested no longer exists</td>
+</tr>
+<tr>
+<td><code>use-programme</code>, group name</td>
+<td>"ReadLoader states" is now "the states of a server read"</td>
+</tr>
+<tr>
+<td><code>state-libraries</code></td>
+<td>Rewritten: no list of old files remains</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-checks">6. Checks</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Baseline</th>
+<th>Close</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Back-end unit</td>
+<td>4,210</td>
+<td>4,217</td>
+</tr>
+<tr>
+<td>Integration (PostgreSQL)</td>
+<td>318</td>
+<td>319</td>
+</tr>
+<tr>
+<td>Front-end unit</td>
+<td>1,333, one timed out</td>
+<td>1,362</td>
+</tr>
+<tr>
+<td>Screen checks (<code>test:ux</code>)</td>
+<td>55</td>
+<td>55 twice, none changed</td>
+</tr>
+<tr>
+<td>End to end</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>check.sh</code>, twice</td>
+<td>FAIL (the timeout)</td>
+<td>PASS both times; 835 commits scanned, no leaks</td>
+</tr>
+<tr>
+<td>Front-end lint errors</td>
+<td>71</td>
+<td>14, as planned; the other 57 are gone</td>
+</tr>
+<tr>
+<td>HLD stack failures (<code>check_stack.py --manifests</code>)</td>
+<td>42</td>
+<td>5, all known: form libraries and Tailwind (S20.4, S20.5)</td>
+</tr>
+<tr>
+<td>Browser check on the real stack</td>
+<td>not possible: no lessons</td>
+<td>every check passed (<code>test-results/browser/</code>)</td>
+</tr>
+<tr>
+<td>Storybook and production build</td>
+<td></td>
+<td>both build; the production build has DEF-PLT-017</td>
+</tr>
+<tr>
+<td>semgrep, dependency audit, gitleaks</td>
+<td></td>
+<td>0 semgrep findings; no leaks; front-end audit 0; back-end audit 0 at runtime, and findings in development tools only (packages as on <code>main</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The baseline failure was <code>no-raw-html.eslint.spec.ts</code>: 31.3 s against a limit of 30 s on a loaded machine. It is a security lint test, so its limit was not raised.</p>
+<h2 id="7-not-done-or-limits">7. Not done or limits</h2>
+<table>
+<thead>
+<tr>
+<th>Point</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Base LLDs</td>
+<td>EPIC-CUS-01, 02 and 03 are updated after your approval, archive first</td>
+</tr>
+<tr>
+<td>Text rules</td>
+<td>They cannot see every way of sharing state by hand; review covers that</td>
+</tr>
+<tr>
+<td>Synthetic lessons</td>
+<td>Text only: no picture or clip, since the content part is not built</td>
+</tr>
+<tr>
+<td>14 lint errors</td>
+<td>For S20.4</td>
+</tr>
+</tbody>
+</table></div></div><button class='menubtn' onclick="document.querySelector('nav.side').classList.toggle('open')">Menu</button>
+<script>(function(){var nav=document.querySelector('nav.side');if(!nav)return;var links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1));});
+function spy(){var y=window.scrollY+80,cur=0;heads.forEach(function(h,i){if(h&&h.offsetTop<=y)cur=i;});
+links.forEach(function(a,i){a.classList.toggle('on',i===cur);});var on=links[cur];if(on){var r=on.getBoundingClientRect(),n=nav.getBoundingClientRect();if(r.top<n.top||r.bottom>n.bottom)nav.scrollTop+=r.top-n.top-60;}}
+window.addEventListener('scroll',spy,{passive:true});spy();links.forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');});});})();</script><script src='https://cdn.jsdelivr.net/npm/mermaid@11.4.0/dist/mermaid.min.js'></script><script>if(window.mermaid){mermaid.initialize({startOnLoad:true,securityLevel:'loose'});}</script></body></html>

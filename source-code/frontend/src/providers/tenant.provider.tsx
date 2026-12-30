@@ -14,7 +14,9 @@
 'use client';
 
 import { paint } from '@/lib/paint';
-import { createContext, useContext, useSyncExternalStore, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { createContext, useContext, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 
 export interface TenantLook {
   readonly programmeName: string;
@@ -87,50 +89,46 @@ function tabStorage(): LookStorage | null {
 }
 
 export class TenantLookStore {
-  private current: TenantLook = NEUTRAL_LOOK;
-  private readonly listeners = new Set<() => void>();
-  /** True while the look comes from the storage: the server did not have it. */
-  private restored = false;
+  /** restored: the look comes from the storage, so the server did not have it. */
+  readonly api = createStore<{ readonly look: TenantLook; readonly restored: boolean }>(() => ({ look: NEUTRAL_LOOK, restored: false }));
 
   constructor(private readonly storage: LookStorage | null = tabStorage()) {
     try {
       const kept = storage?.getItem(LOOK_KEY);
       // A kept value is cleaned again: the storage can be changed by hand.
       if (kept) {
-        this.current = cleanLook(JSON.parse(kept));
-        this.restored = true;
+        this.api.setState({ look: cleanLook(JSON.parse(kept)), restored: true });
       }
     } catch {
-      this.current = NEUTRAL_LOOK;
+      this.api.setState({ look: NEUTRAL_LOOK, restored: false });
     }
+    // What useStore draws on the server and during hydration.
+    this.api.getInitialState = () => ({ look: this.serverLook(), restored: false });
   }
 
   /** TenantProvider.setLook: takes the look from the entry answer, cleans it and tells every reader. */
   setLook(raw: unknown): void {
-    this.current = cleanLook(raw);
-    this.restored = false;
+    const look = cleanLook(raw);
     try {
-      this.storage?.setItem(LOOK_KEY, JSON.stringify(this.current));
+      this.storage?.setItem(LOOK_KEY, JSON.stringify(look));
     } catch {
       /* A full or blocked storage leaves the look in memory only. */
     }
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ look, restored: false });
   }
 
   /** TenantProvider.look: the stored look; the neutral defaults before the entry answer arrives. */
   look(): TenantLook {
-    return this.current;
+    return this.api.getState().look;
   }
 
   /** What the server drew: a look read back from the storage is not in the server's HTML (no hydration error). */
   serverLook(): TenantLook {
-    return this.restored ? NEUTRAL_LOOK : this.current;
+    const { look, restored } = this.api.getState();
+    return restored ? NEUTRAL_LOOK : look;
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 }
 
 /** The one look store of the running screens. */
@@ -139,7 +137,7 @@ export const tenantLookStore = new TenantLookStore();
 const Context = createContext<TenantLookStore>(tenantLookStore);
 
 export function TenantProvider({ store = tenantLookStore, children }: { store?: TenantLookStore; children?: ReactNode }): ReactElement {
-  const look = useSyncExternalStore(store.subscribe, () => store.look(), () => store.serverLook());
+  const look = useStore(store.api, (s) => s.look);
   return (
     <Context.Provider value={store}>
       <div data-s="contents" ref={paint(lookStyle(look))}>{children}</div>
@@ -150,5 +148,5 @@ export function TenantProvider({ store = tenantLookStore, children }: { store?: 
 /** The look of the tenant for the component below the provider (the neutral look outside any provider). */
 export function useLook(): TenantLook {
   const store = useContext(Context);
-  return useSyncExternalStore(store.subscribe, () => store.look(), () => store.serverLook());
+  return useStore(store.api, (s) => s.look);
 }

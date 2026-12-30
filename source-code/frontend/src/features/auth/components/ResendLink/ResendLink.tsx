@@ -13,7 +13,7 @@
 
 'use client';
 
-import { useRef, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import { useCountdown, type Scheduler } from '@/features/auth/hooks/useCountdown';
@@ -62,7 +62,7 @@ export function ResendLink({ registrationId, seconds, waitMinutes = 0, onOutcome
   const safeSeconds = Number.isFinite(Number(seconds)) && typeof seconds === 'number' ? Math.max(0, Math.floor(seconds)) : 0;
   const { remaining, restart } = useCountdown(safeSeconds, scheduler);
   const [wait, setWait] = useState(waitMinutes);
-  const send = useRef(action ?? new CodeSendAction());
+  const [send] = useState(() => action ?? new CodeSendAction());
   const counting = remaining > 0;
   return (
     <div className="cx-center" data-s="col">
@@ -72,7 +72,7 @@ export function ResendLink({ registrationId, seconds, waitMinutes = 0, onOutcome
         id="resend"
         disabled={counting}
         aria-disabled={counting ? true : undefined}
-        onClick={() => void resendNow({ remaining, action: send.current, registrationId, restart, setWait, onOutcome })}
+        onClick={() => void resendNow({ remaining, action: send, registrationId, restart, setWait, onOutcome })}
       >
         {counting ? t('auth.code.resendIn', { seconds: String(remaining) }) : t('auth.code.resend')}
       </button>

@@ -12,9 +12,8 @@
  */
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { HomePage } from '@/features/programme/components/HomePage';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { Programme, ProgressView } from '@/features/programme/types/programme.types';
-import { Frame, SCREEN, SESSION } from './screen-data';
+import { Frame, SCREEN, SESSION, ready } from './screen-data';
 
 const meta = { title: 'screens/CUS-05 Home', parameters: SCREEN } satisfies Meta;
 export default meta;
@@ -36,7 +35,7 @@ const progress = (percent: number, lessonsDone: number, states: ReadonlyArray<'d
 
 // eslint-disable-next-line react/display-name -- a story render, not a component
 const draw = (view: ProgressView) => () => (
-  <Frame><HomePage session={SESSION} programmeLoader={new ReadLoader(async () => PROGRAMME)} progressLoader={new ReadLoader(async () => view)} /></Frame>
+  <Frame><HomePage session={SESSION} programmeRead={ready(PROGRAMME)} progressRead={ready(view)} /></Frame>
 );
 
 export const Main: StoryObj = { name: 'main', render: draw(progress(11, 1, ['open', 'locked', 'locked'])) };

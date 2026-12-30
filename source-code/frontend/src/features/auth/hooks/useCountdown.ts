@@ -13,7 +13,10 @@
 
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
 
 /** The clock and the timer the countdown needs (a fake is used in the tests). */
 export interface Scheduler {
@@ -31,9 +34,8 @@ const browserScheduler: Scheduler = {
 /** The counting, apart from React: the seconds left come from the clock, so a slow timer does not make the count late. */
 export class Countdown {
   private endsAt = 0;
-  private left = 0;
   private timer: number | null = null;
-  private readonly listeners = new Set<() => void>();
+  readonly api = readsCurrent(createStore<{ readonly left: number; readonly started: boolean }>(() => ({ left: 0, started: false })));
 
   constructor(private readonly scheduler: Scheduler = browserScheduler) {}
 
@@ -41,17 +43,16 @@ export class Countdown {
   start(seconds: number): void {
     this.stop();
     if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds <= 0) {
-      this.left = 0;
+      this.api.setState({ left: 0, started: true });
       return;
     }
     this.endsAt = this.scheduler.now() + Math.floor(seconds) * 1000;
-    this.left = Math.floor(seconds);
     this.timer = this.scheduler.every(() => this.tick(), 1000);
-    this.notify();
+    this.api.setState({ left: Math.floor(seconds), started: true });
   }
 
   remaining(): number {
-    return this.left;
+    return this.api.getState().left;
   }
 
   /** Clean up the timer (when the screen closes). */
@@ -60,21 +61,13 @@ export class Countdown {
     this.timer = null;
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 
   private tick(): void {
     const left = Math.max(0, Math.ceil((this.endsAt - this.scheduler.now()) / 1000));
-    if (left === this.left) return;
-    this.left = left;
+    if (left === this.remaining()) return;
     if (left === 0) this.stop();
-    this.notify();
-  }
-
-  private notify(): void {
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ left });
   }
 }
 
@@ -85,17 +78,14 @@ export class Countdown {
  * @dependencies none beyond the platform base
  */
 export function useCountdown(seconds: number, scheduler?: Scheduler): { remaining: number; restart: (seconds: number) => void } {
-  const countdown = useRef<Countdown | null>(null);
-  const started = useRef(false);
-  countdown.current ??= new Countdown(scheduler);
-  const c = countdown.current;
+  const [c] = useState(() => new Countdown(scheduler));
   useEffect(() => {
     c.start(seconds);
-    started.current = true;
     return () => c.stop();
   }, [c, seconds]);
-  const left = useSyncExternalStore(c.subscribe, () => c.remaining(), () => c.remaining());
+  const left = useStore(c.api, (s) => s.left);
+  const started = useStore(c.api, (s) => s.started);
   // Before the timer has started (the first draw, also on the server) the seconds given are shown, and no timer is made while drawing.
-  const remaining = started.current ? left : seconds;
+  const remaining = started ? left : seconds;
   return { remaining, restart: (s: number) => c.start(s) };
 }

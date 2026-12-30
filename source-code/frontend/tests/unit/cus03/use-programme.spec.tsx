@@ -9,16 +9,16 @@
  *
  * In plain words: the programme read has a loading, a success and an error state; a 401 or 404 goes to the session-expired handler; a read can be repeated; and nothing is kept after the screen is left or the data is cleared.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader, programmeLoader } from '../support/query';
 import { ApiError } from '@/lib/api-client';
-import { ReadLoader, useProgramme, programmeLoader } from '@/features/programme/hooks/useProgramme';
+import { useProgramme } from '@/features/programme/hooks/useProgramme';
 import { keyText, programmeKeys } from '@/features/programme/hooks/programme.keys';
 import type { Programme } from '@/features/programme/types/programme.types';
 
 const PROGRAMME: Programme = { version: 1, unlockInOrder: true, stages: [], modules: [] };
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
-describe('ReadLoader states', () => {
+describe('the states of a server read', () => {
   it('starts loading with no data', () => {
     const l = new ReadLoader(async () => PROGRAMME, () => undefined, 'k');
     expect(l.snapshot()).toEqual({ status: 'loading' });
@@ -50,15 +50,6 @@ describe('ReadLoader states', () => {
       await new ReadLoader(async () => { throw new ApiError(status, 'X', 'x'); }, onLost, 'k').load();
       expect(onLost).toHaveBeenCalledTimes(lost);
     }
-  });
-  it('tells every reader when the state changes and nobody after they stop', async () => {
-    const l = new ReadLoader(async () => PROGRAMME, () => undefined, 'k');
-    const seen: string[] = [];
-    const off = l.subscribe(() => seen.push(l.snapshot().status));
-    await l.load();
-    off();
-    await l.reload();
-    expect(seen).toEqual(['ready']);
   });
   it('clear drops the data, and an answer that arrives after clear is thrown away', async () => {
     let release: (p: Programme) => void = () => undefined;

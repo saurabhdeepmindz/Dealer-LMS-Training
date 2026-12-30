@@ -11,6 +11,9 @@
  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
  */
 
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+
 export type Language = 'en' | 'hi';
 
 /** The small part of a browser storage object that the store needs (a fake is used in the tests). */
@@ -41,35 +44,31 @@ export function deviceStorage(): KeyValueStorage | null {
  * @dependencies UseText (ST-CUS01-007-FE-11)
  */
 export class LanguageStore {
-  private value: Language;
-  private readonly listeners = new Set<() => void>();
+  /** The Zustand store: a part reads it with useStore. */
+  readonly api = readsCurrent(createStore<{ readonly language: Language }>(() => ({ language: 'en' })));
 
   constructor(private readonly storage: KeyValueStorage | null = null, requested?: string | null) {
-    this.value = [requested, this.stored()].find(isLanguage) ?? 'en';
+    this.api.setState({ language: [requested, this.stored()].find(isLanguage) ?? 'en' });
   }
 
   /** LanguageStore.set: keeps en or hi and tells every reader; any other value changes nothing. */
   set(language: unknown): Language {
-    if (!isLanguage(language) || language === this.value) return this.value;
-    this.value = language;
+    if (!isLanguage(language) || language === this.current()) return this.current();
     try {
       this.storage?.setItem(KEY, language);
     } catch {
       // a blocked storage only means the choice is not kept for the next visit
     }
-    this.listeners.forEach((fn) => fn());
-    return this.value;
+    this.api.setState({ language });
+    return this.current();
   }
 
   /** LanguageStore.current: the stored language; default is the language the address asked for, then English. */
   current(): Language {
-    return this.value;
+    return this.api.getState().language;
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 
   private stored(): string | null {
     try {

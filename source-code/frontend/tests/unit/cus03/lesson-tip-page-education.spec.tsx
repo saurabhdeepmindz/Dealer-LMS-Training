@@ -10,13 +10,12 @@
  * In plain words: the Education tip screen 'know your bike' (the same page as the Awareness tip, with the vehicle). It shows the model picker, the vehicle picture with red points, the note of
  * a point, the general tips for a model that is not covered, and passes the chosen model with the lesson read (API-PRG-03, model list API-PRG-05). A locked lesson shows the home screen and no tip.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader, lessonLoader } from '../support/query';
 import { LessonTipPage, refusalTarget } from '@/features/programme/components/LessonTipPage';
 import { vehicleKind, modelChecker } from '@/features/programme/utils/vehicle-view';
 import { backTarget, initFlow, step } from '@/features/programme/utils/tip-flow';
 import { nextChosen } from '@/features/programme/components/HotspotPicture';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
-import { lessonLoader, lessonReadKey, type LessonRead } from '@/features/programme/hooks/useLesson';
+import { lessonReadKey, type LessonRead } from '@/features/programme/hooks/useLesson';
 import { LessonClient, lessonPath, type LessonTip, type LessonView, type LessonVehicle } from '@/features/programme/services/lesson.service';
 import { VehicleModelClient, VEHICLE_MODELS_PATH, type VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
 import { ApiClient, ApiError, type FetchLike, type FetchResponse } from '@/lib/api-client';
@@ -56,7 +55,7 @@ async function draw(o: Opts = {}): Promise<string> {
   const loader = await loaded(o.refused ? { kind: 'refused' } : { kind: 'lesson', lesson: o.lesson ?? edu(COVERED) });
   return renderToStaticMarkup(
     <TenantProvider store={look}>
-      <LessonTipPage stageId="e" lessonId="e1" store={lang(o.l ?? 'en')} lessonLoader={loader} pickerLoader={await modelsLoader()} guide={new GuideCardStore()} initialPoint={o.point} initialPickerOpen={o.open} pictureStatus="loading" />
+      <LessonTipPage stageId="e" lessonId="e1" store={lang(o.l ?? 'en')} lessonRead={loader} modelsRead={await modelsLoader()} guide={new GuideCardStore()} initialPoint={o.point} initialPickerOpen={o.open} pictureStatus="loading" />
     </TenantProvider>,
   );
 }

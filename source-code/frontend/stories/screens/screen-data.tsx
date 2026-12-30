@@ -31,3 +31,10 @@ export function Frame({ children, back, idle }: { readonly children: ReactNode; 
     </CustomerShell>
   );
 }
+
+let reads = 0;
+/** A read of a screen that has its answer already, in its own place of the query cache. */
+export function ready<T>(data: T) {
+  reads += 1;
+  return { queryKey: ['story', String(reads)], queryFn: async (): Promise<T> => data, initialData: data };
+}

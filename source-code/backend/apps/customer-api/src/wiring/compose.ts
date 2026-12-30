@@ -103,6 +103,8 @@ export function composeCustomerApi(settings: CustomerApiSettings, resources: App
   const programmeSource = standIn('ProgrammeSourcePort');
   const programmeSettings = standIn('ProgrammeSettingsPort');
   const lessonReader = standIn('LessonReaderPort');
+  const lessonSource = standIn('PublishedLessonSourcePort');
+  const vehicleModels = standIn('VehicleModelSourcePort');
 
   // ---- tokens, cookies, sessions
   const random = new SecureRandom();
@@ -169,18 +171,18 @@ export function composeCustomerApi(settings: CustomerApiSettings, resources: App
   });
   const lessonProgress = new LessonProgressService({ steps: new TipStepPolicy(), tips: tipStates, transitions: { assertAllowed: () => undefined }, stages: stageProgress as never, now, newId: randomUUID });
   const progress = new ProgressService({ tenant: context, progress: progressRows, stages: stageProgress, results: standIn('ResultsPort'), certificate: standIn('CertificateStatePort') });
-  const progressSave = new ProgressSaveService({ tenant: context, lessons: lessonReader, transaction: tx, progress: progressRows, rules: new LaterWinsPolicy(), stages: stageProgress as never, now, newId: randomUUID });
+  const progressSave = new ProgressSaveService({ tenant: context, lessons: lessonReader, transaction: tx, progress: progressRows, rules: new LaterWinsPolicy(), stages: stageProgress as never, steps: lessonProgress, now, newId: randomUUID });
   const completion = new StageCompletionService({
     stages: stageProgress, settings: programmeSettings, unlock, stageStates, transitions: { assertAllowed: () => undefined }, transaction: { run: <T,>(work: (trx: never) => Promise<T>): Promise<T> => tx.run((trx) => work(trx as never)) }, audit: audit as never,
     summaries: new StageSummaryBuilder({ results: standIn('AssessmentResultPort'), masker: new LogMasker() }), now, newId: randomUUID,
   });
-  const catalogue = new VehicleModelCatalogue({ source: standIn('VehicleModelSourcePort'), limits: new LearningLimits(env, security).listLimits() });
+  const catalogue = new VehicleModelCatalogue({ source: vehicleModels, limits: new LearningLimits(env, security).listLimits() });
   const checksums = new ChecksumGuard();
   const content = new LessonContentReader({
-    source: standIn('PublishedLessonSourcePort'), picker: new TipLanguagePicker(),
+    source: lessonSource, picker: new TipLanguagePicker(),
     media: new LessonMediaAddressResolver({ addresses: standIn('MediaAddressPort'), files: { get: async () => { throw new Error('lesson files: the content epic is not built'); } } as never, checksums }),
   });
-  const lessonOpen = new LessonOpenService({ lessons: lessonReader, locks: unlock, content, models: catalogue, tips: tipStates, log: logger as never });
+  const lessonOpen = new LessonOpenService({ lessons: lessonReader, locks: unlock, content, models: catalogue, tips: tipStates, log: { info: (entry) => logger.log('lesson opened', entry) } });
 
   // ---- certificate, quiz and assistant parts for their library modules
   const certificateSettings = new CertificateConfig(env).defaults();
@@ -266,5 +268,5 @@ export function composeCustomerApi(settings: CustomerApiSettings, resources: App
   };
   const consentNoticeTenant = new ConsentNoticeTenantInterceptor(resolver, context);
 
-  return { libraryParts, controllerParts, pieces, consentNoticeTenant, seed: { dealerTokens, tenantSettings, textMessages } };
+  return { libraryParts, controllerParts, pieces, consentNoticeTenant, seed: { dealerTokens, tenantSettings, textMessages, lessons: { programme: programmeSource, lessons: lessonReader, content: lessonSource, models: vehicleModels } } };
 }

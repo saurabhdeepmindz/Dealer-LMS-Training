@@ -9,10 +9,8 @@
  *
  * In plain words: the stage-complete screen in each of its states and in both languages: counts of seen tips, the guide message with the name as text, the three stages, the buttons, the quiz result, and the states loading, error and not complete.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader, stageCompletionLoader } from '../support/query';
 import { StageCompletePage } from '@/features/programme/components/StageCompletePage';
-import { stageCompletionLoader } from '@/features/programme/hooks/useStageCompletion';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { CompletionRead, StageCompletion } from '@/features/programme/services/stage-completion.service';
 import type { Programme } from '@/features/programme/types/programme.types';
 import { stageTextHi } from '@/resources/hi/programme-stage';
@@ -44,7 +42,7 @@ async function draw(summary: StageCompletion | 'loading' | 'error' | 'not-comple
   const programmeLoader = await loaderOf(async () => PROGRAMME);
   return renderToStaticMarkup(
     <TenantProvider store={look}>
-      <StageCompletePage stageId="s1" store={new LanguageStore(mem(), language)} completionLoader={completionLoader} programmeLoader={programmeLoader} session={{ read: () => ({ name, language, deviceKind: 'phone', idleSeconds: 1 }) }} />
+      <StageCompletePage stageId="s1" store={new LanguageStore(mem(), language)} completionRead={completionLoader} programmeRead={programmeLoader} session={{ read: () => ({ name, language, deviceKind: 'phone', idleSeconds: 1 }) }} />
     </TenantProvider>,
   );
 }

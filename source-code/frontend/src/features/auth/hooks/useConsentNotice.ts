@@ -13,7 +13,10 @@
 
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
+import { readThroughCache } from '@/lib/query-client';
+import { useQueryCache } from '@/lib/use-query-cache';
 import { ConsentApi } from '@/features/auth/services/consent.service';
 import type { ConsentNotice, Language } from '@/features/auth/types/auth.types';
 
@@ -43,18 +46,20 @@ export class ConsentNoticeQuery {
  * @dependencies ConsentApi.notice (ST-CUS01-009-FE-06)
  */
 export function useConsentNotice(language: Language, query: ConsentNoticeQuery = new ConsentNoticeQuery(), dealerToken?: string): { state: ConsentNoticeState; reload: () => void } {
-  const [state, setState] = useState<ConsentNoticeState>({ status: 'loading' });
-  const [round, setRound] = useState(0);
-  useEffect(() => {
-    let live = true;
-    setState({ status: 'loading' });
-    void query.query(language, dealerToken).then((next) => live && setState(next));
-    return () => {
-      live = false;
-    };
-    // the notice is asked for again when the language changes or the customer taps Try again
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [language, round, dealerToken]);
-  const reload = useCallback(() => setRound((n) => n + 1), []);
+  const read = useQuery({ queryKey: ['auth', 'consent-notice', language, dealerToken ?? ''], queryFn: () => query.query(language, dealerToken) }, useQueryCache());
+  // Try again and another language both show the loading line until the answer is there
+  const state: ConsentNoticeState = read.data === undefined || read.isFetching ? { status: 'loading' } : read.data;
+  const { refetch } = read;
+  const reload = useCallback(() => void refetch(), [refetch]);
   return { state, reload };
+}
+
+/** The service of the full text panel. */
+export function fullTextApi(): Pick<ConsentApi, 'notice'> {
+  return new ConsentApi();
+}
+
+/** The full text, read on the tap through the query cache; a double tap shares one request. */
+export function readFullText<T>(client: QueryClient, language: Language, read: () => Promise<T>): Promise<T> {
+  return readThroughCache(client, ['auth', 'consent-full-text', language], read);
 }

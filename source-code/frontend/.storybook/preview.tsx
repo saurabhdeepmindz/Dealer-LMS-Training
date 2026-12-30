@@ -13,6 +13,7 @@ import type { Preview } from '@storybook/nextjs-vite';
 import '../src/app/globals.css';
 import { tenantLookStore } from '../src/providers/tenant.provider';
 import { languageStore } from '../src/store/language.store';
+import { clearQueryCache } from '../src/lib/query-client';
 
 // A sample tenant look, so that headers show a name; a screen story gives the look of its mock-up.
 const SAMPLE = { programmeName: 'Sample Programme', assistantName: 'Assistant' };
@@ -20,6 +21,7 @@ const SAMPLE = { programmeName: 'Sample Programme', assistantName: 'Assistant' }
 const preview: Preview = {
   // Set before every story, so that no story keeps the language or the look of the one before it.
   beforeEach: ({ parameters }) => {
+    clearQueryCache();
     languageStore.set(parameters.language ?? 'en');
     tenantLookStore.setLook(parameters.look ?? SAMPLE);
   },

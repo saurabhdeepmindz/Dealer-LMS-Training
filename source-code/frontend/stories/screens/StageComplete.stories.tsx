@@ -14,10 +14,9 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { StageCompletePage } from '@/features/programme/components/StageCompletePage';
 import { CompletionMark } from '@/features/programme/components/CompletionMark';
 import { StageSummaryRow } from '@/features/programme/components/StageSummaryRow';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { CompletionRead, StageCompletion } from '@/features/programme/services/stage-completion.service';
 import type { Programme } from '@/features/programme/types/programme.types';
-import { Frame, HINDI, SCREEN, SESSION, noop } from './screen-data';
+import { Frame, HINDI, SCREEN, SESSION, noop, ready } from './screen-data';
 
 const meta = { title: 'screens/CUS-08 Stage complete', parameters: SCREEN } satisfies Meta;
 export default meta;
@@ -34,8 +33,8 @@ const draw = (summary: StageCompletion) => () => (
   <Frame back>
     <StageCompletePage
       stageId={summary.stageId} navigate={noop} session={SESSION}
-      completionLoader={new ReadLoader<CompletionRead>(async () => ({ kind: 'summary', summary }))}
-      programmeLoader={new ReadLoader<Programme>(async () => PROGRAMME)}
+      completionRead={ready<CompletionRead>({ kind: 'summary', summary })}
+      programmeRead={ready(PROGRAMME)}
     />
   </Frame>
 );

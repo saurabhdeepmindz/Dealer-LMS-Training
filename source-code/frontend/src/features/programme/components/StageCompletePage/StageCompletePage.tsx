@@ -12,6 +12,7 @@
  * @slice 11  @action new  @kind component
  * @hf HF-CUS-08-stage-complete.html  (states: awareness-complete, education-complete, assessment-complete-shown-with-the-result-instead)
  */
+import { loadPage } from '@/lib/navigation';
 import { useEffect, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
 import { ROUTES, comingSoonPath, learnLessonPath } from '@/constants/addressMap';
@@ -19,7 +20,7 @@ import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import type { GuideCardStore } from '@/store/guide-card.store';
 import { sessionStore, type SessionInfo } from '@/store/session.store';
-import { useProgramme, type ReadLoader } from '@/features/programme/hooks/useProgramme';
+import { useProgramme, type ReadOptions } from '@/features/programme/hooks/useProgramme';
 import { useStageCompletion } from '@/features/programme/hooks/useStageCompletion';
 import type { CompletionRead, StageCompletion } from '@/features/programme/services/stage-completion.service';
 import type { Programme } from '@/features/programme/types/programme.types';
@@ -30,9 +31,9 @@ export interface StageCompletePageProps {
   readonly stageId: string;
   readonly store?: LanguageStore;
   /** The read of the summary (API-PRG-06); the page makes its own when none is given. */
-  readonly completionLoader?: ReadLoader<CompletionRead>;
+  readonly completionRead?: ReadOptions<CompletionRead>;
   /** The programme, for the first lesson of the next stage. */
-  readonly programmeLoader?: ReadLoader<Programme>;
+  readonly programmeRead?: ReadOptions<Programme>;
   readonly session?: { read(): SessionInfo | undefined };
   readonly guide?: GuideCardStore;
   readonly card?: GuideCardPort;
@@ -43,7 +44,7 @@ export interface StageCompletePageProps {
   readonly navigate?: (href: string) => void;
 }
 
-const go = (href: string): void => { window.location.assign(href); };
+const go = loadPage;
 
 const stageName = (s: StageCompletion, stageId: string): string => s.stages.find((x) => x.stageId === stageId)?.name ?? '';
 
@@ -119,11 +120,11 @@ function Summary({ summary, programme, t, props, name }: { readonly summary: Sta
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export function StageCompletePage(props: StageCompletePageProps): ReactElement {
-  const { stageId, store = languageStore, completionLoader, programmeLoader, session = sessionStore, navigate = go } = props;
+  const { stageId, store = languageStore, completionRead, programmeRead, session = sessionStore, navigate = go } = props;
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
-  const read = useStageCompletion(stageId, completionLoader);
-  const { programme } = useProgramme(programmeLoader);
+  const read = useStageCompletion(stageId, completionRead);
+  const { programme } = useProgramme(programmeRead, language);
   useEffect(() => { if (read.notComplete) navigate(ROUTES.home); }, [read.notComplete]); // eslint-disable-line react-hooks/exhaustive-deps
   if (read.notComplete) return <div className="cx-body"><a className="cx-btn" href={ROUTES.home}>{t('stage.home')}</a></div>;
   if (read.status === 'error') {

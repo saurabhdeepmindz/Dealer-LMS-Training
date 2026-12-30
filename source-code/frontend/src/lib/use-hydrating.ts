@@ -1,25 +1,23 @@
 /**
- * @lld EPIC-CUS-02 v0.1
- * @lld-file docs/modules/CUS/lld/EPIC-CUS-02/LLD-EPIC-CUS-02-session-menu-states-v0.1.md
- * @pseudo-source docs/modules/CUS/lld/EPIC-CUS-02/pseudo-code/frontend/src/lib/use-hydrating.ts
- * @lld-synced v0.1
- * @status built
- * @subtask ST-CUS02-008-FE-01
- * @story US-CUS02-008
- * @contract none
- * @defect DEF-CUS-012
+ * @file    use-hydrating.ts
+ * @module  Frontend
+ * @fix     DEF-CUS-036
+ * @status  built
+ * @since   2026-12-28
+ *
+ * In plain words: true only in the browser while the page drawn by the server is being taken over, so a part can leave out what
+ * the server could not know (the name kept in the tab). After the first screen it stays false.
  */
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect } from 'react';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 
-const never = () => () => undefined;
+const page = createStore<{ readonly takenOver: boolean }>(() => ({ takenOver: false }));
 
-/**
- * useHydrating: true only while React takes over the HTML that the server sent.
- * In plain words: a screen that reads the browser's storage draws, in that one pass, what the server drew without the storage, and
- * the stored values right after it. On the server, and on a screen drawn in the browser only, the answer is false.
- */
 export function useHydrating(): boolean {
-  return useSyncExternalStore(never, () => false, () => typeof window !== 'undefined');
+  const takenOver = useStore(page, (s) => s.takenOver);
+  useEffect(() => page.setState({ takenOver: true }), []);
+  return typeof window !== 'undefined' && !takenOver;
 }

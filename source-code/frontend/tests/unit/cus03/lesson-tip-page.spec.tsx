@@ -11,11 +11,10 @@
  * saves a tip as seen or skipped (API-PRG-04) and moves on, offers the skipped tips again at the end and opens the stage-complete screen. The J cases work on the pure flow of the tips
  * (what the screen does after each tap); the E cases are component tests of the markup of the HF page. No text is written in the code.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader, lessonLoader } from '../support/query';
 import { LessonTipPage, refusalTarget } from '@/features/programme/components/LessonTipPage';
 import { backTarget, goBackToSkipped, initFlow, isLast, step, type FlowState } from '@/features/programme/utils/tip-flow';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
-import { lessonLoader, type LessonRead } from '@/features/programme/hooks/useLesson';
+import { type LessonRead } from '@/features/programme/hooks/useLesson';
 import { LessonClient, lessonPath, type LessonTip, type LessonView } from '@/features/programme/services/lesson.service';
 import { ApiClient, ApiError, type FetchLike, type FetchResponse } from '@/lib/api-client';
 import { ROUTES, learnCompletePath } from '@/constants/addressMap';
@@ -48,7 +47,7 @@ async function draw(o: Opts = {}): Promise<string> {
   const card = o.captured ? ((p: { data: { text: string } }) => { o.captured!.push(p.data.text); return null; }) : undefined;
   return renderToStaticMarkup(
     <TenantProvider store={look}>
-      <LessonTipPage stageId="a" lessonId="a1" store={lang(o.l ?? 'en')} lessonLoader={loader} guide={new GuideCardStore()} initialFlow={o.flow} pictureStatus={o.picture} card={card as never} />
+      <LessonTipPage stageId="a" lessonId="a1" store={lang(o.l ?? 'en')} lessonRead={loader} guide={new GuideCardStore()} initialFlow={o.flow} pictureStatus={o.picture} card={card as never} />
     </TenantProvider>,
   );
 }
@@ -64,7 +63,7 @@ describe('TC-CUS03-009-C03 the screen reads API-PRG-03', () => {
     expect(op?.['x-contract-id']).toBe('API-PRG-03');
     const l = lessonLoader(new LessonClient(new ApiClient({ fetch })), { lessonId: 'a1' });
     await l.load();
-    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonLoader={l} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonRead={l} guide={new GuideCardStore()} /></TenantProvider>);
     expect(calls).toEqual([`GET ${lessonPath('a1')}`]);
     expect(out).toContain('Heading 1');
   });
@@ -73,20 +72,20 @@ describe('TC-CUS03-009-C03 the screen reads API-PRG-03', () => {
 describe('the screen while it loads, fails, is refused or has no tip', () => {
   it('shows a loading line and no tip while the lesson is read', () => {
     const l = new ReadLoader<LessonRead>(async () => ({ kind: 'lesson', lesson: FIVE }));
-    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonLoader={l} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonRead={l} guide={new GuideCardStore()} /></TenantProvider>);
     expect(out).toContain('Your tip is loading');
     expect(out).not.toContain('Heading 1');
   });
   it('shows a plain error with a try again button and no technical text when the read failed', async () => {
     const l = new ReadLoader<LessonRead>(async () => { throw new ApiError(500, 'X', 'boom stack'); }, () => undefined);
     await l.load();
-    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonLoader={l} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonRead={l} guide={new GuideCardStore()} /></TenantProvider>);
     expect(out).toContain('We could not load this tip');
     expect(out).toContain('Try again');
     expect(out).not.toContain('boom');
   });
   it('a refusal shows no tip text and a link to the home screen', async () => {
-    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonLoader={await loaded({ kind: 'refused' })} guide={new GuideCardStore()} /></TenantProvider>);
+    const out = renderToStaticMarkup(<TenantProvider store={look}><LessonTipPage stageId="a" lessonId="a1" store={lang('en')} lessonRead={await loaded({ kind: 'refused' })} guide={new GuideCardStore()} /></TenantProvider>);
     expect(refusalTarget()).toBe(ROUTES.home);
     expect(out).toContain(`href="${ROUTES.home}"`);
     expect(out).not.toContain('Heading');

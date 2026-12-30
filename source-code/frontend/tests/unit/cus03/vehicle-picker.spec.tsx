@@ -9,10 +9,9 @@
  *
  * In plain words: the vehicle picker, as the HF page draws it: the heading line with the model and the counter, the chooser 'Which vehicle do you ride?' with the covered models first and 'Another model' last, the model the customer has now marked. A model the server refuses keeps the earlier choice, shows the fixed message and saves nothing.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader } from '../support/query';
 import { ApiClient, ApiError, type FetchInit, type FetchLike, type FetchResponse } from '@/lib/api-client';
 import { LessonClient } from '@/features/programme/services/lesson.service';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
 import { TipProgressBar } from '@/features/programme/components/TipProgressBar';
 import { VehiclePicker, applyPick, orderModels, type PickState, type VehiclePickerProps } from '@/features/programme/components/VehiclePicker';
@@ -25,7 +24,7 @@ const lang = (l: 'en' | 'hi') => new LanguageStore(mem(), l);
 const PAGE: VehicleModelPage = { models: [{ modelId: 'm3', name: 'Trail 200', covered: false }, { modelId: 'm1', name: 'City 100', covered: true }, { modelId: 'm2', name: 'Road 125', covered: true }], nextCursor: null };
 const loaded = async (page: VehicleModelPage = PAGE): Promise<ReadLoader<VehicleModelPage>> => { const l = new ReadLoader<VehicleModelPage>(async () => page, () => undefined); await l.load(); return l; };
 async function draw(p: Partial<VehiclePickerProps> = {}, l: 'en' | 'hi' = 'en'): Promise<string> {
-  return renderToStaticMarkup(<VehiclePicker counter="Tip 1 of 4" selectedId="m1" selectedName="City 100" check={async () => undefined} loader={await loaded()} initialOpen store={lang(l)} {...p} />);
+  return renderToStaticMarkup(<VehiclePicker counter="Tip 1 of 4" selectedId="m1" selectedName="City 100" check={async () => undefined} modelsRead={await loaded()} initialOpen store={lang(l)} {...p} />);
 }
 
 describe('VehiclePicker (HF-CUS-07 main)', () => {
@@ -68,10 +67,10 @@ describe('VehiclePicker (HF-CUS-07 main)', () => {
   });
   it('shows a note while the list loads and a note with a retry when it failed', async () => {
     const loading = new ReadLoader<VehicleModelPage>(async () => PAGE, () => undefined);
-    expect(await draw({ loader: loading })).toContain('Loading the models');
+    expect(await draw({ modelsRead: loading })).toContain('Loading the models');
     const broken = new ReadLoader<VehicleModelPage>(async () => { throw new ApiError(500, 'X', 'x'); }, () => undefined);
     await broken.load();
-    const html = await draw({ loader: broken });
+    const html = await draw({ modelsRead: broken });
     expect(html).toContain('We could not load the models. Please try again.');
     expect(html).toContain('>Try again<');
   });

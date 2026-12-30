@@ -12,7 +12,12 @@
  */
 'use client';
 
-import { useMemo, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import type { QueryClient } from '@tanstack/react-query';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+import { clearQueryCache, getQueryClient, sendThroughCache } from '@/lib/query-client';
 import { ApiError } from '@/lib/api-client';
 import { ConnectionStatus } from '@/lib/connection-status';
 import { ROUTES } from '@/constants/addressMap';
@@ -25,14 +30,21 @@ export interface ExitParts {
   readonly api: { end(): Promise<void> };
   readonly cleaner: { clear(): Promise<unknown> };
   readonly go: (path: string) => void;
+  /** What was read for this customer. */
+  readonly cache?: { clear(): void };
   readonly connection: { online(): boolean; onChange(listener: (online: boolean) => void): () => void };
+}
+
+/** The parts of the running app. Ending the session on the server is a save through the query cache. */
+export function appExitParts(go: (path: string) => void, client: QueryClient = getQueryClient()): ExitParts {
+  const session = new SessionApi();
+  return { api: { end: () => sendThroughCache(client, ['auth', 'session', 'end'], () => session.end()) }, cleaner: new DeviceDataCleaner(), cache: { clear: () => clearQueryCache(client) }, go, connection: new ConnectionStatus() };
 }
 
 /** The work of exit apart from React: save, end once, clear and show Session ended; retry the end call when the connection returns. */
 export class ExitSession {
   private running: Promise<void> | null = null;
-  private busy = false;
-  private readonly listeners = new Set<() => void>();
+  readonly api = readsCurrent(createStore<{ readonly busy: boolean }>(() => ({ busy: false })));
 
   constructor(private readonly p: ExitParts) {}
 
@@ -43,17 +55,13 @@ export class ExitSession {
   }
 
   working(): boolean {
-    return this.busy;
+    return this.api.getState().busy;
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 
   private set(busy: boolean): void {
-    this.busy = busy;
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ busy });
   }
 
   private async run(): Promise<void> {
@@ -61,6 +69,8 @@ export class ExitSession {
     try {
       await this.p.queue?.flush().catch(() => undefined);
       if (await this.endOnce()) {
+        // the name stays for the thank-you line; Session ended then clears the rest
+        this.p.cache?.clear();
         this.p.go(ROUTES.ended);
         return;
       }
@@ -100,9 +110,8 @@ export class ExitSession {
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export function useExitSession(go: (path: string) => void, parts?: ExitParts): { exit: () => Promise<void>; working: boolean } {
-  const ref = useRef<ExitSession | null>(null);
-  ref.current ??= new ExitSession(parts ?? { api: new SessionApi(), cleaner: new DeviceDataCleaner(), go, connection: new ConnectionStatus() });
-  const x = ref.current;
-  const working = useSyncExternalStore(x.subscribe, () => x.working(), () => false);
-  return useMemo(() => ({ exit: () => x.exit(), working }), [x, working]);
+  const [x] = useState(() => new ExitSession(parts ?? appExitParts(go)));
+  const busy = useStore(x.api, (s) => s.busy);
+  const exit = useCallback(() => x.exit(), [x]);
+  return useMemo(() => ({ exit, working: busy }), [exit, busy]);
 }

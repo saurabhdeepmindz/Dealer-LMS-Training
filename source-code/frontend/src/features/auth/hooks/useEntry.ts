@@ -13,7 +13,8 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useQueryCache } from '@/lib/use-query-cache';
 import { ApiError } from '@/lib/api-client';
 import { EntryApi } from '@/features/auth/services/entry.service';
 import type { EntryAnswer } from '@/features/auth/types/auth.types';
@@ -51,15 +52,6 @@ export class EntryQuery {
  * @dependencies EntryApi.resolve (ST-CUS01-007-FE-05)
  */
 export function useEntry(params: { dealerToken?: string; language?: string }, query: EntryQuery = new EntryQuery()): EntryStatus {
-  const [state, setState] = useState<EntryStatus>({ status: 'loading' });
-  useEffect(() => {
-    let live = true;
-    void query.query(params).then((next) => live && setState(next));
-    return () => {
-      live = false;
-    };
-    // the query runs once for the token and language of the address
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.dealerToken, params.language]);
-  return state;
+  const read = useQuery({ queryKey: ['auth', 'entry', params.dealerToken ?? '', params.language ?? ''], queryFn: () => query.query(params) }, useQueryCache());
+  return read.data ?? { status: 'loading' };
 }

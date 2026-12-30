@@ -13,18 +13,20 @@
 
 'use client';
 
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react';
+import { useQueryCache } from '@/lib/use-query-cache';
+import { loadPage } from '@/lib/navigation';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { ROUTES, learnCompletePath } from '@/constants/addressMap';
 import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import type { GuideCardStore } from '@/store/guide-card.store';
-import type { ReadLoader } from '@/features/programme/hooks/useProgramme';
-import { lessonLoader as makeLoader, useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
+import type { ReadOptions } from '@/features/programme/hooks/useProgramme';
+import { lessonQuery, modelCheck, useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
 import { useSaveTip } from '@/features/programme/hooks/useSaveTip';
 import type { ProgressApi } from '@/features/programme/services/progress.service';
-import { LessonClient, type LessonTip, type LessonView } from '@/features/programme/services/lesson.service';
+import type { LessonClient, LessonTip, LessonView } from '@/features/programme/services/lesson.service';
 import type { VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
 import { EducationTipBody } from '@/features/programme/components/EducationTipBody';
 import { VehiclePicker } from '@/features/programme/components/VehiclePicker';
@@ -42,13 +44,13 @@ export interface LessonTipPageProps {
   readonly lessonId: string;
   readonly store?: LanguageStore;
   /** The read of the lesson (API-PRG-03); the page makes its own when none is given. */
-  readonly lessonLoader?: ReadLoader<LessonRead>;
+  readonly lessonRead?: ReadOptions<LessonRead>;
   /** The progress client that saves a tip (API-PRG-04); the real one when none is given. */
   readonly saveApi?: Pick<ProgressApi, 'save'>;
   /** The lesson client used when the customer picks another model (the Education lesson); the real one when none is given. */
   readonly client?: Pick<LessonClient, 'getLesson'>;
   /** The read of the model list of the picker (API-PRG-05). */
-  readonly pickerLoader?: ReadLoader<VehicleModelPage>;
+  readonly modelsRead?: ReadOptions<VehicleModelPage>;
   readonly guide?: GuideCardStore;
   readonly card?: GuideCardPort;
   readonly onAsk?: () => void;
@@ -68,7 +70,7 @@ export function refusalTarget(): string {
   return ROUTES.home;
 }
 
-const go = (href: string): void => { window.location.assign(href); };
+const go = loadPage;
 
 function Message({ children }: { readonly children: ReactNode }): ReactElement {
   return <div className="cx-body">{children}</div>;
@@ -116,14 +118,15 @@ function BackButton({ onBack, t }: { readonly onBack: () => void; readonly t: TF
  * @dependencies useLesson (ST-CUS03-009-FE-07); useSaveTip (ST-CUS03-009-FE-08); TipProgressBar, TipPicture, SkippedTipsNotice, TipActions (FE-03 to FE-06); GuideCardSlot (EPIC-CUS-02); OutputEncoder (ST-PLT01-003-FE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonLoader, saveApi, client, pickerLoader, guide, card, onAsk, askSlot, navigate = go, initialFlow, initialPoint = null, initialPickerOpen, pictureStatus }: LessonTipPageProps): ReactElement {
+export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonRead, saveApi, client, modelsRead, guide, card, onAsk, askSlot, navigate = go, initialFlow, initialPoint = null, initialPickerOpen, pictureStatus }: LessonTipPageProps): ReactElement {
   const language = useLanguage(store);
+  const cache = useQueryCache();
   const t = makeText({ current: () => language });
   const [model, setModel] = useState<string | undefined>(undefined);
   const [general, setGeneral] = useState(false);
   const [point, setPoint] = useState<string | null>(initialPoint);
-  const loader = useMemo(() => (model === undefined ? lessonLoader : client ? makeLoader(client, { lessonId, language, modelId: model }) : undefined), [lessonLoader, client, model, language, lessonId]);
-  const read = useLesson({ lessonId, language, modelId: model }, loader);
+  const chosenRead = model === undefined ? lessonRead : client ? lessonQuery(client, { lessonId, language, modelId: model }) : undefined;
+  const read = useLesson({ lessonId, language, modelId: model }, chosenRead);
   const [local, setLocal] = useState<FlowState | undefined>(initialFlow);
   const [failed, setFailed] = useState(false);
   const saver = useSaveTip(saveApi);
@@ -164,7 +167,7 @@ export function LessonTipPage({ stageId, lessonId, store = languageStore, lesson
         {flow.position > 0 && !flow.review ? <BackButton t={t} onBack={() => { const b = backTarget(flow); if (b.kind === 'tip') setLocal(b.state); }} /> : null}
         <h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1>
         <GuideCardSlot variant="strip" text={tip.text} store={store} guide={guide} card={card} onAsk={onAsk} />
-        {vehicle && !flow.review ? <VehiclePicker counter={counter} selectedId={vehicle.modelId} selectedName={vehicleName(vehicle, t)} check={modelChecker(client ?? new LessonClient(), lesson.lessonId, language)} onChosen={chosen} loader={pickerLoader} initialOpen={initialPickerOpen ?? vehicleKind(vehicle) === 'unknown'} store={store} /> : null}
+        {vehicle && !flow.review ? <VehiclePicker counter={counter} selectedId={vehicle.modelId} selectedName={vehicleName(vehicle, t)} check={modelChecker(modelCheck(cache, client), lesson.lessonId, language)} onChosen={chosen} modelsRead={modelsRead} initialOpen={initialPickerOpen ?? vehicleKind(vehicle) === 'unknown'} store={store} /> : null}
         <div className="cx-stack">
           <TipProgressBar current={flow.position + 1} states={flow.marks} showHeading={!vehicle || flow.review} store={store} />
           {flow.review ? <SkippedTipsNotice skipped={skippedNumbers(flow)} stageName={lesson.name} store={store} /> : vehicle

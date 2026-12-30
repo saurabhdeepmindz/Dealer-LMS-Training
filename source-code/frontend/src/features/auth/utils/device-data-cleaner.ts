@@ -12,6 +12,8 @@
  */
 import { sessionStore } from '@/store/session.store';
 import { registrationDraftStore } from '@/store/registration-draft.store';
+import { guideCardStore } from '@/store/guide-card.store';
+import { clearQueryCache } from '@/lib/query-client';
 import { ROUTES } from '@/constants/addressMap';
 
 /** What is kept on purpose: the language the customer chose. The encrypted offline queue is in the database, not in these stores. */
@@ -29,6 +31,8 @@ export interface CleanerParts {
   readonly session: { clear(): void };
   readonly draft: { clear(): void };
   readonly queryCache?: { clear(): void };
+  /** The guide card's sound and open settings. */
+  readonly guide?: { clear(): void };
   readonly local?: Bag;
   /** Session storage of the tab. */
   readonly session2?: Bag;
@@ -42,6 +46,8 @@ function browserParts(): CleanerParts {
   return {
     session: sessionStore,
     draft: registrationDraftStore,
+    queryCache: { clear: () => clearQueryCache() },
+    guide: guideCardStore,
     local: w?.localStorage,
     session2: w?.sessionStorage,
     caches: typeof caches === 'undefined' ? undefined : caches,
@@ -87,6 +93,7 @@ export class DeviceDataCleaner {
     await step('session', () => p.session.clear());
     await step('draft', () => p.draft.clear());
     await step('queryCache', () => p.queryCache?.clear());
+    await step('guide', () => p.guide?.clear());
     await step('local', () => emptyBag(p.local, KEEP));
     await step('sessionStorage', () => emptyBag(p.session2, [DEVICE_KEY]));
     await step('cacheStorage', async () => {

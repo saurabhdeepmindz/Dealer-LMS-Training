@@ -12,11 +12,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, lessonLoader } from '../support/query';
 import { CustomerShell } from '@/components/layout/CustomerShell';
 import { LessonTipPage } from '@/features/programme';
 import LessonTipRoute from '@/app/(customer)/learn/[stage]/[lesson]/page';
-import { lessonLoader } from '@/features/programme/hooks/useLesson';
 import { ApiError } from '@/lib/api-client';
 import { ROUTES } from '@/constants/addressMap';
 import { LanguageStore } from '@/store/language.store';
@@ -65,7 +64,7 @@ describe('TC-CUS03-009-S01 a lesson of a stage that is not unlocked', () => {
       const l = lessonLoader({ getLesson: async () => { throw new ApiError(status, 'STAGE_LOCKED', 'The stage is locked by the rule: finish stage one'); } }, { lessonId: 'a2' });
       await l.load();
       const out = renderToStaticMarkup(
-        <TenantProvider store={look}><LessonTipPage stageId="b" lessonId="a2" store={new LanguageStore(mem(), 'en')} lessonLoader={l} guide={new GuideCardStore()} /></TenantProvider>,
+        <TenantProvider store={look}><LessonTipPage stageId="b" lessonId="a2" store={new LanguageStore(mem(), 'en')} lessonRead={l} guide={new GuideCardStore()} /></TenantProvider>,
       );
       expect(out).toContain(`href="${ROUTES.home}"`);
       expect(out).not.toContain('cx-title');

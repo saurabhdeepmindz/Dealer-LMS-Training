@@ -12,7 +12,8 @@
  */
 'use client';
 
-import { useSyncExternalStore, type ReactElement } from 'react';
+import { type ReactElement } from 'react';
+import { useStore } from 'zustand';
 import { AssistantGreeting } from '@/components/shared/AssistantGreeting';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { GuideCardContext, type GuideCardData } from '@/lib/guide-card/guide-card-context';
@@ -86,7 +87,7 @@ export function GuideCardSlot({ variant, text, name, enabled = true, card: Card,
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
   const look = useLook();
-  const state = useSyncExternalStore(guide.subscribe, guide.snapshot, guide.snapshot);
+  const state = useStore(guide.api);
   if (!enabled) return null;
   const data = new GuideCardContext().build({ name, language, text });
   if (Card) return <Card data={data} sound={state.sound} expanded={state.expanded} onEvent={(e) => { handleCardEvent(e, guide, onAsk); }} />;

@@ -9,8 +9,8 @@
  *
  * In plain words: the read of the stage summary goes from loading to the summary, not complete or error; a refusal is not a lost session.
  */
+import { stageCompletionLoader } from '../support/query';
 import { ApiError } from '@/lib/api-client';
-import { stageCompletionLoader } from '@/features/programme/hooks/useStageCompletion';
 
 const fail = (status: number) => ({ getCompletion: async () => { throw new ApiError(status, 'X', 'x'); } });
 

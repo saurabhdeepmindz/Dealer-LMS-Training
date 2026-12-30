@@ -10,9 +10,8 @@
  * In plain words: runs the UX walk of the Awareness tip screen (tests/ux/lesson-tip.ux.spec.ts) on the built screen against the HF page, and proves the walk fails when the control it walks is taken away (the labels of the bar, the back arrow, a button, the Hindi text, a class the page does not have).
  */
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader } from '../support/query';
 import { LessonTipPage } from '@/features/programme/components/LessonTipPage';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { LessonRead } from '@/features/programme/hooks/useLesson';
 import type { LessonTip, LessonView } from '@/features/programme/services/lesson.service';
 import { initFlow, step, type FlowState } from '@/features/programme/utils/tip-flow';
@@ -58,7 +57,7 @@ async function build(state: LessonTipState): Promise<string> {
   const c = CASES[state];
   const loader = new ReadLoader<LessonRead>(async () => ({ kind: 'lesson', lesson: lesson(c.l) }), () => undefined);
   await loader.load();
-  const page = createElement(LessonTipPage, { stageId: 'a', lessonId: 'a1', store: new LanguageStore(mem(), c.l), lessonLoader: loader, guide: new GuideCardStore(), initialFlow: c.flow, pictureStatus: c.picture });
+  const page = createElement(LessonTipPage, { stageId: 'a', lessonId: 'a1', store: new LanguageStore(mem(), c.l), lessonRead: loader, guide: new GuideCardStore(), initialFlow: c.flow, pictureStatus: c.picture });
   return renderToStaticMarkup(createElement(TenantProvider, { store: look }, page));
 }
 

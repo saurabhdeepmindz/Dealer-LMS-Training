@@ -13,18 +13,26 @@
 
 'use client';
 
-import { useCallback, useRef, useState } from 'react';
+import { useState } from 'react';
+import { useMutation, type QueryClient } from '@tanstack/react-query';
+import { getQueryClient, sendThroughCache } from '@/lib/query-client';
+import { useQueryCache } from '@/lib/use-query-cache';
 import { RegistrationApi, type RegisterRequest } from '@/features/auth/services/registration.service';
 
 export type RegisterOutcome =
   | { readonly kind: 'registered'; readonly registrationId: string; readonly alreadyRegistered: boolean }
   | { readonly kind: 'failed'; readonly error: unknown };
 
+/** The call of the running app: a save through the query cache, as a mutation. */
+function sentThroughCache(client: QueryClient, api: Pick<RegistrationApi, 'register'> = new RegistrationApi()): Pick<RegistrationApi, 'register'> {
+  return { register: (request) => sendThroughCache(client, ['auth', 'register'], () => api.register(request)) };
+}
+
 /** The registering of the form, apart from React so that a journey can be tested with a fake service. */
 export class RegisterAction {
   private pending: Promise<RegisterOutcome> | null = null;
 
-  constructor(private readonly api: Pick<RegistrationApi, 'register'> = new RegistrationApi()) {}
+  constructor(private readonly api: Pick<RegistrationApi, 'register'> = sentThroughCache(getQueryClient())) {}
 
   /** useRegister.submit: one call per action; a second tap while the call is open gets the same answer and sends nothing. */
   submit(request: RegisterRequest): Promise<RegisterOutcome> {
@@ -51,15 +59,7 @@ export class RegisterAction {
  * @dependencies RegistrationApi.register (ST-CUS01-008-FE-07)
  */
 export function useRegister(action: RegisterAction = new RegisterAction()): { submit: (request: RegisterRequest) => Promise<RegisterOutcome>; busy: boolean } {
-  const [busy, setBusy] = useState(false);
-  const kept = useRef(action);
-  const submit = useCallback(async (request: RegisterRequest) => {
-    setBusy(true);
-    try {
-      return await kept.current.submit(request);
-    } finally {
-      setBusy(false);
-    }
-  }, []);
-  return { submit, busy };
+  const [kept] = useState(() => action);
+  const call = useMutation({ mutationFn: (request: RegisterRequest) => kept.submit(request) }, useQueryCache());
+  return { submit: call.mutateAsync, busy: call.isPending };
 }

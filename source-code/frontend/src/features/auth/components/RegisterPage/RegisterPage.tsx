@@ -13,7 +13,11 @@
 
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'react';
+import { useStore } from 'zustand';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+import { loadPage } from '@/lib/navigation';
+import { useEffect, useState, type ReactElement } from 'react';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { FormField } from '@/components/ui/FormField';
@@ -65,23 +69,25 @@ const FIELD_KEYS: Record<string, 'name' | 'mobile'> = { name: 'name', mobile: 'm
 
 /** The form of the registration screen, apart from React so that a journey can be tested with fakes. */
 export class RegisterFlow {
-  private current: RegisterState;
+  /** The state of this screen, in a Zustand store of its own. */
+  readonly api: StoreApi<RegisterState>;
   private registrationId = '';
   private running: Promise<void> | null = null;
-  private readonly listeners = new Set<() => void>();
 
   constructor(private readonly deps: RegisterDeps) {
     const d = deps.draft.read();
     this.registrationId = '';
-    this.current = { name: d?.name ?? '', mobile: d?.mobile ?? '', agreed: d?.agreed ?? false, errors: {}, view: 'form', busy: false, waitMinutes: 0 };
+    const first: RegisterState = { name: d?.name ?? '', mobile: d?.mobile ?? '', agreed: d?.agreed ?? false, errors: {}, view: 'form', busy: false, waitMinutes: 0 };
+    this.api = readsCurrent(createStore<RegisterState>(() => first));
+  }
+
+  private get current(): RegisterState {
+    return this.api.getState();
   }
 
   state = (): RegisterState => this.current;
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 
   setName(name: string): void {
     this.deps.draft.save({ name });
@@ -168,8 +174,7 @@ export class RegisterFlow {
   }
 
   private set(change: Partial<RegisterState>): void {
-    this.current = { ...this.current, ...change };
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ ...this.current, ...change }, true);
   }
 }
 
@@ -248,12 +253,11 @@ export interface RegisterPageProps {
  * In plain words: Draws one part of the screen as the high-fidelity page shows it; all text comes from the text files, not from the code.
  * @dependencies FormField.render (ST-CUS01-008-FE-04); AgreeCheck.render (ST-CUS01-008-FE-03); DealerLine.render (ST-CUS01-007-FE-03); RegistrationDraftStore.save (ST-CUS01-008-FE-10); RegisterSchema.parse (ST-CUS01-008-FE-09); IdempotencyKey.create (ST-CUS01-007-FE-13); RegistrationApi.register (ST-CUS01-008-FE-07); CodeRequestApi.request (ST-CUS01-008-FE-08); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01)
  */
-export function RegisterPage({ dealerToken, query, flow, lookStore = tenantLookStore, store = languageStore, draft = registrationDraftStore, go = (href) => window.location.assign(href) }: RegisterPageProps): ReactElement {
+export function RegisterPage({ dealerToken, query, flow, lookStore = tenantLookStore, store = languageStore, draft = registrationDraftStore, go = loadPage }: RegisterPageProps): ReactElement {
   const entry = useEntry({ dealerToken }, query);
-  const made = useRef<RegisterFlow | null>(null);
-  made.current ??= flow ?? new RegisterFlow({ register: new RegisterAction(), codes: new CodeSendAction(), draft, go, dealerToken, language: () => store.current() });
-  const state = useSyncExternalStore(made.current.subscribe, made.current.state, made.current.state);
+  const [screen] = useState(() => flow ?? new RegisterFlow({ register: new RegisterAction(), codes: new CodeSendAction(), draft, go, dealerToken, language: () => store.current() }));
+  const state = useStore(screen.api);
   useEffect(() => applyEntryLook(lookStore, entry), [entry, lookStore]);
   if (entry.status !== 'resolved') return <WelcomeView entry={entry} dealerToken={dealerToken} store={store} />;
-  return <RegisterView state={state} dealerName={entry.answer.dealerName} dealerToken={dealerToken} flow={made.current} draft={draft} store={store} />;
+  return <RegisterView state={state} dealerName={entry.answer.dealerName} dealerToken={dealerToken} flow={screen} draft={draft} store={store} />;
 }
