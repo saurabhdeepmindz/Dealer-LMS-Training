@@ -17,7 +17,7 @@ Close the gaps between the code and the HLD (v3) found by the code review, befor
 | S20.3 | The screen reaches the API | DEF-PLT-011 | built, merged and closed 29 Dec 2026: `sprints/S20.3/PRD.md`, `TASKS.md`, `WALKTHROUGH.md` |
 | S20.6 | Back-end libraries | DEF-PLT-003 | built, merged and closed 29 Dec 2026; full product image not checked: `sprints/S20.6/WALKTHROUGH.md` |
 | S20.8 | Schema corrections of the built tables; secret scan in a worktree | DEF-PLT-013, 015 | built, reviewed, merged and closed 30 Dec 2026: `sprints/S20.8/WALKTHROUGH.md` |
-| S20.7 | Server data and client state | DEF-CUS-036 | not planned |
+| S20.7 | Server data and client state | DEF-CUS-036 | planned, waiting for the owner's approval: `sprints/S20.7/PRD.md`, `TASKS.md` |
 | S20.4 | Forms and front-end behaviour | DEF-CUS-034, 038, 039, 040 | not planned |
 | S20.9 | Repeat protection: callers not signed in; removal of old records | DEF-PLT-014, 016 | planned, before S20.5 |
 | S20.5 | Tailwind, accessibility, close and release gate | DEF-CUS-037, 041 | not planned |
