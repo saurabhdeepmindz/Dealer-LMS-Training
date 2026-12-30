@@ -12,8 +12,7 @@
  * @slice 11  @action new  @kind component
  * @hf HF-CUS-08-stage-complete.html  (states: awareness-complete, education-complete, assessment-complete-shown-with-the-result-instead)
  */
-import { AppLink } from '@/components/ui/AppLink';
-import { moveTo } from '@/lib/navigation';
+import { loadPage } from '@/lib/navigation';
 import { useEffect, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
 import { ROUTES, comingSoonPath, learnLessonPath } from '@/constants/addressMap';
@@ -45,7 +44,7 @@ export interface StageCompletePageProps {
   readonly navigate?: (href: string) => void;
 }
 
-const go = moveTo;
+const go = loadPage;
 
 const stageName = (s: StageCompletion, stageId: string): string => s.stages.find((x) => x.stageId === stageId)?.name ?? '';
 
@@ -83,10 +82,10 @@ function ResultCard({ result, t }: { readonly result: NonNullable<StageCompletio
 function NextButton({ summary, programme, t }: { readonly summary: StageCompletion; readonly programme: Programme | undefined; readonly t: TFunction }): ReactElement | null {
   const { kind, stageId } = summary.next;
   if (kind === 'certificate') return null;
-  if (kind === 'result') return <AppLink className="cx-btn" href={comingSoonPath('quiz')}>{t('stage.result.see')}</AppLink>;
+  if (kind === 'result') return <a className="cx-btn" href={comingSoonPath('quiz')}>{t('stage.result.see')}</a>;
   const lesson = programme?.stages.find((s) => s.stageId === stageId)?.parts[0]?.partId;
   const href = kind === 'assessment' ? comingSoonPath('quiz') : lesson ? learnLessonPath(stageId, lesson) : ROUTES.home;
-  return <AppLink className="cx-btn" href={href}>{t('stage.next', { stage: stageName(summary, stageId) })}</AppLink>;
+  return <a className="cx-btn" href={href}>{t('stage.next', { stage: stageName(summary, stageId) })}</a>;
 }
 
 function Summary({ summary, programme, t, props, name }: { readonly summary: StageCompletion; readonly programme: Programme | undefined; readonly t: TFunction; readonly props: StageCompletePageProps; readonly name: string }): ReactElement {
@@ -105,7 +104,7 @@ function Summary({ summary, programme, t, props, name }: { readonly summary: Sta
       <div className="cx-action">
         {askSlot}
         <NextButton summary={summary} programme={programme} t={t} />
-        {result ? null : <AppLink className="cx-btn sec" href={ROUTES.home}>{t('stage.home')}</AppLink>}
+        {result ? null : <a className="cx-btn sec" href={ROUTES.home}>{t('stage.home')}</a>}
       </div>
     </>
   );
@@ -127,7 +126,7 @@ export function StageCompletePage(props: StageCompletePageProps): ReactElement {
   const read = useStageCompletion(stageId, completionRead);
   const { programme } = useProgramme(programmeRead, language);
   useEffect(() => { if (read.notComplete) navigate(ROUTES.home); }, [read.notComplete]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (read.notComplete) return <div className="cx-body"><AppLink className="cx-btn" href={ROUTES.home}>{t('stage.home')}</AppLink></div>;
+  if (read.notComplete) return <div className="cx-body"><a className="cx-btn" href={ROUTES.home}>{t('stage.home')}</a></div>;
   if (read.status === 'error') {
     return (
       <div className="cx-body">

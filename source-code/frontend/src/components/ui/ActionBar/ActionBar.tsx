@@ -11,7 +11,6 @@
  * @hf HF-CUS-01-welcome.html  (states: main, hindi-text, kiosk-with-a-dealer-name-from-the-qr)
  */
 
-import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 
 export interface ActionButton {
@@ -31,9 +30,9 @@ function Button({ button, secondary }: { button: ActionButton; secondary: boolea
   const testId = button.testId ? { 'data-testid': button.testId } : {};
   if (button.href && !button.disabled) {
     return (
-      <AppLink className={secondary ? 'cx-btn sec' : 'cx-btn'} href={button.href} onClick={button.onClick} {...testId}>
+      <a className={secondary ? 'cx-btn sec' : 'cx-btn'} href={button.href} onClick={button.onClick} {...testId}>
         {button.label}
-      </AppLink>
+      </a>
     );
   }
   const classes = ['cx-btn', secondary ? 'sec' : '', button.disabled ? 'dis' : ''].filter(Boolean).join(' ');

@@ -123,7 +123,7 @@ afterEach(() => {
   english();
   draft.clear();
   sessionStorage.clear();
-  document.body.innerHTML = '';
+  document.body.replaceChildren();
   sent.length = 0;
   lesson = LESSON;
 });

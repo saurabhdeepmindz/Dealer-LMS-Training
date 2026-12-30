@@ -13,7 +13,6 @@
 
 'use client';
 
-import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { ROUTES } from '@/constants/addressMap';
@@ -72,7 +71,7 @@ export function SkippedTipsActions({ onGoBack, store = languageStore }: SkippedT
   return (
     <>
       <button type="button" className="cx-btn" onClick={onGoBack}>{t('lesson.skipped.goBack')}</button>
-      <AppLink className="cx-btn sec" href={ROUTES.home}>{t('lesson.skipped.notNow')}</AppLink>
+      <a className="cx-btn sec" href={ROUTES.home}>{t('lesson.skipped.notNow')}</a>
     </>
   );
 }

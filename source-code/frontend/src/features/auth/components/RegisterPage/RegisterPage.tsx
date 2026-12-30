@@ -16,7 +16,7 @@
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { readsCurrent } from '@/lib/reads-current';
-import { moveTo } from '@/lib/navigation';
+import { loadPage } from '@/lib/navigation';
 import { useEffect, useState, type ReactElement } from 'react';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
@@ -253,7 +253,7 @@ export interface RegisterPageProps {
  * In plain words: Draws one part of the screen as the high-fidelity page shows it; all text comes from the text files, not from the code.
  * @dependencies FormField.render (ST-CUS01-008-FE-04); AgreeCheck.render (ST-CUS01-008-FE-03); DealerLine.render (ST-CUS01-007-FE-03); RegistrationDraftStore.save (ST-CUS01-008-FE-10); RegisterSchema.parse (ST-CUS01-008-FE-09); IdempotencyKey.create (ST-CUS01-007-FE-13); RegistrationApi.register (ST-CUS01-008-FE-07); CodeRequestApi.request (ST-CUS01-008-FE-08); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01)
  */
-export function RegisterPage({ dealerToken, query, flow, lookStore = tenantLookStore, store = languageStore, draft = registrationDraftStore, go = moveTo }: RegisterPageProps): ReactElement {
+export function RegisterPage({ dealerToken, query, flow, lookStore = tenantLookStore, store = languageStore, draft = registrationDraftStore, go = loadPage }: RegisterPageProps): ReactElement {
   const entry = useEntry({ dealerToken }, query);
   const [screen] = useState(() => flow ?? new RegisterFlow({ register: new RegisterAction(), codes: new CodeSendAction(), draft, go, dealerToken, language: () => store.current() }));
   const state = useStore(screen.api);

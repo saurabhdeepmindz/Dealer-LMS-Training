@@ -13,7 +13,6 @@
 
 'use client';
 
-import { AppLink } from '@/components/ui/AppLink';
 import { useState, type ReactElement } from 'react';
 import { useQueryCache } from '@/lib/use-query-cache';
 import { fullTextApi, readFullText } from '@/features/auth/hooks/useConsentNotice';
@@ -88,7 +87,7 @@ export function FullTextPanel({ language, backHref, api, initial = { status: 'cl
           actions={
             <>
               <button type="button" className="cx-btn sec" onClick={tap}>{t('auth.consent.tryAgain')}</button>
-              {backHref ? <AppLink className="cx-btn" href={backHref}>{t('auth.consent.back')}</AppLink> : null}
+              {backHref ? <a className="cx-btn" href={backHref}>{t('auth.consent.back')}</a> : null}
             </>
           }
         />

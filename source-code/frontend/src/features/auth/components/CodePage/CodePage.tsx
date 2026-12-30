@@ -16,8 +16,7 @@
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { readsCurrent } from '@/lib/reads-current';
-import { moveTo } from '@/lib/navigation';
-import { AppLink } from '@/components/ui/AppLink';
+import { loadPage } from '@/lib/navigation';
 import { useEffect, useState, type ReactElement } from 'react';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
@@ -242,7 +241,7 @@ export function CodeView({ state, flow, dealerToken, resend, scheduler, store = 
         {view === 'main' && sent ? (
           <p className="cx-sub" data-s="fs15">
             {sent[0]}<b><OutputEncoder text={state.maskedMobile} /></b>{sent[1]}{' '}
-            <AppLink className="cx-link" href={routeWith(ROUTES.register, next)} onClick={() => flow.changeNumber()}>{t('auth.code.changeNumber')}</AppLink>
+            <a className="cx-link" href={routeWith(ROUTES.register, next)} onClick={() => flow.changeNumber()}>{t('auth.code.changeNumber')}</a>
           </p>
         ) : null}
         <OtpBoxes value={state.code} onChange={(v) => flow.setCode(v)} bad={state.message === 'wrong' || view === 'locked'} off={view !== 'main' || state.busy} store={store} />
@@ -280,7 +279,7 @@ export interface CodePageProps {
  * In plain words: Draws cx-asst compact, cx-sub of the screen (CUS-04 Code expired; CUS-04 Enter the code (main); CUS-04 Too many wrong codes). All text comes from UseText.
  * @dependencies OtpBoxes (ST-CUS01-010-FE-03); ResendLink (ST-CUS01-010-FE-04); ActionBar (ST-CUS01-007-FE-19); UseText (ST-CUS01-007-FE-11); CodeSchema.parse (ST-CUS01-010-FE-08); SignInApi.verify (ST-CUS01-010-FE-07); SessionStore.set (ST-CUS01-010-FE-09); UseText.useText (ST-CUS01-007-FE-11)
  */
-export function CodePage({ dealerToken, entryQuery, flow, lookStore = tenantLookStore, draft = registrationDraftStore, store = languageStore, deviceKind, go = moveTo, resend }: CodePageProps): ReactElement {
+export function CodePage({ dealerToken, entryQuery, flow, lookStore = tenantLookStore, draft = registrationDraftStore, store = languageStore, deviceKind, go = loadPage, resend }: CodePageProps): ReactElement {
   const calls = useAuthCalls();
   const [screen] = useState(() => flow ?? new CodeFlow({ verify: new VerifyAction(), codes: new CodeSendAction(), profile: calls.profile(), cache: { clear: () => clearQueryCache() }, session: sessionStore, draft, go, language: () => store.current(), dealerToken, deviceKind }));
   const state = useStore(screen.api);

@@ -13,9 +13,8 @@
 
 'use client';
 
-import { AppLink } from '@/components/ui/AppLink';
 import { useQueryCache } from '@/lib/use-query-cache';
-import { moveTo } from '@/lib/navigation';
+import { loadPage } from '@/lib/navigation';
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
@@ -71,7 +70,7 @@ export function refusalTarget(): string {
   return ROUTES.home;
 }
 
-const go = moveTo;
+const go = loadPage;
 
 function Message({ children }: { readonly children: ReactNode }): ReactElement {
   return <div className="cx-body">{children}</div>;
@@ -138,7 +137,7 @@ export function LessonTipPage({ stageId, lessonId, store = languageStore, lesson
   const picture = pictureStatus ? { ...watch, status: pictureStatus } : watch;
   useEffect(() => { if (read.refused) navigate(refusalTarget()); }, [read.refused]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (flow?.done) navigate(learnCompletePath(stageId)); }, [flow?.done]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (read.refused) return <Message><AppLink className="cx-btn" href={refusalTarget()}>{t('lesson.back')}</AppLink></Message>;
+  if (read.refused) return <Message><a className="cx-btn" href={refusalTarget()}>{t('lesson.back')}</a></Message>;
   if (read.status === 'error') return <FailedCard t={t} onRetry={() => void read.reload()} />;
   if (!lesson || !flow) return <Message><p className="cx-note" role="status">{t('lesson.loading')}</p></Message>;
   if (lesson.tips.length === 0 || !tip) return <Message><h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1><p className="cx-note">{t('lesson.noTips')}</p></Message>;

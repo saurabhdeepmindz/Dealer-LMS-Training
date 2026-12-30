@@ -10,7 +10,6 @@
  * @slice 7  @action new  @kind component
  * @hf HF-CUS-20-menu.html  (states: main, hindi-labels, certificate-earned)
  */
-import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 
 export type RowEnd = { readonly kind: 'percent'; readonly value: number } | { readonly kind: 'arrow' } | { readonly kind: 'none' };
@@ -57,6 +56,6 @@ export function MenuRow({ icon, title, sub, href, end, danger = false, onPress, 
       <End end={end} />
     </>
   );
-  if (href !== undefined && !danger) return <AppLink className="cx-row" href={safeHref(href)}>{body}</AppLink>;
+  if (href !== undefined && !danger) return <a className="cx-row" href={safeHref(href)}>{body}</a>;
   return <button type="button" className={danger ? 'cx-row danger' : 'cx-row'} disabled={disabled} onClick={onPress}>{body}</button>;
 }

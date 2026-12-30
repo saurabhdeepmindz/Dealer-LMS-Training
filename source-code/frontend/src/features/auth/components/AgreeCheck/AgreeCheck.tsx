@@ -13,7 +13,6 @@
 
 'use client';
 
-import { AppLink } from '@/components/ui/AppLink';
 import { useLook } from '@/providers/tenant.provider';
 import type { ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
@@ -61,9 +60,9 @@ export function AgreeCheck({ checked, readHref, error, onChange, onBeforeRead, d
         <input type="checkbox" id="agree" name="agree" checked={checked} onChange={(e) => tickAgreement(draft, e.target.checked, onChange)} aria-invalid={error ? true : false} aria-describedby={error ? 'agree-err' : undefined} />
         <span>
           {t('auth.register.agree', { owner: look.ownerName || t('auth.register.ownerUnnamed') })}{' '}
-          <AppLink className="cx-link" data-s="link-inline" href={readHref} onClick={() => openConsent(draft, onBeforeRead)}>
+          <a className="cx-link" data-s="link-inline" href={readHref} onClick={() => openConsent(draft, onBeforeRead)}>
             {t('auth.register.readAgree')}
-          </AppLink>
+          </a>
         </span>
       </label>
       {error ? (

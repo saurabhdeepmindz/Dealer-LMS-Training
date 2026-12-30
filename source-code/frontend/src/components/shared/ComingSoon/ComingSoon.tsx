@@ -16,7 +16,6 @@
  * The one placeholder for a part a later release builds (skill check-hf-fidelity). In plain words: it names the part, says it is coming and leads back.
  * @hf      none (no mock-up: a placeholder until the real screen is built)
  */
-import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 import { ROUTES } from '@/constants/addressMap';
 import { makeText, useLanguage } from '@/lib/use-text';
@@ -42,7 +41,7 @@ export function ComingSoon({ feature, store = languageStore }: ComingSoonProps):
         <p className="cx-note">{t('comingSoon.body')}</p>
       </div>
       <div className="cx-action">
-        <AppLink className="cx-btn" href={ROUTES.home}>{t('comingSoon.back')}</AppLink>
+        <a className="cx-btn" href={ROUTES.home}>{t('comingSoon.back')}</a>
       </div>
     </>
   );
