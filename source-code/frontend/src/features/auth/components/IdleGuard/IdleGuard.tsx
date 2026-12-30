@@ -15,6 +15,7 @@
 import { useEffect, type ReactElement, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { IdleNotice } from '@/components/layout/IdleNotice';
+import { loadPage } from '@/lib/navigation';
 import { ROUTES } from '@/constants/addressMap';
 import { SessionExpiredHandler, browserNavigation, installSessionExpiredHandler } from '@/lib/session-expired-handler';
 import type { LanguageStore } from '@/store/language.store';
@@ -40,9 +41,7 @@ export function IdleGuardView({ idle, onStay, onExit, store, children }: IdleGua
   );
 }
 
-const browserGo = (path: string): void => {
-  if (typeof window !== 'undefined') window.location.assign(path);
-};
+const browserGo = loadPage;
 
 function Runner({ children }: { children: ReactNode }): ReactElement {
   const idle = useIdleTimer(browserGo);

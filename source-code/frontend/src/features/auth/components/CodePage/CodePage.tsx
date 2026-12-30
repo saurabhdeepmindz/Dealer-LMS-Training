@@ -13,7 +13,12 @@
 
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'react';
+import { useStore } from 'zustand';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+import { moveTo } from '@/lib/navigation';
+import { AppLink } from '@/components/ui/AppLink';
+import { useEffect, useState, type ReactElement } from 'react';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { AssistantGreeting } from '@/components/shared/AssistantGreeting';
@@ -33,7 +38,9 @@ import { useCountdown, type Scheduler } from '@/features/auth/hooks/useCountdown
 import { useEntry, type EntryQuery } from '@/features/auth/hooks/useEntry';
 import { VerifyAction } from '@/features/auth/hooks/useVerifyCode';
 import { CodeSendAction, type CodeSendOutcome } from '@/features/auth/hooks/useRequestCode';
-import { ProfileApi } from '@/features/auth/services/profile.service';
+import type { ProfileApi } from '@/features/auth/services/profile.service';
+import { useAuthCalls } from '@/features/auth/hooks/useAuthCalls';
+import { clearQueryCache } from '@/lib/query-client';
 import type { Language } from '@/features/auth/types/auth.types';
 
 export type CodeViewName = 'main' | 'expired' | 'locked';
@@ -58,6 +65,8 @@ export interface CodeDeps {
   readonly session: Pick<SessionStore, 'begin' | 'set'>;
   readonly draft: RegistrationDraftStore;
   readonly go: (href: string) => void;
+  /** What was read for whoever used the device before. */
+  readonly cache?: { clear(): void };
   readonly language: () => Language;
   readonly dealerToken?: string;
   readonly deviceKind?: DeviceKind;
@@ -67,9 +76,9 @@ const minutes = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60)
 
 /** The code screen, apart from React so that a journey can be tested with fakes. */
 export class CodeFlow {
-  private current: CodeState;
+  /** The state of this screen, in a Zustand store of its own. */
+  readonly api: StoreApi<CodeState>;
   private running: Promise<void> | null = null;
-  private readonly listeners = new Set<() => void>();
 
   /** 'kiosk' once the entry answer has said so. */
   private device?: DeviceKind;
@@ -77,15 +86,17 @@ export class CodeFlow {
   constructor(private readonly deps: CodeDeps) {
     this.device = deps.deviceKind;
     const d = deps.draft.read();
-    this.current = { code: '', view: 'main', busy: false, lockSeconds: 0, waitMinutes: 0, maskedMobile: d?.maskedMobile ?? '', resendSeconds: d?.resendAfterSeconds ?? 0 };
+    const first: CodeState = { code: '', view: 'main', busy: false, lockSeconds: 0, waitMinutes: 0, maskedMobile: d?.maskedMobile ?? '', resendSeconds: d?.resendAfterSeconds ?? 0 };
+    this.api = readsCurrent(createStore<CodeState>(() => first));
+  }
+
+  private get current(): CodeState {
+    return this.api.getState();
   }
 
   state = (): CodeState => this.current;
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 
   /** The handle of the registration (from the draft); empty when the customer did not come through registration. */
   registrationId(): string {
@@ -150,6 +161,8 @@ export class CodeFlow {
   }
 
   private async finish(answer: { name: string; language: Language; idleSeconds: number; noticeSeconds?: number }, ticket: number): Promise<void> {
+    // a new sign-in on this device starts with nothing read for anyone before
+    this.deps.cache?.clear();
     this.deps.session.set({ name: answer.name, language: answer.language, deviceKind: this.device ?? 'phone', idleSeconds: answer.idleSeconds, noticeSeconds: answer.noticeSeconds }, ticket);
     try {
       await this.deps.profile.saveLanguage(this.deps.language());
@@ -173,8 +186,7 @@ export class CodeFlow {
   }
 
   private set(change: Partial<CodeState>): void {
-    this.current = { ...this.current, ...change };
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ ...this.current, ...change }, true);
   }
 }
 
@@ -230,7 +242,7 @@ export function CodeView({ state, flow, dealerToken, resend, scheduler, store = 
         {view === 'main' && sent ? (
           <p className="cx-sub" data-s="fs15">
             {sent[0]}<b><OutputEncoder text={state.maskedMobile} /></b>{sent[1]}{' '}
-            <a className="cx-link" href={routeWith(ROUTES.register, next)} onClick={() => flow.changeNumber()}>{t('auth.code.changeNumber')}</a>
+            <AppLink className="cx-link" href={routeWith(ROUTES.register, next)} onClick={() => flow.changeNumber()}>{t('auth.code.changeNumber')}</AppLink>
           </p>
         ) : null}
         <OtpBoxes value={state.code} onChange={(v) => flow.setCode(v)} bad={state.message === 'wrong' || view === 'locked'} off={view !== 'main' || state.busy} store={store} />
@@ -268,23 +280,23 @@ export interface CodePageProps {
  * In plain words: Draws cx-asst compact, cx-sub of the screen (CUS-04 Code expired; CUS-04 Enter the code (main); CUS-04 Too many wrong codes). All text comes from UseText.
  * @dependencies OtpBoxes (ST-CUS01-010-FE-03); ResendLink (ST-CUS01-010-FE-04); ActionBar (ST-CUS01-007-FE-19); UseText (ST-CUS01-007-FE-11); CodeSchema.parse (ST-CUS01-010-FE-08); SignInApi.verify (ST-CUS01-010-FE-07); SessionStore.set (ST-CUS01-010-FE-09); UseText.useText (ST-CUS01-007-FE-11)
  */
-export function CodePage({ dealerToken, entryQuery, flow, lookStore = tenantLookStore, draft = registrationDraftStore, store = languageStore, deviceKind, go = (href) => window.location.assign(href), resend }: CodePageProps): ReactElement {
-  const made = useRef<CodeFlow | null>(null);
-  made.current ??= flow ?? new CodeFlow({ verify: new VerifyAction(), codes: new CodeSendAction(), profile: new ProfileApi(), session: sessionStore, draft, go, language: () => store.current(), dealerToken, deviceKind });
-  const state = useSyncExternalStore(made.current.subscribe, made.current.state, made.current.state);
+export function CodePage({ dealerToken, entryQuery, flow, lookStore = tenantLookStore, draft = registrationDraftStore, store = languageStore, deviceKind, go = moveTo, resend }: CodePageProps): ReactElement {
+  const calls = useAuthCalls();
+  const [screen] = useState(() => flow ?? new CodeFlow({ verify: new VerifyAction(), codes: new CodeSendAction(), profile: calls.profile(), cache: { clear: () => clearQueryCache() }, session: sessionStore, draft, go, language: () => store.current(), dealerToken, deviceKind }));
+  const state = useStore(screen.api);
   const entry = useEntry({ dealerToken }, entryQuery);
-  const known = made.current.registrationId() !== '';
+  const known = screen.registrationId() !== '';
   const hydrating = useHydrating();
   useEffect(() => applyEntryLook(lookStore, entry), [entry, lookStore]);
   // The entry answer is the one that says the device is a kiosk (DEF-CUS-007, DEF-CUS-016).
   const kiosk = entry.status === 'resolved' && entry.answer.kiosk === true;
   useEffect(() => {
-    if (kiosk) made.current?.useDevice('kiosk');
+    if (kiosk) screen.useDevice('kiosk');
   }, [kiosk]);
   // A customer who comes with "I already registered" has no registration in this tab: registration finds the number and offers the code.
   useEffect(() => {
     if (!known) go(routeWith(ROUTES.register, { dealerToken, lang: store.current() }));
   }, [known, go, dealerToken, store]);
   if (hydrating || !known) return <div className="cx-body" aria-busy="true" />;
-  return <CodeView state={state} flow={made.current} dealerToken={dealerToken} resend={resend} store={store} />;
+  return <CodeView state={state} flow={screen} dealerToken={dealerToken} resend={resend} store={store} />;
 }

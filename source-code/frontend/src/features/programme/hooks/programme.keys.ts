@@ -27,9 +27,9 @@ export const programmeKeys = {
   /** The root key of the programme feature. */
   all: (): QueryKey => [ROOT],
   /** The root plus 'programme'. */
-  programme: (): QueryKey => [ROOT, 'programme'],
+  programme: (language?: string): QueryKey => (language ? [ROOT, 'programme', language] : [ROOT, 'programme']),
   /** The root plus 'progress'. */
-  progress: (): QueryKey => [ROOT, 'progress'],
+  progress: (language?: string): QueryKey => (language ? [ROOT, 'progress', language] : [ROOT, 'progress']),
   /** The root plus 'lesson', the lesson id and the model id (empty when no model is chosen). */
   lesson: (lessonId: string, modelId?: string): QueryKey => [ROOT, 'lesson', lessonId, modelId ?? ''],
   /** The root plus 'vehicle-models' and the search text (empty when there is none). */
@@ -41,4 +41,12 @@ export const programmeKeys = {
 /** One text for a key (the parts are written as a list, so an id that holds a separator cannot join two keys). */
 export function keyText(key: QueryKey): string {
   return JSON.stringify(key);
+}
+
+/**
+ * A saved tip changes the progress, the next lesson and what is complete. What was read before is forgotten, so that no screen
+ * acts on it. What a screen shows right now stays.
+ */
+export function forgetAfterSave(client: { removeQueries(filters: { queryKey: QueryKey; type: 'inactive' }): void }): void {
+  for (const part of ['progress', 'lesson', 'stage-completion']) client.removeQueries({ queryKey: [ROOT, part], type: 'inactive' });
 }

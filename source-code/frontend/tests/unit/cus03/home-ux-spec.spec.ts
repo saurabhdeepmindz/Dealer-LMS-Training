@@ -10,10 +10,9 @@
  * In plain words: runs the UX walk of the home screen (tests/ux/home.ux.spec.ts) on the built screen against the HF pages, and proves the walk fails when the control it walks is taken away (a locked card turned into a link, a text missing, no keyboard access, English left in Hindi, the fold labels gone).
  */
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader } from '../support/query';
 import { readFileSync } from 'node:fs';
 import { HomePage } from '@/features/programme/components/HomePage';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { Programme, ProgressView } from '@/features/programme/types/programme.types';
 import { LanguageStore } from '@/store/language.store';
 import { GuideCardStore } from '@/store/guide-card.store';
@@ -55,7 +54,7 @@ async function build(state: HomeState): Promise<string> {
   const g = new ReadLoader<ProgressView>(async () => c.progress, () => undefined);
   await Promise.all([p.load(), g.load()]);
   const session = { read: () => ({ name: 'Amit Kumar', language: c.l, deviceKind: 'phone' as const, idleSeconds: 0 }) };
-  const page = createElement(HomePage, { store: new LanguageStore(mem(), c.l), programmeLoader: p, progressLoader: g, session, guide: new GuideCardStore() });
+  const page = createElement(HomePage, { store: new LanguageStore(mem(), c.l), programmeRead: p, progressRead: g, session, guide: new GuideCardStore() });
   return renderToStaticMarkup(createElement(TenantProvider, { store: look }, page));
 }
 

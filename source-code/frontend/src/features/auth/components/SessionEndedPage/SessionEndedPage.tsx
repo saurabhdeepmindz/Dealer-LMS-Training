@@ -13,8 +13,9 @@
 'use client';
 
 import { paint } from '@/lib/paint';
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
+import { loadPage } from '@/lib/navigation';
 import { ROUTES, routeWith } from '@/constants/addressMap';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -123,9 +124,7 @@ export interface SessionEndedPageProps {
   readonly queue?: EndedParts['queue'];
 }
 
-const browserGo = (path: string): void => {
-  if (typeof window !== 'undefined') window.location.assign(path);
-};
+const browserGo = loadPage;
 
 /**
  * Class RTM: ST-CUS02-009-FE-02 | US-CUS02-009 | none | criteria none of its own (platform controls apply)
@@ -135,8 +134,7 @@ const browserGo = (path: string): void => {
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export function SessionEndedPage({ returnSeconds = DEFAULT_RETURN_SECONDS, store = languageStore, controller, go = browserGo, scheduler, queue }: SessionEndedPageProps): ReactElement {
-  const ref = useRef<SessionEndedController | null>(null);
-  ref.current ??= controller ?? new SessionEndedController({
+  const [c] = useState(() => controller ?? new SessionEndedController({
     session: sessionStore,
     cleaner: new DeviceDataCleaner(),
     queue,
@@ -145,8 +143,7 @@ export function SessionEndedPage({ returnSeconds = DEFAULT_RETURN_SECONDS, store
       window.addEventListener('popstate', fn);
       return () => window.removeEventListener('popstate', fn);
     },
-  });
-  const c = ref.current;
+  }));
   const [opened, setOpened] = useState<Opened | null>(null);
   useEffect(() => {
     let live = true;

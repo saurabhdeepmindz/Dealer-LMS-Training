@@ -12,7 +12,8 @@
  */
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { useStore } from 'zustand';
 import { Countdown, type Scheduler } from '@/features/auth/hooks/useCountdown';
 import { ROUTES } from '@/constants/addressMap';
 import type { DeviceKind } from '@/store/session.store';
@@ -67,6 +68,11 @@ export class KioskReturn {
 
   subscribe = (listener: () => void): (() => void) => this.countdown.subscribe(listener);
 
+  /** The Zustand store of the seconds left. */
+  get api(): Countdown['api'] {
+    return this.countdown.api;
+  }
+
   private check(): void {
     if (this.done || this.countdown.remaining() > 0) return;
     this.done = true;
@@ -82,13 +88,11 @@ export class KioskReturn {
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export function useKioskReturn(options: KioskReturnOptions): KioskReturnState {
-  const ref = useRef<KioskReturn | null>(null);
-  ref.current ??= new KioskReturn(options);
-  const k = ref.current;
+  const [k] = useState(() => new KioskReturn(options));
   useEffect(() => {
     k.start();
     return () => k.stop();
   }, [k]);
-  useSyncExternalStore(k.subscribe, () => k.state().remaining, () => k.state().remaining);
+  useStore(k.api, (s) => s.left);
   return k.state();
 }

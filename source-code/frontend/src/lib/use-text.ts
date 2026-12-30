@@ -17,7 +17,7 @@
  * In plain words: Reads a screen text by its key in the chosen language.
  * @dependencies LanguageStore.current (ST-CUS01-007-FE-21)
  */
-import { useSyncExternalStore } from 'react';
+import { useStore } from 'zustand';
 import { authTextEn } from '@/resources/en/auth';
 import { authTextHi } from '@/resources/hi/auth';
 import { statesTextEn } from '@/resources/en/states';
@@ -81,13 +81,13 @@ export function makeText(store: Pick<LanguageStore, 'current'> = languageStore):
 
 /** UseText.useText: the text function of the screen; the screen draws again when the language changes. */
 export function useText(store: LanguageStore = languageStore): TFunction {
-  const language = useSyncExternalStore(store.subscribe, () => store.current(), () => store.current());
+  const language = useStore(store.api, (s) => s.language);
   return (key, params) => translate(language, key, params);
 }
 
 /** The language of the store as a hook. */
 export function useLanguage(store: LanguageStore = languageStore): Language {
-  return useSyncExternalStore(store.subscribe, () => store.current(), () => store.current());
+  return useStore(store.api, (s) => s.language);
 }
 
 /** The two parts of a text around `{slot}`, so a caller can put an element (a bold name) between them; null when the slot is missing. */

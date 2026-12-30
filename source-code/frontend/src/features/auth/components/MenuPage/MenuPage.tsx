@@ -12,19 +12,24 @@
  */
 'use client';
 
+import { useStore } from 'zustand';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
 import { useHydrating } from '@/lib/use-hydrating';
-import { useEffect, useRef, useSyncExternalStore, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { AssistantGreeting } from '@/components/shared/AssistantGreeting';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { chooseLanguage } from '@/components/layout/LanguageSwitch';
+import { loadPage } from '@/lib/navigation';
 import { ROUTES } from '@/constants/addressMap';
 import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
 import { languageStore, type Language, type LanguageStore } from '@/store/language.store';
 import { sessionStore, type SessionInfo } from '@/store/session.store';
 import { MenuRow, type RowEnd } from '@/features/auth/components/MenuRow';
-import { ProfileApi } from '@/features/auth/services/profile.service';
+import type { ProfileApi } from '@/features/auth/services/profile.service';
+import { useAuthCalls } from '@/features/auth/hooks/useAuthCalls';
 import { useExitSession } from '@/features/auth/hooks/useExitSession';
-import { ProgressApi, type ProgressView } from '@/features/programme';
+import type { ProgressApi, ProgressView } from '@/features/programme';
 
 export interface MenuParts {
   readonly progress: { read(): Promise<ProgressView> };
@@ -44,23 +49,24 @@ const first = (name: string | undefined): string | undefined => name?.trim().spl
 
 /** The work of the menu apart from React: the progress read, the language save and the exit question. */
 export class MenuController {
-  private snap: MenuSnapshot;
-  private readonly listeners = new Set<() => void>();
+  /** The state of this screen, in a Zustand store of its own. */
+  readonly api: StoreApi<MenuSnapshot>;
 
   constructor(private readonly p: MenuParts) {
-    this.snap = { firstName: first(p.session.read()?.name), progress: { status: 'loading' }, confirming: false, working: false };
+    const start: MenuSnapshot = { firstName: first(p.session.read()?.name), progress: { status: 'loading' }, confirming: false, working: false };
+    this.api = readsCurrent(createStore<MenuSnapshot>(() => start));
+  }
+
+  private get snap(): MenuSnapshot {
+    return this.api.getState();
   }
 
   snapshot = (): MenuSnapshot => this.snap;
 
-  subscribe = (fn: () => void): (() => void) => {
-    this.listeners.add(fn);
-    return () => { this.listeners.delete(fn); };
-  };
+  subscribe = (fn: () => void): (() => void) => this.api.subscribe(() => fn());
 
   private set(patch: Partial<MenuSnapshot>): void {
-    this.snap = { ...this.snap, ...patch };
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ ...this.snap, ...patch }, true);
   }
 
   /** Reads the progress (API-PRG-02); a failure shows on the progress row only. */
@@ -169,9 +175,7 @@ export interface MenuPageProps {
   readonly askSlot?: ReactNode;
 }
 
-const browserGo = (path: string): void => {
-  if (typeof window !== 'undefined') window.location.assign(path);
-};
+const browserGo = loadPage;
 
 /**
  * Class RTM: ST-CUS02-007-FE-02 | US-CUS02-007 | API-AUTH-05, API-PRG-02 | criteria AC-SEC-CUS-20-04
@@ -184,12 +188,10 @@ const browserGo = (path: string): void => {
  */
 export function MenuPage({ store = languageStore, controller, go = browserGo, askSlot }: MenuPageProps): ReactElement {
   const exit = useExitSession(go);
-  const exitRef = useRef(exit.exit);
-  exitRef.current = exit.exit;
-  const ref = useRef<MenuController | null>(null);
-  ref.current ??= controller ?? new MenuController({ progress: new ProgressApi(), profile: new ProfileApi(), session: sessionStore, exit: () => exitRef.current() });
-  const c = ref.current;
-  const snapshot = useSyncExternalStore(c.subscribe, c.snapshot, c.snapshot);
+  const calls = useAuthCalls();
+  // exit.exit is the same function on every draw (useExitSession)
+  const [c] = useState(() => controller ?? new MenuController({ progress: calls.progress(() => store.current()), profile: calls.profile(), session: sessionStore, exit: exit.exit }));
+  const snapshot = useStore(c.api);
   // The name comes from the browser's storage, which the server does not have.
   const hydrating = useHydrating();
   useEffect(() => { void c.load(); }, [c]);

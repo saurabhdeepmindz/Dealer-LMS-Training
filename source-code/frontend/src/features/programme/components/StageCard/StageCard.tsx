@@ -12,6 +12,7 @@
  */
 'use client';
 
+import { AppLink } from '@/components/ui/AppLink';
 import type { KeyboardEvent, ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { makeText, useLanguage } from '@/lib/use-text';
@@ -82,5 +83,5 @@ export function StageCard({ item, store = languageStore, onLocked }: StageCardPr
       </div>
     );
   }
-  return <a className={`cx-stage ${item.state}`} href={item.href}>{body}<ArrowIcon size={22} /></a>;
+  return <AppLink className={`cx-stage ${item.state}`} href={item.href}>{body}<ArrowIcon size={22} /></AppLink>;
 }

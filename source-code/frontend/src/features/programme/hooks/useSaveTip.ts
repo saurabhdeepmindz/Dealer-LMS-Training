@@ -13,10 +13,22 @@
 
 'use client';
 
-import { useRef, useSyncExternalStore } from 'react';
+import { useState } from 'react';
+import type { QueryClient } from '@tanstack/react-query';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+import { getQueryClient, sendThroughCache } from '@/lib/query-client';
+import { useQueryCache } from '@/lib/use-query-cache';
+import { forgetAfterSave } from '@/features/programme/hooks/programme.keys';
 import { ProgressApi, type SaveOutcome } from '@/features/programme/services/progress.service';
 
 export type TipSaveState = 'seen' | 'skipped';
+
+/** The save of a tip, sent through the query cache as a mutation. */
+export function savedThroughCache(client: QueryClient, api: Pick<ProgressApi, 'save'> = new ProgressApi()): Pick<ProgressApi, 'save'> {
+  return { save: (lessonId, body) => sendThroughCache(client, ['programme', 'save-tip'], () => api.save(lessonId, body)) };
+}
 
 /**
  * One save at a time, apart from React. A call while a save is on its way gets the answer of that save and sends nothing (a double tap saves one tip), a retry after a lost
@@ -24,9 +36,9 @@ export type TipSaveState = 'seen' | 'skipped';
  */
 export class TipSaver {
   private inFlight: Promise<SaveOutcome> | null = null;
-  private readonly listeners = new Set<() => void>();
+  readonly state = readsCurrent(createStore<{ readonly saving: boolean }>(() => ({ saving: false })));
 
-  constructor(private readonly api: Pick<ProgressApi, 'save'> = new ProgressApi(), private readonly onSaved?: () => void) {}
+  constructor(private readonly api: Pick<ProgressApi, 'save'> = savedThroughCache(getQueryClient()), private readonly onSaved?: () => void) {}
 
   get pending(): boolean {
     return this.inFlight !== null;
@@ -34,10 +46,7 @@ export class TipSaver {
 
   snapshot = (): boolean => this.inFlight !== null;
 
-  subscribe = (fn: () => void): (() => void) => {
-    this.listeners.add(fn);
-    return () => { this.listeners.delete(fn); };
-  };
+  subscribe = (fn: () => void): (() => void) => this.state.subscribe(() => fn());
 
   /** TipSaver.save: saves the tip as seen or skipped (API-PRG-04); a second call while one is on its way gets the first answer. */
   save(lessonId: string, tipIndex: number, state: TipSaveState): Promise<SaveOutcome> {
@@ -60,7 +69,7 @@ export class TipSaver {
   }
 
   private tell(): void {
-    this.listeners.forEach((fn) => fn());
+    this.state.setState({ saving: this.pending });
   }
 }
 
@@ -78,9 +87,8 @@ export interface TipSave {
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export function useSaveTip(api?: Pick<ProgressApi, 'save'>, onSaved?: () => void): TipSave {
-  const ref = useRef<TipSaver | null>(null);
-  ref.current ??= new TipSaver(api, onSaved);
-  const saver = ref.current;
-  const saving = useSyncExternalStore(saver.subscribe, saver.snapshot, saver.snapshot);
+  const client = useQueryCache();
+  const [saver] = useState(() => new TipSaver(api ?? savedThroughCache(client), () => { forgetAfterSave(client); onSaved?.(); }));
+  const saving = useStore(saver.state, (s) => s.saving);
   return { save: (lessonId, tipIndex, state) => saver.save(lessonId, tipIndex, state), saving };
 }

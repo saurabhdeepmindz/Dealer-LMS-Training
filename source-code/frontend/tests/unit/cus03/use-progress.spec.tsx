@@ -9,10 +9,10 @@
  *
  * In plain words: the progress read (API-PRG-02, through ProgressApi) has a loading, a success and an error state, sends a lost session to the session-expired handler, can be read again and keeps nothing after the screen is left.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, progressLoader } from '../support/query';
 import { ApiClient, ApiError, type FetchResponse } from '@/lib/api-client';
 import { ProgressApi, type ProgressView } from '@/features/programme/services/progress.service';
-import { progressLoader, useProgress } from '@/features/programme/hooks/useProgress';
+import { useProgress } from '@/features/programme/hooks/useProgress';
 import { keyText, programmeKeys } from '@/features/programme/hooks/programme.keys';
 
 const VIEW: ProgressView = { percent: 11, stagesStarted: 1, stagesTotal: 3, lessonsDone: 1, lessonsTotal: 9, stages: [{ stageId: 's1', state: 'open', percent: 11 }], next: { stageId: 's1', lessonId: 'l2', tipIndex: 0 }, certificateEarned: false };

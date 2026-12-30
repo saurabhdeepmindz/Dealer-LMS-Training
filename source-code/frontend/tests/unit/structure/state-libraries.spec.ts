@@ -2,11 +2,13 @@
  * @file    state-libraries.spec.ts
  * @module  Frontend
  * @tc      structure rules F8 and F9 (owner's instruction of 29 Dec 2026)
+ * @fix     DEF-CUS-036
  * @status  built
  * @since   2026-12-29
  *
- * In plain words: client state is kept with Zustand, and the backend APIs are called and cached with TanStack Query. The files built
- * before this check do neither; they are listed below and the lists may only get shorter. Never add a file without the owner's yes.
+ * In plain words: server data is read and saved with TanStack Query and shared client state is kept with Zustand. No file of the
+ * front end may do either by hand. There is no list of exceptions. A text check cannot see every way of sharing state by hand
+ * (a changeable module variable, for example); review covers that.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,74 +20,57 @@ const walk = (dir: string): string[] =>
   readdirSync(join(ROOT, dir), { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${dir}/${e.name}`] : []);
 const FILES = walk('src');
-const source = (file: string): string => readFileSync(join(ROOT, file), 'utf8');
+/** The code without its comments: a rule is about what runs, not about what is written about it. */
+const code = (text: string): string => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const source = (file: string): string => code(readFileSync(join(ROOT, file), 'utf8'));
+
+const SERVICE_IMPORT = /^import\s+(?!type\b)[^;]*?from\s+'(?:@\/features\/[a-z-]+\/services|\.\.\/services)\/[^']+'/m;
+/** A service made by hand, also when its class comes through a feature's public door. */
+const MADE_BY_HAND = /new\s+(?!ApiClient\b|QueryClient\b)[A-Z]\w*(Api|Client)\(/;
+const inServices = (file: string): boolean => /\/services\//.test(file);
 
 export const RULES = {
+  /** A component, page or provider reaches a service only through a hook. */
+  serviceOutsideHook: (file: string, text: string): boolean => !inServices(file) && !file.includes('/hooks/') && (SERVICE_IMPORT.test(text) || MADE_BY_HAND.test(text)),
+  /** A hook that reaches a service goes through TanStack Query. */
+  hookWithoutQuery: (file: string, text: string): boolean =>
+    // useRead (hooks/useProgramme) is the screens' wrapper of useQuery
+    file.includes('/hooks/') && SERVICE_IMPORT.test(text) && !/from\s+'@tanstack\/react-query'|import\s+\{[^}]*\buseRead\b/.test(text),
+  /** One way to the server: the API client, used by the services. */
+  requestByHand: (file: string, text: string): boolean =>
+    !inServices(file) && file !== 'src/lib/api-client.ts' && /\bfetch\(|new\s+ApiClient\b|new\s+XMLHttpRequest|\bsendBeacon\(/.test(text),
   /** State outside React is a Zustand store, not a hand-made subscription. */
-  handMadeStore: (_file: string, code: string): boolean => /\buseSyncExternalStore\b/.test(code),
-  /** A hook that reaches a backend service goes through TanStack Query. */
-  hookWithoutQuery: (file: string, code: string): boolean =>
-    file.includes('/hooks/') && /from '(@\/features\/[a-z-]+\/services|\.\.\/services)/.test(code) && !/from '@tanstack\/react-query'/.test(code),
+  handMadeStore: (_file: string, text: string): boolean => /\buseSyncExternalStore\b|\blisteners\b/.test(text),
   /** A store file is built with Zustand. */
-  storeWithoutZustand: (file: string, code: string): boolean => /(\/store\/[^/]+|\.store)\.tsx?$/.test(file) && !/from 'zustand/.test(code),
+  storeWithoutZustand: (file: string, text: string): boolean => /(\/store\/[^/]+|\.store)\.tsx?$/.test(file) && !/from\s+'zustand/.test(text),
+  /** A full page load happens in one place, so that a screen cannot drop the data cache by accident or keep it at an end. */
+  pageLoadOutsideNavigation: (file: string, text: string): boolean =>
+    file !== 'src/lib/navigation.ts' && /\blocation\.(assign|replace|reload)\(|\blocation(\.href)?\s*=[^=]/.test(text),
 } as const;
 
-/** Built before 29 Dec 2026 (DEF-CUS-036). */
-const OLD: Record<keyof typeof RULES, readonly string[]> = {
-  handMadeStore: [
-  'src/components/shared/GuideCardSlot/GuideCardSlot.tsx',
-  'src/features/auth/components/CodePage/CodePage.tsx',
-  'src/features/auth/components/MenuPage/MenuPage.tsx',
-  'src/features/auth/components/RegisterPage/RegisterPage.tsx',
-  'src/features/auth/hooks/useCountdown.ts',
-  'src/features/auth/hooks/useExitSession.ts',
-  'src/features/auth/hooks/useIdleTimer.ts',
-  'src/features/auth/hooks/useKioskReturn.ts',
-  'src/features/auth/hooks/useSession.ts',
-  'src/features/programme/hooks/useLesson.ts',
-  'src/features/programme/hooks/useProgramme.ts',
-  'src/features/programme/hooks/useProgress.ts',
-  'src/features/programme/hooks/useSaveTip.ts',
-  'src/features/programme/hooks/useStageCompletion.ts',
-  'src/features/programme/hooks/useVehicleModels.ts',
-  'src/lib/use-hydrating.ts',
-  'src/lib/use-text.ts',
-  'src/providers/tenant.provider.tsx',
-],
-  hookWithoutQuery: [
-  'src/features/auth/hooks/useConsentNotice.ts',
-  'src/features/auth/hooks/useEntry.ts',
-  'src/features/auth/hooks/useExitSession.ts',
-  'src/features/auth/hooks/useRegister.ts',
-  'src/features/auth/hooks/useRequestCode.ts',
-  'src/features/auth/hooks/useSession.ts',
-  'src/features/auth/hooks/useVerifyCode.ts',
-  'src/features/programme/hooks/useLesson.ts',
-  'src/features/programme/hooks/useProgramme.ts',
-  'src/features/programme/hooks/useProgress.ts',
-  'src/features/programme/hooks/useSaveTip.ts',
-  'src/features/programme/hooks/useStageCompletion.ts',
-  'src/features/programme/hooks/useVehicleModels.ts',
-],
-  storeWithoutZustand: [
-  'src/store/guide-card.store.ts',
-  'src/store/language.store.ts',
-  'src/store/registration-draft.store.ts',
-  'src/store/session.store.ts',
-],
+const BROKEN: Record<keyof typeof RULES, readonly [string, string]> = {
+  serviceOutsideHook: ['src/features/x/components/X/X.tsx', "import { XApi } from '@/features/x/services/x.service';"],
+  hookWithoutQuery: ['src/features/x/hooks/useX.ts', "import { XApi } from '../services/x.service';"],
+  requestByHand: ['src/features/x/hooks/useX.ts', "useEffect(() => { void fetch('/api/x'); }, []);"],
+  handMadeStore: ['src/x.ts', 'const listeners = new Set<() => void>();'],
+  storeWithoutZustand: ['src/store/x.store.ts', 'export const x = {};'],
+  pageLoadOutsideNavigation: ['src/features/x/components/X/X.tsx', "window.location.assign('/home');"],
 };
+const names = Object.keys(RULES) as Array<keyof typeof RULES>;
 
 describe('state libraries: Zustand and TanStack Query', () => {
-  it.each(Object.keys(RULES) as Array<keyof typeof RULES>)('%s: no new file breaks the rule, and every listed old file still does', (rule) => {
-    const breaking = FILES.filter((file) => RULES[rule](file, source(file))).sort();
-    expect(breaking).toEqual([...OLD[rule]].sort());
+  it.each(names)('%s: no file of the front end breaks the rule', (rule) => {
+    expect(FILES.filter((file) => RULES[rule](file, source(file))).sort()).toEqual([]);
   });
 
-  it('catches a new hook, store and subscription that skip the libraries', () => {
-    expect(RULES.hookWithoutQuery('src/features/x/hooks/useX.ts', "import { XClient } from '@/features/x/services/x.service';")).toBe(true);
-    expect(RULES.hookWithoutQuery('src/features/x/hooks/useX.ts', "import { useQuery } from '@tanstack/react-query';\nimport { XClient } from '../services/x.service';")).toBe(false);
-    expect(RULES.storeWithoutZustand('src/store/x.store.ts', 'export const x = {};')).toBe(true);
-    expect(RULES.storeWithoutZustand('src/store/x.store.ts', "import { create } from 'zustand';")).toBe(false);
-    expect(RULES.handMadeStore('src/x.ts', 'useSyncExternalStore(a, b)')).toBe(true);
+  it.each(names)('%s: the rule fails on a sample that breaks it', (rule) => {
+    const [file, text] = BROKEN[rule];
+    expect(RULES[rule](file, code(text))).toBe(true);
+  });
+
+  it('a type import of a service, and a hook that uses TanStack Query, are not breaks', () => {
+    expect(RULES.serviceOutsideHook('src/features/x/components/X/X.tsx', "import type { XApi } from '@/features/x/services/x.service';")).toBe(false);
+    expect(RULES.hookWithoutQuery('src/features/x/hooks/useX.ts', "import { useQuery } from '@tanstack/react-query';\nimport { XApi } from '../services/x.service';")).toBe(false);
+    expect(RULES.storeWithoutZustand('src/store/x.store.ts', "import { createStore } from 'zustand/vanilla';")).toBe(false);
   });
 });

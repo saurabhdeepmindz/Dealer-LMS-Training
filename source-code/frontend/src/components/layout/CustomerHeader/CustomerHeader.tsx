@@ -13,6 +13,7 @@
 
 'use client';
 
+import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 import { LanguageSwitch } from '@/components/layout/LanguageSwitch';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
@@ -47,28 +48,28 @@ export function CustomerHeader({ backHref, homeHref = ROUTES.welcome, menuHref =
     <header className="cx-head">
       <div className="cx-head-l">
         {backHref ? (
-          <a className="cx-back" href={backHref} aria-label={t('auth.common.back')}>
+          <AppLink className="cx-back" href={backHref} aria-label={t('auth.common.back')}>
             <svg className="ic" {...ICON}>
               <path d="m12 19-7-7 7-7M19 12H5" />
             </svg>
-          </a>
+          </AppLink>
         ) : null}
-        <a className="cx-logo" href={homeHref}>
+        <AppLink className="cx-logo" href={homeHref}>
           <span className="cx-logo-mark">{look.logo ? <img src={look.logo} alt="" width={32} height={32} /> : mark}</span>
           <span className="cx-logo-text">
             <b>
               <OutputEncoder text={look.programmeName} />
             </b>
           </span>
-        </a>
+        </AppLink>
       </div>
       <div className="cx-head-r">
         <LanguageSwitch onChange={onLanguageChange} />
-        <a className="cx-menu-btn" href={menuHref} aria-label={t('auth.common.menu')}>
+        <AppLink className="cx-menu-btn" href={menuHref} aria-label={t('auth.common.menu')}>
           <svg className="ic" {...ICON}>
             <path d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-        </a>
+        </AppLink>
       </div>
     </header>
   );

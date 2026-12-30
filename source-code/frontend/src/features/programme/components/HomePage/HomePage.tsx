@@ -12,24 +12,24 @@
  */
 'use client';
 
-import { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { GuideCardSlot, type GuideCardPort } from '@/components/shared/GuideCardSlot';
 import { makeText, useLanguage, type TFunction } from '@/lib/use-text';
 import { sessionStore, type SessionInfo } from '@/store/session.store';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 import type { GuideCardStore } from '@/store/guide-card.store';
-import { useProgramme, type ReadLoader } from '@/features/programme/hooks/useProgramme';
+import { useProgramme, type ReadOptions } from '@/features/programme/hooks/useProgramme';
 import { useProgress } from '@/features/programme/hooks/useProgress';
 import { NextStepAction } from '@/features/programme/components/NextStepAction';
 import { OrderNote } from '@/features/programme/components/OrderNote';
 import { StageList } from '@/features/programme/components/StageList';
-import { buildHomeModel, reloadOnLanguage, type HomeModel } from '@/features/programme/utils/home-model';
+import { buildHomeModel, type HomeModel } from '@/features/programme/utils/home-model';
 import type { Programme, ProgressView, StageItem } from '@/features/programme/types/programme.types';
 
 export interface HomePageProps {
   readonly store?: LanguageStore;
-  readonly programmeLoader?: ReadLoader<Programme>;
-  readonly progressLoader?: ReadLoader<ProgressView>;
+  readonly programmeRead?: ReadOptions<Programme>;
+  readonly progressRead?: ReadOptions<ProgressView>;
   readonly session?: { read(): SessionInfo | undefined };
   readonly guide?: GuideCardStore;
   readonly card?: GuideCardPort;
@@ -69,15 +69,12 @@ function Notice({ stage, t }: { readonly stage: string; readonly t: TFunction })
  * @dependencies useProgramme (ST-CUS03-008-FE-08); useProgress (ST-CUS03-008-FE-09); StageList.render (ST-CUS03-008-FE-03); NextStepAction.render (ST-CUS03-008-FE-06); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function HomePage({ store = languageStore, programmeLoader, progressLoader, session = sessionStore, guide, card, onAsk, askSlot, initialNotice }: HomePageProps): ReactElement {
+export function HomePage({ store = languageStore, programmeRead, progressRead, session = sessionStore, guide, card, onAsk, askSlot, initialNotice }: HomePageProps): ReactElement {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
-  const p = useProgramme(programmeLoader);
-  const g = useProgress(progressLoader);
+  const p = useProgramme(programmeRead, language);
+  const g = useProgress(progressRead, language);
   const [notice, setNotice] = useState<string | null>(initialNotice ?? null);
-  const reads = useRef([p, g]);
-  reads.current = [p, g];
-  useEffect(() => reloadOnLanguage(store, [{ reload: () => reads.current[0]!.reload() }, { reload: () => reads.current[1]!.reload() }]), [store]);
   if (!p.programme || !g.progress) {
     const failed = p.status === 'error' || g.status === 'error';
     return (

@@ -12,7 +12,10 @@
  */
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { useStore } from 'zustand';
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
 import { handleSessionEnded } from '@/lib/session-expired-handler';
 import { ConnectionStatus } from '@/lib/connection-status';
 import { Countdown, type Scheduler } from '@/features/auth/hooks/useCountdown';
@@ -47,29 +50,25 @@ const seconds = (v: number, fallback: number): number => (typeof v === 'number' 
 export class IdleTimer {
   private readonly idle: Countdown;
   private readonly notice: Countdown;
-  private snap: IdleSnapshot = { phase: 'quiet', remaining: DEFAULT_NOTICE_SECONDS, red: false };
+  readonly api = readsCurrent(createStore<IdleSnapshot>(() => ({ phase: 'quiet', remaining: DEFAULT_NOTICE_SECONDS, red: false })));
   private noticeSeconds = DEFAULT_NOTICE_SECONDS;
   private idleSeconds = DEFAULT_IDLE_SECONDS;
   private ending: Promise<void> | null = null;
-  private readonly listeners = new Set<() => void>();
 
   constructor(private readonly p: IdleParts) {
     this.idle = new Countdown(p.scheduler);
     this.notice = new Countdown(p.scheduler);
-    this.idle.subscribe(() => { if (this.snap.phase === 'quiet' && this.idle.remaining() === 0) this.showNotice(); });
+    this.idle.subscribe(() => { if (this.snapshot().phase === 'quiet' && this.idle.remaining() === 0) this.showNotice(); });
     this.notice.subscribe(() => this.onNoticeTick());
   }
 
-  snapshot = (): IdleSnapshot => this.snap;
+  snapshot = (): IdleSnapshot => this.api.getState();
 
-  subscribe = (fn: () => void): (() => void) => {
-    this.listeners.add(fn);
-    return () => { this.listeners.delete(fn); };
-  };
+  subscribe = (fn: () => void): (() => void) => this.api.subscribe(() => fn());
 
   /** Starts (or restarts) the quiet count from the times of the session. */
   start(idleSeconds: number, noticeSeconds: number): void {
-    if (this.snap.phase === 'ended') return;
+    if (this.snapshot().phase === 'ended') return;
     this.idleSeconds = seconds(idleSeconds, DEFAULT_IDLE_SECONDS);
     this.noticeSeconds = seconds(noticeSeconds, DEFAULT_NOTICE_SECONDS);
     this.notice.stop();
@@ -79,12 +78,12 @@ export class IdleTimer {
 
   /** Touch, key, voice, a playing video or an open quiz question: the quiet count starts again. A shown notice stays until a choice is made. */
   use(): void {
-    if (this.snap.phase === 'quiet') this.idle.start(this.idleSeconds);
+    if (this.snapshot().phase === 'quiet') this.idle.start(this.idleSeconds);
   }
 
   /** I am still here: close the notice, count again and let the server record the use. */
   async stillHere(): Promise<void> {
-    if (this.snap.phase !== 'notice') return;
+    if (this.snapshot().phase !== 'notice') return;
     this.start(this.idleSeconds, this.noticeSeconds);
     await this.p.refetch().catch(() => undefined);
   }
@@ -97,7 +96,7 @@ export class IdleTimer {
 
   /** The server ended the session although the timer did not run: nothing personal stays, Session ended opens. */
   onServerEnd(): void {
-    if (this.snap.phase === 'ended') return;
+    if (this.snapshot().phase === 'ended') return;
     this.stop();
     this.set({ phase: 'ended', remaining: 0, red: false });
     this.p.expired.handle();
@@ -109,8 +108,7 @@ export class IdleTimer {
   }
 
   private set(next: IdleSnapshot): void {
-    this.snap = next;
-    this.listeners.forEach((fn) => fn());
+    this.api.setState(next, true);
   }
 
   private showNotice(): void {
@@ -120,7 +118,7 @@ export class IdleTimer {
   }
 
   private onNoticeTick(): void {
-    if (this.snap.phase !== 'notice') return;
+    if (this.snapshot().phase !== 'notice') return;
     const left = this.notice.remaining();
     if (left <= 0) {
       void this.exitNow();
@@ -157,14 +155,9 @@ const EVENTS = ['pointerdown', 'keydown', 'touchstart', 'wheel'] as const;
 export function useIdleTimer(go: (path: string) => void, timer?: IdleTimer): IdleSnapshot & { stillHere: () => void; exitNow: () => void; use: () => void } {
   const session = useSession();
   const exit = useExitSession(go);
-  const exitRef = useRef(exit.exit);
-  exitRef.current = exit.exit;
-  const refetchRef = useRef(session.refetch);
-  refetchRef.current = session.refetch;
-  const ref = useRef<IdleTimer | null>(null);
-  ref.current ??= timer ?? new IdleTimer({ exit: () => exitRef.current(), refetch: () => refetchRef.current(), expired: { handle: handleSessionEnded }, cleaner: new DeviceDataCleaner(), connection: new ConnectionStatus() });
-  const t = ref.current;
-  const snap = useSyncExternalStore(t.subscribe, t.snapshot, t.snapshot);
+  // both are the same function on every draw (useExitSession, useSession)
+  const [t] = useState(() => timer ?? new IdleTimer({ exit: exit.exit, refetch: session.refetch, expired: { handle: handleSessionEnded }, cleaner: new DeviceDataCleaner(), connection: new ConnectionStatus() }));
+  const snap = useStore(t.api);
   useEffect(() => {
     applySession(t, session);
   }, [t, session.status, session.idleSeconds, session.noticeSeconds]);

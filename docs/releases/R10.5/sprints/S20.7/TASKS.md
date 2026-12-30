@@ -1,6 +1,6 @@
 # TASKS · Sprint S20.7 · Release R10.5 (server data and client state)
 
-30 Dec 2026. **Planned, waiting for the owner's approval. Nothing is built.** Design: `PRD.md`.
+30 Dec 2026. **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** Building. Design: `PRD.md`.
 
 [TOC]
 
@@ -25,7 +25,7 @@
 - [ ] Task 8: Router for forward moves; full page load kept for every end (P1)
   - Acceptance: the cache is reused between screens; Back after an end shows nothing of the customer
 - [ ] Task 9: Stories with the query provider; Storybook builds (P1)
-- [ ] Task 10: Browser check on the running app, PRD section 7 (P0)
+- [ ] Task 10: Synthetic lessons in the local stand-ins (local only, refused outside local), then the browser check on the running app, PRD section 7 (P0)
   - Acceptance: result table and screenshots in `test-results/browser/`
 - [ ] Task 11: Lower the lint baseline and the stack known list (P0)
   - Acceptance: 14 lint errors left, or the difference explained

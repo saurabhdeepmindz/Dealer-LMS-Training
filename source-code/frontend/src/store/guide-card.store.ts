@@ -12,6 +12,9 @@
  */
 
 /** What the screens read: the sound switch (on reads the tip aloud, off mutes it; subtitles are always on) and whether the guide and transcript are open. */
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+
 export interface GuideCardState {
   readonly sound: boolean;
   readonly expanded: boolean;
@@ -28,25 +31,21 @@ const START: GuideCardState = { sound: true, expanded: false };
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
 export class GuideCardStore {
-  private state: GuideCardState = START;
-  private readonly listeners = new Set<() => void>();
+  readonly api = readsCurrent(createStore<GuideCardState>(() => START));
 
   /** The state as one object; the same object is given until something changes. */
-  snapshot = (): GuideCardState => this.state;
+  snapshot = (): GuideCardState => this.api.getState();
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => { this.listeners.delete(listener); };
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 
   /** GuideCardStore.setSound: sets the sound flag; a value that is not true or false changes nothing. */
   setSound(on: boolean): void {
-    if (typeof on === 'boolean') this.set({ ...this.state, sound: on });
+    if (typeof on === 'boolean') this.set({ ...this.snapshot(), sound: on });
   }
 
   /** GuideCardStore.setExpanded: sets the expanded flag; a value that is not true or false changes nothing. */
   setExpanded(on: boolean): void {
-    if (typeof on === 'boolean') this.set({ ...this.state, expanded: on });
+    if (typeof on === 'boolean') this.set({ ...this.snapshot(), expanded: on });
   }
 
   /** Puts everything back to the start (the end of a session). */
@@ -55,9 +54,9 @@ export class GuideCardStore {
   }
 
   private set(next: GuideCardState): void {
-    if (next.sound === this.state.sound && next.expanded === this.state.expanded) return;
-    this.state = next;
-    this.listeners.forEach((fn) => fn());
+    const now = this.snapshot();
+    if (next.sound === now.sound && next.expanded === now.expanded) return;
+    this.api.setState(next, true);
   }
 }
 

@@ -12,6 +12,7 @@
  */
 'use client';
 
+import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 import { OutputEncoder } from '@/components/shared/OutputEncoder';
 import { makeText, useLanguage } from '@/lib/use-text';
@@ -46,5 +47,5 @@ export function StageRow({ item, store = languageStore }: StageRowProps): ReactE
     </>
   );
   if (locked || !item.href) return <div className="cx-stage-row">{body}</div>;
-  return <a className="cx-stage-row" href={item.href}>{body}</a>;
+  return <AppLink className="cx-stage-row" href={item.href}>{body}</AppLink>;
 }

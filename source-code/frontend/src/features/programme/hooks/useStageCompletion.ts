@@ -12,16 +12,16 @@
  * @slice 11  @action new  @kind hook
  * @hf HF-CUS-08-stage-complete.html  (states: awareness-complete, education-complete, assessment-complete-shown-with-the-result-instead)
  */
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { ApiError } from '@/lib/api-client';
-import { programmeKeys, keyText } from '@/features/programme/hooks/programme.keys';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
+import { queryOptions } from '@tanstack/react-query';
+import { programmeKeys } from '@/features/programme/hooks/programme.keys';
+import { useRead, withSessionCheck, type ReadOptions } from '@/features/programme/hooks/useProgramme';
 import { StageCompletionClient, type CompletionRead, type StageCompletion } from '@/features/programme/services/stage-completion.service';
 
 const REFUSED: readonly number[] = [403, 404, 422];
 
-/** The loader of API-PRG-06. A stage that is not complete, locked or unknown is a result (the screen goes home), never taken for a lost session. */
-export function stageCompletionLoader(stageId: string, client: Pick<StageCompletionClient, 'getCompletion'> = new StageCompletionClient(), onLost?: () => void): ReadLoader<CompletionRead> {
+/** The read of API-PRG-06. A stage that is not complete, locked or unknown is a result (the screen goes home), never taken for a lost session. It is not kept after the screen. */
+export function stageCompletionQuery(stageId: string, client: Pick<StageCompletionClient, 'getCompletion'> = new StageCompletionClient(), onLost?: () => void): ReadOptions<CompletionRead> {
   const read = async (): Promise<CompletionRead> => {
     try {
       return await client.getCompletion(stageId);
@@ -30,7 +30,7 @@ export function stageCompletionLoader(stageId: string, client: Pick<StageComplet
       throw e;
     }
   };
-  return new ReadLoader(read, onLost, keyText(programmeKeys.stageCompletion(stageId)));
+  return queryOptions<CompletionRead, Error, CompletionRead, readonly unknown[]>({ queryKey: programmeKeys.stageCompletion(stageId), queryFn: withSessionCheck(read, onLost), gcTime: 0 });
 }
 
 export interface StageCompletionState {
@@ -47,13 +47,8 @@ export interface StageCompletionState {
  * @dependencies StageCompletionClient.getCompletion (ST-CUS03-011-FE-06)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function useStageCompletion(stageId: string, loader?: ReadLoader<CompletionRead>): StageCompletionState {
-  const l = useMemo(() => loader ?? stageCompletionLoader(stageId), [loader, stageId]);
-  const state = useSyncExternalStore(l.subscribe, l.snapshot, l.snapshot);
-  useEffect(() => {
-    void l.load();
-    return () => l.clear();
-  }, [l]);
-  const read = state.data;
-  return { status: state.status, summary: read?.kind === 'summary' ? read.summary : undefined, notComplete: read?.kind === 'not-complete', reload: () => l.reload() };
+export function useStageCompletion(stageId: string, options?: ReadOptions<CompletionRead>): StageCompletionState {
+  const read = useRead(options ?? stageCompletionQuery(stageId));
+  const data = read.data;
+  return { status: read.status, summary: data?.kind === 'summary' ? data.summary : undefined, notComplete: data?.kind === 'not-complete', reload: read.reload };
 }

@@ -9,10 +9,10 @@
  *
  * In plain words: the vehicle model read (API-PRG-05, through VehicleModelClient) has a loading, a success and an error state, sends a lost session to the session-expired handler, can be read again and keeps nothing after the screen is left; its key is written once in programmeKeys.
  */
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, vehicleModelsLoader } from '../support/query';
 import { ApiError } from '@/lib/api-client';
 import type { VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
-import { useVehicleModels, vehicleModelsLoader } from '@/features/programme/hooks/useVehicleModels';
+import { useVehicleModels } from '@/features/programme/hooks/useVehicleModels';
 import { keyText, programmeKeys } from '@/features/programme/hooks/programme.keys';
 
 const PAGE: VehicleModelPage = { models: [{ modelId: 'm1', name: 'City 100', covered: true }, { modelId: 'm2', name: 'Trail 200', covered: false }], nextCursor: null };

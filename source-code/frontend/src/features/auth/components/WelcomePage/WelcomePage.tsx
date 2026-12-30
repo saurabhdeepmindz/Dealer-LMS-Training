@@ -13,6 +13,7 @@
 
 'use client';
 
+import { reloadPage } from '@/lib/navigation';
 import { useEffect, type ReactElement } from 'react';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
@@ -108,7 +109,7 @@ export interface WelcomePageProps {
  * In plain words: Draws cx-center, cx-avatar xl, cx-title, cx-sub; cx-note of the screen (CUS-01 Hindi text; CUS-01 Kiosk with a dealer name from the QR; CUS-01 Welcome (main)). All text comes from UseText.
  * @dependencies EntryApi.resolve (ST-CUS01-007-FE-05); TenantProvider.setLook (ST-CUS01-007-FE-14); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01); UseText.useText (ST-CUS01-007-FE-11)
  */
-export function WelcomePage({ dealerToken, lang, query, lookStore = tenantLookStore, store = languageStore, retry = () => window.location.reload() }: WelcomePageProps): ReactElement {
+export function WelcomePage({ dealerToken, lang, query, lookStore = tenantLookStore, store = languageStore, retry = reloadPage }: WelcomePageProps): ReactElement {
   const entry = useEntry({ dealerToken }, query);
   useEffect(() => {
     if (isLanguage(lang)) store.set(lang);

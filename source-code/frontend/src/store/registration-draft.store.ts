@@ -12,6 +12,8 @@
  */
 
 /** The small part of a tab storage object that the store needs. */
+import { createStore } from 'zustand/vanilla';
+
 export interface DraftStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -59,14 +61,15 @@ function clean(raw: unknown): Partial<RegistrationDraft> {
  * @dependencies none beyond the platform base
  */
 export class RegistrationDraftStore {
-  private memory: Partial<RegistrationDraft> | undefined;
+  /** The copy in memory, used when the tab's storage is blocked or damaged. */
+  readonly api = createStore<{ readonly draft?: Partial<RegistrationDraft> }>(() => ({}));
 
   constructor(private readonly storage: DraftStorage | null = tabStorage()) {}
 
   /** RegistrationDraftStore.save: keeps name, number and choices for this tab only; later saves are merged into the draft. */
   save(part: Partial<RegistrationDraft>): void {
     const next = { ...(this.load() ?? {}), ...clean(part) };
-    this.memory = next;
+    this.api.setState({ draft: next });
     try {
       this.storage?.setItem(KEY, JSON.stringify(next));
     } catch {
@@ -82,7 +85,7 @@ export class RegistrationDraftStore {
 
   /** RegistrationDraftStore.clear: forgets the draft (at sign-in and at session end). */
   clear(): void {
-    this.memory = undefined;
+    this.api.setState({ draft: undefined });
     try {
       this.storage?.removeItem(KEY);
     } catch {
@@ -97,7 +100,7 @@ export class RegistrationDraftStore {
     } catch {
       // a damaged or blocked value is treated as no value; the memory copy below is used
     }
-    return this.memory;
+    return this.api.getState().draft;
   }
 }
 

@@ -10,9 +10,8 @@
  * In plain words: runs the UX walk of the Education tip screen (tests/ux/education-tip.ux.spec.ts) on the built screen against the HF page, and proves the walk fails when the control it walks is taken away (a red point without a name, a note that cannot be closed, the picker without its state, red points on general tips, the Hindi text).
  */
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup, ReadLoader } from '../support/query';
 import { LessonTipPage } from '@/features/programme/components/LessonTipPage';
-import { ReadLoader } from '@/features/programme/hooks/useProgramme';
 import type { LessonRead } from '@/features/programme/hooks/useLesson';
 import type { LessonTip, LessonVehicle, LessonView } from '@/features/programme/services/lesson.service';
 import type { VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
@@ -51,7 +50,7 @@ async function build(state: EducationTipState): Promise<string> {
   const loader = new ReadLoader<LessonRead>(async () => ({ kind: 'lesson', lesson: c.lesson }), () => undefined);
   const pickerLoader = new ReadLoader<VehicleModelPage>(async () => MODELS, () => undefined);
   await Promise.all([loader.load(), pickerLoader.load()]);
-  const page = createElement(LessonTipPage, { stageId: 'e', lessonId: 'e1', store: new LanguageStore(mem(), c.l), lessonLoader: loader, pickerLoader, guide: new GuideCardStore(), initialPoint: c.point ?? null, pictureStatus: 'loading' });
+  const page = createElement(LessonTipPage, { stageId: 'e', lessonId: 'e1', store: new LanguageStore(mem(), c.l), lessonRead: loader, modelsRead: pickerLoader, guide: new GuideCardStore(), initialPoint: c.point ?? null, pictureStatus: 'loading' });
   return renderToStaticMarkup(createElement(TenantProvider, { store: look }, page));
 }
 

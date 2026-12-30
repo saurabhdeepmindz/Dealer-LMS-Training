@@ -11,6 +11,9 @@
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
 
+import { createStore } from 'zustand/vanilla';
+import { readsCurrent } from '@/lib/reads-current';
+
 export interface SessionStorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -61,16 +64,15 @@ function clean(raw: unknown): SessionInfo {
  * @dependencies none beyond the platform base
  */
 export class SessionStore {
-  private current: SessionInfo | undefined;
+  readonly api = readsCurrent(createStore<{ readonly info?: SessionInfo }>(() => ({})));
   private generation = 0;
-  private readonly listeners = new Set<() => void>();
 
   constructor(private readonly storage: SessionStorageLike | null = tabStorage()) {
     try {
       const text = storage?.getItem(KEY);
-      if (text) this.current = clean(JSON.parse(text));
+      if (text) this.api.setState({ info: clean(JSON.parse(text)) });
     } catch {
-      this.current = undefined;
+      this.api.setState({ info: undefined });
     }
   }
 
@@ -82,18 +84,19 @@ export class SessionStore {
   /** SessionStore.set: keeps name, language, device kind and idle times from the verify answer; a late answer (old ticket) sets nothing. */
   set(info: SessionInfo, ticket?: number): void {
     if (ticket !== undefined && ticket !== this.generation) return;
-    this.current = clean(info);
+    const kept = clean(info);
     try {
-      this.storage?.setItem(KEY, JSON.stringify(this.current));
-      this.storage?.setItem(DEVICE_KEY, this.current.deviceKind);
+      this.storage?.setItem(KEY, JSON.stringify(kept));
+      this.storage?.setItem(DEVICE_KEY, kept.deviceKind);
     } catch {
       // the session then lives in memory only
     }
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ info: kept });
   }
 
   read(): SessionInfo | undefined {
-    return this.current ? { ...this.current } : undefined;
+    const info = this.api.getState().info;
+    return info ? { ...info } : undefined;
   }
 
   /** The kind of device of the last session of this tab; known also after clear(). */
@@ -109,19 +112,15 @@ export class SessionStore {
   /** SessionStore.clear: forgets everything; called by the session-ended handler (EPIC-CUS-02). Answers still on their way are ignored. */
   clear(): void {
     this.generation += 1;
-    this.current = undefined;
     try {
       this.storage?.removeItem(KEY);
     } catch {
       // nothing more to forget
     }
-    this.listeners.forEach((fn) => fn());
+    this.api.setState({ info: undefined });
   }
 
-  subscribe = (listener: () => void): (() => void) => {
-    this.listeners.add(listener);
-    return () => void this.listeners.delete(listener);
-  };
+  subscribe = (listener: () => void): (() => void) => this.api.subscribe(() => listener());
 }
 
 /** The one session store of the running screens. */

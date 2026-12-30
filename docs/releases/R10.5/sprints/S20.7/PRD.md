@@ -1,6 +1,6 @@
 # PRD · Sprint S20.7 · Release R10.5 (server data and client state)
 
-30 Dec 2026. A defect sprint for DEF-CUS-036 (S3): the front end uses neither TanStack Query (rule F8) nor Zustand (rule F9). **Planned, waiting for the owner's approval. Nothing is built.**
+30 Dec 2026. A defect sprint for DEF-CUS-036 (S3): the front end uses neither TanStack Query (rule F8) nor Zustand (rule F9). **Approved by the owner on 30 Dec 2026, with one addition: synthetic lessons in the local stand-ins.** Building.
 
 [TOC]
 
@@ -107,7 +107,7 @@ The 14 stay for S20.4, whose aim is lint with no errors.
 | Real stack | PostgreSQL, the customer API and `npm run dev:local`, in Edge: entry, register, consent, code, sign-in, home, menu, sign-out, session ended, idle end, kiosk return. Screenshots and a result table |
 | All screens | `npm run test:ux` on the running front end with answered API calls: screen comparison, earlier defect checks, and the A-then-B check of section 4 |
 
-**Limit:** a local run has no programme data, so lesson tip and stage complete can be checked with answered API calls only. Adding synthetic local programme data would be a back-end change and is not in this sprint.
+**Added by the owner (30 Dec 2026):** a small set of synthetic lessons in the local stand-ins, so that Home, Lesson tip and Stage complete are checked on the real stack. It is local only and refused outside local. No contract change and no security test change without asking first. The walkthrough gives the steps to try the screens and the screen table as built.
 
 ## 8. Tests that change
 

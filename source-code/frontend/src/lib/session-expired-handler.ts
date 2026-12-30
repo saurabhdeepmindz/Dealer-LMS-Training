@@ -11,6 +11,7 @@
  * @hf HF-CUS-20-menu.html  (states: main, hindi-labels, certificate-earned)
  */
 import { ROUTES } from '@/constants/addressMap';
+import { replacePage } from '@/lib/navigation';
 
 export interface ExpiredParts {
   readonly cleaner: { clear(): Promise<unknown> };
@@ -22,7 +23,7 @@ export interface ExpiredParts {
 /** The page parts of a browser: replace the address, read the address. The cleaner comes from the app (a low layer holds no feature). */
 export function browserNavigation(): Pick<ExpiredParts, 'go' | 'currentPath'> {
   return {
-    go: (path) => { if (typeof window !== 'undefined') window.location.replace(path); },
+    go: replacePage,
     currentPath: () => (typeof window === 'undefined' ? '' : window.location.pathname),
   };
 }

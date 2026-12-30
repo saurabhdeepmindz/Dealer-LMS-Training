@@ -86,14 +86,3 @@ export function buildHomeModel({ programme, progress, name, language, t }: HomeI
   const greeting = firstName ? t('home.greeting', { name: firstName }) : t('home.greetingNoName');
   return { greeting, firstName, items, next: nextOf(items, programme, progress, mode), mode, guide: guideOf({ items, mode, firstName, progress, t }) };
 }
-
-/** Reads the lists again when the language changes (the names may come in the new language); gives back the way to stop. */
-export function reloadOnLanguage(store: Pick<LanguageStore, 'current' | 'subscribe'>, loaders: ReadonlyArray<{ reload: () => Promise<void> }>): () => void {
-  let last = store.current();
-  return store.subscribe(() => {
-    const now = store.current();
-    if (now === last) return;
-    last = now;
-    loaders.forEach((l) => void l.reload());
-  });
-}

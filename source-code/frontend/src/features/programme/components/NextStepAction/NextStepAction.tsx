@@ -12,6 +12,7 @@
  */
 'use client';
 
+import { AppLink } from '@/components/ui/AppLink';
 import type { ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
@@ -37,11 +38,11 @@ export function NextStepAction({ next, store = languageStore }: NextStepActionPr
   if (next.kind === 'finished') {
     return (
       <>
-        <a className="cx-btn" href={next.certificateHref}>{t('home.next.certificate')}</a>
-        <a className="cx-btn sec" href={next.quizHref}>{t('home.next.quizAgain')}</a>
+        <AppLink className="cx-btn" href={next.certificateHref}>{t('home.next.certificate')}</AppLink>
+        <AppLink className="cx-btn sec" href={next.quizHref}>{t('home.next.quizAgain')}</AppLink>
       </>
     );
   }
   const label = next.kind === 'stage' ? t('home.next.open', { stage: next.stageName }) : t(next.mode === 'start' ? 'home.next.start' : 'home.next.continue', { lesson: next.lessonName });
-  return <a className="cx-btn" href={next.href}>{label}</a>;
+  return <AppLink className="cx-btn" href={next.href}>{label}</AppLink>;
 }
