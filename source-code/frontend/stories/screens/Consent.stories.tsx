@@ -38,10 +38,11 @@ const HI = {
   ],
   neverKept: 'हम बच्चों के बारे में कुछ नहीं रखते, न आधार नंबर, न चेहरे या आवाज़ की रिकॉर्डिंग।',
 };
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (notice: typeof EN, panel?: PanelState) => () => (
+const draw = (notice: typeof EN, panel?: PanelState) => function Story() {
+  return (
   <Frame back><ConsentView state={{ status: 'loaded', notice }} values={{ messages: true, improveLessons: false }} panelInitial={panel} draft={new RegistrationDraftStore(null)} /></Frame>
 );
+};
 
 export const Main: StoryObj = { name: 'main', render: draw(EN) };
 export const HindiText: StoryObj = { name: 'hindi-text', parameters: HINDI, render: draw(HI) };

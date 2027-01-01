@@ -19,8 +19,9 @@ export default meta;
 
 const flow = { setCode: noop, resent: noop, unlock: noop, changeNumber: noop, submit: async () => undefined, sendNewCode: async () => undefined, registrationId: () => 'story-registration' };
 const MAIN: CodeState = { code: '', view: 'main', busy: false, lockSeconds: 0, waitMinutes: 0, maskedMobile: '+91 90XXXX0000', resendSeconds: 30 };
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (state: CodeState) => () => <Frame back><CodeView state={state} flow={flow} /></Frame>;
+const draw = (state: CodeState) => function Story() {
+  return <Frame back><CodeView state={state} flow={flow} /></Frame>;
+};
 
 export const Main: StoryObj = { name: 'main', render: draw(MAIN) };
 export const Expired: StoryObj = { name: 'code-expired', render: draw({ ...MAIN, view: 'expired' }) };

@@ -52,6 +52,8 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   noRawHtml,
+  // @fix DEF-CUS-034: the build scripts in CommonJS are run by node as they are, not bundled
+  { files: ["scripts/**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

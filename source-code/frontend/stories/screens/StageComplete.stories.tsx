@@ -28,8 +28,8 @@ const EDUCATION: StageCompletion = { stageId: 's2', order: 2, tipsSeen: 4, tipsT
 const ASSESSMENT: StageCompletion = { stageId: 's3', order: 3, tipsSeen: 4, tipsTotal: 4, stages: stages('done', 'done', 'done'), next: { kind: 'result', stageId: 's3' }, result: { score: 8, passMark: 7, passed: true, total: 10 } };
 const PROGRAMME = { version: 1, unlockInOrder: true, modules: [], stages: [{ stageId: 's2', name: 'Education', order: 2, hidden: false, parts: [{ partId: 's2p1', name: 'Family story', order: 1 }] }] } as Programme;
 
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (summary: StageCompletion) => () => (
+const draw = (summary: StageCompletion) => function Story() {
+  return (
   <Frame back>
     <StageCompletePage
       stageId={summary.stageId} navigate={noop} session={SESSION}
@@ -38,6 +38,7 @@ const draw = (summary: StageCompletion) => () => (
     />
   </Frame>
 );
+};
 
 export const Awareness: StoryObj = { name: '08 awareness-complete', render: draw(AWARENESS) };
 export const Education: StoryObj = { name: '08 education-complete', render: draw(EDUCATION) };

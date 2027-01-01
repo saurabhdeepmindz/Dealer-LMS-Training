@@ -33,10 +33,11 @@ const progress = (percent: number, lessonsDone: number, states: ReadonlyArray<'d
   next: finished ? null : { stageId: 's1', lessonId: 's1p1', tipIndex: 0 },
 }) as unknown as ProgressView;
 
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (view: ProgressView) => () => (
+const draw = (view: ProgressView) => function Story() {
+  return (
   <Frame><HomePage session={SESSION} programmeRead={ready(PROGRAMME)} progressRead={ready(view)} /></Frame>
 );
+};
 
 export const Main: StoryObj = { name: 'main', render: draw(progress(11, 1, ['open', 'locked', 'locked'])) };
 export const FirstVisit: StoryObj = { name: 'first-visit', render: draw(progress(0, 0, ['open', 'locked', 'locked'])) };

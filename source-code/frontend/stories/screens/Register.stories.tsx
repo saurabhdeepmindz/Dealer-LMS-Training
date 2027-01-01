@@ -21,8 +21,9 @@ export default meta;
 const flow = { setName: noop, setMobile: noop, setAgreed: noop, keepDraft: noop, changeNumber: noop, submit: async () => undefined, sendCode: async () => undefined };
 const EMPTY: RegisterState = { name: '', mobile: '', agreed: false, errors: {}, view: 'form', busy: false, waitMinutes: 0 };
 const FILLED: RegisterState = { ...EMPTY, name: 'Amit Verma', mobile: '9000000000', agreed: true };
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (state: RegisterState) => () => <Frame back><RegisterView state={state} dealerName={DEALER} flow={flow} draft={new RegistrationDraftStore(null)} /></Frame>;
+const draw = (state: RegisterState) => function Story() {
+  return <Frame back><RegisterView state={state} dealerName={DEALER} flow={flow} draft={new RegistrationDraftStore(null)} /></Frame>;
+};
 
 export const Main: StoryObj = { name: 'main', render: draw(FILLED) };
 export const AlreadyRegistered: StoryObj = { name: 'mobile-number-already-registered', render: draw({ ...FILLED, view: 'already' }) };

@@ -13,7 +13,7 @@
 
 'use client';
 
-import { useRef, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { makeText, useLanguage } from '@/lib/use-text';
 import { languageStore, type LanguageStore } from '@/store/language.store';
 
@@ -64,11 +64,12 @@ export class TapGuard {
 export function TipActions({ onContinue, onSkip, last = false, pending = false, store = languageStore }: TipActionsProps): ReactElement {
   const language = useLanguage(store);
   const t = makeText({ current: () => language });
-  const guard = useRef(new TapGuard());
+  // @fix DEF-CUS-034: one guard for the life of the buttons, not read through a ref while drawing
+  const [guard] = useState(() => new TapGuard());
   const [shut, setShut] = useState(false);
   const tap = (action: () => Promise<unknown> | void) => () => {
     setShut(true);
-    guard.current.run(action).catch(() => undefined).finally(() => setShut(false));
+    guard.run(action).catch(() => undefined).finally(() => setShut(false));
   };
   const off = pending || shut;
   return (

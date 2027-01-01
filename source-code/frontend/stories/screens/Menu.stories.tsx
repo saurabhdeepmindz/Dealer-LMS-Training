@@ -21,8 +21,9 @@ const snapshot = (certificateEarned: boolean): MenuSnapshot => ({
   firstName: 'Amit', confirming: false, working: false,
   progress: { status: 'ready', view: certificateEarned ? { percent: 100, stagesStarted: 3, stagesTotal: 3, lessonsDone: 9, certificateEarned } : { percent: 11, stagesStarted: 1, stagesTotal: 3, lessonsDone: 1, certificateEarned } },
 });
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (view: MenuSnapshot) => () => <Frame back><MenuView snapshot={view} onLanguage={noop} onExitTap={noop} onStay={noop} onConfirm={noop} /></Frame>;
+const draw = (view: MenuSnapshot) => function Story() {
+  return <Frame back><MenuView snapshot={view} onLanguage={noop} onExitTap={noop} onStay={noop} onConfirm={noop} /></Frame>;
+};
 
 export const Main: StoryObj = { name: 'main', render: draw(snapshot(false)) };
 export const HindiLabels: StoryObj = { name: 'hindi-labels', parameters: HINDI, render: draw(snapshot(false)) };

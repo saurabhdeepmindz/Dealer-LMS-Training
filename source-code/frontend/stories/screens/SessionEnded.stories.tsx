@@ -17,8 +17,9 @@ import { Frame, SCREEN } from './screen-data';
 const meta = { title: 'screens/CUS-22 Session ended', parameters: SCREEN } satisfies Meta;
 export default meta;
 
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (kiosk: boolean) => () => <Frame><SessionEndedView name="Amit" state={{ kiosk, remaining: kiosk ? 10 : 0, showBar: kiosk, showComeBack: !kiosk }} /></Frame>;
+const draw = (kiosk: boolean) => function Story() {
+  return <Frame><SessionEndedView name="Amit" state={{ kiosk, remaining: kiosk ? 10 : 0, showBar: kiosk, showComeBack: !kiosk }} /></Frame>;
+};
 
 // The mock-up's main state shows neither the kiosk bar nor the phone line; a real session is always one of the two.
 export const Main: StoryObj = { name: 'main', render: () => <Frame><SessionEndedView name="Amit" state={{ kiosk: false, remaining: 0, showBar: false, showComeBack: false }} /></Frame> };

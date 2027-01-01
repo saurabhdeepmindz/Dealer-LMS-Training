@@ -40,8 +40,8 @@ const BIKE_HI: LessonView = { ...BIKE, name: 'शिक्षा: अपनी �
 /** Tips 2 and 4 skipped, the rest seen: the last step offers them again. */
 const SKIPPED = { position: 4, marks: ['seen', 'skipped', 'seen', 'skipped', 'seen'] as const, review: true, revisit: false, done: false };
 
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (lesson: LessonView, extra: Partial<LessonTipPageProps> = {}) => () => (
+const draw = (lesson: LessonView, extra: Partial<LessonTipPageProps> = {}) => function Story() {
+  return (
   <Frame back>
     <LessonTipPage
       stageId={lesson.stageId} lessonId={lesson.lessonId} navigate={noop} saveApi={{ save: async () => ({}) } as never}
@@ -49,6 +49,7 @@ const draw = (lesson: LessonView, extra: Partial<LessonTipPageProps> = {}) => ()
     />
   </Frame>
 );
+};
 
 export const Main: StoryObj = { name: '06 main', render: draw(AWARENESS) };
 export const HindiText: StoryObj = { name: '06 hindi-text', parameters: HINDI, render: draw(AWARENESS_HI) };

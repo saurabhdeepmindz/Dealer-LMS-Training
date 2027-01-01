@@ -17,7 +17,6 @@
  * SriCheck: run. Browser protections: text as text, the header set, allowed origins, changed files. In plain words: a build check that finds a script or style from another origin that has no hash and no cross-origin setting.
  */
 
-/* eslint-disable @typescript-eslint/no-require-imports -- a build script in CommonJS, run by node, not bundled */
 'use strict';
 const { readdirSync, readFileSync, statSync } = require('node:fs');
 const { join, relative } = require('node:path');

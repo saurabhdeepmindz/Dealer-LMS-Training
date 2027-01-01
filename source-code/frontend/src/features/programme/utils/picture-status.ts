@@ -34,14 +34,17 @@ export interface PictureWatch {
 
 /** Watches one picture address: starts as loading, turns slow after the time, and starts again when the address changes. */
 export function usePictureStatus(address: string | null, slowAfterMs: number = SLOW_AFTER_MS): PictureWatch {
-  const [status, setStatus] = useState<PictureStatus>('loading');
+  // @fix DEF-CUS-034: a new address starts as loading while it is drawn, not in an effect after it
+  const [watched, setWatched] = useState<{ address: string | null; status: PictureStatus }>({ address, status: 'loading' });
+  if (watched.address !== address) setWatched({ address, status: 'loading' });
+  const status = watched.address === address ? watched.status : 'loading';
+  const take = useCallback((event: PictureEvent) => setWatched((w) => ({ ...w, status: nextPictureStatus(w.status, event) })), []);
   useEffect(() => {
-    setStatus('loading');
     if (address === null) return undefined;
-    const timer = setTimeout(() => setStatus((s) => nextPictureStatus(s, 'timeout')), slowAfterMs);
+    const timer = setTimeout(() => take('timeout'), slowAfterMs);
     return () => clearTimeout(timer);
-  }, [address, slowAfterMs]);
-  const onLoad = useCallback(() => setStatus((s) => nextPictureStatus(s, 'loaded')), []);
-  const onError = useCallback(() => setStatus((s) => nextPictureStatus(s, 'error')), []);
+  }, [address, slowAfterMs, take]);
+  const onLoad = useCallback(() => take('loaded'), [take]);
+  const onError = useCallback(() => take('error'), [take]);
   return { status, onLoad, onError };
 }

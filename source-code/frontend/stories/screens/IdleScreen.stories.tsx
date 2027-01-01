@@ -17,12 +17,13 @@ import { Frame, HINDI, SCREEN, noop } from './screen-data';
 const meta = { title: 'screens/CUS-21 Still there', parameters: SCREEN } satisfies Meta;
 export default meta;
 
-// eslint-disable-next-line react/display-name -- a story render, not a component
-const draw = (remaining: number, red: boolean) => () => (
+const draw = (remaining: number, red: boolean) => function Story() {
+  return (
   <Frame back idle={<IdleNotice remaining={remaining} red={red} onStay={noop} onExit={noop} />}>
     <div className="cx-body"><h1 className="cx-title">Awareness</h1></div>
   </Frame>
 );
+};
 
 export const Main: StoryObj = { name: 'main', render: draw(20, false) };
 export const LastSeconds: StoryObj = { name: 'counter-in-the-last-5-seconds-red', render: draw(5, true) };
