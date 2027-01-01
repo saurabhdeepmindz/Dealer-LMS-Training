@@ -871,6 +871,8 @@ Dependencies satisfied by: S01 (PLT01-011); S03 (PLT01-001, PLT01-005, PLT01-006
 
 ### S48 (release R24) · Admin back-end APIs and go-live platform work (phase 1)
 
+**Carried into this sprint (owner, 1 Jan 2027).** Tenant from the address in `proxy.ts` (part of DEF-CUS-040, HLD departure): see `planned/R10.5-code-review-gap-v0.9.md`, section 4c.
+
 - Epics: EPIC-TEN-03, EPIC-TNT-01; stories 4; cards 31; new test cases 40; test cases carried forward: 2304 (from S01 to S47).
 - Dates: to be set at sprint planning.
 
