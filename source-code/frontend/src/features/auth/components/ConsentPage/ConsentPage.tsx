@@ -14,6 +14,9 @@
 'use client';
 
 import { useEffect, useState, type ReactElement } from 'react';
+// @fix DEF-CUS-038
+import { useForm, useWatch } from 'react-hook-form';
+import { consentChoices } from '@/features/auth/schemas/consentSchema';
 import { ActionBar } from '@/components/ui/ActionBar';
 import { AlertBanner } from '@/components/ui/AlertBanner';
 import { AssistantGreeting } from '@/components/shared/AssistantGreeting';
@@ -104,7 +107,13 @@ export function ConsentPage({ dealerToken, query, entryQuery, api, lookStore = t
   const language = useLanguage(store);
   const { state, reload } = useConsentNotice(language, query, dealerToken);
   const entry = useEntry({ dealerToken }, entryQuery);
-  const [values, setValues] = useState<ChoiceValues>(() => ({ messages: draft.read()?.messages ?? true, improveLessons: draft.read()?.improveLessons ?? false }));
+  const [first] = useState(() => consentChoices(draft.read()));
+  const { control, setValue } = useForm<ChoiceValues>({ defaultValues: first });
+  const values = useWatch({ control }) as ChoiceValues;
+  const setValues = (next: ChoiceValues): void => {
+    setValue('messages', next.messages);
+    setValue('improveLessons', next.improveLessons);
+  };
   useEffect(() => applyEntryLook(lookStore, entry), [entry, lookStore]);
   return <ConsentView state={state} values={values} onValues={setValues} dealerToken={dealerToken} onReload={reload} api={api} draft={draft} store={store} />;
 }

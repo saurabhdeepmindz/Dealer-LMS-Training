@@ -11,6 +11,9 @@
  * @hf HF-CUS-02-registration-name-and-mobile-number.html  (states: main, mobile-number-already-registered, text-message-could-not-be-sent)
  */
 
+// @fix DEF-CUS-038
+import '@/lib/validation-setup';
+import { z } from 'zod';
 import { authTextEn } from '@/resources/en/auth';
 
 export interface RegisterInput {
@@ -35,23 +38,28 @@ const MOBILE = /^(?:\+91)?(\d{10})$/;
 
 const problem = (key: string): FieldProblem => ({ key, message: authTextEn[key] ?? key });
 
+const validName = (name: string): boolean => Array.from(name).length >= 2 && Array.from(name).length <= 80 && NAME.test(name);
+
+/** The message of each rule is the key of its text. */
+const FORM = z.object({
+  name: z.string().catch('').transform((v) => v.trim().replace(/\s+/g, ' ')).refine(validName, 'auth.register.nameError'),
+  mobile: z.string().catch('').transform((v) => v.replace(/[\s-]/g, '')).refine((v) => MOBILE.test(v), 'auth.register.mobileError').transform((v) => `+91${MOBILE.exec(v)?.[1]}`),
+  agreed: z.literal(true, { error: 'auth.register.agreeError' }),
+});
+
 /**
  * Class RTM: ST-CUS01-008-FE-09 | US-CUS01-008 | API-AUTH-01 | criteria none of its own (platform controls apply)
  * @class RegisterSchema
  * In plain words: Checks the registration form in the browser.
- * @dependencies none beyond the platform base
+ * @dependencies zod
  */
 export class RegisterSchema {
   /** RegisterSchema.parse: name 2 to 80 characters, ten digits with an optional +91, box ticked; the clean values, or the field messages. */
   parse(input: RegisterInput): RegisterResult {
-    const name = typeof input.name === 'string' ? input.name.trim().replace(/\s+/g, ' ') : '';
-    const mobile = typeof input.mobile === 'string' ? input.mobile.replace(/[\s-]/g, '') : '';
-    const digits = MOBILE.exec(mobile)?.[1];
+    const checked = FORM.safeParse(input);
+    if (checked.success) return { ok: true, value: { name: checked.data.name, mobile: checked.data.mobile } };
     const fields: Partial<Record<'name' | 'mobile' | 'agreed', FieldProblem>> = {};
-    const length = Array.from(name).length;
-    if (length < 2 || length > 80 || !NAME.test(name)) fields.name = problem('auth.register.nameError');
-    if (!digits) fields.mobile = problem('auth.register.mobileError');
-    if (input.agreed !== true) fields.agreed = problem('auth.register.agreeError');
-    return Object.keys(fields).length === 0 ? { ok: true, value: { name, mobile: `+91${digits}` } } : { ok: false, fields };
+    for (const issue of checked.error.issues) fields[issue.path[0] as 'name' | 'mobile' | 'agreed'] ??= problem(issue.message);
+    return { ok: false, fields };
   }
 }

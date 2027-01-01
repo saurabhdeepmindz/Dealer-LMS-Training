@@ -50,7 +50,8 @@ test('DEF-CUS-039: tips finished offline are sent once each when the network ret
 
   offline = false;
   await context.setOffline(false);
-  await expect(page).toHaveURL(/\/learn\/s1\/complete/);
+  // the development server compiles the next screen on its first visit
+  await expect(page).toHaveURL(/\/learn\/s1\/complete/, { timeout: 60_000 });
   expect(sent).toHaveLength(5);
   expect(new Set(sent).size).toBe(5);
   expect(await rows(page)).toBe(0);

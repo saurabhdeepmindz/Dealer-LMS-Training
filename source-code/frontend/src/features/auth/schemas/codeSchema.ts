@@ -11,6 +11,10 @@
  * @hf HF-CUS-04-enter-the-code.html  (states: main, code-expired, too-many-wrong-codes)
  */
 
+// @fix DEF-CUS-038
+import '@/lib/validation-setup';
+import { z } from 'zod';
+
 export type CodeResult = { readonly ok: true; readonly code: string } | { readonly ok: false; readonly field: 'code'; readonly key: string };
 
 /** The ASCII digits of a typed or pasted text, at most six (what the boxes can hold). */
@@ -18,18 +22,21 @@ export function onlyDigits(value: unknown): string {
   return typeof value === 'string' ? value.replace(/[^0-9]/g, '').slice(0, 6) : '';
 }
 
+/** Only ASCII digits are kept; exactly six are a code. */
+const CODE = z.string().transform((v) => v.replace(/[^0-9]/g, '')).pipe(z.string().regex(/^[0-9]{6}$/));
+
 /**
  * Class RTM: ST-CUS01-010-FE-08 | US-CUS01-010 | API-AUTH-03 | criteria AC-SEC-CUS-04-08
  * @class CodeSchema
  * @owasp A03 AC-SEC-CUS-04-08
  * Control (A03): Anything but digits is dropped and only six digits are sent [New (front end schema)]
  * In plain words: Checks the code in the browser.
- * @dependencies none beyond the platform base
+ * @dependencies zod
  */
 export class CodeSchema {
   /** CodeSchema.parse: every character that is not a digit is dropped; exactly six digits are accepted and returned as text. */
   parse(value: unknown): CodeResult {
-    const digits = typeof value === 'string' ? value.replace(/[^0-9]/g, '') : '';
-    return /^[0-9]{6}$/.test(digits) ? { ok: true, code: digits } : { ok: false, field: 'code', key: 'auth.code.wrong' };
+    const checked = CODE.safeParse(value);
+    return checked.success ? { ok: true, code: checked.data } : { ok: false, field: 'code', key: 'auth.code.wrong' };
   }
 }

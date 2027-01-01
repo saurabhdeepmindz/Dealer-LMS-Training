@@ -14,6 +14,9 @@
 'use client';
 
 import { useStore } from 'zustand';
+// @fix DEF-CUS-038
+import { createFormControl } from 'react-hook-form';
+import { formResolver } from '@/lib/form-resolver';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { readsCurrent } from '@/lib/reads-current';
 import { loadPage } from '@/lib/navigation';
@@ -65,6 +68,21 @@ function fieldRefusal(error: unknown): ReadonlyArray<{ name: string }> | null {
   return e && e.status === 422 && Array.isArray(e.fields) ? (e.fields as ReadonlyArray<{ name: string }>) : null;
 }
 
+/** The three fields of the form. */
+interface RegisterFields {
+  name: string;
+  mobile: string;
+  agreed: boolean;
+}
+
+/** The form of react-hook-form that holds the fields and checks them with the schema. */
+function registerForm(values: RegisterFields, schema: Pick<RegisterSchema, 'parse'>) {
+  return createFormControl<RegisterFields, unknown, { name: string; mobile: string }>({
+    defaultValues: values,
+    resolver: formResolver((v: RegisterFields) => schema.parse(v)),
+  });
+}
+
 const FIELD_KEYS: Record<string, 'name' | 'mobile'> = { name: 'name', mobile: 'mobile' };
 
 /** The form of the registration screen, apart from React so that a journey can be tested with fakes. */
@@ -73,12 +91,14 @@ export class RegisterFlow {
   readonly api: StoreApi<RegisterState>;
   private registrationId = '';
   private running: Promise<void> | null = null;
+  private readonly form: ReturnType<typeof registerForm>;
 
   constructor(private readonly deps: RegisterDeps) {
     const d = deps.draft.read();
     this.registrationId = '';
     const first: RegisterState = { name: d?.name ?? '', mobile: d?.mobile ?? '', agreed: d?.agreed ?? false, errors: {}, view: 'form', busy: false, waitMinutes: 0 };
     this.api = readsCurrent(createStore<RegisterState>(() => first));
+    this.form = registerForm({ name: first.name, mobile: first.mobile, agreed: first.agreed }, deps.schema ?? new RegisterSchema());
   }
 
   private get current(): RegisterState {
@@ -110,11 +130,16 @@ export class RegisterFlow {
 
   /** RegisterPage.submit: check the fields, register, then ask for the code; a second tap while a call is open sends nothing. */
   submit(): Promise<void> {
-    return this.once(async () => {
-      const parsed = (this.deps.schema ?? new RegisterSchema()).parse({ name: this.current.name, mobile: this.current.mobile, agreed: this.current.agreed });
-      if (!parsed.ok) return this.set({ errors: { name: parsed.fields.name?.key, mobile: parsed.fields.mobile?.key, agreed: parsed.fields.agreed?.key }, view: 'form' });
-      this.set({ errors: {}, busy: true });
-      await this.register(parsed.value);
+    return this.once(() => {
+      // the button shuts at the tap; the check of the fields answers a moment later
+      this.set({ busy: true });
+      return this.form.handleSubmit(
+        async (value) => {
+          this.set({ errors: {} });
+          await this.register(value);
+        },
+        (wrong) => this.set({ errors: { name: wrong.name?.message, mobile: wrong.mobile?.message, agreed: wrong.agreed?.message }, view: 'form', busy: false }),
+      )();
     });
   }
 
@@ -174,6 +199,10 @@ export class RegisterFlow {
   }
 
   private set(change: Partial<RegisterState>): void {
+    for (const field of ['name', 'mobile', 'agreed'] as const) {
+      const value = change[field];
+      if (value !== undefined) this.form.setValue(field, value);
+    }
     this.api.setState({ ...this.current, ...change }, true);
   }
 }
@@ -251,7 +280,7 @@ export interface RegisterPageProps {
  * Control (A03): Name and number shown back are plain text [Reuse OutputEncoder.render (LLD-EPIC-PLT-01)]
  * Control (A04): A double tap on Send code makes no second registration or text message [New (front end: one Idempotency-Key per action, button disabled)]
  * In plain words: Draws one part of the screen as the high-fidelity page shows it; all text comes from the text files, not from the code.
- * @dependencies FormField.render (ST-CUS01-008-FE-04); AgreeCheck.render (ST-CUS01-008-FE-03); DealerLine.render (ST-CUS01-007-FE-03); RegistrationDraftStore.save (ST-CUS01-008-FE-10); RegisterSchema.parse (ST-CUS01-008-FE-09); IdempotencyKey.create (ST-CUS01-007-FE-13); RegistrationApi.register (ST-CUS01-008-FE-07); CodeRequestApi.request (ST-CUS01-008-FE-08); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01)
+ * @dependencies FormField.render (ST-CUS01-008-FE-04); AgreeCheck.render (ST-CUS01-008-FE-03); DealerLine.render (ST-CUS01-007-FE-03); RegistrationDraftStore.save (ST-CUS01-008-FE-10); RegisterSchema.parse (ST-CUS01-008-FE-09); react-hook-form createFormControl; IdempotencyKey.create (ST-CUS01-007-FE-13); RegistrationApi.register (ST-CUS01-008-FE-07); CodeRequestApi.request (ST-CUS01-008-FE-08); OutputEncoder.render (LLD-EPIC-PLT-01, ST-PLT01-003-FE-01)
  */
 export function RegisterPage({ dealerToken, query, flow, lookStore = tenantLookStore, store = languageStore, draft = registrationDraftStore, go = loadPage }: RegisterPageProps): ReactElement {
   const entry = useEntry({ dealerToken }, query);

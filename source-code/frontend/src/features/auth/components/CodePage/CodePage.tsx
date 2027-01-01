@@ -16,6 +16,9 @@
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { signInMark } from '@/lib/offline/sign-in-mark';
+// @fix DEF-CUS-038
+import { createFormControl } from 'react-hook-form';
+import { formResolver } from '@/lib/form-resolver';
 import { readsCurrent } from '@/lib/reads-current';
 import { loadPage } from '@/lib/navigation';
 import { useEffect, useState, type ReactElement } from 'react';
@@ -75,7 +78,19 @@ export interface CodeDeps {
 const minutes = (seconds: number): number => Math.max(1, Math.ceil(seconds / 60));
 
 /** The code screen, apart from React so that a journey can be tested with fakes. */
+/** The form of react-hook-form that holds the code and checks it with the schema. */
+function codeForm(schema: CodeSchema = new CodeSchema()) {
+  return createFormControl<{ code: string }, unknown, { code: string }>({
+    defaultValues: { code: '' },
+    resolver: formResolver((v: { code: string }) => {
+      const parsed = schema.parse(v.code);
+      return parsed.ok ? { ok: true, value: { code: parsed.code } } : { ok: false, fields: { code: { key: parsed.key } } };
+    }),
+  });
+}
+
 export class CodeFlow {
+  private readonly form = codeForm();
   /** The state of this screen, in a Zustand store of its own. */
   readonly api: StoreApi<CodeState>;
   private running: Promise<void> | null = null;
@@ -115,12 +130,17 @@ export class CodeFlow {
   submit(): Promise<void> {
     return this.once(async () => {
       if (this.current.view !== 'main') return;
-      const parsed = new CodeSchema().parse(this.current.code);
-      if (!parsed.ok) return this.set({ message: 'wrong', triesLeft: undefined });
-      this.set({ busy: true, message: undefined });
-      const ticket = this.deps.session.begin();
-      const result = await this.deps.verify.submit({ registrationId: this.registrationId(), code: parsed.code });
-      await this.answer(result, ticket);
+      // the button shuts at the tap; the check of the code answers a moment later
+      this.set({ busy: true });
+      await this.form.handleSubmit(
+        async ({ code }) => {
+          this.set({ message: undefined });
+          const ticket = this.deps.session.begin();
+          const result = await this.deps.verify.submit({ registrationId: this.registrationId(), code });
+          await this.answer(result, ticket);
+        },
+        () => this.set({ busy: false, message: 'wrong', triesLeft: undefined }),
+      )();
     });
   }
 
@@ -188,6 +208,7 @@ export class CodeFlow {
   }
 
   private set(change: Partial<CodeState>): void {
+    if (change.code !== undefined) this.form.setValue('code', change.code);
     this.api.setState({ ...this.current, ...change }, true);
   }
 }
