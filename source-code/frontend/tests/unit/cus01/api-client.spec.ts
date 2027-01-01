@@ -100,6 +100,22 @@ describe('ApiClient', () => {
     expect(ended).not.toHaveBeenCalled();
   });
 
+  it('DEF-CUS-047: a renewal refused because no cookie is left (422) is an ended session', async () => {
+    const f = fake([fail(401, 'UNAUTHENTICATED'), fail(422, 'VALIDATION_FAILED')]);
+    const ended = vi.fn();
+    const err = await new ApiClient({ fetch: f.fetch, onSessionEnded: ended }).get('/api/customer/v1/auth/session').catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 401 });
+    expect(ended).toHaveBeenCalledTimes(1);
+  });
+
+  it('DEF-CUS-047: a 422 of the repeated request is that request refused, not an ended session', async () => {
+    const f = fake([fail(401, 'UNAUTHENTICATED'), ok({}), fail(422, 'VALIDATION_FAILED')]);
+    const ended = vi.fn();
+    const err = await new ApiClient({ fetch: f.fetch, onSessionEnded: ended }).get('/api/customer/v1/auth/session').catch((e: unknown) => e);
+    expect(err).toMatchObject({ status: 422 });
+    expect(ended).not.toHaveBeenCalled();
+  });
+
   it('hands the session to the session-ended handler when the token cannot be renewed', async () => {
     const f = fake([fail(401, 'SESSION_EXPIRED'), fail(401, 'REFRESH_REUSED')]);
     const ended = vi.fn();

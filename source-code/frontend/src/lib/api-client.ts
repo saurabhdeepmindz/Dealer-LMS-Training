@@ -150,9 +150,8 @@ export class ApiClient {
   }
 
   private async renewAndRepeat<T>(method: string, path: string, body: unknown, action: string | undefined, renewed: boolean, first: ApiError, fixedKey?: string, extra?: RequestExtra): Promise<T> {
-    if (!renewed) {
+    if (!renewed && (await this.renewed())) {
       try {
-        await this.request<unknown>('POST', REFRESH, undefined, 'refresh', true);
         return await this.request<T>(method, path, body, action, true, fixedKey, extra);
       } catch (e) {
         if (e instanceof ApiError && e.status !== 401) throw e;
@@ -160,6 +159,20 @@ export class ApiClient {
     }
     this.onSessionEnded();
     throw first;
+  }
+
+  /**
+   * True when the token was renewed; false when the session is over. 422 from the renewal means no refresh cookie is left, which is
+   * an ended session as 401 is (DEF-CUS-047: on a phone, Back after sign-out showed an empty Menu).
+   */
+  private async renewed(): Promise<boolean> {
+    try {
+      await this.request<unknown>('POST', REFRESH, undefined, 'refresh', true);
+      return true;
+    } catch (e) {
+      if (e instanceof ApiError && e.status !== 401 && e.status !== 422) throw e;
+      return false;
+    }
   }
 
   private canRenew(error: ApiError, path: string): boolean {
