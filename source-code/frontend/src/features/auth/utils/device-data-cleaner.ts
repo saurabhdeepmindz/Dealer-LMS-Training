@@ -14,9 +14,11 @@ import { sessionStore } from '@/store/session.store';
 import { registrationDraftStore } from '@/store/registration-draft.store';
 import { guideCardStore } from '@/store/guide-card.store';
 import { clearQueryCache } from '@/lib/query-client';
+import { signInMark } from '@/lib/offline/sign-in-mark';
+import { EncryptedQueueStore } from '@/lib/offline/encrypted-queue-store';
 import { ROUTES } from '@/constants/addressMap';
 
-/** What is kept on purpose: the language the customer chose. The encrypted offline queue is in the database, not in these stores. */
+/** What is kept on purpose: the language the customer chose. The offline queue is wiped by its own step (DEF-CUS-039). */
 const KEEP = ['cx-language', 'cx-offline-queue'];
 /** Kept for the tab after a session end: phone or kiosk. It is about the device, not about the customer. */
 const DEVICE_KEY = 'cx-device';
@@ -28,6 +30,10 @@ interface Bag {
 }
 
 export interface CleanerParts {
+  /** The mark of this sign-in: removed first, so that nothing kept before is sent or written again. */
+  readonly signIn?: { forget(): void };
+  /** The tips waiting on the device. */
+  readonly queue?: { wipe(): Promise<void> };
   readonly session: { clear(): void };
   readonly draft: { clear(): void };
   readonly queryCache?: { clear(): void };
@@ -44,6 +50,8 @@ export interface CleanerParts {
 function browserParts(): CleanerParts {
   const w = typeof window === 'undefined' ? undefined : window;
   return {
+    signIn: signInMark,
+    queue: typeof indexedDB === 'undefined' ? undefined : new EncryptedQueueStore(),
     session: sessionStore,
     draft: registrationDraftStore,
     queryCache: { clear: () => clearQueryCache() },
@@ -72,7 +80,7 @@ function emptyBag(bag: Bag | undefined, keep: readonly string[]): void {
  * @class DeviceDataCleaner
  * @owasp A02 AC-SEC-CUS-22-01
  * Control (A02): After a session end name, number and scores are removed from the screen, browser storage and cache and the page is not stored [New (front end)]
- * In plain words: Call clear() on every session end; it removes the customer's details from the device and keeps only the language and the encrypted offline queue.
+ * In plain words: Call clear() on every session end; it removes the customer's details and the waiting tips from the device and keeps only the language.
  * @dependencies SessionStore.clear (other epic or framework); RegistrationDraftStore.clear (other epic or framework)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
@@ -90,6 +98,7 @@ export class DeviceDataCleaner {
         failed.push(name);
       }
     };
+    await step('signIn', () => p.signIn?.forget());
     await step('session', () => p.session.clear());
     await step('draft', () => p.draft.clear());
     await step('queryCache', () => p.queryCache?.clear());
@@ -100,6 +109,7 @@ export class DeviceDataCleaner {
       if (p.caches) for (const name of await p.caches.keys()) await p.caches.delete(name);
     });
     await step('history', () => p.history?.replaceState(null, '', p.entryPath));
+    await step('queue', () => p.queue?.wipe());
     return { failed };
   }
 }

@@ -92,6 +92,8 @@ export class ConnectionStatus {
       this.publish();
     };
     this.stops = [this.env.listen('online', sync), this.env.listen('offline', sync)];
+    // @fix DEF-CUS-039: the state may be older than the first listener; without this a return of the network is not told
+    this.publish();
   }
 
   private detach(): void {

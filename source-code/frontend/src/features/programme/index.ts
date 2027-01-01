@@ -12,6 +12,7 @@
  * @status  built
  */
 export { programmeKeys } from '@/features/programme/hooks/programme.keys';
+export { appQueue } from '@/features/programme/hooks/useOfflineQueue';
 export { ProgressApi } from '@/features/programme/services/progress.service';
 export type { ProgressView } from '@/features/programme/services/progress.service';
 export { HomePage } from '@/features/programme/components/HomePage';

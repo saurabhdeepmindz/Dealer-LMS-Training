@@ -15,6 +15,7 @@
 
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import { signInMark } from '@/lib/offline/sign-in-mark';
 import { readsCurrent } from '@/lib/reads-current';
 import { loadPage } from '@/lib/navigation';
 import { useEffect, useState, type ReactElement } from 'react';
@@ -162,6 +163,8 @@ export class CodeFlow {
   private async finish(answer: { name: string; language: Language; idleSeconds: number; noticeSeconds?: number }, ticket: number): Promise<void> {
     // a new sign-in on this device starts with nothing read for anyone before
     this.deps.cache?.clear();
+    // @fix DEF-CUS-039: tips kept under an earlier sign-in are never sent under this one
+    signInMark.renew();
     this.deps.session.set({ name: answer.name, language: answer.language, deviceKind: this.device ?? 'phone', idleSeconds: answer.idleSeconds, noticeSeconds: answer.noticeSeconds }, ticket);
     try {
       await this.deps.profile.saveLanguage(this.deps.language());

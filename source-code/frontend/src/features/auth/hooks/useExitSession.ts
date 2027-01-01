@@ -21,11 +21,12 @@ import { clearQueryCache, getQueryClient, sendThroughCache } from '@/lib/query-c
 import { ApiError } from '@/lib/api-client';
 import { ConnectionStatus } from '@/lib/connection-status';
 import { ROUTES } from '@/constants/addressMap';
+import { appQueue } from '@/features/programme';
 import { SessionApi } from '@/features/auth/services/session.service';
 import { DeviceDataCleaner } from '@/features/auth/utils/device-data-cleaner';
 
 export interface ExitParts {
-  /** The offline answer queue; its flush saves the progress first. Optional while the queue is not started on the device. */
+  /** The offline answer queue; its flush saves the progress first. There is none where the device cannot store. */
   readonly queue?: { flush(): Promise<unknown> };
   readonly api: { end(): Promise<void> };
   readonly cleaner: { clear(): Promise<unknown> };
@@ -38,7 +39,9 @@ export interface ExitParts {
 /** The parts of the running app. Ending the session on the server is a save through the query cache. */
 export function appExitParts(go: (path: string) => void, client: QueryClient = getQueryClient()): ExitParts {
   const session = new SessionApi();
-  return { api: { end: () => sendThroughCache(client, ['auth', 'session', 'end'], () => session.end()) }, cleaner: new DeviceDataCleaner(), cache: { clear: () => clearQueryCache(client) }, go, connection: new ConnectionStatus() };
+  // @fix DEF-CUS-039: what waits on the device is sent before the session ends, also after a failed request
+  const waiting = appQueue();
+  return { queue: waiting ? { flush: () => waiting.retry() } : undefined, api: { end: () => sendThroughCache(client, ['auth', 'session', 'end'], () => session.end()) }, cleaner: new DeviceDataCleaner(), cache: { clear: () => clearQueryCache(client) }, go, connection: new ConnectionStatus() };
 }
 
 /** The work of exit apart from React: save, end once, clear and show Session ended; retry the end call when the connection returns. */

@@ -21,12 +21,14 @@ import { readsCurrent } from '@/lib/reads-current';
 import { getQueryClient, sendThroughCache } from '@/lib/query-client';
 import { useQueryCache } from '@/lib/use-query-cache';
 import { forgetAfterSave } from '@/features/programme/hooks/programme.keys';
+// @fix DEF-CUS-039
+import { appQueue } from '@/features/programme/hooks/useOfflineQueue';
 import { ProgressApi, type SaveOutcome } from '@/features/programme/services/progress.service';
 
 export type TipSaveState = 'seen' | 'skipped';
 
 /** The save of a tip, sent through the query cache as a mutation. */
-export function savedThroughCache(client: QueryClient, api: Pick<ProgressApi, 'save'> = new ProgressApi()): Pick<ProgressApi, 'save'> {
+export function savedThroughCache(client: QueryClient, api: Pick<ProgressApi, 'save'> = new ProgressApi(undefined, appQueue(client))): Pick<ProgressApi, 'save'> {
   return { save: (lessonId, body) => sendThroughCache(client, ['programme', 'save-tip'], () => api.save(lessonId, body)) };
 }
 

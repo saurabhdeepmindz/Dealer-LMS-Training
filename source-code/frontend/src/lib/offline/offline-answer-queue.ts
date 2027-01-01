@@ -83,6 +83,13 @@ export class OfflineAnswerQueue implements AnswerQueue {
     return this.lastRun;
   }
 
+  /** Try again now, although the last request failed: waits for a send on its way, then sends what is kept (DEF-CUS-039). */
+  async retry(): Promise<FlushResult> {
+    await this.running?.catch(() => undefined);
+    this.parts.connection.requestWorked();
+    return this.flush();
+  }
+
   /** Save the step now when online, otherwise (or when saving fails) keep it encrypted; a refused step is dropped. */
   async add(lessonId: string, body: StepBody): Promise<SaveOutcome> {
     const customer = this.parts.customerId();
@@ -125,7 +132,19 @@ export class OfflineAnswerQueue implements AnswerQueue {
     return this.parts.store.wipe();
   }
 
+  /** Puts steps back on the device, unless their sign-in is over: then the device keeps nothing of them (DEF-CUS-039). */
+  private async putBack(items: readonly QueuedItem[]): Promise<number> {
+    let kept = 0;
+    for (const item of items) {
+      if (this.parts.customerId() !== item.customerId) break;
+      await this.parts.store.put(item);
+      kept += 1;
+    }
+    return kept;
+  }
+
   private async keep(item: QueuedItem): Promise<SaveOutcome> {
+    if (this.parts.customerId() !== item.customerId) throw new ApiError(401, 'SESSION_REQUIRED', 'Please sign in.');
     await this.parts.store.put(item);
     return { kind: 'kept' };
   }
@@ -136,11 +155,12 @@ export class OfflineAnswerQueue implements AnswerQueue {
     if (!customer) return out;
     const items = await this.parts.store.takeAll(customer);
     if (!this.parts.connection.online()) {
-      for (const b of items) await this.parts.store.put(b);
-      return { ...out, kept: items.length };
+      return { ...out, kept: await this.putBack(items) };
     }
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i] as QueuedItem;
+      // the sign-in can change while the steps are being sent (another tab)
+      if (this.parts.customerId() !== customer) return out;
       try {
         await this.parts.api.send(item.lessonId, item.body as StepBody, item.idempotencyKey);
         out.sent += 1;
@@ -150,9 +170,7 @@ export class OfflineAnswerQueue implements AnswerQueue {
           continue;
         }
         if (e instanceof ApiError && e.status === 0) this.parts.connection.requestFailed();
-        const back = items.slice(i);
-        for (const b of back) await this.parts.store.put(b);
-        out.kept = back.length;
+        out.kept = await this.putBack(items.slice(i));
         return out;
       }
     }

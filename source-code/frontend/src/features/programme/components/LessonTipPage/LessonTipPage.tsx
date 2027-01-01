@@ -26,6 +26,11 @@ import type { ReadOptions } from '@/features/programme/hooks/useProgramme';
 import { lessonQuery, modelCheck, useLesson, type LessonRead } from '@/features/programme/hooks/useLesson';
 import { useSaveTip } from '@/features/programme/hooks/useSaveTip';
 import type { ProgressApi } from '@/features/programme/services/progress.service';
+// @fix DEF-CUS-039
+import { appQueue } from '@/features/programme/hooks/useOfflineQueue';
+import { useLeaveWhenSent } from '@/features/programme/hooks/useLeaveWhenSent';
+import { StateMessage } from '@/components/shared/StateMessage';
+import type { OfflineAnswerQueue } from '@/lib/offline/offline-answer-queue';
 import type { LessonClient, LessonTip, LessonView } from '@/features/programme/services/lesson.service';
 import type { VehicleModelPage } from '@/features/programme/services/vehicle-model.service';
 import { EducationTipBody } from '@/features/programme/components/EducationTipBody';
@@ -47,6 +52,8 @@ export interface LessonTipPageProps {
   readonly lessonRead?: ReadOptions<LessonRead>;
   /** The progress client that saves a tip (API-PRG-04); the real one when none is given. */
   readonly saveApi?: Pick<ProgressApi, 'save'>;
+  /** The offline queue that the lesson waits for before it is left (the app's own when not given). */
+  readonly queue?: Pick<OfflineAnswerQueue, 'retry'>;
   /** The lesson client used when the customer picks another model (the Education lesson); the real one when none is given. */
   readonly client?: Pick<LessonClient, 'getLesson'>;
   /** The read of the model list of the picker (API-PRG-05). */
@@ -118,7 +125,7 @@ function BackButton({ onBack, t }: { readonly onBack: () => void; readonly t: TF
  * @dependencies useLesson (ST-CUS03-009-FE-07); useSaveTip (ST-CUS03-009-FE-08); TipProgressBar, TipPicture, SkippedTipsNotice, TipActions (FE-03 to FE-06); GuideCardSlot (EPIC-CUS-02); OutputEncoder (ST-PLT01-003-FE-01)
  * Limits: class within 250 lines, each method within 30 lines (LLD section 6).
  */
-export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonRead, saveApi, client, modelsRead, guide, card, onAsk, askSlot, navigate = go, initialFlow, initialPoint = null, initialPickerOpen, pictureStatus }: LessonTipPageProps): ReactElement {
+export function LessonTipPage({ stageId, lessonId, store = languageStore, lessonRead, saveApi, queue, client, modelsRead, guide, card, onAsk, askSlot, navigate = go, initialFlow, initialPoint = null, initialPickerOpen, pictureStatus }: LessonTipPageProps): ReactElement {
   const language = useLanguage(store);
   const cache = useQueryCache();
   const t = makeText({ current: () => language });
@@ -136,9 +143,11 @@ export function LessonTipPage({ stageId, lessonId, store = languageStore, lesson
   const watch = usePictureStatus(tip?.pictureAddress ?? null);
   const picture = pictureStatus ? { ...watch, status: pictureStatus } : watch;
   useEffect(() => { if (read.refused) navigate(refusalTarget()); }, [read.refused]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (flow?.done) navigate(learnCompletePath(stageId)); }, [flow?.done]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [kept, setKept] = useState(false);
+  const leaving = useLeaveWhenSent(flow?.done === true, kept, () => navigate(learnCompletePath(stageId)), queue ?? appQueue(cache));
   if (read.refused) return <Message><a className="cx-btn" href={refusalTarget()}>{t('lesson.back')}</a></Message>;
   if (read.status === 'error') return <FailedCard t={t} onRetry={() => void read.reload()} />;
+  if (leaving.holding) return <Message><StateMessage kind="offline" onAction={leaving.tryAgain} store={store} /></Message>;
   if (!lesson || !flow) return <Message><p className="cx-note" role="status">{t('lesson.loading')}</p></Message>;
   if (lesson.tips.length === 0 || !tip) return <Message><h1 className="cx-title">{OutputEncoder.encode(lesson.name)}</h1><p className="cx-note">{t('lesson.noTips')}</p></Message>;
   const vehicle = lesson.vehicle && general ? GENERAL_VEHICLE : lesson.vehicle;
@@ -146,6 +155,7 @@ export function LessonTipPage({ stageId, lessonId, store = languageStore, lesson
     try {
       const out = await saver.save(lesson.lessonId, tip.index, mark);
       if (out.kind === 'dropped') { setFailed(true); return; }
+      if (out.kind === 'kept') setKept(true);
       setFailed(false);
       setPoint(null);
       setLocal(step(flow, mark));
